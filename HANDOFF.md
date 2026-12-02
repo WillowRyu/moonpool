@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-11-25. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-02. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -70,6 +70,10 @@
 > same-origin child and observe the inherited worker policy after navigation.
 > The later-navigation review fixes give the replacement and worker probe
 > separate deadlines and verify the order of the two control loader receipts.
+> The 2026-12-02 Android existing-store follow-up passed 12 cold checks.
+> Two new cases refused before guest load: a matching worker record with
+> a stored cookie, and a cookie-free profile with the other origin's record.
+> Both runs preserved every IndexedDB marker and the retained test cookie.
 > Continue at the remaining document and locality controls, the common policy
 > decision and production writer ownership. T38/T39 track loader integration.
 > Read docs/ios-profile-retirement-verification.md.
@@ -192,6 +196,31 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-02 checkpoint — C09 Android existing-store controls
+
+Two independent collections use the same APK on Android 17 / WebView
+145.0.7632.218. Across 12 cold checks, the two managed, cookie-free
+profiles reopen and ten profiles refuse before guest load. An original
+matching worker record with a native test cookie yields present. A
+cookie-free profile with the managed control's record yields unknown.
+Each run retains the exact test cookie after refusal and all six
+IndexedDB markers. Each older pair replays with its matching source
+archive. The owned emulator stopped after collection.
+
+Android assemble and lint, eight probe tests, both retained-report
+replays and `pnpm run check` passed. The workspace check covered 1,134
+TypeScript tests, nine loopback tests, both typechecks and both builds.
+Publication review added a pair verifier for separate runs using the
+same installed APK and execution environment. Its offline regression
+test exercises duplicate runs and mismatched artifacts or environments.
+
+This checks the experimental admission boundary for SPEC §8 and §9.
+Existing-store eligibility outside the measured fixture, broader C09
+paths, C10–C12, and final contract approval remain open. Native
+progress is 6/44.
+[Existing-store verification](docs/native-worker-prevention-verification.md#existing-store-evidence-follow-up),
+[Korean lesson](study/index.html#c09-worker-prevention)
 
 ## 2026-11-25 checkpoint — C09 frame evidence publication
 

@@ -4,9 +4,10 @@ This probe compares a CSP-guarded entry and same-origin frame with the same
 loader serving an unguarded control. It uses synthetic HTTPS origins, named
 profiles and local resource interception. A profile with the matching native
 record can reopen through the guarded loader when the existing cookie gate
-passes. The negative cases have seeded workers, no record, or a frame
-enforcement event withheld during provisioning. Each cold check uses a
-separate process and preserves the IndexedDB marker.
+passes. The negative cases include seeded workers, a missing record or
+frame enforcement event, a matching record with a stored cookie, and a
+cookie-free profile with a record bound to the other origin. Each cold
+check uses a separate process and preserves the IndexedDB marker.
 [Fixture decision](../../../docs/adr/0030-measure-worker-prevention-on-owned-android-profiles.md)
 
 From this directory, run the host tests and build the APK.
@@ -26,16 +27,20 @@ preserves the profiles.
 python3 -u -B run_probe.py run --run csp-recheck --owner /path/to/android-owner.json
 ```
 
+## Verify a retained pair
+
 Verify the retained reports without a device.
+[Existing-store source archive](results/android-worker-prevention-existing-store-sources.zip)
 
 ```sh
-python3 -B check.py results/android-worker-prevention-review.json
-python3 -B check.py results/android-worker-prevention-review-repeat.json
+archive=results/android-worker-prevention-existing-store-sources.zip
+python3 -OB check.py results/android-worker-prevention-existing-store.json \
+  --repeat results/android-worker-prevention-existing-store-repeat.json --source-archive "$archive"
 ```
 
 The verifier checks actual enforcement events and native script requests in
-addition to registration outcomes. Both reports cover a single WebView
-configuration.
+addition to registration outcomes. Pair verification requires separate run tags,
+the same valid APK digest and matching Android and WebView versions.
 
 ## Verify the initial reports
 
@@ -53,3 +58,16 @@ python3 -IB "$checker" results/android-worker-prevention-repeat.json
 ```
 
 [Verification and limits](../../../docs/native-worker-prevention-verification.md)
+
+## Verify the four-case review reports
+
+The [review source archive](results/android-worker-prevention-review-sources.zip)
+preserves the inputs and verifier for the two reviewed reports.
+
+```sh
+snapshot_dir=$(mktemp -d)
+python3 -IB -m zipfile -e results/android-worker-prevention-review-sources.zip "$snapshot_dir"
+checker="$snapshot_dir/experiments/native-cookie-paths-probe/worker-prevention/check.py"
+python3 -IB "$checker" results/android-worker-prevention-review.json
+python3 -IB "$checker" results/android-worker-prevention-review-repeat.json
+```

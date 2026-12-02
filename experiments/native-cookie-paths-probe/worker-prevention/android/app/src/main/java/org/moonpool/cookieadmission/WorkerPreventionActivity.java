@@ -36,7 +36,8 @@ import org.json.JSONObject;
 import org.json.JSONTokener;
 
 public final class WorkerPreventionActivity extends Activity {
-    private static final List<String> CASES = List.of("managed", "retained", "unknown", "unconfirmed");
+    private static final List<String> CASES = List.of("managed", "retained", "unknown", "unconfirmed",
+        "cookie", "foreign-record");
     private static final String ENTRY = "/entry";
     private static final String FRAME = "/child/frame";
     private static final String ENTRY_WORKER = "/worker.js";
@@ -259,6 +260,26 @@ public final class WorkerPreventionActivity extends Activity {
             Integer.toString(android.os.Build.VERSION.SDK_INT), webViewVersion);
     }
 
+    private String fixtureCookie(Partition partition) {
+        return "mp_cold_admission=" + partition.marker();
+    }
+
+    private boolean hasFixtureCookie(Profile profile, Partition partition) throws Exception {
+        return main(() -> fixtureCookie(partition).equals(profile.getCookieManager().getCookie(partition.origin() + "/")));
+    }
+
+    private void seedFixtureCookie(Profile profile, Partition partition, JSONObject report) throws Exception {
+        CompletableFuture<Boolean> written = new CompletableFuture<>();
+        main(() -> {
+            profile.getCookieManager().setCookie(partition.origin() + "/",
+                fixtureCookie(partition) + "; Path=/; Secure; HttpOnly; Max-Age=86400", written::complete);
+            return null;
+        });
+        report.put("fixtureCookieWritten", Boolean.TRUE.equals(written.get(12, TimeUnit.SECONDS)));
+        main(() -> { profile.getCookieManager().flush(); return null; });
+        report.put("fixtureCookieReadback", hasFixtureCookie(profile, partition));
+    }
+
     private boolean blockedByPolicy(JSONObject attempt, String origin, String workerPath) {
         if (attempt == null || !(attempt.opt("error") instanceof String error) || error.isEmpty()) return false;
         JSONObject violation = attempt.optJSONObject("violation");
@@ -305,7 +326,7 @@ public final class WorkerPreventionActivity extends Activity {
         if (!deny || main(() -> profile.getCookieManager().hasCookies())) {
             throw new IllegalStateException("The new fixture profile is not cookie-free under deny");
         }
-        boolean guarded = "managed".equals(key) || "unconfirmed".equals(key);
+        boolean guarded = !"retained".equals(key) && !"unknown".equals(key);
         if ("unknown".equals(key)) {
             markerOnly(partition, true, report);
         } else {
@@ -316,11 +337,21 @@ public final class WorkerPreventionActivity extends Activity {
             JSONObject frame = report.getJSONObject("guest").getJSONObject("attempts").getJSONObject("frame");
             report.put("withheldFrameEvent", frame.remove("violation"));
         }
-        boolean recorded = guarded && guardedObservation(partition, report);
-        if (recorded && !provenance().edit().putString(partition.profile(), expectedProvenance(partition)).commit()) {
-            throw new IllegalStateException("The fixture provenance record could not be persisted");
+        boolean foreign = "foreign-record".equals(key);
+        if (guarded && guardedObservation(partition, report)) {
+            Partition recordOwner = foreign ? partition("managed") : partition;
+            String record = expectedProvenance(recordOwner);
+            if (foreign && !record.equals(provenance().getString(recordOwner.profile(), null))) {
+                throw new IllegalStateException("The foreign origin fixture needs the managed profile's record");
+            }
+            if (!provenance().edit().putString(partition.profile(), record).commit()) {
+                throw new IllegalStateException("The fixture provenance record could not be persisted");
+            }
         }
-        report.put("provenance", recorded);
+        String persisted = provenance().getString(partition.profile(), null);
+        report.put("provenance", expectedProvenance(partition).equals(persisted));
+        if (foreign) report.put("foreignProvenance", expectedProvenance(partition("managed")).equals(persisted));
+        if ("cookie".equals(key)) seedFixtureCookie(profile, partition, report);
         return report;
     }
 
@@ -340,16 +371,23 @@ public final class WorkerPreventionActivity extends Activity {
         events.put("policy");
         boolean deny = main(() -> !profile.getCookieManager().acceptCookie());
         boolean cookies = main(() -> profile.getCookieManager().hasCookies());
-        boolean recorded = expectedProvenance(partition).equals(provenance().getString(partition.profile(), null));
+        String persisted = provenance().getString(partition.profile(), null);
+        boolean recorded = expectedProvenance(partition).equals(persisted);
         report.put("cookieDeny", deny);
         report.put("cookiePresent", cookies);
         report.put("provenance", recorded);
+        if ("foreign-record".equals(requestedCase)) {
+            report.put("foreignProvenance", expectedProvenance(partition("managed")).equals(persisted));
+        }
         AdmissionGate.Presence verdict = AdmissionGate.Presence.UNKNOWN;
         if (deny && recorded) verdict = cookies ? AdmissionGate.Presence.PRESENT : AdmissionGate.Presence.EMPTY;
         report.put("verdict", verdict.name().toLowerCase(Locale.ROOT));
         events.put("decision");
         measureGuest(profile, partition, true, null, verdict, events, report);
         if (verdict != AdmissionGate.Presence.EMPTY) markerOnly(partition, false, report);
+        if ("cookie".equals(requestedCase)) {
+            report.put("fixtureCookiePreserved", hasFixtureCookie(profile, partition));
+        }
     }
 
     private void execute() {

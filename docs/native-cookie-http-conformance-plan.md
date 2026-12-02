@@ -462,6 +462,13 @@ record stay closed and retain their data. C09 still requires coverage of
 other executable contexts and verification of production profile ownership.
 [Android worker-prevention evidence](native-worker-prevention-verification.md)
 
+The existing-store follow-up checks the worker record and native cookie
+presence together in a new Android process. A matching record with a
+stored cookie yields a present verdict. A cookie-free profile with the
+other origin's current record yields unknown. Both refuse before guest
+load and preserve the original IndexedDB data.
+[Existing-store evidence](native-worker-prevention-verification.md#existing-store-evidence-follow-up)
+
 The inherited-document probe observes enforcing worker CSP in the initial
 about:blank and srcdoc documents. The initial about:blank service-worker
 control returns InvalidStateError, so its service-worker refusal remains

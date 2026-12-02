@@ -67,7 +67,37 @@ measurements. Tests with simulated device responses confirmed that a wrong
 AVD halts before install and that source and APK mismatches fail verification
 with Python optimization enabled.
 [Reviewed APK report](../experiments/native-cookie-paths-probe/worker-prevention/results/android-worker-prevention-review.json),
-[Reviewed APK repeat](../experiments/native-cookie-paths-probe/worker-prevention/results/android-worker-prevention-review-repeat.json)
+[Reviewed APK repeat](../experiments/native-cookie-paths-probe/worker-prevention/results/android-worker-prevention-review-repeat.json),
+[Review replay instructions](../experiments/native-cookie-paths-probe/worker-prevention/README.md#verify-the-four-case-review-reports)
+
+## Existing-store evidence follow-up
+
+On 2026-12-02, two collections on the same Android API and WebView
+version ran six cold cases each. The two added profiles received the
+enforcing worker policy from their first load. The native fixture installed
+cookie deny again in each cold process and checked the original profile
+before any guest load. This exercises the admission boundary in SPEC §8
+and §9.
+
+| Stored evidence at reopening | Cold verdict | Observations in each run |
+| --- | --- | --- |
+| Matching worker-prevention record and a native test cookie | Present | Zero guest loads. Native readback after refusal found the exact HttpOnly test cookie. Host HTML read the original IndexedDB marker. |
+| Cookie-free profile with the managed control's current-format record | Unknown | Zero guest loads. The record matched the control's origin and differed from the selected origin. Host HTML read the original IndexedDB marker. |
+| Matching record and an empty cookie store | Empty | The managed control loaded once through the guarded loader and read its original marker. |
+
+The cookie fixture persists the matching record before the native cookie
+write and verifies the write callback and readback before restarting.
+The retained checks require both the original profile's fresh cookie
+result and the record's exact origin binding. Each run recorded one guest
+load and five refusals. All twelve cold checks preserved their original
+IndexedDB markers.
+[Existing-store report](../experiments/native-cookie-paths-probe/worker-prevention/results/android-worker-prevention-existing-store.json),
+[Existing-store repeat](../experiments/native-cookie-paths-probe/worker-prevention/results/android-worker-prevention-existing-store-repeat.json)
+
+The retained pair verifier requires distinct run tags, a matching valid
+APK digest and the same Android and WebView environment. The source
+archive preserves the inputs to the measured APK.
+[Pair replay instructions](../experiments/native-cookie-paths-probe/worker-prevention/README.md#verify-a-retained-pair)
 
 ## Remaining evidence
 

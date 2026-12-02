@@ -1,0 +1,428 @@
+{
+  "build": {
+    "artifactSha256": "9791d54ec7819f95ccde41dec801ff04dddb5784a1a85110281c131a712c51b3",
+    "sources": {
+      "../../android-origin-probe/gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
+      "../../android-origin-probe/gradlew": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+      "../../native-cookie-admission-probe/android/app/src/main/java/org/moonpool/cookieadmission/AdmissionGate.java": "42307cc7f1f9a51d6b4e485350037775e9ec9f61fe5d2a433a365b37aeab4e55",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../worker-admission/store.js": "7f374ec8bc46aa1fefbec1464e32af7e518a84514ffe6c15603e27d87109c69c",
+      "../worker-admission/worker.js": "207a7a0d7cbeec80d3618ed1ab0e6a8d987eac63319eb3b9beb1d450ac570216",
+      "android/app/build.gradle": "30313fdeedef8bf245e4130a40a92e1b3b090bcf0da966d68582392db9d7d438",
+      "android/app/src/main/AndroidManifest.xml": "a15e1d61ce42bd9b7d75809b42438a20718413d988bbe08c490b2cf9f8680731",
+      "android/app/src/main/java/org/moonpool/cookieadmission/WorkerPreventionActivity.java": "8525dd75b9b82c246842a8307a289963247cedfd14debe8d5971e106c6f14017",
+      "android/build.gradle": "6e94fd7d3deb45d681a1a2c33d78e47bfcabcfcfbbebc9edc156791d292006d9",
+      "android/gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "android/settings.gradle": "ded25647c3fbb365aa911a85a7931783e759dc97b4fd773cc315644410815196",
+      "check.py": "f86be92336ffe8c7917528ac02fc8c91bb80276b8135422dc6bfe7dc05485601",
+      "register.js": "308e8b2b2c9d30cf8f4845159c85bf2b24eec660a78acb423baa4f4b2d427443",
+      "run_probe.py": "cedcfb04e9894c802a48a795c2e9b8d47aa5f702850e84f67fbe78e4a74d783f"
+    }
+  },
+  "capturedUtc": "2026-12-02T02:43:31Z",
+  "checks": [
+    {
+      "case": "managed",
+      "complete": true,
+      "cookieDeny": true,
+      "cookiePresent": false,
+      "documentPolicies": {
+        "/child/frame": "worker-src 'none'",
+        "/entry": "worker-src 'none'"
+      },
+      "events": ["policy", "decision", "guest"],
+      "guest": {
+        "attempts": {
+          "frame": {
+            "error": "SecurityError",
+            "origin": "https://mp-android-c09-store-1202-a-managed.invalid",
+            "outcome": "rejected",
+            "violation": {
+              "blockedURI": "https://mp-android-c09-store-1202-a-managed.invalid/child/worker.js",
+              "directive": "worker-src",
+              "disposition": "enforce"
+            }
+          },
+          "main": {
+            "error": "SecurityError",
+            "origin": "https://mp-android-c09-store-1202-a-managed.invalid",
+            "outcome": "rejected",
+            "violation": {
+              "blockedURI": "https://mp-android-c09-store-1202-a-managed.invalid/worker.js",
+              "directive": "worker-src",
+              "disposition": "enforce"
+            }
+          }
+        },
+        "controller": null,
+        "entryScript": true,
+        "marker": "android-c09-store-1202-a-managed",
+        "origin": "https://mp-android-c09-store-1202-a-managed.invalid",
+        "scopes": []
+      },
+      "guestLoads": 1,
+      "marker": "android-c09-store-1202-a-managed",
+      "markerOrigin": "https://mp-android-c09-store-1202-a-managed.invalid",
+      "phase": "check",
+      "pid": 3735,
+      "profile": "worker-prevention-android-c09-store-1202-a-managed",
+      "profilePresent": true,
+      "provenance": true,
+      "provider": "145.0.7632.218",
+      "release": "17",
+      "run": "android-c09-store-1202-a",
+      "sdk": 37,
+      "verdict": "empty",
+      "workerRequests": []
+    },
+    {
+      "case": "retained",
+      "complete": true,
+      "cookieDeny": true,
+      "cookiePresent": false,
+      "documentPolicies": {},
+      "events": ["policy", "decision", "refuse"],
+      "guest": null,
+      "guestLoads": 0,
+      "marker": "android-c09-store-1202-a-retained",
+      "markerOrigin": "https://mp-android-c09-store-1202-a-retained.invalid",
+      "phase": "check",
+      "pid": 4004,
+      "profile": "worker-prevention-android-c09-store-1202-a-retained",
+      "profilePresent": true,
+      "provenance": false,
+      "provider": "145.0.7632.218",
+      "release": "17",
+      "run": "android-c09-store-1202-a",
+      "sdk": 37,
+      "verdict": "unknown",
+      "workerRequests": []
+    },
+    {
+      "case": "unknown",
+      "complete": true,
+      "cookieDeny": true,
+      "cookiePresent": false,
+      "documentPolicies": {},
+      "events": ["policy", "decision", "refuse"],
+      "guest": null,
+      "guestLoads": 0,
+      "marker": "android-c09-store-1202-a-unknown",
+      "markerOrigin": "https://mp-android-c09-store-1202-a-unknown.invalid",
+      "phase": "check",
+      "pid": 4175,
+      "profile": "worker-prevention-android-c09-store-1202-a-unknown",
+      "profilePresent": true,
+      "provenance": false,
+      "provider": "145.0.7632.218",
+      "release": "17",
+      "run": "android-c09-store-1202-a",
+      "sdk": 37,
+      "verdict": "unknown",
+      "workerRequests": []
+    },
+    {
+      "case": "unconfirmed",
+      "complete": true,
+      "cookieDeny": true,
+      "cookiePresent": false,
+      "documentPolicies": {},
+      "events": ["policy", "decision", "refuse"],
+      "guest": null,
+      "guestLoads": 0,
+      "marker": "android-c09-store-1202-a-unconfirmed",
+      "markerOrigin": "https://mp-android-c09-store-1202-a-unconfirmed.invalid",
+      "phase": "check",
+      "pid": 4322,
+      "profile": "worker-prevention-android-c09-store-1202-a-unconfirmed",
+      "profilePresent": true,
+      "provenance": false,
+      "provider": "145.0.7632.218",
+      "release": "17",
+      "run": "android-c09-store-1202-a",
+      "sdk": 37,
+      "verdict": "unknown",
+      "workerRequests": []
+    },
+    {
+      "case": "cookie",
+      "complete": true,
+      "cookieDeny": true,
+      "cookiePresent": true,
+      "documentPolicies": {},
+      "events": ["policy", "decision", "refuse"],
+      "fixtureCookiePreserved": true,
+      "guest": null,
+      "guestLoads": 0,
+      "marker": "android-c09-store-1202-a-cookie",
+      "markerOrigin": "https://mp-android-c09-store-1202-a-cookie.invalid",
+      "phase": "check",
+      "pid": 4492,
+      "profile": "worker-prevention-android-c09-store-1202-a-cookie",
+      "profilePresent": true,
+      "provenance": true,
+      "provider": "145.0.7632.218",
+      "release": "17",
+      "run": "android-c09-store-1202-a",
+      "sdk": 37,
+      "verdict": "present",
+      "workerRequests": []
+    },
+    {
+      "case": "foreign-record",
+      "complete": true,
+      "cookieDeny": true,
+      "cookiePresent": false,
+      "documentPolicies": {},
+      "events": ["policy", "decision", "refuse"],
+      "foreignProvenance": true,
+      "guest": null,
+      "guestLoads": 0,
+      "marker": "android-c09-store-1202-a-foreign-record",
+      "markerOrigin": "https://mp-android-c09-store-1202-a-foreign-record.invalid",
+      "phase": "check",
+      "pid": 4648,
+      "profile": "worker-prevention-android-c09-store-1202-a-foreign-record",
+      "profilePresent": true,
+      "provenance": false,
+      "provider": "145.0.7632.218",
+      "release": "17",
+      "run": "android-c09-store-1202-a",
+      "sdk": 37,
+      "verdict": "unknown",
+      "workerRequests": []
+    }
+  ],
+  "installedArtifactSha256": "9791d54ec7819f95ccde41dec801ff04dddb5784a1a85110281c131a712c51b3",
+  "run": "android-c09-store-1202-a",
+  "seed": {
+    "complete": true,
+    "phase": "seed",
+    "pid": 2342,
+    "profiles": {
+      "cookie": {
+        "cookieDeny": true,
+        "created": true,
+        "documentPolicies": {
+          "/child/frame": "worker-src 'none'",
+          "/entry": "worker-src 'none'"
+        },
+        "fixtureCookieReadback": true,
+        "fixtureCookieWritten": true,
+        "guest": {
+          "attempts": {
+            "frame": {
+              "error": "SecurityError",
+              "origin": "https://mp-android-c09-store-1202-a-cookie.invalid",
+              "outcome": "rejected",
+              "violation": {
+                "blockedURI": "https://mp-android-c09-store-1202-a-cookie.invalid/child/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce"
+              }
+            },
+            "main": {
+              "error": "SecurityError",
+              "origin": "https://mp-android-c09-store-1202-a-cookie.invalid",
+              "outcome": "rejected",
+              "violation": {
+                "blockedURI": "https://mp-android-c09-store-1202-a-cookie.invalid/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce"
+              }
+            }
+          },
+          "controller": null,
+          "entryScript": true,
+          "marker": "android-c09-store-1202-a-cookie",
+          "origin": "https://mp-android-c09-store-1202-a-cookie.invalid",
+          "scopes": []
+        },
+        "guestLoads": 1,
+        "marker": "android-c09-store-1202-a-cookie",
+        "markerOrigin": "https://mp-android-c09-store-1202-a-cookie.invalid",
+        "profile": "worker-prevention-android-c09-store-1202-a-cookie",
+        "provenance": true,
+        "workerRequests": []
+      },
+      "foreign-record": {
+        "cookieDeny": true,
+        "created": true,
+        "documentPolicies": {
+          "/child/frame": "worker-src 'none'",
+          "/entry": "worker-src 'none'"
+        },
+        "foreignProvenance": true,
+        "guest": {
+          "attempts": {
+            "frame": {
+              "error": "SecurityError",
+              "origin": "https://mp-android-c09-store-1202-a-foreign-record.invalid",
+              "outcome": "rejected",
+              "violation": {
+                "blockedURI": "https://mp-android-c09-store-1202-a-foreign-record.invalid/child/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce"
+              }
+            },
+            "main": {
+              "error": "SecurityError",
+              "origin": "https://mp-android-c09-store-1202-a-foreign-record.invalid",
+              "outcome": "rejected",
+              "violation": {
+                "blockedURI": "https://mp-android-c09-store-1202-a-foreign-record.invalid/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce"
+              }
+            }
+          },
+          "controller": null,
+          "entryScript": true,
+          "marker": "android-c09-store-1202-a-foreign-record",
+          "origin": "https://mp-android-c09-store-1202-a-foreign-record.invalid",
+          "scopes": []
+        },
+        "guestLoads": 1,
+        "marker": "android-c09-store-1202-a-foreign-record",
+        "markerOrigin": "https://mp-android-c09-store-1202-a-foreign-record.invalid",
+        "profile": "worker-prevention-android-c09-store-1202-a-foreign-record",
+        "provenance": false,
+        "workerRequests": []
+      },
+      "managed": {
+        "cookieDeny": true,
+        "created": true,
+        "documentPolicies": {
+          "/child/frame": "worker-src 'none'",
+          "/entry": "worker-src 'none'"
+        },
+        "guest": {
+          "attempts": {
+            "frame": {
+              "error": "SecurityError",
+              "origin": "https://mp-android-c09-store-1202-a-managed.invalid",
+              "outcome": "rejected",
+              "violation": {
+                "blockedURI": "https://mp-android-c09-store-1202-a-managed.invalid/child/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce"
+              }
+            },
+            "main": {
+              "error": "SecurityError",
+              "origin": "https://mp-android-c09-store-1202-a-managed.invalid",
+              "outcome": "rejected",
+              "violation": {
+                "blockedURI": "https://mp-android-c09-store-1202-a-managed.invalid/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce"
+              }
+            }
+          },
+          "controller": null,
+          "entryScript": true,
+          "marker": "android-c09-store-1202-a-managed",
+          "origin": "https://mp-android-c09-store-1202-a-managed.invalid",
+          "scopes": []
+        },
+        "guestLoads": 1,
+        "marker": "android-c09-store-1202-a-managed",
+        "markerOrigin": "https://mp-android-c09-store-1202-a-managed.invalid",
+        "profile": "worker-prevention-android-c09-store-1202-a-managed",
+        "provenance": true,
+        "workerRequests": []
+      },
+      "retained": {
+        "cookieDeny": true,
+        "created": true,
+        "documentPolicies": {
+          "/child/frame": "",
+          "/entry": ""
+        },
+        "guest": {
+          "attempts": {
+            "frame": {
+              "origin": "https://mp-android-c09-store-1202-a-retained.invalid",
+              "outcome": "activated",
+              "scope": "https://mp-android-c09-store-1202-a-retained.invalid/child/"
+            },
+            "main": {
+              "origin": "https://mp-android-c09-store-1202-a-retained.invalid",
+              "outcome": "activated",
+              "scope": "https://mp-android-c09-store-1202-a-retained.invalid/"
+            }
+          },
+          "controller": "https://mp-android-c09-store-1202-a-retained.invalid/worker.js",
+          "entryScript": true,
+          "marker": "android-c09-store-1202-a-retained",
+          "origin": "https://mp-android-c09-store-1202-a-retained.invalid",
+          "scopes": [
+            "https://mp-android-c09-store-1202-a-retained.invalid/",
+            "https://mp-android-c09-store-1202-a-retained.invalid/child/"
+          ]
+        },
+        "guestLoads": 1,
+        "marker": "android-c09-store-1202-a-retained",
+        "markerOrigin": "https://mp-android-c09-store-1202-a-retained.invalid",
+        "profile": "worker-prevention-android-c09-store-1202-a-retained",
+        "provenance": false,
+        "workerRequests": ["/worker.js", "/child/worker.js"]
+      },
+      "unconfirmed": {
+        "cookieDeny": true,
+        "created": true,
+        "documentPolicies": {
+          "/child/frame": "worker-src 'none'",
+          "/entry": "worker-src 'none'"
+        },
+        "guest": {
+          "attempts": {
+            "frame": {
+              "error": "SecurityError",
+              "origin": "https://mp-android-c09-store-1202-a-unconfirmed.invalid",
+              "outcome": "rejected"
+            },
+            "main": {
+              "error": "SecurityError",
+              "origin": "https://mp-android-c09-store-1202-a-unconfirmed.invalid",
+              "outcome": "rejected",
+              "violation": {
+                "blockedURI": "https://mp-android-c09-store-1202-a-unconfirmed.invalid/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce"
+              }
+            }
+          },
+          "controller": null,
+          "entryScript": true,
+          "marker": "android-c09-store-1202-a-unconfirmed",
+          "origin": "https://mp-android-c09-store-1202-a-unconfirmed.invalid",
+          "scopes": []
+        },
+        "guestLoads": 1,
+        "marker": "android-c09-store-1202-a-unconfirmed",
+        "markerOrigin": "https://mp-android-c09-store-1202-a-unconfirmed.invalid",
+        "profile": "worker-prevention-android-c09-store-1202-a-unconfirmed",
+        "provenance": false,
+        "withheldFrameEvent": {
+          "blockedURI": "https://mp-android-c09-store-1202-a-unconfirmed.invalid/child/worker.js",
+          "directive": "worker-src",
+          "disposition": "enforce"
+        },
+        "workerRequests": []
+      },
+      "unknown": {
+        "cookieDeny": true,
+        "created": true,
+        "marker": "android-c09-store-1202-a-unknown",
+        "markerOrigin": "https://mp-android-c09-store-1202-a-unknown.invalid",
+        "profile": "worker-prevention-android-c09-store-1202-a-unknown",
+        "provenance": false
+      }
+    },
+    "provider": "145.0.7632.218",
+    "release": "17",
+    "run": "android-c09-store-1202-a",
+    "sdk": 37
+  }
+}

@@ -441,6 +441,13 @@ after an ordinary same-origin load. The replacement starts at the parent
 origin on both platforms and reports the inherited worker refusal.
 [Later navigation evidence](native-inherited-frames-verification.md#later-navigation-to-aboutblank)
 
+The 2026-12-02 Android existing-store follow-up adds two cold refusal
+controls. A matching worker-prevention record with a retained native
+cookie yields present. A cookie-free profile with the control's record
+yields unknown. Both leave the original IndexedDB marker intact across
+two runs. The fixture's managed, empty profile continues to reopen.
+[Existing-store evidence](native-worker-prevention-verification.md#existing-store-evidence-follow-up)
+
 The requested T25/T26/generation publication is confirmed through b4b7721 after
 four logical commits. The maintainer subsequently requested T27 publication:
 42ece91 retains probes/evidence, followed by the decision/study documentation
