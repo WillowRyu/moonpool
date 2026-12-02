@@ -34,7 +34,7 @@ private struct FixtureError: LocalizedError {
 
         let path = url.path
         let isDocument = path == "/entry/\(kind)" || (kind == "same" && path == "/same-frame")
-        let beforeBlank = kind == "blank-navigation" && path == "/before-blank"
+        let beforeBlank = (kind == "blank-navigation" || kind == "srcdoc-navigation") && path == "/before-blank"
         var headers = ["Cache-Control": "no-store"]
         let data: Data
         if isDocument {
@@ -184,6 +184,7 @@ private struct FixtureError: LocalizedError {
             case "local": kinds = ["same", "blob", "data"]
             case "inherited": kinds = ["blank", "srcdoc"]
             case "navigation": kinds = ["blank-navigation"]
+            case "srcdoc-navigation": kinds = ["srcdoc-navigation"]
             default: throw FixtureError("Invalid document set")
             }
             let fixtures = Bundle.main.bundleURL.appendingPathComponent("Fixtures")

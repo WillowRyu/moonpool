@@ -176,11 +176,11 @@ function navigationClock() {
   };
 }
 
-function runBlankNavigation(clock) {
+function runNavigation(clock, kind = 'blank-navigation') {
   const window = {
     ...eventTarget(),
     origin,
-    location: { pathname: '/entry/blank-navigation', href: `${origin}/entry/blank-navigation` },
+    location: { pathname: `/entry/${kind}`, href: `${origin}/entry/${kind}` },
   };
   window.parent = window;
   const scripts = [];
@@ -207,7 +207,7 @@ function runBlankNavigation(clock) {
 
 test('a slow later navigation leaves the full worker window after replacement', async () => {
   const clock = navigationClock();
-  const { window, frame, scripts, documentBody, createElement, done } = runBlankNavigation(clock);
+  const { window, frame, scripts, documentBody, createElement, done } = runNavigation(clock);
 
   assert.equal(frame.src, `${origin}/before-blank`);
   frame.dispatch('load');
@@ -291,7 +291,7 @@ test('a slow later navigation leaves the full worker window after replacement', 
 
 test('a navigation with no replacement ends at the navigation deadline', async () => {
   const clock = navigationClock();
-  const { window, frame, scripts, documentBody, createElement, done } = runBlankNavigation(clock);
+  const { window, frame, scripts, documentBody, createElement, done } = runNavigation(clock);
   frame.contentDocument = { URL: frame.src, getElementById: () => ({}) };
   frame.dispatch('load');
   assert.equal(frame.src, 'about:blank');
@@ -308,4 +308,49 @@ test('a navigation with no replacement ends at the navigation deadline', async (
     'blank-navigation',
     'detach',
   ]);
+});
+
+test('later srcdoc observes the replacement document before adding the worker script', async () => {
+  const clock = navigationClock();
+  const { window, frame, scripts, documentBody, createElement, done } = runNavigation(
+    clock,
+    'srcdoc-navigation',
+  );
+  assert.equal(frame.src, `${origin}/before-blank`);
+  frame.dispatch('load');
+  assert.equal(frame.srcdoc, undefined);
+  const previous = {
+    URL: frame.src,
+    body: documentBody,
+    getElementById: (id) => (id === 'before-blank' ? {} : null),
+  };
+  frame.contentDocument = previous;
+  frame.dispatch('load');
+  assert.match(frame.srcdoc, /id="srcdoc-replacement"/);
+  assert.equal(frame.src, previous.URL);
+  frame.dispatch('load');
+  assert.deepEqual(scripts, []);
+
+  frame.contentDocument = {
+    URL: 'about:srcdoc',
+    body: documentBody,
+    createElement,
+    getElementById: () => null,
+  };
+  frame.dispatch('load');
+  await new Promise(setImmediate);
+  assert.deepEqual(scripts, []);
+  frame.contentDocument.getElementById = (id) => (id === 'srcdoc-replacement' ? {} : null);
+  frame.dispatch('load');
+  await new Promise(setImmediate);
+  assert.equal(scripts.length, 1);
+  assert.match(scripts[0], /\("srcdoc-navigation"\);$/);
+
+  await clock.advanceTo(6500);
+  await done;
+  assert.deepEqual(structuredClone(window.localFramesResult.navigation), {
+    previousUrl: previous.URL,
+    replacementUrl: 'about:srcdoc',
+    documentReplaced: true,
+  });
 });

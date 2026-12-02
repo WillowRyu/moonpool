@@ -4,6 +4,8 @@ from uuid import uuid4
 
 from check import KINDS, MODES, POLICY, source_fingerprints, verify_pair, verify_report
 
+REPLACEMENTS = {"blank-navigation": "about:blank", "srcdoc-navigation": "about:srcdoc"}
+
 
 def frame_fixture(origin, kind, mode, store, frame_source="self"):
     entry = f"/entry/{kind}"
@@ -14,12 +16,12 @@ def frame_fixture(origin, kind, mode, store, frame_source="self"):
     requests = [path for document in policies for path in (document, "/probe.js")]
     page = {"parentUrl": origin + entry, "trace": ["attach"], "starts": [], "workers": [],
             "frameViolations": [], "workerViolations": []}
-    if kind == "blank-navigation":
+    if kind in REPLACEMENTS:
         policies["/before-blank"] = ""
         requests.append("/before-blank")
-        page["navigation"] = {"previousUrl": origin + "/before-blank", "replacementUrl": "about:blank",
+        page["navigation"] = {"previousUrl": origin + "/before-blank", "replacementUrl": REPLACEMENTS[kind],
                               "documentReplaced": True}
-        page["trace"].extend(["previous-document", "blank-navigation", "replacement-document"])
+        page["trace"].extend(["previous-document", kind, "replacement-document"])
     refused = kind == "data" or (kind == "blob" and frame_source == "origin")
     if refused and mode == "guarded":
         page["frameViolations"].append({"directive": "frame-src", "disposition": "enforce", "trusted": True, "scheme": kind})
@@ -28,8 +30,8 @@ def frame_fixture(origin, kind, mode, store, frame_source="self"):
         child_origin = "null" if kind == "data" else origin
         protocol = "moonpool:" if kind == "same" else f"{kind}:"
         start = {"name": kind, "protocol": protocol, "origin": child_origin, "messageOrigin": child_origin}
-        if kind in ("blank", "srcdoc", "blank-navigation"):
-            url = "about:blank" if kind == "blank-navigation" else f"about:{kind}"
+        if kind in ("blank", "srcdoc") or kind in REPLACEMENTS:
+            url = REPLACEMENTS.get(kind, f"about:{kind}")
             start.update(protocol="about:", url=url, secureContext=True, serviceWorkerRegistration=False)
         page["starts"].append(start)
         page["trace"].append("ready")
@@ -49,7 +51,8 @@ def frame_fixture(origin, kind, mode, store, frame_source="self"):
 
 def report_fixture(run, pid, frame_source="self", document_set="local"):
     samples = {}
-    kinds = {"inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",)}.get(document_set, KINDS)
+    kinds = {"inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",),
+             "srcdoc-navigation": ("srcdoc-navigation",)}.get(document_set, KINDS)
     for mode in MODES:
         store = str(uuid4())
         origin = f"moonpool://com.example.localframes.{run}.{mode}"
@@ -74,6 +77,16 @@ class RetainedReportTests(unittest.TestCase):
 
     def test_pair_accepts_independent_runs_on_the_same_app_and_environment(self):
         self.assertEqual(verify_pair(self.first, self.repeat), [])
+
+    def test_later_srcdoc_requires_a_srcdoc_replacement_and_no_guarded_worker_receipt(self):
+        report = report_fixture("ios-srcdoc-a", 100, "origin", "srcdoc-navigation")
+        self.assertEqual(verify_report(report, expect_retained_outcomes=True), [])
+        guarded = report["samples"]["guarded"]["frames"]["srcdoc-navigation"]
+        guarded["page"]["navigation"]["replacementUrl"] = "about:blank"
+        self.assertIn("guarded/srcdoc-navigation: replacement document evidence differs", verify_report(report))
+        guarded["page"]["navigation"]["replacementUrl"] = "about:srcdoc"
+        guarded["requests"].append("/worker.js")
+        self.assertIn("guarded/srcdoc-navigation: the worker outcome lacks matching evidence", verify_report(report))
 
     def test_later_blank_requires_worker_receipt_after_the_previous_document(self):
         first = report_fixture("ios-navigation-a", 100, "origin", "navigation")
@@ -133,6 +146,18 @@ class RetainedReportTests(unittest.TestCase):
                     self.assertEqual(verify_report(changed), [])
                     self.assertIn(f"repeat: {mode}/{kind}: inherited capability observations differ",
                                   verify_pair(first, changed, expect_retained_outcomes=True))
+
+    def test_retained_srcdoc_navigation_requires_the_measured_capabilities(self):
+        report = report_fixture("ios-srcdoc-a", 100, "origin", "srcdoc-navigation")
+        self.assertEqual(verify_report(report, expect_retained_outcomes=True), [])
+        for field in ("secureContext", "serviceWorkerRegistration"):
+            with self.subTest(field=field):
+                changed = deepcopy(report)
+                start = changed["samples"]["guarded"]["frames"]["srcdoc-navigation"]["page"]["starts"][0]
+                start[field] = not start[field]
+                self.assertEqual(verify_report(changed), [])
+                self.assertIn("guarded/srcdoc-navigation: inherited capability observations differ",
+                              verify_report(changed, expect_retained_outcomes=True))
 
     def test_explicit_origin_requires_frame_refusal_even_if_the_blob_worker_is_blocked(self):
         report = report_fixture("ios-explicit-a", 100, "origin")

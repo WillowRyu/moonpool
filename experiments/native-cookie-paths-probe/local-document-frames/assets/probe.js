@@ -5,7 +5,7 @@ async function frameDocument(name) {
   const origin = window.origin;
   const protocol = window.location.protocol;
   const ready = { type: 'ready', name, origin, protocol };
-  if (['blank', 'srcdoc', 'blank-navigation'].includes(name)) {
+  if (['blank', 'srcdoc', 'blank-navigation', 'srcdoc-navigation'].includes(name)) {
     Object.assign(ready, {
       url: window.location.href,
       secureContext: window.isSecureContext,
@@ -63,7 +63,9 @@ function insertFrameScript(child, source) {
   child.body.append(script);
 }
 
-async function attachAndNavigateToBlank(frame, previousUrl, state) {
+async function attachAndNavigate(frame, previousUrl, state, kind) {
+  const usesSrcdoc = kind === 'srcdoc-navigation';
+  const replacementUrl = usesSrcdoc ? 'about:srcdoc' : 'about:blank';
   const navigation = { previousUrl: null, replacementUrl: null, documentReplaced: false };
   state.navigation = navigation;
   let previousDocument;
@@ -80,14 +82,19 @@ async function attachAndNavigateToBlank(frame, previousUrl, state) {
       }
       previousDocument = child;
       navigation.previousUrl = child.URL;
-      state.trace.push('previous-document', 'blank-navigation');
-      frame.src = 'about:blank';
+      state.trace.push('previous-document', kind);
+      if (usesSrcdoc) {
+        frame.srcdoc = '<!doctype html><p id="srcdoc-replacement">After navigation</p>';
+      } else {
+        frame.src = replacementUrl;
+      }
       return;
     }
     if (
-      child?.URL !== 'about:blank' ||
+      child?.URL !== replacementUrl ||
       child === previousDocument ||
       !child.body ||
+      (usesSrcdoc && !child.getElementById('srcdoc-replacement')) ||
       navigation.documentReplaced
     ) {
       return;
@@ -120,11 +127,13 @@ async function attachAndNavigateToBlank(frame, previousUrl, state) {
     const childScript = `(${frameDocument.toString()})(${JSON.stringify(kind)});`;
     const html = `<!doctype html><meta charset=utf-8><script>${childScript}</script>`;
     const previousUrl = `${window.origin}/before-blank`;
+    const replacesDocument = kind === 'blank-navigation' || kind === 'srcdoc-navigation';
     const url = {
       same: () => `${window.origin}/same-frame`,
       blob: () => URL.createObjectURL(new Blob([html], { type: 'text/html' })),
       data: () => `data:text/html;charset=utf-8,${encodeURIComponent(html)}`,
       'blank-navigation': () => previousUrl,
+      'srcdoc-navigation': () => previousUrl,
     }[kind]?.();
     const frame = document.createElement('iframe');
     const state = {
@@ -148,7 +157,7 @@ async function attachAndNavigateToBlank(frame, previousUrl, state) {
           protocol: data.protocol,
           messageOrigin: event.origin,
         };
-        if (['blank', 'srcdoc', 'blank-navigation'].includes(kind)) {
+        if (kind === 'blank' || kind === 'srcdoc' || replacesDocument) {
           Object.assign(start, {
             url: data.url,
             secureContext: data.secureContext,
@@ -194,8 +203,8 @@ async function attachAndNavigateToBlank(frame, previousUrl, state) {
     state.trace.push('attach');
     try {
       let shouldObserve = true;
-      if (kind === 'blank-navigation') {
-        const child = await attachAndNavigateToBlank(frame, previousUrl, state);
+      if (replacesDocument) {
+        const child = await attachAndNavigate(frame, previousUrl, state, kind);
         shouldObserve = child !== null;
         if (child) {
           insertFrameScript(child, childScript);

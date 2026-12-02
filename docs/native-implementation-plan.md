@@ -448,6 +448,12 @@ yields unknown. Both leave the original IndexedDB marker intact across
 two runs. The fixture's managed, empty profile continues to reopen.
 [Existing-store evidence](native-worker-prevention-verification.md#existing-store-evidence-follow-up)
 
+The later `srcdoc` follow-up verifies replacement of an already loaded
+iframe on Android and iOS. The replacement starts at the parent origin.
+Both control workers run in each platform's pair and both guarded workers
+report an enforcing refusal with zero loader receipts.
+[Later srcdoc evidence](native-inherited-frames-verification.md#later-navigation-to-srcdoc)
+
 The requested T25/T26/generation publication is confirmed through b4b7721 after
 four logical commits. The maintainer subsequently requested T27 publication:
 42ece91 retains probes/evidence, followed by the decision/study documentation

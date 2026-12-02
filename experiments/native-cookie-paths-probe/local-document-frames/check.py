@@ -12,8 +12,10 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parent
 POLICY = "default-src 'none'; script-src 'self' 'unsafe-inline'; frame-src 'self'; worker-src 'none'; base-uri 'none'"
 KINDS = ("same", "blob", "data")
-INHERITED_URLS = {"blank": "about:blank", "srcdoc": "about:srcdoc", "blank-navigation": "about:blank"}
-DOCUMENT_SETS = {"local": KINDS, "inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",)}
+NAVIGATION_URLS = {"blank-navigation": "about:blank", "srcdoc-navigation": "about:srcdoc"}
+INHERITED_URLS = {"blank": "about:blank", "srcdoc": "about:srcdoc", **NAVIGATION_URLS}
+DOCUMENT_SETS = {"local": KINDS, "inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",),
+                 "srcdoc-navigation": ("srcdoc-navigation",)}
 FRAME_SOURCES = ("self", "origin")
 MODES = ("control", "guarded")
 
@@ -59,12 +61,13 @@ def observation_failures(origin, mode, kind, page):
     if not document_started(origin, kind, starts):
         failures.append("the executed document's URL scheme or origin differs")
     trace_prefix = ["attach", "ready"]
-    if kind == "blank-navigation":
+    if kind in NAVIGATION_URLS:
         navigation = page.get("navigation")
-        expected = {"previousUrl": origin + "/before-blank", "replacementUrl": "about:blank", "documentReplaced": True}
+        expected = {"previousUrl": origin + "/before-blank", "replacementUrl": NAVIGATION_URLS[kind],
+                    "documentReplaced": True}
         if navigation != expected or navigation["documentReplaced"] is not True:
             failures.append("replacement document evidence differs")
-        trace_prefix = ["attach", "previous-document", "blank-navigation", "replacement-document", "ready"]
+        trace_prefix = ["attach", "previous-document", kind, "replacement-document", "ready"]
     if violations:
         failures.append("the executed document also reports a frame refusal")
     worker_signals = []
@@ -130,7 +133,7 @@ def classify(report, *, expect_retained_outcomes=False):
             expected = {entry, "/probe.js"}
             if kind == "same":
                 expected.add("/same-frame")
-            if kind == "blank-navigation":
+            if kind in NAVIGATION_URLS:
                 expected.add("/before-blank")
                 if frame.get("previousDocumentPolicy") != "":
                     failures.append(f"{mode}/{kind}: previous document response policy differs")
@@ -138,10 +141,10 @@ def classify(report, *, expect_retained_outcomes=False):
             allowed = expected | {"/worker.js"} if mode == "control" and kind != "data" else expected
             if (not expected <= set(requests) <= allowed or requests.count(entry) != 1
                     or requests.count("/same-frame") != int(kind == "same")
-                    or requests.count("/before-blank") != int(kind == "blank-navigation")
+                    or requests.count("/before-blank") != int(kind in NAVIGATION_URLS)
                     or (kind in INHERITED_URLS and requests.count("/probe.js") != 1)):
                 failures.append(f"{mode}/{kind}: loader requests differ")
-            elif (mode == "control" and kind == "blank-navigation" and worker_receipts[kind]
+            elif (mode == "control" and kind in NAVIGATION_URLS and worker_receipts[kind]
                     and requests.index("/worker.js") < requests.index("/before-blank")):
                 failures.append(f"{mode}/{kind}: worker receipt precedes the previous document")
             failures.extend(f"{mode}/{kind}: {issue}" for issue in observation_failures(origin, mode, kind, page))
@@ -202,9 +205,11 @@ def verify_report(report, *, expect_retained_outcomes=False, source_archive=None
     if type(sdk) is not int or sdk <= 0 or not all(isinstance(value, str) and value.strip() for value in (release, provider)):
         failures.append("missing Android execution environment")
     failures.extend(classify(report, expect_retained_outcomes=expect_retained_outcomes))
-    if not failures and expect_retained_outcomes and report.get("documentSet") in ("inherited", "navigation"):
+    if not failures and expect_retained_outcomes:
         for mode, sample in report["samples"].items():
             for kind, frame in sample["frames"].items():
+                if kind not in INHERITED_URLS:
+                    continue
                 start = frame["page"]["starts"][0]
                 if start["secureContext"] is not True or start["serviceWorkerRegistration"] is not True:
                     failures.append(f"{mode}/{kind}: inherited capability observations differ")

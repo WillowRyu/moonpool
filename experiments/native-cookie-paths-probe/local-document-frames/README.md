@@ -69,12 +69,32 @@ python3 -B run_probe.py run --run blank-final-a --owner /path/to/android-owner.j
   --frame-source origin --document-set navigation
 python3 -B run_probe.py run --run blank-final-b --owner /path/to/android-owner.json \
   --frame-source origin --document-set navigation
+archive=results/local-document-frames-blank-navigation-review-sources.zip
 python3 -B check.py results/android-blank-navigation-review.json \
-  --repeat results/android-blank-navigation-review-repeat.json \
+  --repeat results/android-blank-navigation-review-repeat.json --source-archive "$archive" \
   --expect-frame-source origin --expect-document-set navigation --expect-retained-outcomes
 ```
 
 [Paired navigation evidence](../../../docs/native-inherited-frames-verification.md#later-navigation-to-aboutblank)
+
+## Verify a later navigation to srcdoc
+
+The `srcdoc-navigation` set opens a same-origin marker document and then
+sets `srcdoc` on the attached iframe. The parent confirms a different
+`Document`, the `about:srcdoc` URL, and the new document's marker before
+starting the worker probe.
+[Srcdoc navigation source archive](results/local-document-frames-srcdoc-navigation-sources.zip)
+
+```sh
+python3 -B run_probe.py run --run srcdoc-a --owner /path/to/android-owner.json \
+  --frame-source origin --document-set srcdoc-navigation
+python3 -B run_probe.py run --run srcdoc-b --owner /path/to/android-owner.json \
+  --frame-source origin --document-set srcdoc-navigation
+archive=results/local-document-frames-srcdoc-navigation-sources.zip
+python3 -B check.py results/android-srcdoc-navigation.json \
+  --repeat results/android-srcdoc-navigation-repeat.json --source-archive "$archive" \
+  --expect-frame-source origin --expect-document-set srcdoc-navigation --expect-retained-outcomes
+```
 
 ## Replay the earlier navigation reports
 

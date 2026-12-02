@@ -74,6 +74,9 @@
 > Two new cases refused before guest load: a matching worker record with
 > a stored cookie, and a cookie-free profile with the other origin's record.
 > Both runs preserved every IndexedDB marker and the retained test cookie.
+> Two later srcdoc runs per platform confirm replacement of an existing
+> iframe document and inherited worker refusal with zero script receipts.
+> Both artifacts also pass a fresh later about:blank check.
 > Continue at the remaining document and locality controls, the common policy
 > decision and production writer ownership. T38/T39 track loader integration.
 > Read docs/ios-profile-retirement-verification.md.
@@ -196,6 +199,32 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-02 checkpoint — C09 later navigation to srcdoc
+
+The frame fixture sets `srcdoc` after loading a marked same-origin response.
+It verifies the replacement marker, `about:srcdoc` URL and distinct
+`Document` before starting the worker probe. Two runs per platform pass
+on Android 17 / WebView 145.0.7632.218 and iOS 26.4.1 with fresh
+cookie-denied stores. All eight replacement documents inherit their
+parent origin. The four control workers reply after one native script
+receipt each. The four guarded workers record enforcing refusal and
+zero worker script receipts. Both artifacts pass the earlier
+`about:blank` navigation case again.
+
+The reviewed November navigation and inherited-frame reports have a
+shared source archive. The owned devices stopped after collection.
+Both native builds, Android lint, iOS signature verification, 47 frame
+fixture tests and `pnpm run check` passed. All six new reports replay
+and match their raw captures.
+Publication review added a retained capability check for the srcdoc
+case and a regression test per platform. The collected reports replay
+with the archive of their original build inputs.
+This evidence concerns SPEC §8 and §9. Remaining document and network
+paths, broader existing-store eligibility, C10–C12, and final approval
+remain open. Native progress is 6/44.
+[Later srcdoc evidence](docs/native-inherited-frames-verification.md#later-navigation-to-srcdoc),
+[Korean lesson](study/index.html#c09-worker-contexts)
 
 ## 2026-12-02 checkpoint — C09 Android existing-store controls
 

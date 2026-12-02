@@ -221,6 +221,7 @@ Set-Cookie  sid=1; Domain=github.io.; Path=/
 <p>리뷰 뒤에는 Android 리포트 두 건을 같이 검사해 별도 실행인지, 같은 APK와 실행 환경을 사용했는지 확인합니다. 양쪽 보존본은 안전한 컨텍스트 여부와 서비스워커 등록 메서드 노출 여부도 당시 관측값과 대조합니다. <a href="../docs/native-inherited-frames-verification.md#measured-results">반복 검증 기록</a></p>
 <p>후속 실험에서는 같은 출처의 일반 HTML을 먼저 연 뒤, 부모가 그 프레임을 <code>about:blank</code>로 탐색시켰습니다. URL과 <code>Document</code> 객체가 모두 바뀐 뒤에 워커를 실행해 봤습니다. iOS와 Android 모두 새 문서가 부모와 같은 출처로 시작했고 보호군에서는 <code>worker-src</code>가 워커를 차단했습니다. <a href="../docs/native-inherited-frames-verification.md#later-navigation-to-aboutblank">재탐색 실험 기록</a></p>
 <p>리뷰 뒤에는 문서 교체를 기다리는 시간과 교체 후 워커를 관찰하는 시간을 분리했습니다. 문서 교체에 2.5초, 워커 응답에 4.2초가 걸려도 두 번째 창 안에서 응답을 받습니다. 로더 리포트에서도 이전 문서 요청에 이어서 워커 요청이 기록됐는지 확인합니다. <a href="../docs/native-inherited-frames-verification.md#navigation-review-fixes">리뷰 후속 검증</a></p>
+<p>이번에는 일반 HTML이 열린 프레임에 나중에 <code>srcdoc</code>을 넣었습니다. 부모는 <code>about:srcdoc</code> 주소와 새 HTML의 표시값, 바뀐 <code>Document</code> 객체를 확인한 뒤 워커를 시작했습니다. Android와 iOS에서 두 번씩 실행했고, 대조군에서는 워커가 응답했습니다. 보호군에서는 차단 이벤트가 발생했고 로더에 워커 요청이 0건이었습니다. <a href="../docs/native-inherited-frames-verification.md#later-navigation-to-srcdoc">나중에 적용한 srcdoc 검증</a></p>
 </section>
 <section class="section" id="c09-local-document-frames">
 <h2>Android에서 blob과 data 프레임의 실행을 확인했습니다</h2>

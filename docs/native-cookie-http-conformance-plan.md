@@ -347,6 +347,11 @@ document object and the parent's origin. The guarded replacement reports
 an enforcing worker refusal with zero worker script receipts.
 [Later navigation evidence](native-inherited-frames-verification.md#later-navigation-to-aboutblank)
 
+Assigning `srcdoc` after the same-origin child has loaded also replaces
+its document. Two runs per platform confirm the replacement's inherited
+origin and the guarded worker refusal with zero worker script receipts.
+[Later srcdoc evidence](native-inherited-frames-verification.md#later-navigation-to-srcdoc)
+
 ### C10 — Suppression locality
 
 First prove H and U can set, read and send their cookies. Install the candidate

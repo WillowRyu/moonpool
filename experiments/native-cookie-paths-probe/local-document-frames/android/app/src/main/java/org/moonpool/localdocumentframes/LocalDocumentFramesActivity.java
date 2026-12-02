@@ -146,6 +146,7 @@ public final class LocalDocumentFramesActivity extends Activity {
     private JSONObject measureFrame(String profile, String origin, String kind, String policy,
             String html, Map<String, String> scripts) throws Exception {
         String entryPath = "/entry/" + kind;
+        boolean replacesDocument = "blank-navigation".equals(kind) || "srcdoc-navigation".equals(kind);
         ConcurrentLinkedQueue<String> receipts = new ConcurrentLinkedQueue<>();
         AtomicReference<String> observedPolicy = new AtomicReference<>();
         AtomicReference<String> previousDocumentPolicy = new AtomicReference<>();
@@ -169,7 +170,7 @@ public final class LocalDocumentFramesActivity extends Activity {
                     String path = request.getUrl().getEncodedPath();
                     boolean entry = request.isForMainFrame() && entryPath.equals(path);
                     boolean sameFrame = "same".equals(kind) && !request.isForMainFrame() && SAME_FRAME.equals(path);
-                    boolean beforeBlank = "blank-navigation".equals(kind) && !request.isForMainFrame() && BEFORE_BLANK.equals(path);
+                    boolean beforeBlank = replacesDocument && !request.isForMainFrame() && BEFORE_BLANK.equals(path);
                     if (atOrigin(request, origin) && "GET".equals(request.getMethod()) && (entry || sameFrame || beforeBlank)) {
                         WebResourceResponse document = beforeBlank
                             ? response(200, "text/html", BEFORE_BLANK_HTML, "")
@@ -190,7 +191,7 @@ public final class LocalDocumentFramesActivity extends Activity {
             JSONObject page = observe(view);
             JSONObject result = new JSONObject().put("parentUrl", main(view::getUrl)).put("policy", observedPolicy.get())
                 .put("requests", new JSONArray(receipts)).put("page", page);
-            if ("blank-navigation".equals(kind)) result.put("previousDocumentPolicy", previousDocumentPolicy.get());
+            if (replacesDocument) result.put("previousDocumentPolicy", previousDocumentPolicy.get());
             return result;
         } finally {
             main(() -> {
@@ -217,6 +218,7 @@ public final class LocalDocumentFramesActivity extends Activity {
                 case "local" -> FRAME_KINDS;
                 case "inherited" -> INHERITED_FRAME_KINDS;
                 case "navigation" -> List.of("blank-navigation");
+                case "srcdoc-navigation" -> List.of("srcdoc-navigation");
                 default -> throw new IllegalArgumentException("Expected a valid document set");
             };
             report.put("provider", main(() -> {

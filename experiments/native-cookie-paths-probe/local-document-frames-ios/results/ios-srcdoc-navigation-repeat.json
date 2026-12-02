@@ -1,0 +1,154 @@
+{
+  "build": {
+    "artifactSha256": "fce0cb18096949c453513d775f3d35f65d618900e4c4b53a654f3786b5005a93",
+    "sdk": "26.4",
+    "sources": {
+      "../../native-cookie-admission-probe/ios/AdmissionGate.swift": "8013c33dd3939f5ecb48299919795d808e73887e7471df0a329160ace0a71f22",
+      "../local-document-frames/assets/probe.js": "e2063bcf59c663baf0f42411aa070076c925616e674b409ffc5dea58d472a8bf",
+      "../local-document-frames/assets/worker.js": "8170a4ddcf1857727a91793cabaef3eb9bccf140e1c042801cbc569373cf4016",
+      "../profile-retirement-ios/CookiePresence.swift": "65b80ffb1793f0ccfb0c911814bdba5313a8cb48b51c0417258719dd39149308",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "Probe.swift": "1f9a54e37c4440bc082196a6ba0cb518a03108fef21f8561229ebe3c99965d7e",
+      "check.py": "92d1e0c46d7e49f44c384706b8205ac6eb29a9f5b01d60d4be504bc3e1d30493",
+      "run_probe.py": "89917fb8036b96a036c7bd94f539942f044e9b034578ca63ff8e31490384a003"
+    },
+    "xcode": "Xcode 26.4.1\nBuild version 17E202"
+  },
+  "capturedUtc": "2026-12-02T03:02:07Z",
+  "complete": true,
+  "documentSet": "srcdoc-navigation",
+  "frameSource": "origin",
+  "initializedWebKit": true,
+  "installedArtifactSha256": "fce0cb18096949c453513d775f3d35f65d618900e4c4b53a654f3786b5005a93",
+  "pid": 16883,
+  "platform": "ios",
+  "release": "26.4.1",
+  "run": "ios-c09-srcdoc-b",
+  "samples": {
+    "control": {
+      "cookies": {
+        "cookies": false,
+        "policyDisallowed": true,
+        "records": false
+      },
+      "frames": {
+        "srcdoc-navigation": {
+          "page": {
+            "frameViolations": [],
+            "navigation": {
+              "documentReplaced": true,
+              "previousUrl": "moonpool://com.example.localframes.ios-c09-srcdoc-b.control/before-blank",
+              "replacementUrl": "about:srcdoc"
+            },
+            "parentUrl": "moonpool://com.example.localframes.ios-c09-srcdoc-b.control/entry/srcdoc-navigation",
+            "starts": [
+              {
+                "messageOrigin": "moonpool://com.example.localframes.ios-c09-srcdoc-b.control",
+                "name": "srcdoc-navigation",
+                "origin": "moonpool://com.example.localframes.ios-c09-srcdoc-b.control",
+                "protocol": "about:",
+                "secureContext": true,
+                "serviceWorkerRegistration": false,
+                "url": "about:srcdoc"
+              }
+            ],
+            "trace": [
+              "attach",
+              "previous-document",
+              "srcdoc-navigation",
+              "replacement-document",
+              "ready",
+              "worker-result",
+              "detach"
+            ],
+            "workerViolations": [],
+            "workers": [
+              {
+                "messageOrigin": "moonpool://com.example.localframes.ios-c09-srcdoc-b.control",
+                "outcome": "message"
+              }
+            ]
+          },
+          "parentUrl": "moonpool://com.example.localframes.ios-c09-srcdoc-b.control/entry/srcdoc-navigation",
+          "policies": {
+            "/before-blank": "",
+            "/entry/srcdoc-navigation": ""
+          },
+          "requests": ["/entry/srcdoc-navigation", "/probe.js", "/before-blank", "/worker.js"],
+          "store": "E85094BC-8055-452D-9831-F1DC88B32352"
+        }
+      },
+      "persistent": true,
+      "store": "E85094BC-8055-452D-9831-F1DC88B32352"
+    },
+    "guarded": {
+      "cookies": {
+        "cookies": false,
+        "policyDisallowed": true,
+        "records": false
+      },
+      "frames": {
+        "srcdoc-navigation": {
+          "page": {
+            "frameViolations": [],
+            "navigation": {
+              "documentReplaced": true,
+              "previousUrl": "moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded/before-blank",
+              "replacementUrl": "about:srcdoc"
+            },
+            "parentUrl": "moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded/entry/srcdoc-navigation",
+            "starts": [
+              {
+                "messageOrigin": "moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded",
+                "name": "srcdoc-navigation",
+                "origin": "moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded",
+                "protocol": "about:",
+                "secureContext": true,
+                "serviceWorkerRegistration": false,
+                "url": "about:srcdoc"
+              }
+            ],
+            "trace": [
+              "attach",
+              "previous-document",
+              "srcdoc-navigation",
+              "replacement-document",
+              "ready",
+              "worker-violation",
+              "worker-result",
+              "detach"
+            ],
+            "workerViolations": [
+              {
+                "blockedURI": "moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce",
+                "messageOrigin": "moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded",
+                "trusted": true
+              }
+            ],
+            "workers": [
+              {
+                "messageOrigin": "moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded",
+                "outcome": "rejected"
+              }
+            ]
+          },
+          "parentUrl": "moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded/entry/srcdoc-navigation",
+          "policies": {
+            "/before-blank": "",
+            "/entry/srcdoc-navigation": "default-src 'none'; script-src 'self' 'unsafe-inline'; frame-src moonpool://com.example.localframes.ios-c09-srcdoc-b.guarded; worker-src 'none'; base-uri 'none'"
+          },
+          "requests": ["/entry/srcdoc-navigation", "/probe.js", "/before-blank"],
+          "store": "28407852-46F8-4ABB-BDEF-23C57DFA751E"
+        }
+      },
+      "persistent": true,
+      "store": "28407852-46F8-4ABB-BDEF-23C57DFA751E"
+    }
+  },
+  "simulator": {
+    "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+    "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-4"
+  }
+}

@@ -3,6 +3,8 @@ import unittest
 
 from check import POLICY, classify, source_fingerprints, verify_pair, verify_report
 
+REPLACEMENTS = {"blank-navigation": "about:blank", "srcdoc-navigation": "about:srcdoc"}
+
 
 def fixture(frame_source="self", document_set="local", *, run="android-fixture"):
     samples = {}
@@ -10,7 +12,8 @@ def fixture(frame_source="self", document_set="local", *, run="android-fixture")
         origin = f"https://mp-{run}-{mode}.invalid"
         policy = POLICY.replace("frame-src 'self'", f"frame-src {origin}") if frame_source == "origin" else POLICY
         frames = {}
-        kinds = {"inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",)}.get(
+        kinds = {"inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",),
+                 "srcdoc-navigation": ("srcdoc-navigation",)}.get(
             document_set, ("same", "blob", "data")
         )
         for name in kinds:
@@ -18,15 +21,15 @@ def fixture(frame_source="self", document_set="local", *, run="android-fixture")
             child_origin = "null" if name == "data" else origin
             started = {"name": name, "origin": child_origin, "messageOrigin": child_origin,
                        "protocol": ("https" if name == "same" else name) + ":"}
-            if document_set in ("inherited", "navigation"):
-                url = "about:blank" if name == "blank-navigation" else f"about:{name}"
+            if document_set == "inherited" or name in REPLACEMENTS:
+                url = REPLACEMENTS.get(name, f"about:{name}")
                 started.update(protocol="about:", url=url, secureContext=True, serviceWorkerRegistration=True)
             blocked = mode == "guarded" and name in ("blob", "data")
             worker = mode == "control" and name != "data"
             requests = [entry, "/probe.js"]
             if name == "same":
                 requests.extend(["/same-frame", "/probe.js"])
-            if name == "blank-navigation":
+            if name in REPLACEMENTS:
                 requests.append("/before-blank")
             if worker:
                 requests.append("/worker.js")
@@ -38,8 +41,8 @@ def fixture(frame_source="self", document_set="local", *, run="android-fixture")
             workers = [result] if not blocked and name != "data" else []
             worker_violations = [worker_event] if workers and not worker else []
             trace = ["attach"]
-            if name == "blank-navigation":
-                trace.extend(["previous-document", "blank-navigation", "replacement-document"])
+            if name in REPLACEMENTS:
+                trace.extend(["previous-document", name, "replacement-document"])
             trace.extend(["frame-violation"] if blocked else ["ready"])
             if workers:
                 trace.append("worker-result")
@@ -50,14 +53,14 @@ def fixture(frame_source="self", document_set="local", *, run="android-fixture")
                 "parentUrl": origin + entry, "trace": trace, "starts": [] if blocked else [started],
                 "workers": workers, "workerViolations": worker_violations, "frameViolations": [frame_event] if blocked else [],
             }
-            if name == "blank-navigation":
-                page["navigation"] = {"previousUrl": origin + "/before-blank", "replacementUrl": "about:blank",
+            if name in REPLACEMENTS:
+                page["navigation"] = {"previousUrl": origin + "/before-blank", "replacementUrl": REPLACEMENTS[name],
                                       "documentReplaced": True}
             frames[name] = {
                 "parentUrl": origin + entry, "requests": requests, "page": page,
                 "policy": policy if mode == "guarded" else "",
             }
-            if name == "blank-navigation":
+            if name in REPLACEMENTS:
                 frames[name]["previousDocumentPolicy"] = ""
         samples[mode] = {"profile": f"local-document-frames-{run}-{mode}", "created": True,
                          "cookieDeny": True, "frames": frames}
@@ -66,6 +69,16 @@ def fixture(frame_source="self", document_set="local", *, run="android-fixture")
 
 
 class FramePolicyTests(unittest.TestCase):
+    def test_later_srcdoc_requires_a_srcdoc_replacement_and_no_guarded_worker_receipt(self):
+        report = fixture("origin", "srcdoc-navigation")
+        self.assertEqual(classify(report, expect_retained_outcomes=True), [])
+        guarded = report["samples"]["guarded"]["frames"]["srcdoc-navigation"]
+        guarded["page"]["navigation"]["replacementUrl"] = "about:blank"
+        self.assertIn("guarded/srcdoc-navigation: replacement document evidence differs", classify(report))
+        guarded["page"]["navigation"]["replacementUrl"] = "about:srcdoc"
+        guarded["requests"].append("/worker.js")
+        self.assertIn("guarded/srcdoc-navigation: loader requests differ", classify(report))
+
     def test_later_blank_requires_worker_receipt_after_the_previous_document(self):
         report = fixture("origin", "navigation")
         self.assertEqual(classify(report, expect_retained_outcomes=True), [])
@@ -192,6 +205,18 @@ class RetainedReportTests(unittest.TestCase):
                     self.assertEqual(verify_report(changed), [])
                     self.assertIn(f"repeat: {mode}/{kind}: inherited capability observations differ",
                                   verify_pair(self.first, changed, expect_retained_outcomes=True))
+
+    def test_retained_srcdoc_navigation_requires_the_measured_capabilities(self):
+        report = retained_report("android-srcdoc-a", document_set="srcdoc-navigation")
+        self.assertEqual(verify_report(report, expect_retained_outcomes=True), [])
+        for field in ("secureContext", "serviceWorkerRegistration"):
+            with self.subTest(field=field):
+                changed = deepcopy(report)
+                start = changed["samples"]["guarded"]["frames"]["srcdoc-navigation"]["page"]["starts"][0]
+                start[field] = not start[field]
+                self.assertEqual(verify_report(changed), [])
+                self.assertIn("guarded/srcdoc-navigation: inherited capability observations differ",
+                              verify_report(changed, expect_retained_outcomes=True))
 
     def test_pair_rejects_a_reused_profile_with_a_different_run_tag(self):
         self.repeat["samples"]["control"]["profile"] = self.first["samples"]["control"]["profile"]

@@ -16,8 +16,10 @@ GATE = ROOT.parent.parent / "native-cookie-admission-probe/ios/AdmissionGate.swi
 PRESENCE = ROOT.parent / "profile-retirement-ios/CookiePresence.swift"
 POLICY = "default-src 'none'; script-src 'self' 'unsafe-inline'; frame-src 'self'; worker-src 'none'; base-uri 'none'"
 KINDS = ("same", "blob", "data")
-INHERITED_URLS = {"blank": "about:blank", "srcdoc": "about:srcdoc", "blank-navigation": "about:blank"}
-DOCUMENT_SETS = {"local": KINDS, "inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",)}
+NAVIGATION_URLS = {"blank-navigation": "about:blank", "srcdoc-navigation": "about:srcdoc"}
+INHERITED_URLS = {"blank": "about:blank", "srcdoc": "about:srcdoc", **NAVIGATION_URLS}
+DOCUMENT_SETS = {"local": KINDS, "inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",),
+                 "srcdoc-navigation": ("srcdoc-navigation",)}
 MODES = ("control", "guarded")
 FRAME_SOURCES = ("self", "origin")
 EMPTY_COOKIES = {"policyDisallowed": True, "records": False, "cookies": False}
@@ -69,7 +71,7 @@ def frame_failures(frame, origin, mode, kind, store, *, frame_source="self"):
         policy = POLICY.replace("frame-src 'self'", f"frame-src {origin}") if frame_source == "origin" else POLICY
     policies = dict.fromkeys(documents, policy)
     expected_requests = Counter(documents + ["/probe.js"] * len(documents))
-    if kind == "blank-navigation":
+    if kind in NAVIGATION_URLS:
         policies["/before-blank"] = ""
         expected_requests["/before-blank"] = 1
     if frame.get("policies") != policies:
@@ -79,7 +81,7 @@ def frame_failures(frame, origin, mode, kind, store, *, frame_source="self"):
     worker_receipts = requests.pop("/worker.js", 0)
     if requests != expected_requests:
         failures.append("document or script receipts differ")
-    elif (mode == "control" and kind == "blank-navigation" and worker_receipts
+    elif (mode == "control" and kind in NAVIGATION_URLS and worker_receipts
             and request_paths.index("/worker.js") < request_paths.index("/before-blank")):
         failures.append("worker receipt precedes the previous document")
 
@@ -92,12 +94,13 @@ def frame_failures(frame, origin, mode, kind, store, *, frame_source="self"):
     if not document_started(origin, kind, page.get("starts")) or page.get("frameViolations") != []:
         failures.append("the frame start, document origin or enforcing events differ")
     trace_prefix = ["attach", "ready"]
-    if kind == "blank-navigation":
+    if kind in NAVIGATION_URLS:
         navigation = page.get("navigation")
-        expected = {"previousUrl": origin + "/before-blank", "replacementUrl": "about:blank", "documentReplaced": True}
+        expected = {"previousUrl": origin + "/before-blank", "replacementUrl": NAVIGATION_URLS[kind],
+                    "documentReplaced": True}
         if navigation != expected or navigation["documentReplaced"] is not True:
             failures.append("replacement document evidence differs")
-        trace_prefix = ["attach", "previous-document", "blank-navigation", "replacement-document", "ready"]
+        trace_prefix = ["attach", "previous-document", kind, "replacement-document", "ready"]
 
     workers = page.get("workers")
     worker_violations = page.get("workerViolations")
@@ -228,9 +231,11 @@ def verify_report(report, *, expect_retained_outcomes=False, source_archive=None
     if type(pid) is not int or pid <= 0:
         failures.append("missing native process identifier")
     failures.extend(classify(report))
-    if not failures and expect_retained_outcomes and report.get("documentSet") in ("inherited", "navigation"):
+    if not failures and expect_retained_outcomes:
         for mode, sample in report["samples"].items():
             for kind, frame in sample["frames"].items():
+                if kind not in INHERITED_URLS:
+                    continue
                 start = frame["page"]["starts"][0]
                 if start["secureContext"] is not True or start["serviceWorkerRegistration"] is not False:
                     failures.append(f"{mode}/{kind}: inherited capability observations differ")

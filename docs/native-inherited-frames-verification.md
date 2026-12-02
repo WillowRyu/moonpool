@@ -140,3 +140,46 @@ case with zero worker script receipts. The initial `about:blank` and
 [iOS reviewed repeat](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-blank-navigation-review-repeat.json),
 [Android inherited-frame recheck](../experiments/native-cookie-paths-probe/local-document-frames/results/android-inherited-document-frames-review-recheck.json),
 [iOS inherited-frame recheck](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-inherited-document-frames-review-recheck.json)
+
+The reviewed navigation and inherited-frame rechecks replay using their
+archived Android and iOS build inputs.
+[Reviewed source archive](../experiments/native-cookie-paths-probe/local-document-frames/results/local-document-frames-blank-navigation-review-sources.zip)
+
+## Later navigation to srcdoc
+
+The same fixture loads a marked same-origin response in an iframe, then
+sets `srcdoc` on the attached element. The new HTML contains its own
+marker. The parent checks the marker, the `about:srcdoc` URL and a
+different `Document` object before adding the worker probe. The loader
+records the previous response with no CSP. The guarded parent carries the
+explicit local origin in `frame-src` and `worker-src 'none'`.
+[HTML iframe navigation](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element),
+[CSP inheritance](https://www.w3.org/TR/CSP3/#csp-inheriting-to-avoid-bypasses)
+
+The retained verifier checks the document sequence, the child's actual
+origin, the worker outcome and the loader's receipts. The control's worker
+script receipt must come after the previous document receipt. A guarded
+worker refusal requires an enforcing `worker-src` event and zero worker
+script receipts. This case concerns SPEC §8 and §9.
+
+Two runs per platform passed on Android 17 / WebView 145.0.7632.218 and
+iOS 26.4.1. In all eight samples, the replacement inherited the parent's
+origin. Each of the four control workers returned its marker after one
+script receipt. Each of the four guarded workers was rejected with a
+trusted enforcing event and zero worker script receipts. These runs used
+fresh, cookie-denied fixture stores.
+[Android report](../experiments/native-cookie-paths-probe/local-document-frames/results/android-srcdoc-navigation.json),
+[Android repeat](../experiments/native-cookie-paths-probe/local-document-frames/results/android-srcdoc-navigation-repeat.json),
+[iOS report](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-srcdoc-navigation.json),
+[iOS repeat](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-srcdoc-navigation-repeat.json)
+
+The retained checks also require a secure context and the platform's
+observed service-worker registration method availability. Android
+reports it available and the tested iOS custom-scheme context reports
+it unavailable. Both platforms replay from the same source archive.
+[Srcdoc navigation source archive](../experiments/native-cookie-paths-probe/local-document-frames/results/local-document-frames-srcdoc-navigation-sources.zip)
+
+Both artifacts also pass a fresh run of the existing `about:blank`
+replacement case.
+[Android recheck](../experiments/native-cookie-paths-probe/local-document-frames/results/android-blank-navigation-srcdoc-recheck.json),
+[iOS recheck](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-blank-navigation-srcdoc-recheck.json)
