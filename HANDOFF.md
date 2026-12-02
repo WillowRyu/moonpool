@@ -77,11 +77,13 @@
 > Two later srcdoc runs per platform confirm replacement of an existing
 > iframe document and inherited worker refusal with zero script receipts.
 > Both artifacts also pass a fresh later about:blank check.
+> The maintainer requested cleanup of both dedicated devices and the
+> temporary outputs. Recreate dedicated devices before a new collection.
 > Continue at the remaining document and locality controls, the common policy
 > decision and production writer ownership. T38/T39 track loader integration.
 > Read docs/ios-profile-retirement-verification.md.
 > C09–C12 and final contract approval remain.
-> Native progress is 6/44. Both devices stopped.
+> Native progress is 6/44.
 > Read docs/native-cookie-c04-broker-verification.md and ADR 0028.
 > Document-generation design direction selected on 2026-11-02; see accepted ADR 0024.
 > T30/T31 detailed wire/bootstrap/lifetime contracts remain open; T32 not started.
@@ -199,6 +201,21 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-02 checkpoint — C09 device and temporary output cleanup
+
+The maintainer requested cleanup of the two dedicated devices and
+temporary outputs. The Android Moonpool AVD and its registration file
+went to the macOS Trash. CoreSimulator deleted the Moonpool Cookie
+Suppression device. The other emulator registrations and simulator
+states were verified after removal.
+
+Forty temporary files and directories went to the Trash, including
+the latest duplicate raw captures, build products, and device
+ownership and log folders. The eight December 2 retained reports
+were checked against their raw captures before cleanup and replayed
+offline afterward. Older local captures are retained. Recreate
+dedicated devices and rebuild before another native collection.
 
 ## 2026-12-02 checkpoint — C09 later navigation to srcdoc
 
