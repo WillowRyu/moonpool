@@ -19,7 +19,9 @@ KINDS = ("same", "blob", "data")
 NAVIGATION_URLS = {"blank-navigation": "about:blank", "srcdoc-navigation": "about:srcdoc"}
 INHERITED_URLS = {"blank": "about:blank", "srcdoc": "about:srcdoc", **NAVIGATION_URLS}
 DOCUMENT_SETS = {"local": KINDS, "inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",),
-                 "srcdoc-navigation": ("srcdoc-navigation",)}
+                 "srcdoc-navigation": ("srcdoc-navigation",), "shared-worker": ("same", "shared-worker")}
+SERVED_FRAMES = {"same": "/same-frame", "shared-worker": "/shared-worker-frame"}
+SHARED_SCRIPT = "/shared-worker.js"
 MODES = ("control", "guarded")
 FRAME_SOURCES = ("self", "origin")
 EMPTY_COOKIES = {"policyDisallowed": True, "records": False, "cookies": False}
@@ -46,8 +48,13 @@ def document_started(origin, kind, starts):
     if not isinstance(starts, list) or len(starts) != 1 or not isinstance(starts[0], dict):
         return False
     child_origin = "null" if kind == "data" else origin
-    protocol = "moonpool:" if kind == "same" else kind + ":"
+    protocol = "moonpool:" if kind in SERVED_FRAMES else kind + ":"
     expected = {"name": kind, "protocol": protocol, "origin": child_origin, "messageOrigin": child_origin}
+    if kind == "shared-worker":
+        available = starts[0].get("sharedWorkerAvailable")
+        if type(available) is not bool or starts[0].get("secureContext") is not True:
+            return False
+        expected.update(url=origin + SERVED_FRAMES[kind], secureContext=True, sharedWorkerAvailable=available)
     if kind in INHERITED_URLS:
         secure = starts[0].get("secureContext")
         service_worker = starts[0].get("serviceWorkerRegistration")
@@ -58,6 +65,13 @@ def document_started(origin, kind, starts):
     return starts == [expected]
 
 
+def shared_worker_available(page):
+    starts = page.get("starts")
+    if isinstance(starts, list) and len(starts) == 1 and isinstance(starts[0], dict):
+        return starts[0].get("sharedWorkerAvailable")
+    return None
+
+
 def frame_failures(frame, origin, mode, kind, store, *, frame_source="self"):
     page = frame.get("page", {})
     entry = f"/entry/{kind}"
@@ -65,7 +79,7 @@ def frame_failures(frame, origin, mode, kind, store, *, frame_source="self"):
         return ["parent document or store binding differs"]
 
     failures = []
-    documents = [entry, "/same-frame"] if kind == "same" else [entry]
+    documents = [entry, SERVED_FRAMES[kind]] if kind in SERVED_FRAMES else [entry]
     policy = ""
     if mode == "guarded":
         policy = POLICY.replace("frame-src 'self'", f"frame-src {origin}") if frame_source == "origin" else POLICY
@@ -78,12 +92,16 @@ def frame_failures(frame, origin, mode, kind, store, *, frame_source="self"):
         failures.append("document response policies differ")
     request_paths = frame.get("requests", [])
     requests = Counter(request_paths)
-    worker_receipts = requests.pop("/worker.js", 0)
+    script = SHARED_SCRIPT if kind == "shared-worker" else "/worker.js"
+    worker_receipts = requests.pop(script, 0)
     if requests != expected_requests:
         failures.append("document or script receipts differ")
     elif (mode == "control" and kind in NAVIGATION_URLS and worker_receipts
-            and request_paths.index("/worker.js") < request_paths.index("/before-blank")):
+            and request_paths.index(script) < request_paths.index("/before-blank")):
         failures.append("worker receipt precedes the previous document")
+    elif (kind == "shared-worker" and worker_receipts
+            and request_paths.index(script) < request_paths.index(SERVED_FRAMES[kind])):
+        failures.append("shared worker receipt precedes the child document")
 
     refused = kind == "data" or (kind == "blob" and frame_source == "origin")
     if mode == "guarded" and refused:
@@ -113,10 +131,12 @@ def frame_failures(frame, origin, mode, kind, store, *, frame_source="self"):
             failures.append("the data frame made an unexpected worker attempt")
     else:
         worker_signals.append("worker-result")
-        if mode == "guarded":
+        unavailable = kind == "shared-worker" and shared_worker_available(page) is False
+        if mode == "guarded" and not unavailable:
             worker_signals.append("worker-violation")
         if (len(workers) != 1
-                or not worker_evidence(workers[0], worker_violations, origin, mode, receipts=worker_receipts)):
+                or not worker_evidence(workers[0], worker_violations, origin, mode, receipts=worker_receipts,
+                                       script=script, unavailable=unavailable)):
             failures.append("the worker outcome lacks matching evidence")
     if (trace[:len(trace_prefix)] != trace_prefix or trace[-1:] != ["detach"]
             or Counter(trace[len(trace_prefix):-1]) != Counter(worker_signals)):
@@ -144,6 +164,7 @@ def classify(report):
 
     failures = []
     stores = set()
+    capabilities = {}
     for mode in MODES:
         sample = samples[mode]
         store = sample.get("store", "")
@@ -167,15 +188,21 @@ def classify(report):
         for kind in kinds:
             failures.extend(f"{mode}/{kind}: {failure}"
                             for failure in frame_failures(frames[kind], origin, mode, kind, store, frame_source=frame_source))
+        if document_set == "shared-worker":
+            capabilities[mode] = shared_worker_available(frames["shared-worker"].get("page", {}))
+    if document_set == "shared-worker" and capabilities.get("control") is not capabilities.get("guarded"):
+        failures.append("SharedWorker availability differs between the control and guarded frames")
     return failures
 
 
-def worker_evidence(worker, events, origin, mode, *, receipts):
+def worker_evidence(worker, events, origin, mode, *, receipts, script="/worker.js", unavailable=False):
     if worker.get("messageOrigin") != origin:
         return False
     outcome = worker.get("outcome")
+    if unavailable:
+        return outcome == "unavailable" and receipts == 0 and events == [] and "constructorError" not in worker
     if mode == "control":
-        return outcome == "message" and receipts == 1 and events == []
+        return outcome == "message" and receipts == 1 and events == [] and "constructorError" not in worker
 
     if outcome != "rejected" or receipts != 0 or not isinstance(events, list) or len(events) != 1:
         return False
@@ -184,7 +211,7 @@ def worker_evidence(worker, events, origin, mode, *, receipts):
         event.get("directive") == "worker-src"
         and event.get("disposition") == "enforce"
         and event.get("trusted") is True
-        and event.get("blockedURI") == origin + "/worker.js"
+        and event.get("blockedURI") == origin + script
         and event.get("messageOrigin") == origin
     )
 
@@ -262,6 +289,13 @@ def verify_pair(first, repeat, *, expect_retained_outcomes=False, source_archive
         failures.append("frame sources differ across runs")
     if first.get("documentSet", "local") != repeat.get("documentSet", "local"):
         failures.append("document sets differ across runs")
+    elif first.get("documentSet") == "shared-worker":
+        availability = {
+            shared_worker_available(report["samples"]["control"]["frames"]["shared-worker"]["page"])
+            for report in (first, repeat)
+        }
+        if len(availability) != 1:
+            failures.append("SharedWorker availability differs across runs")
     return failures
 
 

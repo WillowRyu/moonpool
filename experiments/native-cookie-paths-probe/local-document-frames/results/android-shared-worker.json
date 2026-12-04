@@ -1,0 +1,161 @@
+{
+  "build": {
+    "artifactSha256": "c1315640c7ea8d7ed888a222dbccb2fb7930da03a5364031a19acfdf5c7da2b0",
+    "sources": {
+      "../../android-origin-probe/gradle/wrapper/gradle-wrapper.jar": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+      "../../android-origin-probe/gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
+      "../../android-origin-probe/gradlew": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "android/app/build.gradle": "205437f3ee01d70012ac3a3b425c52957609ea12d54389b7eb5135e3977debd3",
+      "android/app/src/main/AndroidManifest.xml": "614bad937dead06f45d81b2e9945321f604a645fea7e222463b4700475922c92",
+      "android/app/src/main/java/org/moonpool/localdocumentframes/LocalDocumentFramesActivity.java": "b2608fa45a31ed4c9644a685c4cc7f86f46f1d6c10d4190dca80e4e1f5226f4a",
+      "android/build.gradle": "6e94fd7d3deb45d681a1a2c33d78e47bfcabcfcfbbebc9edc156791d292006d9",
+      "android/gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "android/settings.gradle": "e0a2ca7ed349d62af64522f6abf1b2363565bd9a69f0d17cf3c12ddb0ea4f71b",
+      "assets/probe.js": "76bdbe00d2086c60b3d1242b9075f4ea209043ce3f165643859fd6d042c937f7",
+      "assets/worker.js": "204a69d381970674448963f0f70ee28f5468f4030ba37ac317a5edfe2fc79ad6",
+      "check.py": "e60fe913a6d9bb17aaadd127650942c09f605cd9385cede92d687438b2a84db2",
+      "run_probe.py": "fa9f543b77755a56e538372a71babcbd767756716fbf1deb2a6336f3d53ed274"
+    }
+  },
+  "capturedUtc": "2026-12-04T08:45:03Z",
+  "complete": true,
+  "documentSet": "shared-worker",
+  "frameSource": "origin",
+  "installedArtifactSha256": "c1315640c7ea8d7ed888a222dbccb2fb7930da03a5364031a19acfdf5c7da2b0",
+  "pid": 3330,
+  "provider": "145.0.7632.218",
+  "release": "17",
+  "run": "android-shared-worker",
+  "samples": {
+    "control": {
+      "cookieDeny": true,
+      "created": true,
+      "frames": {
+        "same": {
+          "page": {
+            "frameViolations": [],
+            "parentUrl": "https://mp-android-shared-worker-control.invalid/entry/same",
+            "starts": [
+              {
+                "messageOrigin": "https://mp-android-shared-worker-control.invalid",
+                "name": "same",
+                "origin": "https://mp-android-shared-worker-control.invalid",
+                "protocol": "https:"
+              }
+            ],
+            "trace": ["attach", "ready", "worker-result", "detach"],
+            "workerViolations": [],
+            "workers": [
+              {
+                "messageOrigin": "https://mp-android-shared-worker-control.invalid",
+                "outcome": "message"
+              }
+            ]
+          },
+          "parentUrl": "https://mp-android-shared-worker-control.invalid/entry/same",
+          "policy": "",
+          "requests": ["/entry/same", "/probe.js", "/same-frame", "/probe.js", "/worker.js"]
+        },
+        "shared-worker": {
+          "page": {
+            "frameViolations": [],
+            "parentUrl": "https://mp-android-shared-worker-control.invalid/entry/shared-worker",
+            "starts": [
+              {
+                "messageOrigin": "https://mp-android-shared-worker-control.invalid",
+                "name": "shared-worker",
+                "origin": "https://mp-android-shared-worker-control.invalid",
+                "protocol": "https:",
+                "secureContext": true,
+                "sharedWorkerAvailable": false,
+                "url": "https://mp-android-shared-worker-control.invalid/shared-worker-frame"
+              }
+            ],
+            "trace": ["attach", "ready", "worker-result", "detach"],
+            "workerViolations": [],
+            "workers": [
+              {
+                "messageOrigin": "https://mp-android-shared-worker-control.invalid",
+                "outcome": "unavailable"
+              }
+            ]
+          },
+          "parentUrl": "https://mp-android-shared-worker-control.invalid/entry/shared-worker",
+          "policy": "",
+          "requests": ["/entry/shared-worker", "/probe.js", "/shared-worker-frame", "/probe.js"]
+        }
+      },
+      "profile": "local-document-frames-android-shared-worker-control"
+    },
+    "guarded": {
+      "cookieDeny": true,
+      "created": true,
+      "frames": {
+        "same": {
+          "page": {
+            "frameViolations": [],
+            "parentUrl": "https://mp-android-shared-worker-guarded.invalid/entry/same",
+            "starts": [
+              {
+                "messageOrigin": "https://mp-android-shared-worker-guarded.invalid",
+                "name": "same",
+                "origin": "https://mp-android-shared-worker-guarded.invalid",
+                "protocol": "https:"
+              }
+            ],
+            "trace": ["attach", "ready", "worker-violation", "worker-result", "detach"],
+            "workerViolations": [
+              {
+                "blockedURI": "https://mp-android-shared-worker-guarded.invalid/worker.js",
+                "directive": "worker-src",
+                "disposition": "enforce",
+                "messageOrigin": "https://mp-android-shared-worker-guarded.invalid",
+                "trusted": true
+              }
+            ],
+            "workers": [
+              {
+                "messageOrigin": "https://mp-android-shared-worker-guarded.invalid",
+                "outcome": "rejected"
+              }
+            ]
+          },
+          "parentUrl": "https://mp-android-shared-worker-guarded.invalid/entry/same",
+          "policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; frame-src https://mp-android-shared-worker-guarded.invalid; worker-src 'none'; base-uri 'none'",
+          "requests": ["/entry/same", "/probe.js", "/same-frame", "/probe.js"]
+        },
+        "shared-worker": {
+          "page": {
+            "frameViolations": [],
+            "parentUrl": "https://mp-android-shared-worker-guarded.invalid/entry/shared-worker",
+            "starts": [
+              {
+                "messageOrigin": "https://mp-android-shared-worker-guarded.invalid",
+                "name": "shared-worker",
+                "origin": "https://mp-android-shared-worker-guarded.invalid",
+                "protocol": "https:",
+                "secureContext": true,
+                "sharedWorkerAvailable": false,
+                "url": "https://mp-android-shared-worker-guarded.invalid/shared-worker-frame"
+              }
+            ],
+            "trace": ["attach", "ready", "worker-result", "detach"],
+            "workerViolations": [],
+            "workers": [
+              {
+                "messageOrigin": "https://mp-android-shared-worker-guarded.invalid",
+                "outcome": "unavailable"
+              }
+            ]
+          },
+          "parentUrl": "https://mp-android-shared-worker-guarded.invalid/entry/shared-worker",
+          "policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; frame-src https://mp-android-shared-worker-guarded.invalid; worker-src 'none'; base-uri 'none'",
+          "requests": ["/entry/shared-worker", "/probe.js", "/shared-worker-frame", "/probe.js"]
+        }
+      },
+      "profile": "local-document-frames-android-shared-worker-guarded"
+    }
+  },
+  "sdk": 37
+}

@@ -4,6 +4,33 @@ from check import POLICY, frame_failures, frame_refusal, worker_evidence
 
 
 class FrameRefusalTests(unittest.TestCase):
+    def test_supported_shared_worker_refusal_needs_its_own_policy_event_and_zero_receipts(self):
+        origin = "moonpool://com.example.localframes.ios-test.guarded"
+        entry = "/entry/shared-worker"
+        child = "/shared-worker-frame"
+        script = "/shared-worker.js"
+        event = {"directive": "worker-src", "disposition": "enforce", "trusted": True,
+                 "blockedURI": origin + script, "messageOrigin": origin}
+        page = {
+            "parentUrl": origin + entry,
+            "starts": [{"name": "shared-worker", "protocol": "moonpool:", "origin": origin, "messageOrigin": origin,
+                        "url": origin + child, "secureContext": True, "sharedWorkerAvailable": True}],
+            "workers": [{"outcome": "rejected", "messageOrigin": origin, "constructorError": "SecurityError"}],
+            "workerViolations": [event], "frameViolations": [],
+            "trace": ["attach", "ready", "worker-result", "worker-violation", "detach"],
+        }
+        frame = {"parentUrl": origin + entry, "store": "selected", "policies": {entry: POLICY, child: POLICY},
+                 "requests": [entry, "/probe.js", child, "/probe.js"], "page": page}
+        self.assertEqual(frame_failures(frame, origin, "guarded", "shared-worker", "selected"), [])
+
+        event["blockedURI"] = origin + "/worker.js"
+        self.assertIn("the worker outcome lacks matching evidence",
+                      frame_failures(frame, origin, "guarded", "shared-worker", "selected"))
+        event["blockedURI"] = origin + script
+        frame["requests"].append(script)
+        self.assertIn("the worker outcome lacks matching evidence",
+                      frame_failures(frame, origin, "guarded", "shared-worker", "selected"))
+
     def test_silent_data_frame_does_not_prove_a_policy_refusal(self):
         page = {"starts": [], "workers": [], "workerViolations": [], "frameViolations": [],
                 "trace": ["attach", "detach"]}

@@ -34,6 +34,7 @@ private struct FixtureError: LocalizedError {
 
         let path = url.path
         let isDocument = path == "/entry/\(kind)" || (kind == "same" && path == "/same-frame")
+            || (kind == "shared-worker" && path == "/shared-worker-frame")
         let beforeBlank = (kind == "blank-navigation" || kind == "srcdoc-navigation") && path == "/before-blank"
         var headers = ["Cache-Control": "no-store"]
         let data: Data
@@ -185,11 +186,13 @@ private struct FixtureError: LocalizedError {
             case "inherited": kinds = ["blank", "srcdoc"]
             case "navigation": kinds = ["blank-navigation"]
             case "srcdoc-navigation": kinds = ["srcdoc-navigation"]
+            case "shared-worker": kinds = ["same", "shared-worker"]
             default: throw FixtureError("Invalid document set")
             }
             let fixtures = Bundle.main.bundleURL.appendingPathComponent("Fixtures")
+            let worker = try Data(contentsOf: fixtures.appendingPathComponent("worker.js"))
             let assets = ["/probe.js": try Data(contentsOf: fixtures.appendingPathComponent("probe.js")),
-                          "/worker.js": try Data(contentsOf: fixtures.appendingPathComponent("worker.js"))]
+                          "/worker.js": worker, "/shared-worker.js": worker]
             for mode in ["control", "guarded"] {
                 samples[mode] = try await measure(mode: mode, kinds: kinds, assets: assets)
             }

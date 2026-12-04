@@ -4,6 +4,7 @@ const OBSERVATION_WINDOW_MS = 6500;
 async function frameDocument(name) {
   const origin = window.origin;
   const protocol = window.location.protocol;
+  const shared = name === 'shared-worker';
   const ready = { type: 'ready', name, origin, protocol };
   if (['blank', 'srcdoc', 'blank-navigation', 'srcdoc-navigation'].includes(name)) {
     Object.assign(ready, {
@@ -12,12 +13,25 @@ async function frameDocument(name) {
       serviceWorkerRegistration: typeof navigator.serviceWorker?.register === 'function',
     });
   }
+  if (shared) {
+    Object.assign(ready, {
+      url: window.location.href,
+      secureContext: window.isSecureContext,
+      sharedWorkerAvailable: typeof SharedWorker === 'function',
+    });
+  }
   parent.postMessage(ready, '*');
   if (name === 'data') {
     return;
   }
 
-  const script = new URL('/worker.js', origin).href;
+  if (shared && !ready.sharedWorkerAvailable) {
+    parent.postMessage({ type: 'worker-result', name, outcome: 'unavailable' }, '*');
+    return;
+  }
+
+  const script = new URL(shared ? '/shared-worker.js' : '/worker.js', origin).href;
+  const marker = shared ? 'local-frame-shared-worker' : 'local-frame-worker';
   document.addEventListener('securitypolicyviolation', (event) => {
     if (event.effectiveDirective === 'worker-src') {
       parent.postMessage(
@@ -35,26 +49,41 @@ async function frameDocument(name) {
       );
     }
   });
-  const outcome = await new Promise((resolve) => {
+  const result = await new Promise((resolve) => {
     let worker;
     try {
-      worker = new Worker(script);
-    } catch {
-      resolve('rejected');
+      worker = shared ? new SharedWorker(script) : new Worker(script);
+    } catch (error) {
+      resolve(
+        shared ? { outcome: 'rejected', constructorError: error.name } : { outcome: 'rejected' },
+      );
       return;
     }
-    function finish(result) {
+    const channel = shared ? worker.port : worker;
+    let finished = false;
+    function finish(outcome) {
+      if (finished) {
+        return;
+      }
+      finished = true;
       clearTimeout(deadline);
-      worker.terminate();
-      resolve(result);
+      if (shared) {
+        channel.close();
+      } else {
+        worker.terminate();
+      }
+      resolve({ outcome });
     }
     const deadline = setTimeout(() => finish('timeout'), 4500);
-    worker.addEventListener('message', (message) =>
-      finish(message.data === 'local-frame-worker' ? 'message' : 'unexpected-message'),
+    channel.addEventListener('message', (message) =>
+      finish(message.data === marker ? 'message' : 'unexpected-message'),
     );
     worker.addEventListener('error', () => finish('rejected'));
+    if (shared) {
+      channel.start();
+    }
   });
-  parent.postMessage({ type: 'worker-result', name, outcome }, '*');
+  parent.postMessage({ type: 'worker-result', name, ...result }, '*');
 }
 
 function insertFrameScript(child, source) {
@@ -118,7 +147,9 @@ async function attachAndNavigate(frame, previousUrl, state, kind) {
 
 (async () => {
   if (window !== window.parent) {
-    await frameDocument('same');
+    await frameDocument(
+      window.location.pathname === '/shared-worker-frame' ? 'shared-worker' : 'same',
+    );
     return;
   }
 
@@ -130,6 +161,7 @@ async function attachAndNavigate(frame, previousUrl, state, kind) {
     const replacesDocument = kind === 'blank-navigation' || kind === 'srcdoc-navigation';
     const url = {
       same: () => `${window.origin}/same-frame`,
+      'shared-worker': () => `${window.origin}/shared-worker-frame`,
       blob: () => URL.createObjectURL(new Blob([html], { type: 'text/html' })),
       data: () => `data:text/html;charset=utf-8,${encodeURIComponent(html)}`,
       'blank-navigation': () => previousUrl,
@@ -164,14 +196,25 @@ async function attachAndNavigate(frame, previousUrl, state, kind) {
             serviceWorkerRegistration: data.serviceWorkerRegistration,
           });
         }
+        if (kind === 'shared-worker') {
+          Object.assign(start, {
+            url: data.url,
+            secureContext: data.secureContext,
+            sharedWorkerAvailable: data.sharedWorkerAvailable,
+          });
+        }
         state.starts.push(start);
         state.trace.push('ready');
       }
       if (data.type === 'worker-result') {
-        state.workers.push({
+        const worker = {
           outcome: data.outcome,
           messageOrigin: event.origin,
-        });
+        };
+        if (kind === 'shared-worker' && data.constructorError !== undefined) {
+          worker.constructorError = data.constructorError;
+        }
+        state.workers.push(worker);
         state.trace.push('worker-result');
       }
       if (data.type === 'worker-violation') {

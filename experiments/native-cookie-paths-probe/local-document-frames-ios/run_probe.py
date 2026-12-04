@@ -66,7 +66,7 @@ def sim(*parts, **options):
 def owned_device(owner_path):
     owner = json.loads(owner_path.read_text())
     device = owner["owned"]
-    if device in owner["protected"] or owner["name"] != "Moonpool Cookie Suppression":
+    if device in owner["protected"] or owner["name"] not in ("Moonpool Cookie Suppression", "Moonpool C10 Retirement"):
         raise RuntimeError("The requested simulator is not the owned Moonpool fixture")
     devices = json.loads(sim("list", "devices", "available", "-j").stdout)["devices"]
     for runtime, entries in devices.items():

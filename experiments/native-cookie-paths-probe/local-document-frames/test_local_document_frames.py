@@ -6,17 +6,19 @@ from check import POLICY, classify, source_fingerprints, verify_pair, verify_rep
 REPLACEMENTS = {"blank-navigation": "about:blank", "srcdoc-navigation": "about:srcdoc"}
 
 
-def fixture(frame_source="self", document_set="local", *, run="android-fixture"):
+def fixture(frame_source="self", document_set="local", *, run="android-fixture", shared_available=True):
     samples = {}
     for mode in ("control", "guarded"):
         origin = f"https://mp-{run}-{mode}.invalid"
         policy = POLICY.replace("frame-src 'self'", f"frame-src {origin}") if frame_source == "origin" else POLICY
         frames = {}
         kinds = {"inherited": ("blank", "srcdoc"), "navigation": ("blank-navigation",),
-                 "srcdoc-navigation": ("srcdoc-navigation",)}.get(
+                 "srcdoc-navigation": ("srcdoc-navigation",), "shared-worker": ("same", "shared-worker")}.get(
             document_set, ("same", "blob", "data")
         )
         for name in kinds:
+            shared = name == "shared-worker"
+            script = "/shared-worker.js" if shared else "/worker.js"
             entry = f"/entry/{name}"
             child_origin = "null" if name == "data" else origin
             started = {"name": name, "origin": child_origin, "messageOrigin": child_origin,
@@ -24,22 +26,29 @@ def fixture(frame_source="self", document_set="local", *, run="android-fixture")
             if document_set == "inherited" or name in REPLACEMENTS:
                 url = REPLACEMENTS.get(name, f"about:{name}")
                 started.update(protocol="about:", url=url, secureContext=True, serviceWorkerRegistration=True)
+            if shared:
+                started.update(protocol="https:", url=origin + "/shared-worker-frame", secureContext=True,
+                               sharedWorkerAvailable=shared_available)
             blocked = mode == "guarded" and name in ("blob", "data")
-            worker = mode == "control" and name != "data"
+            worker = mode == "control" and name != "data" and (not shared or shared_available)
             requests = [entry, "/probe.js"]
             if name == "same":
                 requests.extend(["/same-frame", "/probe.js"])
+            if shared:
+                requests.extend(["/shared-worker-frame", "/probe.js"])
             if name in REPLACEMENTS:
                 requests.append("/before-blank")
             if worker:
-                requests.append("/worker.js")
+                requests.append(script)
             frame_event = {"directive": "frame-src", "disposition": "enforce",
                            "scheme": None if name == "data" else name, "trusted": True}
             worker_event = {"directive": "worker-src", "disposition": "enforce",
-                            "blockedURI": origin + "/worker.js", "trusted": True, "messageOrigin": origin}
+                            "blockedURI": origin + script, "trusted": True, "messageOrigin": origin}
             result = {"outcome": "message" if worker else "rejected", "messageOrigin": origin}
+            if shared and not shared_available:
+                result["outcome"] = "unavailable"
             workers = [result] if not blocked and name != "data" else []
-            worker_violations = [worker_event] if workers and not worker else []
+            worker_violations = [worker_event] if workers and result["outcome"] == "rejected" else []
             trace = ["attach"]
             if name in REPLACEMENTS:
                 trace.extend(["previous-document", name, "replacement-document"])
@@ -69,6 +78,17 @@ def fixture(frame_source="self", document_set="local", *, run="android-fixture")
 
 
 class FramePolicyTests(unittest.TestCase):
+    def test_shared_worker_absence_requires_both_frames_and_a_working_dedicated_control(self):
+        report = fixture("origin", "shared-worker", shared_available=False)
+        self.assertEqual(classify(report, expect_retained_outcomes=True), [])
+        guarded = report["samples"]["guarded"]["frames"]["shared-worker"]
+        guarded["page"]["starts"][0]["sharedWorkerAvailable"] = True
+        self.assertIn("SharedWorker availability differs between the control and guarded frames", classify(report))
+
+        guarded["page"]["starts"][0]["sharedWorkerAvailable"] = False
+        report["samples"]["control"]["frames"]["same"]["requests"].remove("/worker.js")
+        self.assertIn("control: no worker script reached the native loader", classify(report))
+
     def test_later_srcdoc_requires_a_srcdoc_replacement_and_no_guarded_worker_receipt(self):
         report = fixture("origin", "srcdoc-navigation")
         self.assertEqual(classify(report, expect_retained_outcomes=True), [])

@@ -33,6 +33,26 @@ python3 -B run_probe.py run --run inherited-b --owner /path/to/android-owner.jso
   --frame-source origin --document-set inherited
 ```
 
+## Verify the SharedWorker frame reports
+
+The `shared-worker` set uses two separately served same-origin frames.
+One runs the dedicated worker control. The other observes SharedWorker
+availability and attempts the worker when its constructor is exposed.
+An available worker must return its marker and have one dedicated
+script receipt in the control. Its guarded counterpart must report
+an enforcing event and zero script receipts. An unavailable constructor
+produces an availability observation in both frames.
+
+```sh
+python3 -B run_probe.py run --run shared-a --owner /path/to/android-owner.json \
+  --frame-source origin --document-set shared-worker
+python3 -B run_probe.py run --run shared-b --owner /path/to/android-owner.json \
+  --frame-source origin --document-set shared-worker
+python3 -B check.py results/android-shared-worker.json \
+  --repeat results/android-shared-worker-repeat.json \
+  --expect-frame-source origin --expect-document-set shared-worker --expect-retained-outcomes
+```
+
 ## Verify the inherited frame reports
 
 Use both reports and the archive of the inputs to their native build.

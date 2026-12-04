@@ -21,6 +21,55 @@ function eventTarget() {
   };
 }
 
+test('a shared worker reports its marker through its port and closes the port', async () => {
+  const messages = [];
+  const workers = [];
+  let closes = 0;
+  const port = {
+    ...eventTarget(),
+    start() {
+      this.dispatch('message', { data: 'local-frame-shared-worker' });
+    },
+    close() {
+      closes++;
+    },
+  };
+  const parent = { postMessage: (data) => messages.push(structuredClone(data)) };
+  await runInNewContext(script, {
+    window: {
+      parent,
+      origin,
+      isSecureContext: true,
+      location: {
+        pathname: '/shared-worker-frame',
+        href: `${origin}/shared-worker-frame`,
+        protocol: 'https:',
+      },
+    },
+    parent,
+    document: eventTarget(),
+    URL,
+    SharedWorker: class {
+      constructor(url) {
+        workers.push(url);
+        this.port = port;
+        Object.assign(this, eventTarget());
+      }
+    },
+    setTimeout: () => 1,
+    clearTimeout() {},
+  });
+
+  assert.deepEqual(workers, [`${origin}/shared-worker.js`]);
+  assert.equal(closes, 1);
+  assert.equal(messages[0].sharedWorkerAvailable, true);
+  assert.deepEqual(messages[1], {
+    type: 'worker-result',
+    name: 'shared-worker',
+    outcome: 'message',
+  });
+});
+
 test('a worker violation arriving after the worker result is retained by the parent', async () => {
   const timers = [];
   function schedule(callback, delay) {

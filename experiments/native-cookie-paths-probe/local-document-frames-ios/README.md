@@ -28,7 +28,8 @@ python3 -B run_probe.py build
 ```
 
 Run with a fresh tag and an owner record for the booted
-`Moonpool Cookie Suppression` simulator. The collector checks the
+`Moonpool Cookie Suppression` or `Moonpool C10 Retirement` simulator.
+The collector checks the
 installed app digest, matches the report to its process, and terminates
 that app after capture. Raw reports go into `local-results/`.
 
@@ -37,6 +38,23 @@ python3 -B run_probe.py run --run inherited-a --owner /path/to/ios-owner.json \
   --frame-source origin --document-set inherited
 python3 -B run_probe.py run --run inherited-b --owner /path/to/ios-owner.json \
   --frame-source origin --document-set inherited
+```
+
+## Verify the SharedWorker frame reports
+
+The `shared-worker` set compares the dedicated and shared worker
+observations in separately served same-origin frames. The native
+loader records the shared worker's script path independently of the
+port response and the policy event.
+
+```sh
+python3 -B run_probe.py run --run shared-a --owner /path/to/ios-owner.json \
+  --frame-source origin --document-set shared-worker
+python3 -B run_probe.py run --run shared-b --owner /path/to/ios-owner.json \
+  --frame-source origin --document-set shared-worker
+python3 -B check.py results/ios-shared-worker.json \
+  --repeat results/ios-shared-worker-repeat.json \
+  --expect-frame-source origin --expect-document-set shared-worker --expect-retained-outcomes
 ```
 
 ## Verify the inherited frame reports

@@ -169,7 +169,9 @@ public final class LocalDocumentFramesActivity extends Activity {
                     if (generatedSubframe(request)) return null;
                     String path = request.getUrl().getEncodedPath();
                     boolean entry = request.isForMainFrame() && entryPath.equals(path);
-                    boolean sameFrame = "same".equals(kind) && !request.isForMainFrame() && SAME_FRAME.equals(path);
+                    boolean sameFrame = !request.isForMainFrame() && (
+                        ("same".equals(kind) && SAME_FRAME.equals(path))
+                            || ("shared-worker".equals(kind) && "/shared-worker-frame".equals(path)));
                     boolean beforeBlank = replacesDocument && !request.isForMainFrame() && BEFORE_BLANK.equals(path);
                     if (atOrigin(request, origin) && "GET".equals(request.getMethod()) && (entry || sameFrame || beforeBlank)) {
                         WebResourceResponse document = beforeBlank
@@ -219,6 +221,7 @@ public final class LocalDocumentFramesActivity extends Activity {
                 case "inherited" -> INHERITED_FRAME_KINDS;
                 case "navigation" -> List.of("blank-navigation");
                 case "srcdoc-navigation" -> List.of("srcdoc-navigation");
+                case "shared-worker" -> List.of("same", "shared-worker");
                 default -> throw new IllegalArgumentException("Expected a valid document set");
             };
             report.put("provider", main(() -> {
@@ -230,8 +233,9 @@ public final class LocalDocumentFramesActivity extends Activity {
             report.put("sdk", android.os.Build.VERSION.SDK_INT).put("release", android.os.Build.VERSION.RELEASE);
             String html = "<!doctype html><meta charset=utf-8><title>Local document frames</title>"
                 + "<body><script src=\"/probe.js\"></script>";
+            String worker = asset("worker.js");
             Map<String, String> scripts = Map.of("/probe.js", asset("probe.js"),
-                "/worker.js", asset("worker.js"));
+                "/worker.js", worker, "/shared-worker.js", worker);
             JSONObject samples = new JSONObject();
             report.put("samples", samples);
             samples.put("control", measure(run, "control", frameSource, kinds, html, scripts));
