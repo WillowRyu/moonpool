@@ -383,6 +383,12 @@ iOS omits the cookie list after reading cookie data records. A3's
 `unknown` retires only A's live views and leaves A's stored data intact.
 [Paired missing-evidence checks](ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable)
 
+In the paired host locality runs, H and U keep their original documents
+at one HTTPS origin. Both can read and write their own cookies before
+admission installs the guest policies and after A retires. Independent
+server receipts confirm each control sends only its own values.
+[Host locality evidence](ios-profile-retirement-verification.md#host-and-unrelated-webview-controls-during-retirement)
+
 The Android owner-order experiment serializes the coordinated test writer
 and admission. One trial holds the writer through the first guest
 observation. The other holds admission until the native write completes,

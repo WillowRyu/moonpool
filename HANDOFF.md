@@ -81,8 +81,12 @@
 > Fresh dedicated devices on December 4 passed two C10 unknown-retirement
 > runs and one present-cookie control per platform. A's views retire while
 > B's original document and A's IndexedDB marker survive. Both devices stopped.
-> Continue at the remaining document and host locality controls, the common policy
-> decision and production writer ownership. T38/T39 track loader integration.
+> The paired host locality runs retain H and U's original HTTPS documents
+> through A's unknown retirement. Twenty-four server receipts confirm each
+> control sends only its own cookies. iOS exposed the second cookie in the
+> document read after the HTTPS response. Both owned devices stopped.
+> Continue at the remaining C09 document and network cases and the common
+> policy decision. T38/T39 track loader integration and writer ownership.
 > Read docs/ios-profile-retirement-verification.md.
 > C09–C12 and final contract approval remain.
 > Native progress is 6/44.
@@ -203,6 +207,35 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-04 checkpoint — C10 host locality across A's retirement
+
+The existing retirement fixtures keep test host H and unrelated WebView
+U live through A3's injected unknown check and A1/A2 teardown. H binds
+the default store. U binds its own profile or identified store. Both
+open the same HTTPS origin and write cookies with the same names and
+paths and distinct public markers. Two final runs per platform retain
+all four H/U proof points per run and 24 independent HTTPS receipts.
+A3/A4 have zero guest loads, B's original document continues, and A's
+IndexedDB marker survives.
+
+The first iOS captures showed a successful second write at the server
+while the immediate document read still contained only the first
+marker. The reviewed fixture preserves the immediate read and again
+reads the document after the HTTPS response. Both reviewed iOS runs
+repeat the delay and pass the post-response readback. The two reviewed
+Android runs see both cookies at both read points after the second write.
+
+Android assemble and lint and the iOS build and signature check passed.
+All 14 fixture tests and `pnpm run check` passed. Biome reports the
+intentional `document.cookie` assignment in the fixture. The four final
+retained reports match their raw captures, and all 12 earlier reports
+replay against their source archives. Both dedicated devices stopped.
+This concerns SPEC §8 and §9. The actual host
+integration and production writer exclusion remain open, along with the
+remaining C09 paths, C11–C12 and final approval. Native progress is 6/44.
+[Paired evidence](docs/ios-profile-retirement-verification.md#host-and-unrelated-webview-controls-during-retirement),
+[Korean lesson](study/index.html#c10-host-locality)
 
 ## 2026-12-04 checkpoint — C10 retirement under an unverified cookie recheck
 

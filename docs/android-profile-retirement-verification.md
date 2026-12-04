@@ -49,14 +49,20 @@ marker. A full follow-up check confirmed deny and an empty cookie store.
 The same APK also passed a present-cookie run.
 [Paired verification and captures](ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable)
 
+## Host and unrelated WebView controls
+
+Two paired follow-up runs keep the default test host profile H and the
+separate named profile U live through A's unknown retirement. Their
+same-origin HTTPS documents read and write their own cookies before
+and after retirement, and the server receipts preserve the separation.
+[Paired controls and captures](ios-profile-retirement-verification.md#host-and-unrelated-webview-controls-during-retirement)
+
 ## Remaining evidence
 
-This measures the response to a present-cookie result in one Android
-configuration. The fixture deliberately permits a test native write and
-observes the next gate inspection. Writer exclusion during the full
-admission interval, the remaining C10 profile and host controls, and the
-T31 pending-call contract remain open. The iOS follow-up reproduces this
-fixture-level retirement scenario.
+These runs exercise retirement after a test cookie write or an injected
+missing observation. Writer exclusion during admission, locality
+through the selected host integration, and the T31 pending-call
+contract remain open.
 [Android native writer evidence](android-profile-ownership-verification.md),
 [Paired iOS evidence](ios-profile-retirement-verification.md),
 [C10 conformance plan](native-cookie-http-conformance-plan.md#c10--suppression-locality)

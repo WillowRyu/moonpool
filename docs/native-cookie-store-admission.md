@@ -159,6 +159,11 @@ from A3's check under deny. Both gates retire A's live views, and the
 original B document and A's IndexedDB marker survive.
 [Paired missing-evidence retirement](ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable)
 
+The paired host locality follow-up keeps H's default store and U's
+separate store live through the same A retirement. Both controls retain
+read, write and HTTPS send behavior in their original documents.
+[Host locality evidence](ios-profile-retirement-verification.md#host-and-unrelated-webview-controls-during-retirement)
+
 An unverified result is not evidence that a leak occurred; it is loss of the basis
 for continued admission. Observers can report a breach but cannot guarantee
 prevention before their callback arrives. Initial cookies being absent does not

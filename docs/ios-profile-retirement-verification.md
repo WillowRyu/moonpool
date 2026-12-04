@@ -96,11 +96,44 @@ pending-call contract remain open.
 [iOS repeat](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-unknown-dec04-repeat.json),
 [iOS present comparison](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-present-dec04.json).
 
+## Host and unrelated WebView controls during retirement
+
+2026-12-04. Two runs per platform use Android 17 / WebView 145.0.7632.218
+and iOS 26.4.1. H uses the fixture app's default store. U uses a separate
+named Android profile or identified WebKit store. Both navigate to the
+same localhost HTTPS origin. They write the same cookie names at the
+same run-specific path, with different public values for H and U.
+
+| Point in the run | Observations |
+| --- | --- |
+| Before admission installs A and B's policies | Each control starts with an empty cookie view for this path, writes its first marker and reads it after the HTTPS response. The server receives exactly that view's marker. |
+| After A3 returns `unknown` and A4 refuses | H and U keep their original attached documents, distinct stores and allow readbacks. Each reads its first marker, writes a second and reads both after the HTTPS response. The server receives both markers for that role. |
+| A and B | A1/A2 retire, A3/A4 produce zero guest loads, B1 continues in its original document, and the original A IndexedDB marker survives. |
+
+The verifier checks the two observations of each document and six
+ordered HTTPS requests per run. It uses the server's actual Cookie
+headers to check delivery separately from JavaScript readback. Each
+platform's two runs share one verified installed build.
+
+In both final iOS runs, immediately reading `document.cookie` after
+the second write returned only the earlier marker for H and U. The
+server received both markers, and the read after the response exposed
+both in the same document. Android exposed both on the immediate
+read in its two runs. The fixture retains both read timings and
+requires an exact readback after the response.
+
+This covers SPEC §8 and §9 for these fixture stores during an injected
+unknown recheck. The HTTPS trust anchor is scoped to the probe on each
+platform. Production writer exclusion and live host integration
+remain open.
+
+[Android first](../experiments/native-cookie-paths-probe/profile-retirement/results/android-host-locality.json),
+[Android repeat](../experiments/native-cookie-paths-probe/profile-retirement/results/android-host-locality-repeat.json),
+[iOS first](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-host-locality.json),
+[iOS repeat](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-host-locality-repeat.json).
+
 ## Remaining evidence
 
-Both measured configurations now have evidence of the reaction to a
-present-cookie recheck with live views. Writer exclusion during the
-admission interval, the remaining C10 locality controls, and the T31
-pending-call contract stay open. The measurements use the fixture's
-local admission gate and direct JavaScript observations.
+Production writer exclusion during admission, locality through the
+selected host integration, and the T31 pending-call contract stay open.
 [C10 conformance plan](native-cookie-http-conformance-plan.md#c10--suppression-locality)

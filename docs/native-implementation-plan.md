@@ -459,6 +459,11 @@ by withholding one presence observation from A3. A1/A2 retire, A3/A4
 have zero loads, and B's document and A's IndexedDB data survive.
 [C10 missing-evidence verification](ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable)
 
+The paired C10 host locality runs confirm both controls keep their
+original HTTPS documents and isolated cookie behavior through A's
+unknown retirement. A's stored data and B's document remain available.
+[C10 host locality evidence](ios-profile-retirement-verification.md#host-and-unrelated-webview-controls-during-retirement)
+
 The requested T25/T26/generation publication is confirmed through b4b7721 after
 four logical commits. The maintainer subsequently requested T27 publication:
 42ece91 retains probes/evidence, followed by the decision/study documentation
