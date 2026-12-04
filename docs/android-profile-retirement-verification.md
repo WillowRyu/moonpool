@@ -38,6 +38,17 @@ fixture app stopped and the dedicated emulator shut down.
 [First report](../experiments/native-cookie-paths-probe/profile-retirement/results/android-profile-retirement.json),
 [Repeat report](../experiments/native-cookie-paths-probe/profile-retirement/results/android-profile-retirement-repeat.json)
 
+## Refusal when cookie presence is unavailable
+
+On 2026-12-04, the fixture simulated an unavailable presence answer
+for A3 after verifying deny on A. In both runs, the gate returned
+`unknown`. A1 and A2 were invalidated and destroyed, A3 and A4 had
+zero guest loads, and B1's document token and advancing counter
+confirmed continuity. The original A profile still held the IndexedDB
+marker. A full follow-up check confirmed deny and an empty cookie store.
+The same APK also passed a present-cookie run.
+[Paired verification and captures](ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable)
+
 ## Remaining evidence
 
 This measures the response to a present-cookie result in one Android

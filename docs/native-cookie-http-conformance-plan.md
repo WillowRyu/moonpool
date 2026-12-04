@@ -377,6 +377,12 @@ shared store, a verified deny policy and agreement of both native cookie
 sources. A1/A2 release, A3/A4 refuse, B continues and A retains its data.
 [iOS retirement evidence](ios-profile-retirement-verification.md)
 
+The missing-evidence follow-up exercises the same locality checks
+when A3 cannot establish absence. Android omits the presence answer.
+iOS omits the cookie list after reading cookie data records. A3's
+`unknown` retires only A's live views and leaves A's stored data intact.
+[Paired missing-evidence checks](ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable)
+
 The Android owner-order experiment serializes the coordinated test writer
 and admission. One trial holds the writer through the first guest
 observation. The other holds admission until the native write completes,

@@ -454,6 +454,11 @@ Both control workers run in each platform's pair and both guarded workers
 report an enforcing refusal with zero loader receipts.
 [Later srcdoc evidence](native-inherited-frames-verification.md#later-navigation-to-srcdoc)
 
+The 2026-12-04 C10 follow-up checks `unknown` retirement on both platforms
+by withholding one presence observation from A3. A1/A2 retire, A3/A4
+have zero loads, and B's document and A's IndexedDB data survive.
+[C10 missing-evidence verification](ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable)
+
 The requested T25/T26/generation publication is confirmed through b4b7721 after
 four logical commits. The maintainer subsequently requested T27 publication:
 42ece91 retains probes/evidence, followed by the decision/study documentation

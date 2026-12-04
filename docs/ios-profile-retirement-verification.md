@@ -63,6 +63,39 @@ passed and the owned simulator stopped.
 [Reviewed repeat](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-profile-retirement-review-repeat.json),
 [Original report replay](../experiments/native-cookie-paths-probe/profile-retirement-ios/README.md#replay-the-original-reports)
 
+## Refusal when a cookie source is unavailable
+
+2026-12-04. Two independent `unknown` runs and one `present` comparison
+passed on each platform. The Android runs used API 37 and WebView
+145.0.7632.218. The iOS runs used iOS 26.4.1 and the same Xcode 26.4.1
+toolchain as the earlier reports. Each platform used one installed
+artifact and fresh stores for each run.
+
+The fixture simulates missing evidence during A3's recheck on A.
+On Android the check supplies only the deny readback. On iOS it also
+reads empty cookie data records and omits the cookie list. The existing
+gate receives `unknown` in both configurations. The test cookie writer
+runs only in the `present` comparison.
+
+| Observation in the four `unknown` runs | Result |
+| --- | --- |
+| A1/A2 | All eight handles became inactive before their views were destroyed on Android or released on iOS. Both weak references cleared in each iOS run. |
+| A3/A4 | A3 remained pending during inspection. Both candidates refused before any guest load, and A4 refused before another inspection. |
+| B1 | The original document token and storage marker survived, and its counter advanced. The separate store still reported deny and no cookies. |
+| A store | A host-owned witness read the original IndexedDB marker. The complete cookie check after retirement confirmed an empty store under deny. |
+
+This verifies the retirement path for injected missing evidence under
+SPEC §8 and §9 in the tested configurations. Host and unrelated-profile
+controls during retirement, production writer exclusion and the T31
+pending-call contract remain open.
+
+[Android first](../experiments/native-cookie-paths-probe/profile-retirement/results/android-unknown-dec04.json),
+[Android repeat](../experiments/native-cookie-paths-probe/profile-retirement/results/android-unknown-dec04-repeat.json),
+[Android present comparison](../experiments/native-cookie-paths-probe/profile-retirement/results/android-present-dec04.json),
+[iOS first](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-unknown-dec04.json),
+[iOS repeat](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-unknown-dec04-repeat.json),
+[iOS present comparison](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-present-dec04.json).
+
 ## Remaining evidence
 
 Both measured configurations now have evidence of the reaction to a

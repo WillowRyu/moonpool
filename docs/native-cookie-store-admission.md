@@ -154,6 +154,11 @@ cookie sources report present on the shared store.
 [Android retirement evidence](android-profile-retirement-verification.md),
 [iOS retirement evidence](ios-profile-retirement-verification.md)
 
+The missing-evidence trials withhold one native cookie observation
+from A3's check under deny. Both gates retire A's live views, and the
+original B document and A's IndexedDB marker survive.
+[Paired missing-evidence retirement](ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable)
+
 An unverified result is not evidence that a leak occurred; it is loss of the basis
 for continued admission. Observers can report a breach but cannot guarantee
 prevention before their callback arrives. Initial cookies being absent does not

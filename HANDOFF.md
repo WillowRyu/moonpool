@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-02. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-04. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -77,9 +77,11 @@
 > Two later srcdoc runs per platform confirm replacement of an existing
 > iframe document and inherited worker refusal with zero script receipts.
 > Both artifacts also pass a fresh later about:blank check.
-> The maintainer requested cleanup of both dedicated devices and the
-> temporary outputs. Recreate dedicated devices before a new collection.
-> Continue at the remaining document and locality controls, the common policy
+> The December 2 cleanup removed both dedicated devices and temporary outputs.
+> Fresh dedicated devices on December 4 passed two C10 unknown-retirement
+> runs and one present-cookie control per platform. A's views retire while
+> B's original document and A's IndexedDB marker survive. Both devices stopped.
+> Continue at the remaining document and host locality controls, the common policy
 > decision and production writer ownership. T38/T39 track loader integration.
 > Read docs/ios-profile-retirement-verification.md.
 > C09–C12 and final contract approval remain.
@@ -201,6 +203,30 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-04 checkpoint — C10 retirement under an unverified cookie recheck
+
+The paired retirement fixture withholds one cookie observation during
+A3's recheck under verified deny. Android omits the presence answer.
+iOS reads empty cookie data records and omits the cookie list. In two
+separate runs per platform, `unknown` invalidates A1/A2 before native
+teardown. A3/A4 have zero guest loads, B1's original document continues,
+and A's marker and empty cookie store survive. One `present` comparison
+per platform passes on the same installed artifact.
+
+Both native builds, Android lint, the iOS signature check and nine
+fixture tests passed. `pnpm run check` passed 1,134 TypeScript tests,
+nine loopback tests, both typechecks, lint and both browser builds.
+All six new reports replay and match the values in their raw captures
+after formatting. Six earlier reports replay against their source
+archives. The recreated dedicated devices stopped. Their owner records
+are in the respective ignored fixture output directories.
+
+This covers an injected missing observation for SPEC §8 and §9.
+C09 document and network cases, C10 host locality and production writer
+ownership, C11–C12, and final approval remain open. Native progress is 6/44.
+[Paired evidence](docs/ios-profile-retirement-verification.md#refusal-when-a-cookie-source-is-unavailable),
+[Korean lesson](study/index.html#c10-unknown-retirement)
 
 ## 2026-12-02 checkpoint — C09 device and temporary output cleanup
 
