@@ -45,7 +45,7 @@ def build():
     (LOCAL / "android-build.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
 
 
-def collect(tag, owner_path):
+def collect(tag, owner_path, scenario):
     run = "android-" + tag
     if not re.fullmatch("[a-z0-9-]{1,28}", run):
         raise ValueError("Invalid probe run tag")
@@ -73,7 +73,8 @@ def collect(tag, owner_path):
         if adb("shell", "pidof", PACKAGE, check=False).stdout.strip():
             raise RuntimeError("App did not stop")
         adb("shell", "run-as", PACKAGE, "rm", "-f", "files/report.json")
-        launch = adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}", "--es", "run", run)
+        launch = adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}",
+                     "--es", "run", run, "--es", "scenario", scenario)
         if "Error" in launch.stdout:
             raise RuntimeError(launch.stdout)
         report = poll(lambda: adb("exec-out", "run-as", PACKAGE, "cat", "files/report.json", check=False).stdout,
@@ -89,6 +90,8 @@ def collect(tag, owner_path):
         json.dump(report, file, indent=2, sort_keys=True)
         file.write("\n")
     failures = classify(report)
+    if report.get("scenario") != scenario:
+        failures.append("The report came from a different retirement scenario")
     if report.get("error"):
         print(report["error"])
     for issue in failures:
@@ -102,13 +105,14 @@ def main():
     parser.add_argument("action", choices=("build", "run"))
     parser.add_argument("--run")
     parser.add_argument("--owner", type=Path)
+    parser.add_argument("--scenario", choices=("present", "unknown"), default="present")
     args = parser.parse_args()
     if args.action == "build":
         build()
     else:
         if args.run is None or args.owner is None:
             parser.error("run requires a fresh tag and emulator owner record")
-        collect(args.run, args.owner)
+        collect(args.run, args.owner, args.scenario)
 
 
 if __name__ == "__main__":

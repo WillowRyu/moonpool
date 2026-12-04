@@ -27,14 +27,26 @@ fixture app after collection.
 python3 -B run_probe.py run --run retirement-recheck --owner /path/to/ios-owner.json
 ```
 
-## Verify the reviewed reports
-
-The capture command records weak-reference observations. Verification of
-the reviewed reports expects both references to have cleared.
+Use `--scenario unknown` to omit the cookie list during A3's recheck.
+The fixture still observes cookie deny and reads the cookie data records.
+It makes no test cookie write.
 
 ```sh
-python3 -B check.py results/ios-profile-retirement-review.json --expect-cleared-weak-references
-python3 -B check.py results/ios-profile-retirement-review-repeat.json --expect-cleared-weak-references
+python3 -B run_probe.py run --run unknown-recheck --owner /path/to/ios-owner.json --scenario unknown
+```
+
+## Verify the reviewed reports
+
+The unknown runs require both weak references to clear. The two reviewed
+present-cookie reports use their matching source archive.
+
+```sh
+python3 -B check.py results/ios-present-dec04.json --expect-cleared-weak-references
+python3 -B check.py results/ios-unknown-dec04.json
+python3 -B check.py results/ios-unknown-dec04-repeat.json
+sources=results/ios-profile-retirement-review-sources.zip
+python3 -B check.py results/ios-profile-retirement-review.json --source-archive "$sources" --expect-cleared-weak-references
+python3 -B check.py results/ios-profile-retirement-review-repeat.json --source-archive "$sources" --expect-cleared-weak-references
 ```
 
 ## Replay the original reports

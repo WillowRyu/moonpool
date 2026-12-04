@@ -51,7 +51,7 @@ public final class ProfileRetirementActivity extends Activity {
         final AdmissionGate gate;
         final List<Portal> portals = new ArrayList<>();
 
-        Partition(Profile profile, String origin, String marker) {
+        Partition(Profile profile, String origin, String marker, boolean omitRecheckPresence) {
             this.profile = profile;
             this.origin = origin;
             this.marker = marker;
@@ -60,10 +60,13 @@ public final class ProfileRetirementActivity extends Activity {
                 ui.post(() -> {
                     AdmissionGate.Presence presence = AdmissionGate.Presence.UNKNOWN;
                     try {
-                        Map<String, Boolean> state = cookieState(profile);
+                        Map<String, Boolean> state = omitRecheckPresence && "a3".equals(name)
+                            ? Map.of("accept", profile.getCookieManager().acceptCookie())
+                            : cookieState(profile);
                         inspections.put(name, state);
-                        if (!state.get("accept")) {
-                            presence = state.get("present") ? AdmissionGate.Presence.PRESENT : AdmissionGate.Presence.EMPTY;
+                        Boolean present = state.get("present");
+                        if (!state.get("accept") && present != null) {
+                            presence = present ? AdmissionGate.Presence.PRESENT : AdmissionGate.Presence.EMPTY;
                         }
                     } catch (RuntimeException unavailable) {
                         // The gate must retire the affected group when native evidence cannot be read.
@@ -98,7 +101,8 @@ public final class ProfileRetirementActivity extends Activity {
         views = new FrameLayout(this);
         setContentView(views);
         String run = getIntent().getStringExtra("run");
-        new Thread(() -> collect(run)).start();
+        String scenario = getIntent().getStringExtra("scenario");
+        new Thread(() -> collect(run, scenario == null ? "present" : scenario)).start();
     }
 
     private <T> T main(Callable<T> operation) throws Exception {
@@ -116,7 +120,7 @@ public final class ProfileRetirementActivity extends Activity {
         }
     }
 
-    private Partition createPartition(String run, String key) throws Exception {
+    private Partition createPartition(String run, String key, boolean omitRecheckPresence) throws Exception {
         return main(() -> {
             ProfileStore profiles = ProfileStore.getInstance();
             String suffix = run + "-" + key;
@@ -126,7 +130,7 @@ public final class ProfileRetirementActivity extends Activity {
             }
             Profile profile = profiles.getOrCreateProfile(name);
             profile.getCookieManager().setAcceptCookie(false);
-            return new Partition(profile, "https://mp-" + suffix + ".invalid", suffix);
+            return new Partition(profile, "https://mp-" + suffix + ".invalid", suffix, omitRecheckPresence);
         });
     }
 
@@ -295,19 +299,24 @@ public final class ProfileRetirementActivity extends Activity {
         });
         try {
             JSONObject data = observe(witness, "JSON.stringify(window.hostMarker || null)");
-            return main(() -> new JSONObject().put("profile", WebViewCompat.getProfile(witness).getName())
-                .put("nonceMatched", nonce.equals(data.getString("nonce")))
-                .put("origin", data.getString("origin")).put("marker", data.get("marker"))
-                .put("unexpectedRequests", new JSONArray(requests)).put("state", new JSONObject(cookieState(partition.profile)))
-                .put("cookie", partition.profile.getCookieManager().getCookie(partition.origin + "/")));
+            return main(() -> {
+                Map<String, Boolean> state = cookieState(partition.profile);
+                String cookie = partition.profile.getCookieManager().getCookie(partition.origin + "/");
+                return new JSONObject().put("profile", WebViewCompat.getProfile(witness).getName())
+                    .put("nonceMatched", nonce.equals(data.getString("nonce")))
+                    .put("origin", data.getString("origin")).put("marker", data.get("marker"))
+                    .put("unexpectedRequests", new JSONArray(requests))
+                    .put("state", new JSONObject(state))
+                    .put("cookie", cookie == null ? JSONObject.NULL : cookie);
+            });
         } finally {
             main(() -> { destroy(witness); return null; });
         }
     }
 
-    private void measure(String run, JSONObject report) throws Exception {
-        Partition a = createPartition(run, "a");
-        Partition b = createPartition(run, "b");
+    private void measure(String run, boolean omitRecheckPresence, JSONObject report) throws Exception {
+        Partition a = createPartition(run, "a", omitRecheckPresence);
+        Partition b = createPartition(run, "b", false);
         report.put("profiles", new JSONObject(Map.of(
             "a", Map.of("name", a.profile.getName(), "origin", a.origin),
             "b", Map.of("name", b.profile.getName(), "origin", b.origin))));
@@ -320,7 +329,7 @@ public final class ProfileRetirementActivity extends Activity {
             initial.put("a2", initial(a2));
             Portal b1 = main(() -> admit(b, "b1", true));
             initial.put("b1", initial(b1));
-            report.put("writer", setFixtureCookie(a));
+            if (!omitRecheckPresence) report.put("writer", setFixtureCookie(a));
             Portal a3 = main(() -> {
                 Portal pending = admit(a, "a3", false);
                 report.put("pending", new JSONObject().put("a3", state(pending)).put("a1", state(a1)).put("a2", state(a2)));
@@ -342,12 +351,15 @@ public final class ProfileRetirementActivity extends Activity {
         }
     }
 
-    private void collect(String run) {
+    private void collect(String run, String scenario) {
         JSONObject report = new JSONObject();
         try {
-            report.put("run", run).put("pid", android.os.Process.myPid()).put("complete", false);
+            report.put("run", run).put("scenario", scenario).put("pid", android.os.Process.myPid()).put("complete", false);
             if (run == null || !run.matches("[a-z0-9-]{1,28}")) {
                 throw new IllegalArgumentException("Expected a valid run tag");
+            }
+            if (!"present".equals(scenario) && !"unknown".equals(scenario)) {
+                throw new IllegalArgumentException("Expected a valid retirement scenario");
             }
             report.put("provider", main(() -> {
                 if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
@@ -357,7 +369,7 @@ public final class ProfileRetirementActivity extends Activity {
             }));
             report.put("sdk", android.os.Build.VERSION.SDK_INT).put("release", android.os.Build.VERSION.RELEASE);
             storeScript = asset("store.js");
-            measure(run, report);
+            measure(run, "unknown".equals(scenario), report);
             report.put("complete", true);
         } catch (Exception failure) {
             try {

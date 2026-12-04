@@ -26,11 +26,25 @@ app after the run.
 python3 -B run_probe.py run --run retirement-recheck --owner /path/to/android-owner.json
 ```
 
-Verify the retained reports offline.
+Use `--scenario unknown` to omit the native presence answer during A3's
+recheck. The fixture leaves the verified deny readback available and
+makes no test cookie write. A3 must still retire A1/A2 and refuse new
+loads, and B1 must continue in its original document.
 
 ```sh
-python3 -B check.py results/android-profile-retirement.json
-python3 -B check.py results/android-profile-retirement-repeat.json
+python3 -B run_probe.py run --run unknown-recheck --owner /path/to/android-owner.json --scenario unknown
+```
+
+Verify either retained unknown run with the current sources. The two
+original present-cookie runs replay against their archived sources.
+
+```sh
+python3 -B check.py results/android-present-dec04.json
+python3 -B check.py results/android-unknown-dec04.json
+python3 -B check.py results/android-unknown-dec04-repeat.json
+sources=results/android-profile-retirement-present-sources.zip
+python3 -B check.py results/android-profile-retirement.json --source-archive "$sources"
+python3 -B check.py results/android-profile-retirement-repeat.json --source-archive "$sources"
 ```
 
 [Verification and scope](../../../docs/android-profile-retirement-verification.md)

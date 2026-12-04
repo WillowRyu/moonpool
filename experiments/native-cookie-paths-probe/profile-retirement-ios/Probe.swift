@@ -77,6 +77,7 @@ private struct FixtureError: LocalizedError {
 
 @MainActor private final class RetirementController: UIViewController {
     private let run: String
+    private let scenario: String
     private let policy = "default-src 'none'; script-src 'unsafe-inline'; worker-src 'none'; base-uri 'none'"
     private var storeScript = ""
     private var guestScript = ""
@@ -84,8 +85,9 @@ private struct FixtureError: LocalizedError {
     private var loader: [String] = []
     private var inspections: [String: [String: Bool]] = [:]
 
-    init(run: String) {
+    init(run: String, scenario: String) {
         self.run = run
+        self.scenario = scenario
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -93,7 +95,7 @@ private struct FixtureError: LocalizedError {
 
     private var cookieDomain: String { "mp-\(run)-a.invalid" }
 
-    private func inspect(_ store: WKWebsiteDataStore) async -> [String: Bool] {
+    private func inspect(_ store: WKWebsiteDataStore, omitCookieList: Bool = false) async -> [String: Bool] {
         await withCheckedContinuation { resume in
             store.httpCookieStore.setCookiePolicy(.disallow) { resume.resume() }
         }
@@ -103,6 +105,7 @@ private struct FixtureError: LocalizedError {
         let records: Bool = await withCheckedContinuation { resume in
             store.fetchDataRecords(ofTypes: [WKWebsiteDataTypeCookies]) { resume.resume(returning: !$0.isEmpty) }
         }
+        if omitCookieList { return ["policyDisallowed": denied, "records": records] }
         let cookies: [HTTPCookie] = await withCheckedContinuation { resume in
             store.httpCookieStore.getAllCookies { resume.resume(returning: $0) }
         }
@@ -112,7 +115,7 @@ private struct FixtureError: LocalizedError {
         return ["policyDisallowed": denied, "records": records, "cookies": !cookies.isEmpty, "fixturePresent": fixture]
     }
 
-    private func makePartition(_ key: String) throws -> Partition {
+    private func makePartition(_ key: String, omitRecheckCookieList: Bool = false) throws -> Partition {
         let id = UUID()
         let store = WKWebsiteDataStore(forIdentifier: id)
         guard store.identifier == id, store.isPersistent else {
@@ -122,7 +125,7 @@ private struct FixtureError: LocalizedError {
             self?.events.append("\(name):inspect")
             Task { @MainActor in
                 guard let self else { complete(.unknown); return }
-                let state = await self.inspect(store)
+                let state = await self.inspect(store, omitCookieList: omitRecheckCookieList && name == "a3")
                 self.inspections[name] = state
                 let presence = cookiePresence(state)
                 self.events.append("\(name):\(presence)")
@@ -267,7 +270,8 @@ private struct FixtureError: LocalizedError {
     }
 
     private func measure(_ report: inout [String: Any]) async throws {
-        let a = try makePartition("a")
+        let omitRecheckCookieList = scenario == "unknown"
+        let a = try makePartition("a", omitRecheckCookieList: omitRecheckCookieList)
         let b = try makePartition("b")
         defer { a.gate.close(); b.gate.close() }
         report["stores"] = ["a": ["id": a.id, "origin": a.origin], "b": ["id": b.id, "origin": b.origin]]
@@ -278,7 +282,7 @@ private struct FixtureError: LocalizedError {
         let b1 = admit(b, "b1", seed: true)
         let separate = try await initial(b1)
         report["initial"] = ["a1": first, "a2": second, "b1": separate]
-        report["writer"] = try await writeCookie(a)
+        if !omitRecheckCookieList { report["writer"] = try await writeCookie(a) }
         let a3 = admit(a, "a3")
         report["pending"] = ["a3": a3.state, "a1": a1.state, "a2": a2.state]
         events.append("a3:pending")
@@ -298,7 +302,7 @@ private struct FixtureError: LocalizedError {
     func runProbe() async {
         var report: [String: Any] = [
             "run": run, "release": UIDevice.current.systemVersion, "pid": Int(ProcessInfo.processInfo.processIdentifier),
-            "platform": "ios", "complete": false,
+            "platform": "ios", "scenario": scenario, "complete": false,
         ]
         // Initialize WebKit with a never-loaded view before identified stores or cookie operations.
         let warmup = WKWebViewConfiguration()
@@ -309,6 +313,9 @@ private struct FixtureError: LocalizedError {
         do {
             guard run.range(of: "^[a-z0-9-]{1,28}$", options: .regularExpression) != nil else {
                 throw FixtureError("Invalid run tag")
+            }
+            guard scenario == "present" || scenario == "unknown" else {
+                throw FixtureError("Invalid retirement scenario")
             }
             let assets = Bundle.main.bundleURL.appendingPathComponent("Fixtures")
             storeScript = try String(contentsOf: assets.appendingPathComponent("store.js"), encoding: .utf8)
@@ -333,7 +340,8 @@ private struct FixtureError: LocalizedError {
                      didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let args = ProcessInfo.processInfo.arguments
         let run = args.firstIndex(of: "--run").flatMap { args.dropFirst($0 + 1).first } ?? ""
-        let controller = RetirementController(run: run)
+        let scenario = args.firstIndex(of: "--scenario").flatMap { args.dropFirst($0 + 1).first } ?? "present"
+        let controller = RetirementController(run: run, scenario: scenario)
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = controller
         self.window = window

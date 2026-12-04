@@ -5,8 +5,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parents[1]))
+from probe_support.source_archive import archived_source_fingerprints
+
 DESTROYED = {
     "live": False, "loads": 1, "retireCalls": 1, "destroyed": True,
     "attached": False, "groupInactiveAtDestroy": True,
@@ -44,6 +48,12 @@ def continuity_failures(before, after):
 
 def classify(report):
     run = report["run"]
+    scenario = report.get("scenario", "present")
+    if scenario not in ("present", "unknown"):
+        return ["unexpected retirement scenario"]
+    missing_presence = scenario == "unknown"
+    retained_cookie_state = EMPTY_COOKIE_STATE if missing_presence else PRESENT_COOKIE_STATE
+    cookie = None if missing_presence else COOKIE_MARKER
     profiles = {key: f"profile-retirement-{run}-{key}" for key in ("a", "b")}
     origins = {key: f"https://mp-{run}-{key}.invalid" for key in ("a", "b")}
     failures = []
@@ -65,13 +75,17 @@ def classify(report):
                 or not document.get("instance") or type(document.get("pulse")) is not int
                 or document["pulse"] <= 0):
             failures.append(f"{name}: initial fixture document evidence differs")
-    if report.get("writer") != {"callback": True, "state": PRESENT_COOKIE_STATE, "cookie": COOKIE_MARKER}:
+    if missing_presence:
+        if "writer" in report:
+            failures.append("the unknown scenario must have no fixture cookie write")
+    elif report.get("writer") != {"callback": True, "state": PRESENT_COOKIE_STATE, "cookie": COOKIE_MARKER}:
         failures.append("the completed native cookie write was not observed under deny")
     if report.get("pending") != {"a3": PENDING, "a1": LIVE, "a2": LIVE}:
         failures.append("a3 was not pending without a load during the live recheck")
     expected_inspections = {name: EMPTY_COOKIE_STATE for name in ("a1", "a2", "b1")}
-    expected_inspections["a3"] = PRESENT_COOKIE_STATE
-    if report.get("inspections") != expected_inspections:
+    expected_inspections["a3"] = {"accept": False} if missing_presence else PRESENT_COOKIE_STATE
+    inspections = report.get("inspections", {})
+    if inspections != expected_inspections or inspections.get("a3", {}).get("accept") is not False:
         failures.append("initial and subsequent native inspection results differ")
     states = report.get("states", {})
     failures.extend(cleanup_failures(states))
@@ -80,12 +94,14 @@ def classify(report):
     failures.extend(continuity_failures(initial.get("b1", {}).get("document", {}), report.get("continuedB", {})))
     preserved = {
         "profile": profiles["a"], "marker": f"{run}-a", "origin": origins["a"], "nonceMatched": True,
-        "unexpectedRequests": [], "cookie": COOKIE_MARKER, "state": PRESENT_COOKIE_STATE,
+        "unexpectedRequests": [], "cookie": cookie, "state": retained_cookie_state,
     }
     if report.get("preservedA") != preserved:
         failures.append("the original A profile's data preservation was not established")
     expected_events = [f"{name}:{event}" for name in ("a1", "a2", "b1") for event in ("inspect", "empty", "load")]
-    expected_events.extend(["a:write-complete", "a3:inspect", "a3:pending", "a3:present",
+    if not missing_presence:
+        expected_events.append("a:write-complete")
+    expected_events.extend(["a3:inspect", "a3:pending", f"a3:{scenario}",
                             "a1:destroy", "a2:destroy", "a3:refuse", "a4:refuse"])
     if report.get("events") != expected_events:
         failures.append("admission, inspection or cleanup order differs")
@@ -107,6 +123,7 @@ def source_fingerprints():
     files = [
         ROOT / "check.py", ROOT / "run_probe.py", ROOT.parent / "runner.py",
         ROOT.parent / "worker-admission/store.js",
+        experiments / "probe_support/source_archive.py",
         experiments / "native-cookie-admission-probe/android/app/src/main/java/org/moonpool/cookieadmission/AdmissionGate.java",
         wrapper / "gradlew", wrapper / "gradle/wrapper/gradle-wrapper.jar",
         wrapper / "gradle/wrapper/gradle-wrapper.properties",
@@ -120,9 +137,12 @@ def source_fingerprints():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("report", type=Path)
+    parser.add_argument("--source-archive", type=Path, help="Verify against the report's archived sources")
     args = parser.parse_args()
     report = json.loads(args.report.read_text())
-    if report["build"]["sources"] != source_fingerprints():
+    probe = ROOT.relative_to(ROOT.parents[2]).as_posix()
+    sources = archived_source_fingerprints(args.source_archive, probe) if args.source_archive else source_fingerprints()
+    if report["build"]["sources"] != sources:
         raise RuntimeError("Changed build sources")
     if report["installedArtifactSha256"] != report["build"]["artifactSha256"]:
         raise RuntimeError("Installed APK differs")

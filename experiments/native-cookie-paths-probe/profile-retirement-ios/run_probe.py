@@ -61,7 +61,7 @@ def build():
     (LOCAL / "ios-build.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
 
 
-def collect(tag, owner_path):
+def collect(tag, owner_path, scenario):
     run = "ios-" + tag
     if not re.fullmatch("[a-z0-9-]{1,28}", run):
         raise ValueError("Invalid run tag")
@@ -90,7 +90,7 @@ def collect(tag, owner_path):
         raise RuntimeError("Unexpected installed app")
     output = Path(sim("get_app_container", device, PACKAGE, "data").stdout.strip()) / "Documents/report.json"
     output.unlink(missing_ok=True)
-    launch = sim("launch", device, PACKAGE, "--run", run)
+    launch = sim("launch", device, PACKAGE, "--run", run, "--scenario", scenario)
     pid = int(launch.stdout.rsplit(":", 1)[1].strip())
 
     def alive():
@@ -114,6 +114,8 @@ def collect(tag, owner_path):
         json.dump(report, file, indent=2, sort_keys=True)
         file.write("\n")
     failures = classify(report)
+    if report.get("scenario") != scenario:
+        failures.append("The report came from a different retirement scenario")
     if report.get("error"):
         print(report["error"])
     for issue in failures:
@@ -127,13 +129,14 @@ def main():
     parser.add_argument("action", choices=("build", "run"))
     parser.add_argument("--run")
     parser.add_argument("--owner", type=Path)
+    parser.add_argument("--scenario", choices=("present", "unknown"), default="present")
     args = parser.parse_args()
     if args.action == "build":
         build()
     else:
         if args.run is None or args.owner is None:
             parser.error("run requires a fresh tag and simulator owner record")
-        collect(args.run, args.owner)
+        collect(args.run, args.owner, args.scenario)
 
 
 if __name__ == "__main__":

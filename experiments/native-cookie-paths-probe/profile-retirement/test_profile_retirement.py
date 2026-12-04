@@ -1,9 +1,23 @@
+import json
 import unittest
 
-from check import cleanup_failures, continuity_failures
+from check import ROOT, classify, cleanup_failures, continuity_failures
 
 
 class WebViewRetirementTests(unittest.TestCase):
+    def test_unavailable_cookie_presence_retires_only_its_profile(self):
+        report = json.loads((ROOT / "results/android-profile-retirement.json").read_text())
+        report["scenario"] = "unknown"
+        del report["writer"]
+        report["inspections"]["a3"] = {"accept": False}
+        report["events"].remove("a:write-complete")
+        report["events"][report["events"].index("a3:present")] = "a3:unknown"
+        report["preservedA"].update(cookie=None, state={"accept": False, "present": False})
+
+        self.assertEqual(classify(report), [])
+        report["inspections"]["a3"]["present"] = False
+        self.assertIn("initial and subsequent native inspection results differ", classify(report))
+
     def test_logical_invalidation_does_not_substitute_for_destroying_both_views(self):
         destroyed = {
             "live": False, "loads": 1, "retireCalls": 1, "destroyed": True,

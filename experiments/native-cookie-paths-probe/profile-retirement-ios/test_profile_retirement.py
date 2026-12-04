@@ -5,10 +5,25 @@ import sys
 import tempfile
 import unittest
 
-from check import ROOT, cookie_verdict, retirement_failures, source_fingerprints
+from check import ROOT, classify, cookie_verdict, retirement_failures, source_fingerprints
 
 
 class WebKitRetirementTests(unittest.TestCase):
+    def test_missing_cookie_list_retires_only_its_store(self):
+        report = json.loads((ROOT / "results/ios-profile-retirement-review.json").read_text())
+        report["scenario"] = "unknown"
+        del report["writer"]
+        report["inspections"]["a3"] = {"policyDisallowed": True, "records": False}
+        report["events"].remove("a:write-complete")
+        report["events"][report["events"].index("a3:present")] = "a3:unknown"
+        report["preservedA"]["cookieState"] = {
+            "policyDisallowed": True, "records": False, "cookies": False, "fixturePresent": False,
+        }
+
+        self.assertEqual(classify(report), [])
+        report["weakReferencesCleared"]["a2"] = False
+        self.assertIn("both weak references must clear", classify(report))
+
     def test_both_admitted_views_must_be_detached_and_released(self):
         released = {
             "live": False, "loads": 1, "retireCalls": 1, "released": True,
