@@ -1,0 +1,363 @@
+{
+  "bPolicy": {
+    "cookies": false,
+    "fixturePresent": false,
+    "policyDisallowed": true,
+    "records": false
+  },
+  "build": {
+    "artifactSha256": "c32890c7dffd8c4dcad5d118069f7677597c8ba8bf1598ddc31c0776428eabc6",
+    "controlCaSha256": "93c7830a72b109593feb53ceb0d3703024fc91fb4518097ff31c8df1e3de32bd",
+    "sdk": "26.4",
+    "sources": {
+      "../../native-cookie-admission-probe/fixture.py": "74691f32f50333e5e87fc419281c8c855988b4b8620bef928761b6e4dabaa317",
+      "../../native-cookie-admission-probe/ios/AdmissionGate.swift": "8013c33dd3939f5ecb48299919795d808e73887e7471df0a329160ace0a71f22",
+      "../../probe_support/source_archive.py": "f4249d3880abca379115b6dcfcf986fa45be963be78b77052b2e111679ba7af3",
+      "../retirement-locality.js": "af1348351677a0ddcf682c8483b17db4170fb817c365e4816acdd3e79da35c91",
+      "../retirement_locality.py": "96aa14797b0d278a915a386ab2be93f85c38ae3779119f79f8688bf9f01356ce",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "../worker-admission/store.js": "7f374ec8bc46aa1fefbec1464e32af7e518a84514ffe6c15603e27d87109c69c",
+      "CookiePresence.swift": "65b80ffb1793f0ccfb0c911814bdba5313a8cb48b51c0417258719dd39149308",
+      "Probe.swift": "f945d6da410c4098fd82f898d61b6e558711c0872155eb81181a0005b7707816",
+      "check.py": "5f0f09791a6334baf8c1cfa690154481c725e43a10ce865a072998207ae63587",
+      "guest.js": "9e89ee4ddedacd6826477f3545e9cf54ea6f78433d65551acde8f9a04cc88c82",
+      "run_probe.py": "af6fbc59b8b169bfd424611a7da90aced3734819731179a6473d214c6642eb3e"
+    },
+    "xcode": "Xcode 26.4.1\nBuild version 17E202"
+  },
+  "capturedUtc": "2026-12-04T08:21:26Z",
+  "complete": true,
+  "continuedB": {
+    "cookie": "",
+    "instance": "9e0dc0bf8a229ed62c803e311fa03878",
+    "marker": "ios-host-locality-b",
+    "name": "b1",
+    "origin": "moonpool://com.example.retirement.ios-host-locality.b",
+    "pulse": 2
+  },
+  "controls": {
+    "H": {
+      "after": {
+        "afterCookies": "mp_c10_after=fixture-H; mp_c10_before=fixture-H",
+        "attached": true,
+        "beforeCookies": "mp_c10_before=fixture-H",
+        "immediateCookies": "mp_c10_before=fixture-H",
+        "instance": "73a50971-c4e5-467d-8143-8dbd6d21c07e",
+        "ordinal": 2,
+        "partition": "default",
+        "policyAllows": true,
+        "status": 204
+      },
+      "before": {
+        "afterCookies": "mp_c10_before=fixture-H",
+        "attached": true,
+        "beforeCookies": "",
+        "immediateCookies": "mp_c10_before=fixture-H",
+        "instance": "73a50971-c4e5-467d-8143-8dbd6d21c07e",
+        "ordinal": 1,
+        "partition": "default",
+        "policyAllows": true,
+        "status": 204
+      }
+    },
+    "U": {
+      "after": {
+        "afterCookies": "mp_c10_after=fixture-U; mp_c10_before=fixture-U",
+        "attached": true,
+        "beforeCookies": "mp_c10_before=fixture-U",
+        "immediateCookies": "mp_c10_before=fixture-U",
+        "instance": "a33f61ef-22d1-47d3-b9e0-3370a6d42b18",
+        "ordinal": 2,
+        "partition": "2AB520AB-D12B-42B3-B0A5-BA4FC503B0C1",
+        "policyAllows": true,
+        "status": 204
+      },
+      "before": {
+        "afterCookies": "mp_c10_before=fixture-U",
+        "attached": true,
+        "beforeCookies": "",
+        "immediateCookies": "mp_c10_before=fixture-U",
+        "instance": "a33f61ef-22d1-47d3-b9e0-3370a6d42b18",
+        "ordinal": 1,
+        "partition": "2AB520AB-D12B-42B3-B0A5-BA4FC503B0C1",
+        "policyAllows": true,
+        "status": 204
+      }
+    }
+  },
+  "events": [
+    "H:before",
+    "U:before",
+    "a1:inspect",
+    "a1:empty",
+    "a1:load",
+    "a2:inspect",
+    "a2:empty",
+    "a2:load",
+    "b1:inspect",
+    "b1:empty",
+    "b1:load",
+    "a3:inspect",
+    "a3:pending",
+    "a3:unknown",
+    "a1:release",
+    "a2:release",
+    "a3:refuse",
+    "a4:refuse",
+    "H:after",
+    "U:after"
+  ],
+  "initial": {
+    "a1": {
+      "document": {
+        "cookie": "",
+        "instance": "6885483b70e2658b47b2d5f1ae6ee577",
+        "marker": "ios-host-locality-a",
+        "name": "a1",
+        "origin": "moonpool://com.example.retirement.ios-host-locality.a",
+        "pulse": 1
+      },
+      "state": {
+        "attached": true,
+        "groupInactiveAtRelease": false,
+        "live": true,
+        "loads": 1,
+        "released": false,
+        "retireCalls": 0
+      },
+      "store": "CB020969-3AFF-4305-BBE3-AECDBBABCF4D"
+    },
+    "a2": {
+      "document": {
+        "cookie": "",
+        "instance": "ede8e10e7cdfdd1cdc659b2ad39113d6",
+        "marker": "ios-host-locality-a",
+        "name": "a2",
+        "origin": "moonpool://com.example.retirement.ios-host-locality.a",
+        "pulse": 1
+      },
+      "state": {
+        "attached": true,
+        "groupInactiveAtRelease": false,
+        "live": true,
+        "loads": 1,
+        "released": false,
+        "retireCalls": 0
+      },
+      "store": "CB020969-3AFF-4305-BBE3-AECDBBABCF4D"
+    },
+    "b1": {
+      "document": {
+        "cookie": "",
+        "instance": "9e0dc0bf8a229ed62c803e311fa03878",
+        "marker": "ios-host-locality-b",
+        "name": "b1",
+        "origin": "moonpool://com.example.retirement.ios-host-locality.b",
+        "pulse": 1
+      },
+      "state": {
+        "attached": true,
+        "groupInactiveAtRelease": false,
+        "live": true,
+        "loads": 1,
+        "released": false,
+        "retireCalls": 0
+      },
+      "store": "7408EC9F-C0BB-4D60-A6D0-425440F2DEC4"
+    }
+  },
+  "initializedWebKit": true,
+  "inspections": {
+    "a1": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    },
+    "a2": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    },
+    "a3": {
+      "policyDisallowed": true,
+      "records": false
+    },
+    "b1": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    }
+  },
+  "installedArtifactSha256": "c32890c7dffd8c4dcad5d118069f7677597c8ba8bf1598ddc31c0776428eabc6",
+  "loader": ["a1", "a2", "b1"],
+  "pending": {
+    "a1": {
+      "attached": true,
+      "groupInactiveAtRelease": false,
+      "live": true,
+      "loads": 1,
+      "released": false,
+      "retireCalls": 0
+    },
+    "a2": {
+      "attached": true,
+      "groupInactiveAtRelease": false,
+      "live": true,
+      "loads": 1,
+      "released": false,
+      "retireCalls": 0
+    },
+    "a3": {
+      "attached": false,
+      "groupInactiveAtRelease": false,
+      "live": true,
+      "loads": 0,
+      "released": false,
+      "retireCalls": 0
+    }
+  },
+  "pid": 21867,
+  "platform": "ios",
+  "preservedA": {
+    "cookieState": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    },
+    "hostReceipts": 1,
+    "marker": "ios-host-locality-a",
+    "nonceMatched": true,
+    "origin": "moonpool://com.example.retirement.ios-host-locality.a",
+    "store": "CB020969-3AFF-4305-BBE3-AECDBBABCF4D"
+  },
+  "receipts": [
+    {
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-host-locality/page",
+      "phase": "page",
+      "role": "H",
+      "run": "ios-host-locality",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_before=fixture-H",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-host-locality/receipt",
+      "phase": "before",
+      "role": "H",
+      "run": "ios-host-locality",
+      "tls": true
+    },
+    {
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-host-locality/page",
+      "phase": "page",
+      "role": "U",
+      "run": "ios-host-locality",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_before=fixture-U",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-host-locality/receipt",
+      "phase": "before",
+      "role": "U",
+      "run": "ios-host-locality",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_after=fixture-H; mp_c10_before=fixture-H",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-host-locality/receipt",
+      "phase": "after",
+      "role": "H",
+      "run": "ios-host-locality",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_after=fixture-U; mp_c10_before=fixture-U",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-host-locality/receipt",
+      "phase": "after",
+      "role": "U",
+      "run": "ios-host-locality",
+      "tls": true
+    }
+  ],
+  "release": "26.4.1",
+  "retiredAccess": {
+    "a1": false,
+    "a2": false
+  },
+  "run": "ios-host-locality",
+  "scenario": "locality",
+  "states": {
+    "a1": {
+      "attached": false,
+      "groupInactiveAtRelease": true,
+      "live": false,
+      "loads": 1,
+      "released": true,
+      "retireCalls": 1
+    },
+    "a2": {
+      "attached": false,
+      "groupInactiveAtRelease": true,
+      "live": false,
+      "loads": 1,
+      "released": true,
+      "retireCalls": 1
+    },
+    "a3": {
+      "attached": false,
+      "groupInactiveAtRelease": false,
+      "live": false,
+      "loads": 0,
+      "released": false,
+      "retireCalls": 1
+    },
+    "a4": {
+      "attached": false,
+      "groupInactiveAtRelease": false,
+      "live": false,
+      "loads": 0,
+      "released": false,
+      "retireCalls": 1
+    },
+    "b1": {
+      "attached": true,
+      "groupInactiveAtRelease": false,
+      "live": true,
+      "loads": 1,
+      "released": false,
+      "retireCalls": 0
+    }
+  },
+  "stores": {
+    "a": {
+      "id": "CB020969-3AFF-4305-BBE3-AECDBBABCF4D",
+      "origin": "moonpool://com.example.retirement.ios-host-locality.a"
+    },
+    "b": {
+      "id": "7408EC9F-C0BB-4D60-A6D0-425440F2DEC4",
+      "origin": "moonpool://com.example.retirement.ios-host-locality.b"
+    }
+  },
+  "weakReferencesCleared": {
+    "a1": true,
+    "a2": true
+  }
+}

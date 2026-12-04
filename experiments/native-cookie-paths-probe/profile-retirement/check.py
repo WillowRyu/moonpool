@@ -9,7 +9,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1]))
+sys.path.insert(0, str(ROOT.parent))
 from probe_support.source_archive import archived_source_fingerprints
+from retirement_locality import LOCALITY_SOURCES, ROLES, SCENARIOS, locality_failures
 
 DESTROYED = {
     "live": False, "loads": 1, "retireCalls": 1, "destroyed": True,
@@ -49,9 +51,9 @@ def continuity_failures(before, after):
 def classify(report):
     run = report["run"]
     scenario = report.get("scenario", "present")
-    if scenario not in ("present", "unknown"):
+    if scenario not in SCENARIOS:
         return ["unexpected retirement scenario"]
-    missing_presence = scenario == "unknown"
+    missing_presence = scenario != "present"
     retained_cookie_state = EMPTY_COOKIE_STATE if missing_presence else PRESENT_COOKIE_STATE
     cookie = None if missing_presence else COOKIE_MARKER
     profiles = {key: f"profile-retirement-{run}-{key}" for key in ("a", "b")}
@@ -101,8 +103,13 @@ def classify(report):
     expected_events = [f"{name}:{event}" for name in ("a1", "a2", "b1") for event in ("inspect", "empty", "load")]
     if not missing_presence:
         expected_events.append("a:write-complete")
-    expected_events.extend(["a3:inspect", "a3:pending", f"a3:{scenario}",
+    verdict = "unknown" if missing_presence else "present"
+    expected_events.extend(["a3:inspect", "a3:pending", f"a3:{verdict}",
                             "a1:destroy", "a2:destroy", "a3:refuse", "a4:refuse"])
+    if scenario == "locality":
+        expected_events[:0] = [f"{role}:before" for role in ROLES]
+        expected_events.extend(f"{role}:after" for role in ROLES)
+        failures.extend(locality_failures(report, {"H": "Default", "U": f"profile-retirement-{run}-u"}))
     if report.get("events") != expected_events:
         failures.append("admission, inspection or cleanup order differs")
     if report.get("loader") != ["a1", "a2", "b1"]:
@@ -121,10 +128,12 @@ def source_fingerprints():
     wrapper = experiments / "android-origin-probe"
     android = ROOT / "android"
     files = [
+        *LOCALITY_SOURCES,
         ROOT / "check.py", ROOT / "run_probe.py", ROOT.parent / "runner.py",
         ROOT.parent / "worker-admission/store.js",
         experiments / "probe_support/source_archive.py",
         experiments / "native-cookie-admission-probe/android/app/src/main/java/org/moonpool/cookieadmission/AdmissionGate.java",
+        experiments / "native-cookie-admission-probe/android/app/src/main/res/xml/network_security_config.xml",
         wrapper / "gradlew", wrapper / "gradle/wrapper/gradle-wrapper.jar",
         wrapper / "gradle/wrapper/gradle-wrapper.properties",
         android / "settings.gradle", android / "build.gradle", android / "gradle.properties",

@@ -10,7 +10,9 @@ from uuid import UUID
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1]))
+sys.path.insert(0, str(ROOT.parent))
 from probe_support.source_archive import archived_source_fingerprints
+from retirement_locality import LOCALITY_SOURCES, ROLES, SCENARIOS, locality_failures
 
 RELEASED = {
     "live": False, "loads": 1, "retireCalls": 1, "released": True,
@@ -50,9 +52,10 @@ def classify(report, *, expect_cleared_weak_references=False):
     failures = []
     run = report["run"]
     scenario = report.get("scenario", "present")
-    if scenario not in ("present", "unknown"):
+    if scenario not in SCENARIOS:
         return ["unexpected retirement scenario"]
-    missing_cookie_list = scenario == "unknown"
+    missing_cookie_list = scenario != "present"
+    verdict = "unknown" if missing_cookie_list else "present"
     retained_cookie_state = EMPTY_COOKIE_STATE if missing_cookie_list else PRESENT_COOKIE_STATE
     if (report.get("complete") is not True or report.get("platform") != "ios" or report.get("initializedWebKit") is not True
             or not all(report.get(key) for key in ("release", "pid"))):
@@ -92,8 +95,8 @@ def classify(report, *, expect_cleared_weak_references=False):
     inspections = report.get("inspections", {})
     expected = {name: EMPTY_COOKIE_STATE for name in ("a1", "a2", "b1")}
     expected["a3"] = {"policyDisallowed": True, "records": False} if missing_cookie_list else PRESENT_COOKIE_STATE
-    recheck = inspections.get("a3", {})
-    if inspections != expected or recheck.get("policyDisallowed") is not True or cookie_verdict(recheck) != scenario:
+    if (inspections != expected or inspections["a3"]["policyDisallowed"] is not True
+            or cookie_verdict(inspections["a3"]) != verdict):
         failures.append("the two native cookie sources or verified policy differ")
 
     states = report.get("states", {})
@@ -116,8 +119,19 @@ def classify(report, *, expect_cleared_weak_references=False):
     expected_events = [f"{name}:{event}" for name in ("a1", "a2", "b1") for event in ("inspect", "empty", "load")]
     if not missing_cookie_list:
         expected_events.append("a:write-complete")
-    expected_events.extend(["a3:inspect", "a3:pending", f"a3:{scenario}",
+    expected_events.extend(["a3:inspect", "a3:pending", f"a3:{verdict}",
                             "a1:release", "a2:release", "a3:refuse", "a4:refuse"])
+    if scenario == "locality":
+        expected_events[:0] = [f"{role}:before" for role in ROLES]
+        expected_events.extend(f"{role}:after" for role in ROLES)
+        store = report.get("controls", {}).get("U", {}).get("before", {}).get("partition", "")
+        try:
+            unrelated = UUID(store)
+            if unrelated in uuids or unrelated.int == 0:
+                failures.append("U must use a separate identified store")
+        except (TypeError, ValueError, AttributeError):
+            failures.append("U must use a separate identified store")
+        failures.extend(locality_failures(report, {"H": "default", "U": store}))
     if report.get("events") != expected_events:
         failures.append("admission, inspection or retirement order differs")
     if report.get("loader") != ["a1", "a2", "b1"]:
@@ -139,6 +153,7 @@ def sha(path):
 def source_fingerprints():
     experiments = ROOT.parent.parent
     files = [
+        *LOCALITY_SOURCES,
         ROOT / "check.py", ROOT / "run_probe.py", ROOT / "Probe.swift", ROOT / "CookiePresence.swift", ROOT / "guest.js",
         ROOT.parent / "runner.py", ROOT.parent / "worker-admission/store.js",
         experiments / "native-cookie-admission-probe/ios/AdmissionGate.swift",

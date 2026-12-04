@@ -1,0 +1,354 @@
+{
+  "bPolicy": {
+    "accept": false,
+    "present": false
+  },
+  "build": {
+    "artifactSha256": "fb616cd3d89d9969811610eda2350b39bda0606d0c58cc6f356f26ef3625942e",
+    "controlCaSha256": "65a0605698a97b29c3352be5242274fc5055da76c2a277bf179a6988e08587a4",
+    "sources": {
+      "../../android-origin-probe/gradle/wrapper/gradle-wrapper.jar": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+      "../../android-origin-probe/gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
+      "../../android-origin-probe/gradlew": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+      "../../native-cookie-admission-probe/android/app/src/main/java/org/moonpool/cookieadmission/AdmissionGate.java": "42307cc7f1f9a51d6b4e485350037775e9ec9f61fe5d2a433a365b37aeab4e55",
+      "../../native-cookie-admission-probe/android/app/src/main/res/xml/network_security_config.xml": "def485559d7ade425b2492e375edd451466d47027be1cbfb3c47d18c04f1955d",
+      "../../native-cookie-admission-probe/fixture.py": "74691f32f50333e5e87fc419281c8c855988b4b8620bef928761b6e4dabaa317",
+      "../../probe_support/source_archive.py": "f4249d3880abca379115b6dcfcf986fa45be963be78b77052b2e111679ba7af3",
+      "../retirement-locality.js": "af1348351677a0ddcf682c8483b17db4170fb817c365e4816acdd3e79da35c91",
+      "../retirement_locality.py": "96aa14797b0d278a915a386ab2be93f85c38ae3779119f79f8688bf9f01356ce",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "../worker-admission/store.js": "7f374ec8bc46aa1fefbec1464e32af7e518a84514ffe6c15603e27d87109c69c",
+      "android/app/build.gradle": "e12277b3a7e2367bdde46c581a1bdafaddbe810748e9e98405d0095c33528638",
+      "android/app/src/main/AndroidManifest.xml": "ee8d6f02903876d87dc913a1f3c453f2d5bbf13e6b7143a5f9a82678b4c8b4e8",
+      "android/app/src/main/java/org/moonpool/cookieadmission/ProfileRetirementActivity.java": "551493ebde54dae1dbd20b4fd56de97a7376d6438604f6ba4f9157166ba6febe",
+      "android/build.gradle": "6e94fd7d3deb45d681a1a2c33d78e47bfcabcfcfbbebc9edc156791d292006d9",
+      "android/gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "android/settings.gradle": "32c4714ea602238512716364f36953c637c97f68196732268d8d9b6390d285e7",
+      "check.py": "ecc380de8638fd795c9a5901cb4b31be96b560a7e52bb577103c1b67c8d9896c",
+      "run_probe.py": "10c28b5d878ca62a5d03e9676065c8dd93086062d9325921111d3e0a9b97c9f5"
+    }
+  },
+  "capturedUtc": "2026-12-04T08:22:54Z",
+  "complete": true,
+  "continuedB": {
+    "cookie": "",
+    "instance": "188ff0ca-0bc4-4963-9556-8dc8cb841777",
+    "marker": "android-host-locality-repeat-b",
+    "name": "b1",
+    "origin": "https://mp-android-host-locality-repeat-b.invalid",
+    "pulse": 2
+  },
+  "controls": {
+    "H": {
+      "after": {
+        "afterCookies": "mp_c10_before=fixture-H; mp_c10_after=fixture-H",
+        "attached": true,
+        "beforeCookies": "mp_c10_before=fixture-H",
+        "immediateCookies": "mp_c10_before=fixture-H; mp_c10_after=fixture-H",
+        "instance": "477ab9f4-745e-49e6-8e55-849fe5c64d73",
+        "ordinal": 2,
+        "partition": "Default",
+        "policyAllows": true,
+        "status": 204
+      },
+      "before": {
+        "afterCookies": "mp_c10_before=fixture-H",
+        "attached": true,
+        "beforeCookies": "",
+        "immediateCookies": "mp_c10_before=fixture-H",
+        "instance": "477ab9f4-745e-49e6-8e55-849fe5c64d73",
+        "ordinal": 1,
+        "partition": "Default",
+        "policyAllows": true,
+        "status": 204
+      }
+    },
+    "U": {
+      "after": {
+        "afterCookies": "mp_c10_before=fixture-U; mp_c10_after=fixture-U",
+        "attached": true,
+        "beforeCookies": "mp_c10_before=fixture-U",
+        "immediateCookies": "mp_c10_before=fixture-U; mp_c10_after=fixture-U",
+        "instance": "13ae8247-15a6-4bc6-aec6-32734535f194",
+        "ordinal": 2,
+        "partition": "profile-retirement-android-host-locality-repeat-u",
+        "policyAllows": true,
+        "status": 204
+      },
+      "before": {
+        "afterCookies": "mp_c10_before=fixture-U",
+        "attached": true,
+        "beforeCookies": "",
+        "immediateCookies": "mp_c10_before=fixture-U",
+        "instance": "13ae8247-15a6-4bc6-aec6-32734535f194",
+        "ordinal": 1,
+        "partition": "profile-retirement-android-host-locality-repeat-u",
+        "policyAllows": true,
+        "status": 204
+      }
+    }
+  },
+  "events": [
+    "H:before",
+    "U:before",
+    "a1:inspect",
+    "a1:empty",
+    "a1:load",
+    "a2:inspect",
+    "a2:empty",
+    "a2:load",
+    "b1:inspect",
+    "b1:empty",
+    "b1:load",
+    "a3:inspect",
+    "a3:pending",
+    "a3:unknown",
+    "a1:destroy",
+    "a2:destroy",
+    "a3:refuse",
+    "a4:refuse",
+    "H:after",
+    "U:after"
+  ],
+  "initial": {
+    "a1": {
+      "document": {
+        "cookie": "",
+        "instance": "32beb261-9d70-46dd-bb40-f8206a706473",
+        "marker": "android-host-locality-repeat-a",
+        "name": "a1",
+        "origin": "https://mp-android-host-locality-repeat-a.invalid",
+        "pulse": 1
+      },
+      "profile": "profile-retirement-android-host-locality-repeat-a",
+      "state": {
+        "attached": true,
+        "destroyed": false,
+        "groupInactiveAtDestroy": false,
+        "live": true,
+        "loads": 1,
+        "retireCalls": 0
+      }
+    },
+    "a2": {
+      "document": {
+        "cookie": "",
+        "instance": "cab397d6-e774-48fe-b3d8-2d70a56a12ad",
+        "marker": "android-host-locality-repeat-a",
+        "name": "a2",
+        "origin": "https://mp-android-host-locality-repeat-a.invalid",
+        "pulse": 1
+      },
+      "profile": "profile-retirement-android-host-locality-repeat-a",
+      "state": {
+        "attached": true,
+        "destroyed": false,
+        "groupInactiveAtDestroy": false,
+        "live": true,
+        "loads": 1,
+        "retireCalls": 0
+      }
+    },
+    "b1": {
+      "document": {
+        "cookie": "",
+        "instance": "188ff0ca-0bc4-4963-9556-8dc8cb841777",
+        "marker": "android-host-locality-repeat-b",
+        "name": "b1",
+        "origin": "https://mp-android-host-locality-repeat-b.invalid",
+        "pulse": 1
+      },
+      "profile": "profile-retirement-android-host-locality-repeat-b",
+      "state": {
+        "attached": true,
+        "destroyed": false,
+        "groupInactiveAtDestroy": false,
+        "live": true,
+        "loads": 1,
+        "retireCalls": 0
+      }
+    }
+  },
+  "inspections": {
+    "a1": {
+      "accept": false,
+      "present": false
+    },
+    "a2": {
+      "accept": false,
+      "present": false
+    },
+    "a3": {
+      "accept": false
+    },
+    "b1": {
+      "accept": false,
+      "present": false
+    }
+  },
+  "installedArtifactSha256": "fb616cd3d89d9969811610eda2350b39bda0606d0c58cc6f356f26ef3625942e",
+  "loader": ["a1", "a2", "b1"],
+  "pending": {
+    "a1": {
+      "attached": true,
+      "destroyed": false,
+      "groupInactiveAtDestroy": false,
+      "live": true,
+      "loads": 1,
+      "retireCalls": 0
+    },
+    "a2": {
+      "attached": true,
+      "destroyed": false,
+      "groupInactiveAtDestroy": false,
+      "live": true,
+      "loads": 1,
+      "retireCalls": 0
+    },
+    "a3": {
+      "attached": false,
+      "destroyed": false,
+      "groupInactiveAtDestroy": false,
+      "live": true,
+      "loads": 0,
+      "retireCalls": 0
+    }
+  },
+  "pid": 3372,
+  "preservedA": {
+    "cookie": null,
+    "marker": "android-host-locality-repeat-a",
+    "nonceMatched": true,
+    "origin": "https://mp-android-host-locality-repeat-a.invalid",
+    "profile": "profile-retirement-android-host-locality-repeat-a",
+    "state": {
+      "accept": false,
+      "present": false
+    },
+    "unexpectedRequests": []
+  },
+  "profiles": {
+    "a": {
+      "name": "profile-retirement-android-host-locality-repeat-a",
+      "origin": "https://mp-android-host-locality-repeat-a.invalid"
+    },
+    "b": {
+      "name": "profile-retirement-android-host-locality-repeat-b",
+      "origin": "https://mp-android-host-locality-repeat-b.invalid"
+    }
+  },
+  "provider": "145.0.7632.218",
+  "receipts": [
+    {
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/android-host-locality-repeat/page",
+      "phase": "page",
+      "role": "H",
+      "run": "android-host-locality-repeat",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_before=fixture-H",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/android-host-locality-repeat/receipt",
+      "phase": "before",
+      "role": "H",
+      "run": "android-host-locality-repeat",
+      "tls": true
+    },
+    {
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/android-host-locality-repeat/page",
+      "phase": "page",
+      "role": "U",
+      "run": "android-host-locality-repeat",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_before=fixture-U",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/android-host-locality-repeat/receipt",
+      "phase": "before",
+      "role": "U",
+      "run": "android-host-locality-repeat",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_before=fixture-H; mp_c10_after=fixture-H",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/android-host-locality-repeat/receipt",
+      "phase": "after",
+      "role": "H",
+      "run": "android-host-locality-repeat",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_before=fixture-U; mp_c10_after=fixture-U",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/android-host-locality-repeat/receipt",
+      "phase": "after",
+      "role": "U",
+      "run": "android-host-locality-repeat",
+      "tls": true
+    }
+  ],
+  "release": "17",
+  "retiredAccess": {
+    "a1": false,
+    "a2": false
+  },
+  "run": "android-host-locality-repeat",
+  "scenario": "locality",
+  "sdk": 37,
+  "states": {
+    "a1": {
+      "attached": false,
+      "destroyed": true,
+      "groupInactiveAtDestroy": true,
+      "live": false,
+      "loads": 1,
+      "retireCalls": 1
+    },
+    "a2": {
+      "attached": false,
+      "destroyed": true,
+      "groupInactiveAtDestroy": true,
+      "live": false,
+      "loads": 1,
+      "retireCalls": 1
+    },
+    "a3": {
+      "attached": false,
+      "destroyed": false,
+      "groupInactiveAtDestroy": false,
+      "live": false,
+      "loads": 0,
+      "retireCalls": 1
+    },
+    "a4": {
+      "attached": false,
+      "destroyed": false,
+      "groupInactiveAtDestroy": false,
+      "live": false,
+      "loads": 0,
+      "retireCalls": 1
+    },
+    "b1": {
+      "attached": true,
+      "destroyed": false,
+      "groupInactiveAtDestroy": false,
+      "live": true,
+      "loads": 1,
+      "retireCalls": 0
+    }
+  }
+}

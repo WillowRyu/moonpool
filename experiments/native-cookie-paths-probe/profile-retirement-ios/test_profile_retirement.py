@@ -9,6 +9,12 @@ from check import ROOT, classify, cookie_verdict, retirement_failures, source_fi
 
 
 class WebKitRetirementTests(unittest.TestCase):
+    def test_locality_requires_an_unrelated_store_distinct_from_b(self):
+        report = json.loads((ROOT / "results/ios-unknown-dec04.json").read_text())
+        report["scenario"] = "locality"
+        report["controls"] = {"U": {"before": {"partition": report["stores"]["b"]["id"]}}}
+        self.assertIn("U must use a separate identified store", classify(report))
+
     def test_missing_cookie_list_retires_only_its_store(self):
         report = json.loads((ROOT / "results/ios-profile-retirement-review.json").read_text())
         report["scenario"] = "unknown"

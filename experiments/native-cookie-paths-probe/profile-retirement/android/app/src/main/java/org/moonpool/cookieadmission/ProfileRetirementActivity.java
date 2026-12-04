@@ -45,6 +45,8 @@ public final class ProfileRetirementActivity extends Activity {
     private FrameLayout views;
     private String storeScript;
 
+    private record Control(String role, WebView web) {}
+
     private final class Partition {
         final Profile profile;
         final String origin, marker;
@@ -102,7 +104,8 @@ public final class ProfileRetirementActivity extends Activity {
         setContentView(views);
         String run = getIntent().getStringExtra("run");
         String scenario = getIntent().getStringExtra("scenario");
-        new Thread(() -> collect(run, scenario == null ? "present" : scenario)).start();
+        int controlPort = getIntent().getIntExtra("controlPort", 0);
+        new Thread(() -> collect(run, scenario == null ? "present" : scenario, controlPort)).start();
     }
 
     private <T> T main(Callable<T> operation) throws Exception {
@@ -141,7 +144,7 @@ public final class ProfileRetirementActivity extends Activity {
 
     private WebView createView(String profile, WebViewClient client, boolean offline) {
         WebView view = new WebView(this);
-        WebViewCompat.setProfile(view, profile);
+        if (!Profile.DEFAULT_PROFILE_NAME.equals(profile)) WebViewCompat.setProfile(view, profile);
         if (!profile.equals(WebViewCompat.getProfile(view).getName())) {
             throw new IllegalStateException("Unexpected WebView profile");
         }
@@ -158,6 +161,34 @@ public final class ProfileRetirementActivity extends Activity {
     private void destroy(WebView view) {
         views.removeView(view);
         view.destroy();
+    }
+
+    private Control openControl(String run, int port, String role) throws Exception {
+        return main(() -> {
+            String name = Profile.DEFAULT_PROFILE_NAME;
+            if ("U".equals(role)) {
+                name = "profile-retirement-" + run + "-u";
+                if (ProfileStore.getInstance().getAllProfileNames().contains(name)) {
+                    throw new IllegalStateException("The control requires an unused profile");
+                }
+                ProfileStore.getInstance().getOrCreateProfile(name);
+            }
+            WebView web = createView(name, new WebViewClient(), false);
+            web.loadUrl("https://localhost:" + port + "/c10/" + run + "/page?role=" + role);
+            return new Control(role, web);
+        });
+    }
+
+    private JSONObject observeControl(Control control, String phase) throws Exception {
+        JSONObject sample = observe(control.web(),
+            "JSON.stringify(window.c10Control?.observe(" + JSONObject.quote(phase) + ") ?? null)");
+        return main(() -> {
+            Profile profile = WebViewCompat.getProfile(control.web());
+            events.add(control.role() + ":" + phase);
+            return sample.put("partition", profile.getName())
+                .put("attached", control.web().getParent() == views && control.web().isAttachedToWindow())
+                .put("policyAllows", profile.getCookieManager().acceptCookie());
+        });
     }
 
     private WebResourceResponse response(int status, String type, String body) {
@@ -314,7 +345,7 @@ public final class ProfileRetirementActivity extends Activity {
         }
     }
 
-    private void measure(String run, boolean omitRecheckPresence, JSONObject report) throws Exception {
+    private void measure(String run, boolean omitRecheckPresence, JSONObject report, List<Control> controls) throws Exception {
         Partition a = createPartition(run, "a", omitRecheckPresence);
         Partition b = createPartition(run, "b", false);
         report.put("profiles", new JSONObject(Map.of(
@@ -343,6 +374,9 @@ public final class ProfileRetirementActivity extends Activity {
             report.put("continuedB", guestObservation(b1));
             report.put("bPolicy", main(() -> new JSONObject(cookieState(b.profile))));
             report.put("preservedA", preservedA(a));
+            for (Control control : controls) {
+                report.getJSONObject("controls").getJSONObject(control.role()).put("after", observeControl(control, "after"));
+            }
             report.put("inspections", main(() -> new JSONObject(inspections)));
             report.put("events", main(() -> new JSONArray(events)));
             report.put("loader", new JSONArray(loader));
@@ -351,14 +385,14 @@ public final class ProfileRetirementActivity extends Activity {
         }
     }
 
-    private void collect(String run, String scenario) {
+    private void collect(String run, String scenario, int controlPort) {
         JSONObject report = new JSONObject();
         try {
             report.put("run", run).put("scenario", scenario).put("pid", android.os.Process.myPid()).put("complete", false);
             if (run == null || !run.matches("[a-z0-9-]{1,28}")) {
                 throw new IllegalArgumentException("Expected a valid run tag");
             }
-            if (!"present".equals(scenario) && !"unknown".equals(scenario)) {
+            if (!List.of("present", "unknown", "locality").contains(scenario)) {
                 throw new IllegalArgumentException("Expected a valid retirement scenario");
             }
             report.put("provider", main(() -> {
@@ -369,7 +403,25 @@ public final class ProfileRetirementActivity extends Activity {
             }));
             report.put("sdk", android.os.Build.VERSION.SDK_INT).put("release", android.os.Build.VERSION.RELEASE);
             storeScript = asset("store.js");
-            measure(run, "unknown".equals(scenario), report);
+            List<Control> controls = new ArrayList<>();
+            try {
+                if ("locality".equals(scenario)) {
+                    if (controlPort < 1 || controlPort > 65535) throw new IllegalArgumentException("Invalid control port");
+                    JSONObject observations = new JSONObject();
+                    report.put("controls", observations);
+                    for (String role : List.of("H", "U")) {
+                        Control control = openControl(run, controlPort, role);
+                        controls.add(control);
+                        observations.put(role, new JSONObject().put("before", observeControl(control, "before")));
+                    }
+                }
+                measure(run, !"present".equals(scenario), report, controls);
+            } finally {
+                if (!controls.isEmpty()) main(() -> {
+                    for (Control control : controls) destroy(control.web());
+                    return null;
+                });
+            }
             report.put("complete", true);
         } catch (Exception failure) {
             try {

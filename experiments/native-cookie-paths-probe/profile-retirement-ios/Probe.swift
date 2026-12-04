@@ -1,3 +1,4 @@
+import Security
 import UIKit
 import WebKit
 
@@ -75,25 +76,72 @@ private struct FixtureError: LocalizedError {
     init(_ message: String) { errorDescription = message }
 }
 
-@MainActor private final class RetirementController: UIViewController {
+@MainActor private final class RetirementController: UIViewController, WKNavigationDelegate {
+    private struct Control {
+        let role: String
+        let web: WKWebView
+    }
+
     private let run: String
     private let scenario: String
+    private let controlPort: Int
     private let policy = "default-src 'none'; script-src 'unsafe-inline'; worker-src 'none'; base-uri 'none'"
+    private var controlAnchor: SecCertificate?
     private var storeScript = ""
     private var guestScript = ""
     private var events: [String] = []
     private var loader: [String] = []
     private var inspections: [String: [String: Bool]] = [:]
 
-    init(run: String, scenario: String) {
+    init(run: String, scenario: String, controlPort: Int) {
         self.run = run
         self.scenario = scenario
+        self.controlPort = controlPort
         super.init(nibName: nil, bundle: nil)
     }
 
     required init?(coder: NSCoder) { return nil }
 
     private var cookieDomain: String { "mp-\(run)-a.invalid" }
+
+    func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
+                 completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        let space = challenge.protectionSpace
+        guard space.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+              space.host == "localhost", space.port == controlPort,
+              let trust = space.serverTrust, let anchor = controlAnchor,
+              SecTrustSetAnchorCertificates(trust, [anchor] as CFArray) == errSecSuccess,
+              SecTrustSetAnchorCertificatesOnly(trust, true) == errSecSuccess,
+              SecTrustEvaluateWithError(trust, nil) else {
+            completionHandler(.cancelAuthenticationChallenge, nil)
+            return
+        }
+        completionHandler(.useCredential, URLCredential(trust: trust))
+    }
+
+    private func openControl(_ role: String) -> Control {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = role == "H" ? .default() : WKWebsiteDataStore(forIdentifier: UUID())
+        let web = WKWebView(frame: view.bounds, configuration: config)
+        web.navigationDelegate = self
+        view.addSubview(web)
+        let url = URL(string: "https://localhost:\(controlPort)/c10/\(run)/page?role=\(role)")!
+        web.load(URLRequest(url: url))
+        return Control(role: role, web: web)
+    }
+
+    private func observeControl(_ control: Control, phase: String) async throws -> [String: Any] {
+        var sample = try await observe(control.web, expression:
+            "JSON.stringify(window.c10Control?.observe(\(try quote(phase))) ?? null)")
+        let store = control.web.configuration.websiteDataStore
+        sample["partition"] = store === WKWebsiteDataStore.default() ? "default" : store.identifier?.uuidString
+        sample["attached"] = control.web.window != nil
+        sample["policyAllows"] = await withCheckedContinuation { resume in
+            store.httpCookieStore.getCookiePolicy { resume.resume(returning: $0 == .allow) }
+        }
+        events.append("\(control.role):\(phase)")
+        return sample
+    }
 
     private func inspect(_ store: WKWebsiteDataStore, omitCookieList: Bool = false) async -> [String: Bool] {
         await withCheckedContinuation { resume in
@@ -270,7 +318,24 @@ private struct FixtureError: LocalizedError {
     }
 
     private func measure(_ report: inout [String: Any]) async throws {
-        let omitRecheckCookieList = scenario == "unknown"
+        var controls: [Control] = []
+        var observations: [String: [String: [String: Any]]] = [:]
+        defer {
+            for control in controls {
+                control.web.stopLoading()
+                control.web.navigationDelegate = nil
+                control.web.removeFromSuperview()
+            }
+        }
+        if scenario == "locality" {
+            for role in ["H", "U"] {
+                let control = openControl(role)
+                controls.append(control)
+                observations[role] = ["before": try await observeControl(control, phase: "before")]
+            }
+            report["controls"] = observations
+        }
+        let omitRecheckCookieList = scenario != "present"
         let a = try makePartition("a", omitRecheckCookieList: omitRecheckCookieList)
         let b = try makePartition("b")
         defer { a.gate.close(); b.gate.close() }
@@ -294,6 +359,10 @@ private struct FixtureError: LocalizedError {
         report["bPolicy"] = await inspect(b.store)
         report["preservedA"] = try await preservedA(a)
         report["weakReferencesCleared"] = ["a1": a1.formerWebView == nil, "a2": a2.formerWebView == nil]
+        for control in controls {
+            observations[control.role]?["after"] = try await observeControl(control, phase: "after")
+        }
+        if !controls.isEmpty { report["controls"] = observations }
         report["inspections"] = inspections
         report["events"] = events
         report["loader"] = loader
@@ -314,10 +383,18 @@ private struct FixtureError: LocalizedError {
             guard run.range(of: "^[a-z0-9-]{1,28}$", options: .regularExpression) != nil else {
                 throw FixtureError("Invalid run tag")
             }
-            guard scenario == "present" || scenario == "unknown" else {
+            guard ["present", "unknown", "locality"].contains(scenario) else {
                 throw FixtureError("Invalid retirement scenario")
             }
             let assets = Bundle.main.bundleURL.appendingPathComponent("Fixtures")
+            if scenario == "locality" {
+                guard (1...65535).contains(controlPort) else { throw FixtureError("Invalid control port") }
+                let certificate = try Data(contentsOf: assets.appendingPathComponent("ca.der"))
+                guard let anchor = SecCertificateCreateWithData(nil, certificate as CFData) else {
+                    throw FixtureError("Invalid control fixture CA")
+                }
+                controlAnchor = anchor
+            }
             storeScript = try String(contentsOf: assets.appendingPathComponent("store.js"), encoding: .utf8)
             guestScript = try String(contentsOf: assets.appendingPathComponent("guest.js"), encoding: .utf8)
             try await measure(&report)
@@ -341,7 +418,8 @@ private struct FixtureError: LocalizedError {
         let args = ProcessInfo.processInfo.arguments
         let run = args.firstIndex(of: "--run").flatMap { args.dropFirst($0 + 1).first } ?? ""
         let scenario = args.firstIndex(of: "--scenario").flatMap { args.dropFirst($0 + 1).first } ?? "present"
-        let controller = RetirementController(run: run, scenario: scenario)
+        let controlPort = args.firstIndex(of: "--control-port").flatMap { args.dropFirst($0 + 1).first }.flatMap(Int.init) ?? 0
+        let controller = RetirementController(run: run, scenario: scenario, controlPort: controlPort)
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = controller
         self.window = window

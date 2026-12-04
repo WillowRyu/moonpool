@@ -5,6 +5,11 @@ from check import ROOT, classify, cleanup_failures, continuity_failures
 
 
 class WebViewRetirementTests(unittest.TestCase):
+    def test_locality_requires_live_host_and_unrelated_controls(self):
+        report = json.loads((ROOT / "results/android-unknown-dec04.json").read_text())
+        report["scenario"] = "locality"
+        self.assertIn("H and U control observations are required", classify(report))
+
     def test_unavailable_cookie_presence_retires_only_its_profile(self):
         report = json.loads((ROOT / "results/android-profile-retirement.json").read_text())
         report["scenario"] = "unknown"

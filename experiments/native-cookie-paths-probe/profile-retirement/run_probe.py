@@ -1,6 +1,7 @@
 """Collect the shared-profile WebView retirement comparison on the explicitly owned emulator."""
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -14,9 +15,12 @@ import time
 from check import ROOT, classify, sha, source_fingerprints
 
 sys.path.insert(0, str(ROOT.parent))
+from retirement_locality import SCENARIOS, locality_server
 from runner import command, poll
+from server import certificates
 
 LOCAL = ROOT / "local-results"
+TLS = LOCAL / "locality-tls"
 APK = ROOT / "android/app/build/outputs/apk/debug/app-debug.apk"
 PACKAGE = "org.moonpool.profileretirement"
 ACTIVITY = "org.moonpool.cookieadmission.ProfileRetirementActivity"
@@ -36,12 +40,21 @@ def build():
     assets = ROOT / "build/assets"
     assets.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT.parent / "worker-admission/store.js", assets / "store.js")
+    certificates(TLS)
+    resources = ROOT / "build/res"
+    for source, destination in (
+        (TLS / "ca.pem", resources / "raw/probe_ca.pem"),
+        (experiments / "native-cookie-admission-probe/android/app/src/main/res/xml/network_security_config.xml",
+         resources / "xml/network_security_config.xml"),
+    ):
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
     subprocess.run([str(wrapper), "-p", str(ROOT / "android"), "--no-daemon",
                     ":app:assembleDebug", ":app:lintDebug"], env=env, check=True)
     if sources != source_fingerprints():
         raise RuntimeError("Sources changed during build")
     LOCAL.mkdir(exist_ok=True)
-    metadata = {"sources": sources, "artifactSha256": sha(APK)}
+    metadata = {"sources": sources, "artifactSha256": sha(APK), "controlCaSha256": sha(TLS / "ca.pem")}
     (LOCAL / "android-build.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
 
 
@@ -55,6 +68,9 @@ def collect(tag, owner_path, scenario):
     metadata = json.loads((LOCAL / "android-build.json").read_text())
     if metadata["sources"] != source_fingerprints() or metadata["artifactSha256"] != sha(APK):
         raise RuntimeError("Changed build sources or artifact")
+    locality = scenario == "locality"
+    if locality and metadata["controlCaSha256"] != sha(TLS / "ca.pem"):
+        raise RuntimeError("Changed control fixture CA")
     owner = json.loads(owner_path.read_text())
     adb_path = Path.home() / "Library/Android/sdk/platform-tools/adb"
 
@@ -68,19 +84,28 @@ def collect(tag, owner_path, scenario):
     installed = hashlib.sha256(adb("exec-out", "cat", installed_path, binary=True).stdout).hexdigest()
     if installed != metadata["artifactSha256"]:
         raise RuntimeError("Unexpected installed APK")
-    try:
-        adb("shell", "am", "force-stop", PACKAGE)
-        if adb("shell", "pidof", PACKAGE, check=False).stdout.strip():
-            raise RuntimeError("App did not stop")
-        adb("shell", "run-as", PACKAGE, "rm", "-f", "files/report.json")
-        launch = adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}",
-                     "--es", "run", run, "--es", "scenario", scenario)
-        if "Error" in launch.stdout:
-            raise RuntimeError(launch.stdout)
-        report = poll(lambda: adb("exec-out", "run-as", PACKAGE, "cat", "files/report.json", check=False).stdout,
-                      lambda: bool(adb("shell", "pidof", PACKAGE, check=False).stdout.strip()), run)
-    finally:
-        adb("shell", "am", "force-stop", PACKAGE, check=False)
+    fixture = locality_server(run, TLS) if locality else nullcontext((0, []))
+    with fixture as (control_port, receipts):
+        mapping = f"tcp:{control_port}"
+        if locality:
+            adb("reverse", "--no-rebind", mapping, mapping)
+        try:
+            adb("shell", "am", "force-stop", PACKAGE)
+            if adb("shell", "pidof", PACKAGE, check=False).stdout.strip():
+                raise RuntimeError("App did not stop")
+            adb("shell", "run-as", PACKAGE, "rm", "-f", "files/report.json")
+            launch = adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}",
+                         "--es", "run", run, "--es", "scenario", scenario, "--ei", "controlPort", str(control_port))
+            if "Error" in launch.stdout:
+                raise RuntimeError(launch.stdout)
+            report = poll(lambda: adb("exec-out", "run-as", PACKAGE, "cat", "files/report.json", check=False).stdout,
+                          lambda: bool(adb("shell", "pidof", PACKAGE, check=False).stdout.strip()), run)
+        finally:
+            adb("shell", "am", "force-stop", PACKAGE, check=False)
+            if locality:
+                adb("reverse", "--remove", mapping)
+    if locality:
+        report["receipts"] = receipts
     report.update({
         "build": metadata,
         "installedArtifactSha256": installed,
@@ -105,7 +130,7 @@ def main():
     parser.add_argument("action", choices=("build", "run"))
     parser.add_argument("--run")
     parser.add_argument("--owner", type=Path)
-    parser.add_argument("--scenario", choices=("present", "unknown"), default="present")
+    parser.add_argument("--scenario", choices=SCENARIOS, default="present")
     args = parser.parse_args()
     if args.action == "build":
         build()

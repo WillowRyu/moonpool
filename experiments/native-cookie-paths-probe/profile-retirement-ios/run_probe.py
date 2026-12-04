@@ -1,6 +1,7 @@
 """Build and collect the shared-store WebKit retirement probe."""
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -15,17 +16,21 @@ import time
 from check import ROOT, classify, sha, source_fingerprints
 
 sys.path.insert(0, str(ROOT.parent))
+from retirement_locality import SCENARIOS, locality_server
 from runner import command, poll
+from server import certificates
 
 EXPERIMENTS = ROOT.parent.parent
 LOCAL = ROOT / "local-results"
+TLS = LOCAL / "locality-tls"
 EXECUTABLE = "ProfileRetirementProbe"
 APP = ROOT / f"build/{EXECUTABLE}.app"
 PACKAGE = "org.moonpool.iosprofileretirement"
 
 
 def app_digest(app):
-    files = (EXECUTABLE, "Info.plist", "Fixtures/store.js", "Fixtures/guest.js", "_CodeSignature/CodeResources")
+    files = (EXECUTABLE, "Info.plist", "Fixtures/store.js", "Fixtures/guest.js", "Fixtures/ca.der",
+             "_CodeSignature/CodeResources")
     return hashlib.sha256("".join(sha(app / name) for name in files).encode()).hexdigest()
 
 
@@ -35,6 +40,9 @@ def build():
     assets.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT.parent / "worker-admission/store.js", assets / "store.js")
     shutil.copyfile(ROOT / "guest.js", assets / "guest.js")
+    certificates(TLS)
+    subprocess.run(["openssl", "x509", "-in", str(TLS / "ca.pem"), "-outform", "DER",
+                    "-out", str(assets / "ca.der")], check=True)
     (APP / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleExecutable": EXECUTABLE, "CFBundleIdentifier": PACKAGE,
         "CFBundleName": "Profile Retirement Probe", "CFBundlePackageType": "APPL",
@@ -45,7 +53,7 @@ def build():
     gate = EXPERIMENTS / "native-cookie-admission-probe/ios/AdmissionGate.swift"
     subprocess.run(["xcrun", "--sdk", "iphonesimulator", "swiftc", "-swift-version", "5", "-parse-as-library",
                     "-sdk", sdk, "-target", "arm64-apple-ios17.0-simulator",
-                    "-framework", "UIKit", "-framework", "WebKit", str(gate),
+                    "-framework", "UIKit", "-framework", "WebKit", "-framework", "Security", str(gate),
                     str(ROOT / "CookiePresence.swift"), str(ROOT / "Probe.swift"),
                     "-o", str(APP / EXECUTABLE)], check=True)
     subprocess.run(["codesign", "--force", "--sign", "-", str(APP)], check=True)
@@ -54,6 +62,7 @@ def build():
         raise RuntimeError("Sources changed during build")
     metadata = {
         "sources": sources, "artifactSha256": app_digest(APP),
+        "controlCaSha256": sha(TLS / "ca.pem"),
         "xcode": command(["xcodebuild", "-version"]).stdout.strip(),
         "sdk": command(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"]).stdout.strip(),
     }
@@ -71,6 +80,9 @@ def collect(tag, owner_path, scenario):
     metadata = json.loads((LOCAL / "ios-build.json").read_text())
     if metadata["sources"] != source_fingerprints() or metadata["artifactSha256"] != app_digest(APP):
         raise RuntimeError("Changed sources or build artifact")
+    locality = scenario == "locality"
+    if locality and metadata["controlCaSha256"] != sha(TLS / "ca.pem"):
+        raise RuntimeError("Changed control fixture CA")
     owner = json.loads(owner_path.read_text())
     device = owner["owned"]
     if device in owner["protected"]:
@@ -90,20 +102,25 @@ def collect(tag, owner_path, scenario):
         raise RuntimeError("Unexpected installed app")
     output = Path(sim("get_app_container", device, PACKAGE, "data").stdout.strip()) / "Documents/report.json"
     output.unlink(missing_ok=True)
-    launch = sim("launch", device, PACKAGE, "--run", run, "--scenario", scenario)
-    pid = int(launch.stdout.rsplit(":", 1)[1].strip())
+    fixture = locality_server(run, TLS) if locality else nullcontext((0, []))
+    with fixture as (control_port, receipts):
+        launch = sim("launch", device, PACKAGE, "--run", run, "--scenario", scenario,
+                     "--control-port", str(control_port))
+        pid = int(launch.stdout.rsplit(":", 1)[1].strip())
 
-    def alive():
+        def alive():
+            try:
+                os.kill(pid, 0)
+                return True
+            except ProcessLookupError:
+                return False
+
         try:
-            os.kill(pid, 0)
-            return True
-        except ProcessLookupError:
-            return False
-
-    try:
-        report = poll(lambda: output.read_text() if output.is_file() else None, alive, run)
-    finally:
-        sim("terminate", device, PACKAGE, check=False)
+            report = poll(lambda: output.read_text() if output.is_file() else None, alive, run)
+        finally:
+            sim("terminate", device, PACKAGE, check=False)
+    if locality:
+        report["receipts"] = receipts
     if report.get("pid") != pid:
         raise RuntimeError("The report came from a different app process")
     report.update({
@@ -129,7 +146,7 @@ def main():
     parser.add_argument("action", choices=("build", "run"))
     parser.add_argument("--run")
     parser.add_argument("--owner", type=Path)
-    parser.add_argument("--scenario", choices=("present", "unknown"), default="present")
+    parser.add_argument("--scenario", choices=SCENARIOS, default="present")
     args = parser.parse_args()
     if args.action == "build":
         build()

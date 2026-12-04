@@ -35,15 +35,26 @@ It makes no test cookie write.
 python3 -B run_probe.py run --run unknown-recheck --owner /path/to/ios-owner.json --scenario unknown
 ```
 
-## Verify the reviewed reports
-
-The unknown runs require both weak references to clear. The two reviewed
-present-cookie reports use their matching source archive.
+Use `--scenario locality` to run the unknown recheck with a live default
+host store and a separate identified control store. The runner collects
+independent HTTPS receipts for both controls.
 
 ```sh
-python3 -B check.py results/ios-present-dec04.json --expect-cleared-weak-references
-python3 -B check.py results/ios-unknown-dec04.json
-python3 -B check.py results/ios-unknown-dec04-repeat.json
+python3 -B run_probe.py run --run locality-recheck --owner /path/to/ios-owner.json --scenario locality
+python3 -B check.py results/ios-host-locality.json
+python3 -B check.py results/ios-host-locality-repeat.json
+```
+
+## Verify the reviewed reports
+
+The unknown and locality runs require both weak references to clear.
+Use the corresponding source archive for the earlier captures.
+
+```sh
+sources=results/ios-retirement-dec04-sources.zip
+python3 -B check.py results/ios-present-dec04.json --source-archive "$sources" --expect-cleared-weak-references
+python3 -B check.py results/ios-unknown-dec04.json --source-archive "$sources"
+python3 -B check.py results/ios-unknown-dec04-repeat.json --source-archive "$sources"
 sources=results/ios-profile-retirement-review-sources.zip
 python3 -B check.py results/ios-profile-retirement-review.json --source-archive "$sources" --expect-cleared-weak-references
 python3 -B check.py results/ios-profile-retirement-review-repeat.json --source-archive "$sources" --expect-cleared-weak-references

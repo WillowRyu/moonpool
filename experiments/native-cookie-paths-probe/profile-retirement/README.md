@@ -35,13 +35,24 @@ loads, and B1 must continue in its original document.
 python3 -B run_probe.py run --run unknown-recheck --owner /path/to/android-owner.json --scenario unknown
 ```
 
-Verify either retained unknown run with the current sources. The two
-original present-cookie runs replay against their archived sources.
+Use `--scenario locality` to keep H's default profile and U's named
+profile live across A's unknown recheck. The runner serves a local HTTPS
+page and collects its receipts during the run.
 
 ```sh
-python3 -B check.py results/android-present-dec04.json
-python3 -B check.py results/android-unknown-dec04.json
-python3 -B check.py results/android-unknown-dec04-repeat.json
+python3 -B run_probe.py run --run locality-recheck --owner /path/to/android-owner.json --scenario locality
+python3 -B check.py results/android-host-locality.json
+python3 -B check.py results/android-host-locality-repeat.json
+```
+
+The earlier present and unknown runs replay against the corresponding
+source archives.
+
+```sh
+sources=results/android-retirement-dec04-sources.zip
+python3 -B check.py results/android-present-dec04.json --source-archive "$sources"
+python3 -B check.py results/android-unknown-dec04.json --source-archive "$sources"
+python3 -B check.py results/android-unknown-dec04-repeat.json --source-archive "$sources"
 sources=results/android-profile-retirement-present-sources.zip
 python3 -B check.py results/android-profile-retirement.json --source-archive "$sources"
 python3 -B check.py results/android-profile-retirement-repeat.json --source-archive "$sources"
