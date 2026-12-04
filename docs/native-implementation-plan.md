@@ -454,6 +454,18 @@ Both control workers run in each platform's pair and both guarded workers
 report an enforcing refusal with zero loader receipts.
 [Later srcdoc evidence](native-inherited-frames-verification.md#later-navigation-to-srcdoc)
 
+The paired C09 SharedWorker runs confirm an enforcing worker refusal
+in a regular iOS frame and record constructor availability as false
+on the measured Android WebView. Dedicated worker controls work on
+both platforms.
+[C09 SharedWorker evidence](ios-local-document-frames-verification.md#sharedworker-in-a-same-origin-frame)
+
+The C09 draft ties the literal frame source and worker restriction to the
+paired observations. The next bounded experiment combines that policy
+with approved static resources and direct HTTPS refusal in a served
+same-origin child.
+[C09 frame policy draft](native-cookie-http-conformance-plan.md#common-frame-policy-draft)
+
 The 2026-12-04 C10 follow-up checks `unknown` retirement on both platforms
 by withholding one presence observation from A3. A1/A2 retire, A3/A4
 have zero loads, and B's document and A's IndexedDB data survive.

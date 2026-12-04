@@ -316,41 +316,91 @@ trust even though its resource request receives no broker cookie. Test initial
 execution and an existing owned store; an empty fresh store alone cannot pass.
 Unavailable features are labeled unsupported, not silently marked tested.
 
-In the Android generated-frame follow-up, the control executes both
-`blob:` and opaque `data:` documents. The guarded loader's
-`frame-src 'self'` blocks both. The regular same-origin frame still
-executes and its worker is blocked. In the paired iOS configuration the
-guarded `data:` document is refused, the `blob:` document starts with
-the parent origin, and `worker-src 'none'` blocks dedicated workers in
-the regular and `blob:` frames. The two configurations use synthetic
-HTTPS on Android and the local `moonpool://` scheme on iOS. The common
-generated-document policy remains open.
-[Android generated-frame follow-up](android-local-document-frames-verification.md),
-[iOS generated-frame follow-up](ios-local-document-frames-verification.md)
+#### Common frame policy draft
 
-The explicit frame source follow-up uses each app's literal local
-origin in `frame-src`. Both tested configurations permit the guarded
-ordinary same-origin frame and refuse `blob:` and `data:` frames. The
-ordinary guarded frame still reports an enforcing worker refusal. This
-adds evidence for the candidate policy on these three frame paths.
-[Paired explicit source evidence](ios-local-document-frames-verification.md#explicit-frame-source-follow-up)
+Proposed for C09 review on 2026-12-04. The draft concerns SPEC §8 and
+§9. The normative §8 origin is `moonpool://<mini-app-id>/`. The
+measurements use that scheme on iOS and the synthetic HTTPS candidate
+on Android. [Current origin requirement](../SPEC.md#8-origin-and-isolation),
+[Native origin proposal](adr/0026-bind-native-origins-loaders-and-bootstrap.md)
 
-Under that candidate, the initial `about:blank` and `srcdoc` children
-start at the parent origin on both platforms. Each guarded child reports
-an enforcing `worker-src` refusal and the native loader records zero
-worker script receipts. Both corresponding control workers run.
-[Paired inherited frame evidence](native-inherited-frames-verification.md)
+The trusted loader selects the exact origin from the app's registration
+and supplies these directives in the enforcing CSP response on the entry
+and each same-origin HTML response that can execute guest code.
 
-The later `about:blank` case starts from a served same-origin child and
-has the parent navigate the iframe. Both platforms confirm a different
-document object and the parent's origin. The guarded replacement reports
-an enforcing worker refusal with zero worker script receipts.
-[Later navigation evidence](native-inherited-frames-verification.md#later-navigation-to-aboutblank)
+```text
+frame-src <registered-app-origin>; worker-src 'none'
+```
 
-Assigning `srcdoc` after the same-origin child has loaded also replaces
-its document. Two runs per platform confirm the replacement's inherited
-origin and the guarded worker refusal with zero worker script receipts.
-[Later srcdoc evidence](native-inherited-frames-verification.md#later-navigation-to-srcdoc)
+Permit ordinary frames served by that app's loader. Allow the tested
+parent-created and parent-replaced `about:blank` and `srcdoc` cases while
+the child inherits the admitted origin and effective policy. Refuse
+`blob:` and `data:` frames under the explicit origin policy. Apply the
+worker restriction from first execution, including after a document
+change. Keep the native loader and navigation guards bound to the same
+app registration. Under the native origin proposal, same-origin frames
+share the app's trust and direct bridge admission requires the bound
+main frame. [Loader proposal](native-origin-contract.md#3-loader-confinement-and-network-separation),
+[Navigation and bridge proposal](native-origin-contract.md#4-navigation-and-bootstrap-authority)
+
+Apply the accepted store admission sequence before permitting guest
+execution. Cookie deny and verified cookie absence must be established
+for the exact owned store. Previously used profiles also need adequate
+worker and loader eligibility evidence. Retained Android registrations
+have supplied cached content without reaching the native entry loader,
+so that eligibility check matters before the first response can take
+effect. [Accepted admission rule](native-cookie-store-admission.md#3-admission-sequence-and-shared-ownership),
+[Retained registration evidence](native-cookie-paths-follow-up-verification.md#retained-registration-on-android)
+
+#### Retained frame evidence
+
+The explicit-origin experiments cover Android 17 / WebView
+145.0.7632.218 and iOS 26.4.1 under their respective fixture origins.
+Treat worker refusal as enforcement evidence when the control runs
+the worker and the guarded child reports a trusted enforcing event
+with zero native worker script receipts.
+
+| Path | Android observation | iOS observation | Evidence |
+| --- | --- | --- | --- |
+| Ordinary same-origin frame and dedicated worker | Frame starts. The control worker replies and the guarded worker is refused. | Frame starts. The control worker replies and the guarded worker is refused. | [Explicit origin](ios-local-document-frames-verification.md#explicit-frame-source-follow-up) |
+| `blob:` and `data:` frames | Both controls start. The explicit origin refuses both guarded frames. | Both controls start. The explicit origin refuses both guarded frames. | [Explicit origin](ios-local-document-frames-verification.md#explicit-frame-source-follow-up) |
+| Earlier `frame-src 'self'` comparison | Guarded `blob:` and `data:` frames are refused. | Guarded `blob:` starts and its dedicated worker is refused. Guarded `data:` is refused. | [Android comparison](android-local-document-frames-verification.md), [iOS comparison](ios-local-document-frames-verification.md#explicit-frame-source-follow-up) |
+| Initial `about:blank` and `srcdoc` | Both start at the parent's origin. The guarded dedicated workers are refused. | Both start at the parent's origin. The guarded dedicated workers are refused. | [Initial inherited frames](native-inherited-frames-verification.md#measured-results) |
+| Parent replacement with `about:blank` or `srcdoc` | A different `Document` starts at the parent's origin and the guarded worker is refused. | A different `Document` starts at the parent's origin and the guarded worker is refused. | [Later blank](native-inherited-frames-verification.md#later-navigation-to-aboutblank), [Later srcdoc](native-inherited-frames-verification.md#later-navigation-to-srcdoc) |
+| `SharedWorker` from an ordinary frame | Both frames start with the constructor unavailable. | The control replies over the port. The guarded frame starts and records enforcement with zero shared worker script receipts. | [SharedWorker pair](ios-local-document-frames-verification.md#sharedworker-in-a-same-origin-frame) |
+| Service-worker registration and retained state | The guarded entry and ordinary frame refuse registrations on managed profiles. The cold check requires worker evidence and fresh cookie evidence. | The registration method is unavailable in the measured custom-scheme frames. | [Android prevention and cold checks](native-worker-prevention-verification.md), [iOS API observation](native-inherited-frames-verification.md#measured-results) |
+
+#### Next bounded C09 check
+
+Measure an ordinary same-origin child with the explicit frame and
+worker policy and the proposed resource policy active together. The
+browser-path baseline exercised direct HTTPS channels from the main
+document and cookie reads and writes from the ordinary child. The
+redirect follow-up measured native static image loading separately.
+[Browser-path baseline](native-cookie-paths-verification.md#guest-and-control-behavior),
+[Native static-resource follow-up](native-cookie-paths-follow-up-verification.md#static-redirects)
+
+Use a fresh owned fixture store for each group on both platforms.
+Confirm that the test server records the image request and direct
+`fetch` from the control child. In the guarded run, apply the frame
+candidate and the browser-path probe's `connect-src 'none'` before
+execution. Require the same-app child to start and the approved image
+to display through the registered native resource path with a matching
+server receipt. Require a trusted enforcing `connect-src` event for the
+child's direct `fetch` and zero server receipts for that request.
+Require an empty Cookie header in the guarded image request and an
+empty guest cookie inventory after the fixture's cookie-setting
+response. Keep child startup, resource outcomes and independent
+receipts in the paired repeat reports. A control without a server
+receipt leaves the corresponding guarded observation inconclusive.
+
+The following checks extend that bounded result before policy approval.
+
+| Remaining area | Evidence to collect |
+| --- | --- |
+| Other document and network cases | Exercise the resource policy from the measured inherited documents and extend child network coverage across the C09 channel matrix. Cover nested and replaced child documents before accepting those paths. |
+| Redirect and native navigation handling | Confirm guarded child resources use the same native redirect checks already measured in isolation. Verify foreign frame and new-window handling with native lifecycle and loader observations during integration. [Redirect follow-up](native-cookie-paths-follow-up-verification.md#static-redirects), [Native navigation gates](native-origin-contract.md#6-proposed-spec-edits-and-acceptance-gates) |
+| Existing stores and production ownership | Repeat the composed policy on an eligible reopened store and confirm refusal preserves data where eligibility is unknown. Establish the actual adapter and host writer boundary at T38/T39 and T56. [Managed store evidence](native-worker-prevention-verification.md#existing-store-evidence-follow-up), [Host ownership review](native-writer-ownership-verification.md#acceptance-evidence-for-t38t39-and-t56) |
 
 ### C10 — Suppression locality
 

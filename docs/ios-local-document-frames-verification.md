@@ -113,3 +113,34 @@ browser paths stay open for the production design.
 [iOS repeat](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-local-document-frames-explicit-origin-repeat.json),
 [Android explicit source report](../experiments/native-cookie-paths-probe/local-document-frames/results/android-local-document-frames-explicit-origin.json),
 [Android repeat](../experiments/native-cookie-paths-probe/local-document-frames/results/android-local-document-frames-explicit-origin-repeat.json)
+
+## SharedWorker in a same-origin frame
+
+2026-12-04. Two runs per platform use the literal app origin in the
+guarded frame policy. Each mode opens separate parent WebViews for an
+ordinary dedicated-worker frame and an ordinary SharedWorker frame.
+Both children use the mode's app origin. The SharedWorker case records
+constructor availability, a port response, the enforcing CSP event and
+the loader receipt for `/shared-worker.js`.
+
+| Fixture configuration | Control | Guarded |
+| --- | --- | --- |
+| iOS 26.4.1, local `moonpool://` | SharedWorker is available. Its port returns the marker and the loader serves the script once. | The frame starts and the constructor is available. The worker is rejected and a trusted enforcing `worker-src` event identifies the script. The loader records zero script requests. |
+| Android 17, WebView 145.0.7632.218, synthetic HTTPS | The frame starts and reports the constructor unavailable. The loader records zero shared worker script requests. | The frame also starts with the constructor unavailable. It emits zero shared worker policy events and script requests. |
+
+The dedicated worker control returns its marker on both platforms.
+Each platform's guarded dedicated worker shows enforcing CSP and
+zero script receipts. The two shared worker runs per platform match
+their installed artifact and execution environment, with distinct
+run tags and named profiles or identified stores.
+
+These observations concern SPEC §8 and §9. The iOS pair provides
+SharedWorker enforcement evidence under the measured policy. The Android
+pair records an absent constructor in these same-origin frames. Other document and
+network paths, the common policy decision, and production ownership
+remain open.
+
+[iOS first](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-shared-worker.json),
+[iOS repeat](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-shared-worker-repeat.json),
+[Android first](../experiments/native-cookie-paths-probe/local-document-frames/results/android-shared-worker.json),
+[Android repeat](../experiments/native-cookie-paths-probe/local-document-frames/results/android-shared-worker-repeat.json).

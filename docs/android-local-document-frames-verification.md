@@ -92,6 +92,16 @@ ordinary frame starts and its worker is refused. The guarded `blob:` and
 the same frame outcome reported by the explicit-origin iOS fixture.
 [Paired explicit source evidence](ios-local-document-frames-verification.md#explicit-frame-source-follow-up)
 
+## SharedWorker availability
+
+In two C09 runs on Android 17 and WebView 145.0.7632.218, the regular
+same-origin child reports the `SharedWorker` constructor unavailable in
+both modes. Each run still observes the dedicated worker marker in the
+control and an enforcing `worker-src` event in the guarded frame. The
+paired iOS runs establish SharedWorker enforcement for the tested local
+scheme.
+[Paired SharedWorker evidence](ios-local-document-frames-verification.md#sharedworker-in-a-same-origin-frame)
+
 ## Remaining evidence
 
 The result covers this Android WebView version and these three frame

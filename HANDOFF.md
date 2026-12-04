@@ -77,6 +77,12 @@
 > Two later srcdoc runs per platform confirm replacement of an existing
 > iframe document and inherited worker refusal with zero script receipts.
 > Both artifacts also pass a fresh later about:blank check.
+> The paired C09 SharedWorker runs show enforcing worker-src in an iOS
+> same-origin frame. Both tested Android frames lack the constructor.
+> Dedicated worker controls run on both platforms. Both devices stopped.
+> The common C09 frame policy draft maps the measured frames and workers.
+> The next bounded device check combines that policy with an approved
+> static image and a refused direct fetch in the same-origin child.
 > The December 2 cleanup removed both dedicated devices and temporary outputs.
 > Fresh dedicated devices on December 4 passed two C10 unknown-retirement
 > runs and one present-cookie control per platform. A's views retire while
@@ -85,8 +91,8 @@
 > through A's unknown retirement. Twenty-four server receipts confirm each
 > control sends only its own cookies. iOS exposed the second cookie in the
 > document read after the HTTPS response. Both owned devices stopped.
-> Continue at the remaining C09 document and network cases and the common
-> policy decision. T38/T39 track loader integration and writer ownership.
+> Continue with the C09 same-origin child network check. The common policy
+> is a draft. T38/T39 track loader integration and writer ownership.
 > Read docs/ios-profile-retirement-verification.md.
 > C09–C12 and final contract approval remain.
 > Native progress is 6/44.
@@ -207,6 +213,54 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-04 checkpoint — C09 common frame policy draft
+
+The C09 plan proposes the literal registered app origin in `frame-src`
+and `worker-src 'none'` in the enforcing responses for the entry and
+served child documents. The evidence table connects the ordinary,
+generated and inherited frame results with dedicated, shared and
+service worker observations on each configuration. The frame policy
+is under SPEC §8 and §9 review.
+
+The next bounded device check combines the frame candidate and the
+resource policy in an ordinary same-origin child. The earlier direct
+HTTPS controls ran in the main document. The new acceptance conditions
+require an approved image to load through the native resource path,
+zero HTTPS receipts for the child's refused direct fetch, and fresh
+cookie evidence. Broader inherited contexts, redirects and navigation,
+managed reopening and production ownership remain in the plan.
+
+This documentation checkpoint uses retained measurements. Twenty-five
+selected reports replay and `pnpm run check` passes. C09–C12 and final
+approval remain open. Native progress is 6/44.
+[Draft and evidence](docs/native-cookie-http-conformance-plan.md#common-frame-policy-draft),
+[Next bounded check](docs/native-cookie-http-conformance-plan.md#next-bounded-c09-check),
+[Korean lesson](study/index.html#c09-common-policy-draft)
+
+## 2026-12-04 checkpoint — C09 SharedWorker in a same-origin frame
+
+Two runs per platform use the explicit app origin in `frame-src`. Each
+mode opens a same-origin dedicated-worker frame and a separate
+SharedWorker frame. On iOS 26.4.1 the control receives the shared worker
+port marker and one script receipt. The guarded frame runs and shows
+an enforcing `worker-src` event for that script with zero receipts.
+Android 17 / WebView 145.0.7632.218 reports the constructor unavailable
+in both frames used for the SharedWorker case. Dedicated worker controls
+pass on both platforms and both guarded dedicated workers report CSP
+refusals.
+
+Android assemble and lint and the iOS build and signature check passed.
+All 52 fixture tests and `pnpm run check` passed. The four retained
+reports match the raw capture values. Each platform's pair confirms
+distinct run tags and partitions with matching runtime and installed
+artifact. Thirty-nine earlier reports replay, and two retained
+diagnostics reproduce their expected control refusals. Both dedicated
+devices stopped. This concerns SPEC §8 and §9. Other document and network
+paths, the common policy decision, and production ownership remain open.
+Native progress is 6/44.
+[Paired evidence](docs/ios-local-document-frames-verification.md#sharedworker-in-a-same-origin-frame),
+[Korean lesson](study/index.html#c09-shared-worker)
 
 ## 2026-12-04 checkpoint — C10 host locality across A's retirement
 
