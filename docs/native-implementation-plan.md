@@ -461,9 +461,48 @@ both platforms.
 [C09 SharedWorker evidence](ios-local-document-frames-verification.md#sharedworker-in-a-same-origin-frame)
 
 The C09 draft ties the literal frame source and worker restriction to the
-paired observations. The next bounded experiment combines that policy
-with approved static resources and direct HTTPS refusal in a served
-same-origin child.
+paired observations. On 2026-12-07 both platforms combined that policy
+with a native image and direct fetch in a served same-origin child. Each
+platform's two guarded runs decoded the image and produced zero fetch
+receipts. The reviewed fixture also passed two pairs per platform in an
+initial `srcdoc` child inheriting the entry's policy. Two further pairs per
+platform confirmed the initial `about:blank` child kept its original
+document during image loading and fetch refusal. Another two pairs on each
+platform observed a served child replaced by `about:blank` before the image
+and fetch, with the same resource outcomes. The later `srcdoc` assignment
+confirmed the same image and fetch behavior in eight marked replacements.
+A served same-origin grandchild also passed two pairs per platform with
+both ancestor frame bindings verified. Two more pairs per platform
+verified the XHR response body in the ordinary child and zero XHR
+receipts on an enforcing refusal. Two pairs per platform then verified
+Beacon, WebSocket and EventSource using independent POST, upgrade and
+stream receipts. Android and iOS surfaced stream refusals differently.
+Two pairs per platform then verified the native final-hop decisions,
+decoded images and server receipts for approved and denied same-host
+redirects in that child. The composed fixture also reopened eight managed
+stores, refused the policy-mismatch and missing-cookie-result controls
+before loading, and recovered all eight original markers on readmission.
+The follow-up adds a real native cookie to the matching record in a separate
+host-only writer process. Eight cold refusals preserved the exact cookie,
+original marker and native binding. Nested XHR also passed two pairs per
+platform. XHR also passed after `srcdoc` replacement with four tagged
+control responses and zero guarded XHR receipts. The later blank navigation
+and both initial inherited documents also passed two XHR pairs per platform.
+The next comparison measures Beacon in the two replacement cases.
+[Six XHR document paths](native-cookie-paths-follow-up-verification.md#xhr-coverage-across-the-six-document-paths),
+[Replacement XHR measurements](native-cookie-paths-follow-up-verification.md#xmlhttprequest-after-assigning-srcdoc),
+[Nested XHR measurements](native-cookie-paths-follow-up-verification.md#xmlhttprequest-from-a-served-grandchild),
+[Cookie-present experiment](native-cookie-paths-follow-up-verification.md#cold-refusal-with-a-real-cookie-in-a-managed-store),
+[Cold managed-store measurements](native-cookie-paths-follow-up-verification.md#measured-reopenings),
+[Child image redirect measurements](native-cookie-paths-follow-up-verification.md#native-image-redirects-in-a-served-child),
+[Beacon and stream measurements](native-cookie-paths-follow-up-verification.md#beacon-websocket-and-eventsource-in-a-served-child),
+[Served-child XHR measurements](native-cookie-paths-follow-up-verification.md#direct-xmlhttprequest-from-a-served-child),
+[Nested document measurements](native-cookie-paths-follow-up-verification.md#network-requests-from-a-served-same-origin-grandchild),
+[Later srcdoc measurements](native-cookie-paths-follow-up-verification.md#network-requests-after-assigning-srcdoc),
+[Later blank measurements](native-cookie-paths-follow-up-verification.md#network-requests-after-navigation-to-aboutblank),
+[Initial blank measurements](native-cookie-paths-follow-up-verification.md#initial-aboutblank-child-network-check),
+[Initial srcdoc measurements](native-cookie-paths-follow-up-verification.md#initial-srcdoc-child-network-check),
+[Child network measurements](native-cookie-paths-follow-up-verification.md#ordinary-same-origin-child-network-check),
 [C09 frame policy draft](native-cookie-http-conformance-plan.md#common-frame-policy-draft)
 
 The 2026-12-04 C10 follow-up checks `unknown` retirement on both platforms

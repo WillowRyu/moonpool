@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-04. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-07. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -81,8 +81,8 @@
 > same-origin frame. Both tested Android frames lack the constructor.
 > Dedicated worker controls run on both platforms. Both devices stopped.
 > The common C09 frame policy draft maps the measured frames and workers.
-> The next bounded device check combines that policy with an approved
-> static image and a refused direct fetch in the same-origin child.
+> The ordinary child network check passed two pairs on each platform.
+> All children decoded the native image. Guarded direct fetches had zero receipts.
 > The December 2 cleanup removed both dedicated devices and temporary outputs.
 > Fresh dedicated devices on December 4 passed two C10 unknown-retirement
 > runs and one present-cookie control per platform. A's views retire while
@@ -91,8 +91,21 @@
 > through A's unknown retirement. Twenty-four server receipts confirm each
 > control sends only its own cookies. iOS exposed the second cookie in the
 > document read after the HTTPS response. Both owned devices stopped.
-> Continue with the C09 same-origin child network check. The common policy
-> is a draft. T38/T39 track loader integration and writer ownership.
+> The initial srcdoc image and fetch check passed on both engines.
+> Two pairs per platform also passed in the initial about:blank document.
+> The C09 image and fetch passed after navigation of a served child to about:blank.
+> Both platforms also passed after assigning srcdoc to an existing served child.
+> The registered image and direct fetch check passed in a served same-origin grandchild.
+> The served-child XMLHttpRequest check passed on both platforms.
+> The served-child beacon, WebSocket and EventSource checks passed on both platforms.
+> The two same-host child image redirects passed with native final-hop decisions.
+> The composed served-child policy passed cold readmission on eight managed stores.
+> Eight matching stores with an actual cookie refused guest load and preserved their data.
+> Nested and srcdoc-replacement XHR passed on both platforms. The revised
+> host-only audit also counts unsupported HTTP methods before dispatch.
+> XHR after navigation to about:blank and both initial inherited XHR cases passed.
+> Continue with Beacon in the served child replaced by about:blank or srcdoc.
+> The common policy is a draft. T38/T39 track loader integration and writer ownership.
 > Read docs/ios-profile-retirement-verification.md.
 > C09–C12 and final contract approval remain.
 > Native progress is 6/44.
@@ -213,6 +226,268 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-07 checkpoint — XHR in initial inherited and later blank documents
+
+The later `about:blank` navigation retained separate predecessor and
+replacement identities in all eight runs. The initial blank and initial
+srcdoc comparisons added sixteen runs on the same builds. Across these
+24 fresh stores the twelve control XHRs read their tagged HTTP 200 bodies
+and the twelve guarded XHRs recorded local enforcing events for their
+exact targets with zero XHR receipts. All images decoded and cookie
+inventories stayed empty. The reports match 36 independent HTTPS receipts.
+GPT-6.1 Terra independently checked the three paths and matched all
+24 captures to the raw server log. Both dedicated devices and the
+loopback server stopped.
+
+XHR now has paired measurements for six document paths. Next, compare
+`sendBeacon` in the later blank and srcdoc replacements, including the
+queue return, local event and independent POST receipt. C09–C12 and final
+contract approval remain open. Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#xhr-after-navigation-to-aboutblank-and-in-initial-inherited-documents),
+[Korean lesson](study/index.html#c09-inherited-xhr)
+
+## 2026-12-07 checkpoint — independent review and XHR after srcdoc assignment
+
+The GPT-6.1 Terra review reproduced an unlogged HEAD returning 501 in
+the earlier host-only fixture. The reviewed server counts all parsed
+HTTP requests before dispatch and body reads. The collector and replay
+now check both the arrival counter and detailed receipt log. Eight
+fresh six-process store sequences preserved their seed marker and cookie
+and had zero changes in sixteen host-only windows. An injected HEAD in a
+separate iOS writer returned 501 and increased only the parsed counter.
+The collector rejected the contaminated phase. The old reports replay
+against their archived inputs with their original receipt-only scope.
+
+The XHR probe then ran in eight confirmed srcdoc replacements. All eight
+registered images decoded. Four control bodies and URLs matched their
+tagged requests with HTTP 200. Four guarded XHRs produced local enforcing
+events, status 0 and zero XHR receipts. The replacement captures match
+twelve HTTPS receipts. The next case is XHR after a served child navigates
+to about:blank. C09–C12 and final approval remain open. Native progress
+is 6/44.
+[Review](docs/native-cookie-paths-follow-up-verification.md#independent-review-of-host-only-request-accounting),
+[Replacement XHR](docs/native-cookie-paths-follow-up-verification.md#xmlhttprequest-after-assigning-srcdoc),
+[Korean lesson](study/index.html#c09-request-audit-srcdoc-xhr)
+
+## 2026-12-07 checkpoint — C09 real cookie refusal and nested XHR
+
+Eight independent stores completed six app processes each. The native
+writer used a public persistent HttpOnly cookie on a separate fixture
+host with no guest load. In the following processes all eight records
+matched and fresh native evidence classified the cookie as present.
+Guest loads and HTTPS receipts were zero during all eight refusals.
+The nonce-bound host inspectors recovered each original IndexedDB marker
+and the native cookie was present both before and after inspection.
+The native records were unchanged.
+
+Four exploratory iOS preparations returned an empty cold inventory after
+a successful write callback and readback. They did not qualify as
+cookie-present controls. The reviewed writer retained the bound store and
+view, observed both sources and settled for 45 seconds before its final
+readback. Both sources saw the cookie after restart in each retained run.
+This is a simulator preparation condition. The exact persistence timing
+is unresolved. The review also separated known presence from missing or
+disagreeing evidence and made host-only receipt windows independent of tags.
+
+The nested XHR recheck ran eight more stores. All four controls read
+their own response bodies. The four guarded grandchild requests produced
+local enforcing events and zero XHR receipts. Both devices and the
+fixture server stopped. Next, measure XHR in the replacement document
+after assigning srcdoc to a served iframe. C09–C12 and final approval
+remain open. Native progress is 6/44.
+[Cookie refusal evidence](docs/native-cookie-paths-follow-up-verification.md#cookie-present-results),
+[Nested XHR](docs/native-cookie-paths-follow-up-verification.md#xmlhttprequest-from-a-served-grandchild),
+[Korean lesson](study/index.html#c09-cookie-preservation)
+
+## 2026-12-07 checkpoint — C09 cold managed stores and review
+
+Eight owned stores completed four distinct app processes each. The seed
+persisted the worker/loader binding and a random IndexedDB marker. All
+sixteen policy-mismatch or missing-cookie-result controls refused with
+zero guest loads and HTTPS receipts. All eight fully verified admissions
+recovered the seed marker and decoded the registered image. Only the four
+control fetches reached the endpoint. On iOS the warmed UUID list found
+the store at every reopening, while the native IndexedDB record listing
+stayed empty despite successful child readback.
+
+The redirect review added observation of untagged denied-endpoint hits.
+A separate fresh recheck matched 36 receipts and zero denied endpoints.
+The Android app-specific locale control reproduced an Activity recreation
+starting a duplicate measurement. The fix rejects the interrupted report
+and leaves the second Activity idle. Both devices and the server stopped.
+
+Next, seed a public cookie into a matching managed fixture store. In a
+new process require refusal before guest load and verify both the cookie
+and original marker through trusted readback. C09–C12 and final approval
+remain open. Native progress is 6/44.
+[Reopening and code review](docs/native-cookie-paths-follow-up-verification.md#measured-reopenings),
+[Fixture decision](docs/adr/0031-measure-managed-store-reopening.md),
+[Korean lesson](study/index.html#c09-managed-reopening)
+
+## 2026-12-07 checkpoint — C09 native image redirects in a served child
+
+Each platform ran two control/guarded pairs. In all eight fresh stores
+the child decoded the approved final GIF, and the loader recorded its
+allowed final URL. For the denied case the loader recorded the refused
+URL, the child failed to decode the image and no final request reached
+the fixture. Both first hops arrived in every run. Four direct fetch
+controls succeeded, and four guarded fetches produced local enforcing
+events with zero fetch receipts. The eight reports match 36 raw HTTPS
+receipts. The cookie inventories stayed empty. Both devices and the
+server stopped.
+
+Next, reopen a known eligible owned store, recheck cookie and worker
+eligibility before the first guest load, and repeat the served-child
+image and direct fetch while verifying that its app-data marker survives.
+C09–C12 and final approval remain open. Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#native-image-redirects-in-a-served-child),
+[Korean lesson](study/index.html#c09-child-image-redirects)
+
+## 2026-12-07 checkpoint — C09 beacon and streaming channels in a served child
+
+Two fresh pairs per channel on each platform produced 24 retained reports.
+Beacon returned true in every run. Only the four controls delivered the
+tagged POST. WebSocket and EventSource each delivered four tagged control
+messages. Guarded Android streams fired an error before open and the iOS
+constructors threw `SecurityError`. The revised probe waits for the exact
+local CSP event after either outcome. All twelve guarded operations had
+that enforcing event and zero channel receipts. All images decoded and
+cookie inventories stayed empty. The final reports match 36 raw receipts.
+Both devices and the loopback server stopped.
+
+Next, run the existing native image redirect policy from an ordinary
+served child. Verify an approved final asset and zero requests to the
+denied final endpoint against the server receipts. C09–C12 and final
+approval remain open. Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#beacon-websocket-and-eventsource-in-a-served-child),
+[Korean lesson](study/index.html#c09-beacon-streams)
+
+## 2026-12-07 checkpoint — C09 direct XMLHttpRequest in a served child
+
+Each platform completed two control/guarded pairs on fresh stores.
+All four controls read the tagged body and response URL with HTTP 200.
+All four guarded XHRs fired an error, reported status 0 and an empty
+body, and had a local trusted enforcing CSP event at the exact XHR
+URL. The server received four control XHRs and zero guarded XHRs.
+All eight registered images decoded and guest and native cookie reads
+were empty. The eight reports match twelve raw HTTPS receipts. Both
+devices and the fixture server stopped.
+
+Next, measure direct `navigator.sendBeacon()` from an ordinary served
+child. Record the return value and any local enforcing event, and verify
+the control POST and guarded absence independently at the server.
+C09–C12 and final approval remain open. Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#direct-xmlhttprequest-from-a-served-child),
+[Korean lesson](study/index.html#c09-child-xhr)
+
+## 2026-12-07 checkpoint — C09 served same-origin grandchild
+
+Each platform ran two control/guarded pairs on fresh stores. All three
+documents carried the run's CSP. Only the grandchild executed the
+network probe. Its two ancestor frame bindings matched before and after
+the requests. All eight images decoded, four control fetches reached the
+fixture and four guarded fetches produced local enforcing events with
+zero fetch receipts. The eight reports match twelve raw HTTPS receipts.
+The cookie inventories remained empty. Both devices and the server stopped.
+
+Next, measure a direct `XMLHttpRequest` in an ordinary served child with
+a successful control response, a local enforcing event in the guarded
+case and independent HTTPS receipts. C09–C12 and final approval remain open.
+Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#network-requests-from-a-served-same-origin-grandchild),
+[Korean lesson](study/index.html#c09-nested-network)
+
+## 2026-12-07 checkpoint — C09 network requests after assigning srcdoc
+
+Each platform completed two control/guarded pairs on fresh stores. The
+parent observed the served child, set `srcdoc`, verified the new marked
+document and kept the original `src` attribute. Each replacement stayed
+installed through its image and fetch observations. All eight images
+decoded. The four control fetches reached the fixture. The four guarded
+fetches produced local enforcing events and zero fetch receipts. Guest
+and native cookie inventories remained empty. Eight captures match twelve
+raw HTTPS receipts. Both dedicated devices and the server stopped.
+
+Next, load a served same-origin grandchild through an intermediate served
+iframe. Confirm the document chain and measure the registered image and
+direct fetch in the grandchild. C09–C12 and final approval remain open.
+Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#network-requests-after-assigning-srcdoc),
+[Korean lesson](study/index.html#c09-srcdoc-navigation-network)
+
+## 2026-12-07 checkpoint — C09 network requests after navigation to about:blank
+
+Two pairs per platform used eight fresh stores. The parent observed the
+served child's URL and marker, navigated the iframe, and confirmed a new
+`Document` before inserting the network probe. The same replacement was
+still installed when the probe finished. All eight images decoded.
+Four control fetches reached the HTTPS fixture. All four guarded fetches
+reported a trusted enforcing event with zero fetch receipts. Both native
+inventories and the guest cookie reads remained empty. The eight reports
+match twelve raw receipts. Both dedicated devices and the server stopped.
+
+Next, set `srcdoc` on an iframe holding a served child and measure the
+image and direct fetch in its replacement document. C09–C12 and final
+approval remain open. Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#network-requests-after-navigation-to-aboutblank),
+[Korean lesson](study/index.html#c09-blank-navigation-network)
+
+## 2026-12-07 checkpoint — C09 initial about:blank image and fetch
+
+Four fresh stores per platform ran the initial blank probe. All eight
+children kept the same document from iframe attachment through the
+network observations. The registered image decoded in every case. The
+server recorded eight image requests and the four control fetches. Each
+guarded child reported a local, trusted enforcing event with the exact
+fetch URL. The guest and native cookie inventories stayed empty. One
+earlier Android launch refused an existing profile before any guest load.
+Both owned devices and the loopback server stopped.
+
+Next, repeat the native image and direct fetch after navigating a served
+child to `about:blank`. Verify the old and replacement document identities.
+C09–C12 and final approval remain open. Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#initial-aboutblank-child-network-check),
+[Korean lesson](study/index.html#c09-initial-blank-network)
+
+## 2026-12-07 checkpoint — C09 review and initial srcdoc network evidence
+
+Review found that an image decode error ended the fetch observation and
+that the replay accepted origin-only blocked URLs and mismatched control
+and guarded endpoints. Regression tests now cover each case. Eight
+reviewed served-child runs repeat the ordinary result. Another eight
+runs use an initial `srcdoc` child with only the entry CSP response.
+All eight decoded the registered image. Each control read the server
+response. All four guarded fetches yielded a local, trusted enforcing
+CSP event for the exact URL and zero HTTPS fetch receipts. Both engines
+reported `about` in the event and `about:srcdoc` in the child location.
+The final verifier checks both with the inherited origin and base URL.
+
+Next, measure the native image and direct fetch from an initial
+`about:blank` child on fresh stores. C09–C12 and final approval remain
+open. Native progress is 6/44. Both dedicated devices and the loopback
+server stopped.
+[Review and measurement](docs/native-cookie-paths-follow-up-verification.md#initial-srcdoc-child-network-check),
+[Korean lesson](study/index.html#c09-srcdoc-network)
+
+## 2026-12-07 checkpoint — C09 ordinary child image and fetch
+
+Two control/guarded pairs per platform used eight fresh stores. The entry
+and child responses supplied the explicit registered frame origin and
+worker restriction. All eight children decoded the registered native
+image. The loopback server received eight image requests and the four
+control fetches. Each guarded child recorded a trusted enforcing
+`connect-src` event for its fetch and zero fetch receipts. The child
+cookie read and native inventories were empty after the cookie-setting
+image response. Android assemble/lint, the iOS signed build, host fixture
+tests and the workspace checks passed. Both dedicated devices and the
+server stopped.
+
+The next bounded C09 check repeats the image and direct fetch in an
+initial `srcdoc` child with the inherited policy. C09–C12, production
+ownership and final approval remain open. Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#ordinary-same-origin-child-network-check),
+[Korean lesson](study/index.html#c09-child-network)
 
 ## 2026-12-04 checkpoint — C09 common frame policy draft
 

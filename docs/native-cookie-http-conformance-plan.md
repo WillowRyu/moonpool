@@ -370,7 +370,9 @@ with zero native worker script receipts.
 | `SharedWorker` from an ordinary frame | Both frames start with the constructor unavailable. | The control replies over the port. The guarded frame starts and records enforcement with zero shared worker script receipts. | [SharedWorker pair](ios-local-document-frames-verification.md#sharedworker-in-a-same-origin-frame) |
 | Service-worker registration and retained state | The guarded entry and ordinary frame refuse registrations on managed profiles. The cold check requires worker evidence and fresh cookie evidence. | The registration method is unavailable in the measured custom-scheme frames. | [Android prevention and cold checks](native-worker-prevention-verification.md), [iOS API observation](native-inherited-frames-verification.md#measured-results) |
 
-#### Next bounded C09 check
+<a id="next-bounded-c09-check"></a>
+
+#### Ordinary same-origin child network check
 
 Measure an ordinary same-origin child with the explicit frame and
 worker policy and the proposed resource policy active together. The
@@ -394,13 +396,111 @@ response. Keep child startup, resource outcomes and independent
 receipts in the paired repeat reports. A control without a server
 receipt leaves the corresponding guarded observation inconclusive.
 
-The following checks extend that bounded result before policy approval.
+On 2026-12-07 both platforms passed two control/guarded pairs. All
+eight children decoded the image. Each control read the HTTPS fetch
+response. Each guarded child reported an enforcing `connect-src`
+event with zero fetch receipts, and both native inventories stayed
+empty after the cookie-setting image response.
+[Measured outcomes and scope](native-cookie-paths-follow-up-verification.md#ordinary-same-origin-child-network-check)
+
+In a subsequent two-pair run per platform, the initial `srcdoc` child
+decoded the registered native image and inherited the entry's direct
+fetch restriction. All four control fetches reached the server and all
+four guarded fetches had zero receipts. Both engines exposed `about`
+as the event document URI. The verifier also checks the child URL,
+origin, base URL and local event target.
+[Initial srcdoc network evidence](native-cookie-paths-follow-up-verification.md#initial-srcdoc-child-network-check)
+
+Two more pairs per platform used an initial `about:blank` child. Each child
+kept its original document, decoded the registered image and inherited the
+entry policy. All four control fetches reached the server. All four guarded
+fetches reported enforcement with zero fetch receipts.
+[Initial blank network evidence](native-cookie-paths-follow-up-verification.md#initial-aboutblank-child-network-check)
+
+The later `about:blank` navigation also passed two pairs per platform.
+The parent identified the marked served child and its replacement before
+starting the image and fetch. Eight replacements decoded the registered
+image, four control fetches reached the server and four guarded fetches
+were blocked without a fetch receipt.
+[Later blank network evidence](native-cookie-paths-follow-up-verification.md#network-requests-after-navigation-to-aboutblank)
+
+Assigning `srcdoc` to a served iframe also passed two pairs per platform.
+The iframe retained its original `src`, while the marked `about:srcdoc`
+replacement decoded the registered image in all eight runs. Four control
+fetches reached the server and four guarded fetches produced local
+enforcement events with zero fetch receipts.
+[Later srcdoc network evidence](native-cookie-paths-follow-up-verification.md#network-requests-after-assigning-srcdoc)
+
+The served same-origin grandchild also passed two pairs per platform.
+All three documents had the expected response policy, and both frames
+remained attached to their observed documents. The registered image
+decoded in every run. Four control fetches reached the server and four
+guarded fetches produced local `connect-src` events in the grandchild
+with zero fetch receipts.
+[Nested document evidence](native-cookie-paths-follow-up-verification.md#network-requests-from-a-served-same-origin-grandchild)
+
+The ordinary served child also exercised a direct asynchronous
+`XMLHttpRequest`. Each platform ran two control/guarded pairs. The
+controls read the tagged bodies with HTTP 200. Each guarded XHR reported
+an error and a local enforcing `connect-src` event for its target with
+zero XHR receipts.
+[Served-child XHR evidence](native-cookie-paths-follow-up-verification.md#direct-xmlhttprequest-from-a-served-child)
+
+Two pairs per platform also exercised Beacon, WebSocket and EventSource
+in the ordinary child. Beacon returned true in both modes, with tagged
+POSTs only in the controls. The stream controls opened and received
+their tagged messages. Guarded Android streams fired an error before
+open. The iOS constructors threw `SecurityError`. Each guarded operation
+had a local enforcing event and zero channel receipts.
+[Beacon and streaming evidence](native-cookie-paths-follow-up-verification.md#beacon-websocket-and-eventsource-in-a-served-child)
+
+Two served-child pairs per platform exercised the existing native image
+redirect policy. Both first hops reached the fixture. Each approved final
+GIF decoded after the loader allowed its tagged URL. Each denied final
+URL had a native refusal and zero target receipts. The reviewed collection also counts untagged requests to the denied endpoint.
+[Served-child redirect evidence](native-cookie-paths-follow-up-verification.md#native-image-redirects-in-a-served-child)
+
+Two pairs per platform then reopened managed stores across distinct app
+processes. A policy mismatch and a deliberately missing current cookie
+observation each refused before guest load. Matching records and full
+fresh cookie evidence admitted the original stores. All eight children
+read their original IndexedDB marker and decoded the registered image.
+The four direct fetch controls succeeded and the four guarded fetches
+received local CSP refusals. On iOS the store UUID was present while
+the custom-scheme IndexedDB data-record listing was empty.
+[Managed store evidence and review](native-cookie-paths-follow-up-verification.md#measured-reopenings)
+
+The real-cookie case adds an isolated native writer and a cold refusal
+to the same managed-store sequence. A trusted read-only host document
+checks the original marker after the refusal. For the iOS fixture the
+cookie must be observed again in the new process before that run can
+count as a positive presence control. All eight reviewed stores refused
+before guest load, and all eight original markers and exact fixture
+cookies were recovered through host-only readback. The same builds also
+checked XHR in a served grandchild, with four successful control bodies
+and zero guarded XHR receipts. The served child subsequently replaced
+through `srcdoc` also passed two XHR pairs per platform. The original
+`src` still named `/child`. The marked `about:srcdoc` replacement read
+four tagged control bodies and reported four guarded refusals with zero
+XHR receipts.
+[Replacement XHR](native-cookie-paths-follow-up-verification.md#xmlhttprequest-after-assigning-srcdoc),
+[Nested XHR](native-cookie-paths-follow-up-verification.md#xmlhttprequest-from-a-served-grandchild),
+[Cookie presence and preservation](native-cookie-paths-follow-up-verification.md#cold-refusal-with-a-real-cookie-in-a-managed-store)
+
+The later `about:blank` navigation, initial `about:blank` and initial
+`srcdoc` also passed two XHR pairs per platform. Together with the
+ordinary, nested and replaced-srcdoc cases this covers the six documented
+XHR paths. The next bounded comparison measures Beacon in the two
+replaced children using tagged POST receipts and local enforcing events.
+[Inherited XHR measurements and coverage](native-cookie-paths-follow-up-verification.md#xhr-coverage-across-the-six-document-paths)
+
+The following checks extend these results before policy approval.
 
 | Remaining area | Evidence to collect |
 | --- | --- |
-| Other document and network cases | Exercise the resource policy from the measured inherited documents and extend child network coverage across the C09 channel matrix. Cover nested and replaced child documents before accepting those paths. |
-| Redirect and native navigation handling | Confirm guarded child resources use the same native redirect checks already measured in isolation. Verify foreign frame and new-window handling with native lifecycle and loader observations during integration. [Redirect follow-up](native-cookie-paths-follow-up-verification.md#static-redirects), [Native navigation gates](native-origin-contract.md#6-proposed-spec-edits-and-acceptance-gates) |
-| Existing stores and production ownership | Repeat the composed policy on an eligible reopened store and confirm refusal preserves data where eligibility is unknown. Establish the actual adapter and host writer boundary at T38/T39 and T56. [Managed store evidence](native-worker-prevention-verification.md#existing-store-evidence-follow-up), [Host ownership review](native-writer-ownership-verification.md#acceptance-evidence-for-t38t39-and-t56) |
+| Other document and network cases | Exercise the resource policy from the measured inherited documents and extend child network coverage across the C09 channel matrix. XHR has paired evidence for all six documented paths. Extend Beacon coverage to the two replacement cases. |
+| Redirect and native navigation handling | The two same-host image redirects are measured in the ordinary child. Verify foreign frame and new-window handling with native lifecycle and loader observations during integration. [Redirect follow-up](native-cookie-paths-follow-up-verification.md#static-redirects), [Native navigation gates](native-origin-contract.md#6-proposed-spec-edits-and-acceptance-gates) |
+| Existing stores and production ownership | Use the cold cookie-present and two unknown-evidence controls alongside the eligible reopenings. Keep fixture ownership limits explicit. Establish the actual adapter and host writer boundary at T38/T39 and T56. [Managed store evidence](native-worker-prevention-verification.md#existing-store-evidence-follow-up), [Host ownership review](native-writer-ownership-verification.md#acceptance-evidence-for-t38t39-and-t56) |
 
 ### C10 — Suppression locality
 
