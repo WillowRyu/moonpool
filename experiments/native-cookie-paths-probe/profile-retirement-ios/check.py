@@ -12,7 +12,14 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1]))
 sys.path.insert(0, str(ROOT.parent))
 from probe_support.source_archive import archived_source_fingerprints
-from retirement_locality import LOCALITY_SOURCES, ROLES, SCENARIOS, locality_failures
+from retirement_locality import LOCALITY_SCENARIOS, LOCALITY_SOURCES, ROLES, SCENARIOS, locality_failures
+
+IOS_LOCALITY_SCENARIOS = (*LOCALITY_SCENARIOS, "source-disagreement")
+IOS_SCENARIOS = (*SCENARIOS, "source-disagreement")
+A3_OVERRIDES = {
+    "invalid-policy": {"policyDisallowed": False},
+    "source-disagreement": {"records": True},
+}
 
 RELEASED = {
     "live": False, "loads": 1, "retireCalls": 1, "released": True,
@@ -52,11 +59,12 @@ def classify(report, *, expect_cleared_weak_references=False):
     failures = []
     run = report["run"]
     scenario = report.get("scenario", "present")
-    if scenario not in SCENARIOS:
+    if scenario not in IOS_SCENARIOS:
         return ["unexpected retirement scenario"]
-    missing_cookie_list = scenario != "present"
-    verdict = "unknown" if missing_cookie_list else "present"
-    retained_cookie_state = EMPTY_COOKIE_STATE if missing_cookie_list else PRESENT_COOKIE_STATE
+    wrote_cookie = scenario == "present"
+    evidence_override = A3_OVERRIDES.get(scenario)
+    verdict = "present" if wrote_cookie else "unknown"
+    retained_cookie_state = PRESENT_COOKIE_STATE if wrote_cookie else EMPTY_COOKIE_STATE
     if (report.get("complete") is not True or report.get("platform") != "ios" or report.get("initializedWebKit") is not True
             or not all(report.get(key) for key in ("release", "pid"))):
         failures.append("native collection or WebKit initialization did not complete")
@@ -85,17 +93,21 @@ def classify(report, *, expect_cleared_weak_references=False):
                 or not document.get("instance") or type(document.get("pulse")) is not int or document["pulse"] <= 0):
             failures.append(f"{name}: initial fixture document evidence differs")
 
-    if missing_cookie_list:
+    if not wrote_cookie:
         if "writer" in report:
-            failures.append("the unknown scenario must have no fixture cookie write")
+            failures.append("the injected recheck must have no fixture cookie write")
     elif report.get("writer") != {"completed": True, "name": "mp_retirement", "value": "fixture"}:
         failures.append("the fixture write did not complete")
     if report.get("pending") != {"a3": PENDING, "a1": LIVE, "a2": LIVE}:
         failures.append("a3 was not pending without a load during the live recheck")
     inspections = report.get("inspections", {})
     expected = {name: EMPTY_COOKIE_STATE for name in ("a1", "a2", "b1")}
-    expected["a3"] = {"policyDisallowed": True, "records": False} if missing_cookie_list else PRESENT_COOKIE_STATE
-    if (inspections != expected or inspections["a3"]["policyDisallowed"] is not True
+    expected["a3"] = PRESENT_COOKIE_STATE if wrote_cookie else {"policyDisallowed": True, "records": False}
+    if evidence_override:
+        expected["a3Native"] = EMPTY_COOKIE_STATE
+        expected["a3"] = dict(EMPTY_COOKIE_STATE, **evidence_override)
+    if (inspections != expected or any(type(value) is not bool for state in inspections.values() for value in state.values())
+            or (evidence_override and cookie_verdict(inspections["a3Native"]) != "empty")
             or cookie_verdict(inspections["a3"]) != verdict):
         failures.append("the two native cookie sources or verified policy differ")
 
@@ -117,11 +129,11 @@ def classify(report, *, expect_cleared_weak_references=False):
     if report.get("preservedA") != retained:
         failures.append("the original A store's data preservation was not established")
     expected_events = [f"{name}:{event}" for name in ("a1", "a2", "b1") for event in ("inspect", "empty", "load")]
-    if not missing_cookie_list:
+    if wrote_cookie:
         expected_events.append("a:write-complete")
     expected_events.extend(["a3:inspect", "a3:pending", f"a3:{verdict}",
                             "a1:release", "a2:release", "a3:refuse", "a4:refuse"])
-    if scenario == "locality":
+    if scenario in IOS_LOCALITY_SCENARIOS:
         expected_events[:0] = [f"{role}:before" for role in ROLES]
         expected_events.extend(f"{role}:after" for role in ROLES)
         store = report.get("controls", {}).get("U", {}).get("before", {}).get("partition", "")
@@ -141,7 +153,7 @@ def classify(report, *, expect_cleared_weak_references=False):
     weak = report.get("weakReferencesCleared", {})
     if set(weak) != {"a1", "a2"} or any(type(value) is not bool for value in weak.values()):
         failures.append("the post-release weak-reference observation is missing")
-    elif (missing_cookie_list or expect_cleared_weak_references) and not all(weak.values()):
+    elif (not wrote_cookie or expect_cleared_weak_references) and not all(weak.values()):
         failures.append("both weak references must clear")
     return failures
 

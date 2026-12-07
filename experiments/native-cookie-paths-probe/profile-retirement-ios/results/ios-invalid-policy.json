@@ -1,0 +1,371 @@
+{
+  "bPolicy": {
+    "cookies": false,
+    "fixturePresent": false,
+    "policyDisallowed": true,
+    "records": false
+  },
+  "build": {
+    "artifactSha256": "04f5ccf161e1fd27a49ebd4d6d5b87bade43be40a6624864bcc2a41c9f1df43e",
+    "controlCaSha256": "93c7830a72b109593feb53ceb0d3703024fc91fb4518097ff31c8df1e3de32bd",
+    "sdk": "26.4",
+    "sources": {
+      "../../native-cookie-admission-probe/fixture.py": "74691f32f50333e5e87fc419281c8c855988b4b8620bef928761b6e4dabaa317",
+      "../../native-cookie-admission-probe/ios/AdmissionGate.swift": "8013c33dd3939f5ecb48299919795d808e73887e7471df0a329160ace0a71f22",
+      "../../probe_support/source_archive.py": "f4249d3880abca379115b6dcfcf986fa45be963be78b77052b2e111679ba7af3",
+      "../retirement-locality.js": "af1348351677a0ddcf682c8483b17db4170fb817c365e4816acdd3e79da35c91",
+      "../retirement_locality.py": "ecbe0de75a07cd3139fac39946f945cd1fd6717a4df66dfb3564b0be7dd207a3",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "../worker-admission/store.js": "7f374ec8bc46aa1fefbec1464e32af7e518a84514ffe6c15603e27d87109c69c",
+      "CookiePresence.swift": "65b80ffb1793f0ccfb0c911814bdba5313a8cb48b51c0417258719dd39149308",
+      "Probe.swift": "2866c3e5a4eca9350865636da345af2c8b3016b13963976bed00d85ad699afb8",
+      "check.py": "740d5985723ad7853084305c2629d124b7fca6fc19a7de2a5e3f30782f82b0ff",
+      "guest.js": "9e89ee4ddedacd6826477f3545e9cf54ea6f78433d65551acde8f9a04cc88c82",
+      "run_probe.py": "b1a85204051703f0ba030ff841e02bc895a53899c256c052268324ff7c49e8cf"
+    },
+    "xcode": "Xcode 26.4.1\nBuild version 17E202"
+  },
+  "capturedUtc": "2026-12-07T06:19:38Z",
+  "complete": true,
+  "continuedB": {
+    "cookie": "",
+    "instance": "ef19c48411fc11bf6838dfceaa4c76c6",
+    "marker": "ios-deny-dd6df7fb-first-b",
+    "name": "b1",
+    "origin": "moonpool://com.example.retirement.ios-deny-dd6df7fb-first.b",
+    "pulse": 2
+  },
+  "controls": {
+    "H": {
+      "after": {
+        "afterCookies": "mp_c10_after=fixture-H; mp_c10_before=fixture-H",
+        "attached": true,
+        "beforeCookies": "mp_c10_before=fixture-H",
+        "immediateCookies": "mp_c10_before=fixture-H",
+        "instance": "ac283ab0-dcc8-4e80-8b84-42477d670326",
+        "ordinal": 2,
+        "partition": "default",
+        "policyAllows": true,
+        "status": 204
+      },
+      "before": {
+        "afterCookies": "mp_c10_before=fixture-H",
+        "attached": true,
+        "beforeCookies": "",
+        "immediateCookies": "mp_c10_before=fixture-H",
+        "instance": "ac283ab0-dcc8-4e80-8b84-42477d670326",
+        "ordinal": 1,
+        "partition": "default",
+        "policyAllows": true,
+        "status": 204
+      }
+    },
+    "U": {
+      "after": {
+        "afterCookies": "mp_c10_after=fixture-U; mp_c10_before=fixture-U",
+        "attached": true,
+        "beforeCookies": "mp_c10_before=fixture-U",
+        "immediateCookies": "mp_c10_before=fixture-U",
+        "instance": "97939c26-e782-4218-922d-afcc3260042e",
+        "ordinal": 2,
+        "partition": "1C43A9F6-2375-4108-B3AC-1D5B58B260E8",
+        "policyAllows": true,
+        "status": 204
+      },
+      "before": {
+        "afterCookies": "mp_c10_before=fixture-U",
+        "attached": true,
+        "beforeCookies": "",
+        "immediateCookies": "mp_c10_before=fixture-U",
+        "instance": "97939c26-e782-4218-922d-afcc3260042e",
+        "ordinal": 1,
+        "partition": "1C43A9F6-2375-4108-B3AC-1D5B58B260E8",
+        "policyAllows": true,
+        "status": 204
+      }
+    }
+  },
+  "events": [
+    "H:before",
+    "U:before",
+    "a1:inspect",
+    "a1:empty",
+    "a1:load",
+    "a2:inspect",
+    "a2:empty",
+    "a2:load",
+    "b1:inspect",
+    "b1:empty",
+    "b1:load",
+    "a3:inspect",
+    "a3:pending",
+    "a3:unknown",
+    "a1:release",
+    "a2:release",
+    "a3:refuse",
+    "a4:refuse",
+    "H:after",
+    "U:after"
+  ],
+  "initial": {
+    "a1": {
+      "document": {
+        "cookie": "",
+        "instance": "bfc1174d50391c1526069db8d4a86742",
+        "marker": "ios-deny-dd6df7fb-first-a",
+        "name": "a1",
+        "origin": "moonpool://com.example.retirement.ios-deny-dd6df7fb-first.a",
+        "pulse": 1
+      },
+      "state": {
+        "attached": true,
+        "groupInactiveAtRelease": false,
+        "live": true,
+        "loads": 1,
+        "released": false,
+        "retireCalls": 0
+      },
+      "store": "77B192E9-F692-4D0D-8514-E68B1DA0244E"
+    },
+    "a2": {
+      "document": {
+        "cookie": "",
+        "instance": "416678a13749d4e2e1102939b6a0bece",
+        "marker": "ios-deny-dd6df7fb-first-a",
+        "name": "a2",
+        "origin": "moonpool://com.example.retirement.ios-deny-dd6df7fb-first.a",
+        "pulse": 1
+      },
+      "state": {
+        "attached": true,
+        "groupInactiveAtRelease": false,
+        "live": true,
+        "loads": 1,
+        "released": false,
+        "retireCalls": 0
+      },
+      "store": "77B192E9-F692-4D0D-8514-E68B1DA0244E"
+    },
+    "b1": {
+      "document": {
+        "cookie": "",
+        "instance": "ef19c48411fc11bf6838dfceaa4c76c6",
+        "marker": "ios-deny-dd6df7fb-first-b",
+        "name": "b1",
+        "origin": "moonpool://com.example.retirement.ios-deny-dd6df7fb-first.b",
+        "pulse": 1
+      },
+      "state": {
+        "attached": true,
+        "groupInactiveAtRelease": false,
+        "live": true,
+        "loads": 1,
+        "released": false,
+        "retireCalls": 0
+      },
+      "store": "E34B9F5C-BEC7-41EC-A6B4-6F4DEA127E7B"
+    }
+  },
+  "initializedWebKit": true,
+  "inspections": {
+    "a1": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    },
+    "a2": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    },
+    "a3": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": false,
+      "records": false
+    },
+    "a3Native": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    },
+    "b1": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    }
+  },
+  "installedArtifactSha256": "04f5ccf161e1fd27a49ebd4d6d5b87bade43be40a6624864bcc2a41c9f1df43e",
+  "loader": ["a1", "a2", "b1"],
+  "pending": {
+    "a1": {
+      "attached": true,
+      "groupInactiveAtRelease": false,
+      "live": true,
+      "loads": 1,
+      "released": false,
+      "retireCalls": 0
+    },
+    "a2": {
+      "attached": true,
+      "groupInactiveAtRelease": false,
+      "live": true,
+      "loads": 1,
+      "released": false,
+      "retireCalls": 0
+    },
+    "a3": {
+      "attached": false,
+      "groupInactiveAtRelease": false,
+      "live": true,
+      "loads": 0,
+      "released": false,
+      "retireCalls": 0
+    }
+  },
+  "pid": 52570,
+  "platform": "ios",
+  "preservedA": {
+    "cookieState": {
+      "cookies": false,
+      "fixturePresent": false,
+      "policyDisallowed": true,
+      "records": false
+    },
+    "hostReceipts": 1,
+    "marker": "ios-deny-dd6df7fb-first-a",
+    "nonceMatched": true,
+    "origin": "moonpool://com.example.retirement.ios-deny-dd6df7fb-first.a",
+    "store": "77B192E9-F692-4D0D-8514-E68B1DA0244E"
+  },
+  "receipts": [
+    {
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-deny-dd6df7fb-first/page",
+      "phase": "page",
+      "role": "H",
+      "run": "ios-deny-dd6df7fb-first",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_before=fixture-H",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-deny-dd6df7fb-first/receipt",
+      "phase": "before",
+      "role": "H",
+      "run": "ios-deny-dd6df7fb-first",
+      "tls": true
+    },
+    {
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-deny-dd6df7fb-first/page",
+      "phase": "page",
+      "role": "U",
+      "run": "ios-deny-dd6df7fb-first",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_before=fixture-U",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-deny-dd6df7fb-first/receipt",
+      "phase": "before",
+      "role": "U",
+      "run": "ios-deny-dd6df7fb-first",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_after=fixture-H; mp_c10_before=fixture-H",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-deny-dd6df7fb-first/receipt",
+      "phase": "after",
+      "role": "H",
+      "run": "ios-deny-dd6df7fb-first",
+      "tls": true
+    },
+    {
+      "cookie": "mp_c10_after=fixture-U; mp_c10_before=fixture-U",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/c10/ios-deny-dd6df7fb-first/receipt",
+      "phase": "after",
+      "role": "U",
+      "run": "ios-deny-dd6df7fb-first",
+      "tls": true
+    }
+  ],
+  "release": "26.4.1",
+  "retiredAccess": {
+    "a1": false,
+    "a2": false
+  },
+  "run": "ios-deny-dd6df7fb-first",
+  "scenario": "invalid-policy",
+  "states": {
+    "a1": {
+      "attached": false,
+      "groupInactiveAtRelease": true,
+      "live": false,
+      "loads": 1,
+      "released": true,
+      "retireCalls": 1
+    },
+    "a2": {
+      "attached": false,
+      "groupInactiveAtRelease": true,
+      "live": false,
+      "loads": 1,
+      "released": true,
+      "retireCalls": 1
+    },
+    "a3": {
+      "attached": false,
+      "groupInactiveAtRelease": false,
+      "live": false,
+      "loads": 0,
+      "released": false,
+      "retireCalls": 1
+    },
+    "a4": {
+      "attached": false,
+      "groupInactiveAtRelease": false,
+      "live": false,
+      "loads": 0,
+      "released": false,
+      "retireCalls": 1
+    },
+    "b1": {
+      "attached": true,
+      "groupInactiveAtRelease": false,
+      "live": true,
+      "loads": 1,
+      "released": false,
+      "retireCalls": 0
+    }
+  },
+  "stores": {
+    "a": {
+      "id": "77B192E9-F692-4D0D-8514-E68B1DA0244E",
+      "origin": "moonpool://com.example.retirement.ios-deny-dd6df7fb-first.a"
+    },
+    "b": {
+      "id": "E34B9F5C-BEC7-41EC-A6B4-6F4DEA127E7B",
+      "origin": "moonpool://com.example.retirement.ios-deny-dd6df7fb-first.b"
+    }
+  },
+  "weakReferencesCleared": {
+    "a1": true,
+    "a2": true
+  }
+}

@@ -84,6 +84,11 @@ private struct FixtureError: LocalizedError {
 
     private let run: String
     private let scenario: String
+    private static let a3Overrides: [String: (key: String, value: Bool)] = [
+        "invalid-policy": ("policyDisallowed", false),
+        "source-disagreement": ("records", true),
+    ]
+    private var usesLocalityControls: Bool { scenario == "locality" || Self.a3Overrides[scenario] != nil }
     private let controlPort: Int
     private let policy = "default-src 'none'; script-src 'unsafe-inline'; worker-src 'none'; base-uri 'none'"
     private var controlAnchor: SecCertificate?
@@ -163,7 +168,7 @@ private struct FixtureError: LocalizedError {
         return ["policyDisallowed": denied, "records": records, "cookies": !cookies.isEmpty, "fixturePresent": fixture]
     }
 
-    private func makePartition(_ key: String, omitRecheckCookieList: Bool = false) throws -> Partition {
+    private func makePartition(_ key: String, recheckScenario: String = "present") throws -> Partition {
         let id = UUID()
         let store = WKWebsiteDataStore(forIdentifier: id)
         guard store.identifier == id, store.isPersistent else {
@@ -173,7 +178,13 @@ private struct FixtureError: LocalizedError {
             self?.events.append("\(name):inspect")
             Task { @MainActor in
                 guard let self else { complete(.unknown); return }
-                let state = await self.inspect(store, omitCookieList: omitRecheckCookieList && name == "a3")
+                let scenario = name == "a3" ? recheckScenario : "present"
+                var state = await self.inspect(store, omitCookieList: scenario == "unknown" || scenario == "locality")
+                if let override = Self.a3Overrides[scenario] {
+                    self.inspections["a3Native"] = state
+                    // Preserve the native observations and alter only the gate's fixture input.
+                    state[override.key] = override.value
+                }
                 self.inspections[name] = state
                 let presence = cookiePresence(state)
                 self.events.append("\(name):\(presence)")
@@ -327,7 +338,7 @@ private struct FixtureError: LocalizedError {
                 control.web.removeFromSuperview()
             }
         }
-        if scenario == "locality" {
+        if usesLocalityControls {
             for role in ["H", "U"] {
                 let control = openControl(role)
                 controls.append(control)
@@ -335,8 +346,7 @@ private struct FixtureError: LocalizedError {
             }
             report["controls"] = observations
         }
-        let omitRecheckCookieList = scenario != "present"
-        let a = try makePartition("a", omitRecheckCookieList: omitRecheckCookieList)
+        let a = try makePartition("a", recheckScenario: scenario)
         let b = try makePartition("b")
         defer { a.gate.close(); b.gate.close() }
         report["stores"] = ["a": ["id": a.id, "origin": a.origin], "b": ["id": b.id, "origin": b.origin]]
@@ -347,7 +357,7 @@ private struct FixtureError: LocalizedError {
         let b1 = admit(b, "b1", seed: true)
         let separate = try await initial(b1)
         report["initial"] = ["a1": first, "a2": second, "b1": separate]
-        if !omitRecheckCookieList { report["writer"] = try await writeCookie(a) }
+        if scenario == "present" { report["writer"] = try await writeCookie(a) }
         let a3 = admit(a, "a3")
         report["pending"] = ["a3": a3.state, "a1": a1.state, "a2": a2.state]
         events.append("a3:pending")
@@ -383,11 +393,11 @@ private struct FixtureError: LocalizedError {
             guard run.range(of: "^[a-z0-9-]{1,28}$", options: .regularExpression) != nil else {
                 throw FixtureError("Invalid run tag")
             }
-            guard ["present", "unknown", "locality"].contains(scenario) else {
+            guard ["present", "unknown", "locality"].contains(scenario) || Self.a3Overrides[scenario] != nil else {
                 throw FixtureError("Invalid retirement scenario")
             }
             let assets = Bundle.main.bundleURL.appendingPathComponent("Fixtures")
-            if scenario == "locality" {
+            if usesLocalityControls {
                 guard (1...65535).contains(controlPort) else { throw FixtureError("Invalid control port") }
                 let certificate = try Data(contentsOf: assets.appendingPathComponent("ca.der"))
                 guard let anchor = SecCertificateCreateWithData(nil, certificate as CFData) else {

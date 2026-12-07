@@ -15,6 +15,16 @@ class WebKitRetirementTests(unittest.TestCase):
         report["controls"] = {"U": {"before": {"partition": report["stores"]["b"]["id"]}}}
         self.assertIn("U must use a separate identified store", classify(report))
 
+    def test_invalid_policy_retires_a_with_the_real_deny_and_two_empty_observations(self):
+        report = json.loads((ROOT / "results/ios-host-locality.json").read_text())
+        report["scenario"] = "invalid-policy"
+        native = {"policyDisallowed": True, "records": False, "cookies": False, "fixturePresent": False}
+        report["inspections"].update(a3Native=native, a3=dict(native, policyDisallowed=False))
+        self.assertEqual(classify(report), [])
+
+        report["inspections"]["a3"]["policyDisallowed"] = True
+        self.assertIn("the two native cookie sources or verified policy differ", classify(report))
+
     def test_missing_cookie_list_retires_only_its_store(self):
         report = json.loads((ROOT / "results/ios-profile-retirement-review.json").read_text())
         report["scenario"] = "unknown"
@@ -56,6 +66,18 @@ class WebKitRetirementTests(unittest.TestCase):
         self.assertEqual(cookie_verdict(dict(sample, cookies=True)), "unknown")
         self.assertEqual(cookie_verdict(dict(sample, records=True, cookies=True)), "present")
         self.assertEqual(cookie_verdict(dict(sample, policyDisallowed=False)), "unknown")
+
+    def test_disagreeing_sources_refuse_without_changing_the_native_inventory(self):
+        report = json.loads((ROOT / "results/ios-host-locality.json").read_bytes())
+        report["scenario"] = "source-disagreement"
+        actual = {"policyDisallowed": True, "records": False, "cookies": False, "fixturePresent": False}
+        report["inspections"].update(a3Native=actual, a3=dict(actual, records=True))
+        self.assertEqual(classify(report), [])
+        report["inspections"]["a3"]["records"] = False
+        self.assertIn("the two native cookie sources or verified policy differ", classify(report))
+        report["inspections"]["a3"]["records"] = True
+        report["inspections"]["a3Native"]["cookies"] = True
+        self.assertIn("the two native cookie sources or verified policy differ", classify(report))
 
 
 class RetainedReleaseTests(unittest.TestCase):

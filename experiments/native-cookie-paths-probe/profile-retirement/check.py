@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1]))
 sys.path.insert(0, str(ROOT.parent))
 from probe_support.source_archive import archived_source_fingerprints
-from retirement_locality import LOCALITY_SOURCES, ROLES, SCENARIOS, locality_failures
+from retirement_locality import LOCALITY_SCENARIOS, LOCALITY_SOURCES, ROLES, SCENARIOS, locality_failures
 
 DESTROYED = {
     "live": False, "loads": 1, "retireCalls": 1, "destroyed": True,
@@ -53,9 +53,10 @@ def classify(report):
     scenario = report.get("scenario", "present")
     if scenario not in SCENARIOS:
         return ["unexpected retirement scenario"]
-    missing_presence = scenario != "present"
-    retained_cookie_state = EMPTY_COOKIE_STATE if missing_presence else PRESENT_COOKIE_STATE
-    cookie = None if missing_presence else COOKIE_MARKER
+    wrote_cookie = scenario == "present"
+    invalid_policy = scenario == "invalid-policy"
+    retained_cookie_state = PRESENT_COOKIE_STATE if wrote_cookie else EMPTY_COOKIE_STATE
+    cookie = COOKIE_MARKER if wrote_cookie else None
     profiles = {key: f"profile-retirement-{run}-{key}" for key in ("a", "b")}
     origins = {key: f"https://mp-{run}-{key}.invalid" for key in ("a", "b")}
     failures = []
@@ -77,17 +78,22 @@ def classify(report):
                 or not document.get("instance") or type(document.get("pulse")) is not int
                 or document["pulse"] <= 0):
             failures.append(f"{name}: initial fixture document evidence differs")
-    if missing_presence:
+    if not wrote_cookie:
         if "writer" in report:
-            failures.append("the unknown scenario must have no fixture cookie write")
+            failures.append("the injected recheck must have no fixture cookie write")
     elif report.get("writer") != {"callback": True, "state": PRESENT_COOKIE_STATE, "cookie": COOKIE_MARKER}:
         failures.append("the completed native cookie write was not observed under deny")
     if report.get("pending") != {"a3": PENDING, "a1": LIVE, "a2": LIVE}:
         failures.append("a3 was not pending without a load during the live recheck")
     expected_inspections = {name: EMPTY_COOKIE_STATE for name in ("a1", "a2", "b1")}
-    expected_inspections["a3"] = {"accept": False} if missing_presence else PRESENT_COOKIE_STATE
+    expected_inspections["a3"] = PRESENT_COOKIE_STATE if wrote_cookie else {"accept": False}
+    if invalid_policy:
+        expected_inspections["a3Native"] = EMPTY_COOKIE_STATE
+        expected_inspections["a3"] = {"accept": True, "present": False}
     inspections = report.get("inspections", {})
-    if inspections != expected_inspections or inspections.get("a3", {}).get("accept") is not False:
+    if (inspections != expected_inspections or inspections["a3"]["accept"] is not invalid_policy
+            or (invalid_policy and (inspections["a3Native"]["accept"] is not False
+                                    or inspections["a3Native"]["present"] is not False))):
         failures.append("initial and subsequent native inspection results differ")
     states = report.get("states", {})
     failures.extend(cleanup_failures(states))
@@ -101,12 +107,12 @@ def classify(report):
     if report.get("preservedA") != preserved:
         failures.append("the original A profile's data preservation was not established")
     expected_events = [f"{name}:{event}" for name in ("a1", "a2", "b1") for event in ("inspect", "empty", "load")]
-    if not missing_presence:
+    if wrote_cookie:
         expected_events.append("a:write-complete")
-    verdict = "unknown" if missing_presence else "present"
+    verdict = "present" if wrote_cookie else "unknown"
     expected_events.extend(["a3:inspect", "a3:pending", f"a3:{verdict}",
                             "a1:destroy", "a2:destroy", "a3:refuse", "a4:refuse"])
-    if scenario == "locality":
+    if scenario in LOCALITY_SCENARIOS:
         expected_events[:0] = [f"{role}:before" for role in ROLES]
         expected_events.extend(f"{role}:after" for role in ROLES)
         failures.extend(locality_failures(report, {"H": "Default", "U": f"profile-retirement-{run}-u"}))

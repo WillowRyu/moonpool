@@ -13,10 +13,10 @@ import subprocess
 import sys
 import time
 
-from check import ROOT, classify, sha, source_fingerprints
+from check import IOS_LOCALITY_SCENARIOS, IOS_SCENARIOS, ROOT, classify, sha, source_fingerprints
 
 sys.path.insert(0, str(ROOT.parent))
-from retirement_locality import SCENARIOS, locality_server
+from retirement_locality import locality_server
 from runner import command, poll
 from server import certificates
 
@@ -80,7 +80,7 @@ def collect(tag, owner_path, scenario):
     metadata = json.loads((LOCAL / "ios-build.json").read_text())
     if metadata["sources"] != source_fingerprints() or metadata["artifactSha256"] != app_digest(APP):
         raise RuntimeError("Changed sources or build artifact")
-    locality = scenario == "locality"
+    locality = scenario in IOS_LOCALITY_SCENARIOS
     if locality and metadata["controlCaSha256"] != sha(TLS / "ca.pem"):
         raise RuntimeError("Changed control fixture CA")
     owner = json.loads(owner_path.read_text())
@@ -146,7 +146,7 @@ def main():
     parser.add_argument("action", choices=("build", "run"))
     parser.add_argument("--run")
     parser.add_argument("--owner", type=Path)
-    parser.add_argument("--scenario", choices=SCENARIOS, default="present")
+    parser.add_argument("--scenario", choices=IOS_SCENARIOS, default="present")
     args = parser.parse_args()
     if args.action == "build":
         build()

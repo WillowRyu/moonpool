@@ -10,6 +10,16 @@ class WebViewRetirementTests(unittest.TestCase):
         report["scenario"] = "locality"
         self.assertIn("H and U control observations are required", classify(report))
 
+    def test_invalid_policy_retires_a_with_the_real_deny_and_empty_cookie_observations(self):
+        report = json.loads((ROOT / "results/android-host-locality.json").read_text())
+        report["scenario"] = "invalid-policy"
+        report["inspections"].update(a3Native={"accept": False, "present": False},
+                                     a3={"accept": True, "present": False})
+        self.assertEqual(classify(report), [])
+
+        report["inspections"]["a3Native"]["accept"] = True
+        self.assertIn("initial and subsequent native inspection results differ", classify(report))
+
     def test_unavailable_cookie_presence_retires_only_its_profile(self):
         report = json.loads((ROOT / "results/android-profile-retirement.json").read_text())
         report["scenario"] = "unknown"

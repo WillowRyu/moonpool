@@ -132,6 +132,49 @@ remain open.
 [iOS first](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-host-locality.json),
 [iOS repeat](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-host-locality-repeat.json).
 
+## Retirement when the A3 policy readback is invalid
+
+On 2026-12-07 two runs on Android 17 / WebView 145.0.7632.218 and two on
+iOS 26.4.1 repeated the locality control with an injected policy-readback
+failure. The selected A store still reported actual deny and an empty
+native cookie inventory. The fixture substituted a failed policy
+readback only in the evidence supplied to the gate for A3. On iOS both
+cookie sources still agreed on empty. The report records the actual
+observation and the evidence sent into the gate separately.
+
+In all four runs A1/A2 handles became inactive before view teardown.
+A3 and A4 refused before a guest load. The original B document continued,
+and a host-owned readback recovered A's original IndexedDB marker. The
+original H and U documents continued to read, write and send their own
+cookies. The two platforms retained 24 independent HTTPS receipts for H
+and U. Android recorded destruction of both A views and iOS recorded
+release and clearance of their weak references.
+
+This covers a failed policy observation at the fixture gate under SPEC
+§8 and §9.4. The measured A policy stayed under deny throughout. The
+original and new source archives reproduce both locality variants.
+[Android first](../experiments/native-cookie-paths-probe/profile-retirement/results/android-invalid-policy.json),
+[Android repeat](../experiments/native-cookie-paths-probe/profile-retirement/results/android-invalid-policy-repeat.json),
+[iOS first](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-invalid-policy.json),
+[iOS repeat](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-invalid-policy-repeat.json)
+
+## Retirement when the A3 cookie sources disagree
+
+Two iOS 26.4.1 runs used distinct owned stores and processes. The probe
+retained the actual deny policy and two empty cookie observations. Its
+driver supplied A3's gate with a positive data-records bit and the
+observed empty cookie list. The gate reported unknown and retired A1
+and A2 before A3 or A4 could load. Both retired WebViews were released.
+
+The original B, H and U documents continued. The host readback returned
+A's original IndexedDB marker, and the independent H/U controls kept
+their own cookies across twelve HTTPS receipts. The iOS simulator and
+fixture listeners were shut down afterward. This covers the injected
+disagreement case under SPEC §8 and §9.4 in the measured simulator.
+[First report](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-source-disagreement.json),
+[Repeat report](../experiments/native-cookie-paths-probe/profile-retirement-ios/results/ios-source-disagreement-repeat.json),
+[Replay](../experiments/native-cookie-paths-probe/profile-retirement-ios/README.md#cookie-source-disagreement)
+
 ## Remaining evidence
 
 Production writer exclusion during admission, locality through the

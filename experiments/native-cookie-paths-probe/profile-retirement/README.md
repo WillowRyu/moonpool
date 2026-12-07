@@ -41,8 +41,20 @@ page and collects its receipts during the run.
 
 ```sh
 python3 -B run_probe.py run --run locality-recheck --owner /path/to/android-owner.json --scenario locality
-python3 -B check.py results/android-host-locality.json
-python3 -B check.py results/android-host-locality-repeat.json
+sources=results/android-host-locality-sources.zip
+python3 -B check.py results/android-host-locality.json --source-archive "$sources"
+python3 -B check.py results/android-host-locality-repeat.json --source-archive "$sources"
+```
+
+Use `--scenario invalid-policy` for a failed A3 policy readback supplied
+to the gate. The probe records the actual deny and empty inventory
+separately. H and U stay live as locality controls.
+
+```sh
+python3 -B run_probe.py run --run invalid-policy-recheck --owner /path/to/android-owner.json --scenario invalid-policy
+sources=results/android-invalid-policy-sources.zip
+python3 -B check.py results/android-invalid-policy.json --source-archive "$sources"
+python3 -B check.py results/android-invalid-policy-repeat.json --source-archive "$sources"
 ```
 
 The earlier present and unknown runs replay against the corresponding

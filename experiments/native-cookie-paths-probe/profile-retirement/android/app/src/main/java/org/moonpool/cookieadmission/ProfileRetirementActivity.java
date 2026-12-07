@@ -53,7 +53,7 @@ public final class ProfileRetirementActivity extends Activity {
         final AdmissionGate gate;
         final List<Portal> portals = new ArrayList<>();
 
-        Partition(Profile profile, String origin, String marker, boolean omitRecheckPresence) {
+        Partition(Profile profile, String origin, String marker, String recheckScenario) {
             this.profile = profile;
             this.origin = origin;
             this.marker = marker;
@@ -62,9 +62,17 @@ public final class ProfileRetirementActivity extends Activity {
                 ui.post(() -> {
                     AdmissionGate.Presence presence = AdmissionGate.Presence.UNKNOWN;
                     try {
-                        Map<String, Boolean> state = omitRecheckPresence && "a3".equals(name)
-                            ? Map.of("accept", profile.getCookieManager().acceptCookie())
-                            : cookieState(profile);
+                        String scenario = "a3".equals(name) ? recheckScenario : "present";
+                        Map<String, Boolean> state = switch (scenario) {
+                            case "unknown", "locality" -> Map.of("accept", profile.getCookieManager().acceptCookie());
+                            case "invalid-policy" -> {
+                                Map<String, Boolean> observed = cookieState(profile);
+                                inspections.put("a3Native", observed);
+                                // Inject only the readback supplied to the gate. The profile stays under deny.
+                                yield Map.of("accept", true, "present", observed.get("present"));
+                            }
+                            default -> cookieState(profile);
+                        };
                         inspections.put(name, state);
                         Boolean present = state.get("present");
                         if (!state.get("accept") && present != null) {
@@ -123,7 +131,7 @@ public final class ProfileRetirementActivity extends Activity {
         }
     }
 
-    private Partition createPartition(String run, String key, boolean omitRecheckPresence) throws Exception {
+    private Partition createPartition(String run, String key, String recheckScenario) throws Exception {
         return main(() -> {
             ProfileStore profiles = ProfileStore.getInstance();
             String suffix = run + "-" + key;
@@ -133,7 +141,7 @@ public final class ProfileRetirementActivity extends Activity {
             }
             Profile profile = profiles.getOrCreateProfile(name);
             profile.getCookieManager().setAcceptCookie(false);
-            return new Partition(profile, "https://mp-" + suffix + ".invalid", suffix, omitRecheckPresence);
+            return new Partition(profile, "https://mp-" + suffix + ".invalid", suffix, recheckScenario);
         });
     }
 
@@ -345,9 +353,9 @@ public final class ProfileRetirementActivity extends Activity {
         }
     }
 
-    private void measure(String run, boolean omitRecheckPresence, JSONObject report, List<Control> controls) throws Exception {
-        Partition a = createPartition(run, "a", omitRecheckPresence);
-        Partition b = createPartition(run, "b", false);
+    private void measure(String run, String scenario, JSONObject report, List<Control> controls) throws Exception {
+        Partition a = createPartition(run, "a", scenario);
+        Partition b = createPartition(run, "b", "present");
         report.put("profiles", new JSONObject(Map.of(
             "a", Map.of("name", a.profile.getName(), "origin", a.origin),
             "b", Map.of("name", b.profile.getName(), "origin", b.origin))));
@@ -360,7 +368,7 @@ public final class ProfileRetirementActivity extends Activity {
             initial.put("a2", initial(a2));
             Portal b1 = main(() -> admit(b, "b1", true));
             initial.put("b1", initial(b1));
-            if (!omitRecheckPresence) report.put("writer", setFixtureCookie(a));
+            if ("present".equals(scenario)) report.put("writer", setFixtureCookie(a));
             Portal a3 = main(() -> {
                 Portal pending = admit(a, "a3", false);
                 report.put("pending", new JSONObject().put("a3", state(pending)).put("a1", state(a1)).put("a2", state(a2)));
@@ -392,7 +400,7 @@ public final class ProfileRetirementActivity extends Activity {
             if (run == null || !run.matches("[a-z0-9-]{1,28}")) {
                 throw new IllegalArgumentException("Expected a valid run tag");
             }
-            if (!List.of("present", "unknown", "locality").contains(scenario)) {
+            if (!List.of("present", "unknown", "locality", "invalid-policy").contains(scenario)) {
                 throw new IllegalArgumentException("Expected a valid retirement scenario");
             }
             report.put("provider", main(() -> {
@@ -405,7 +413,7 @@ public final class ProfileRetirementActivity extends Activity {
             storeScript = asset("store.js");
             List<Control> controls = new ArrayList<>();
             try {
-                if ("locality".equals(scenario)) {
+                if ("locality".equals(scenario) || "invalid-policy".equals(scenario)) {
                     if (controlPort < 1 || controlPort > 65535) throw new IllegalArgumentException("Invalid control port");
                     JSONObject observations = new JSONObject();
                     report.put("controls", observations);
@@ -415,7 +423,7 @@ public final class ProfileRetirementActivity extends Activity {
                         observations.put(role, new JSONObject().put("before", observeControl(control, "before")));
                     }
                 }
-                measure(run, !"present".equals(scenario), report, controls);
+                measure(run, scenario, report, controls);
             } finally {
                 if (!controls.isEmpty()) main(() -> {
                     for (Control control : controls) destroy(control.web());

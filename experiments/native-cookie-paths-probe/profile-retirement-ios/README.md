@@ -41,8 +41,34 @@ independent HTTPS receipts for both controls.
 
 ```sh
 python3 -B run_probe.py run --run locality-recheck --owner /path/to/ios-owner.json --scenario locality
-python3 -B check.py results/ios-host-locality.json
-python3 -B check.py results/ios-host-locality-repeat.json
+sources=results/ios-host-locality-sources.zip
+python3 -B check.py results/ios-host-locality.json --source-archive "$sources"
+python3 -B check.py results/ios-host-locality-repeat.json --source-archive "$sources"
+```
+
+Use `--scenario invalid-policy` for a failed A3 policy readback supplied
+to the gate. The probe records the actual deny and empty inventory
+separately. H and U stay live as locality controls.
+
+```sh
+python3 -B run_probe.py run --run invalid-policy-recheck --owner /path/to/ios-owner.json --scenario invalid-policy
+sources=results/ios-invalid-policy-sources.zip
+python3 -B check.py results/ios-invalid-policy.json --source-archive "$sources"
+python3 -B check.py results/ios-invalid-policy-repeat.json --source-archive "$sources"
+```
+
+## Cookie-source disagreement
+
+Use `--scenario source-disagreement` to supply A3 with disagreeing
+cookie sources. The probe retains the actual deny and empty observations
+and supplies a positive data-records bit to the gate. The H/U locality
+controls use the same HTTPS fixture.
+
+```sh
+python3 -B run_probe.py run --run cookie-disagreement --owner /path/to/ios-owner.json --scenario source-disagreement
+sources=results/ios-source-disagreement-sources.zip
+python3 -B check.py results/ios-source-disagreement.json --source-archive "$sources"
+python3 -B check.py results/ios-source-disagreement-repeat.json --source-archive "$sources"
 ```
 
 ## Verify the reviewed reports

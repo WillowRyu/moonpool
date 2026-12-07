@@ -15,7 +15,7 @@ import time
 from check import ROOT, classify, sha, source_fingerprints
 
 sys.path.insert(0, str(ROOT.parent))
-from retirement_locality import SCENARIOS, locality_server
+from retirement_locality import LOCALITY_SCENARIOS, SCENARIOS, locality_server
 from runner import command, poll
 from server import certificates
 
@@ -68,7 +68,7 @@ def collect(tag, owner_path, scenario):
     metadata = json.loads((LOCAL / "android-build.json").read_text())
     if metadata["sources"] != source_fingerprints() or metadata["artifactSha256"] != sha(APK):
         raise RuntimeError("Changed build sources or artifact")
-    locality = scenario == "locality"
+    locality = scenario in LOCALITY_SCENARIOS
     if locality and metadata["controlCaSha256"] != sha(TLS / "ca.pem"):
         raise RuntimeError("Changed control fixture CA")
     owner = json.loads(owner_path.read_text())

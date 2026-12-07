@@ -9,7 +9,8 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 ROLES = ("H", "U")
-SCENARIOS = ("present", "unknown", "locality")
+LOCALITY_SCENARIOS = ("locality", "invalid-policy")
+SCENARIOS = ("present", "unknown", *LOCALITY_SCENARIOS)
 LOCALITY_SOURCES = [
     ROOT / "retirement_locality.py", ROOT / "retirement-locality.js", ROOT / "server.py",
     ROOT.parent / "native-cookie-admission-probe/fixture.py",
