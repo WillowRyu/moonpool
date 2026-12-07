@@ -1,0 +1,46 @@
+{
+  "text": [
+    {
+      "name": "nested scopes keep independent member names",
+      "input": "{\"rows\":[{\"title\":\"{notes} [1]\"},{\"title\":\"draft\"}]}",
+      "kind": "value"
+    },
+    {
+      "name": "equivalent escaped member names are duplicates",
+      "input": "{\"rows\":[{\"title\":\"notes\",\"\\u0074itle\":\"draft\"}]}",
+      "kind": "duplicate-member"
+    },
+    {
+      "name": "incomplete JSON is malformed even after a repeated name",
+      "input": "{\"title\":\"notes\",\"title\":",
+      "kind": "malformed"
+    },
+    {
+      "name": "leading byte order mark is malformed",
+      "input": "\ufeff{}",
+      "kind": "malformed"
+    },
+    {
+      "name": "numeric overflow stays available for staged validation",
+      "input": "{\"value\":1e400}",
+      "kind": "value"
+    }
+  ],
+  "bytes": [
+    {
+      "name": "valid UTF-8 can carry text unchanged",
+      "input": [34, 195, 169, 34],
+      "kind": "value"
+    },
+    {
+      "name": "invalid continuation bytes are malformed",
+      "input": [34, 195, 40, 34],
+      "kind": "malformed"
+    },
+    {
+      "name": "a byte carrier cannot hide a leading byte order mark",
+      "input": [239, 187, 191, 123, 125],
+      "kind": "malformed"
+    }
+  ]
+}
