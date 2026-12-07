@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Owned store readback</title>
+<body>
+<script>
+/* STORE_READER */
+(async () => {
+  window.c09HostMarker = {
+    nonce: 'PUBLIC_NONCE',
+    origin: window.origin,
+    url: location.href,
+    marker: await window.workerAdmissionData(),
+  };
+})();
+</script>
+</body>

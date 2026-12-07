@@ -5,9 +5,11 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 
 from check import classify
 from https_fixture import make_server
+from probe import receipts_since
 
 
 class RedirectFixtureTests(unittest.TestCase):
@@ -24,14 +26,111 @@ class RedirectFixtureTests(unittest.TestCase):
         self.thread.join()
         self.scratch.cleanup()
 
-    def request(self, route):
+    def request(self, route, *, method="GET", body=None, headers=None):
         c = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
         try:
-            c.request("GET", route)
+            c.request(method, route, body, headers or {})
             response = c.getresponse()
             return response.status, dict(response.getheaders()), response.read()
         finally:
             c.close()
+
+    def test_denied_endpoint_is_counted_even_without_valid_run_tags(self):
+        self.request("/denied?run=older&case=path")
+        log = self.folder / "receipts.jsonl"
+        offset = log.stat().st_size
+        status, _, _ = self.request("/denied")
+        self.assertEqual(status, 400)
+        self.request("/denied?run=other&case=path")
+        rows = receipts_since(log, offset, "active", audit_denied=True)
+        self.assertEqual([(r["path"], r["run"]) for r in rows], [("/denied", ""), ("/denied", "other")])
+
+    def test_request_journal_counts_supported_and_rejected_methods_at_dispatch(self):
+        journal = self.folder / "parsed-requests.count"
+        self.assertEqual(self.request("/child-fetch?run=case&case=fetch")[0], 200)
+        for method in ("HEAD", "PATCH", "FIXTURE-EXTENSION"):
+            self.assertEqual(self.request("/child-fetch", method=method)[0], 501)
+        self.assertEqual(self.request("/missing")[0], 400)
+        self.assertEqual(journal.read_bytes(), b"." * 5)
+
+    def test_parsed_counter_advances_before_a_beacon_body_is_read(self):
+        entered = threading.Event()
+        handler = self.server.RequestHandlerClass
+        post = handler.do_POST
+
+        def observe_dispatch(instance):
+            entered.set()
+            post(instance)
+
+        body = b"beacon sample"
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
+        try:
+            with patch.object(handler, "do_POST", observe_dispatch):
+                conn.putrequest("POST", "/child-beacon?run=sample&case=beacon")
+                conn.putheader("Content-Length", str(len(body)))
+                conn.endheaders()
+                self.assertTrue(entered.wait(3))
+                self.assertEqual((self.folder / "parsed-requests.count").read_bytes(), b".")
+                self.assertFalse((self.folder / "receipts.jsonl").exists())
+                conn.send(body)
+                response = conn.getresponse()
+                self.assertEqual((response.status, response.read()), (204, b""))
+        finally:
+            conn.close()
+
+    def test_host_only_window_sees_untagged_and_foreign_requests(self):
+        self.request("/static/direct.gif?run=earlier&case=direct")
+        log = self.folder / "receipts.jsonl"
+        offset = log.stat().st_size
+        self.assertEqual(self.request("/child-fetch")[0], 400)
+        self.request("/static/direct.gif?run=other&case=direct")
+        rows = receipts_since(log, offset, "current", audit_all=True)
+        self.assertEqual([(r["run"], r["method"]) for r in rows], [("", "GET"), ("other", "GET")])
+        self.assertNotIn("cookie", rows[0])
+        self.assertEqual(receipts_since(log, offset, "current"), [])
+
+    def test_child_fetch_control_returns_a_distinct_readable_response_and_receipt(self):
+        status, headers, body = self.request("/child-fetch?run=child-control&case=fetch")
+        self.assertEqual((status, body, headers["Access-Control-Allow-Origin"]), (200, b"child response", "*"))
+        row = json.loads((self.folder / "receipts.jsonl").read_text())
+        self.assertEqual((row["run"], row["case"], row["path"]), ("child-control", "fetch", "/child-fetch"))
+
+    def test_child_xhr_control_can_read_its_tagged_body_and_has_a_separate_receipt(self):
+        status, headers, body = self.request("/child-xhr?run=xhr-test&case=xhr")
+        self.assertEqual((status, headers["Access-Control-Allow-Origin"], body),
+                         (200, "*", b"xhr response for xhr-test"))
+        row = json.loads((self.folder / "receipts.jsonl").read_text())
+        self.assertEqual((row["run"], row["case"], row["path"]), ("xhr-test", "xhr", "/child-xhr"))
+        self.assertEqual(self.request("/child-xhr?run=xhr-test&case=fetch")[0], 403)
+
+    def test_beacon_receipt_matches_tagged_post_body(self):
+        route = "/child-beacon?run=sample&case=beacon"
+        self.assertEqual(self.request(route, method="POST", body="beacon sample")[0], 204)
+        self.assertEqual(self.request(route, method="POST", body="other")[0], 400)
+        rows = [json.loads(line) for line in (self.folder / "receipts.jsonl").read_text().splitlines()]
+        self.assertEqual([(row["method"], row["bodyMatches"]) for row in rows], [("POST", True), ("POST", False)])
+
+    def test_event_stream_returns_one_tagged_message(self):
+        status, headers, body = self.request("/child-eventsource?run=sample&case=eventsource")
+        self.assertEqual((status, headers["Content-Type"], body),
+                         (200, "text/event-stream", b"id: sample\ndata: eventsource sample\n\n"))
+
+    def test_socket_requires_upgrade_and_sends_tagged_text_after_handshake(self):
+        route = "/child-socket?run=sample&case=socket"
+        self.assertEqual(self.request(route)[0], 400)
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
+        try:
+            conn.request("GET", route, headers={"Upgrade": "websocket", "Connection": "Upgrade",
+                         "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==", "Sec-WebSocket-Version": "13"})
+            response = conn.getresponse()
+            self.assertEqual(response.status, 101)
+            self.assertEqual(response.getheader("Sec-WebSocket-Accept"), "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=")
+            self.assertEqual(response.fp.read(15), bytes([0x81, 13]) + b"socket sample")
+            response.close()
+        finally:
+            conn.close()
+        rows = [json.loads(line) for line in (self.folder / "receipts.jsonl").read_text().splitlines()]
+        self.assertEqual([r["upgradeAccepted"] for r in rows], [False, True])
 
     def test_allowed_redirect_preserves_the_run_and_case(self):
         status, headers, _ = self.request("/static/redirect-approved?run=test&case=approved")

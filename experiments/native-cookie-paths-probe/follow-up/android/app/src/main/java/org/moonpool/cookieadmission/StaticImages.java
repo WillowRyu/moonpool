@@ -3,6 +3,7 @@ package org.moonpool.cookieadmission;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import okhttp3.Authenticator;
 import okhttp3.CookieJar;
 import okhttp3.HttpUrl;
@@ -31,12 +32,15 @@ final class StaticImages {
         this.run = run;
     }
 
-    byte[] get(String name) throws IOException {
+    byte[] get(String name, BiConsumer<HttpUrl, Boolean> redirectCheck) throws IOException {
         String path = START.get(name);
         if (path == null) return null;
         String query = "run=" + run + "&case=" + name;
         HttpUrl url = origin.resolve(path + "?" + query);
-        for (int hop = 0; hop < 5 && allowed(url, query); hop++) {
+        for (int hop = 0; hop < 5; hop++) {
+            boolean permitted = allowed(url, query);
+            if (hop > 0 && url != null) redirectCheck.accept(url, permitted);
+            if (!permitted) return null;
             try (Response response = client.newCall(new Request.Builder().url(url).build()).execute()) {
                 if (response.isRedirect()) {
                     String location = response.header("Location");

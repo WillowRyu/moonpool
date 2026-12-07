@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 ROUTES = {
@@ -74,9 +75,9 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def sources(platform):
+def sources(platform, archive_path=None):
     admission = ROOT.parent.parent / "native-cookie-admission-probe"
-    files = [ROOT / name for name in ("probe.py", "https_fixture.py", "images.js")]
+    files = [ROOT / name for name in ("probe.py", "https_fixture.py", "images.js", "child.js")]
     files += [ROOT.parent / "runner.py", ROOT.parent / "server.py"]
     if platform == "android":
         files += [ROOT / "worker.js", ROOT / "worker-seed.html", ROOT / "worker-entry.html",
@@ -87,7 +88,28 @@ def sources(platform):
                   and not {"build", ".gradle"} & set(path.relative_to(ROOT).parts)]
     else:
         files += [ROOT / "ios/Probe.swift"]
-    return {os.path.relpath(path, ROOT): sha(path) for path in sorted(files)}
+    reopen_inputs = [ROOT / "reopen.js", ROOT / "reopen_evidence.py", ROOT.parent / "worker-admission/store.js"]
+    reopen_inputs.append(ROOT / "host-marker.html")
+    if platform == "ios":
+        reopen_inputs.extend((ROOT / "ios/HostMarker.swift", admission / "ios/AdmissionGate.swift",
+                              ROOT.parent / "profile-retirement-ios/CookiePresence.swift"))
+    if archive_path:
+        with ZipFile(archive_path) as archive:
+            files += [path for path in reopen_inputs if path.relative_to(ROOT.parents[2]).as_posix() in archive.namelist()]
+            return {os.path.relpath(path, ROOT): hashlib.sha256(
+                archive.read(path.resolve().relative_to(ROOT.parents[2]).as_posix())).hexdigest() for path in files}
+    return {os.path.relpath(path, ROOT): sha(path) for path in sorted(files + reopen_inputs)}
+
+
+def original_build_matches(platform, build):
+    """Recheck the November build against the files archived from its measured commit."""
+    folder = "experiments/native-cookie-paths-probe/follow-up"
+    with ZipFile(ROOT / "results/redirect-worker-sources.zip") as archive:
+        original = json.loads(archive.read(f"{folder}/results/{platform}-c09-paired.json"))["build"]
+        if build != original:
+            return False
+        return all(hashlib.sha256(archive.read(os.path.normpath(f"{folder}/{name}"))).hexdigest() == digest
+                   for name, digest in original["sources"].items())
 
 
 def main():
@@ -97,8 +119,11 @@ def main():
     failed = False
     for path in args.reports:
         report = json.loads(path.read_text())
-        assert report["build"]["sources"] == sources(report["platform"]), "Changed sources"
-        assert report["installedArtifactSha256"] == report["build"]["artifactSha256"]
+        build, platform = report["build"], report["platform"]
+        if build["sources"] != sources(platform) and not original_build_matches(platform, build):
+            raise ValueError(f"{path}: changed build sources")
+        if report["installedArtifactSha256"] != build["artifactSha256"]:
+            raise ValueError(f"{path}: installed artifact differs")
         problems = classify(report)
         failed |= bool(problems)
         print(f'{path.stem}: {len(report["receipts"])} HTTPS receipts, {len(problems)} failures')
