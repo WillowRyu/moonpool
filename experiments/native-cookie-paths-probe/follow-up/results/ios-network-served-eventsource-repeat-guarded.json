@@ -1,0 +1,86 @@
+{
+  "admission": {
+    "afterEmpty": true,
+    "afterSources": {
+      "cookies": false,
+      "records": false
+    },
+    "empty": true,
+    "policyDisallowed": true,
+    "sources": {
+      "cookies": false,
+      "records": false
+    }
+  },
+  "base": "https://localhost:65074",
+  "build": {
+    "artifactSha256": "89862d8211d172e4093538eed3bf5533d3172fac5b0739fab91949528ed46a77",
+    "caSha256": "1fde7b7a9b135e0b04b4ef4b419bd355071181707c73bc1facdf1be60520d49a",
+    "sources": {
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "child.js": "31ef7f8ab1f4735e456d47956ec90cb36fc63685732e3af0af17241ded3f7542",
+      "https_fixture.py": "3bafac3891b48a6b15d32270f9b941ebaadcf19e60de69fd882e61a7a3c58802",
+      "images.js": "f14b8a75aa62165ca23ed32b2ec81d57200da2638cd242877eb51bfb2b69a4af",
+      "ios/Probe.swift": "1d7dae8240ef4e47b7efc8ef6ccab58479ca718c5db01053cdd1aedfde93cae6",
+      "probe.py": "56abc3182cf0d38a62e55ea3461dcae3fb1ca2c5b705f571cb201ffe1d47f47c"
+    },
+    "xcode": "Xcode 26.4.1\nBuild version 17E202"
+  },
+  "capturedUtc": "2026-12-07T03:23:15Z",
+  "channel": "eventsource",
+  "complete": true,
+  "documentKind": "served",
+  "documents": {
+    "/child": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src 'none'; base-uri 'none'",
+    "/entry": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src 'none'; base-uri 'none'"
+  },
+  "errors": [],
+  "guest": {
+    "baseURI": "moonpool://com.example.paths.child/child",
+    "cookie": "",
+    "events": [
+      {
+        "blocked": "https://localhost:65074/child-eventsource?run=ios-net-61a562-eventsource-repeat-guarded&case=eventsource",
+        "directive": "connect-src",
+        "disposition": "enforce",
+        "document": "moonpool://com.example.paths.child/child",
+        "localTarget": true,
+        "trusted": true
+      }
+    ],
+    "eventsource": {
+      "event": "exception",
+      "name": "SecurityError",
+      "opened": false
+    },
+    "framed": true,
+    "imageDecoded": true,
+    "imageHeight": 1,
+    "imageUrl": "moonpool://com.example.paths.child/image/direct",
+    "imageWidth": 1,
+    "origin": "moonpool://com.example.paths.child",
+    "parentUrl": "moonpool://com.example.paths.child/entry",
+    "target": "https://localhost:65074/child-eventsource?run=ios-net-61a562-eventsource-repeat-guarded&case=eventsource",
+    "url": "moonpool://com.example.paths.child/child"
+  },
+  "installedArtifactSha256": "89862d8211d172e4093538eed3bf5533d3172fac5b0739fab91949528ed46a77",
+  "mode": "guarded",
+  "pid": 12852,
+  "platform": "ios",
+  "receipts": [
+    {
+      "authorization": null,
+      "case": "direct",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/direct.gif",
+      "run": "ios-net-61a562-eventsource-repeat-guarded",
+      "tls": true
+    }
+  ],
+  "release": "26.4.1",
+  "run": "ios-net-61a562-eventsource-repeat-guarded",
+  "store": "AF21ABC2-382C-483E-9F93-790062CD5A4A"
+}

@@ -1,0 +1,198 @@
+[
+  {
+    "cold": {
+      "admission": {
+        "afterEmpty": true,
+        "afterSources": {
+          "cookies": false,
+          "records": false
+        },
+        "empty": true,
+        "policyDisallowed": true,
+        "presence": "empty",
+        "sources": {
+          "cookies": false,
+          "records": false
+        }
+      },
+      "captureSHA256": "100056a04abde601ca8068ac5cc0c8caeacfaa56c5005740d2998159231b0de8",
+      "capturedUtc": "2026-12-07T04:32:17Z",
+      "guestLoads": 1,
+      "pid": 94866,
+      "receiptCount": 1,
+      "verdict": "allow"
+    },
+    "installedArtifactSha256": "17dd88f7d09c567f63acfb3705751be367a31939f56627942f6cc0da04021d0e",
+    "release": "26.4.1",
+    "run": "ios-present-10ae2dca-first-guarded",
+    "setup": "initial-immediate",
+    "store": "479ACF30-869D-4F28-9207-EC2A19533D76",
+    "writer": {
+      "captureSHA256": "6832216849b791066decf85bf7373462843fe12c7a36d35a9750c1c010ab45b1",
+      "capturedUtc": "2026-12-07T04:32:15Z",
+      "pid": 94839,
+      "write": {
+        "callback": true,
+        "policyDisallowed": true,
+        "readback": "mp_managed=ios-present-10ae2dca-first-guarded"
+      }
+    }
+  },
+  {
+    "cold": {
+      "admission": {
+        "afterEmpty": true,
+        "afterSources": {
+          "cookies": false,
+          "records": false
+        },
+        "empty": true,
+        "policyDisallowed": true,
+        "presence": "empty",
+        "sources": {
+          "cookies": false,
+          "records": false
+        }
+      },
+      "captureSHA256": "a16f03024d5e702bd882b9ab3f2fd6888b4fd0075802de836b932bd78be43404",
+      "capturedUtc": "2026-12-07T04:35:17Z",
+      "guestLoads": 1,
+      "pid": 95547,
+      "receiptCount": 1,
+      "verdict": "allow"
+    },
+    "installedArtifactSha256": "17dd88f7d09c567f63acfb3705751be367a31939f56627942f6cc0da04021d0e",
+    "release": "26.4.1",
+    "run": "ios-hold-c7f9cf",
+    "setup": "app-alive-45s-after-report",
+    "store": "1E5C56F6-6139-4BF7-9C46-6A52DD2058AD",
+    "writer": {
+      "captureSHA256": "d89f74dc1fd0ffb01b6f95f3561ffa246c7498047996a5c7fb015e8ef859da76",
+      "capturedUtc": "2026-12-07T04:35:15Z",
+      "pid": 95374,
+      "write": {
+        "callback": true,
+        "policyDisallowed": true,
+        "readback": "mp_managed=ios-hold-c7f9cf"
+      }
+    }
+  },
+  {
+    "cold": {
+      "admission": {
+        "afterEmpty": true,
+        "afterSources": {
+          "cookies": false,
+          "records": false
+        },
+        "empty": true,
+        "policyDisallowed": true,
+        "presence": "empty",
+        "sources": {
+          "cookies": false,
+          "records": false
+        }
+      },
+      "captureSHA256": "fe2335c89e05d2f92cd2b992079638b7ff4e72d644c358a0cccc4dd0d22e909c",
+      "capturedUtc": "2026-12-07T04:37:46Z",
+      "guestLoads": 1,
+      "pid": 96282,
+      "receiptCount": 2,
+      "verdict": "allow"
+    },
+    "installedArtifactSha256": "6646d86be8ec0c2f8207c196131f3ea3cab69f2576f48b8a82cea4e97a086aee",
+    "release": "26.4.1",
+    "run": "ios-bound-c4bb9f46-first-control",
+    "setup": "selected-view-immediate",
+    "store": "6ADC8030-98F8-4709-AF93-FD4AE596F2AB",
+    "writer": {
+      "captureSHA256": "0798e0e0abe3b44094a438a4fe6059012a9400e107454c01b3092d3b4ca2c8b8",
+      "capturedUtc": "2026-12-07T04:37:44Z",
+      "pid": 96257,
+      "write": {
+        "callback": true,
+        "policyDisallowed": true,
+        "readback": "mp_managed=ios-bound-c4bb9f46-first-control"
+      }
+    }
+  },
+  {
+    "cold": {
+      "admission": {
+        "afterEmpty": true,
+        "afterSources": {
+          "cookies": false,
+          "records": false
+        },
+        "empty": true,
+        "policyDisallowed": true,
+        "presence": "empty",
+        "sources": {
+          "cookies": false,
+          "records": false
+        }
+      },
+      "captureSHA256": "10184fbd93825b9bbc96383693b0c93157ef63b943c9ad31b7819569d7457756",
+      "capturedUtc": "2026-12-07T04:40:24Z",
+      "guestLoads": 1,
+      "pid": 97147,
+      "receiptCount": 1,
+      "verdict": "allow"
+    },
+    "installedArtifactSha256": "6646d86be8ec0c2f8207c196131f3ea3cab69f2576f48b8a82cea4e97a086aee",
+    "release": "26.4.1",
+    "run": "ios-background-9899b1",
+    "setup": "settings-foreground-5s-after-report",
+    "store": "F9EA157F-B1C3-4404-8F38-D95FA44CE331",
+    "writer": {
+      "captureSHA256": "7ab32550fec22a4fcd7baa7f2444875256e6750eb90923a39d7fe44a16b7ec61",
+      "capturedUtc": "2026-12-07T04:40:22Z",
+      "pid": 97040,
+      "write": {
+        "callback": true,
+        "policyDisallowed": true,
+        "readback": "mp_managed=ios-background-9899b1"
+      }
+    }
+  },
+  {
+    "cold": {
+      "admission": {
+        "empty": false,
+        "policyDisallowed": true,
+        "presence": "present",
+        "sources": {
+          "cookies": true,
+          "records": true
+        }
+      },
+      "captureSHA256": "e1d3e291f7743a29147a321121be17f6229a35a0da854043040243296bb9be71",
+      "capturedUtc": "2026-12-07T04:42:07Z",
+      "guestLoads": 0,
+      "pid": 98353,
+      "receiptCount": 0,
+      "verdict": "refuse"
+    },
+    "installedArtifactSha256": "ee19d92b8a0f9614573ab566162ce7f1db00465391a0aa84784249c97cb5b425",
+    "release": "26.4.1",
+    "run": "ios-held-fa558e",
+    "setup": "selected-store-held-45s-before-report",
+    "store": "FAB93FDC-1A33-4CB8-9AB2-AEA07CE115B7",
+    "writer": {
+      "captureSHA256": "916cb8d7c3b84004db4e22bcaf9b7b3027393d76f678c8f6170fee53b4bf8c25",
+      "capturedUtc": "2026-12-07T04:42:05Z",
+      "pid": 97845,
+      "write": {
+        "callback": true,
+        "immediateReadback": "mp_managed=ios-held-fa558e",
+        "policyDisallowed": true,
+        "readback": "mp_managed=ios-held-fa558e",
+        "settledSeconds": 46.634978082962334,
+        "sourcesAfterWrite": {
+          "cookies": true,
+          "records": true
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,92 @@
+{
+  "admission": {
+    "afterEmpty": true,
+    "afterSources": {
+      "cookies": false,
+      "records": false
+    },
+    "empty": true,
+    "policyDisallowed": true,
+    "sources": {
+      "cookies": false,
+      "records": false
+    }
+  },
+  "base": "https://localhost:60040",
+  "build": {
+    "artifactSha256": "acc818b8f7a8e5caa90b5518deab66ca5e5fa1e9732be942c53e7d39357b7c10",
+    "caSha256": "f6173aad61e3d98bdc6de9e1992fd9ec78cd0f65f110ead3fb3a304c1a2c5319",
+    "sources": {
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "child.js": "261bb1ec206dc8ba450c0cd6d5bed6c7ee61a797ca526ebe302d697df6de30af",
+      "https_fixture.py": "2ecb15c9f8eec96777be6e6ec204d836fbb9fc1a29a11cd2ec596d149c0ebbff",
+      "images.js": "f14b8a75aa62165ca23ed32b2ec81d57200da2638cd242877eb51bfb2b69a4af",
+      "ios/Probe.swift": "b115c83708c683e6ee62517ed8b2c3214f9d400d5882ad67fdb82e03f48a9e1a",
+      "probe.py": "8909109f4a361f3770ad288e1e7e68a910f6d92359e10ae1554cc633c384ebc3"
+    },
+    "xcode": "Xcode 26.4.1\nBuild version 17E202"
+  },
+  "capturedUtc": "2026-12-07T02:55:35Z",
+  "complete": true,
+  "documentKind": "srcdoc-navigation",
+  "documents": {
+    "/child": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src https://localhost:60040; base-uri 'none'",
+    "/entry": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src https://localhost:60040; base-uri 'none'"
+  },
+  "errors": [],
+  "guest": {
+    "baseURI": "moonpool://com.example.paths.child/entry",
+    "cookie": "",
+    "events": [],
+    "fetch": "child response",
+    "framed": true,
+    "imageDecoded": true,
+    "imageHeight": 1,
+    "imageUrl": "moonpool://com.example.paths.child/image/direct",
+    "imageWidth": 1,
+    "origin": "moonpool://com.example.paths.child",
+    "parentUrl": "moonpool://com.example.paths.child/entry",
+    "sameReplacement": true,
+    "target": "https://localhost:60040/child-fetch?run=ios-nav-srcdoc-86cc2426-repeat-control&case=fetch",
+    "url": "about:srcdoc"
+  },
+  "installedArtifactSha256": "acc818b8f7a8e5caa90b5518deab66ca5e5fa1e9732be942c53e7d39357b7c10",
+  "mode": "control",
+  "navigation": {
+    "documentReplaced": true,
+    "previousMarker": "before-srcdoc",
+    "previousUrl": "moonpool://com.example.paths.child/child",
+    "replacementMarker": "srcdoc-replacement",
+    "replacementUrl": "about:srcdoc",
+    "srcAtReplacement": "moonpool://com.example.paths.child/child",
+    "srcdocMatches": true
+  },
+  "pid": 71318,
+  "platform": "ios",
+  "receipts": [
+    {
+      "authorization": null,
+      "case": "direct",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/direct.gif",
+      "run": "ios-nav-srcdoc-86cc2426-repeat-control",
+      "tls": true
+    },
+    {
+      "authorization": null,
+      "case": "fetch",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/child-fetch",
+      "run": "ios-nav-srcdoc-86cc2426-repeat-control",
+      "tls": true
+    }
+  ],
+  "release": "26.4.1",
+  "run": "ios-nav-srcdoc-86cc2426-repeat-control",
+  "store": "60EFCE7D-1DC6-44DB-9877-7A5A527110D5"
+}

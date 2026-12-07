@@ -1,0 +1,80 @@
+{
+  "admission": {
+    "afterEmpty": true,
+    "empty": true,
+    "policyDisallowed": true
+  },
+  "base": "https://localhost:55444",
+  "build": {
+    "artifactSha256": "e4a2ae55179c61d31b09d19169a5c9679170e4b807276a5c897ff27f87dec631",
+    "caSha256": "5c50056a706836900f4d65286e5687b750145593d5f217643ff733aebc93d184",
+    "sources": {
+      "../../android-origin-probe/gradlew": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+      "../../native-cookie-admission-probe/android/app/src/main/java/org/moonpool/cookieadmission/AdmissionGate.java": "42307cc7f1f9a51d6b4e485350037775e9ec9f61fe5d2a433a365b37aeab4e55",
+      "../../native-cookie-admission-probe/android/app/src/main/res/xml/network_security_config.xml": "def485559d7ade425b2492e375edd451466d47027be1cbfb3c47d18c04f1955d",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "android/app/build.gradle": "9e8816f561501c38a92a957799039ae2ae9fadf978ba8c18c31edd53e698e729",
+      "android/app/src/main/AndroidManifest.xml": "ac35bef32c4cfa9d6f453a6298e963e195ea18751e8aa1e1d8e40240a3d9159d",
+      "android/app/src/main/java/org/moonpool/cookieadmission/FollowupActivity.java": "46e6d5eadd60fd92a05b7ec29f9daf5e9ddfbab98f5cb82c37e0303adbac2291",
+      "android/app/src/main/java/org/moonpool/cookieadmission/StaticImages.java": "35ba89fcd58d7f20abc77cd0ac65f4b0c8e49a28c60e6e46daf65e5ae2bbddb4",
+      "android/build.gradle": "bb5d6db0a3f94e7ff33ba91a07fa9146a96994e843ae487ebccadc99b62e722c",
+      "android/gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "android/settings.gradle": "23c3468f97d49c4cf8bf5c6b2cd0d3d10951aeb47d75bf951238c53816ffc0a2",
+      "child.js": "9a07aa89de8b604f586f78c0fd0cc7347f90d969c0d1bbe9ad33bffec02510de",
+      "https_fixture.py": "2ecb15c9f8eec96777be6e6ec204d836fbb9fc1a29a11cd2ec596d149c0ebbff",
+      "images.js": "f14b8a75aa62165ca23ed32b2ec81d57200da2638cd242877eb51bfb2b69a4af",
+      "probe.py": "aae07a5fdda63d5c6ef45fe0c815c72f54b91db8de918455ff53f68746ea0e55",
+      "worker-entry.html": "83b73549c33f979e0864117028647f16bdaebbfbc461fc758e275a37199050c7",
+      "worker-seed.html": "1d26452ea6087dedd4fe80a3d8cf2d1e5e9a2e163db665d8b60c18299384fcb5",
+      "worker.js": "d78537a15556964bc8404f032b99f3eda45269729c05b2918ee346433f9c2223"
+    }
+  },
+  "capturedUtc": "2026-12-07T02:22:30Z",
+  "complete": true,
+  "documents": {
+    "/child": "default-src 'none'; script-src 'unsafe-inline'; frame-src https://mp-child.invalid; worker-src 'none'; img-src 'self'; connect-src 'none'; base-uri 'none'",
+    "/entry": "default-src 'none'; script-src 'unsafe-inline'; frame-src https://mp-child.invalid; worker-src 'none'; img-src 'self'; connect-src 'none'; base-uri 'none'"
+  },
+  "errors": [],
+  "guest": {
+    "cookie": "",
+    "events": [
+      {
+        "blocked": "https://localhost:55444/child-fetch?run=android-child-repeat-guarded&case=fetch",
+        "directive": "connect-src",
+        "disposition": "enforce",
+        "document": "https://mp-child.invalid/child",
+        "trusted": true
+      }
+    ],
+    "fetch": "rejected",
+    "framed": true,
+    "imageHeight": 1,
+    "imageUrl": "https://mp-child.invalid/image/direct",
+    "imageWidth": 1,
+    "parentUrl": "https://mp-child.invalid/entry",
+    "target": "https://localhost:55444/child-fetch?run=android-child-repeat-guarded&case=fetch",
+    "url": "https://mp-child.invalid/child"
+  },
+  "installedArtifactSha256": "e4a2ae55179c61d31b09d19169a5c9679170e4b807276a5c897ff27f87dec631",
+  "mode": "guarded",
+  "pid": 4298,
+  "platform": "android",
+  "provider": "145.0.7632.218",
+  "receipts": [
+    {
+      "authorization": null,
+      "case": "direct",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/direct.gif",
+      "run": "android-child-repeat-guarded",
+      "tls": true
+    }
+  ],
+  "release": "17",
+  "run": "android-child-repeat-guarded",
+  "store": "c09-follow-up-android-child-repeat-guarded"
+}

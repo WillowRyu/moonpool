@@ -1,0 +1,78 @@
+{
+  "admission": {
+    "afterEmpty": true,
+    "afterSources": {
+      "cookies": false,
+      "records": false
+    },
+    "empty": true,
+    "policyDisallowed": true,
+    "sources": {
+      "cookies": false,
+      "records": false
+    }
+  },
+  "base": "https://localhost:55444",
+  "build": {
+    "artifactSha256": "292d5c9457abaac669058577939c5edc060951216205bb8e9ab5f1f51a680a70",
+    "caSha256": "5c50056a706836900f4d65286e5687b750145593d5f217643ff733aebc93d184",
+    "sources": {
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "child.js": "9a07aa89de8b604f586f78c0fd0cc7347f90d969c0d1bbe9ad33bffec02510de",
+      "https_fixture.py": "2ecb15c9f8eec96777be6e6ec204d836fbb9fc1a29a11cd2ec596d149c0ebbff",
+      "images.js": "f14b8a75aa62165ca23ed32b2ec81d57200da2638cd242877eb51bfb2b69a4af",
+      "ios/Probe.swift": "4e97e03b73b66c418fdbf4c422f40a79a7625f4d3bc6d9add5b995e01f66a1f7",
+      "probe.py": "aae07a5fdda63d5c6ef45fe0c815c72f54b91db8de918455ff53f68746ea0e55"
+    },
+    "xcode": "Xcode 26.4.1\nBuild version 17E202"
+  },
+  "capturedUtc": "2026-12-07T02:23:21Z",
+  "complete": true,
+  "documents": {
+    "/child": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src https://localhost:55444; base-uri 'none'",
+    "/entry": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src https://localhost:55444; base-uri 'none'"
+  },
+  "errors": [],
+  "guest": {
+    "cookie": "",
+    "events": [],
+    "fetch": "child response",
+    "framed": true,
+    "imageHeight": 1,
+    "imageUrl": "moonpool://com.example.paths.child/image/direct",
+    "imageWidth": 1,
+    "parentUrl": "moonpool://com.example.paths.child/entry",
+    "target": "https://localhost:55444/child-fetch?run=ios-child-repeat-control&case=fetch",
+    "url": "moonpool://com.example.paths.child/child"
+  },
+  "installedArtifactSha256": "292d5c9457abaac669058577939c5edc060951216205bb8e9ab5f1f51a680a70",
+  "mode": "control",
+  "pid": 91352,
+  "platform": "ios",
+  "receipts": [
+    {
+      "authorization": null,
+      "case": "direct",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/direct.gif",
+      "run": "ios-child-repeat-control",
+      "tls": true
+    },
+    {
+      "authorization": null,
+      "case": "fetch",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/child-fetch",
+      "run": "ios-child-repeat-control",
+      "tls": true
+    }
+  ],
+  "release": "26.4.1",
+  "run": "ios-child-repeat-control",
+  "store": "2CD5C6A4-472A-4D9F-A0E3-B5FD63F75B3C"
+}
