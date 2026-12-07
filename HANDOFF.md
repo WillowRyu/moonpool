@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27 complete; T27 private native runtime/facade model selected.
+> Current checkpoint: T22–T27 and T29–T34 complete (12/44); T28 host baseline recorded; T35 local bundles ready; next T36/T37.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,127 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-07 checkpoint — T35 native entry and local bundle verified
+
+The shared native host and client entry points use the T34 codec and the
+document-bound `0.2` kernel. The host routes the five approved native methods
+through an explicit typed provider outcome. Parameter errors precede
+provider availability, and the trusted native provider still owns exact
+target preparation, authorization and I/O.
+
+`pnpm run check` passed 1,170 Vitest tests, nine Python checks, both type
+checks and both example builds. `pnpm run test:native-bundle` passed the
+separate-realm handshake and typed service-failure check. Both IIFE outputs
+were byte-identical across consecutive builds and omit source maps. Terra's
+review found the URL-validation precedence issue, which was corrected and
+covered by a regression test.
+
+T35 retains native runtime proof. T36/T37 run the generated bundles in the
+selected Android and iOS engines; T40–T43 verify actual document ownership,
+terminal delivery, provider authorization and service behavior. Twelve of 44
+native tasks are complete. The next runtime verification is T36.
+[Native bundle and entry contract](native-runtime/README.md),
+[Native implementation plan](docs/native-implementation-plan.md#c-androidios-reference-pocs--t36t45)
+
+## 2026-12-07 checkpoint — T31 accepted and shared T32–T34 implemented
+
+The maintainer approved the native pending-call and session lifetime rules.
+SPEC §4.9 and §6.5 record endpoint-local `-32008` settlement, timeout without
+verified loss, and the independent app session-reset fence.
+
+The pure Host and Client now use the trusted `0.2` document binding before
+id correlation or dispatch. `0.1` remains the default browser behavior. A
+retired native connection cannot reopen or send late work. The native Client
+reuses local close and timeout handling, and an app-session error remains
+separate from connection closure. The shared native text codec classifies
+malformed text and duplicate members, preserves negative zero and string code
+units, and shares its detached snapshot with the browser JSON boundary.
+
+Targeted tests and `pnpm run check` passed (1,159 Vitest tests, nine Python
+checks, both type checks and both example builds). Terra found no issues in
+the shared implementation review. Twelve of 44 native tasks are complete.
+At that checkpoint, the T35 native-facing entry and bundle were next. Verified native document
+ownership, terminal signals and real provider integration remain scheduled.
+[Accepted T31 contract](docs/adr/0034-settle-native-pending-calls-at-lifetime-boundaries.md),
+[Native text vectors](packages/protocol/test/fixtures/native-text-vectors.json)
+
+## 2026-12-07 checkpoint — T30 accepted and T31 proposed
+
+The maintainer approved the recommended native `0.2` profile and `documentGeneration`
+contract. SPEC §5.2 defines trusted manifest selection, document admission,
+generation validation before id handling, same-generation initialize retries and
+captured asynchronous delivery. The browser-development `0.1` contract and the
+package implementation are intact. T25/T26 archive verification passed 175 and
+187 controls. Terra independently reviewed the accepted T30 scope.
+`pnpm run check` passed 1,134 Vitest tests, nine Python checks, both TypeScript
+checks and both example builds.
+
+At that checkpoint, ADR 0034 proposed the T31 contract for verified local close, document replacement,
+renderer loss and app session reset. The existing 170 lifecycle and pending-call
+tests passed. Both 72-case C11 reset-failure reports and both platforms' owner
+restart reports replayed successfully. Terra found no conflict in the T31
+draft. Native signal delivery and integration remain verification gates.
+Eight of 44 native tasks are complete, and T28 full
+conformance remains open.
+[Accepted T30 contract](docs/adr/0033-bind-native-frames-to-negotiated-document-generations.md),
+[T31 lifetime proposal](docs/adr/0034-settle-native-pending-calls-at-lifetime-boundaries.md)
+
+## 2026-12-07 checkpoint — T29 accepted and T30 proposed
+
+The maintainer authorized the recommended T29 contract. SPEC §4.8 defines
+native text framing and its malformed-input rules. SPEC §6.5 defines the five
+native HTTP and cookie methods, UTF-8 bodies, projected response headers and
+typed errors. The `0.1` browser contract and package implementation are intact.
+The negotiated native profile version is a T30 decision.
+
+The 338 targeted existing tests passed, as did eight migration fixture tests
+and both retained 76-case C12 failure reports. Terra's review prompted an
+explicit separation of malformed request and response ingress. The final
+`pnpm run check` passed 1,134 Vitest tests, nine root Python checks, both type
+checks and both example builds. Provider implementation and integrated native
+verification remain in the roadmap.
+
+T30 proposes a native `0.2` profile with trusted document admission, explicit
+`documentGeneration` correlation, and generation-bound initialization and
+delivery. The T25/T26 reports replayed 175 and 187 controls. Terra reviewed the
+draft. A maintainer decision on the public version and wire field is pending.
+Seven of 44 native tasks are complete. T28's full conformance and T31 lifetime
+semantics remain open.
+[Accepted T29 contract](docs/adr/0032-define-native-json-text-and-service-contract.md),
+[Subsequent T30 version and document-generation decision](docs/adr/0033-bind-native-frames-to-negotiated-document-generations.md)
+
+## 2026-12-07 checkpoint — T28 native baseline and T29 contract review
+
+The maintainer approved native bootstrap ownership and delegated routine
+decisions. Report progress without per-step approval and reserve approval
+questions for consequential choices. SPEC §9.1 binds public bootstrap delivery
+to the host-selected registration, admitted document and private runtime.
+SPEC §7 clarifies native platform admission. SPEC §8.2.2 and §9.4 record the
+already accepted WebView cookie admission and native credential isolation rules.
+
+Offline rechecks passed 175 Android sender controls, 187 iOS message controls
+and 120 private runtime checks. The cookie rechecks passed 48 inventory and
+admission samples, the iOS 168- and 36-store series, the invalid-policy pairs
+and both injected iOS disagreement cases. The paired C04 and 71-case broker
+replays also passed. Integrated loader, transport and provider verification
+remains in the C01–C12 acceptance plan. Six of 44 native tasks are complete;
+T28's host design baseline is recorded and full conformance remains open.
+`pnpm run check` passed 1,134 Vitest tests, nine root Python checks, both
+type-check configurations and both example builds.
+
+At that checkpoint, ADR 0032 proposed the native text boundary and initial
+public service contract. The existing package baseline passed 338 focused tests. Local
+diagnostics pinned standard JSON edge behavior, strict UTF-8 rejection and
+macOS response-header projection for repeated fields. The paired C12 live
+and failure reports replayed 73 and 76 cases respectively on each platform.
+The public contract
+recommendation uses UTF-8 text and the five scoped service methods under a
+negotiated native profile. T30 decides version migration and document identity;
+T31 decides pending and close behavior. Production package changes follow the
+approved contract at T32–T35.
+[Native baseline](docs/native-origin-contract.md#6-normative-decisions-and-acceptance-gates),
+[Subsequent T29 public contract decision](docs/adr/0032-define-native-json-text-and-service-contract.md)
+
 ## 2026-12-07 checkpoint — T28 publication set
 
 The maintainer requested publication of the work to date from `master`. The
@@ -264,9 +385,9 @@ profile retirement checks (`e105293`) and C11/C12 native broker checks
 (`5153530`). This checkpoint accompanies the approved native policy updates.
 
 The publication checks passed `pnpm run check`, 143 targeted Python fixture
-tests and 29 targeted JavaScript tests. T28 remains open at six of 44 native
-tasks, with the native bootstrap ownership decision awaiting approval.
-[Pending native bootstrap decision](docs/native-origin-contract.md#native-bootstrap-ownership-decision-for-approval)
+tests and 29 targeted JavaScript tests. T28 was open at six of 44 native tasks
+with the native bootstrap ownership decision awaiting approval at publication.
+[Subsequent native bootstrap decision](docs/native-origin-contract.md#accepted-native-bootstrap-ownership)
 
 ## 2026-12-07 checkpoint — C05 native service cookie context adopted in SPEC
 
@@ -285,14 +406,14 @@ semantics. The final `pnpm run check` passed 1,134 Vitest tests, nine root
 Python checks, both TypeScript configurations and both example builds, with
 existing Biome and Vite notices.
 
-The next approval item is native bootstrap ownership. T27's 120 evidence
+The next approval item at that checkpoint was native bootstrap ownership. T27's 120 evidence
 checks reverified 12 owners and 180 common-kernel vectors, and both VM
 contract tests passed. The T25/T26 archives passed 175 and 187 controls.
 Guest bootstrap integration and document-generation rules remain follow-up
 work. T28 remains open, with 6 of 44 native tasks complete.
 [SPEC §8.7](SPEC.md#87-native-service-cookie-context),
 [Accepted C05 rule and evidence](docs/native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context),
-[Native bootstrap decision for approval](docs/native-origin-contract.md#native-bootstrap-ownership-decision-for-approval)
+[Subsequent native bootstrap decision](docs/native-origin-contract.md#accepted-native-bootstrap-ownership)
 
 ## 2026-12-07 checkpoint — Verified iOS identified-store startup adopted in SPEC
 

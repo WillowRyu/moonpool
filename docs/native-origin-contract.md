@@ -1,13 +1,12 @@
-# T28 — Native origin, local-loader and bootstrap contract proposal
+# T28 — Native origin, local-loader and bootstrap contract
 
 Date: 2026-11-02
-Status: The platform origin mapping, guest WebView store binding, iOS store
-startup, local package loading, native sender checks, native navigation, and
-C09 frame, worker, image, connection and form policies were approved on
-2026-12-07. SPEC records them in [§8](../SPEC.md#8-origin-and-isolation) and
-§8.2–§8.6, [§3.1](../SPEC.md#31-transport-contract), and
-[§9.1–§9.2](../SPEC.md#9-security-requirements). Remaining resource coverage
-and bootstrap rules are under review.
+Status: The native host design baseline is recorded in [SPEC §8](../SPEC.md#8-origin-and-isolation),
+[§3.1](../SPEC.md#31-transport-contract), and [§9](../SPEC.md#9-security-requirements).
+It includes platform origins, guest stores, iOS startup, cookie admission,
+local loading, native sender and bootstrap ownership, and navigation and C09
+policies. The public T29/T31 contracts and production integration gates remain
+open.
 [Measured results and support limits](native-origin-contract-verification.md)
 inform the decision in [ADR 0026](adr/0026-bind-native-origins-loaders-and-bootstrap.md).
 The [common async cookie/HTTP interface](native-cookie-http-contract.md) is
@@ -169,11 +168,11 @@ and off-origin form submission before sending requests. Guest access to
 remote services uses an explicit native service grant. Same-app package
 resources stay with their approved loader.
 
-### Proposed remaining resource coverage and scheme-task rules
+### Remaining resource coverage and scheme-task checks
 
-- Other remote resource types remain in review. Executable remote content joins
-  the app's trust and can invoke its granted SDK authority, so such delivery
-  needs its own policy and tests.
+- Verify package resources and the approved registered image routes within the
+  current baseline. Any future executable remote resource policy needs separate
+  review and coverage because such content joins the app's trust.
 - Interception and navigation gaps, including redirects and unsupported URL
   schemes, must fail closed for local content. Verify cache and restart behavior
   as well as online and offline misses. The approved worker and document guards
@@ -227,21 +226,22 @@ restoration and programmatic replacement in each claimed configuration. When
 coverage cannot be enforced or verified, keep the bridge disabled.
 [SPEC §9.2](../SPEC.md#9-security-requirements)
 
-### Proposed document bootstrap
+### Accepted document bootstrap boundary
 
 The native manager chooses the app, WebView, host-runtime owner, origin, store
-and grants before loading. T30 will specify the document binding used after the
-native metadata checks. T29 and SPEC govern JSON/kernel validation. Native
+and grants before loading. SPEC §5.2 specifies the document binding used after
+the native metadata checks. T29 and SPEC govern JSON/kernel validation. Native
 registration/support errors stay host-local. Guest-facing handlers use the
 guest-accessible world. A content-world label by itself carries no sender or
 host-runtime authority.
 
-Public bootstrap snapshots flow only to the bound admitted document and private
-runtime owner. They contain no credentials and are not selected by guest URL
-parameters. Direct native replies are preferred over generic global JS execution,
+SPEC §9.1 confines public bootstrap snapshots to the bound admitted document and
+private runtime owner, with binding verification at delivery. Guest URL
+parameters carry no authority over the selection. The snapshots exclude
+credentials. Direct native replies are preferred over generic global JS execution,
 but neither an observed reply-proxy object identity nor navigation load callback
-is a universal document identifier. T30 must specify generation issuance, initial
-binding, duplicate/retry behavior, notifications and stale queued replies. T29
+is a universal document identifier. SPEC §5.2 specifies generation issuance,
+initial binding, retries, notifications and stale queued replies. T29
 owns text/codec failures; T31 owns pending-call/renderer-loss/close semantics.
 This draft deliberately adds none of those wire fields or error codes.
 
@@ -272,7 +272,7 @@ listener, guest-realm kernel or JavascriptInterface fallback. No product minimum
 OS, broad provider range or numeric resource cap is established by API existence.
 Per-app profile/storage overhead must feed the already planned T53 measurements.
 
-## 6. Proposed SPEC edits and acceptance gates
+## 6. Normative decisions and acceptance gates
 
 ### Accepted platform origin mapping
 
@@ -389,19 +389,11 @@ measures startup cost. Routine checks use retained reports.
 
 SPEC §8.7 records the [accepted C05 native service-session context](native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context).
 
-### Native bootstrap ownership decision for approval
+### Accepted native bootstrap ownership
 
-SPEC §9.1 verifies sender metadata on inbound messages. ADR 0025 selects a
-private host runtime for each native Portal. The remaining decision assigns
-who chooses initial native configuration and where public bootstrap data can
-be delivered.
-
-| Decision | Consequence |
-| --- | --- |
-| Adopt the native bootstrap ownership rule in §4 | The host selects the trusted app registration, WebView, native runtime owner and Portal grants before loading the guest. Derive the public bootstrap snapshot from that binding and deliver it only to the admitted document and its matching private host runtime. Verify both bindings at delivery. Guest URL parameters and message fields cannot select app identity, policy, grants or provider partitions. |
-| Defer the native bootstrap rule | The native sender and private-runtime decisions apply. The bootstrap selection and delivery requirements stay under review. |
-
-The snapshot contains public configuration and excludes credentials under SPEC §9.4.
+The maintainer approved the bootstrap ownership rule in §4. SPEC §9.1 records
+the trusted host selection and admitted-recipient delivery checks. SPEC §9.4
+protects credentials in all bootstrap data.
 
 The archived T27 checks pass across 12 owners and 180 common-kernel vectors,
 with 120 evidence checks and two local VM contract tests. They cover private
@@ -415,14 +407,14 @@ T40–T43 verify the native transport and actual host integration.
 [T25 sender evidence](android-message-probe-verification.md),
 [T26 reply evidence](ios-message-probe-verification.md)
 
-Further proposed amendments require explicit approval.
+### Native host baseline summary
 
-| Location | Proposed amendment |
+| Location | Baseline |
 | --- | --- |
-| SPEC §7 | Clarify that syntactic manifest validity does not establish platform loader support; native admission never rewrites ids |
-| SPEC §8 | Integrate the agreed portable cookie behavior for approved guest stores |
-| SPEC §9.1 | Document-specific bootstrap ownership |
-| SPEC §9.4 | Credential isolation for the portable cookie profile |
+| SPEC §7 and §8 | Manifest syntax and platform support are evaluated independently; native admission uses the exact id |
+| SPEC §8.2.2 | Complete cookie evidence and verified policy before guest admission; store-local retirement on refusal |
+| SPEC §9.1 | Trusted Portal selection and verified native bootstrap delivery |
+| SPEC §9.4 | Host-issued token boundary and independent native service cookie isolation |
 
 Acceptance cases to write before any supplementary probe/loader implementation:
 
@@ -444,9 +436,9 @@ The maintainer selected this direction for the supplementary probes on
 the recorded limits. T28 records the approved origin mapping, guest WebView
 store binding, sender verification, local package loading, native navigation,
 C09 frame, worker, registered image, connection and form policies, iOS startup,
-and the common async interface. Review of the remaining native host rules and
-the C01–C12 parity gates precedes the remaining SPEC amendments and dependent
-implementation.
+bootstrap ownership, and the common async interface and cookie isolation. The
+[C01–C12 integration gates](native-cookie-http-conformance-plan.md#evidence-needed-after-the-bounded-fixture-review)
+retain the path from bounded fixture evidence to production verification.
 
 ## Primary sources
 

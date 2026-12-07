@@ -43,9 +43,15 @@ and do not change them without explicit maintainer approval.
   `SPEC.md` §8.2. A missing or conflicting existing binding blocks loading.
   On iOS, follow the verified startup sequence before enumerating identified
   stores under §8.2.1.
+- **Native guest WebView cookie admission fails closed.** Verify the entire
+  assigned store under `SPEC.md` §8.2.2. Refusal preserves data and retires
+  Portals using the affected store.
 - **Native hosts verify each bridge sender.** Check the active Portal's WebView,
   exact registered origin, and main frame using callback metadata before kernel
   delivery under `SPEC.md` §9.1.
+- **Native bootstrap uses the trusted Portal binding.** Select the registration,
+  runtime and grants before guest load, and verify the bootstrap recipient
+  against that binding at delivery under `SPEC.md` §9.1.
 - **Native local loaders stay inside the registered app's package.** Bind the
   loader to its exact origin and trusted root, verify the file it reads, and
   fail local requests locally under `SPEC.md` §8.3.
@@ -65,6 +71,12 @@ and do not change them without explicit maintainer approval.
 - **Native cookie context comes from trusted service registration.** Select
   cookies for the exact app and approved HTTPS service origin under
   `SPEC.md` §8.7.
+- **Native service framing uses one authenticated JSON text value.** Keep
+  sender admission outside payload decoding and apply the service methods
+  only in their negotiated profile under `SPEC.md` §4.8 and §6.5.
+- **Native `0.2` work is bound to an admitted document generation.** Verify
+  the binding before using the generation to correlate requests or replies
+  under `SPEC.md` §5.2.
 
 ## Out of scope for v0
 

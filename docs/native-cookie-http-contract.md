@@ -2,9 +2,11 @@
 
 Date: 2026-11-03
 Status: The maintainer approved the common async native cookie and HTTP
-interface for Android and iOS on 2026-12-07. [ADR 0027](adr/0027-unify-cookie-sessions-through-async-native-http.md)
-records the accepted interface and its boundaries. The remaining native host
-contract and detailed public method, scope and error schemas are in review.
+interface for Android and iOS and the T29 public contract. [ADR 0027](adr/0027-unify-cookie-sessions-through-async-native-http.md)
+records the interface and its boundaries, and [ADR 0032](adr/0032-define-native-json-text-and-service-contract.md)
+records the method, scope and error schemas. T30 assigns native `0.2` in SPEC
+§5.2, and T31 records lifetime rules in §4.9 and §6.5. Production verification
+is scheduled.
 This concerns SPEC §3, §6–§9.
 
 **Accepted amendments, 2026-11-03:** after [native HTTP transport evidence](native-http-transport-verification.md), the maintainer accepted
@@ -122,9 +124,14 @@ response visibility, and a CORS failure from an ordinary browser request is not
 reinterpreted as a successful SDK request. Transparent Fetch/CORS semantics would
 be a different compatibility profile.
 
-## 3. Proposed application surface
+## 3. Native application surface
 
-| Method | Proposed behavior |
+The accepted wire schema is in [SPEC §6.5](../SPEC.md#65-native-service-capability-contract)
+and [ADR 0032](adr/0032-define-native-json-text-and-service-contract.md). SPEC
+§5.2 assigns the native `0.2` profile. SPEC §4.9 and §6.5 define the native
+pending-work and reset rules.
+
+| Method | Behavior |
 | --- | --- |
 | http.request | HTTPS service request; GET if method omitted; credentials include by default, or explicit omit; returns status, sanitized headers and supported response body |
 | http.resetSession | Clear this app's entire native cookie jar and fence its old in-flight HTTP work; retain browser/provider storage and other apps |
@@ -158,11 +165,11 @@ returned 4xx/5xx results. Location is data; any later explicit request passes
 fresh endpoint authorization and selects its own service session. Redirect-based
 browser authentication is outside this initial surface.
 
-Proposed request/result bodies cover ordinary JSON and UTF-8 text first. Exact
-schemas, byte/charset handling, header lists, cancellation and supported adapter
-types must be finalized with T29/T31 before implementation. File upload,
-streaming, browser Request/Response equivalence and automatic redirect policy
-are not implied. No package exports or placeholder native code are scaffolded.
+Request and response bodies use strict UTF-8 text. Clients encode JSON
+explicitly. SPEC §6.5 defines the lowercase portable response header projection
+and the repeated-field policy. The adapter and both native providers must
+verify it through T42/T43, including body decoding and redirect-location checks.
+Cancellation and pending-work behavior belong to T31.
 
 ## 4. Cookie behavior shared by both adapters
 
@@ -231,7 +238,7 @@ accepted server effects are not rolled back. Portal close is not session reset.
 If reset fails, keep the native session unavailable rather than reviving old
 credentials. Reloading a document cannot erase the jar or undo a completed reset.
 
-Proposed bridge mappings preserve existing validation/scope precedence:
+The native bridge mappings in SPEC §6.5 preserve existing validation and scope precedence:
 invalid request fields -32602; denied grant/service or protected-cookie mutation
 -32000; unavailable implementation -32001; native network/session failures
 -32007 with fixed nonsecret reason values (including sessionReset); internal
@@ -242,9 +249,9 @@ once more after a `Basic` challenge, without host credentials. A guest's own `Au
 failures sees two, and the status and body a guest receives come from the last attempt. This OS behavior is documented, and
 a 401 stays a normal result on both platforms, because ambient credential stores stay disabled.
 
-These are proposals requiring explicit dispatch/provider-result support. Current
-Host catches provider exceptions and returns fixed -32603; throwing an exception
-does not implement the proposed mappings. T29/T31 finalize the error contract.
+The native provider must return typed outcomes for these errors. The current
+Host projects provider throws to fixed -32603. T35 implements the provider
+boundary and T31 specifies when reset and other lifetime outcomes settle.
 
 ## 6. Browser-cookie suppression and developer ergonomics
 
@@ -278,9 +285,9 @@ under serialized admission; cookies present or an unknown result prevent guest
 execution. Cookie-free does not mean data-free: retain localStorage, IndexedDB,
 storage.* and the independent native HTTP jar. Keep stable registrations and
 reject stale owner callbacks. Automatic deletion/import is excluded; cookie-only
-host recovery remains a separately gated future workflow. The baseline is accepted
-as a direction; it does not reopen any production implementation gate or accept
-the remaining HTTP contract.
+host recovery remains a separately gated future workflow. [SPEC §8.2.2](../SPEC.md#822-native-guest-cookie-admission)
+records the accepted baseline. Production implementation and the remaining
+public HTTP contract have their own gates.
 
 Subsequent [native admission evidence](native-cookie-admission-verification.md)
 records successful refusal for prepared ordinary/hidden-cookie cases and matching
@@ -333,8 +340,8 @@ an actual controlled server to observe Cookie receipt and Set-Cookie responses.
 | C12 migration | A small existing API client uses the explicit adapter; incompatible cookie/global-network libraries fail clearly on both OSes |
 
 T28 adds a cookie-parity substep under its existing task id; it is not complete.
-T29 finalizes codecs/schemas/errors; T31 coordinates pending/reset; T35 defines
-native provider outcomes. T38/T39 verify browser-cookie policy and containment;
+T29 defines codecs, schemas and errors; T31 defines pending/reset semantics;
+T35 defines native provider outcomes. T38/T39 verify browser-cookie policy and containment;
 T42/T43 integrate app-isolated native HTTP/cookie providers; T51/T52/T61 require
 the same security/compatibility corpus. T48/T53 retain durability/resource gates.
 No new task ids, production implementation or device launch is authorized merely

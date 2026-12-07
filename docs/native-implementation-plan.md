@@ -3,17 +3,22 @@
 Date: 2026-10-26
 Last updated: 2026-12-07
 
-T22–T27 are complete. T28 has bounded origin, suppression and admission
-evidence and an accepted admission baseline. SPEC §8 records the approved
+T22–T27 and T29–T34 are complete. T35's separate local host/client bundle smoke
+is complete. The T28 native host baseline is recorded with bounded origin,
+suppression and admission evidence. SPEC §8 records the approved
 platform origin mapping, guest WebView store binding, iOS store startup, local
 package loader and C09 frame, worker, registered image, connection and form policies.
 ADR 0027 records the approved common async native cookie/HTTP interface and
 the first-party service context in SPEC §8.7.
-SPEC §3.1 and §9.1 record the approved native sender checks, and §9.2 records
-native navigation containment and retirement. Both isolated brokers passed
-the C04 corpus and HTTPS suite. Remaining native host rules, public wire details,
-integrated and physical-device evidence, and recovery stay open.
-T29–T65 are planned.
+SPEC §3.1 and §9.1 record native sender checks and bootstrap; §9.2 records
+navigation containment and retirement. Both isolated brokers passed the C04
+corpus and HTTPS suite. Full T28 conformance, integrated and physical-device
+evidence, and recovery stay open. The T29
+[native JSON and service contract](adr/0032-define-native-json-text-and-service-contract.md)
+is accepted. T30's [version and document contract](adr/0033-bind-native-frames-to-negotiated-document-generations.md)
+assigns native `0.2`. T31's [lifetime contract](adr/0034-settle-native-pending-calls-at-lifetime-boundaries.md)
+is accepted. T32–T34 cover the shared document binding, pending-call and text
+codec behavior. Native adapter implementation and evidence remain scheduled.
 [C04 broker evidence](native-cookie-c04-broker-verification.md)
 
 The December 7 follow-up covers six C09 paths for XHR, Beacon,
@@ -92,7 +97,12 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T26 | Research complete | [iOS replies/worlds](ios-message-probe-verification.md); direct native replies stay with their original Promise; global/old-frame execution can reach the replacement document |
 | T27 | Complete | [Accepted runtime/ownership model and paired evidence](trusted-runtime-verification.md); 12 native runtime owners, 180 kernel vectors, 120 evidence checks and two Node VM tests |
 | T28 | In progress | Platform origins, guest stores, local package loading, [native sender and navigation](../SPEC.md#9-security-requirements), C09 frame, worker, [image](../SPEC.md#85-native-routes-for-registered-remote-images), [connection and form policies](../SPEC.md#86-native-webview-connections-and-forms) and the [common async cookie/HTTP interface](adr/0027-unify-cookie-sessions-through-async-native-http.md#accepted-common-interface--2026-12-07) are approved. The [origin evidence](native-origin-contract-verification.md) covers 44 Android and 52 iOS samples and six startup controls. Remaining native host rules and integrated acceptance stay open |
-| T29–T65 | Planned | No production native SDK verification yet |
+| T29 | Design complete | [Native JSON and service contract](adr/0032-define-native-json-text-and-service-contract.md); activation and implementation remain scheduled |
+| T30 | Design complete | [Native version and document generation contract](adr/0033-bind-native-frames-to-negotiated-document-generations.md) in SPEC §5.2 |
+| T31 | Design complete | [Native pending-call and lifetime rules](adr/0034-settle-native-pending-calls-at-lifetime-boundaries.md) in SPEC §4.9 and §6.5 |
+| T32–T34 | Shared implementation complete | Trusted document binding, local-close coverage and shared native JSON text codec. Native adapter ownership and termination evidence remain scheduled |
+| T35 | In progress | [Native runtime entry](../native-runtime/README.md); separate host/client artifacts pass in local VM realms. T36/T37 verify the selected Android/iOS engines |
+| T36–T65 | Planned | Android/iOS runtime proof, platform integration and production SDK verification remain scheduled |
 
 ## Decisions that precede implementation
 
@@ -185,10 +195,10 @@ Use the next free ADR number when the task runs; do not create placeholder ADRs.
 | T25 | Android | Completed 2026-11-02: native message-channel/authentication probe. | Four runs / 44 snapshots, 175 controls and 11 JVM gate cases. Actual listener origin/frame/instance metadata, exact injection, native/guest-created ports, replacement/reload/late reply, proof/delegation and retirement observations. [Evidence](android-message-probe-verification.md). T28 adopted per-message listener ingress; T40 verifies the integrated transport. | T23 |
 | T26 | iOS | Completed 2026-11-02: native message/reply/world probe. | Four runs / 80 snapshots, 187 controls and ten Swift admission cases. Native view/origin/frame/world checks, direct versus global/old-frame replies, replacement/reload, isolated globals/shared DOM and retirement/removal observations. [Evidence](ios-message-probe-verification.md). No production epoch/runtime decision. | T24 |
 | T27 | Both/shared | Completed 2026-11-02: accepted ADR 0025 for trusted runtime/native facade ownership. | Maintainer selected the generic Swift/Kotlin SDK model. Unchanged common kernel passes in iOS JSC / Android JavaScriptSandbox, with explicit executor, lifetime, credential and bundle ownership. [Evidence](trusted-runtime-verification.md): four runs, 12 owners / 180 vectors, 120 checks, two Node tests. Production scheduler/providers, framework bindings and real consumer app remain later work. | T22–T26 |
-| T28 | Both/shared | ADR 0026 records origin, guest store, iOS startup, local package, sender, navigation and C09 frame and worker rules. ADR 0029 records the registered image rule. ADR 0027 records the common cookie/HTTP interface, connection/form policy and service cookie context in SPEC §8.6–§8.7. | Review the remaining resource coverage and bootstrap rules and the evidence boundary for C01–C12. [Paired broker evidence](native-cookie-c04-broker-verification.md) covers the C04 corpus and later broker cases. T29/T31 own public schemas and error/lifetime details. | T23–T27 |
-| T29 | Both/shared | ADR for lossless native JSON/text boundary and errors. | Define codec ownership, invalid-data handling, parse-error correlation, send/receive failures and compatibility, including proposed cookie/HTTP body/header/error schemas. Cover finite numbers, large-number behavior, Unicode edge cases, null/falsy values and getters/toJSON without coercive repair. | T25–T28 |
-| T30 | Both/shared | Document generations selected on 2026-11-02; full contract pending. | ADR 0024 accepts explicit generation ownership, retirement and captured work identity. Real-kernel regression probe has two controls passing and three safety assertions red under 0.1. Finalize authoritative bootstrap, metadata/validation, retry/reentry and version migration after prerequisites; coordinate pending/close rules with T31. | T25–T29 |
-| T31 | Both/shared | ADR for close, renderer loss and lifecycle/eviction semantics. | Define pending-call disposition, local versus peer close, restart authority, notification/receipt limits and orderly versus abrupt teardown; coordinate native HTTP session-reset rejection without confusing it with terminal bridge close. Reconcile ADR 0002 and §11 using both native probes. | T25–T30 |
+| T28 | Both/shared | ADR 0026 records the native host baseline, including bootstrap. ADR 0029 records registered image routes. ADR 0027 records the cookie/HTTP interface, including guest cookie admission and service credential isolation. | The design baseline is recorded. Full conformance requires the [C01–C12 integration gates](native-cookie-http-conformance-plan.md#evidence-needed-after-the-bounded-fixture-review), including public schemas and error/lifetime details from T29/T31. | T23–T27 |
+| T29 | Both/shared | Accepted [native JSON and service contract](adr/0032-define-native-json-text-and-service-contract.md) in SPEC §4.8 and §6.5. | Codec ownership, validation and errors and public service schemas are defined. T34 pins native codec vectors and T42/T43 verify service dispatch and projection. | T25–T28 design baseline |
+| T30 | Both/shared | Accepted [version and document-generation contract](adr/0033-bind-native-frames-to-negotiated-document-generations.md) in SPEC §5.2. | Defines bootstrap, frame metadata, retry, reentry and migration. T32 implements the pure kernel rule; T40/T41 verify the native binding. T31 specifies pending-call lifetimes. | T25–T29 |
+| T31 | Both/shared | Accepted [close, renderer loss, eviction and session lifetime contract](adr/0034-settle-native-pending-calls-at-lifetime-boundaries.md) in SPEC §4.9 and §6.5. | Defines verified local termination, pending-call outcomes, teardown ordering and the independent session-reset fence. Shared local-close behavior is implemented in T33. Native integration remains in T42/T43/T46/T47. | T25–T30 |
 
 T22's first output is a small target matrix and the T23/T24 experiment checklists.
 It retained the then-undecided host framework. T27 subsequently selected a
@@ -202,10 +212,10 @@ URL or load callback alone is not an authority check.
 
 | ID | Target | Task / deliverable | Acceptance | Depends on |
 | --- | --- | --- | --- | --- |
-| T32 | Shared | Implement the approved document-identity contract in the pure kernel. | Failing tests first for stale initialization/results/errors/notifications and reused ids; implement only approved wire/version semantics; retain permission/storage state correctly. | T29–T31 |
-| T33 | Shared | Implement the approved terminal-close/pending-call contract. | Close/reentrancy/failure/peer-loss tests pass; all pending work is settled as specified, old callbacks cannot reach replacements, and browser regression behavior follows the approved migration. | T31, T32 |
-| T34 | Shared | Implement the approved native codec boundary and reusable conformance vectors. | JSON round trips and malformed-input/error cases have normative expected outcomes usable by TypeScript and both native test harnesses. No platform API enters the kernel. | T29, T32, T33 |
-| T35 | Shared | Produce the trusted host/client bundle and native-facing entry contract. | Reproducible artifacts run in the selected trusted execution model; public data/callback boundaries, source maps/types and version metadata are documented without exposing host credentials; define explicit provider outcomes for proposed native HTTP errors rather than relying on throws. | T27, T34 |
+| T32 | Shared | Complete: `0.2` document binding in the pure Host and Client. | Tests cover generation and id order, initialization retry, terminal admission, notifications and accepted provider effects. T40/T41 prove the trusted binding on each platform. | T29–T31 |
+| T33 | Shared | Complete: verified native local close uses the existing Client close path. | Tests cover endpoint-local settlement, timeout without verified loss and separation from session reset. T40/T41 and T46/T47 verify actual termination signals. | T31, T32 |
+| T34 | Shared | Complete: native JSON text codec, shared snapshot and [conformance vectors](../packages/protocol/test/fixtures/native-text-vectors.json). | Tests cover escaped duplicate names, malformed text, signed zero, UTF-8 adapter cases and the existing browser JSON boundary. T40/T41 verify native byte/text adapters. | T29, T32, T33 |
+| T35 | Shared | [Native host/client builds and entry contract](../native-runtime/README.md), with typed service outcomes in the host kernel. | Local bundles are reproducible and their isolated smoke passes. T36/T37 prove execution in the selected Android/iOS runtimes. T42/T43 verify native target authorization and provider behavior. | T27, T34 |
 
 ## C. Android/iOS reference PoCs — T36–T45
 
@@ -311,7 +321,8 @@ These references inform experiment design; they are not device verification.
 
 ## Current checkpoint
 
-T22–T27 are complete (six of 44 tasks). T23–T26 retain independent native origin,
+T22–T27 and T29–T34 are complete (12 of 44 tasks). T35's local bundle smoke
+passes. T23–T26 retain independent native origin,
 message and document-lifetime evidence. T27 accepts the generic native facade
 and private host engines in ADR 0025; actual providers, authenticated guest
 transport and framework bindings are not implemented by its compatibility probe.
@@ -325,10 +336,10 @@ SPEC §8.5 adopts separate host-registered image routes with pre-request HTTPS
 hop checks. Integrated image handling remains T38/T39 work.
 SPEC §8.6 requires direct remote WebView connection and off-origin form
 refusal before sending. T38/T39, T42/T43 and T44/T45 retain integrated checks.
-SPEC §3.1 and §9.1 require per-message sender checks on both native platforms.
-SPEC §9.2 records navigation containment and terminal retirement. T44/T45 own
-integrated verification. [The remaining review draft](native-origin-contract.md)
-covers other resource coverage and bootstrap. SPEC §8.7 records the host-defined
+SPEC §3.1 and §9.1 require per-message sender checks and verified native
+bootstrap delivery on both platforms. SPEC §9.2 records navigation containment
+and terminal retirement. T44/T45 own integrated verification. The [native baseline](native-origin-contract.md)
+records the resource coverage gates. SPEC §8.7 records the host-defined
 [C05 service context](native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context).
 T42/T43 retain the native service integration checks.
 The namespace/store/cookie cases have
@@ -336,9 +347,10 @@ The namespace/store/cookie cases have
 Android four runs/44 samples and iOS four runs/52 samples plus six startup controls
 are independently verified. Retain the measured iOS enumeration/startup ordering
 limit. After the maintainer reported disruptive crash dialogs, the crash
-controls were stopped and routine verification used retained evidence. The
-remaining contract approval is required before T28 completion, related SPEC
-amendments, T29 and native loader implementation.
+controls were stopped and routine verification used retained evidence. T29
+records the native text and service contract. T30 fixes the `0.2` profile and
+its document binding. T31 specifies endpoint-local pending outcomes and the
+session fence. T28 completion still depends on integrated evidence.
 
 [ADR 0027](native-cookie-http-contract.md) records the common async interface
 approved on 2026-12-07. The paired broker and suppression fixtures supply

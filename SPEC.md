@@ -284,6 +284,58 @@ local close has already settled that entry during send, a later send exception
 MUST NOT replace its outcome or affect another request. The first settlement
 wins. Capability APIs continue to return Promises for all these outcomes.
 
+### 4.8 Native text framing
+
+This section defines the text boundary for the native service profile in §6.5.
+The receiving role (host request ingress or guest response and notification
+ingress) comes from the trusted channel binding. The adapter MUST verify the
+sender, document binding, and receiving role before interpreting payload data.
+Each frame carries one JSON text value. Byte carriers MUST use strict UTF-8
+without a leading byte order mark or replacement decoding. Adapters MUST pass
+text as data to the receiving JS boundary. They MUST NOT route on platform
+object conversions or interpret text as executable source.
+
+Use shared JS decoding before handing values to the kernel. Syntactically valid
+text with duplicate decoded member names within any object MUST be dropped
+before id recovery, without an error reply. Preserve finite ECMAScript
+numbers, including the sign of zero on encoding, and preserve string code
+units using JSON escapes where required. A numeric token decoded to a non-finite value is invalid JSON
+data at its existing validation stage. Encode outgoing values from validated
+detached data without evaluating getters or calling toJSON.
+
+Malformed text on verified host request ingress MUST produce one fixed `-32700`
+response with `id: null` if a verified reply binding is available. The host MUST
+drop it otherwise. On guest response and notification ingress, malformed text
+and invalid frames MUST be dropped without replying or settling pending calls.
+An unverified receiving role MUST NOT allow a reply. Apply §4.1–§4.3 to decoded
+frames, including the rule to leave decoded guest notifications unanswered.
+Text decoding MUST NOT change request validation precedence or run a whole-value
+gate ahead of the staged request checks. Synchronous local send failures continue
+to follow §4.7.
+
+### 4.9 Native pending calls and terminal loss
+
+In native `0.2`, a trusted adapter that verifies terminal loss for the exact
+surviving document endpoint MUST invoke that endpoint's local client close.
+Its pending calls follow §4.6 and reject with `-32008`. The indication is a
+local teardown control and MUST NOT carry RPC authority or target a successor's
+transport. Without a verified local indication, a surviving client follows
+§4.5 when its timers can run. A destroyed client realm has no live caller to
+settle. First settlement wins on the original client.
+
+The host MUST invalidate the affected generation and any terminal Portal
+before cleanup. It MUST attempt all of their owned cleanup steps even if one
+fails. A restored realm MUST close its old client facade before enabling a
+fresh generation. Terminal Portal retirement requires a new Portal under
+§9.2. Pause and resume in a continuing document preserve pending calls.
+
+For `portal.close`, retain the acceptance-before-dismissal order in §6.2.
+When acceptance and a local terminal indication share a verified ordered
+path to the surviving client, acceptance is delivered first. Teardown does
+not wait for an acknowledgement from the client. For planned eviction, submit
+`portal.lifecycle` with `paused` to an initialized live binding before
+retirement where available. Abrupt loss provides no final delivery guarantee.
+
 ---
 
 ## 5. Handshake
@@ -421,6 +473,53 @@ Two rows carry the security weight:
   by repetition is not consent. This binds the runtime-consent design still
   open in §11.
 
+### 5.2 Native profile `0.2` and document generations
+
+The native profile is `protocolVersion` `0.2`. It uses JSON-RPC 2.0, the
+Transport interface in §3.1, native text framing under §4.8, and the capability
+and notification contracts in §6.2–§6.5. The browser-development `0.1` profile
+uses §5.1. A native host MUST select and verify the profile from trusted
+registration and the validated manifest before loading the guest. It MUST refuse an unsupported
+registered profile before execution. The initialize request MUST exactly
+match the selected profile. A native `0.2` Portal MUST NOT fall back to `0.1`.
+
+The host MUST assign a fresh `documentGeneration` when admitting the document.
+It is a positive decimal string without leading zeroes, starting at `"1"` and
+increasing with each new admission in the Portal. The host MUST never reuse
+that value within the Portal. It MUST deliver the value to the admitted
+document as public bootstrap data under §9.1. The generation labels a verified
+document binding; it does not establish or grant that binding.
+
+Every request, result, error and notification in this profile MUST carry an
+own top-level `documentGeneration` string. Verify the active Portal, document
+binding and receiving role before decoding under §4.8. An eligible `-32700`
+parse error or the `-32600` rejection of a decoded batch uses `id: null` and
+the generation captured by the verified reply binding. Neither error consumes
+an id. For decoded envelopes, the receiver MUST check the generation against
+the authenticated binding before consuming an id, validating the method or
+settling a request. It MUST drop a missing, mismatched or retired generation
+without replying or changing state.
+
+In this profile, the host's admission establishes the document boundary in
+place of the initialize-triggered reset in §4.1 and §5.1. Each admitted
+generation starts uninitialized with a fresh request-id sequence and sends
+`portal.initialize` first. A failed version negotiation under §5 consumes its
+id and leaves the initial generation uninitialized. A retry uses a larger id.
+After successful initialization, a valid repeat initialize returns the public
+snapshot without resetting identity, initialization or id state. A failed
+repeat leaves the established initialization in place.
+
+The host MUST capture the document binding with accepted work and verify it
+again before dispatch and delivery. A retired generation MUST NOT start queued
+work or receive late results, errors or notifications. The host MUST emit
+notifications only for an initialized generation. In-page navigation in a
+continuing document retains the binding. Admitting a replacement or restored
+document MUST retire the prior generation and establish a fresh one before
+execution. Reentry after terminal Portal retirement uses a new Portal (§9.2).
+Document retirement retains grants, consent state, rate limits, app storage
+and the native session under their existing owners. Accepted provider effects
+are preserved. Pending calls follow §4.9.
+
 ---
 
 ## 6. Capabilities
@@ -513,6 +612,84 @@ tolerate unknown notification methods.
 | `portal.lifecycle`          | `{ "state": "resumed" \| "paused" }` |
 | `portal.environmentChanged` | `{ "colorScheme"?, "locale"? }`      |
 
+### 6.5 Native service capability contract
+
+These capabilities require the negotiated native `0.2` profile (§5.2). The host
+MUST apply the existing initialization, scope and parameter validation order
+before provider work.
+Targeted operations MUST use one validated HTTPS URL string and verify its exact
+service origin against the approved registration for the bound app (§8.6–§8.7).
+URLs with user information or fragments are invalid parameters.
+
+| Method | Parameters | Result |
+| --- | --- | --- |
+| `http.request` | `{ url, method?, headers?, body?, credentials? }` | `{ status, headers, bodyText }` |
+| `http.resetSession` | `{}` | `{}` after the bound app's reset barrier completes |
+| `cookies.get` | `{ url }` | `{ cookies }` |
+| `cookies.set` | `{ url, name, value, path?, maxAge? }` | `{}` after the mutation completes |
+| `cookies.delete` | `{ url, name, domain, path, hostOnly }` | `{}` after exact deletion or confirmed absence |
+
+`http.request` supports `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, and
+`OPTIONS`, with `GET` as the default. An explicit `body` MUST be a string
+encodable as strict UTF-8 and MUST be absent for `GET` and `HEAD`. `credentials`
+is `include` by default or `omit` under §8.7. Request `headers` is an object
+with case-insensitively distinct HTTP field names and string values containing
+only printable ASCII and horizontal tabs. Lowercase field names and remove
+surrounding space and horizontal tab from field values before sending. Reject
+caller-supplied `Cookie`,
+`Cookie2`, `Host`, `Origin`, `Content-Length`, `Transfer-Encoding`, `Connection`,
+`TE`, `Upgrade`, `Keep-Alive`, and names starting with `Sec-` or `Proxy-`,
+without regard to case. A guest-supplied `Authorization` field remains a
+request field in either cookie mode and MUST NOT be populated from host state.
+
+A completed HTTP response returns its integer status from 200 through 599
+and strict UTF-8 `bodyText`, including for 3xx, 4xx and 5xx responses. An absent
+body returns the empty string. The host MUST NOT select a different character
+encoding or replace invalid UTF-8 bytes.
+`headers` is a lowercase string map with the supported fields `cache-control`,
+`content-type`, `date`, `location`, `retry-after`, `server`, and
+`www-authenticate`. Omit absent fields. Combine repeated `cache-control` and
+`www-authenticate` values in receive order with a comma and space between
+values. Omit ambiguous repeated values of the other fields, except repeated
+`location` MUST fail the response. Before claiming native service conformance a
+provider MUST verify this projection in its supported configuration.
+
+Return redirects without following them (§8.7). An eligible include-mode
+cookie batch is committed at header delivery while the session generation
+is current, including for HTTP error statuses. A later body failure does not
+undo an accepted commit.
+
+The host MUST advance the app's session generation before clearing its native
+jar on `http.resetSession`. The reset completes only after the clear and fence
+are in effect. Recheck the fence before cookie writes and result submission.
+For older work with an outcome still unsubmitted on a current reply binding,
+submit `-32007` with `{ "reason": "sessionReset" }`. Preserve outcomes submitted
+before the fence and apply §5.2 to retired document bindings. If the clear fails,
+the host MUST keep the app's native HTTP and cookie session unavailable instead
+of restoring old credentials. Reset preserves WebView and provider storage.
+Portal close preserves the native session, and neither action rolls back
+accepted server effects.
+
+The `cookies.get` result contains an array of script-readable matches, with
+string `name`, `value`, `domain`, and `path` and boolean `hostOnly`. Use the
+app jar's path and creation order, and preserve different matching identities
+with the same name. `cookies.set` writes a host-only identity for the validated
+URL's canonical host. `path` defaults to `/` and `maxAge` is an optional safe
+integer in seconds. Validate cookie names, values, paths, prefixes and expiry
+under the [C04 profile](docs/native-cookie-c04-profile.md). `cookies.delete`
+uses a canonical, explicit identity within the supplied URL's scope, with the
+same field types as the returned identity. No script mutation may affect a
+protected cookie (§9.4).
+
+For this native profile, use `-32000` for scope denial, service target denial,
+and protected cookie mutation, without exposing the denied target or cookie.
+Use `-32602` for invalid parameters, `-32001` for an unavailable provider, and
+`-32603` for unexpected internal faults. Native HTTP transport or response
+processing failures use `-32007` with `{ "reason": "network" }`. A reset
+fence or unavailable native session uses the same code with
+`{ "reason": "sessionReset" }` under the session lifetime rules. Providers
+MUST project fixed errors without including raw native exceptions or secrets.
+
 ---
 
 ## 7. Manifest
@@ -566,6 +743,8 @@ Literal Unicode and spaces inside the path are permitted. Manifest validation
 checks this path syntax without I/O; it does not prove that a file exists.
 The loader remains responsible for ensuring actual file resolution, including
 symbolic links where applicable, stays inside the package root.
+Native registration evaluates platform support independently of manifest syntax
+and uses the exact validated `id` under §8.
 
 A host MUST reject a manifest declaring an unknown scope rather than silently
 dropping it — silent drops produce mini apps that fail at runtime for
@@ -709,6 +888,29 @@ granting guest authority. If a safe sequence cannot be verified or completed,
 the host MUST report a host-local admission failure before enumerating stores
 or loading the guest.
 
+#### 8.2.2 Native guest cookie admission
+
+Before admitting a guest, the host MUST install and verify an isolated
+cookie-denial policy for its assigned WebView store. Admitted guests MUST run
+without engine-managed cookie reads, writes, or transmission. The host MUST
+exclusively coordinate the store's policy changes and native cookie writers,
+and serialize admission against them through authorization of guest execution.
+The current policy and writer exclusion MUST be verified before execution.
+
+A new admission MUST wait for a verified absence of cookies across the entire
+assigned store, including cookies invisible to guest scripts. On iOS, both
+native website-data records and native cookie enumeration MUST establish
+absence after the policy has completed for that store in the same process.
+Disagreement, incomplete coverage, or failed verification gives an unknown
+result. Existing Portals may continue during a new check only while the policy
+and writer exclusion remain verified.
+
+If the check finds cookies or returns unknown, or if verified policy or
+ownership is lost, the host MUST refuse admission and retire all Portals bound
+to the affected store. It MUST invalidate them before cleanup and preserve the
+store and other app data. Refusal MUST NOT delete or import cookies or reset
+the separate native service session.
+
 ### 8.3 Native local package loader
 
 Before loading a native Portal, the host MUST bind its local loader to the
@@ -832,6 +1034,14 @@ These are normative. A host that does not enforce all of them is not conforming.
    delivery. The host MUST drop the message if any of these checks fails or
    cannot be completed.
 
+   Before guest load, the native host MUST select the trusted app registration,
+   WebView, private host runtime, and grants for the Portal. The host MUST
+   derive public bootstrap data from this binding and MUST NOT use guest URL
+   parameters or message fields to select identity, policy, grants, or provider
+   partitions. It MUST verify the recipient binding at delivery and send this
+   data only to the admitted guest document and its bound private host runtime.
+   Bootstrap data MUST exclude host credentials (§9.4).
+
 2. **Navigation containment.** If a mini app navigates away from its own
    origin, the host MUST tear down the bridge for that Portal. External links
    SHOULD be opened in the system browser rather than in the Portal.
@@ -867,8 +1077,19 @@ These are normative. A host that does not enforce all of them is not conforming.
    immediately before invoking a handler, not at registration time and not in
    the client. Client-side checks are a UX affordance only.
 4. **No host credentials.** The host MUST NOT expose its own session tokens,
-   cookies, or API keys to a mini app. Where a mini app needs authenticated
-   access, the host MUST mint a separate, short-lived, mini-app-scoped token.
+   cookies, or API keys to a mini app. If the host delegates authenticated
+   access by issuing a credential, it MUST mint a separate, short-lived,
+   mini-app-scoped token.
+
+   An independent native service session (§8.6–§8.7) MAY use service-issued
+   cookies in the app's native jar. That jar MUST be isolated from host HTTP
+   clients, WebView stores, and other apps' jars. Same-app Portals use the
+   same jar. The native client MUST NOT use ambient host credentials. The
+   broker MUST exclude Set-Cookie and Set-Cookie2 from guest-visible response
+   headers and MUST NOT project HttpOnly cookie values from the jar into
+   guest-visible or public runtime data. Script-cookie operations MUST NOT
+   set, overwrite, or delete protected HttpOnly cookies.
+
 5. **Async only.** Every capability MUST be asynchronous. No synchronous bridge
    call may exist, at any layer, ever. A single synchronous API makes the
    native transports unimplementable.
@@ -924,22 +1145,14 @@ Tracked here rather than decided prematurely. Each SHOULD become an ADR in
   outright. Closing it properly needs a per-document epoch in the envelope,
   which is a wire change and wants its own ADR.
 
-  The maintainer selected explicit document generations as the design direction
-  on 2026-11-02; see [ADR 0024](docs/adr/0024-bind-rpc-work-to-document-generations.md).
-  Generation ownership/bootstrap, message metadata, validation order, pending-call
-  behavior and version migration remain to be specified in T30/T31 before T32
-  implementation. This decision note does not add a field to the current 0.1
-  profile or claim the existing limitation is fixed.
-- **Peer-initiated disconnect.** `Transport` (§3.1) gives neither side a way to
-  learn that the other is gone, so §4.6 covers only a client-initiated close.
-  This matters only where the mini app's context outlives the bridge — a host
-  that destroys the whole web view leaves nobody to reject. Where it does
-  matter, §4.5 timeouts are the only backstop, and a suspended web view may
-  not run them on schedule. `-32008` is the code a resolution should reuse.
-  Adding `onClose` to the transport contract would widen the platform boundary
-  and needs its own ADR, informed by more than one real transport.
-- **Lifecycle state for imminent destruction.** `portal.lifecycle` (§6.4)
-  defines only `resumed` and `paused`. Pool eviction (ADR 0002) needs a state
-  meaning "persist now, destruction imminent" (cf. the Page Lifecycle API's
-  `frozen`/`discarded`), giving the mini app a last chance to persist via
-  `storage.*` before the host destroys its Portal.
+  The maintainer selected explicit document generations in
+  [ADR 0024](docs/adr/0024-bind-rpc-work-to-document-generations.md). T30 records
+  the native `0.2` rule in §5.2. T31 still defines pending-call behavior before
+  implementation in T32/T33. The browser-development `0.1` profile retains the
+  limitation described here.
+- **Browser `0.1` peer-initiated disconnect.** `Transport` (§3.1) has no peer
+  close notification. A surviving `0.1` client without local close uses §4.5.
+  Native `0.2` defines verified endpoint-local termination in §4.9.
+- **Eviction policy and further lifecycle events.** Native `0.2` uses the
+  existing `paused` event before planned eviction where available (§4.9).
+  Pool timing and resource limits remain T53 work.

@@ -1,9 +1,10 @@
 # T28 — Browser-cookie admission baseline and recovery proposal
 
 Date: 2026-11-03
-Status: Admission baseline and the §3 iOS presence-evidence rule accepted as design
-directions on 2026-11-03. Cookie-only recovery remains proposed. [Bounded native inventory/control evidence](native-cookie-admission-verification.md)
-is now recorded; production implementation and final normative changes remain gated.
+Status: SPEC §8.2.2 records the admission baseline and §3 iOS presence-evidence
+rule accepted on 2026-11-03. Cookie-only recovery remains proposed.
+[Bounded native inventory and control evidence](native-cookie-admission-verification.md)
+informs the requirements. Production implementation and verification remain gated.
 Supplements [ADR 0027](adr/0027-unify-cookie-sessions-through-async-native-http.md)
 and the [common cookie/HTTP contract](native-cookie-http-contract.md).
 
@@ -13,8 +14,8 @@ The maintainer explicitly accepted the baseline: on both platforms, browser
 cookies present or an unverified absence check block new admission and retire
 existing Portals sharing that app's partition; preserve data and exclude automatic
 cookie deletion/import. Do not request approval of that baseline again. Detailed
-mechanisms and acceptance subcases below still require validation. Recovery,
-final SPEC amendments and production implementation are separate decisions.
+mechanisms and acceptance subcases below still require validation. Recovery
+and production implementation are separate work.
 
 Require an SDK-owned website partition with **no engine-managed cookies** on
 both Android and iOS. Install and verify the cookie/network policy before guest
@@ -103,8 +104,9 @@ including recreation or restart, perform this sequence without guest authority:
 The measured ordering is undocumented and its cause is unknown, so this rule narrows the
 risk rather than fixing it. [A bounded run](native-cookie-empty-store-verification.md) gave the correct verdict for all 168
 cookie-free and cookie-bearing stores on one iOS simulator configuration, and
-[another](native-cookie-first-question-verification.md) did for all 36 stores asked about first in a new process. The sources never
-disagreed, so that safeguard is unexercised. Separately, native
+[another](native-cookie-first-question-verification.md) did for all 36 stores asked about first in a new process. The sources agreed
+in those two runs. The later [C10 disagreement controls](ios-profile-retirement-verification.md#retirement-when-the-a3-cookie-sources-disagree)
+verify refusal when the fixture supplies contradictory evidence. Separately, native
 `setCookie` is stored and sent under the deny policy, so step 2 must cover native writers in
 the SDK. A second store handle for the same identifier shares the policy, so private
 identifiers and exclusive ownership are SDK discipline. [Android's `hasCookies`](native-cookie-android-restart-verification.md) was

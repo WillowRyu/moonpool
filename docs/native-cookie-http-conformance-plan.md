@@ -57,8 +57,8 @@ platforms. The full C09 boundary remains open.
 The maintainer approved the common async service and cookie interface for
 Android and iOS on 2026-12-07. It builds on the accepted store admission,
 transport and cookie-parser decisions. The C01–C12 fixture results below
-inform the remaining contract work. T29/T31 retain the public schemas and
-failure semantics.
+inform the remaining contract work. SPEC §6.5 records the public schemas and
+typed errors. SPEC §4.9 and §6.5 record the T31 pending and lifetime semantics.
 
 | Existing behavior / constraint | Interface direction and details to review | Consequence and remaining evidence |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ failure semantics.
 | The current capability set has no native HTTP client | An explicit HTTP grant and host-approved HTTPS origins authorize native service requests. SPEC §8.7 derives first-party cookie context from the trusted registration | C01/C05 measure dispatch authorization, the fixture request context and host credential isolation |
 | Native credentials and redirect behavior need a portable default | Include cookies by default, omit both sending and storing when requested, and return 3xx for explicit client handling | Fetch credentials and redirect login call sites need adaptation. C02/C06/C12 cover these behaviors in the fixture clients |
 | Portal and native session lifetimes are separate | One app jar is shared across Portals. An app-wide reset fences older writes, and session cookies end on host-process restart | C07/C08/C11 cover warm sharing, reset and fresh in-memory processes. T48 owns persistent restoration |
-| Current providers map throws to fixed -32603 | Typed provider outcomes plus explicit request/result schemas | T29/T31/T35 define the public schema, error projection and pending-call behavior |
+| Current providers map throws to fixed -32603 | SPEC §6.5 fixes request/result schemas and native provider error semantics | T35 implements typed provider outcomes; T42/T43 verify the native adapter and T33 verifies local pending-call behavior |
 
 This touches **SPEC §9.1–§9.7**, particularly credential separation, dispatch
 authorization, asynchronous operation and schema validation. Service registration
@@ -109,17 +109,17 @@ ran no device. Subsequent explicit authorization permitted the bounded experimen
    native broker experiments for C01–C08 and applicable C11/C12 behavior. Write
    tests before helper/probe implementation. Keep experimental schemas distinct
    from future public SDK exports. Native runs need a separate explicit resume.
-3. **Final contract and integration:** retain all C01–C12 requirements, resolve
-   public schemas/lifetimes with T29/T31, and repeat the corpus through the real
-   loaders, transport, dispatcher and providers in T38–T43 and T51/T52/T61.
+3. **Final contract and integration:** retain all C01–C12 requirements, use the
+   accepted T29 public schemas and T31 lifetime rules, and repeat the corpus
+   through real loaders, transports, dispatchers and providers in T38–T43 and
+   T51/T52/T61.
 
-This orders the work; it does not waive any T28 acceptance gate or mark C09/C10
-complete after a narrow smoke test. C11 durability/resource promises still depend
-on T48/T53. C12 cannot claim a public adapter before its schema is fixed. Record
-pending subcases explicitly; a prototype pass is not production integration.
-If prerequisite and acceptance work overlap T29/T31, surface that dependency in
-the review rather than silently declaring T28 complete or implementing new wire
-behavior under protocol 0.1.
+This work order does not waive T28 acceptance gates. Bounded fixtures are
+separate from integration evidence. C11 durability and resource promises
+depend on T48/T53. C12 requires an adapter conforming to SPEC §6.5. The native
+host design baseline and T29/T31 contracts are recorded. Full T28 conformance
+requires the integration path below. Browser `0.1` and native `0.2` remain
+distinct profiles.
 
 ## 3. Fixture and evidence contract
 
@@ -292,8 +292,9 @@ agree. The fixtures cover accepted cookie modes, insecure or unapproved targets
 and guest-provided context claims. The paired 71-case broker suites and shared
 C04 corpus also pass. These isolated brokers use synthetic Portal owners. The
 actual guest origins, bridge and dispatch checks remain T42/T43 integration
-tests. T29 owns public schemas and error mapping, and T31 owns pending-work
-semantics.
+tests. SPEC §6.5 fixes public schemas and errors. SPEC §4.9/§6.5 fixes pending
+semantics. T35 implements typed outcomes, T33 handles local settlement, and
+T42/T43 verify those rules through the real service provider.
 [C05 broker cases](native-http-broker-verification.md#what-the-63-cases-establish),
 [Paired C04 and broker replay](native-cookie-c04-broker-verification.md#reproduce-and-scope)
 
@@ -334,7 +335,7 @@ post-reset generation's new cookie survives while the old one cannot return.
 Client timeout/close may already have settled a Promise: never replace its first
 outcome. Native cancellation is not assumed to undo a server effect. Inject reset
 failure; session use stays unavailable, without restoring old credentials. Error
-schema and recovery admission remain explicit T29/T31 decisions.
+provider integration uses T35, and recovery admission remains separate T48 work.
 
 ### C09 — Browser paths
 
@@ -642,7 +643,7 @@ The following checks extend these results toward integrated C09 acceptance.
 | Remaining area | Evidence to collect |
 | --- | --- |
 | Other document and network cases | Exercise further resource and navigation paths through the integrated loader. XHR, Beacon, WebSocket, EventSource and the registered image redirects have paired evidence for all six documented paths on fresh stores. |
-| Redirect and native navigation handling | The two same-host image redirects are measured in the ordinary child. Verify foreign frame and new-window handling with native lifecycle and loader observations during integration. [Redirect follow-up](native-cookie-paths-follow-up-verification.md#static-redirects), [Native navigation gates](native-origin-contract.md#6-proposed-spec-edits-and-acceptance-gates) |
+| Redirect and native navigation handling | The two same-host image redirects are measured in the ordinary child. Verify foreign frame and new-window handling with native lifecycle and loader observations during integration. [Redirect follow-up](native-cookie-paths-follow-up-verification.md#static-redirects), [Native navigation gates](native-origin-contract.md#6-normative-decisions-and-acceptance-gates) |
 | Existing stores and production ownership | Use the cold cookie-present and two unknown-evidence controls alongside the eligible reopenings. Keep fixture ownership limits explicit. Establish the actual adapter and host writer boundary at T38/T39 and T56. [Managed store evidence](native-worker-prevention-verification.md#existing-store-evidence-follow-up), [Host ownership review](native-writer-ownership-verification.md#acceptance-evidence-for-t38t39-and-t56) |
 
 ### C10 — Suppression locality
@@ -787,17 +788,17 @@ requests in either control.
 | --- | --- | --- |
 | C01–C08 broker behavior | Both isolated clients pass the shared suite and the C04 corpus. | Repeat through the approved dispatch and provider paths in T42/T43. |
 | C09/C10 guest and host isolation | Six fixture document paths and paired host, store, and writer controls. | Integrated resource and navigation handling in T38/T39 and T44/T45, and the actual host's writer ownership at T56. |
-| C11 lifetime and failure | Stale work fencing, failed resets, cold admission refusal, Portal rebinding and fresh volatile owners across process starts. | Public error and pending-work semantics at T29/T31, renderer-loss integration, and durable restoration at T48. |
+| C11 lifetime and failure | Stale work fencing, failed resets, cold admission refusal, Portal rebinding and fresh volatile owners across process starts. | T31 fixes public error and pending-work semantics. T33/T35 implement shared outcomes; T42/T43/T46/T47 verify integration and renderer-loss behavior. T48 owns durable restoration. |
 | C12 migration | One script with the same digest invokes both native brokers under the fixture driver. | Guest Portal transport and live application adapter, then any named-library compatibility claim. |
 
-SPEC §8 records the platform origin mapping, guest WebView store binding, iOS
-store startup, local package loading, the C09 frame, worker, registered image,
-connection and form policies, and the C05 native service cookie context.
-SPEC §9.2 records the approved native navigation rules.
+SPEC §8 records the platform origin mapping, guest WebView stores and cookie
+admission, iOS startup, local package loading, the C09 resource policies and the
+C05 native service cookie context. SPEC §9 records native bootstrap, navigation
+and credential isolation.
 ADR 0027 records the common interface approved on 2026-12-07. Public contract
 details and the remaining native host rules retain their respective gates.
 The native roadmap scopes real-device, version and integrated acceptance evidence.
-[Proposed SPEC edits and approval](native-origin-contract.md#6-proposed-spec-edits-and-acceptance-gates),
+[Native baseline and acceptance gates](native-origin-contract.md#6-normative-decisions-and-acceptance-gates),
 [Native roadmap](native-implementation-plan.md#scope-and-completion-levels)
 
 ## 5. Suppression feasibility checkpoint and stop conditions

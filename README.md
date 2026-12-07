@@ -115,7 +115,7 @@ uses validated JSON snapshots, while guest requests retain staged validation.
 [implementation plan](docs/implementation-plan.md) ·
 [Korean learning guide](study/index.html)
 
-## Android and iOS follow-up — planned
+## Android and iOS follow-up — design baseline recorded
 
 The [native implementation plan](docs/native-implementation-plan.md) breaks the
 next phase into T22–T65, with both Android and iOS required. T27 selected a
@@ -124,7 +124,11 @@ The actual consumer app/framework remains a later integration decision.
 
 The plan separates reference-app PoCs, actual-host/device verification and an
 evidence-based deployment decision. These are planned milestones, not shipped
-native support. T22's [target/toolchain inventory](docs/native-target-matrix.md)
+native support. Twelve of the 44 follow-up tasks are complete, including the
+T28 host design baseline, T29 contract, T30 document-generation contract and
+shared T32–T34 implementation. The separate T35 host/client bundles pass in
+local VM realms. T36/T37 verify them in Android JavaScriptSandbox and iOS
+JavaScriptCore. T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
 records an actual emulator run and a custom-origin isolation failure. T24's
 [iOS probe](docs/ios-origin-probe-verification.md) records distinct custom origins,
@@ -135,7 +139,9 @@ replacement/delegation gaps. T26's [iOS reply/world probe](docs/ios-message-prob
 compares captured native reply closures with global/old-frame execution across
 document replacement. A [pinned-source comparison](docs/native-document-lifetime-comparison.md)
 covers Portals/Capacitor, Tauri and React Native WebView separately from device
-evidence. T22–T27 are complete; native contracts remain T28–T31 work.
+evidence. T22–T27 are complete, and the T28 native host design baseline is
+recorded in SPEC. C01–C12, integrated native checks and physical-device support
+evidence remain scheduled.
 
 T27's [runtime/ownership decision](docs/adr/0025-own-native-kernels-in-private-runtimes.md)
 keeps the host kernel in private iOS JavaScriptCore / Android JavaScriptSandbox
@@ -146,8 +152,12 @@ not implemented or verified by this experiment.
 
 The maintainer selected [explicit document generations](docs/adr/0024-bind-rpc-work-to-document-generations.md)
 as the shared lifetime direction. The versioned bootstrap/wire/retirement contract
-remains T30/T31 work before T32 implementation; current protocol 0.1 still has
-the documented stale-response limitation.
+T30 defines the separate native `0.2` document binding while preserving the
+browser `0.1` contract. T31 records endpoint-local pending-call rules and the
+native session-reset fence. T32–T34 implement the shared kernel binding and
+text boundary; T35 produces local host/client bundles. The stale-response
+regression remains until native engine and actual-host checks at T36/T37 and
+later integration.
 See the [Korean roadmap](study/27-native-roadmap.html).
 
 ## Verification

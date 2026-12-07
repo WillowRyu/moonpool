@@ -7,8 +7,9 @@ The admission baseline, iOS presence-evidence rule and native HTTP transport
 rules were accepted as design directions on 2026-11-03, the Android broker client on 2026-11-04,
 the shared parser reaffirmed on 2026-11-09, D2-A, D3-B, D4-A, D5, D6, D8 and D9 accepted on 2026-11-11, and
 ASCII whitespace in the line split and canonical request hosts on 2026-11-13.
-Cross-platform cookie parity is a maintainer requirement. Public wire schemas,
-error projection and pending-work semantics remain T29/T31 deliverables.
+Cross-platform cookie parity is a maintainer requirement. ADR 0032 records
+the T29 wire schemas and error projection. SPEC §4.9 and §6.5 record the
+accepted T31 pending-work semantics.
 
 ## Context
 
@@ -64,8 +65,8 @@ rule as a design direction, in addition to the baseline above:
 This is a stricter condition for trusting "empty", not a fix: the ordering is undocumented
 and its cause is unknown. [A later bounded run](../native-cookie-empty-store-verification.md) gave the correct verdict for all 168
 cookie-free and cookie-bearing stores on one iOS simulator configuration, and
-[another](../native-cookie-first-question-verification.md) did for all 36 stores asked about first in a new process. No SPEC text or
-implementation is adopted. [Android's `hasCookies`](../native-cookie-android-restart-verification.md) was correct in all 250 stores on one
+[another](../native-cookie-first-question-verification.md) did for all 36 stores asked about first in a new process. [SPEC §8.2.2](../../SPEC.md#822-native-guest-cookie-admission)
+now records the rule; T39 retains integration verification. [Android's `hasCookies`](../native-cookie-android-restart-verification.md) was correct in all 250 stores on one
 emulator configuration, so this rule stays iOS-only.
 
 ## Accepted Android broker client — 2026-11-04
@@ -275,14 +276,30 @@ redirect target needs its own service authorization and context. Guest
 WebView origin, navigation and claims do not choose that context.
 
 The eight C05 cases pass on both isolated brokers. T42/T43 verify the actual
-guest schemes, native bridge and host grants, and T29/T31 retain the public
-contract and lifetime work. [SPEC §8.7](../../SPEC.md#87-native-service-cookie-context),
+guest schemes, native bridge and host grants. SPEC §6.5 and ADR 0034 specify
+the public contract and lifetime boundary. [SPEC §8.7](../../SPEC.md#87-native-service-cookie-context),
 [C05 replay evidence](../native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context)
 
-## Remaining contract and integration work
+## Normative guest cookie admission and service isolation
 
-- Define the public method schemas, typed outcomes and pending-work semantics
-  in T29/T31 and the host-facing provider boundary in T35.
+SPEC §8.2.2 records the accepted guest cookie admission baseline. Complete
+store evidence and verified policy are required before execution. A present or
+unknown result retires the Portals sharing that store and preserves the data.
+The iOS rule requires both sources after policy completion in the same process.
+Recovery remains an explicitly operated design question.
+
+SPEC §9.4 retains the host-issued token boundary and specifies the approved
+independent app native jar, cookie header exclusion and HttpOnly protection.
+The app service session uses app-owned cookies while ambient host credentials
+stay outside the guest and broker authority. T38/T39 and T42/T43 verify these
+obligations in the integrated loader and service provider.
+[SPEC §8.2.2](../../SPEC.md#822-native-guest-cookie-admission),
+[SPEC §9.4](../../SPEC.md#9-security-requirements)
+
+## Remaining implementation and integration work
+
+- Implement the public method schemas and typed error semantics in T35. T31
+  records the pending-work rules, and T42/T43 verify the native provider boundary.
 - Verify the integrated browser connection and form policy before guest load.
   Separately approved resource requests get no native jar cookies. Permitted
   remote executable content joins the app's trust and can invoke its grants.

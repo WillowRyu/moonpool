@@ -3,9 +3,9 @@
 Date: 2026-11-02
 Status: Platform origin mapping, guest WebView store binding, iOS store
 startup, native sender verification, local package loading, native navigation
-and the C09 frame and worker policy accepted on 2026-12-07. SPEC records these
-in §8, §8.2–§8.4, §3.1 and §9.1–§9.2. Remaining resource coverage and
-bootstrap proposals are under review.
+and the C09 frame and worker policy accepted on 2026-12-07. The maintainer
+also approved native bootstrap ownership in SPEC §9.1. Remaining resource
+coverage is tracked in T38/T39 and document binding remains T30 work.
 
 Supplementary measurements and support limits are recorded in the
 [T28 verification report](../native-origin-contract-verification.md).
@@ -133,20 +133,21 @@ SPEC §8.5.
 [ADR 0027](0027-unify-cookie-sessions-through-async-native-http.md#accepted-native-webview-connection-and-form-policy--2026-12-07)
 records the accepted direct WebView connection and form policy in SPEC §8.6.
 
-## Proposed remaining resource and bootstrap rules
+## Accepted native bootstrap ownership
 
-- Verify the remaining browser resource coverage before
-  enabling guest execution or messaging. Outstanding iOS scheme-task cleanup
-  remains part of T39 validation.
-- Bind host-supplied public bootstrap data to the host-selected registration
-  and admitted document. Generations remain T30.
-- T31 supplies exact pending and close behavior for retired Portals.
+The host chooses the trusted registration, WebView, private runtime and grants
+before loading. It derives the public bootstrap snapshot from that binding and
+verifies the receiving document and private runtime at delivery. Payload claims
+cannot select identity, grants or provider data. T29 owns the codec, T30 owns
+document binding and T31 owns pending work. [SPEC §9.1](../../SPEC.md#9-security-requirements)
+
+T38/T39 verify remaining browser resource coverage. T39 also covers outstanding
+iOS scheme-task cleanup. Integrated native bootstrap follows at T40–T43.
 
 ## Consequences and alternatives
 
 SPEC and CLAUDE.md record the accepted origin, store, sender, local package
-loader, navigation and frame-policy invariants. The remaining network and
-bootstrap amendments require approval.
+loader, navigation, bootstrap and frame-policy invariants.
 Browser §8.1.1 and the pure Transport/kernel boundary apply independently.
 
 The extra website-data partitions prevent a shared external service's cookies

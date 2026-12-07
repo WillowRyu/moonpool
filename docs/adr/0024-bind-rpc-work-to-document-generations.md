@@ -45,17 +45,18 @@ only on callback-id noncollision. The cost is bootstrap state, message metadata,
 validation order, pending-call semantics and version migration. Add only the
 required lifetime contract; no general task/stream/plugin framework is implied.
 
-T27–T29 still determine trusted ownership, channel/bootstrap and codec context.
-T30 must specify generation creation/nonreuse, authoritative binding, first
-initialization correlation, retry/reentry, metadata shape/validation precedence,
-stale-frame disposition and protocol compatibility. T31 must specify surviving
-pending promises and close/renderer-loss behavior. Their unresolved details are
-not silently chosen here. This records acceptance of the direction, not completion
-of T30 or permission to skip those dependency gates.
+T27–T29 determined trusted ownership, native framing and the text/service
+contract. SPEC §5.2 records T30's native `0.2` generation binding and its
+initialization and retry behavior. SPEC §4.9 and §6.5 record T31's pending-call,
+terminal-close and session-reset rules. T32/T33 implement shared-kernel behavior.
+Native document ownership and loss signals remain T40/T41/T46/T47 verification.
+
+The [accepted T30 wire contract](0033-bind-native-frames-to-negotiated-document-generations.md)
+assigns native `0.2` and the explicit document-generation contract in SPEC §5.2.
 
 T32 implements the approved contract with failing tests first; T33 handles the
-approved terminal/pending-call behavior. The shipped 0.1 profile and public APIs
-remain unchanged until that contract is written. This decision concerns SPEC
+approved terminal/pending-call behavior. The browser-development `0.1` profile
+and public API remain unchanged. This decision concerns SPEC
 §5.1, §9 and §11; no new credential crosses the bridge.
 Existing dismissal acceptance/Portal ownership rules are retained; any interaction
 with document retirement must be resolved explicitly in T31, not inferred as

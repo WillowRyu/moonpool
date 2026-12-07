@@ -136,10 +136,10 @@ minimum targets are not product minimum-OS or broad provider support promises.
 These results support the origin and store rules adopted in SPEC §8 and §8.2
 within the recorded configurations. SPEC §8.2.1 requires a verified iOS startup
 sequence before store enumeration, and T39 verifies it in the integrated loader.
-Further changes for remaining native resource coverage and bootstrap require
-approval before T28 can close. O07–O10 stay with their planned tasks, including
-integrated verification of the local loader, native sender and navigation rules
-adopted in SPEC §8.3, §3.1 and §9.1–§9.2.
+O07–O10 stay with their planned tasks, including integrated verification of
+the local loader, native sender, bootstrap and navigation rules in SPEC §8.3,
+§3.1 and §9.1–§9.2. The current measurements cover the recorded configurations
+and leave production resource coverage open.
 
 ## Interpretation boundaries
 

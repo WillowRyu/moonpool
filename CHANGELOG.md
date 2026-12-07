@@ -170,6 +170,32 @@ See [completion evidence and retained limits](docs/v0.1-conformance.md).
 
 ### Changed
 
+- Implement the shared `0.2` document binding, native close coverage and JSON
+  text codec, and build separate trusted host and guest client bundles with
+  typed native service outcomes. [Native entry contract](native-runtime/README.md)
+
+- SPEC §4.9 defines native `0.2` local termination and pending-call behavior.
+  SPEC §6.5 records the separate app session-reset fence.
+  [ADR 0034](docs/adr/0034-settle-native-pending-calls-at-lifetime-boundaries.md)
+
+- SPEC §5.2 defines the native `0.2` profile and host-issued document
+  generations. The browser-development `0.1` profile retains its existing
+  handshake contract. [ADR 0033](docs/adr/0033-bind-native-frames-to-negotiated-document-generations.md)
+
+- SPEC §4.8 and §6.5 define authenticated native JSON text framing and the
+  five HTTP and cookie methods under a separately negotiated native profile.
+  SPEC §5.2 assigns native `0.2` and the migration rules.
+  [ADR 0032](docs/adr/0032-define-native-json-text-and-service-contract.md)
+
+- SPEC §9.1 derives native bootstrap data from a trusted Portal binding and
+  restricts delivery to the admitted document and bound private runtime.
+  [ADR 0026](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md)
+
+- SPEC §8.2.2 records the accepted native WebView cookie admission baseline.
+  SPEC §9.4 preserves host credential isolation and defines the separate app
+  jar and protected cookie boundary for independent native service sessions.
+  [ADR 0027](docs/adr/0027-unify-cookie-sessions-through-async-native-http.md)
+
 - SPEC §8.7 defines first-party cookie context for granted native service
   requests. The host uses trusted app and HTTPS service registration, honors
   explicit omission, and derives context separately for each authorized target.
