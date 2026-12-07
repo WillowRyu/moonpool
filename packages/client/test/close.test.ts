@@ -95,4 +95,40 @@ describe('SPEC §4.6 — closing the connection', () => {
 
     expect(closed).toHaveBeenCalledTimes(1);
   });
+
+  it('settles only the native endpoint that observes local termination', async () => {
+    const previous = createLinkedTransports();
+    const next = createLinkedTransports();
+    const oldClient = createClient({ transport: previous.a, documentGeneration: '1' });
+    const newClient = createClient({ transport: next.a, documentGeneration: '2' });
+    const abandoned = expect(oldClient.initialize()).rejects.toMatchObject({
+      code: ERROR_CODES.CONNECTION_CLOSED,
+    });
+    const current = newClient.initialize();
+
+    oldClient.close();
+    next.b.send({
+      jsonrpc: '2.0',
+      id: 1,
+      documentGeneration: '2',
+      result: { protocolVersion: '0.2' },
+    });
+
+    await abandoned;
+    await expect(current).resolves.toEqual({ protocolVersion: '0.2' });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('uses the timeout if the native endpoint has no local termination indication', async () => {
+    const { a: transport } = createLinkedTransports();
+    const client = createClient({ transport, documentGeneration: '1', timeoutMs: 10 });
+    const expired = expect(client.initialize()).rejects.toMatchObject({
+      code: ERROR_CODES.TIMEOUT,
+    });
+
+    await vi.advanceTimersByTimeAsync(10);
+
+    await expired;
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

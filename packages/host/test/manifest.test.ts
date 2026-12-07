@@ -59,6 +59,14 @@ describe('SPEC §7 — public parser composes field validation and admission', (
 });
 
 describe('SPEC §6.1 / §7 — recognized capability namespaces', () => {
+  it('allows the native service scopes only for the native profile', () => {
+    const permissions = ['http', 'cookies'];
+    expect(parseManifest(json({ protocolVersion: '0.2', permissions })).permissions).toEqual(
+      permissions,
+    );
+    expect(rejection(json({ permissions })).field).toBe('permissions');
+  });
+
   it('accepts the specified manifest without changing its fields', () => {
     expect(parseManifest(json())).toEqual(VALID);
   });

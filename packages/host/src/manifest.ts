@@ -1,5 +1,11 @@
 import type { MiniAppManifest } from '@moonpool/protocol';
-import { PROFILE_METHODS, STORAGE_METHODS } from '@moonpool/protocol';
+import {
+  COOKIE_METHODS,
+  HTTP_METHODS,
+  NATIVE_PROTOCOL_VERSION,
+  PROFILE_METHODS,
+  STORAGE_METHODS,
+} from '@moonpool/protocol';
 import { ManifestError, parseManifestFields } from './manifest-fields';
 
 /** SPEC §7 / ADR 0011: lexical validation only; actual loading belongs to the embedder. */
@@ -53,11 +59,11 @@ export function parseManifest(source: unknown): MiniAppManifest {
 
   // SPEC §6.1: derive scopes from capability namespaces, not an independent registry.
   // portal.* is reserved for protocol methods and requires no declared scope.
-  const capabilityScopes = new Set(
-    [...Object.values(PROFILE_METHODS), ...Object.values(STORAGE_METHODS)].map((method) =>
-      method.slice(0, method.indexOf('.')),
-    ),
-  );
+  const methods: string[] = [...Object.values(PROFILE_METHODS), ...Object.values(STORAGE_METHODS)];
+  if (manifest.protocolVersion === NATIVE_PROTOCOL_VERSION) {
+    methods.push(...Object.values(HTTP_METHODS), ...Object.values(COOKIE_METHODS));
+  }
+  const capabilityScopes = new Set(methods.map((method) => method.slice(0, method.indexOf('.'))));
   if (!manifest.permissions.every((scope) => capabilityScopes.has(scope))) {
     throw new ManifestError(
       'permissions',

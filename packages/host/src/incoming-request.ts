@@ -1,5 +1,6 @@
 /** Internal receive inspection. Transport's JsonValue type is not runtime proof. */
 import {
+  hasDocumentGeneration,
   isJsonObject,
   isJsonRpcRequestEnvelope,
   isJsonValue,
@@ -43,11 +44,14 @@ function isParamsContainer(value: unknown): boolean {
 }
 
 /** SPEC §4.1 / §4.2 / ADR 0016 — no getters, coercion, or mutation of received data. */
-export function inspectIncomingRequest(value: unknown): Incoming {
+export function inspectIncomingRequest(value: unknown, generation?: string): Incoming {
   let id: unknown;
   try {
     if (Array.isArray(value)) {
       return { kind: 'batch' };
+    }
+    if (generation !== undefined && !hasDocumentGeneration(value, generation)) {
+      return { kind: 'unaddressable' };
     }
     if ((typeof value !== 'object' && typeof value !== 'function') || value === null) {
       return { kind: 'unaddressable' };

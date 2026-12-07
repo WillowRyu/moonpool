@@ -9,6 +9,7 @@
 
 import type {
   HostInfo,
+  HostNotification,
   JsonRpcResponse,
   JsonValue,
   MiniAppManifest,
@@ -21,9 +22,11 @@ import type {
 import {
   ERROR_CODES,
   hasOnlyParamKeys,
+  isDocumentGeneration,
   isStorageDeleteParams,
   isStorageGetParams,
   isStorageSetParams,
+  NATIVE_PROTOCOL_VERSION,
   PORTAL_METHODS,
   PORTAL_NAMESPACE,
   PROFILE_METHODS,
@@ -32,10 +35,22 @@ import {
 } from '@moonpool/protocol';
 
 import { inspectIncomingRequest, isJsonParams } from './incoming-request';
+import {
+  type CapabilityReply,
+  isNativeServiceMethod,
+  type NativeServiceProvider,
+  prepareNativeServiceParams,
+  projectNativeServiceOutcome,
+} from './native-service';
 import { createNotificationSender, type HostConnection } from './notifications';
 
 export { parseManifest } from './manifest';
 export { ManifestError } from './manifest-fields';
+export type {
+  NativeServiceMethod,
+  NativeServiceOutcome,
+  NativeServiceProvider,
+} from './native-service';
 export type { HostConnection } from './notifications';
 
 /**
@@ -80,6 +95,7 @@ export interface StorageProvider {
 export interface HostCapabilities {
   profile?: ProfileProvider;
   storage?: StorageProvider;
+  nativeService?: NativeServiceProvider;
 }
 
 export interface HostConfig {
@@ -102,6 +118,11 @@ export interface Host {
 }
 
 export interface HostConnectionOptions {
+  /** SPEC §5.2 — supplied by the trusted host owner after admitting this document. */
+  documentBinding?: {
+    documentGeneration: string;
+    isActive(): boolean;
+  };
   /**
    * SPEC §6.2 / ADR 0019 — invoked after submitting dismissal acceptance.
    * Bind to this Portal; keep teardown idempotent and replacement-safe.
@@ -113,6 +134,47 @@ export interface HostConnectionOptions {
 export function createHost(config: HostConfig): Host {
   return {
     connect(transport, options = {}) {
+      const binding = options.documentBinding;
+      const generation = binding?.documentGeneration;
+      const native = config.manifest.protocolVersion === NATIVE_PROTOCOL_VERSION;
+      if (
+        native
+          ? !isDocumentGeneration(generation) || typeof binding?.isActive !== 'function'
+          : binding !== undefined
+      ) {
+        throw new TypeError('document binding does not match the registered protocol profile');
+      }
+      const protocolVersion = native ? NATIVE_PROTOCOL_VERSION : PROTOCOL_VERSION;
+      let retired = false;
+
+      function isActive(): boolean {
+        if (binding === undefined) {
+          return true;
+        }
+        if (retired) {
+          return false;
+        }
+        try {
+          if (binding.isActive() === true) {
+            return !retired;
+          }
+        } catch {
+          // Failed verification retires this binding as well.
+        }
+        retired = true;
+        return false;
+      }
+
+      function send(frame: JsonRpcResponse | HostNotification): boolean {
+        if (!isActive()) {
+          return false;
+        }
+        transport.send(
+          generation === undefined ? frame : { ...frame, documentGeneration: generation },
+        );
+        return true;
+      }
+
       let initialized = false;
       // SPEC §4.1 / §5.1: largest id consumed by this connection's current document.
       let lastRequestId = 0;
@@ -139,7 +201,7 @@ export function createHost(config: HostConfig): Host {
           return false;
         }
 
-        transport.send({
+        send({
           jsonrpc: '2.0',
           id,
           error: {
@@ -151,7 +213,7 @@ export function createHost(config: HostConfig): Host {
       }
 
       function rejectNonJsonParams(id: number): void {
-        transport.send({
+        send({
           jsonrpc: '2.0',
           id,
           error: {
@@ -185,13 +247,19 @@ export function createHost(config: HostConfig): Host {
         id: number,
         method: string,
         operation: () => Promise<T>,
-        project: (value: T) => JsonValue,
+        project: (value: T) => CapabilityReply,
       ): Promise<void> {
+        if (!isActive()) {
+          return;
+        }
         try {
           const value = await operation();
-          transport.send({ jsonrpc: '2.0', id, result: project(value) });
+          if (!isActive()) {
+            return;
+          }
+          send({ jsonrpc: '2.0', id, ...project(value) });
         } catch (error) {
-          transport.send({
+          send({
             jsonrpc: '2.0',
             id,
             error: {
@@ -208,7 +276,10 @@ export function createHost(config: HostConfig): Host {
       }
 
       transport.onMessage((message: unknown) => {
-        const incoming = inspectIncomingRequest(message);
+        if (!isActive()) {
+          return;
+        }
+        const incoming = inspectIncomingRequest(message, generation);
         // SPEC §4.1: reject the whole array before notifications or session state.
         // There is no single request id; never dispatch members or echo one of theirs.
         if (incoming.kind === 'batch') {
@@ -220,7 +291,7 @@ export function createHost(config: HostConfig): Host {
               message: 'batch requests are not supported',
             },
           };
-          transport.send(response);
+          send(response);
           return;
         }
 
@@ -233,9 +304,10 @@ export function createHost(config: HostConfig): Host {
         const { id, header, params } = incoming;
         const validEnvelope = header !== undefined && incoming.envelopeIsJson;
 
-        // A well-shaped initialize is the document boundary, even if its fields
-        // or version will fail later. Malformed containers/names cannot reset it.
+        // In 0.1 a well-shaped initialize starts a new document sequence.
+        // In 0.2 that boundary is the trusted document binding at connect.
         if (
+          !native &&
           validEnvelope &&
           header.method === PORTAL_METHODS.INITIALIZE &&
           incoming.paramsShapeValid
@@ -254,7 +326,7 @@ export function createHost(config: HostConfig): Host {
                 message: 'request ids must increase within a document',
               },
             };
-            transport.send(response);
+            send(response);
             return;
           }
           // Reserve before validation/dispatch, including failures and async work.
@@ -264,7 +336,7 @@ export function createHost(config: HostConfig): Host {
         // SPEC §4.2 / ADR 0005 — distinguish a malformed envelope from bad params.
         // Neither check may reach handshake processing or a capability provider.
         if (!validEnvelope) {
-          transport.send({
+          send({
             jsonrpc: '2.0',
             id: Number.isFinite(id) ? id : null,
             error: {
@@ -277,7 +349,7 @@ export function createHost(config: HostConfig): Host {
         }
 
         if (!incoming.paramsShapeValid) {
-          transport.send({
+          send({
             jsonrpc: '2.0',
             id,
             error: {
@@ -290,21 +362,11 @@ export function createHost(config: HostConfig): Host {
 
         const { method } = header;
 
-        // SPEC §5.1: a repeat handshake is ordinary traffic — a reload, a link
-        // in a multi-page mini app, a web view recovering from renderer
-        // termination (ADR 0002). Each one is a new document with no memory,
-        // and this message is the only signal the host gets that it happened.
-        // Answer it the same way every time.
-        //
-        // The id floor was reset and this initialization's id consumed above.
-        // Reset initialization here before method-level checks. Origin-scoped
-        // state — rate limits, consent records, storage — MUST NOT be touched.
         if (method === PORTAL_METHODS.INITIALIZE) {
-          // SPEC §5.1 — a repeat handshake starts a new document's negotiation.
-          // Reset before any method-level rejection so the new document cannot
-          // inherit a previous successful handshake. Origin-scoped grants and
-          // storage remain unchanged.
-          initialized = false;
+          // Only 0.1 starts a new negotiation on repeat initialize (§5.1–§5.2).
+          if (!native) {
+            initialized = false;
+          }
           if (!isJsonParams(params)) {
             rejectNonJsonParams(id);
             return;
@@ -321,7 +383,7 @@ export function createHost(config: HostConfig): Host {
           // Missing params or a missing field yields undefined. Reject without
           // converting numbers, arrays, or other values into strings.
           if (typeof requested !== 'string') {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -332,24 +394,24 @@ export function createHost(config: HostConfig): Host {
             return;
           }
 
-          if (requested !== PROTOCOL_VERSION) {
-            transport.send({
+          if (requested !== protocolVersion) {
+            send({
               jsonrpc: '2.0',
               id,
               error: {
                 code: ERROR_CODES.PROTOCOL_VERSION_UNSUPPORTED,
-                message: `unsupported protocolVersion; this host speaks ${PROTOCOL_VERSION}`,
+                message: `unsupported protocolVersion; this host speaks ${protocolVersion}`,
               },
             });
             return;
           }
 
           initialized = true;
-          transport.send({
+          send({
             jsonrpc: '2.0',
             id,
             result: {
-              protocolVersion: PROTOCOL_VERSION,
+              protocolVersion,
               miniApp: { id: config.manifest.id, version: config.manifest.version },
               host: { ...config.hostInfo },
               grantedScopes: [...grantedScopes],
@@ -360,7 +422,7 @@ export function createHost(config: HostConfig): Host {
         }
 
         if (!initialized) {
-          transport.send({
+          send({
             jsonrpc: '2.0',
             id,
             error: {
@@ -378,7 +440,7 @@ export function createHost(config: HostConfig): Host {
         // only by exact match.
         const namespace = method.split('.')[0] ?? '';
         if (namespace !== PORTAL_NAMESPACE && !grantedScopes.includes(namespace)) {
-          transport.send({
+          send({
             jsonrpc: '2.0',
             id,
             error: {
@@ -403,7 +465,7 @@ export function createHost(config: HostConfig): Host {
             return;
           }
 
-          transport.send({ jsonrpc: '2.0', id, result: { pong: true } });
+          send({ jsonrpc: '2.0', id, result: { pong: true } });
           return;
         }
 
@@ -413,7 +475,7 @@ export function createHost(config: HostConfig): Host {
           }
           const reason = params?.reason;
           if (reason !== undefined && typeof reason !== 'string') {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -426,7 +488,7 @@ export function createHost(config: HostConfig): Host {
 
           const handler = options.onCloseRequested;
           if (handler === undefined) {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -439,8 +501,41 @@ export function createHost(config: HostConfig): Host {
 
           // Submission precedes teardown, but does not confirm peer receipt.
           // If send throws, do not invoke dismissal or attempt another reply.
-          transport.send({ jsonrpc: '2.0', id, result: {} });
-          void invokeCloseRequested(handler, reason);
+          if (send({ jsonrpc: '2.0', id, result: {} })) {
+            void invokeCloseRequested(handler, reason);
+          }
+          return;
+        }
+
+        if (native && isNativeServiceMethod(method)) {
+          const input = prepareNativeServiceParams(method, params);
+          if (input === undefined) {
+            send({
+              jsonrpc: '2.0',
+              id,
+              error: { code: ERROR_CODES.INVALID_PARAMS, message: 'Invalid params' },
+            });
+            return;
+          }
+          const provider = config.capabilities?.nativeService;
+          if (provider === undefined) {
+            send({
+              jsonrpc: '2.0',
+              id,
+              error: {
+                code: ERROR_CODES.CAPABILITY_UNAVAILABLE,
+                message: 'Capability unavailable',
+              },
+            });
+            return;
+          }
+          const appId = config.manifest.id;
+          void invokeCapability(
+            id,
+            method,
+            () => provider.invoke(appId, method, input),
+            (outcome) => projectNativeServiceOutcome(method, outcome),
+          );
           return;
         }
 
@@ -452,7 +547,7 @@ export function createHost(config: HostConfig): Host {
 
           const provider = config.capabilities?.profile;
           if (provider === undefined) {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -472,7 +567,7 @@ export function createHost(config: HostConfig): Host {
               if (profile.avatarUrl !== undefined) {
                 result.avatarUrl = profile.avatarUrl;
               }
-              return result;
+              return { result };
             },
           );
           return;
@@ -488,7 +583,7 @@ export function createHost(config: HostConfig): Host {
           }
 
           if (!isStorageGetParams(params)) {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -501,7 +596,7 @@ export function createHost(config: HostConfig): Host {
 
           const provider = config.capabilities?.storage;
           if (provider === undefined) {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -517,7 +612,7 @@ export function createHost(config: HostConfig): Host {
             method,
             // ADR 0003: identity stays host-selected and separate from the key.
             () => provider.get(config.manifest.id, params.key),
-            (value): StorageGetResult => ({ value }),
+            (value) => ({ result: { value } satisfies StorageGetResult }),
           );
           return;
         }
@@ -532,7 +627,7 @@ export function createHost(config: HostConfig): Host {
           }
 
           if (!isStorageSetParams(params)) {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -545,7 +640,7 @@ export function createHost(config: HostConfig): Host {
 
           const provider = config.capabilities?.storage;
           if (provider === undefined) {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -560,7 +655,7 @@ export function createHost(config: HostConfig): Host {
             id,
             method,
             () => provider.set(config.manifest.id, params.key, params.value),
-            () => ({}),
+            () => ({ result: {} }),
           );
           return;
         }
@@ -574,7 +669,7 @@ export function createHost(config: HostConfig): Host {
           }
 
           if (!isStorageDeleteParams(params)) {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -588,7 +683,7 @@ export function createHost(config: HostConfig): Host {
           const provider = config.capabilities?.storage;
 
           if (provider === undefined) {
-            transport.send({
+            send({
               jsonrpc: '2.0',
               id,
               error: {
@@ -603,12 +698,12 @@ export function createHost(config: HostConfig): Host {
             id,
             method,
             () => provider.delete(config.manifest.id, params.key),
-            () => ({}),
+            () => ({ result: {} }),
           );
           return;
         }
 
-        transport.send({
+        send({
           jsonrpc: '2.0',
           id,
           error: {
@@ -617,7 +712,11 @@ export function createHost(config: HostConfig): Host {
           },
         });
       });
-      return createNotificationSender(transport);
+      return createNotificationSender((frame) => {
+        if (!native || initialized) {
+          send(frame);
+        }
+      });
     },
   };
 }

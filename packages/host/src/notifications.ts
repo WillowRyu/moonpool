@@ -5,12 +5,12 @@ import {
   isJsonValue,
   type PortalEnvironmentChangedParams,
   type PortalLifecycleState,
-  type Transport,
 } from '@moonpool/protocol';
 
 /**
  * SPEC §6.4 / ADR 0020 — sends only to this connection's mini app.
- * Promises confirm local submission, not peer receipt or processing.
+ * Promises resolve after local handling. Native notifications are suppressed
+ * until the document is initialized and after retirement.
  * The embedder owns notification timing, current state, and transport lifetime.
  */
 export interface HostConnection {
@@ -19,7 +19,7 @@ export interface HostConnection {
 }
 
 /** Internal factory; only Host.connect exposes the bound sender. */
-export function createNotificationSender(transport: Transport): HostConnection {
+export function createNotificationSender(send: (frame: HostNotification) => void): HostConnection {
   return {
     async notifyLifecycle(state) {
       if (state !== 'resumed' && state !== 'paused') {
@@ -30,7 +30,7 @@ export function createNotificationSender(transport: Transport): HostConnection {
         method: 'portal.lifecycle',
         params: { state },
       };
-      transport.send(frame);
+      send(frame);
     },
     async notifyEnvironmentChanged(changes) {
       if (
@@ -62,7 +62,7 @@ export function createNotificationSender(transport: Transport): HostConnection {
         method: 'portal.environmentChanged',
         params,
       };
-      transport.send(frame);
+      send(frame);
     },
   };
 }

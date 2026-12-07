@@ -10,9 +10,12 @@
  */
 import {
   ERROR_CODES,
+  hasDocumentGeneration,
   type InitializeResult,
+  isDocumentGeneration,
   isJsonRpcResponse,
   type JsonValue,
+  NATIVE_PROTOCOL_VERSION,
   PORTAL_METHODS,
   PROTOCOL_VERSION,
   type Transport,
@@ -46,8 +49,10 @@ export class MoonpoolError extends Error {
 }
 export interface ClientConfig {
   transport: Transport;
-  /** Protocol version to request in the handshake. Defaults to PROTOCOL_VERSION. */
+  /** Protocol version to request; defaults to the version for this binding. */
   protocolVersion?: string;
+  /** Host-issued generation from trusted native bootstrap, SPEC §5.2. */
+  documentGeneration?: string;
   /** Per-request timeout in milliseconds. Defaults to 30_000 (SPEC §4.5). */
   timeoutMs?: number;
 }
@@ -73,8 +78,13 @@ interface Pending {
 }
 
 export function createClient(config: ClientConfig): MoonpoolClient {
-  const { transport } = config;
-  const protocolVersion = config.protocolVersion ?? PROTOCOL_VERSION;
+  const { transport, documentGeneration } = config;
+  if (documentGeneration !== undefined && !isDocumentGeneration(documentGeneration)) {
+    throw new TypeError('invalid native document generation');
+  }
+  const protocolVersion =
+    config.protocolVersion ??
+    (documentGeneration === undefined ? PROTOCOL_VERSION : NATIVE_PROTOCOL_VERSION);
 
   /** id → the promise waiting on it. A Map, not an object: ids arrive from off-connection. */
   const pending = new Map<number, Pending>();
@@ -88,6 +98,9 @@ export function createClient(config: ClientConfig): MoonpoolClient {
   const unsubscribe = transport.onMessage((message: unknown) => {
     // An adapter may still hold a callback queued before unsubscribe.
     if (closed) {
+      return;
+    }
+    if (documentGeneration !== undefined && !hasDocumentGeneration(message, documentGeneration)) {
       return;
     }
     // Reject invalid data before it can consume a pending call or its timer.
@@ -140,6 +153,9 @@ export function createClient(config: ClientConfig): MoonpoolClient {
       pending.set(id, { resolve, reject, timer });
 
       const frame: { [key: string]: JsonValue } = { jsonrpc: '2.0', id, method };
+      if (documentGeneration !== undefined) {
+        frame.documentGeneration = documentGeneration;
+      }
       if (params !== undefined) {
         frame.params = params;
       }
