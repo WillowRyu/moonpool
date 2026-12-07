@@ -5236,5 +5236,725 @@
         }
       }
     }
+  },
+  {
+    "id": "c11-reset-failure-closes-session",
+    "contract": "C11",
+    "resetFailsFor": ["a"],
+    "portals": {
+      "A1": {
+        "app": "a",
+        "grants": ["http", "cookies"]
+      },
+      "A2": {
+        "app": "a",
+        "grants": ["http", "cookies"]
+      },
+      "B": {
+        "app": "b",
+        "grants": ["http", "cookies"]
+      }
+    },
+    "steps": [
+      {
+        "op": "hostSeed",
+        "label": "seedHost"
+      },
+      {
+        "op": "request",
+        "label": "loginA",
+        "portal": "A1",
+        "serve": {
+          "setCookie": ["sid=reset-fixture-a; Path=/; Secure"]
+        }
+      },
+      {
+        "op": "request",
+        "label": "loginB",
+        "portal": "B",
+        "serve": {
+          "setCookie": ["sid=reset-fixture-b; Path=/; Secure"]
+        }
+      },
+      {
+        "op": "request",
+        "label": "old",
+        "portal": "A1",
+        "wait": false,
+        "serve": {
+          "setCookie": ["sid=reset-fixture-late; Path=/; Secure; HttpOnly"],
+          "hold": "headers"
+        }
+      },
+      {
+        "op": "held",
+        "label": "old"
+      },
+      {
+        "op": "request",
+        "label": "queued",
+        "portal": "A2",
+        "wait": false,
+        "params": {
+          "deferred": true
+        }
+      },
+      {
+        "op": "reset",
+        "label": "failedReset",
+        "portal": "A2"
+      },
+      {
+        "op": "cookiesGet",
+        "label": "readA",
+        "portal": "A1"
+      },
+      {
+        "op": "cookiesSet",
+        "label": "writeA",
+        "portal": "A2",
+        "cookie": {
+          "name": "probe",
+          "value": "write"
+        }
+      },
+      {
+        "op": "cookiesDelete",
+        "label": "deleteA",
+        "portal": "A2",
+        "cookie": {
+          "name": "sid"
+        }
+      },
+      {
+        "op": "request",
+        "label": "freshA",
+        "portal": "A1",
+        "params": {
+          "credentials": "omit"
+        }
+      },
+      {
+        "op": "bind",
+        "label": "replacement",
+        "portal": "A3",
+        "app": "a",
+        "grants": ["http", "cookies"]
+      },
+      {
+        "op": "request",
+        "label": "freshA3",
+        "portal": "A3"
+      },
+      {
+        "op": "startQueued",
+        "label": "queued"
+      },
+      {
+        "op": "await",
+        "label": "queued"
+      },
+      {
+        "op": "release",
+        "label": "old"
+      },
+      {
+        "op": "awaitEvent",
+        "label": "old",
+        "kind": "fence"
+      },
+      {
+        "op": "await",
+        "label": "old"
+      },
+      {
+        "op": "request",
+        "label": "meB",
+        "portal": "B"
+      },
+      {
+        "op": "hostRequest",
+        "label": "hostCookie"
+      },
+      {
+        "op": "hostClear",
+        "label": "clearHost"
+      },
+      {
+        "op": "snapshot",
+        "label": "jarA",
+        "app": "a"
+      },
+      {
+        "op": "snapshot",
+        "label": "jarB",
+        "app": "b"
+      }
+    ],
+    "expect": {
+      "outcomes": {
+        "loginA": {
+          "ok": true,
+          "status": 200
+        },
+        "loginB": {
+          "ok": true,
+          "status": 200
+        },
+        "meB": {
+          "ok": true,
+          "status": 200
+        },
+        "hostCookie": {
+          "ok": true,
+          "status": 200
+        }
+      },
+      "exactOutcomes": {
+        "failedReset": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        },
+        "readA": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        },
+        "writeA": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        },
+        "deleteA": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        },
+        "freshA": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        },
+        "freshA3": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        },
+        "queued": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        },
+        "old": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        }
+      },
+      "receipts": {
+        "loginA": {
+          "count": 1,
+          "cookie": []
+        },
+        "loginB": {
+          "count": 1,
+          "cookie": []
+        },
+        "old": {
+          "count": 1,
+          "cookie": ["sid=reset-fixture-a"]
+        },
+        "queued": {
+          "count": 0
+        },
+        "freshA": {
+          "count": 0
+        },
+        "freshA3": {
+          "count": 0
+        },
+        "meB": {
+          "count": 1,
+          "cookie": ["sid=reset-fixture-b"]
+        },
+        "hostCookie": {
+          "count": 1,
+          "cookieContains": "host_ambient=sentinel"
+        }
+      },
+      "arrivalOrder": ["loginA", "loginB", "old", "meB", "hostCookie"],
+      "jar": {
+        "jarA": ["sid=reset-fixture-a"],
+        "jarB": ["sid=reset-fixture-b"]
+      },
+      "hidden": ["reset-fixture-a", "reset-fixture-late"],
+      "fenced": ["old"]
+    }
+  },
+  {
+    "id": "c12-live-migration",
+    "contract": "C12",
+    "migrationClient": true,
+    "portals": {
+      "A1": {
+        "app": "a",
+        "grants": ["http"]
+      }
+    },
+    "steps": [
+      {
+        "op": "request",
+        "label": "login",
+        "portal": "A1",
+        "params": {
+          "method": "POST",
+          "body": "{}"
+        },
+        "serve": {
+          "setCookie": ["sid=fixture-migration; Path=/; Secure; HttpOnly"]
+        }
+      },
+      {
+        "op": "request",
+        "label": "profile",
+        "portal": "A1",
+        "params": {
+          "method": "GET"
+        }
+      },
+      {
+        "op": "request",
+        "label": "missing",
+        "portal": "A1",
+        "params": {
+          "method": "GET"
+        },
+        "serve": {
+          "status": 404
+        }
+      },
+      {
+        "op": "request",
+        "label": "moved",
+        "portal": "A1",
+        "params": {
+          "method": "GET"
+        },
+        "serve": {
+          "status": 302,
+          "location": "approved"
+        }
+      },
+      {
+        "op": "reset",
+        "label": "reset",
+        "portal": "A1"
+      },
+      {
+        "op": "request",
+        "label": "afterReset",
+        "portal": "A1",
+        "params": {
+          "method": "GET"
+        },
+        "serve": {
+          "status": 401
+        }
+      },
+      {
+        "op": "snapshot",
+        "label": "jar",
+        "app": "a"
+      }
+    ],
+    "expect": {
+      "outcomes": {
+        "login": {
+          "ok": true,
+          "status": 200
+        },
+        "profile": {
+          "ok": true,
+          "status": 200
+        },
+        "missing": {
+          "ok": true,
+          "status": 404
+        },
+        "moved": {
+          "ok": true,
+          "status": 302,
+          "hasHeaders": ["location"]
+        },
+        "afterReset": {
+          "ok": true,
+          "status": 401
+        },
+        "reset": {
+          "ok": true
+        }
+      },
+      "receipts": {
+        "login": {
+          "count": 1,
+          "method": "POST",
+          "cookie": []
+        },
+        "profile": {
+          "count": 1,
+          "method": "GET",
+          "cookie": ["sid=fixture-migration"]
+        },
+        "missing": {
+          "count": 1,
+          "method": "GET",
+          "cookie": ["sid=fixture-migration"]
+        },
+        "moved": {
+          "count": 1,
+          "method": "GET",
+          "cookie": ["sid=fixture-migration"]
+        },
+        "afterReset": {
+          "count": 1,
+          "method": "GET",
+          "cookie": []
+        }
+      },
+      "arrivalOrder": ["login", "profile", "missing", "moved", "afterReset"],
+      "hidden": ["fixture-migration"],
+      "jar": {
+        "jar": []
+      },
+      "migration": {
+        "login": 200,
+        "profile": 200,
+        "profileStep": "profile",
+        "missing": 404,
+        "redirect": 302,
+        "reset": true,
+        "afterReset": 401
+      }
+    }
+  },
+  {
+    "id": "c11-volatile-owner-lifetime",
+    "contract": "control",
+    "portals": {
+      "A1": {
+        "app": "a",
+        "grants": ["http"]
+      }
+    },
+    "steps": [
+      {
+        "op": "request",
+        "label": "cold",
+        "portal": "A1"
+      },
+      {
+        "op": "request",
+        "label": "seedSession",
+        "portal": "A1",
+        "serve": {
+          "setCookie": ["lifetime-session=session; Path=/; Secure; HttpOnly"]
+        }
+      },
+      {
+        "op": "request",
+        "label": "seedPersistent",
+        "portal": "A1",
+        "serve": {
+          "setCookie": ["lifetime-persistent=persistent; Path=/; Secure; HttpOnly; Max-Age=3600"]
+        }
+      },
+      {
+        "op": "request",
+        "label": "warm",
+        "portal": "A1"
+      },
+      {
+        "op": "retire",
+        "label": "retireFirst",
+        "portal": "A1"
+      },
+      {
+        "op": "bind",
+        "label": "replacement",
+        "portal": "A2",
+        "app": "a",
+        "grants": ["http"]
+      },
+      {
+        "op": "request",
+        "label": "afterRebind",
+        "portal": "A2"
+      },
+      {
+        "op": "snapshot",
+        "label": "jar",
+        "app": "a",
+        "observeExpiry": true
+      }
+    ],
+    "expect": {
+      "outcomes": {
+        "cold": {
+          "ok": true,
+          "status": 200
+        },
+        "seedSession": {
+          "ok": true,
+          "status": 200
+        },
+        "seedPersistent": {
+          "ok": true,
+          "status": 200
+        },
+        "warm": {
+          "ok": true,
+          "status": 200
+        },
+        "afterRebind": {
+          "ok": true,
+          "status": 200
+        }
+      },
+      "receipts": {
+        "cold": {
+          "count": 1,
+          "cookie": []
+        },
+        "seedSession": {
+          "count": 1,
+          "cookie": []
+        },
+        "seedPersistent": {
+          "count": 1,
+          "cookie": ["lifetime-session=session"]
+        },
+        "warm": {
+          "count": 1,
+          "cookie": ["lifetime-session=session; lifetime-persistent=persistent"]
+        },
+        "afterRebind": {
+          "count": 1,
+          "cookie": ["lifetime-session=session; lifetime-persistent=persistent"]
+        }
+      },
+      "arrivalOrder": ["cold", "seedSession", "seedPersistent", "warm", "afterRebind"],
+      "jar": {
+        "jar": ["lifetime-persistent=persistent", "lifetime-session=session"]
+      },
+      "persistent": {
+        "jar": ["lifetime-persistent"]
+      },
+      "hidden": ["lifetime-session", "lifetime-persistent"]
+    }
+  },
+  {
+    "id": "c12-migration-profile-body-failure",
+    "migrationClient": true,
+    "auditRejectedRequests": true,
+    "contract": "C12",
+    "portals": {
+      "A1": {
+        "app": "a",
+        "grants": ["http"]
+      }
+    },
+    "steps": [
+      {
+        "op": "request",
+        "label": "login",
+        "portal": "A1",
+        "params": {
+          "method": "POST",
+          "body": "{}"
+        },
+        "serve": {
+          "setCookie": ["sid=migration-body-signed-in; Path=/; Secure; HttpOnly"]
+        }
+      },
+      {
+        "op": "request",
+        "label": "profile",
+        "portal": "A1",
+        "params": {
+          "method": "GET"
+        },
+        "serve": {
+          "setCookie": ["header=migration-body-committed; Path=/; Secure; HttpOnly"],
+          "abortAfterBytes": 1
+        }
+      },
+      {
+        "op": "snapshot",
+        "label": "jar",
+        "app": "a"
+      }
+    ],
+    "expect": {
+      "outcomes": {
+        "login": {
+          "ok": true,
+          "status": 200
+        }
+      },
+      "exactOutcomes": {
+        "profile": {
+          "ok": false,
+          "code": -32007,
+          "reason": "network"
+        }
+      },
+      "receipts": {
+        "login": {
+          "count": 1,
+          "method": "POST",
+          "cookie": []
+        },
+        "profile": {
+          "count": 1,
+          "method": "GET",
+          "cookie": ["sid=migration-body-signed-in"]
+        }
+      },
+      "arrivalOrder": ["login", "profile"],
+      "jar": {
+        "jar": ["header=migration-body-committed", "sid=migration-body-signed-in"]
+      },
+      "hidden": ["migration-body-committed", "migration-body-signed-in"],
+      "migration": {
+        "error": "migration failed"
+      }
+    }
+  },
+  {
+    "id": "c12-migration-reset-failure",
+    "migrationClient": true,
+    "auditRejectedRequests": true,
+    "contract": "C12",
+    "portals": {
+      "A1": {
+        "app": "a",
+        "grants": ["http"]
+      }
+    },
+    "resetFailsFor": ["a"],
+    "steps": [
+      {
+        "op": "request",
+        "label": "login",
+        "portal": "A1",
+        "params": {
+          "method": "POST",
+          "body": "{}"
+        },
+        "serve": {
+          "setCookie": ["sid=migration-reset-signed-in; Path=/; Secure; HttpOnly"]
+        }
+      },
+      {
+        "op": "request",
+        "label": "profile",
+        "portal": "A1",
+        "params": {
+          "method": "GET"
+        }
+      },
+      {
+        "op": "request",
+        "label": "missing",
+        "portal": "A1",
+        "params": {
+          "method": "GET"
+        },
+        "serve": {
+          "status": 404
+        }
+      },
+      {
+        "op": "request",
+        "label": "moved",
+        "portal": "A1",
+        "params": {
+          "method": "GET"
+        },
+        "serve": {
+          "status": 302,
+          "location": "approved"
+        }
+      },
+      {
+        "op": "reset",
+        "label": "reset",
+        "portal": "A1"
+      },
+      {
+        "op": "snapshot",
+        "label": "jar",
+        "app": "a"
+      }
+    ],
+    "expect": {
+      "outcomes": {
+        "login": {
+          "ok": true,
+          "status": 200
+        },
+        "profile": {
+          "ok": true,
+          "status": 200
+        },
+        "missing": {
+          "ok": true,
+          "status": 404
+        },
+        "moved": {
+          "ok": true,
+          "status": 302,
+          "hasHeaders": ["location"]
+        }
+      },
+      "exactOutcomes": {
+        "reset": {
+          "ok": false,
+          "code": -32007,
+          "reason": "sessionReset"
+        }
+      },
+      "receipts": {
+        "login": {
+          "count": 1,
+          "method": "POST",
+          "cookie": []
+        },
+        "profile": {
+          "count": 1,
+          "method": "GET",
+          "cookie": ["sid=migration-reset-signed-in"]
+        },
+        "missing": {
+          "count": 1,
+          "method": "GET",
+          "cookie": ["sid=migration-reset-signed-in"]
+        },
+        "moved": {
+          "count": 1,
+          "method": "GET",
+          "cookie": ["sid=migration-reset-signed-in"]
+        }
+      },
+      "arrivalOrder": ["login", "profile", "missing", "moved"],
+      "jar": {
+        "jar": ["sid=migration-reset-signed-in"]
+      },
+      "hidden": ["migration-reset-signed-in"],
+      "migration": {
+        "error": "migration failed"
+      }
+    }
   }
 ]

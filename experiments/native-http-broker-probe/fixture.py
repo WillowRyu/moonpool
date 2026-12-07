@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parent
 TLS_FOLDER = ROOT / 'local-results/c04-tls'
 CASES = json.loads((ROOT / 'cases.json').read_text())
+AUDITED_CASES = {case['id'] for case in CASES if case.get('auditRejectedRequests')}
 EXPECTED_AUTHORIZATION = 'Basic ' + base64.b64encode(b'moonpool-fixture-user:not-a-secret').decode()
 SERVED_PATHS = {'/s', '/deep/s', '/deep%2Fsegment/s', '/deep/segment/s', '/deep/%2e%2e/s'}
 
@@ -95,6 +96,9 @@ def make_servers(folder, port, second_port, control_port, tls=True, hold_seconds
                 if length:
                     self.rfile.read(length)
                 if url.path not in SERVED_PATHS or not known:
+                    if (query.get('case') in AUDITED_CASES and re.fullmatch('[a-z0-9-]+', query.get('run', ''))
+                            and re.fullmatch('[A-Za-z0-9-]+', query.get('step', ''))):
+                        self.record(url, query, 'rejected', length)
                     self.send_error(404 if url.path not in SERVED_PATHS else 400)
                     return
                 self.record(url, query, 'arrived', length)

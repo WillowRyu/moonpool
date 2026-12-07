@@ -2,6 +2,8 @@ package org.moonpool.httpbroker;
 
 import android.app.Activity;
 import android.os.Bundle;
+import androidx.javascriptengine.JavaScriptIsolate;
+import androidx.javascriptengine.JavaScriptSandbox;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -19,6 +21,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -51,6 +54,11 @@ public final class ProbeActivity extends Activity {
    byte[] bytes=new byte[4096];int n;while((n=input.read(bytes))!=-1)out.write(bytes,0,n);return out.toByteArray();
   }
  }
+ static String sha256(byte[] bytes) throws Exception {
+  StringBuilder digest=new StringBuilder();
+  for(byte octet:MessageDigest.getInstance("SHA-256").digest(bytes))digest.append(String.format(java.util.Locale.ROOT,"%02x",octet));
+  return digest.toString();
+ }
  /** Stands for a host that set process-wide state for its own login. */
  final class HostHandler extends CookieHandler {
   @Override public Map<String,List<String>> get(URI uri,Map<String,List<String>> headers){return Map.of("Cookie",List.of("host_ambient=sentinel"));}
@@ -64,7 +72,8 @@ public final class ProbeActivity extends Activity {
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   run=getIntent().getStringExtra("run");port=getIntent().getIntExtra("port",0);second=getIntent().getIntExtra("second",0);control=getIntent().getIntExtra("control",0);
-  report=obj("platform","android","run",run,"release",android.os.Build.VERSION.RELEASE,"sdkInt",android.os.Build.VERSION.SDK_INT,"observations",observations,"errors",errors,"complete",false);
+  report=obj("platform","android","run",run,"release",android.os.Build.VERSION.RELEASE,"sdkInt",android.os.Build.VERSION.SDK_INT,
+      "processId",android.os.Process.myPid(),"observations",observations,"errors",errors,"complete",false);
   new Thread(this::execute).start();
  }
  void execute(){
@@ -72,9 +81,7 @@ public final class ProbeActivity extends Activity {
    report.put("client","OkHttp "+okhttp3.OkHttp.VERSION);
    byte[] psl=readBytes(getAssets().open("public_suffix_list.dat"));
    publicSuffixes=PublicSuffixList.parse(psl);
-   StringBuilder digest=new StringBuilder();
-   for(byte octet:MessageDigest.getInstance("SHA-256").digest(psl))digest.append(String.format(java.util.Locale.ROOT,"%02x",octet));
-   report.put("pslSha256",digest.toString());
+   report.put("pslSha256",sha256(psl));
    report.put("profileObservations",CorpusReplay.run(publicSuffixes,new JSONArray(read(getAssets().open("profile-inputs.json")))));
    JSONArray cases;
    try(InputStream input=getAssets().open("cases.json")){cases=new JSONArray(read(input));}
@@ -99,6 +106,17 @@ public final class ProbeActivity extends Activity {
   try(Response response=harness.newCall(request).execute()){return new JSONObject(response.body().string()).optBoolean("held");}
  }
  JSONObject perform(JSONObject c) throws Exception {
+  if(!c.optBoolean("migrationClient"))return perform(c,null);
+  byte[] source=readBytes(getAssets().open("migration.js"));
+  report.put("migrationSha256",sha256(source));
+  try(MigrationProbe migration=new MigrationProbe(this,new String(source,StandardCharsets.UTF_8))){
+   JSONObject routes=new JSONObject();
+   for(String label:List.of("login","profile","missing","moved","afterReset"))routes.put(label,url(c,label,null));
+   migration.start(routes);
+   return perform(c,migration);
+  }
+ }
+ private JSONObject perform(JSONObject c,MigrationProbe migration) throws Exception {
   JSONArray steps=new JSONArray(),timedOut=new JSONArray();
   Set<Broker.ServiceOrigin> registrations=new HashSet<>();
   JSONArray declared=c.optJSONArray("approved");
@@ -109,10 +127,12 @@ public final class ProbeActivity extends Activity {
    registrations.add(new Broker.ServiceOrigin(entry.getString("host"),servicePort));
   }
   AtomicLong clock=c.has("clock")?new AtomicLong(c.getLong("clock")):null;
+  JSONArray resetFailures=c.optJSONArray("resetFailsFor");
   Broker broker=new Broker(brokerClient,registrations,publicSuffixes,
-      clock==null?()->Instant.now().getEpochSecond():clock::get);
+      clock==null?()->Instant.now().getEpochSecond():clock::get,
+      resetFailures==null?Set.of():strings(resetFailures));
   JSONObject portals=c.getJSONObject("portals");
-  for(java.util.Iterator<String> keys=portals.keys();keys.hasNext();){String id=keys.next();JSONObject p=portals.getJSONObject(id);broker.bind(id,p.getString("app"),grants(p.getJSONArray("grants")));}
+  for(java.util.Iterator<String> keys=portals.keys();keys.hasNext();){String id=keys.next();JSONObject p=portals.getJSONObject(id);broker.bind(id,p.getString("app"),strings(p.getJSONArray("grants")));}
   synchronized(hostPuts){hostPuts.clear();}
   Map<String,Broker.Pending> pending=new HashMap<>();
   JSONArray list=c.getJSONArray("steps");
@@ -128,8 +148,14 @@ public final class ProbeActivity extends Activity {
      boolean deferred=params.optBoolean("deferred");
      params.remove("deferred");
      if(!s.optBoolean("omitUrl")&&!params.has("url"))params.put("url",url(c,label,target));
-     pending.put(label,broker.request(s.getString("portal"),label,params,deferred));
+     if(migration!=null){
+      if(deferred||!s.optBoolean("wait",true))throw new IllegalStateException("Migration steps must wait for settlement");
+      migration.expectCall("http.request",params);
+     }
+     Broker.Pending request=broker.request(s.getString("portal"),label,params,deferred);
+     pending.put(label,request);
      if(s.optBoolean("wait",true))settle(steps,timedOut,pending,label);
+     if(migration!=null)migration.reply(Objects.requireNonNull(request.outcome));
      break;
     }
     case "await":settle(steps,timedOut,pending,label);break;
@@ -144,8 +170,14 @@ public final class ProbeActivity extends Activity {
     }
     case "startQueued":{Broker.Pending queued=pending.get(label);queued.start.run();break;}
     case "retire":broker.retire(s.getString("portal"));steps.put(obj("label",label,"op",op,"outcome",obj("ok",true)));break;
-    case "bind":broker.bind(s.getString("portal"),s.getString("app"),grants(s.getJSONArray("grants")));steps.put(obj("label",label,"op",op,"outcome",obj("ok",true)));break;
-    case "reset":steps.put(obj("label",label,"op",op,"outcome",broker.reset(s.optString("portal","A1"))));break;
+    case "bind":broker.bind(s.getString("portal"),s.getString("app"),strings(s.getJSONArray("grants")));steps.put(obj("label",label,"op",op,"outcome",obj("ok",true)));break;
+    case "reset":{
+     if(migration!=null)migration.expectCall("http.resetSession",new JSONObject());
+     JSONObject outcome=broker.reset(s.optString("portal","A1"));
+     steps.put(obj("label",label,"op",op,"outcome",outcome));
+     if(migration!=null)migration.reply(outcome);
+     break;
+    }
     case "cookiesGet":{
      JSONObject target=s.optJSONObject("target");
      if(target==null&&s.has("path"))target=obj("path",s.getString("path"));
@@ -154,7 +186,13 @@ public final class ProbeActivity extends Activity {
     }
     case "cookiesSet":steps.put(obj("label",label,"op",op,"outcome",broker.cookiesSet(s.optString("portal","A1"),url(c,label,s.optJSONObject("target")),s.getJSONObject("cookie"))));break;
     case "cookiesDelete":steps.put(obj("label",label,"op",op,"outcome",broker.cookiesDelete(s.optString("portal","A1"),url(c,label,null),s.getJSONObject("cookie"))));break;
-    case "snapshot":steps.put(obj("label",label,"op",op,"outcome",obj("ok",true),"jar",broker.snapshot(s.getString("app"))));break;
+    case "snapshot":{
+     String app=s.getString("app");
+     JSONObject snapshot=obj("label",label,"op",op,"outcome",obj("ok",true),"jar",broker.snapshot(app));
+     if(s.optBoolean("observeExpiry"))snapshot.put("persistent",broker.persistentNames(app));
+     steps.put(snapshot);
+     break;
+    }
     case "tlsNegative":steps.put(obj("label",label,"op",op,"outcome",tlsNegative(c,label)));break;
     case "hostSeed":
      CookieHandler.setDefault(new HostHandler());Authenticator.setDefault(new HostAuthenticator());
@@ -174,9 +212,75 @@ public final class ProbeActivity extends Activity {
     default:throw new IllegalArgumentException(op);
    }
   }
-  return obj("case",c.getString("id"),"steps",steps,"events",broker.events,"timedOut",timedOut);
+  JSONObject observation=obj("case",c.getString("id"),"steps",steps,"events",broker.events,"timedOut",timedOut);
+  if(migration!=null)observation.put("migration",obj("engine","JavaScriptSandbox","result",migration.finish()));
+  return observation;
  }
- static Set<String> grants(JSONArray values) throws Exception {
+
+ /** Test driver for one fixed scenario. Requests use the native scenario's bound Portal and parameters. */
+ private static final class MigrationProbe implements AutoCloseable {
+  private final JavaScriptSandbox sandbox;
+  private JavaScriptIsolate isolate;
+
+  MigrationProbe(Activity activity,String source) throws Exception {
+   if(!JavaScriptSandbox.isSupported())throw new IllegalStateException("Migration JavaScriptSandbox unsupported");
+   sandbox=JavaScriptSandbox.createConnectedInstanceAsync(activity).get(BARRIER_SECONDS,TimeUnit.SECONDS);
+   try{
+    isolate=sandbox.createIsolate();
+    evaluateOk(source);
+   }catch(Exception failure){close();throw failure;}
+  }
+
+  private String evaluate(String script) throws Exception {
+   return isolate.evaluateJavaScriptAsync(script).get(BARRIER_SECONDS,TimeUnit.SECONDS);
+  }
+
+  private void evaluateOk(String script) throws Exception {
+   if(!"ok".equals(evaluate(script)))throw new IllegalStateException("Migration script did not acknowledge the call");
+  }
+
+  void start(JSONObject routes) throws Exception {
+   evaluateOk("migrationProbe.start("+JSONObject.quote(routes.toString())+")");
+  }
+
+  private JSONObject waitFor(String method) throws Exception {
+   long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(BARRIER_SECONDS);
+   while(System.nanoTime()<deadline){
+    String result=evaluate("migrationProbe."+method+"()");
+    if(!"null".equals(result))return new JSONObject(result);
+    Thread.sleep(25);
+   }
+   throw new IllegalStateException("Migration script did not produce the expected observation");
+  }
+
+  void expectCall(String method,JSONObject parameters) throws Exception {
+   JSONObject call=waitFor("take");
+   JSONObject actual=call.getJSONObject("parameters");
+   if(call.length()!=2||!method.equals(call.opt("method"))||actual.length()!=parameters.length()){
+    throw new IllegalStateException("Migration call differs from the fixture step");
+   }
+   for(java.util.Iterator<String> keys=parameters.keys();keys.hasNext();){
+    String key=keys.next();
+    if(!Objects.equals(parameters.get(key),actual.opt(key)))throw new IllegalStateException("Migration parameters differ from the fixture step");
+   }
+  }
+
+  void reply(JSONObject outcome) throws Exception {
+   evaluateOk("migrationProbe.reply("+JSONObject.quote(outcome.toString())+")");
+  }
+
+  JSONObject finish() throws Exception {
+   JSONObject result=waitFor("report");
+   if(!"null".equals(evaluate("migrationProbe.take()")))throw new IllegalStateException("Migration script left a pending call");
+   return result;
+  }
+
+  @Override public void close(){
+   if(isolate!=null)isolate.close();
+   sandbox.close();
+  }
+ }
+ static Set<String> strings(JSONArray values) throws Exception {
   Set<String> found=new HashSet<>();
   for(int i=0;i<values.length();i++)found.add(values.getString(i));
   return found;

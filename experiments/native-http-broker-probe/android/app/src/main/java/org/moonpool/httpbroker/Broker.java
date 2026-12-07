@@ -50,6 +50,7 @@ final class Broker {
  static final class App {
   CookieJar jar;
   int generation;
+  boolean unavailable;
   App(PublicSuffixList publicSuffixes){jar=new CookieJar(publicSuffixes);}
  }
  static final class Pending {final CountDownLatch done=new CountDownLatch(1);JSONObject outcome;Runnable start;}
@@ -65,11 +66,13 @@ final class Broker {
  final OkHttpClient client;
  private final PublicSuffixList publicSuffixes;
  private final LongSupplier clock;
+ private final Set<String> resetFailsFor;
  private long sequence;
- Broker(OkHttpClient client,Set<ServiceOrigin> registrations,PublicSuffixList publicSuffixes,LongSupplier clock){
+ Broker(OkHttpClient client,Set<ServiceOrigin> registrations,PublicSuffixList publicSuffixes,LongSupplier clock,Set<String> resetFailsFor){
   this.client=client;
   this.publicSuffixes=publicSuffixes;
   this.clock=clock;
+  this.resetFailsFor=Set.copyOf(resetFailsFor);
   for(ServiceOrigin registration:registrations){
    ServiceOrigin origin=canonicalRegistration(registration);
    if(origin!=null)approved.add(origin);
@@ -93,6 +96,7 @@ final class Broker {
  }
  static JSONObject error(Object code){return obj("ok",false,"code",code);}
  static JSONObject error(Object code,String reason){return obj("ok",false,"code",code,"reason",reason);}
+ private static JSONObject sessionResetError(){return error(-32007,"sessionReset");}
  private synchronized void event(String kind,String label){events.put(obj("seq",++sequence,"kind",kind,"label",label));}
 
  /** Pinned order: owner, then scope, then fields, then service. A missing scope beats malformed fields (SPEC 4.2). */
@@ -140,7 +144,10 @@ final class Broker {
   Pending pending=new Pending();
   App app=apps.get(portal.app);
   int generation;
-  synchronized(this){generation=app.generation;}
+  synchronized(this){
+   if(app.unavailable)return rejected(sessionResetError());
+   generation=app.generation;
+  }
   pending.start=()->dispatch(portal,app,generation,label,params,target,pending);
   if(!deferred)pending.start.run();
   return pending;
@@ -165,7 +172,7 @@ final class Broker {
   return true;
  }
  /** The owner and generation are rechecked here because queued work may start after a close or a reset. */
- private void dispatch(Portal portal,App app,int generation,String label,JSONObject params,ServiceTarget target,Pending pending){
+ private synchronized void dispatch(Portal portal,App app,int generation,String label,JSONObject params,ServiceTarget target,Pending pending){
   try{
    boolean include=!params.optString("credentials","include").equals("omit");
    Request.Builder builder=new Request.Builder().url(target.url());
@@ -174,13 +181,11 @@ final class Broker {
    builder.method(method,bytes==null?null:RequestBody.create(bytes,null));
    JSONObject headers=params.optJSONObject("headers");
    if(headers!=null)for(Iterator<String> keys=headers.keys();keys.hasNext();){String name=keys.next();builder.header(name,headers.getString(name));}
-   synchronized(this){
-    if(portal.retired){finish(portal,pending,error("retired"));return;}
-    if(app.generation!=generation){finish(portal,pending,error(-32007,"sessionReset"));return;}
-    if(include){
-     String cookie=app.jar.cookieHeader(target.cookieRequest(),clock.getAsLong());
-     if(!cookie.isEmpty())builder.header("Cookie",cookie);
-    }
+   if(portal.retired){finish(portal,pending,error("retired"));return;}
+   if(app.unavailable||app.generation!=generation){finish(portal,pending,sessionResetError());return;}
+   if(include){
+    String cookie=app.jar.cookieHeader(target.cookieRequest(),clock.getAsLong());
+    if(!cookie.isEmpty())builder.header("Cookie",cookie);
    }
    client.newCall(builder.build()).enqueue(new Callback(){
     @Override public void onFailure(Call call,IOException e){settleFailure(portal,app,generation,pending);}
@@ -189,18 +194,16 @@ final class Broker {
       commit(app,generation,include,label,target.cookieRequest(),response);
       String text=response.body().string();
       synchronized(Broker.this){
-       if(app.generation!=generation){finish(portal,pending,error(-32007,"sessionReset"));return;}
+       if(app.unavailable||app.generation!=generation){finish(portal,pending,sessionResetError());return;}
+       finish(portal,pending,obj("ok",true,"status",response.code(),"headers",projected(response),"bodyText",text));
       }
-      finish(portal,pending,obj("ok",true,"status",response.code(),"headers",projected(response),"bodyText",text));
      }catch(Exception e){settleFailure(portal,app,generation,pending);}
     }
    });
   }catch(Exception e){finish(portal,pending,error(-32603));}
  }
- private void settleFailure(Portal portal,App app,int generation,Pending pending){
-  boolean reset;
-  synchronized(this){reset=app.generation!=generation;}
-  finish(portal,pending,reset?error(-32007,"sessionReset"):error(-32007,"network"));
+ private synchronized void settleFailure(Portal portal,App app,int generation,Pending pending){
+  finish(portal,pending,app.unavailable||app.generation!=generation?sessionResetError():error(-32007,"network"));
  }
  private synchronized void finish(Portal portal,Pending pending,JSONObject outcome){
   pending.outcome=portal.retired?obj("delivered",false):outcome;
@@ -211,7 +214,7 @@ final class Broker {
   event("headers",label);
   List<String> fields=response.headers("Set-Cookie");
   if(fields.isEmpty()||!include)return;
-  if(app.generation!=generation){event("fence",label);return;}
+  if(app.unavailable||app.generation!=generation){event("fence",label);return;}
   app.jar.receive(fields,request,clock.getAsLong());
   event("commit",label);
  }
@@ -241,8 +244,9 @@ final class Broker {
   ServiceTarget target=secureTarget(url);
   if(target==null)return error(-32602);
   if(!isApproved(target))return error(-32000);
-  JSONArray cookies=new JSONArray();
   App app=apps.get(portal.app);
+  if(app.unavailable)return sessionResetError();
+  JSONArray cookies=new JSONArray();
   for(CookieJar.Cookie cookie:app.jar.scriptCookies(target.cookieRequest(),clock.getAsLong())){
    cookies.put(obj("name",cookie.name,"path",cookie.path,"value",cookie.value));
   }
@@ -256,8 +260,10 @@ final class Broker {
   ServiceTarget target=secureTarget(url);
   if(target==null)return error(-32602);
   if(!isApproved(target))return error(-32000);
+  App app=apps.get(portal.app);
+  if(app.unavailable)return sessionResetError();
   Long maxAge=fields.has("maxAge")?fields.getLong("maxAge"):null;
-  boolean stored=apps.get(portal.app).jar.setScriptCookie(target.cookieRequest(),fields.getString("name"),
+  boolean stored=app.jar.setScriptCookie(target.cookieRequest(),fields.getString("name"),
       fields.getString("value"),fields.optString("path","/"),maxAge,clock.getAsLong());
   return stored?obj("ok",true):error(-32000);
  }
@@ -269,7 +275,9 @@ final class Broker {
   ServiceTarget target=secureTarget(url);
   if(target==null)return error(-32602);
   if(!isApproved(target))return error(-32000);
-  boolean deleted=apps.get(portal.app).jar.deleteScriptCookie(target.cookieRequest(),fields.getString("name"),
+  App app=apps.get(portal.app);
+  if(app.unavailable)return sessionResetError();
+  boolean deleted=app.jar.deleteScriptCookie(target.cookieRequest(),fields.getString("name"),
       fields.optString("path","/"),clock.getAsLong());
   return deleted?obj("ok",true):error(-32000);
  }
@@ -279,7 +287,14 @@ final class Broker {
   JSONObject denied=admit(portal,"http");
   if(denied!=null)return denied;
   App app=apps.get(portal.app);
+  if(app.unavailable)return sessionResetError();
   app.generation++;
+  if(resetFailsFor.contains(portal.app)){
+   // The fixture fails at replacement, leaving the old jar reachable only by the harness witness.
+   app.unavailable=true;
+   event("resetFailed",portalId);
+   return sessionResetError();
+  }
   app.jar=new CookieJar(publicSuffixes);
   event("reset",portalId);
   return obj("ok",true);
@@ -291,6 +306,14 @@ final class Broker {
   if(app!=null)for(CookieJar.Cookie cookie:app.jar.entries())found.add(cookie.name+"="+cookie.value);
   Collections.sort(found);
   return new JSONArray(found);
+ }
+ /** Harness evidence only, for distinguishing session and expiring cookies. */
+ synchronized JSONArray persistentNames(String appId){
+  List<String> names=new ArrayList<>();
+  App app=apps.get(appId);
+  if(app!=null)for(CookieJar.Cookie cookie:app.jar.entries())if(cookie.expiresAt!=null)names.add(cookie.name);
+  Collections.sort(names);
+  return new JSONArray(names);
  }
  synchronized boolean hasEvent(String kind,String label) throws Exception {
   for(int i=0;i<events.length();i++){

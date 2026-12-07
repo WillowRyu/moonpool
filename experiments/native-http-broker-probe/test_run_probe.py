@@ -94,6 +94,7 @@ class IosArtifactTests(unittest.TestCase):
         (self.app / 'Fixtures/ca.der').write_bytes(b'ca')
         (self.app / 'Fixtures/public_suffix_list.dat').write_bytes(b'psl')
         (self.app / 'Fixtures/profile-inputs.json').write_text('[]')
+        (self.app / 'Fixtures/migration.js').write_text('fixture')
         self.digest = ios_artifact_digest(self.app)
 
     def tearDown(self):
@@ -107,8 +108,8 @@ class IosArtifactTests(unittest.TestCase):
         (self.app / 'Fixtures/ca.der').write_bytes(b'other')
         self.assertNotEqual(ios_artifact_digest(self.app), self.digest)
 
-    def test_c04_assets_are_bound_to_the_installed_artifact(self):
-        for name in ('public_suffix_list.dat', 'profile-inputs.json'):
+    def test_probe_assets_are_bound_to_the_installed_artifact(self):
+        for name in ('public_suffix_list.dat', 'profile-inputs.json', 'migration.js'):
             with self.subTest(name=name):
                 path = self.app / 'Fixtures' / name
                 original = path.read_bytes()

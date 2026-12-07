@@ -3,7 +3,8 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from verify_results import CASES, classify, compare, measurements, verify
+import verify_results
+from verify_results import CASES, classify, compare, cookie_profile, integrity, measurements, source_fingerprints, verify
 
 ROOT = Path(__file__).resolve().parent
 EVENT_KINDS = {'commit', 'fence'}
@@ -26,17 +27,27 @@ def ideal_report(platform='android'):
     for case in CASES:
         expect = case['expect']
         steps, events = [], []
+        pending_steps = {}
         for step in case['steps']:
             if step['op'] in {'held', 'release', 'await', 'awaitEvent', 'startQueued'}:
                 if step['op'] == 'awaitEvent':
                     events.append({'kind': step['kind'], 'label': step['label']})
+                if step['op'] == 'await':
+                    steps.append(pending_steps.pop(step['label']))
                 continue
             label = step['label']
             outcome = expect.get('outcomes', {}).get(label)
             found = {'label': label, 'op': step['op'], 'outcome': ideal_outcome(outcome) if outcome else {'ok': True, 'status': 200, 'headers': {}}}
+            if label in expect.get('exactOutcomes', {}):
+                found['outcome'] = copy.deepcopy(expect['exactOutcomes'][label])
             if step['op'] == 'snapshot':
                 found['jar'] = expect.get('jar', {}).get(label, [])
-            steps.append(found)
+                if label in expect.get('persistent', {}):
+                    found['persistent'] = list(expect['persistent'][label])
+            if step['op'] == 'request' and not step.get('wait', True):
+                pending_steps[label] = found
+            else:
+                steps.append(found)
             if step['op'] not in {'request', 'hostRequest'}:
                 continue
             receipt = expect.get('receipts', {}).get(label, {})
@@ -54,7 +65,15 @@ def ideal_report(platform='android'):
                 requests.append({**row, 'event': 'released'})
         if expect.get('commitOrder'):
             events = [{'kind': 'commit', 'label': label} for label in expect['commitOrder']]
-        observations.append({'case': case['id'], 'steps': steps, 'events': events, 'timedOut': []})
+        observation = {'case': case['id'], 'steps': steps, 'events': events, 'timedOut': []}
+        if 'migration' in expect:
+            result = dict(expect['migration'])
+            if 'redirect' in result:
+                moved = next(step for step in steps if step['label'] == 'moved')
+                result['redirectLocation'] = moved['outcome']['headers']['location']
+            observation['migration'] = {'engine': 'JavaScriptSandbox' if platform == 'android' else 'JavaScriptCore',
+                                        'result': result}
+        observations.append(observation)
     return {'platform': platform, 'run': run, 'complete': True, 'errors': [], 'observations': observations, 'requests': requests}
 
 
@@ -138,6 +157,91 @@ class VerifierTests(unittest.TestCase):
     def test_stale_post_reset_commit_fails_the_case(self):
         find_step(self.report, 'c08-reset-before-headers', 'jar')['jar'] = ['sid=stale']
         self.assertEqual(self.states()['c08-reset-before-headers']['state'], 'fail')
+
+    def test_failed_reset_rejects_any_additional_error_detail(self):
+        case = 'c11-reset-failure-closes-session'
+        self.assertEqual(self.states()[case]['state'], 'pass')
+        outcome = find_step(self.report, case, 'failedReset')['outcome']
+        outcome['detail'] = 'an unapproved provider error string'
+        self.assertEqual(self.states()[case]['state'], 'fail')
+
+    def test_failed_reset_requires_the_complete_server_arrival_sequence(self):
+        case = 'c11-reset-failure-closes-session'
+        self.assertEqual(self.states()[case]['state'], 'pass')
+        row = next(r for r in self.report['requests'] if r['case'] == case and r['step'] == 'loginA')
+        self.report['requests'].append({**row, 'step': 'unexpected'})
+        self.assertEqual(self.states()[case]['state'], 'fail')
+
+    def test_failed_reset_needs_the_recorded_operation_and_order(self):
+        case = 'c11-reset-failure-closes-session'
+        self.assertEqual(self.states()[case]['state'], 'pass')
+        steps = next(item['steps'] for item in self.report['observations'] if item['case'] == case)
+        read = find_step(self.report, case, 'readA')
+        read['op'] = 'hostSeed'
+        self.assertEqual(self.states()[case]['state'], 'fail')
+        read['op'] = 'cookiesGet'
+        steps.remove(read)
+        steps.insert(0, read)
+        self.assertEqual(self.states()[case]['state'], 'fail')
+
+    def test_migration_requires_the_native_runtime_and_a_matching_client_result(self):
+        case = 'c12-live-migration'
+        observation = next(item for item in self.report['observations'] if item['case'] == case)
+        self.assertEqual(self.states()[case]['state'], 'pass')
+        observation['migration']['engine'] = 'Node'
+        self.assertEqual(self.states()[case]['state'], 'fail')
+        observation['migration']['engine'] = 'JavaScriptSandbox'
+        observation['migration']['result']['redirectLocation'] = 'unexpected location'
+        self.assertEqual(self.states()[case]['state'], 'fail')
+
+    def test_migration_failure_needs_the_fixed_error_and_no_rejected_follow_up(self):
+        for case in ('c12-migration-profile-body-failure', 'c12-migration-reset-failure'):
+            with self.subTest(case=case):
+                report = copy.deepcopy(self.report)
+                self.assertEqual(self.states(report)[case]['state'], 'pass')
+                observation = next(item for item in report['observations'] if item['case'] == case)
+                observation['migration']['result']['message'] = 'unexpected error detail'
+                self.assertEqual(self.states(report)[case]['state'], 'fail')
+                del observation['migration']['result']['message']
+                row = next(item for item in report['requests'] if item['case'] == case)
+                report['requests'].append({**row, 'step': 'afterReset', 'event': 'rejected'})
+                self.assertEqual(self.states(report)[case]['state'], 'fail')
+
+    def test_migration_evidence_requires_the_executed_script_digest(self):
+        profile = cookie_profile()
+        report = {
+            'platform': 'android', 'pslSha256': profile['psl']['sha256'], 'installedArtifactSha256': 'fixture-artifact',
+            'build': {'artifactSha256': 'fixture-artifact', 'sources': source_fingerprints('android'), 'cookieProfile': profile},
+        }
+        with self.assertRaisesRegex(AssertionError, 'migration script'):
+            integrity(report)
+        report['build']['migrationSha256'] = '1' * 64
+        report['migrationSha256'] = '2' * 64
+        with self.assertRaisesRegex(AssertionError, 'migration script'):
+            integrity(report)
+        report['migrationSha256'] = report['build']['migrationSha256']
+        self.assertEqual(integrity(report), CASES)
+
+    def test_volatile_owner_lifetime_requires_the_recorded_persistent_class(self):
+        case = 'c11-volatile-owner-lifetime'
+        self.assertEqual(self.states()[case]['state'], 'pass')
+        find_step(self.report, case, 'jar')['persistent'] = []
+        self.assertEqual(self.states()[case]['state'], 'fail')
+
+    def test_owner_restart_requires_distinct_processes_on_the_same_owned_device(self):
+        first = self.report
+        first.update(processId=101, deviceOwnerSha256='1' * 64, capturedUtc='2026-12-07T07:00:00Z',
+                     build={'artifactSha256': 'fixture-artifact'}, release='test-runtime')
+        second = copy.deepcopy(first)
+        second.update(run='android-restart', processId=102, capturedUtc='2026-12-07T07:00:10Z')
+        verify_results.verify_owner_restart(first, second, CASES)
+        second['processId'] = first['processId']
+        with self.assertRaisesRegex(AssertionError, 'distinct native processes'):
+            verify_results.verify_owner_restart(first, second, CASES)
+        second['processId'] = 102
+        second['deviceOwnerSha256'] = '2' * 64
+        with self.assertRaisesRegex(AssertionError, 'same owned device'):
+            verify_results.verify_owner_restart(first, second, CASES)
 
     def test_missing_fence_event_fails_the_case(self):
         item = next(i for i in self.report['observations'] if i['case'] == 'c08-reset-before-headers')
@@ -248,7 +352,7 @@ class VerifierTests(unittest.TestCase):
         self.assertIn('encodedGet: path', self.states()['c04-encoded-path']['problems'][0])
 
     def test_cases_cover_the_declared_contract_groups(self):
-        self.assertEqual({case['contract'] for case in CASES}, {'control', 'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C08'})
+        self.assertEqual({case['contract'] for case in CASES}, {'control', 'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C08', 'C11', 'C12'})
         self.assertEqual(json.loads((ROOT / 'cases.json').read_text()), copy.deepcopy(CASES))
 
 

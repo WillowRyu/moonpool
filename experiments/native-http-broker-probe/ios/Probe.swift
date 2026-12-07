@@ -1,6 +1,7 @@
 import CryptoKit
 import Network
 import UIKit
+import JavaScriptCore
 
 final class Exchange {
     var response:HTTPURLResponse?,data=Data(),error:Error?,done=false
@@ -67,6 +68,7 @@ final class Portal {
 final class AppSession {
     var jar:CookieJar
     var generation=0
+    var unavailable=false
     init(publicSuffixes:PublicSuffixList){jar=CookieJar(publicSuffixes:publicSuffixes)}
 }
 final class Pending {var outcome:[String:Any]?,start:(()->Void)?
@@ -111,12 +113,15 @@ final class Broker {
     private let approved:Set<ServiceOrigin>
     private let publicSuffixes:PublicSuffixList
     private let clock:()->Int64
-    init(client:Client,approved:Set<ServiceOrigin>,publicSuffixes:PublicSuffixList,clock:@escaping ()->Int64){
+    private let resetFailsFor:Set<String>
+    init(client:Client,approved:Set<ServiceOrigin>,publicSuffixes:PublicSuffixList,resetFailsFor:Set<String>,clock:@escaping ()->Int64){
         self.client=client
         self.approved=Set(approved.compactMap(Broker.canonicalRegistration))
         self.publicSuffixes=publicSuffixes
+        self.resetFailsFor=resetFailsFor
         self.clock=clock
     }
+    private static func sessionResetError()->[String:Any] {denied(-32007,"sessionReset")}
     func bind(_ id:String,app:String,grants:Set<String>){
         portals[id]=Portal(app:app,grants:grants)
         if apps[app]==nil {apps[app]=AppSession(publicSuffixes:publicSuffixes)}
@@ -224,6 +229,7 @@ final class Broker {
               let target=Broker.secureTarget(text) else {pending.settle(denied(-32602));return pending}
         guard isApproved(target) else {pending.settle(denied(-32000));return pending}
         let session=apps[portal.app]!,generation=session.generation
+        if session.unavailable {pending.settle(Self.sessionResetError());return pending}
         pending.start={[unowned self] in self.dispatch(portal,session,generation,label,params,target,pending)}
         if !deferred {pending.start!()}
         return pending
@@ -232,7 +238,7 @@ final class Broker {
     /// The owner and generation are rechecked here because queued work may start after a close or a reset.
     private func dispatch(_ portal:Portal,_ session:AppSession,_ generation:Int,_ label:String,_ params:[String:Any],_ target:ServiceTarget,_ pending:Pending){
         if portal.retired {finish(portal,pending,denied("retired"));return}
-        if session.generation != generation {finish(portal,pending,denied(-32007,"sessionReset"));return}
+        if session.unavailable || session.generation != generation {finish(portal,pending,Self.sessionResetError());return}
         let include=(params["credentials"] as? String ?? "include") != "omit"
         var request=URLRequest(url:target.url)
         request.httpMethod=params["method"] as? String ?? "GET"
@@ -251,7 +257,7 @@ final class Broker {
             self.commit(session,generation,include,label,target.cookieRequest,response)
         }
         exchange=client.start(request,headers:commitOnce,challenged:commitOnce,finished:{[unowned self] in
-            if session.generation != generation {self.finish(portal,pending,denied(-32007,"sessionReset"));return}
+            if session.unavailable || session.generation != generation {self.finish(portal,pending,Self.sessionResetError());return}
             guard exchange.error==nil,let response=exchange.response else {self.finish(portal,pending,denied(-32007,"network"));return}
             self.finish(portal,pending,["ok":true,"status":response.statusCode,"headers":Broker.projected(response),"bodyText":String(decoding:exchange.data,as:UTF8.self)])
         })
@@ -260,7 +266,7 @@ final class Broker {
     func commit(_ session:AppSession,_ generation:Int,_ include:Bool,_ label:String,_ request:CookieJar.Request,_ response:HTTPURLResponse){
         event("headers",label)
         guard let folded=response.value(forHTTPHeaderField:"Set-Cookie"),include else {return}
-        if session.generation != generation {event("fence",label);return}
+        if session.unavailable || session.generation != generation {event("fence",label);return}
         session.jar.receive([folded],request,now:clock())
         event("commit",label)
     }
@@ -275,7 +281,9 @@ final class Broker {
     private func cookieTarget(_ portal:Portal,_ text:String)->(ServiceTarget?,[String:Any]?) {
         if let refused=admit(portal,"cookies") {return (nil,refused)}
         guard let target=Broker.secureTarget(text) else {return (nil,denied(-32602))}
-        return isApproved(target) ? (target,nil):(nil,denied(-32000))
+        guard isApproved(target) else {return (nil,denied(-32000))}
+        if apps[portal.app]!.unavailable {return (nil,Self.sessionResetError())}
+        return (target,nil)
     }
     func cookiesGet(_ portalId:String,_ text:String)->[String:Any] {
         let portal=portals[portalId]!,(found,refused)=cookieTarget(portal,text)
@@ -324,12 +332,88 @@ final class Broker {
         let portal=portals[portalId]!
         if let refused=admit(portal,"http") {return refused}
         let session=apps[portal.app]!
-        session.generation+=1;session.jar=CookieJar(publicSuffixes:publicSuffixes);event("reset",portalId)
+        if session.unavailable {return Self.sessionResetError()}
+        session.generation+=1
+        if resetFailsFor.contains(portal.app) {
+            // The fixture fails at replacement, leaving the old jar reachable only by the harness witness.
+            session.unavailable=true
+            event("resetFailed",portalId)
+            return Self.sessionResetError()
+        }
+        session.jar=CookieJar(publicSuffixes:publicSuffixes);event("reset",portalId)
         return ["ok":true]
     }
     /// Harness evidence only. Nothing the guest can reach calls this.
     func snapshot(_ app:String)->[String] {(apps[app]?.jar.entries ?? []).map{"\($0.name)=\($0.value)"}.sorted()}
+    /// Harness evidence only, for distinguishing session and expiring cookies.
+    func persistentNames(_ app: String) -> [String] {
+        (apps[app]?.jar.entries ?? []).filter { $0.expiresAt != nil }.map(\.name).sorted()
+    }
     func hasEvent(_ kind:String,_ label:String)->Bool {events.contains{$0["kind"] as? String==kind&&$0["label"] as? String==label}}
+}
+
+/// Driver for one fixed fixture scenario. Native code owns the Portal and the request parameters.
+@MainActor private final class MigrationProbe {
+    private enum Failure: Error { case scriptUnavailable, callMismatch, replyMissing, pendingCall, deadline }
+    private let context: JSContext
+    private let runtime: JSValue
+
+    init(source: String) throws {
+        guard let context = JSContext(), context.evaluateScript(source)?.toString() == "ok",
+              context.exception == nil, let runtime = context.objectForKeyedSubscript("migrationProbe") else {
+            throw Failure.scriptUnavailable
+        }
+        self.context = context
+        self.runtime = runtime
+    }
+
+    private func invoke(_ method: String, arguments: [Any] = []) throws -> String {
+        context.exception = nil
+        guard let output = runtime.invokeMethod(method, withArguments: arguments)?.toString(),
+              context.exception == nil else { throw Failure.scriptUnavailable }
+        return output
+    }
+
+    private func invokeWithJSON(_ method: String, _ value: [String: Any]) throws {
+        let bytes = try JSONSerialization.data(withJSONObject: value)
+        let text = String(decoding: bytes, as: UTF8.self)
+        guard try invoke(method, arguments: [text]) == "ok" else { throw Failure.scriptUnavailable }
+    }
+
+    func start(_ routes: [String: String]) throws {
+        try invokeWithJSON("start", routes)
+    }
+
+    func reply(_ outcome: [String: Any]) throws {
+        try invokeWithJSON("reply", outcome)
+    }
+
+    private func waitFor(_ method: String) async throws -> [String: Any] {
+        let deadline = ProcessInfo.processInfo.systemUptime + 15
+        while ProcessInfo.processInfo.systemUptime < deadline {
+            let text = try invoke(method)
+            if text != "null" {
+                guard let parsed = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any]
+                else { throw Failure.replyMissing }
+                return parsed
+            }
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+        throw Failure.deadline
+    }
+
+    func expectCall(_ method: String, _ parameters: [String: Any]) async throws {
+        let call = try await waitFor("take")
+        guard call.count == 2, call["method"] as? String == method,
+              let actual = call["parameters"] as? [String: Any],
+              NSDictionary(dictionary: actual).isEqual(to: parameters) else { throw Failure.callMismatch }
+    }
+
+    func finish() async throws -> [String: Any] {
+        let result = try await waitFor("report")
+        guard try invoke("take") == "null" else { throw Failure.pendingCall }
+        return result
+    }
 }
 
 @MainActor final class Controller:UIViewController {
@@ -371,7 +455,20 @@ final class Broker {
         }
         return false
     }
-    func perform(_ c:[String:Any],publicSuffixes:PublicSuffixList) async -> [String:Any] {
+    func perform(_ c:[String:Any],publicSuffixes:PublicSuffixList) async throws -> [String:Any] {
+        let migration: MigrationProbe?
+        if c["migrationClient"] as? Bool == true {
+            let source = try Data(contentsOf: fixtures.appendingPathComponent("migration.js"))
+            report["migrationSha256"] = SHA256.hash(data: source).map { String(format: "%02x", $0) }.joined()
+            let runtime = try MigrationProbe(source: String(decoding: source, as: UTF8.self))
+            let routes = Dictionary(uniqueKeysWithValues: ["login", "profile", "missing", "moved", "afterReset"].map {
+                ($0, url(c, $0))
+            })
+            try runtime.start(routes)
+            migration = runtime
+        } else {
+            migration = nil
+        }
         var steps:[[String:Any]]=[],timedOut:[String]=[],pending:[String:Pending]=[:]
         var approved:Set<Broker.ServiceOrigin>=[]
         if let declared=c["approved"] as? [[String:Any]] {
@@ -382,7 +479,8 @@ final class Broker {
         } else {approved.insert(Broker.ServiceOrigin(host:"localhost",port:Int(port)!))}
         let start=c["clock"] as? Int64
         var fixtureTime=start
-        let broker=Broker(client:brokerClient,approved:approved,publicSuffixes:publicSuffixes) {
+        let resetFailures=Set(c["resetFailsFor"] as? [String] ?? [])
+        let broker=Broker(client:brokerClient,approved:approved,publicSuffixes:publicSuffixes,resetFailsFor:resetFailures) {
             fixtureTime ?? Int64(Date().timeIntervalSince1970)
         }
         for (id,value) in c["portals"] as! [String:[String:Any]] {broker.bind(id,app:value["app"] as! String,grants:Set(value["grants"] as! [String]))}
@@ -399,8 +497,17 @@ final class Broker {
                 var params=s["params"] as? [String:Any] ?? [:]
                 let target=params.removeValue(forKey:"target") as? [String:Any],deferred=params.removeValue(forKey:"deferred") as? Bool ?? false
                 if s["omitUrl"] as? Bool != true&&params["url"]==nil {params["url"]=url(c,label,target)}
-                pending[label]=broker.request(portal,label,params,deferred:deferred)
+                if let migration {
+                    guard !deferred, s["wait"] as? Bool != false else { throw URLError(.badURL) }
+                    try await migration.expectCall("http.request", params)
+                }
+                let request = broker.request(portal,label,params,deferred:deferred)
+                pending[label]=request
                 if s["wait"] as? Bool != false {await settle(label)}
+                if let migration {
+                    guard let outcome = request.outcome else { throw URLError(.timedOut) }
+                    try migration.reply(outcome)
+                }
             case "await": await settle(label)
             case "held":
                 if !(await until{await held(c,label)}) {timedOut.append("held:\(label)")}
@@ -416,7 +523,11 @@ final class Broker {
             case "bind":
                 broker.bind(s["portal"] as! String,app:s["app"] as! String,grants:Set(s["grants"] as! [String]))
                 steps.append(["label":label,"op":op,"outcome":["ok":true]])
-            case "reset": steps.append(["label":label,"op":op,"outcome":broker.reset(portal)])
+            case "reset":
+                if let migration { try await migration.expectCall("http.resetSession", [:]) }
+                let outcome = broker.reset(portal)
+                steps.append(["label":label,"op":op,"outcome":outcome])
+                try migration?.reply(outcome)
             case "cookiesGet":
                 let target=s["target"] as? [String:Any] ?? (s["path"] as? String).map{["path":$0]}
                 steps.append(["label":label,"op":op,"outcome":broker.cookiesGet(portal,url(c,label,target))])
@@ -424,7 +535,11 @@ final class Broker {
                 let target=s["target"] as? [String:Any]
                 steps.append(["label":label,"op":op,"outcome":broker.cookiesSet(portal,url(c,label,target),s["cookie"] as! [String:Any])])
             case "cookiesDelete": steps.append(["label":label,"op":op,"outcome":broker.cookiesDelete(portal,url(c,label),s["cookie"] as! [String:Any])])
-            case "snapshot": steps.append(["label":label,"op":op,"outcome":["ok":true],"jar":broker.snapshot(s["app"] as! String)])
+            case "snapshot":
+                let app = s["app"] as! String
+                var snapshot: [String: Any] = ["label": label, "op": op, "outcome": ["ok": true], "jar": broker.snapshot(app)]
+                if s["observeExpiry"] as? Bool == true { snapshot["persistent"] = broker.persistentNames(app) }
+                steps.append(snapshot)
             case "tlsNegative": steps.append(["label":label,"op":op,"outcome":await tlsNegative(c,label)])
             case "hostSeed": hostSeed();steps.append(["label":label,"op":op,"outcome":["ok":true]])
             case "hostRequest":
@@ -438,7 +553,11 @@ final class Broker {
             default: errors.append(["error":"unknown op "+op])
             }
         }
-        return ["case":c["id"]!,"steps":steps,"events":broker.events,"timedOut":timedOut]
+        var observation: [String: Any] = ["case":c["id"]!,"steps":steps,"events":broker.events,"timedOut":timedOut]
+        if let migration {
+            observation["migration"] = ["engine": "JavaScriptCore", "result": try await migration.finish()]
+        }
+        return observation
     }
     static let tlsFailures:Set<URLError.Code>=[.secureConnectionFailed,.serverCertificateHasBadDate,.serverCertificateUntrusted,.serverCertificateHasUnknownRoot,.serverCertificateNotYetValid]
     /// No pinning delegate: default validation with the device's own roots must refuse the probe's certificate.
@@ -466,7 +585,8 @@ final class Broker {
     }
     override func viewDidLoad(){super.viewDidLoad();Task{await execute()}}
     func execute() async {
-        report=["platform":"ios","run":run,"release":UIDevice.current.systemVersion,"client":"URLSession","complete":false]
+        report=["platform":"ios","run":run,"release":UIDevice.current.systemVersion,"client":"URLSession",
+                "processId":Int(ProcessInfo.processInfo.processIdentifier),"complete":false]
         do {
             let der=try Data(contentsOf:fixtures.appendingPathComponent("ca.der"))
             let anchor=SecCertificateCreateWithData(nil,der as CFData)!
@@ -481,7 +601,8 @@ final class Broker {
             report["profileObservations"]=try Adapter.replay(inputs,publicSuffixes:publicSuffixes)
             let cases=try JSONSerialization.jsonObject(with:Data(contentsOf:fixtures.appendingPathComponent("cases.json"))) as! [[String:Any]]
             for c in cases {
-                observations.append(await perform(c,publicSuffixes:publicSuffixes));hostClear();save("progress.json")
+                defer { hostClear() }
+                observations.append(try await perform(c,publicSuffixes:publicSuffixes));save("progress.json")
             }
             report["complete"]=true
         }catch{errors.append(["error":String(describing:error)])}

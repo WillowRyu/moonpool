@@ -65,6 +65,13 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(response.status, 400)
         self.assertFalse((self.folder / 'requests.jsonl').exists())
 
+    def test_failed_migration_captures_a_rejected_follow_up_without_serving_it(self):
+        case = 'c12-migration-reset-failure'
+        response, _ = self.get(case, 'afterReset')
+        self.assertEqual(response.status, 400)
+        row = self.rows()[0]
+        self.assertEqual((row['case'], row['step'], row['event']), (case, 'afterReset', 'rejected'))
+
     def test_receipt_keeps_exact_cookie_and_authorization_and_listener(self):
         self.get('c00-plain', 'plain', {'Cookie': 'a=1; b=2', 'Authorization': 'Bearer x'}, server=self.second)
         row = self.rows()[0]

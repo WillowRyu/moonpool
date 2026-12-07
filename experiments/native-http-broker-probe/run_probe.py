@@ -148,11 +148,13 @@ def main():
     parser.add_argument('platform', choices=['android', 'ios'])
     parser.add_argument('--run', required=True)
     parser.add_argument('--install', action='store_true')
+    parser.add_argument('--owner', type=Path, help='owner record for an explicitly dedicated device')
     args = parser.parse_args()
     platform, tag = args.platform, f'{args.platform}-{args.run}'
     if not re.fullmatch(r'[a-z0-9-]+', tag):
         raise ValueError('Invalid public run tag')
-    owner = json.loads((ROOT / 'local-results' / f'{platform}-owner.json').read_text())
+    owner_path = args.owner or ROOT / 'local-results' / f'{platform}-owner.json'
+    owner = json.loads(owner_path.read_text())
     metadata = json.loads((ROOT / 'local-results' / f'{platform}-build.json').read_text())
     assert metadata['sources'] == source_fingerprints(platform), 'Changed built sources'
     assert sha(TLS_FOLDER / 'ca.pem') == metadata['caSha256']
@@ -166,6 +168,7 @@ def main():
     report, installed = collect(device, tag, metadata['artifactSha256'])
     report['build'] = metadata
     report['installedArtifactSha256'] = installed
+    report['deviceOwnerSha256'] = hashlib.sha256(json.dumps(owner, sort_keys=True).encode()).hexdigest()
     rows = [json.loads(line) for line in rows_path.read_text().splitlines()]
     report['requests'] = [row for row in rows if row['run'] == tag]
     report['capturedUtc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
