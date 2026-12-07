@@ -18,6 +18,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "build": "pnpm --filter \"./examples/*\" build",
+    "build:native": "pnpm --filter moonpool-example-mock-host exec vite build --config ../../native-runtime/vite.config.mjs --mode host && pnpm --filter moonpool-example-mock-host exec vite build --config ../../native-runtime/vite.config.mjs --mode client",
+    "test:native-bundle": "pnpm run build:native && node --test native-runtime/bundle.test.mjs",
     "dev": "pnpm --filter moonpool-example-mock-host dev"
   },
   "devDependencies": {
