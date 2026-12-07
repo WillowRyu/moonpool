@@ -1,0 +1,106 @@
+{
+  "activityRecreated": false,
+  "admission": {
+    "afterEmpty": true,
+    "empty": true,
+    "policyDisallowed": true,
+    "presence": "empty"
+  },
+  "base": "https://localhost:56632",
+  "build": {
+    "artifactSha256": "f9643b91bb17c26bb542e5bf1a1f3ee07183756b2d7e4164f93f343a11ff0e29",
+    "caSha256": "90d7641e65183fd7dcf0a295614a7b9e4410f3181c60f0d932c0d73e6b7c10c0",
+    "sources": {
+      "../../android-origin-probe/gradlew": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+      "../../native-cookie-admission-probe/android/app/src/main/java/org/moonpool/cookieadmission/AdmissionGate.java": "42307cc7f1f9a51d6b4e485350037775e9ec9f61fe5d2a433a365b37aeab4e55",
+      "../../native-cookie-admission-probe/android/app/src/main/res/xml/network_security_config.xml": "def485559d7ade425b2492e375edd451466d47027be1cbfb3c47d18c04f1955d",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "../worker-admission/store.js": "7f374ec8bc46aa1fefbec1464e32af7e518a84514ffe6c15603e27d87109c69c",
+      "android/app/build.gradle": "9e8816f561501c38a92a957799039ae2ae9fadf978ba8c18c31edd53e698e729",
+      "android/app/src/main/AndroidManifest.xml": "ac35bef32c4cfa9d6f453a6298e963e195ea18751e8aa1e1d8e40240a3d9159d",
+      "android/app/src/main/java/org/moonpool/cookieadmission/FollowupActivity.java": "7820f45a8efcaad30e615c6aea8920a57199621dd74696430c94ea1051a11961",
+      "android/app/src/main/java/org/moonpool/cookieadmission/StaticImages.java": "2711610d172461876d75b5c9ebe55274503d4f4b8e21a54862a136b0cc106ce6",
+      "android/build.gradle": "bb5d6db0a3f94e7ff33ba91a07fa9146a96994e843ae487ebccadc99b62e722c",
+      "android/gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "android/settings.gradle": "23c3468f97d49c4cf8bf5c6b2cd0d3d10951aeb47d75bf951238c53816ffc0a2",
+      "child.js": "f15375aea55ea840b4b17328ce8a22c459d40cc0c6eb85d285f8f66c533c10fa",
+      "host-marker.html": "d3bf15a3576e560298af160ad8a9d6f14814f214a397b1d83ad22bc26c25047a",
+      "https_fixture.py": "f659f805166da81306f8647ccef5b5abd44d7077717d4114978cf6456aa48cd6",
+      "images.js": "f14b8a75aa62165ca23ed32b2ec81d57200da2638cd242877eb51bfb2b69a4af",
+      "probe.py": "245d2c59bcd2b5932d1849ece8b3cd56b2b8011fe367a0f5c07e87281bb5ebd4",
+      "reopen.js": "0e0c98df058b253eefbc5b058224610dacb41f8dc32b213acde7b646a0152fd5",
+      "reopen_evidence.py": "fcb9381974bb97913d4b6204eaa3919861aac1e0fb791d7c9904cc7fc8f61b5e",
+      "worker-entry.html": "83b73549c33f979e0864117028647f16bdaebbfbc461fc758e275a37199050c7",
+      "worker-seed.html": "1d26452ea6087dedd4fe80a3d8cf2d1e5e9a2e163db665d8b60c18299384fcb5",
+      "worker.js": "d78537a15556964bc8404f032b99f3eda45269729c05b2918ee346433f9c2223"
+    }
+  },
+  "capturedUtc": "2026-12-07T06:12:15Z",
+  "channel": "socket",
+  "complete": true,
+  "documentKind": "blank-navigation",
+  "documents": {
+    "/child": "default-src 'none'; script-src 'unsafe-inline'; frame-src https://mp-child.invalid; worker-src 'none'; img-src 'self'; connect-src wss://localhost:56632; base-uri 'none'",
+    "/entry": "default-src 'none'; script-src 'unsafe-inline'; frame-src https://mp-child.invalid; worker-src 'none'; img-src 'self'; connect-src wss://localhost:56632; base-uri 'none'"
+  },
+  "errors": [],
+  "guest": {
+    "baseURI": "https://mp-child.invalid/entry",
+    "cookie": "",
+    "events": [],
+    "framed": true,
+    "imageDecoded": true,
+    "imageHeight": 1,
+    "imageUrl": "https://mp-child.invalid/image/direct",
+    "imageWidth": 1,
+    "origin": "https://mp-child.invalid",
+    "parentUrl": "https://mp-child.invalid/entry",
+    "sameReplacement": true,
+    "socket": {
+      "data": "socket android-st-dd6df7fb-blank-nav-ws-first-control",
+      "event": "message",
+      "opened": true
+    },
+    "target": "wss://localhost:56632/child-socket?run=android-st-dd6df7fb-blank-nav-ws-first-control&case=socket",
+    "url": "about:blank"
+  },
+  "installedArtifactSha256": "f9643b91bb17c26bb542e5bf1a1f3ee07183756b2d7e4164f93f343a11ff0e29",
+  "mode": "control",
+  "navigation": {
+    "documentReplaced": true,
+    "previousMarker": "before-blank",
+    "previousUrl": "https://mp-child.invalid/child",
+    "replacementUrl": "about:blank",
+    "requestedUrl": "about:blank"
+  },
+  "pid": 3567,
+  "platform": "android",
+  "provider": "145.0.7632.218",
+  "receipts": [
+    {
+      "authorization": null,
+      "case": "direct",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/direct.gif",
+      "run": "android-st-dd6df7fb-blank-nav-ws-first-control",
+      "tls": true
+    },
+    {
+      "authorization": null,
+      "case": "socket",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/child-socket",
+      "run": "android-st-dd6df7fb-blank-nav-ws-first-control",
+      "tls": true,
+      "upgradeAccepted": true
+    }
+  ],
+  "release": "17",
+  "run": "android-st-dd6df7fb-blank-nav-ws-first-control",
+  "store": "c09-follow-up-android-st-dd6df7fb-blank-nav-ws-first-control"
+}

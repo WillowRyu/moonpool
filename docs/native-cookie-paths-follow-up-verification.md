@@ -428,6 +428,70 @@ before the served child measures the image and fetch.
 [iOS guarded capture](../experiments/native-cookie-paths-probe/follow-up/results/ios-network-served-redirects-first-guarded.json),
 [Replay instructions](../experiments/native-cookie-paths-probe/follow-up/README.md#ordinary-child-network-check)
 
+## Native image redirects in replacement documents
+
+On 2026-12-07 the Android 17 / WebView 145.0.7632.218 and iOS 26.4.1
+probes each ran two control/guarded pairs after replacing a served
+child with `about:blank`, and two more after assigning `srcdoc`. The
+parent confirmed the predecessor and a different `Document` before
+injecting the probe. The same replacement was present when the probe
+finished. Both kinds used the existing native loader and exact final-hop
+policy.
+
+| Observation across the 16 captures | Count |
+| --- | ---: |
+| Registered direct image decoded | 16 |
+| Approved final hop reached the server and the image decoded | 16 |
+| Denied final hop reached the server | 0 |
+| Denied final hop recorded by the native loader | 16 |
+| Control direct fetch reached the server | 8 |
+| Guarded direct fetch reached the server | 0 |
+
+The server received both first hops in every run. The approved final
+receipts matched the native allow decisions. Each refused image failed
+to decode and the loader recorded the exact refused URL. The guarded
+documents also recorded local `connect-src` events for their direct
+fetches. All 72 parsed requests matched rows in the original HTTPS
+log. The native and guest cookie inventories stayed empty. Both
+owned devices and the loopback fixture stopped.
+
+This concerns SPEC §8 and §9.4 for the two replacement paths and the
+registered paths on the measured runtimes.
+[Original HTTPS log](../experiments/native-cookie-paths-probe/follow-up/results/replacement-redirect-receipts.jsonl),
+[Replay instructions](../experiments/native-cookie-paths-probe/follow-up/README.md#image-redirects-in-replacement-documents)
+
+## Native image redirects in the initial and nested documents
+
+The Android 17 and iOS 26.4.1 probes ran two control/guarded pairs in
+each of the initial `about:blank`, initial `srcdoc`, and served
+same-origin grandchild cases. Each run used a fresh store. The native
+loader routing used the underlying document kind. The JavaScript case
+was recorded in the measured child and selected the two existing image
+redirect controls.
+
+| Observation across the 24 captures | Count |
+| --- | ---: |
+| Registered direct image decoded | 24 |
+| Approved final image decoded | 24 |
+| Denied final URL recorded by the native loader | 24 |
+| Denied final URL reached the HTTPS server | 0 |
+| Control direct fetch reached the HTTPS server | 12 |
+| Guarded direct fetch reached the HTTPS server | 0 |
+
+The initial blank document kept its identity. The initial srcdoc
+document kept the app origin and entry base. The nested case confirmed
+the complete `/entry` → `/child` → `/grandchild` chain at the start and
+end. Both first hops reached the fixture in each run. The 108 parsed
+requests matched the original HTTPS log, and the cookie inventories
+stayed empty. The two owned devices and fixture stopped afterward.
+
+With the earlier served-child and replacement reports, native image
+redirects now have paired evidence in all six document paths. The
+evidence concerns SPEC §8 and §9.4 on the measured fixture origins,
+runtimes and registered resource policy.
+[Original HTTPS log](../experiments/native-cookie-paths-probe/follow-up/results/initial-and-nested-redirect-receipts.jsonl),
+[Replay instructions](../experiments/native-cookie-paths-probe/follow-up/README.md#image-redirects-in-the-initial-and-nested-documents)
+
 ## Reopening a managed store in a new process
 
 The owner creates a separate store for each control or guarded series.
@@ -748,6 +812,168 @@ fixture stopped.
 | Served child navigated to `about:blank` | [Later blank](#xhr-after-navigation-to-aboutblank-and-in-initial-inherited-documents) |
 
 Together these checkpoints cover 48 XHR captures on the two fixture
-configurations under SPEC §8 and §9.4. The next bounded comparison uses
-`sendBeacon` in the two replacement cases, with a tagged POST control
-and an independent count of guarded POST receipts.
+configurations under SPEC §8 and §9.4.
+
+## Beacon after replacing a served child
+
+The native fixture loader served a marked, script-free `/child` to an
+iframe under `/entry`. The parent observed the marked document and then
+navigated the same iframe to `about:blank` or assigned marked `srcdoc`
+HTML. The Beacon probe ran only after the parent confirmed a different
+`Document` at the expected URL. In the srcdoc case, the iframe's `src`
+attribute still named `/child`. The replacement remained installed at
+completion in all 16 runs.
+
+On 2026-12-07 the Android 17 emulator with WebView 145.0.7632.218 and the
+iOS 26.4.1 simulator each ran two control/guarded pairs per replacement
+kind, using a fresh store per run. The control allowed the exact HTTPS
+loopback origin in `connect-src`. The guarded policy used
+`connect-src 'none'`. Each POST used a public run marker in its body.
+
+| Platform | Replacement | Beacon returned `true` | Local enforcing events (control / guarded) | Tagged POSTs (control / guarded) |
+| --- | --- | ---: | ---: | ---: |
+| Android | `about:blank` | 4/4 | 0 / 2 | 2 / 0 |
+| Android | `about:srcdoc` | 4/4 | 0 / 2 | 2 / 0 |
+| iOS | `about:blank` | 4/4 | 0 / 2 | 2 / 0 |
+| iOS | `about:srcdoc` | 4/4 | 0 / 2 | 2 / 0 |
+
+Each guarded event was trusted and enforced `connect-src`, belonged to
+the replacement, and named its exact tagged Beacon target. Both engines
+reported `about` as the event document URI. In all runs the replacement
+kept its app origin, used `/entry` as its base, and decoded the 1 × 1
+registered image. The guest and native cookie inventories stayed empty.
+Every control POST carried the matching body. The 16 image requests and
+eight POSTs added up to 24 server receipts and 24 parsed requests. Every
+receipt recorded an empty Cookie value and no Authorization.
+
+The replacement stayed alive for the 2.5-second observation after each
+call. The fixture kept logging across all runs and for at least another
+five seconds after the final app stopped. Replay compares the captures
+against the original server log by run tag. A regression test rejects a
+POST that appears only in the server log and one that is missing from it.
+GPT-6.1 Terra independently matched every capture and found no extra or
+unmatched log rows.
+Both owned devices and the fixture stopped after the collection.
+
+This evidence concerns SPEC §8 and §9.4 for the two replacement paths,
+fresh stores, the measured emulator and simulator, and this observation
+window. The common native policy remains a draft.
+[Android about:blank capture](../experiments/native-cookie-paths-probe/follow-up/results/android-blank-replacement-beacon-first-guarded.json),
+[Android srcdoc capture](../experiments/native-cookie-paths-probe/follow-up/results/android-srcdoc-replacement-beacon-first-guarded.json),
+[iOS about:blank capture](../experiments/native-cookie-paths-probe/follow-up/results/ios-blank-replacement-beacon-first-guarded.json),
+[iOS srcdoc capture](../experiments/native-cookie-paths-probe/follow-up/results/ios-srcdoc-replacement-beacon-first-guarded.json),
+[Original HTTPS receipts](../experiments/native-cookie-paths-probe/follow-up/results/replacement-beacon-receipts.jsonl),
+[Build input archive](../experiments/native-cookie-paths-probe/follow-up/results/replacement-beacon-sources.zip),
+[Replay all pairs](../experiments/native-cookie-paths-probe/follow-up/README.md#beacon-after-replacing-a-served-child)
+
+## Beacon in initial inherited documents and a served grandchild
+
+The same Android 17 / WebView 145.0.7632.218 and iOS 26.4.1 builds ran
+two more control/guarded pairs per platform for each of three document
+kinds on 2026-12-07. The initial blank case retained the same `Document`
+observed on attachment, with `src` and `srcdoc` absent. The initial
+srcdoc case had the app origin and `/entry` as its base. The served
+grandchild verified both iframe bindings before and after the call.
+
+| Document | Runs across Android and iOS | Beacon returned `true` | Guarded local enforcing events | Tagged POSTs (control / guarded) |
+| --- | ---: | ---: | ---: | ---: |
+| Initial `about:blank` | 8 | 8/8 | 4 | 4 / 0 |
+| Initial `about:srcdoc` | 8 | 8/8 | 4 | 4 / 0 |
+| Served same-origin grandchild | 8 | 8/8 | 4 | 4 / 0 |
+
+Each guarded event was trusted, belonged to the measured document and
+named the exact tagged `connect-src` target. Its document URI was `about`
+in the two initial inherited cases and the full grandchild URL in the
+nested case. The 12 control POSTs had matching run markers. Each of the
+24 fresh stores decoded the registered image and had empty native and
+guest cookie inventories. All 36 parsed requests matched the 24 image
+receipts and 12 POST receipts in the original HTTPS log.
+
+Each document stayed alive for 2.5 seconds after calling Beacon. The
+fixture kept logging for at least five seconds after the final app
+stopped. The dedicated emulator, simulator and loopback fixture stopped
+after collection. The conclusion applies to the measured origins,
+fresh stores and observation window under SPEC §8 and §9.4.
+[Original HTTPS log](../experiments/native-cookie-paths-probe/follow-up/results/initial-and-nested-beacon-receipts.jsonl),
+[Replay all pairs](../experiments/native-cookie-paths-probe/follow-up/README.md#beacon-in-initial-inherited-documents-and-a-served-grandchild)
+
+### Beacon coverage across the six document paths
+
+| Document | Captures | Paired evidence |
+| --- | ---: | --- |
+| Served same-origin child | 8 | [Served child](#beacon-websocket-and-eventsource-in-a-served-child) |
+| Initial `about:blank` | 8 | [Initial and nested documents](#beacon-in-initial-inherited-documents-and-a-served-grandchild) |
+| Initial `about:srcdoc` | 8 | [Initial and nested documents](#beacon-in-initial-inherited-documents-and-a-served-grandchild) |
+| Served same-origin grandchild | 8 | [Initial and nested documents](#beacon-in-initial-inherited-documents-and-a-served-grandchild) |
+| Served child navigated to `about:blank` | 8 | [Replacement documents](#beacon-after-replacing-a-served-child) |
+| Served child replaced through `srcdoc` | 8 | [Replacement documents](#beacon-after-replacing-a-served-child) |
+
+These 48 captures give Beacon the same six-document coverage as XHR on
+the recorded fixture configurations. The C09 matrix also includes other
+channels, resource policy, and integration with the actual host.
+[C09 scope and remaining evidence](native-cookie-http-conformance-plan.md#c09--browser-paths)
+
+## WebSocket and EventSource across the six document paths
+
+On 2026-12-07 the Android 17 / WebView 145.0.7632.218 and iOS 26.4.1
+builds used for Beacon exercised both streams in the two replacements,
+both initial inherited documents, and the served same-origin grandchild.
+Each channel and document kind used two control/guarded pairs per
+platform, with a fresh store for each of the 80 new captures.
+
+| Observation across both platforms | WebSocket | EventSource |
+| --- | ---: | ---: |
+| Controls opening and reading the tagged message | 20 | 20 |
+| Guarded views reporting an enforcing `connect-src` event | 20 | 20 |
+| Guarded stream receipts at the loopback server | 0 | 0 |
+
+Each control WebSocket completed the WSS upgrade. Each control EventSource
+read the matching event ID. The Android guarded APIs fired `error` before
+open, while the iOS guarded constructors threw `SecurityError`. Each
+guarded event was trusted, belonged to the observed child, and referred to
+the exact target. All 80 registered images decoded. Native cookie
+inventories and guest reads stayed empty.
+
+The original HTTPS log contains 80 image GETs, 20 WSS upgrades and 20
+event-stream GETs. Its 120 rows account for all 120 parsed requests during
+the runs and match the captures by tag. The server remained available for
+at least five seconds after the final probe period. An early Android run
+recorded an Activity relaunch during startup with zero receipts. The
+collector rejected that capture and the measured series used fresh tags
+after boot settled.
+
+Together with the served-child controls, each channel now has 48 captures
+covering six document paths. The evidence concerns SPEC §8 and §9.4 on
+the measured fixture origins, runtimes, fresh stores and observation
+windows.
+[Ordinary child evidence](#beacon-websocket-and-eventsource-in-a-served-child),
+[Original HTTPS log](../experiments/native-cookie-paths-probe/follow-up/results/child-stream-receipts.jsonl),
+[Replay all pairs](../experiments/native-cookie-paths-probe/follow-up/README.md#websocket-and-eventsource-in-inherited-and-nested-documents)
+
+## Cold admission when the matching store record is withheld
+
+On 2026-12-07 Android 17 / WebView 145.0.7632.218 and iOS 26.4.1 each
+ran two control/guarded pairs, with five distinct app processes per
+store. The seed process provisioned a managed record and an IndexedDB
+marker. Two cold controls supplied a different policy and unavailable
+cookie evidence, respectively. A fourth process opened the known store
+under deny and withheld its matching binding from admission. iOS first
+confirmed the original store UUID in the platform list. The reports
+retain both the original binding and the absent value used by the gate.
+
+That process refused all eight stores before any guest load, even with
+an independently observed empty cookie inventory. Both the parsed HTTPS
+counter and the detailed receipt log stayed at their original offsets
+through those eight refusal windows. A fifth process in each sequence
+used the matching record again, verified cookie absence, and read the
+original IndexedDB marker in the admitted child. All eight images
+decoded. Four control fetches reached the server, giving 12 original
+HTTPS receipts for the whole cohort. Both devices and the server stopped.
+
+This C11 evidence concerns test-only loss of the binding presented to the
+gate on the recorded configurations. The fixture retained the store and
+record, with preservation evidenced by the later cold readmission. The
+host's durable registry and interrupted recovery still belong to later
+integration and approval.
+[Original HTTPS log](../experiments/native-cookie-paths-probe/follow-up/results/missing-record-receipts.jsonl),
+[Replay all pairs](../experiments/native-cookie-paths-probe/follow-up/README.md#cold-admission-with-a-withheld-store-record)

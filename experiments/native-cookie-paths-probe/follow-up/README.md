@@ -312,3 +312,145 @@ for platform in android ios; do
   done
 done
 ```
+
+## Beacon after replacing a served child
+
+Use `--channel beacon` with `--document blank-navigation` or
+`--document srcdoc-navigation` on the same loopback fixture. The probe
+records the boolean in the confirmed replacement and observes that
+document for 2.5 seconds. Replay requires a tagged POST with the matching
+body in each control. Each guarded run requires a local enforcing CSP
+event for its target and zero tagged POSTs.
+
+Keep the server log through the end of the collection. The replay checks
+each report's receipts against the raw JSONL for the same run tag, including
+records written after the collector read its snapshot. The source archive
+pins the build inputs for both replacement cases.
+
+```sh
+for platform in android ios; do
+  for child in blank srcdoc; do
+    prefix="results/$platform-$child-replacement-beacon"
+    python3 -B child_network.py "$platform" --document "${child}-navigation" --channel beacon \
+      --receipts-log results/replacement-beacon-receipts.jsonl \
+      "$prefix-first-control.json" "$prefix-first-guarded.json" \
+      "$prefix-repeat-control.json" "$prefix-repeat-guarded.json" || exit 1
+  done
+done
+```
+
+## Beacon in initial inherited documents and a served grandchild
+
+Use `--channel beacon` with `--document blank`, `--document srcdoc`, or
+`--document nested`. The blank capture identifies the `Document` that
+first attached. The srcdoc capture records the inherited origin and the
+entry as its base. The nested capture verifies both frame links before
+and after the call. All three paths use the same archived build inputs
+as the [replacement runs](results/replacement-beacon-sources.zip).
+
+```sh
+for platform in android ios; do
+  for document in blank srcdoc nested; do
+    case "$document" in
+      blank|srcdoc) name="initial-$document" ;;
+      nested) name=nested ;;
+    esac
+    prefix="results/$platform-$name-beacon"
+    python3 -B child_network.py "$platform" --document "$document" --channel beacon \
+      --receipts-log results/initial-and-nested-beacon-receipts.jsonl \
+      "$prefix-first-control.json" "$prefix-first-guarded.json" \
+      "$prefix-repeat-control.json" "$prefix-repeat-guarded.json" || exit 1
+  done
+done
+```
+
+## WebSocket and EventSource in inherited and nested documents
+
+Select `--channel socket` or `--channel eventsource` with one of the five
+document kinds below. A control must open and read the run's message.
+The guarded result must identify the stream refusal and the enforcing
+CSP event in the same document. The server log supplies the independent
+upgrade or event-stream receipt and is shared across these report pairs.
+
+```sh
+for platform in android ios; do
+  for document in blank-navigation srcdoc-navigation blank srcdoc nested; do
+    case "$document" in
+      blank-navigation) name=blank-replacement ;;
+      srcdoc-navigation) name=srcdoc-replacement ;;
+      blank|srcdoc) name="initial-$document" ;;
+      nested) name=nested ;;
+    esac
+    for channel in socket eventsource; do
+      prefix="results/$platform-$name-$channel"
+      python3 -B child_network.py "$platform" --document "$document" --channel "$channel" \
+        --receipts-log results/child-stream-receipts.jsonl \
+        "$prefix-first-control.json" "$prefix-first-guarded.json" \
+        "$prefix-repeat-control.json" "$prefix-repeat-guarded.json" || exit 1
+    done
+  done
+done
+```
+
+## Cold admission with a withheld store record
+
+Select `--missing-record` with `--mode control` or `--mode guarded` on the
+owned fixture. The additional process withholds the matching binding
+from the new admission decision after resolving the existing store. It
+records the actual binding and the empty value used for admission, and
+requires zero guest loads and no new parsed HTTPS requests. The next
+process reads the original binding and IndexedDB marker on the same
+store. Both app processes use the established cookie-policy check.
+
+```sh
+for platform in android ios; do
+  prefix="results/$platform-missing-record"
+  python3 -B child_network.py "$platform" --missing-record \
+    --receipts-log results/missing-record-receipts.jsonl \
+    "$prefix-first-control.json" "$prefix-first-guarded.json" \
+    "$prefix-repeat-control.json" "$prefix-repeat-guarded.json" || exit 1
+done
+```
+
+## Image redirects in replacement documents
+
+Select `blank-navigation-redirects` or `srcdoc-navigation-redirects` to
+run the two registered redirect images in the confirmed replacement.
+Each run requires both first hops, one admitted final hop and a native
+refusal for the other final URL. The verifier uses both the collector's
+image/loader observations and the original HTTPS receipt log.
+
+```sh
+for platform in android ios; do
+  for document in blank srcdoc; do
+    prefix="results/$platform-$document-replacement-redirects"
+    python3 -B child_network.py "$platform" --document "$document-navigation-redirects" \
+      --receipts-log results/replacement-redirect-receipts.jsonl \
+      "$prefix-first-control.json" "$prefix-first-guarded.json" \
+      "$prefix-repeat-control.json" "$prefix-repeat-guarded.json" || exit 1
+  done
+done
+```
+
+## Image redirects in the initial and nested documents
+
+Select `blank-redirects`, `srcdoc-redirects`, or `nested-redirects` to
+run the same registered image controls. The verifier also checks the
+initial document identity, the inherited srcdoc base, or the nested
+document chain, respectively.
+
+```sh
+for platform in android ios; do
+  for document in blank srcdoc nested; do
+    case "$document" in
+      blank|srcdoc) name="initial-$document" ;;
+      nested) name=nested ;;
+    esac
+    prefix="results/$platform-$name-redirects"
+    python3 -B child_network.py "$platform" --document "$document-redirects" \
+      --receipts-log results/initial-and-nested-redirect-receipts.jsonl \
+      "$prefix-first-control.json" "$prefix-first-guarded.json" \
+      "$prefix-repeat-control.json" "$prefix-repeat-guarded.json" || exit 1
+  done
+done
+```

@@ -1,0 +1,24 @@
+{"run": "android-beacon-02980af6-blank-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-beacon-02980af6-blank-first-control", "case": "beacon", "path": "/child-beacon", "method": "POST", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "bodyMatches": true}
+{"run": "android-beacon-02980af6-blank-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-beacon-02980af6-blank-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-beacon-02980af6-blank-repeat-control", "case": "beacon", "path": "/child-beacon", "method": "POST", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "bodyMatches": true}
+{"run": "android-beacon-02980af6-blank-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-beacon-02980af6-srcdoc-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-beacon-02980af6-srcdoc-first-control", "case": "beacon", "path": "/child-beacon", "method": "POST", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "bodyMatches": true}
+{"run": "android-beacon-02980af6-srcdoc-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-beacon-02980af6-srcdoc-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-beacon-02980af6-srcdoc-repeat-control", "case": "beacon", "path": "/child-beacon", "method": "POST", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "bodyMatches": true}
+{"run": "android-beacon-02980af6-srcdoc-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-beacon-02980af6-blank-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-beacon-02980af6-blank-first-control", "case": "beacon", "path": "/child-beacon", "method": "POST", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "bodyMatches": true}
+{"run": "ios-beacon-02980af6-blank-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-beacon-02980af6-blank-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-beacon-02980af6-blank-repeat-control", "case": "beacon", "path": "/child-beacon", "method": "POST", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "bodyMatches": true}
+{"run": "ios-beacon-02980af6-blank-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-beacon-02980af6-srcdoc-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-beacon-02980af6-srcdoc-first-control", "case": "beacon", "path": "/child-beacon", "method": "POST", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "bodyMatches": true}
+{"run": "ios-beacon-02980af6-srcdoc-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-beacon-02980af6-srcdoc-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-beacon-02980af6-srcdoc-repeat-control", "case": "beacon", "path": "/child-beacon", "method": "POST", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "bodyMatches": true}
+{"run": "ios-beacon-02980af6-srcdoc-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}

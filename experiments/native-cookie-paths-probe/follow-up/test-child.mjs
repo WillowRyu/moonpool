@@ -88,10 +88,14 @@ test('blank entry measures the document it attached and detects a same-URL repla
 for (const [kind, channel] of [
   ['blank-navigation', 'fetch'],
   ['blank-navigation', 'xhr'],
+  ['blank-navigation', 'beacon'],
+  ['blank-navigation-redirects', 'fetch'],
   ['srcdoc-navigation', 'xhr'],
+  ['srcdoc-navigation', 'beacon'],
+  ['srcdoc-navigation-redirects', 'fetch'],
 ]) {
   test(`${kind} starts ${channel} only in the marked child's replacement`, async () => {
-    const isSrcdoc = kind === 'srcdoc-navigation';
+    const isSrcdoc = kind.startsWith('srcdoc-navigation');
     const previousMarker = isSrcdoc ? 'before-srcdoc' : 'before-blank';
     const replacementUrl = isSrcdoc ? 'about:srcdoc' : 'about:blank';
     const origin = 'https://mp-child.invalid';
@@ -159,6 +163,9 @@ for (const [kind, channel] of [
     assert.deepEqual(injected, [{ url: replacementUrl, source: script }]);
     assert.equal(replacement.body.dataset.target, target);
     assert.equal(replacement.body.dataset.channel, channel);
+    if (kind.endsWith('-redirects')) {
+      assert.equal(replacement.body.dataset.kind, kind);
+    }
     assert.deepEqual(
       { ...window.c09Navigation },
       {

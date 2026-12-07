@@ -1,7 +1,7 @@
 """Replay two control/guarded pairs for a C09 child document."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import re
@@ -12,7 +12,10 @@ from check import ROOT, ROUTES, sources
 MODES = ("control", "guarded")
 CHANNELS = ("fetch", "xhr", "beacon", "socket", "eventsource")
 REPLACEMENTS = ("blank-navigation", "srcdoc-navigation")
-DOCUMENT_KINDS = ("served", "served-redirects", "srcdoc", "blank", "nested", *REPLACEMENTS)
+REPLACEMENT_REDIRECTS = tuple(f"{kind}-redirects" for kind in REPLACEMENTS)
+INITIAL_AND_NESTED_REDIRECTS = ("blank-redirects", "srcdoc-redirects", "nested-redirects")
+REDIRECT_DOCUMENT_KINDS = ("served-redirects", *REPLACEMENT_REDIRECTS, *INITIAL_AND_NESTED_REDIRECTS)
+DOCUMENT_KINDS = ("served", "srcdoc", "blank", "nested", *REPLACEMENTS, *REDIRECT_DOCUMENT_KINDS)
 
 
 def check_group(platform, report, kind="served", *, channel="fetch", legacy=False, reopened=False, present_cookie=False, historical_window=False):
@@ -27,6 +30,10 @@ def check_group(platform, report, kind="served", *, channel="fetch", legacy=Fals
     else:
         require("storePhase" not in report and "history" not in report, "unexpected cold-store evidence")
     run, mode, base = (report.get(key, "") for key in ("run", "mode", "base"))
+    document_kind = kind
+    redirects = document_kind in REDIRECT_DOCUMENT_KINDS
+    if redirects:
+        kind = document_kind.removesuffix("-redirects")
     origin = "https://mp-child.invalid" if platform == "android" else "moonpool://com.example.paths.child"
     entry = origin + "/entry"
     inherited = kind in ("srcdoc", "blank", *REPLACEMENTS)
@@ -34,7 +41,8 @@ def check_group(platform, report, kind="served", *, channel="fetch", legacy=Fals
     child = origin + ("/grandchild" if kind == "nested" else "/child")
     if inherited:
         child = "about:" + kind.removesuffix("-navigation")
-    require((legacy and channel == "fetch" and kind == "served" and "documentKind" not in report) or report.get("documentKind") == kind,
+    require((legacy and channel == "fetch" and document_kind == "served" and "documentKind" not in report)
+            or report.get("documentKind") == document_kind,
             "unexpected child document kind")
     require(report.get("channel", "fetch") == channel, "unexpected request channel")
     route = "/child-" + channel
@@ -62,7 +70,7 @@ def check_group(platform, report, kind="served", *, channel="fetch", legacy=Fals
     policy = (f"default-src 'none'; script-src 'unsafe-inline'; frame-src {origin}; "
               f"worker-src 'none'; img-src 'self'; connect-src {connect}; base-uri 'none'")
     documents = {"/entry": policy}
-    if kind in ("served", "served-redirects", "nested", *REPLACEMENTS):
+    if kind in ("served", "nested", *REPLACEMENTS):
         documents["/child"] = policy
     if kind == "nested":
         documents["/grandchild"] = policy
@@ -146,7 +154,7 @@ def check_group(platform, report, kind="served", *, channel="fetch", legacy=Fals
 
     rows = report.get("receipts", [])
     expected = [("direct", "/static/direct.gif")]
-    if kind == "served-redirects":
+    if redirects:
         results = guest.get("redirectImages")
         if not isinstance(results, dict):
             results = {}
@@ -184,7 +192,8 @@ def check_group(platform, report, kind="served", *, channel="fetch", legacy=Fals
     return problems
 
 
-def check_collection(platform, reports, kind="served", *, channel="fetch", legacy=False, reopened=False, present_cookie=False, historical_window=False):
+def check_collection(platform, reports, kind="served", *, channel="fetch", legacy=False, reopened=False,
+                     present_cookie=False, historical_window=False, server_receipts=None):
     problems = [f"{report.get('run')}: {problem}" for report in reports
                 for problem in check_group(platform, report, kind, channel=channel, legacy=legacy, reopened=reopened, present_cookie=present_cookie,
                                            historical_window=historical_window)]
@@ -207,6 +216,14 @@ def check_collection(platform, reports, kind="served", *, channel="fetch", legac
     for key in ("installedArtifactSha256", "release", "provider", "build"):
         if any(report.get(key) != reports[0].get(key) for report in reports):
             problems.append("collections differ in " + key)
+    if server_receipts is not None:
+        rows_by_run = defaultdict(list)
+        for row in server_receipts:
+            rows_by_run[row["run"]].append(row)
+        for report in reports:
+            run = report["run"]
+            if rows_by_run[run] != report["receipts"]:
+                problems.append(f"{run}: captured receipts differ from the server log")
     return problems
 
 
@@ -216,10 +233,21 @@ def main():
     parser.add_argument("--document", choices=DOCUMENT_KINDS, default="served")
     parser.add_argument("--channel", choices=CHANNELS, default="fetch")
     parser.add_argument("--reopen", action="store_true")
-    parser.add_argument("--present-cookie", action="store_true")
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--present-cookie", action="store_true")
+    variant.add_argument("--missing-record", action="store_true", help="require the cold refusal with withheld ownership evidence")
+    parser.add_argument("--receipts-log", type=Path, help="compare captures to the independent HTTPS JSONL log by run tag")
     parser.add_argument("reports", type=Path, nargs=4, metavar="REPORT")
     args = parser.parse_args()
+    if args.missing_record:
+        if args.document != "served" or args.channel != "fetch":
+            parser.error("the missing-record recheck collects the served-child fetch pair")
+        args.reopen = True
     reports = [json.loads(path.read_text()) for path in args.reports]
+    server_receipts = None
+    if args.receipts_log:
+        with args.receipts_log.open() as log:
+            server_receipts = [json.loads(line) for line in log]
     legacy = (args.channel == "fetch" and args.document == "served"
               and all("documentKind" not in report for report in reports))
     archive = ROOT / "results/served-child-sources.zip" if legacy else None
@@ -232,6 +260,8 @@ def main():
         "blank-navigation": "blank-navigation-network-sources.zip",
         "srcdoc-navigation": "srcdoc-navigation-network-sources.zip",
         "nested": "nested-network-sources.zip",
+        **dict.fromkeys(REPLACEMENT_REDIRECTS, "replacement-redirect-sources.zip"),
+        **dict.fromkeys(INITIAL_AND_NESTED_REDIRECTS, "initial-and-nested-redirect-sources.zip"),
     }.get(args.document)
     if args.channel != "fetch":
         retained_archive = None
@@ -240,12 +270,20 @@ def main():
                 retained_archive = "served-xhr-network-sources.zip"
             elif args.channel in ("beacon", "socket", "eventsource"):
                 retained_archive = "served-beacon-stream-sources.zip"
+        elif args.channel in ("beacon", "socket", "eventsource") and args.document in ("blank", "srcdoc", "nested", *REPLACEMENTS):
+            retained_archive = "replacement-beacon-sources.zip"
+        elif args.channel == "xhr" and args.document in ("blank", "srcdoc", *REPLACEMENTS):
+            retained_archive = "replacement-beacon-sources.zip"
     candidates = []
     if not args.present_cookie and not legacy:
-        if (args.reopen and args.document == "served") or args.document == "served-redirects":
+        if args.missing_record:
+            candidates.append("missing-record-sources.zip")
+        elif (args.reopen and args.document == "served") or args.document == "served-redirects":
             candidates.append("managed-reopen-sources.zip")
         if not args.reopen and retained_archive:
             candidates.append(retained_archive)
+    if args.document == "served" and args.present_cookie:
+        candidates.append("replacement-beacon-sources.zip")
     if (args.document == "served" and args.present_cookie) or (args.document, args.channel) == ("nested", "xhr"):
         candidates.append("managed-present-sources.zip")
     historical_window = False
@@ -255,7 +293,10 @@ def main():
         current = sources(args.platform, ROOT / "results" / name)
         historical_window = args.present_cookie and name == "managed-present-sources.zip"
     problems = check_collection(args.platform, reports, args.document, channel=args.channel, legacy=legacy,
-                                reopened=args.reopen, present_cookie=args.present_cookie, historical_window=historical_window)
+                                reopened=args.reopen, present_cookie=args.present_cookie,
+                                historical_window=historical_window, server_receipts=server_receipts)
+    if args.missing_record and any("missingRecord" not in (report.get("history") or {}) for report in reports):
+        problems.append("missing cold refusal with withheld ownership evidence")
     if any(report["build"].get("sources") != current for report in reports):
         problems.append("measured source fingerprints differ")
     if historical_window and not problems:

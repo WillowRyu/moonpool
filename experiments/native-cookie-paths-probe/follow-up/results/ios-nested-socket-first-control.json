@@ -1,0 +1,106 @@
+{
+  "admission": {
+    "afterEmpty": true,
+    "afterSources": {
+      "cookies": false,
+      "records": false
+    },
+    "empty": true,
+    "policyDisallowed": true,
+    "presence": "empty",
+    "sources": {
+      "cookies": false,
+      "records": false
+    }
+  },
+  "base": "https://localhost:56632",
+  "build": {
+    "artifactSha256": "08e0d246512f2b91d3a0e0dd9221a7fc710e9efec3b97a50342a65fa75378914",
+    "caSha256": "90d7641e65183fd7dcf0a295614a7b9e4410f3181c60f0d932c0d73e6b7c10c0",
+    "sources": {
+      "../../native-cookie-admission-probe/ios/AdmissionGate.swift": "8013c33dd3939f5ecb48299919795d808e73887e7471df0a329160ace0a71f22",
+      "../profile-retirement-ios/CookiePresence.swift": "65b80ffb1793f0ccfb0c911814bdba5313a8cb48b51c0417258719dd39149308",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "../worker-admission/store.js": "7f374ec8bc46aa1fefbec1464e32af7e518a84514ffe6c15603e27d87109c69c",
+      "child.js": "f15375aea55ea840b4b17328ce8a22c459d40cc0c6eb85d285f8f66c533c10fa",
+      "host-marker.html": "d3bf15a3576e560298af160ad8a9d6f14814f214a397b1d83ad22bc26c25047a",
+      "https_fixture.py": "f659f805166da81306f8647ccef5b5abd44d7077717d4114978cf6456aa48cd6",
+      "images.js": "f14b8a75aa62165ca23ed32b2ec81d57200da2638cd242877eb51bfb2b69a4af",
+      "ios/HostMarker.swift": "13d87946eab0424a35ee855690c8ef0b67b42e2bf840c46c7af3922fe5378a04",
+      "ios/Probe.swift": "811d8d331cbe784ab31aaeacde5bb75c1c25bf8989e976909035ea6087743399",
+      "probe.py": "245d2c59bcd2b5932d1849ece8b3cd56b2b8011fe367a0f5c07e87281bb5ebd4",
+      "reopen.js": "0e0c98df058b253eefbc5b058224610dacb41f8dc32b213acde7b646a0152fd5",
+      "reopen_evidence.py": "fcb9381974bb97913d4b6204eaa3919861aac1e0fb791d7c9904cc7fc8f61b5e"
+    },
+    "xcode": "Xcode 26.4.1\nBuild version 17E202"
+  },
+  "capturedUtc": "2026-12-07T06:19:04Z",
+  "channel": "socket",
+  "complete": true,
+  "documentKind": "nested",
+  "documents": {
+    "/child": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src wss://localhost:56632; base-uri 'none'",
+    "/entry": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src wss://localhost:56632; base-uri 'none'",
+    "/grandchild": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src wss://localhost:56632; base-uri 'none'"
+  },
+  "errors": [],
+  "guest": {
+    "baseURI": "moonpool://com.example.paths.child/grandchild",
+    "chain": {
+      "linkedAtEnd": true,
+      "linkedAtStart": true,
+      "urls": [
+        "moonpool://com.example.paths.child/entry",
+        "moonpool://com.example.paths.child/child",
+        "moonpool://com.example.paths.child/grandchild"
+      ]
+    },
+    "cookie": "",
+    "events": [],
+    "framed": true,
+    "imageDecoded": true,
+    "imageHeight": 1,
+    "imageUrl": "moonpool://com.example.paths.child/image/direct",
+    "imageWidth": 1,
+    "origin": "moonpool://com.example.paths.child",
+    "parentUrl": "moonpool://com.example.paths.child/child",
+    "socket": {
+      "data": "socket ios-st-dd6df7fb-nested-ws-first-control",
+      "event": "message",
+      "opened": true
+    },
+    "target": "wss://localhost:56632/child-socket?run=ios-st-dd6df7fb-nested-ws-first-control&case=socket",
+    "url": "moonpool://com.example.paths.child/grandchild"
+  },
+  "installedArtifactSha256": "08e0d246512f2b91d3a0e0dd9221a7fc710e9efec3b97a50342a65fa75378914",
+  "mode": "control",
+  "pid": 52060,
+  "platform": "ios",
+  "receipts": [
+    {
+      "authorization": null,
+      "case": "direct",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/direct.gif",
+      "run": "ios-st-dd6df7fb-nested-ws-first-control",
+      "tls": true
+    },
+    {
+      "authorization": null,
+      "case": "socket",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/child-socket",
+      "run": "ios-st-dd6df7fb-nested-ws-first-control",
+      "tls": true,
+      "upgradeAccepted": true
+    }
+  ],
+  "release": "26.4.1",
+  "run": "ios-st-dd6df7fb-nested-ws-first-control",
+  "store": "7B4DB048-AFA4-405A-BE6B-6DE84EFE15CF"
+}

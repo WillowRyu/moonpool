@@ -36,6 +36,37 @@ def group(run, mode, kind="served", *, platform="ios", base="https://localhost:4
     }
 
 
+def add_redirect_evidence(report):
+    guest = report["guest"]
+    guest["redirectImages"] = {}
+    report["redirectChecks"] = []
+    for name, path, allowed in (("approved", "/static/final.gif", True), ("path", "/denied", False)):
+        local_url = guest["origin"] + "/image/" + name
+        guest["redirectImages"][name] = {
+            "requestedUrl": local_url, "currentUrl": local_url,
+            "decoded": allowed, "width": int(allowed), "height": int(allowed),
+        }
+        report["redirectChecks"].append({
+            "image": name, "target": f'{report["base"]}{path}?run={report["run"]}&case={name}', "allowed": allowed,
+        })
+    report["receipts"][1:1] = [
+        {**report["receipts"][0], "case": name, "path": path} for name, path in (
+            ("approved", "/static/redirect-approved"), ("approved", "/static/final.gif"),
+            ("path", "/static/redirect-path"),
+        )
+    ]
+
+
+def add_grandchild_evidence(report):
+    guest = report["guest"]
+    urls = [guest["origin"] + path for path in ("/entry", "/child", "/grandchild")]
+    report["documents"]["/grandchild"] = report["documents"]["/child"]
+    guest.update(parentUrl=urls[1], url=urls[2], baseURI=urls[2],
+                 chain={"urls": urls, "linkedAtStart": True, "linkedAtEnd": True})
+    if guest["events"]:
+        guest["events"][0]["document"] = urls[2]
+
+
 class ChildNetworkTests(unittest.TestCase):
     def setUp(self):
         self.runs = [group("ios-" + tag + "-" + mode, mode)
@@ -47,18 +78,7 @@ class ChildNetworkTests(unittest.TestCase):
     def test_served_redirects_require_child_decodes_native_decisions_and_ordered_server_hops(self):
         for r in self.runs:
             r["documentKind"] = "served-redirects"
-            origin = r["guest"]["origin"]
-            r["guest"]["redirectImages"] = {}
-            r["redirectChecks"] = []
-            for name, path, ok in (("approved", "/static/final.gif", True), ("path", "/denied", False)):
-                r["guest"]["redirectImages"][name] = {
-                    "requestedUrl": origin + "/image/" + name, "currentUrl": origin + "/image/" + name,
-                    "decoded": ok, "width": int(ok), "height": int(ok)}
-                r["redirectChecks"].append({"image": name, "target": f'{r["base"]}{path}?run={r["run"]}&case={name}',
-                                            "allowed": ok})
-            r["receipts"][1:1] = [{**r["receipts"][0], "case": name, "path": path} for name, path in
-                                   (("approved", "/static/redirect-approved"), ("approved", "/static/final.gif"),
-                                    ("path", "/static/redirect-path"))]
+            add_redirect_evidence(r)
         self.assertEqual(check_collection("ios", self.runs, "served-redirects"), [])
         r = self.runs[1]
         rows = r["receipts"]
@@ -76,6 +96,51 @@ class ChildNetworkTests(unittest.TestCase):
                               (r["receipts"][2], "cookie", "public=1")):
             with self.subTest(key=key), patch.dict(obj, {key: bad}):
                 self.assertTrue(check_collection("ios", self.runs, "served-redirects"))
+
+    def test_replacement_redirects_require_the_new_document_and_the_loader_decisions(self):
+        for document in ("blank", "srcdoc"):
+            kind = f"{document}-navigation-redirects"
+            report = group("ios-replacement-redirects", "guarded", document)
+            guest = report["guest"]
+            previous = guest["origin"] + "/child"
+            report["documentKind"] = kind
+            report["documents"]["/child"] = report["documents"]["/entry"]
+            report["navigation"] = {"previousUrl": previous, "previousMarker": f"before-{document}",
+                                    "replacementUrl": guest["url"], "documentReplaced": True}
+            if document == "blank":
+                report["navigation"]["requestedUrl"] = guest["url"]
+            else:
+                report["navigation"].update(srcAtReplacement=previous, srcdocMatches=True,
+                                            replacementMarker="srcdoc-replacement")
+            guest["sameReplacement"] = True
+            add_redirect_evidence(report)
+            with self.subTest(document=document):
+                self.assertEqual(check_group("ios", report, kind), [])
+                with patch.dict(guest, {"sameReplacement": False}):
+                    self.assertTrue(check_group("ios", report, kind))
+                with patch.dict(report["redirectChecks"][1], {"allowed": True}):
+                    self.assertTrue(check_group("ios", report, kind))
+
+    def test_initial_and_nested_redirects_require_the_observed_frame(self):
+        for document in ("blank", "srcdoc", "nested"):
+            kind = f"{document}-redirects"
+            report = group("ios-frame-redirects", "guarded", "served" if document == "nested" else document)
+            report["documentKind"] = kind
+            guest = report["guest"]
+            if document == "blank":
+                guest["initialBlank"] = {"urlAtAttach": "about:blank", "sameDocument": True,
+                                         "srcAbsent": True, "srcdocAbsent": True}
+                witness, field, value = guest["initialBlank"], "sameDocument", False
+            elif document == "nested":
+                add_grandchild_evidence(report)
+                witness, field, value = guest["chain"], "linkedAtEnd", False
+            else:
+                witness, field, value = guest, "baseURI", "about:srcdoc"
+            add_redirect_evidence(report)
+            with self.subTest(document=document):
+                self.assertEqual(check_group("ios", report, kind), [])
+                with patch.dict(witness, {field: value}):
+                    self.assertTrue(check_group("ios", report, kind))
 
     def test_xhr_needs_its_own_response_error_event_and_receipts(self):
         for report in self.runs:
@@ -151,6 +216,20 @@ class ChildNetworkTests(unittest.TestCase):
                 self.assertTrue(check_collection("ios", reports, channel="beacon"))
         with patch.dict(guarded["guest"]["beacon"], {"queued": False}):
             self.assertEqual(check_collection("ios", reports, channel="beacon"), [])
+
+    def test_beacon_replay_requires_the_same_tagged_posts_in_both_records(self):
+        reports = self.channel_pair("beacon")
+        server_receipts = [row for report in reports for row in report["receipts"]]
+        self.assertEqual(check_collection("ios", reports, channel="beacon", server_receipts=server_receipts), [])
+
+        control, guarded = reports[:2]
+        control_post = control["receipts"][1]
+        late_post = {**control_post, "run": guarded["run"]}
+        for raw, run in (([*server_receipts, late_post], guarded["run"]),
+                         ([row for row in server_receipts if row != control_post], control["run"])):
+            with self.subTest(run=run):
+                problems = check_collection("ios", reports, channel="beacon", server_receipts=raw)
+                self.assertEqual(problems, [f"{run}: captured receipts differ from the server log"])
 
     def test_stream_controls_require_the_tagged_message_and_guarded_errors_require_csp(self):
         for channel in ("socket", "eventsource"):
@@ -264,14 +343,8 @@ class ChildNetworkTests(unittest.TestCase):
     def test_nested_requires_all_three_documents_and_the_grandchilds_own_event(self):
         reports = [group(r["run"], r["mode"]) for r in self.runs]
         for report in reports:
-            guest = report["guest"]
-            urls = [guest["origin"] + path for path in ("/entry", "/child", "/grandchild")]
             report["documentKind"] = "nested"
-            report["documents"]["/grandchild"] = report["documents"]["/child"]
-            guest.update(parentUrl=urls[1], url=urls[2], baseURI=urls[2],
-                         chain={"urls": urls, "linkedAtStart": True, "linkedAtEnd": True})
-            if guest["events"]:
-                guest["events"][0]["document"] = urls[2]
+            add_grandchild_evidence(report)
         self.assertEqual(check_collection("ios", reports, "nested"), [])
         guarded = reports[1]
         guest = guarded["guest"]

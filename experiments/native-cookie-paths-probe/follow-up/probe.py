@@ -12,8 +12,8 @@ import subprocess
 import time
 
 from check import sha, sources
-from reopen_evidence import phase_failures, seed_failures, write_failures
-from child_network import CHANNELS, DOCUMENT_KINDS, MODES, check_group
+from reopen_evidence import missing_record_failures, phase_failures, seed_failures, write_failures
+from child_network import CHANNELS, DOCUMENT_KINDS, MODES, REDIRECT_DOCUMENT_KINDS, check_group
 from https_fixture import ROOT, TLS_DIR, certificates
 from runner import command, poll
 
@@ -168,16 +168,18 @@ def receipts_since(log, offset, tag, *, audit_denied=False, audit_all=False):
         return [row for row in rows if audit_all or row["run"] == tag or (audit_denied and row["path"] == "/denied")]
 
 
-def run(platform, name, owner_path, mode, kind, channel="fetch", reopen=False, present_cookie=False):
+def run(platform, name, owner_path, mode, kind, channel="fetch", reopen=False, present_cookie=False, missing_record=False):
     tag = f"{platform}-{name}"
     if not re.fullmatch("[a-z0-9-]{1,48}", tag):
         raise ValueError("Invalid run tag")
     target = LOCAL / f"{tag}.json"
     opposite = "guarded" if mode == "control" else "control"
-    reopen = reopen or present_cookie
+    reopen = reopen or present_cookie or missing_record
     phases = (("seed", mode), ("reopen", opposite), ("missing-cookie-result", mode), ("reopen", mode))
     if present_cookie:
         phases += (("write-cookie", mode), ("present-cookie", mode))
+    if missing_record:
+        phases += (("missing-record", mode),)
     if target.exists() or (reopen and any((LOCAL / f"{tag}-{phase}-{m}.json").exists() for phase, m in phases)):
         raise ValueError("Use a fresh run tag")
     metadata = json.loads((LOCAL / f"{platform}-build.json").read_text())
@@ -191,12 +193,12 @@ def run(platform, name, owner_path, mode, kind, channel="fetch", reopen=False, p
     collect = android if platform == "android" else ios
     parsed = TLS_DIR / "parsed-requests.count"
     def launch(requested_mode, phase=None):
-        host_only = phase in ("write-cookie", "present-cookie")
+        host_only = phase in ("write-cookie", "present-cookie", "missing-record")
         parsed_before = parsed.stat().st_size if host_only and parsed.exists() else 0
         offset = log.stat().st_size if log.exists() else 0
         report, installed = collect(owner, tag, port, metadata["artifactSha256"], requested_mode, kind, channel, phase)
         report.update(build=metadata, installedArtifactSha256=installed,
-                      receipts=receipts_since(log, offset, tag, audit_denied=kind == "served-redirects", audit_all=host_only),
+                      receipts=receipts_since(log, offset, tag, audit_denied=kind in REDIRECT_DOCUMENT_KINDS, audit_all=host_only),
                       capturedUtc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
         if host_only:
             report["receiptWindow"] = [offset, log.stat().st_size if log.exists() else 0]
@@ -222,8 +224,15 @@ def run(platform, name, owner_path, mode, kind, channel="fetch", reopen=False, p
         failures = phase_failures(missing, "missing-cookie-result", prior=seed["expectedRecord"], admitted=False)
         if failures or missing.get("recordMatched") is not True:
             raise RuntimeError("Missing-cookie reopening: " + ", ".join(failures))
+        history = {"seed": seed, "refused": refused, "missingCookie": missing}
+        if missing_record:
+            withheld = launch(mode, "missing-record")
+            failures = missing_record_failures(withheld, withheld=seed["expectedRecord"])
+            if failures:
+                raise RuntimeError("Missing-record reopening: " + ", ".join(failures))
+            history["missingRecord"] = withheld
         report = launch(mode, "reopen")
-        report["history"] = {"seed": seed, "refused": refused, "missingCookie": missing}
+        report["history"] = history
         if present_cookie:
             failures = check_group(platform, report, kind, channel=channel, reopened=True)
             if failures:
@@ -261,18 +270,21 @@ def main():
     parser.add_argument("--document", choices=DOCUMENT_KINDS, help="child document for --mode")
     parser.add_argument("--channel", choices=CHANNELS, help="direct child request (default: fetch)")
     parser.add_argument("--reopen", action="store_true", help="provision and cold-reopen a served child store")
-    parser.add_argument("--present-cookie", action="store_true", help="extend managed reopening with a native fixture cookie")
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--present-cookie", action="store_true", help="extend managed reopening with a native fixture cookie")
+    variant.add_argument("--missing-record", action="store_true", help="withhold the matching record during a cold admission")
     parser.add_argument("--owner", type=Path)
     args = parser.parse_args()
     if (args.document or args.channel) and not args.mode:
         parser.error("--document and --channel require --mode")
-    if (args.reopen or args.present_cookie) and (args.action != "run" or not args.mode or args.document not in (None, "served")
+    if (args.reopen or args.present_cookie or args.missing_record) and (args.action != "run" or not args.mode or args.document not in (None, "served")
                         or args.channel not in (None, "fetch")):
         parser.error("managed reopening collects the served-child fetch pair and requires --mode")
     if args.action == "build":
         build(args.platform)
     elif args.run is not None and args.owner is not None:
-        run(args.platform, args.run, args.owner, args.mode, args.document or "served", args.channel or "fetch", args.reopen, args.present_cookie)
+        run(args.platform, args.run, args.owner, args.mode, args.document or "served", args.channel or "fetch",
+            reopen=args.reopen, present_cookie=args.present_cookie, missing_record=args.missing_record)
     else:
         parser.error("run needs a tag and the device owner record")
 

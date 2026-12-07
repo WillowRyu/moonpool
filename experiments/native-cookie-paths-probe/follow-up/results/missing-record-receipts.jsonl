@@ -1,0 +1,12 @@
+{"run": "android-record-e0f63419-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-record-e0f63419-first-control", "case": "fetch", "path": "/child-fetch", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-record-e0f63419-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-record-e0f63419-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-record-e0f63419-repeat-control", "case": "fetch", "path": "/child-fetch", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-record-e0f63419-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-record-e0f63419-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-record-e0f63419-first-control", "case": "fetch", "path": "/child-fetch", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-record-e0f63419-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-record-e0f63419-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-record-e0f63419-repeat-control", "case": "fetch", "path": "/child-fetch", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-record-e0f63419-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}

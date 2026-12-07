@@ -64,6 +64,21 @@ class ReopenedStoreTests(unittest.TestCase):
         del r["history"]["missingCookie"]
         self.assertTrue(reopen_failures(r))
 
+    def test_a_cold_store_without_provenance_refuses_before_loading_or_network(self):
+        cold = collection()
+        refused = deepcopy(cold["history"]["refused"])
+        refused.update(pid=105, storePhase="missing-record", mode=cold["mode"], priorRecord="",
+                       expectedRecord=cold["expectedRecord"], withheldRecord=cold["expectedRecord"],
+                       receiptWindow=[0, 0], parsedRequestWindow=[0, 0])
+        refused["admission"]["presence"] = "empty"
+        cold["history"]["missingRecord"] = refused
+        self.assertEqual(reopen_failures(cold), [])
+
+        for field, value in (("withheldRecord", "another store's record"), ("priorRecord", cold["expectedRecord"]),
+                             ("guestLoads", 1), ("parsedRequestWindow", [0, 1]), ("pid", cold["pid"])):
+            with self.subTest(field=field), patch.dict(refused, {field: value}):
+                self.assertTrue(reopen_failures(cold))
+
     def test_partial_collection_requires_a_new_tag_before_starting_a_process(self):
         import tempfile
         from pathlib import Path

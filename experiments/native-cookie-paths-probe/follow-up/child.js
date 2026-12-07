@@ -1,19 +1,24 @@
 (async () => {
   const target = document.body.dataset.target;
   const channel = document.body.dataset.channel ?? 'fetch';
+  const documentKind = document.body.dataset.kind;
+  const redirects = documentKind?.endsWith('-redirects');
+  const kind = redirects ? documentKind.replace(/-redirects$/, '') : documentKind;
   // In these cases the parent installs the probe into the observed child document.
   if (window === parent) {
     const source = document.currentScript.textContent;
     function startProbe(child) {
       child.body.dataset.target = target;
       child.body.dataset.channel = channel;
+      if (redirects) {
+        child.body.dataset.kind = documentKind;
+      }
       const script = child.createElement('script');
       script.textContent = source;
       child.body.append(script);
     }
 
     const frame = document.createElement('iframe');
-    const kind = document.body.dataset.kind;
     if (kind === 'blank-navigation' || kind === 'srcdoc-navigation') {
       const usesSrcdoc = kind === 'srcdoc-navigation';
       const previousMarkerId = usesSrcdoc ? 'before-srcdoc' : 'before-blank';
@@ -83,7 +88,7 @@
   }
   let chain;
   let stillLinked;
-  if (document.body.dataset.kind === 'nested') {
+  if (kind === 'nested') {
     const entry = window.top.document;
     const middle = parent.document;
     const outerFrame = parent.frameElement;
@@ -146,7 +151,7 @@
   }
   const direct = await decodeImage('direct');
   let redirectImages;
-  if (document.body.dataset.kind === 'served-redirects') {
+  if (redirects) {
     redirectImages = { approved: await decodeImage('approved'), path: await decodeImage('path') };
   }
   function readXhr() {

@@ -40,6 +40,7 @@ import org.json.JSONTokener;
 public final class FollowupActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private static final String COOKIE_URL = "https://cookie-witness.invalid/preserved/";
+    private static final String REDIRECT_SUFFIX = "-redirects";
     private static final Map<String, String> REPLACEMENT_URLS = Map.of(
         "blank-navigation", "about:blank", "srcdoc-navigation", "about:srcdoc");
     private final AtomicBoolean recreated = new AtomicBoolean();
@@ -50,7 +51,7 @@ public final class FollowupActivity extends Activity {
     private String storePhase, storeScript;
     private final ConcurrentLinkedQueue<String> workerRequests = new ConcurrentLinkedQueue<>();
     private StaticImages remote;
-    private String mode, documentKind, channel, childScript, requestTarget;
+    private String mode, documentKind, baseDocumentKind, channel, childScript, requestTarget;
     private final ConcurrentLinkedQueue<JSONObject> redirectChecks = new ConcurrentLinkedQueue<>();
     private final Map<String, String> documents = new ConcurrentHashMap<>();
 
@@ -65,6 +66,8 @@ public final class FollowupActivity extends Activity {
         storePhase = getIntent().getStringExtra("storePhase");
         documentKind = getIntent().getStringExtra("document");
         if (documentKind == null) documentKind = "served";
+        baseDocumentKind = documentKind.endsWith(REDIRECT_SUFFIX)
+            ? documentKind.substring(0, documentKind.length() - REDIRECT_SUFFIX.length()) : documentKind;
         channel = getIntent().getStringExtra("channel");
         if (channel == null) channel = "fetch";
         base = getIntent().getStringExtra("base");
@@ -152,14 +155,14 @@ public final class FollowupActivity extends Activity {
         String policy = childPolicy();
         String body = "<body data-kind='" + documentKind + "' data-channel='" + channel + "' data-target='" + requestTarget.replace("&", "&amp;") + "'><script>" + childScript + "</script>";
         if ("/entry".equals(path)) {
-            switch (documentKind) {
-                case "served", "served-redirects", "nested" -> body = "<iframe src='/child'></iframe>";
+            switch (baseDocumentKind) {
+                case "served", "nested" -> body = "<iframe src='/child'></iframe>";
                 case "srcdoc" -> body = "<iframe srcdoc=\"" + android.text.TextUtils.htmlEncode("<!doctype html>" + body) + "\"></iframe>";
             }
-        } else if ("/child".equals(path) && "nested".equals(documentKind)) {
+        } else if ("/child".equals(path) && "nested".equals(baseDocumentKind)) {
             body = "<iframe src='/grandchild'></iframe>";
-        } else if (REPLACEMENT_URLS.containsKey(documentKind)) {
-            String marker = "srcdoc-navigation".equals(documentKind) ? "before-srcdoc" : "before-blank";
+        } else if (REPLACEMENT_URLS.containsKey(baseDocumentKind)) {
+            String marker = "about:srcdoc".equals(REPLACEMENT_URLS.get(baseDocumentKind)) ? "before-srcdoc" : "before-blank";
             body = "<p id='" + marker + "'>Before navigation</p>";
         }
         if (storePhase != null) {
@@ -189,7 +192,7 @@ public final class FollowupActivity extends Activity {
             web.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     if (mode != null && !request.isForMainFrame()
-                            && request.getUrl().toString().equals(REPLACEMENT_URLS.get(documentKind))) return false;
+                            && request.getUrl().toString().equals(REPLACEMENT_URLS.get(baseDocumentKind))) return false;
                     return !local(request.getUrl());
                 }
 
@@ -207,11 +210,11 @@ public final class FollowupActivity extends Activity {
                     String path = url.getEncodedPath();
                     if (mode != null) {
                         boolean document = "/entry".equals(path) || "/child".equals(path)
-                            || ("nested".equals(documentKind) && "/grandchild".equals(path));
+                            || ("nested".equals(baseDocumentKind) && "/grandchild".equals(path));
                         if (document && url.toString().equals(origin + path)) {
                             return childDocument(path);
                         }
-                        boolean registeredRedirect = "served-redirects".equals(documentKind)
+                        boolean registeredRedirect = documentKind.endsWith(REDIRECT_SUFFIX)
                             && ("/image/approved".equals(path) || "/image/path".equals(path));
                         if (!url.toString().equals(origin + path)
                                 || (!"/image/direct".equals(path) && !registeredRedirect)) return denied();
@@ -235,7 +238,7 @@ public final class FollowupActivity extends Activity {
                     try {
                         String name = path.substring("/image/".length());
                         byte[] image = remote.get(name, (next, permitted) -> {
-                            if ("served-redirects".equals(documentKind)) {
+                            if (documentKind.endsWith(REDIRECT_SUFFIX)) {
                                 redirectChecks.add(object("image", name, "target", next.toString(), "allowed", permitted));
                             }
                         });
@@ -338,7 +341,10 @@ public final class FollowupActivity extends Activity {
         var prefs = getSharedPreferences("child-store-evidence", MODE_PRIVATE);
         String binding = storePhase == null ? "" : String.join("\n", "owned-v1", profileName, origin,
             childPolicy(), report.getString("release"), report.getInt("sdk") + "/" + report.getString("provider"));
-        String prior = storePhase == null ? "" : prefs.getString(profileName, "");
+        String observedRecord = storePhase == null ? "" : prefs.getString(profileName, "");
+        boolean withholdRecord = "missing-record".equals(storePhase);
+        String prior = withholdRecord ? "" : observedRecord;
+        if (withholdRecord) report.put("withheldRecord", observedRecord);
         boolean matching = !prior.isEmpty() && prior.equals(binding);
         boolean workerReady = true;
         if (storePhase != null) {
@@ -424,14 +430,14 @@ public final class FollowupActivity extends Activity {
         } else if (loads[0] != 1) {
             throw new IllegalStateException("Image admission refused");
         }
-        if (mode != null && REPLACEMENT_URLS.containsKey(documentKind)) {
+        if (mode != null && REPLACEMENT_URLS.containsKey(baseDocumentKind)) {
             report.put("navigation", observe(page, "c09Navigation"));
         }
-        String frame = "nested".equals(documentKind) ? "frames[0]?.frames[0]" : "frames[0]";
+        String frame = "nested".equals(baseDocumentKind) ? "frames[0]?.frames[0]" : "frames[0]";
         String observation = mode == null ? "c09Images" : frame + "?.c09Child";
         report.put("guest", observe(page, observation));
         if (mode != null) report.put("documents", new JSONObject(documents));
-        if ("served-redirects".equals(documentKind)) report.put("redirectChecks", new JSONArray(redirectChecks));
+        if (documentKind.endsWith(REDIRECT_SUFFIX)) report.put("redirectChecks", new JSONArray(redirectChecks));
         admission.put("afterEmpty", main(() -> !cookies.hasCookies()));
         main(() -> { destroy(page); return null; });
         if (storePhase != null) report.put("workerRequests", new JSONArray(workerRequests));
@@ -502,7 +508,7 @@ public final class FollowupActivity extends Activity {
         try {
             if (mode != null) report.put("mode", mode).put("documentKind", documentKind).put("channel", channel);
             if (storePhase != null) {
-                if (!java.util.Set.of("seed", "reopen", "missing-cookie-result", "write-cookie", "present-cookie").contains(storePhase) || mode == null
+                if (!java.util.Set.of("seed", "reopen", "missing-cookie-result", "missing-record", "write-cookie", "present-cookie").contains(storePhase) || mode == null
                         || !"served".equals(documentKind) || !"fetch".equals(channel)) {
                     throw new IllegalArgumentException("Invalid store phase or case");
                 }
@@ -518,7 +524,7 @@ public final class FollowupActivity extends Activity {
             profileName = (storePhase == null ? "c09-follow-up-" : "c09-owned-") + run;
             if (mode != null) {
                 if (!"control".equals(mode) && !"guarded".equals(mode)) throw new IllegalArgumentException("Invalid mode");
-                if (!java.util.Set.of("served", "served-redirects", "srcdoc", "blank", "nested").contains(documentKind) && !REPLACEMENT_URLS.containsKey(documentKind)) {
+                if (!java.util.Set.of("served", "srcdoc", "blank", "nested").contains(baseDocumentKind) && !REPLACEMENT_URLS.containsKey(baseDocumentKind)) {
                     throw new IllegalArgumentException("Invalid child document");
                 }
                 origin = "https://mp-child.invalid";

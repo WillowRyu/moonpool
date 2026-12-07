@@ -72,13 +72,14 @@ def phase_failures(r, phase, *, prior, admitted, historical_window=False):
     verdict = "host-write" if phase == "write-cookie" else ("allow" if admitted else "refuse")
     require(r.get("verdict") == verdict
             and type(r.get("guestLoads")) is int and r["guestLoads"] == int(admitted), "wrong admission or load count")
-    if phase in ("write-cookie", "present-cookie"):
+    if phase in ("write-cookie", "present-cookie", "missing-record"):
         window = r.get("receiptWindow")
         require(isinstance(window, list) and len(window) == 2 and all(type(n) is int and n >= 0 for n in window)
                 and window[0] == window[1], "server log changed during a host-only phase")
-        if not historical_window:
+        if not historical_window or phase == "missing-record":
             headers = r.get("parsedRequestWindow")
-            require(isinstance(headers, list) and len(headers) == 2 and all(type(n) is int and n > 0 for n in headers)
+            minimum = 0 if phase == "missing-record" else 1
+            require(isinstance(headers, list) and len(headers) == 2 and all(type(n) is int and n >= minimum for n in headers)
                     and headers[0] == headers[1], "missing or changed parsed-request counter during a host-only phase")
     if not admitted:
         require(r.get("documents") == {} and r.get("receipts") == [] and "guest" not in r and "workers" not in r,
@@ -98,6 +99,14 @@ def seed_failures(seed):
             or "before" not in child or child["before"] is not None or seed.get("recorded") is not True
             or seed.get("receipts") != [] or "guest" in seed):
         issues.append("invalid provisioning witness")
+    return issues
+
+
+def missing_record_failures(refused, *, withheld):
+    issues = phase_failures(refused, "missing-record", prior="", admitted=False)
+    if (not withheld or refused.get("withheldRecord") != withheld or refused.get("expectedRecord") != withheld
+            or (refused.get("admission") or {}).get("presence") != "empty"):
+        issues.append("missing refusal caused only by the withheld matching store record")
     return issues
 
 
@@ -149,6 +158,13 @@ def reopen_failures(cold, *, present_cookie=False, historical_window=False):
             or missing.get("mode") != cold.get("mode") or missing.get("recordMatched") is not True):
         issues.append("wrong matched or mismatched policy control")
     phases = (seed, refused, missing, cold)
+    if "missingRecord" in history:
+        missing_record = history["missingRecord"]
+        if not isinstance(missing_record, dict) or missing_record.get("mode") != cold.get("mode"):
+            issues.append("wrong missing-record control")
+        else:
+            issues += missing_record_failures(missing_record, withheld=prior)
+            phases += (missing_record,)
     if present_cookie:
         writer, present = history.get("cookieWriter"), history.get("presentCookie")
         if not isinstance(writer, dict) or not isinstance(present, dict):

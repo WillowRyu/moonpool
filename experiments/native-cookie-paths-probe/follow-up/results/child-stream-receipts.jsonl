@@ -1,0 +1,120 @@
+{"run": "android-st-dd6df7fb-blank-nav-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-blank-nav-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-blank-nav-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-nav-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-nav-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-blank-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-blank-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-blank-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-srcdoc-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-srcdoc-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-srcdoc-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-nested-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "android-st-dd6df7fb-nested-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "android-st-dd6df7fb-nested-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-blank-nav-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-blank-nav-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-nav-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-nav-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-blank-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-blank-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-blank-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-srcdoc-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-srcdoc-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-srcdoc-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-ws-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-ws-first-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-nested-ws-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-ws-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-ws-repeat-control", "case": "socket", "path": "/child-socket", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true, "upgradeAccepted": true}
+{"run": "ios-st-dd6df7fb-nested-ws-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-es-first-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-es-first-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-es-first-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-es-repeat-control", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-es-repeat-control", "case": "eventsource", "path": "/child-eventsource", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}
+{"run": "ios-st-dd6df7fb-nested-es-repeat-guarded", "case": "direct", "path": "/static/direct.gif", "method": "GET", "host": "localhost", "cookie": "", "authorization": null, "tls": true}

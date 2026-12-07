@@ -102,6 +102,11 @@ final class StaticImages: NSObject, URLSessionTaskDelegate, WKNavigationDelegate
 }
 
 private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigation"]
+private let redirectSuffix = "-redirects"
+
+private func baseDocumentKind(_ kind: String) -> String {
+    kind.hasSuffix(redirectSuffix) ? String(kind.dropLast(redirectSuffix.count)) : kind
+}
 
 @MainActor final class ImageScheme: NSObject, WKURLSchemeHandler {
     private let origin: String
@@ -111,6 +116,7 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
 
     private let policy: String?
     private let documentKind: String
+    private let baseKind: String
     private let channel: String
     private let storeFixture: (phase: String, script: String)?
     private let requestTarget: String
@@ -122,6 +128,7 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
         self.storeFixture = storeFixture
         self.channel = channel
         self.documentKind = documentKind
+        self.baseKind = baseDocumentKind(documentKind)
         self.policy = policy
         self.requestTarget = requestTarget
         self.origin = origin
@@ -146,10 +153,10 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
             return
         }
         if let policy {
-            let isImage = url.path == "/image/direct" || (documentKind == "served-redirects"
+            let isImage = url.path == "/image/direct" || (documentKind.hasSuffix(redirectSuffix)
                 && ["/image/approved", "/image/path"].contains(url.path))
             let allowedPath = isImage || ["/entry", "/child"].contains(url.path)
-                || (documentKind == "nested" && url.path == "/grandchild")
+                || (baseKind == "nested" && url.path == "/grandchild")
             guard url.absoluteString == origin + url.path, allowedPath else {
                 task.didFailWithError(URLError(.unsupportedURL))
                 return
@@ -158,18 +165,18 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
                 let target = requestTarget.replacingOccurrences(of: "&", with: "&amp;")
                 var body = "<body data-kind='\(documentKind)' data-channel='\(channel)' data-target='\(target)'><script>\(script)</script>"
                 if url.path == "/entry" {
-                    switch documentKind {
+                    switch baseKind {
                     case "srcdoc":
                         let attribute = ("<!doctype html>" + body).replacingOccurrences(of: "&", with: "&amp;")
                             .replacingOccurrences(of: "\"", with: "&quot;")
                         body = "<iframe srcdoc=\"\(attribute)\"></iframe>"
-                    case "served", "served-redirects", "nested": body = "<iframe src='/child'></iframe>"
+                    case "served", "nested": body = "<iframe src='/child'></iframe>"
                     default: break
                     }
-                } else if documentKind == "nested" && url.path == "/child" {
+                } else if baseKind == "nested" && url.path == "/child" {
                     body = "<iframe src='/grandchild'></iframe>"
-                } else if replacementKinds.contains(documentKind) {
-                    let marker = documentKind == "srcdoc-navigation" ? "before-srcdoc" : "before-blank"
+                } else if replacementKinds.contains(baseKind) {
+                    let marker = baseKind == "srcdoc-navigation" ? "before-srcdoc" : "before-blank"
                     body = "<p id='\(marker)'>Before navigation</p>"
                 }
                 if let storeFixture {
@@ -205,7 +212,7 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
                 checks.append(["image": name, "target": next.absoluteString, "allowed": permitted])
             }
             guard !Task.isCancelled, active.removeValue(forKey: key) != nil else { return }
-            if documentKind == "served-redirects" { redirectChecks.append(contentsOf: checks) }
+            if documentKind.hasSuffix(redirectSuffix) { redirectChecks.append(contentsOf: checks) }
             if let bytes { finish(task, url, "image/gif", bytes) }
             else { task.didFailWithError(URLError(.resourceUnavailable)) }
         }
@@ -359,7 +366,8 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
             }
             guard ["fetch", "xhr", "beacon", "socket", "eventsource"].contains(channel) else { throw URLError(.badURL) }
             guard mode == nil || mode == "control" || mode == "guarded" else { throw URLError(.badURL) }
-            guard ["served", "served-redirects", "srcdoc", "blank", "nested"].contains(documentKind) || replacementKinds.contains(documentKind) else { throw URLError(.badURL) }
+            let baseKind = baseDocumentKind(documentKind)
+            guard ["served", "srcdoc", "blank", "nested"].contains(baseKind) || replacementKinds.contains(baseKind) else { throw URLError(.badURL) }
             let scriptFile = mode == nil ? "images.js" : "child.js"
             let script = try String(contentsOf: files.appendingPathComponent(scriptFile), encoding: .utf8)
             let origin = "moonpool://com.example.paths." + (mode == nil ? run : "child")
@@ -372,7 +380,7 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
             var prior = ""
             var storeFixture: (phase: String, script: String)?
             if let storePhase {
-                guard ["seed", "reopen", "missing-cookie-result", "write-cookie", "present-cookie"].contains(storePhase), mode != nil, documentKind == "served", channel == "fetch"
+                guard ["seed", "reopen", "missing-cookie-result", "missing-record", "write-cookie", "present-cookie"].contains(storePhase), mode != nil, documentKind == "served", channel == "fetch"
                 else { throw URLError(.badURL) }
                 if seedStore {
                     guard !FileManager.default.fileExists(atPath: recordURL.path) else { throw URLError(.cannotCreateFile) }
@@ -386,7 +394,11 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
                     report["registeredStorePresent"] = present
                     guard present else { throw NSError(domain: "RegisteredStoreMissing", code: 1) }
                     storeID = uuid
-                    prior = binding
+                    if storePhase == "missing-record" {
+                        report["withheldRecord"] = binding
+                    } else {
+                        prior = binding
+                    }
                 }
                 storeFixture = (storePhase, try String(contentsOf: files.appendingPathComponent("reopen.js"), encoding: .utf8))
             }
@@ -488,10 +500,10 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
                     return
                 }
             }
-            if mode != nil && replacementKinds.contains(documentKind) {
+            if mode != nil && replacementKinds.contains(baseKind) {
                 report["navigation"] = try await observe(web, result: "window.c09Navigation")
             }
-            let frame = documentKind == "nested" ? "window.frames[0]?.frames[0]" : "window.frames[0]"
+            let frame = baseKind == "nested" ? "window.frames[0]?.frames[0]" : "window.frames[0]"
             let result = mode == nil ? "window.c09Images" : frame + "?.c09Child"
             let observation = try await observe(web, result: result)
             let after = await sources(store)
@@ -500,7 +512,7 @@ private let replacementKinds: Set<String> = ["blank-navigation", "srcdoc-navigat
                 report["worker"] = ["state": observation["serviceWorker"] as? Bool == false ? "unsupported" : "unverified"]
             } else {
                 report["documents"] = loader.documents
-                if documentKind == "served-redirects" { report["redirectChecks"] = loader.redirectChecks }
+                if documentKind.hasSuffix(redirectSuffix) { report["redirectChecks"] = loader.redirectChecks }
             }
             report["admission"] = ["empty": empty, "presence": String(describing: presence), "policyDisallowed": disallowed, "sources": before,
                                     "afterEmpty": !after.values.contains(true), "afterSources": after]

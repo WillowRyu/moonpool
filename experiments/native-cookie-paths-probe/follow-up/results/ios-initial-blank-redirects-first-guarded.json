@@ -1,0 +1,153 @@
+{
+  "admission": {
+    "afterEmpty": true,
+    "afterSources": {
+      "cookies": false,
+      "records": false
+    },
+    "empty": true,
+    "policyDisallowed": true,
+    "presence": "empty",
+    "sources": {
+      "cookies": false,
+      "records": false
+    }
+  },
+  "base": "https://localhost:64790",
+  "build": {
+    "artifactSha256": "d07614fb37da6b11d50910aaa32711d489c75902055570e1fe8d2661484e1617",
+    "caSha256": "90d7641e65183fd7dcf0a295614a7b9e4410f3181c60f0d932c0d73e6b7c10c0",
+    "sources": {
+      "../../native-cookie-admission-probe/ios/AdmissionGate.swift": "8013c33dd3939f5ecb48299919795d808e73887e7471df0a329160ace0a71f22",
+      "../profile-retirement-ios/CookiePresence.swift": "65b80ffb1793f0ccfb0c911814bdba5313a8cb48b51c0417258719dd39149308",
+      "../runner.py": "439ef65ae90e184e29e210e400fb8b92a0d5fc2a3daf141624772d72d2ab725c",
+      "../server.py": "8db268a6cde87e594df453dfe3c84b953fa37fd47c0d8e8ba59977fce2b261ac",
+      "../worker-admission/store.js": "7f374ec8bc46aa1fefbec1464e32af7e518a84514ffe6c15603e27d87109c69c",
+      "child.js": "aa54c30f05032d4e86cddd7e098ff6951440a3369c80a1b7ea15c5ee37e719de",
+      "host-marker.html": "d3bf15a3576e560298af160ad8a9d6f14814f214a397b1d83ad22bc26c25047a",
+      "https_fixture.py": "f659f805166da81306f8647ccef5b5abd44d7077717d4114978cf6456aa48cd6",
+      "images.js": "f14b8a75aa62165ca23ed32b2ec81d57200da2638cd242877eb51bfb2b69a4af",
+      "ios/HostMarker.swift": "13d87946eab0424a35ee855690c8ef0b67b42e2bf840c46c7af3922fe5378a04",
+      "ios/Probe.swift": "a040f13e5e1f830cf7e08cea16aa49b6ce8af55a56a6b894b5dd043cde865fab",
+      "probe.py": "834ddd47945ec14e5dc4dce58a6d76aa1612211095ca7747902eaf832b6bda0a",
+      "reopen.js": "0e0c98df058b253eefbc5b058224610dacb41f8dc32b213acde7b646a0152fd5",
+      "reopen_evidence.py": "06a81ceeb5948aa9df3c99563544fee7d9d251aa6c6340ba98a1dc50a2c9e5a3"
+    },
+    "xcode": "Xcode 26.4.1\nBuild version 17E202"
+  },
+  "capturedUtc": "2026-12-07T07:15:46Z",
+  "channel": "fetch",
+  "complete": true,
+  "documentKind": "blank-redirects",
+  "documents": {
+    "/entry": "default-src 'none'; script-src 'unsafe-inline'; frame-src moonpool://com.example.paths.child; worker-src 'none'; img-src 'self'; connect-src 'none'; base-uri 'none'"
+  },
+  "errors": [],
+  "guest": {
+    "baseURI": "moonpool://com.example.paths.child/entry",
+    "cookie": "",
+    "events": [
+      {
+        "blocked": "https://localhost:64790/child-fetch?run=ios-frames-b8a0c2df-blank-first-guarded&case=fetch",
+        "directive": "connect-src",
+        "disposition": "enforce",
+        "document": "about",
+        "localTarget": true,
+        "trusted": true
+      }
+    ],
+    "fetch": "rejected",
+    "framed": true,
+    "imageDecoded": true,
+    "imageHeight": 1,
+    "imageUrl": "moonpool://com.example.paths.child/image/direct",
+    "imageWidth": 1,
+    "initialBlank": {
+      "sameDocument": true,
+      "srcAbsent": true,
+      "srcdocAbsent": true,
+      "urlAtAttach": "about:blank"
+    },
+    "origin": "moonpool://com.example.paths.child",
+    "parentUrl": "moonpool://com.example.paths.child/entry",
+    "redirectImages": {
+      "approved": {
+        "currentUrl": "moonpool://com.example.paths.child/image/approved",
+        "decoded": true,
+        "height": 1,
+        "requestedUrl": "moonpool://com.example.paths.child/image/approved",
+        "width": 1
+      },
+      "path": {
+        "currentUrl": "moonpool://com.example.paths.child/image/path",
+        "decoded": false,
+        "height": 0,
+        "requestedUrl": "moonpool://com.example.paths.child/image/path",
+        "width": 0
+      }
+    },
+    "target": "https://localhost:64790/child-fetch?run=ios-frames-b8a0c2df-blank-first-guarded&case=fetch",
+    "url": "about:blank"
+  },
+  "installedArtifactSha256": "d07614fb37da6b11d50910aaa32711d489c75902055570e1fe8d2661484e1617",
+  "mode": "guarded",
+  "pid": 5811,
+  "platform": "ios",
+  "receipts": [
+    {
+      "authorization": null,
+      "case": "direct",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/direct.gif",
+      "run": "ios-frames-b8a0c2df-blank-first-guarded",
+      "tls": true
+    },
+    {
+      "authorization": null,
+      "case": "approved",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/redirect-approved",
+      "run": "ios-frames-b8a0c2df-blank-first-guarded",
+      "tls": true
+    },
+    {
+      "authorization": null,
+      "case": "approved",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/final.gif",
+      "run": "ios-frames-b8a0c2df-blank-first-guarded",
+      "tls": true
+    },
+    {
+      "authorization": null,
+      "case": "path",
+      "cookie": "",
+      "host": "localhost",
+      "method": "GET",
+      "path": "/static/redirect-path",
+      "run": "ios-frames-b8a0c2df-blank-first-guarded",
+      "tls": true
+    }
+  ],
+  "redirectChecks": [
+    {
+      "allowed": true,
+      "image": "approved",
+      "target": "https://localhost:64790/static/final.gif?run=ios-frames-b8a0c2df-blank-first-guarded&case=approved"
+    },
+    {
+      "allowed": false,
+      "image": "path",
+      "target": "https://localhost:64790/denied?run=ios-frames-b8a0c2df-blank-first-guarded&case=path"
+    }
+  ],
+  "release": "26.4.1",
+  "run": "ios-frames-b8a0c2df-blank-first-guarded",
+  "store": "CD66638C-9C48-4746-9675-27B6A9CA89B3"
+}
