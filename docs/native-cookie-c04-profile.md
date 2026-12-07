@@ -266,11 +266,12 @@ matching IP in its `__Host-` check. [6265bis prefix matching](https://datatracke
 
 ### D7 — Secure and SameSite under the service context
 
-Under the first-party service context, every service URL is HTTPS. Apply
-`Secure` to prefix and `SameSite=None` validation. Parse `SameSite`
+Under the approved first-party service context (SPEC §8.7), every service URL
+is HTTPS. Apply `Secure` to prefix and `SameSite=None` validation. Parse `SameSite`
 case-insensitively as `Strict`, `Lax` or `None`. Use the default mode for an
 absent or unrecognized value. Reject `SameSite=None` without `Secure`. All
-accepted modes are eligible in this service context.
+accepted modes are eligible in this service context, subject to the applicable
+cookie matching rules and explicit omit.
 [Contract §2](native-cookie-http-contract.md#2-authority-ownership-and-request-context)
 
 ### D8 — Cookie header order and form

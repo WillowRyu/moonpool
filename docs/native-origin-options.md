@@ -1,11 +1,12 @@
 # Native scheme/origin discussion
 
 Date: 2026-10-27
-Status: Discussion note, not an accepted ADR or SPEC amendment.
+Status: Historical discussion. [SPEC §8](../SPEC.md#8-origin-and-isolation)
+records the platform origin mapping approved on 2026-12-07.
 Updated: 2026-11-02. T22–T27 are complete; T28 now has a concrete
 [contract proposal](native-origin-contract.md) and proposed
-[ADR 0026](adr/0026-bind-native-origins-loaders-and-bootstrap.md). Neither is
-approved as a final contract. The selected direction now has
+[ADR 0026](adr/0026-bind-native-origins-loaders-and-bootstrap.md). At that stage
+both were awaiting approval. The selected direction gained
 [supplementary namespace/store/cookie evidence](native-origin-contract-verification.md),
 including a measured iOS startup-order limit; final contract review remains.
 The maintainer subsequently required cookie parity and preferred a common

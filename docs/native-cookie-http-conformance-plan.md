@@ -9,7 +9,7 @@ The iOS retained-cookie failure, the full corpus and final contract approval rem
 the iOS `Basic` 401 parity item was closed by committing the first response.
 This accompanies the [proposed contract](native-cookie-http-contract.md) and
 [ADR 0027](adr/0027-unify-cookie-sessions-through-async-native-http.md).
-It neither accepts a contract nor establishes native conformance. SPEC is unchanged.
+It tracks evidence for the common cookie/HTTP contract and its approval.
 
 The subsequent [accepted admission baseline and recovery draft](native-cookie-store-admission.md)
 adds reviewable subcases for C09–C12: whole-partition presence, preserved non-cookie
@@ -54,23 +54,39 @@ platforms. The full C09 boundary remains open.
 
 ## 1. Review outcome and decisions still required
 
-The async SDK direction and Android/iOS parity requirement are already recorded.
-The following concrete consequences still need final contract approval. Proposed
-behavior is an oracle for a future isolated experiment, not an existing SDK API.
+The maintainer approved the common async service and cookie interface for
+Android and iOS on 2026-12-07. It builds on the accepted store admission,
+transport and cookie-parser decisions. The C01–C12 fixture results below
+inform the remaining contract work. T29/T31 retain the public schemas and
+failure semantics.
 
-| Existing behavior / constraint | Proposed behavior to review | Consequence and remaining evidence |
+| Existing behavior / constraint | Interface direction and details to review | Consequence and remaining evidence |
 | --- | --- | --- |
-| Browser cookie support differs in retained Android/iOS probes | Both guest WebViews have ineffective cookie writes and empty reads; native app-owned jars handle sessions | Legacy document.cookie code must migrate. C09/C10 must establish isolated suppression before this can be promised |
-| The current capability set has no native HTTP client | Explicit http grant plus host-approved HTTPS origins; native first-party service context | Browser CORS/SameSite filtering is not reproduced. C01/C05 prove authorization and host credential separation; no host login reuse |
-| No native credentials/redirect defaults exist | Include cookies by default; omit suppresses both send and store; return 3xx without following | Existing Fetch defaults and redirect login flows require adaptation. C02/C06/C12 measure the supported subset |
-| Portal/provider data can outlive a document | One app jar shared across Portals; app-wide reset fences old writes; session cookies end on host-process restart | Closing a Portal is not logout. C07/C08/C11 separate document, session and server lifetimes |
-| Current providers map throws to fixed -32603 | Typed provider outcomes for proposed native errors, plus explicit request/result schemas | T29/T31/T35 must define the public boundary. A native exception is not a working -32007 response |
+| Browser cookie support differs in retained Android/iOS probes | Both guest WebViews have ineffective cookie writes and empty reads. The app-owned native jar handles service sessions | `document.cookie` callers migrate to the SDK. C09/C10 show bounded suppression and host locality. Store and writer ownership still require integration |
+| The current capability set has no native HTTP client | An explicit HTTP grant and host-approved HTTPS origins authorize native service requests. SPEC §8.7 derives first-party cookie context from the trusted registration | C01/C05 measure dispatch authorization, the fixture request context and host credential isolation |
+| Native credentials and redirect behavior need a portable default | Include cookies by default, omit both sending and storing when requested, and return 3xx for explicit client handling | Fetch credentials and redirect login call sites need adaptation. C02/C06/C12 cover these behaviors in the fixture clients |
+| Portal and native session lifetimes are separate | One app jar is shared across Portals. An app-wide reset fences older writes, and session cookies end on host-process restart | C07/C08/C11 cover warm sharing, reset and fresh in-memory processes. T48 owns persistent restoration |
+| Current providers map throws to fixed -32603 | Typed provider outcomes plus explicit request/result schemas | T29/T31/T35 define the public schema, error projection and pending-call behavior |
 
 This touches **SPEC §9.1–§9.7**, particularly credential separation, dispatch
 authorization, asynchronous operation and schema validation. Service registration
 restricts an existing grant; it never grants a capability by itself. Preserve
 §4.2 validation order, §4.5 timeouts and §4.6/§4.7 first-settlement behavior.
-The current §8 scheme requirement and §6.3 capability set remain normative.
+The platform origin mapping in §8 and capability set in §6.3 remain normative.
+
+### Accepted common interface
+
+The portable profile uses the app's native cookie jar, a host grant and an
+approved HTTPS service for targeted operations. It provides explicit omit,
+manual redirects and a separate app-wide session reset. WebView cookie
+suppression follows the accepted admission baseline. Clients using browser
+sessions migrate through an explicit adapter at their request boundary.
+
+The [C12 native client evidence](native-cookie-c04-broker-verification.md#c12-shared-javascript-client-calls-both-native-brokers)
+and [failure controls](native-cookie-c04-broker-verification.md#c12-stops-after-a-broker-failure)
+show the migration consequences in both native fixtures. T48 governs durable
+restoration and the [integration gates](#evidence-needed-after-the-bounded-fixture-review)
+govern real Portal support.
 
 The first technical uncertainty is suppression without collateral effects.
 Android's [CookieManager reference](https://developer.android.com/reference/android/webkit/CookieManager#setAcceptCookie(boolean))
@@ -251,12 +267,35 @@ corpus on both adapters and retained the fixture observations.
 ### C05 — Service context and authorization
 
 Run the same approved requests from each physical guest scheme with Strict,
-Lax, default and valid None cookies. The proposed first-party service context
+Lax, default and valid None cookies. The approved first-party service context
 selects the same cookies. Deny foreign service origins, insecure targets and
 guest-supplied context claims without a server hit. Require an explicit grant
 even where the server would allow browser CORS; absence of CORS permission does
 not revoke granted native authority. Test distinct ports for service authorization
 without treating cookie ports as jar partitions. H's credentials never appear.
+
+#### Accepted C05 native service-session context
+
+The maintainer approved the context on 2026-12-07. SPEC §8.7 derives each
+granted request's first-party cookie context from the app's trusted HTTPS
+service registration. `Strict`, `Lax`, default and valid `None` cookies are
+eligible under the app jar's matching rules. Explicit omit excludes sending
+and storing cookies. The guest's WebView origin, navigation or claims cannot
+select the context. Each explicit request after a redirect needs its own
+service authorization and context.
+[SPEC §8.7](../SPEC.md#87-native-service-cookie-context),
+[ADR 0027 decision](adr/0027-unify-cookie-sessions-through-async-native-http.md#accepted-native-service-session-context--2026-12-07)
+
+Offline replay passes the eight C05 broker cases and eight planned C05 service
+arrivals per platform. The compared outcomes, cookie headers and jar effects
+agree. The fixtures cover accepted cookie modes, insecure or unapproved targets
+and guest-provided context claims. The paired 71-case broker suites and shared
+C04 corpus also pass. These isolated brokers use synthetic Portal owners. The
+actual guest origins, bridge and dispatch checks remain T42/T43 integration
+tests. T29 owns public schemas and error mapping, and T31 owns pending-work
+semantics.
+[C05 broker cases](native-http-broker-verification.md#what-the-63-cases-establish),
+[Paired C04 and broker replay](native-cookie-c04-broker-verification.md#reproduce-and-scope)
 
 ### C06 — Redirects and HTTP status
 
@@ -316,13 +355,14 @@ trust even though its resource request receives no broker cookie. Test initial
 execution and an existing owned store; an empty fresh store alone cannot pass.
 Unavailable features are labeled unsupported, not silently marked tested.
 
-#### Common frame policy draft
+#### Accepted C09 frame and worker policy
 
-Proposed for C09 review on 2026-12-04. The draft concerns SPEC §8 and
-§9. The normative §8 origin is `moonpool://<mini-app-id>/`. The
-measurements use that scheme on iOS and the synthetic HTTPS candidate
-on Android. [Current origin requirement](../SPEC.md#8-origin-and-isolation),
-[Native origin proposal](adr/0026-bind-native-origins-loaders-and-bootstrap.md)
+The maintainer approved this policy on 2026-12-07 and SPEC §8.4 records it.
+SPEC §8 assigns a stable local HTTPS origin on Android and the exact
+`moonpool://<mini-app-id>/` origin on iOS. The frame measurements used a
+synthetic HTTPS origin on Android and an app custom-scheme origin on iOS.
+[SPEC §8.4](../SPEC.md#84-native-frame-and-worker-policy),
+[Native frame and worker decision](adr/0026-bind-native-origins-loaders-and-bootstrap.md#accepted-native-frame-and-worker-policy--2026-12-07)
 
 The trusted loader selects the exact origin from the app's registration
 and supplies these directives in the enforcing CSP response on the entry
@@ -337,11 +377,11 @@ parent-created and parent-replaced `about:blank` and `srcdoc` cases while
 the child inherits the admitted origin and effective policy. Refuse
 `blob:` and `data:` frames under the explicit origin policy. Apply the
 worker restriction from first execution, including after a document
-change. Keep the native loader and navigation guards bound to the same
-app registration. Under the native origin proposal, same-origin frames
-share the app's trust and direct bridge admission requires the bound
-main frame. [Loader proposal](native-origin-contract.md#3-loader-confinement-and-network-separation),
-[Navigation and bridge proposal](native-origin-contract.md#4-navigation-and-bootstrap-authority)
+change. Bind this policy to the same trusted app registration used by the
+approved local loader and native navigation guards. Same-origin frames share
+the app's trust. Direct bridge admission requires the bound main frame.
+[Local loader rule](../SPEC.md#83-native-local-package-loader),
+[Native sender and navigation requirements](../SPEC.md#9-security-requirements)
 
 Apply the accepted store admission sequence before permitting guest
 execution. Cookie deny and verified cookie absence must be established
@@ -351,6 +391,17 @@ have supplied cached content without reaching the native entry loader,
 so that eligibility check matters before the first response can take
 effect. [Accepted admission rule](native-cookie-store-admission.md#3-admission-sequence-and-shared-ownership),
 [Retained registration evidence](native-cookie-paths-follow-up-verification.md#retained-registration-on-android)
+
+Offline replay passes four report pairs per platform for the literal frame
+origin, initial inherited documents and both document replacements. The iOS
+`'self'` comparison also replays, and Android's retained managed profiles pass
+12 cold admission checks. These are fixture observations. T38/T39 must verify
+pre-execution enforcement across every document type and eligible existing
+store in each claimed configuration. Remote resource requests and native
+writer ownership retain their separate verification gates.
+[Explicit frame origin results](ios-local-document-frames-verification.md#explicit-frame-source-follow-up),
+[Inherited frame results](native-inherited-frames-verification.md#measured-results),
+[Cold admission controls](native-worker-prevention-verification.md#existing-store-evidence-follow-up)
 
 #### Retained frame evidence
 
@@ -490,15 +541,107 @@ XHR receipts.
 The later `about:blank` navigation, initial `about:blank` and initial
 `srcdoc` also passed two XHR pairs per platform. Together with the
 ordinary, nested and replaced-srcdoc cases this covers the six documented
-XHR paths. The next bounded comparison measures Beacon in the two
-replaced children using tagged POST receipts and local enforcing events.
+XHR paths.
 [Inherited XHR measurements and coverage](native-cookie-paths-follow-up-verification.md#xhr-coverage-across-the-six-document-paths)
 
-The following checks extend these results before policy approval.
+Beacon passed two pairs per platform in both the `about:blank` and
+`about:srcdoc` replacements. All 16 calls returned `true`. Each control
+delivered one tagged POST with the matching body. Each guarded replacement
+recorded a trusted local `connect-src` event and had zero tagged POSTs in
+the original HTTPS log.
+[Replacement Beacon measurements](native-cookie-paths-follow-up-verification.md#beacon-after-replacing-a-served-child)
+
+The initial blank and srcdoc documents and the served grandchild also
+passed two Beacon pairs per platform. The 24 new captures complete Beacon
+measurements for all six document paths. All 24 calls returned `true`.
+The fixture received the 12 control POSTs and zero guarded POSTs. Each
+guarded document reported a matching local enforcing event.
+[Full Beacon document coverage](native-cookie-paths-follow-up-verification.md#beacon-coverage-across-the-six-document-paths)
+
+WebSocket and EventSource added 80 captures in the two replacements, the
+two initial inherited documents and the served grandchild. Each channel
+now has 48 captures across the same six document paths as XHR and Beacon.
+The 40 new controls read tagged messages. The 40 new guarded views
+reported local enforcing events and produced zero stream receipts.
+[Full stream document coverage](native-cookie-paths-follow-up-verification.md#websocket-and-eventsource-across-the-six-document-paths)
+
+The native image redirect policy also passed on both platforms in the
+`about:blank` and `srcdoc` replacements. All 16 approved final images
+decoded. All 16 denied final URLs were refused by the native loader and
+absent from the original server log.
+[Replacement image redirect evidence](native-cookie-paths-follow-up-verification.md#native-image-redirects-in-replacement-documents)
+
+The two initial inherited documents and the served grandchild add 24
+captures and 108 independently recorded requests, with zero denied
+final-hop arrivals. Native image redirects therefore have paired
+evidence across the same six fixture paths as XHR and the streaming APIs.
+[Initial and nested image redirect evidence](native-cookie-paths-follow-up-verification.md#native-image-redirects-in-the-initial-and-nested-documents)
+
+#### Accepted C09 registered remote image policy
+
+The maintainer approved the registered image policy on 2026-12-07. SPEC §8.5
+permits fixed local image names at the Portal's exact registered origin.
+The host selects image targets from its trusted per-app registry. Image routes
+are distinct from package routes and package misses still fail locally under
+SPEC §8.3. [SPEC §8.5](../SPEC.md#85-native-routes-for-registered-remote-images),
+[ADR 0029](adr/0029-check-static-resource-redirects-in-the-native-probe.md#accepted-native-remote-image-policy--2026-12-07)
+
+The dedicated native image client disables automatic redirects, ambient
+credentials, cookies and caching. It checks the scheme, host, port and exact
+encoded path before every request, including each redirect hop. Only approved
+image bytes and an image media type are delivered at the local name. Upstream
+`Set-Cookie` never enters the WebView or a native session.
+
+Offline replay passes 48 captures across the six document paths and checks 216
+recorded HTTPS receipts. Of these, 180 are also matched against the separate
+server logs for the replacement, initial inherited and nested paths. Requests
+for approved final images reach the server and the images decode. Denied final
+URLs have no server receipts. The earlier native static redirect pair also
+replays. These are image fixtures. T38/T39 still verify registered route
+separation, response handling and credential isolation in the integrated
+loader. Direct WebView connection and form policy and other resource types
+retain their respective gates.
+[Served child](native-cookie-paths-follow-up-verification.md#native-image-redirects-in-a-served-child),
+[Replacement documents](native-cookie-paths-follow-up-verification.md#native-image-redirects-in-replacement-documents),
+[Initial and nested documents](native-cookie-paths-follow-up-verification.md#native-image-redirects-in-the-initial-and-nested-documents)
+
+#### Accepted C09 direct WebView connection and form policy
+
+The maintainer approved this policy on 2026-12-07. SPEC §8.6 requires the
+native host to install and verify enforcement before guest execution on each
+admitted path. Block direct remote WebView requests from Fetch, XMLHttpRequest,
+Beacon, WebSocket and EventSource, and block off-origin form requests before
+sending them. Same-app packages and registered image routes remain available.
+Remote service APIs use an explicit native grant and host-approved HTTPS
+origins. SPEC §9.2 governs native navigation and system-browser handoff.
+[SPEC §8.6](../SPEC.md#86-native-webview-connections-and-forms),
+[ADR 0027 decision](adr/0027-unify-cookie-sessions-through-async-native-http.md#accepted-native-webview-connection-and-form-policy--2026-12-07)
+
+All 240 archived channel captures replayed across six document paths on the
+two measured configurations, with 360 HTTPS receipts accounted for by
+permitted connection controls and registered image loads. Each guarded direct
+channel was refused without a matching server receipt. The older baseline
+records three guarded main-document form attempts per platform, one each
+on initial load, reload and recreation. All six report `form-action` and
+zero form receipts. The baseline verifier still reports its six historical
+image-redirect failures. The image-route follow-up verifies those paths
+through the separate native image client.
+
+T38/T39 retain integrated enforcement, including eligible existing stores and
+successful local controls. T44/T45 retain form and redirect navigation coverage
+with positive target-server controls. T42/T43 prove the expressly granted
+native service path in the integrated host. The evidence does not select a
+new public API or establish whole-profile support on unmeasured devices.
+[Initial form and navigation baseline](native-cookie-paths-verification.md#guest-and-control-behavior),
+[Six-document XHR coverage](native-cookie-paths-follow-up-verification.md#xhr-coverage-across-the-six-document-paths),
+[Six-document Beacon coverage](native-cookie-paths-follow-up-verification.md#beacon-coverage-across-the-six-document-paths),
+[Six-document stream coverage](native-cookie-paths-follow-up-verification.md#websocket-and-eventsource-across-the-six-document-paths)
+
+The following checks extend these results toward integrated C09 acceptance.
 
 | Remaining area | Evidence to collect |
 | --- | --- |
-| Other document and network cases | Exercise the resource policy from the measured inherited documents and extend child network coverage across the C09 channel matrix. XHR has paired evidence for all six documented paths. Extend Beacon coverage to the two replacement cases. |
+| Other document and network cases | Exercise further resource and navigation paths through the integrated loader. XHR, Beacon, WebSocket, EventSource and the registered image redirects have paired evidence for all six documented paths on fresh stores. |
 | Redirect and native navigation handling | The two same-host image redirects are measured in the ordinary child. Verify foreign frame and new-window handling with native lifecycle and loader observations during integration. [Redirect follow-up](native-cookie-paths-follow-up-verification.md#static-redirects), [Native navigation gates](native-origin-contract.md#6-proposed-spec-edits-and-acceptance-gates) |
 | Existing stores and production ownership | Use the cold cookie-present and two unknown-evidence controls alongside the eligible reopenings. Keep fixture ownership limits explicit. Establish the actual adapter and host writer boundary at T38/T39 and T56. [Managed store evidence](native-worker-prevention-verification.md#existing-store-evidence-follow-up), [Host ownership review](native-writer-ownership-verification.md#acceptance-evidence-for-t38t39-and-t56) |
 
@@ -539,6 +682,18 @@ admission installs the guest policies and after A retires. Independent
 server receipts confirm each control sends only its own values.
 [Host locality evidence](ios-profile-retirement-verification.md#host-and-unrelated-webview-controls-during-retirement)
 
+Two more runs per platform supply an invalid A3 policy readback to the
+gate while the real native deny and empty observations are retained. In
+all four runs A retires, B and H/U retain their original documents and A's
+data survives. H/U delivery matches 24 HTTPS receipts.
+[Invalid-policy locality evidence](ios-profile-retirement-verification.md#retirement-when-the-a3-policy-readback-is-invalid)
+
+Two iOS runs also inject a disagreement between the gate's cookie
+records and list inputs. The native policy and both actual empty
+observations remain recorded. A alone retires, with twelve HTTPS
+receipts confirming H/U continuity.
+[Cookie-source disagreement evidence](ios-profile-retirement-verification.md#retirement-when-the-a3-cookie-sources-disagree)
+
 The Android owner-order experiment serializes the coordinated test writer
 and admission. One trial holds the writer through the first guest
 observation. The other holds admission until the native write completes,
@@ -565,6 +720,29 @@ bridge exists is host-local; it is not fabricated as a guest RPC response.
 No intentional app crash or first-WebKit-call enumeration control is part of this
 plan. Product size/eviction limits remain T53 work.
 
+The managed-store follow-up supplied no matching binding during cold
+admission on eight owned stores. Both runtimes observed empty cookie
+inventories and refused before guest load with zero new parsed HTTPS
+requests. A later process used the original binding to read the original
+marker. This is a test-only omission of the binding for a known store.
+[Cold ownership-evidence refusal](native-cookie-paths-follow-up-verification.md#cold-admission-when-the-matching-store-record-is-withheld)
+
+The paired broker follow-up injects a failed in-memory jar replacement for
+A. The old response is fenced, and new and queued A requests produce no
+arrivals. A's cookie APIs and a newly bound same-app Portal receive the
+fixed failure, while B and the host retain their cookies. This verifies
+the fixture's fail-closed behavior. Durable recovery and the native
+public error contract still require their respective follow-up work.
+[Reset failure evidence](native-cookie-c04-broker-verification.md#c11-reset-failure-closes-the-affected-broker-session)
+
+The broker lifetime control uses two processes per owned device and
+the same installed artifact. Both cookie classes survive Portal
+rebinding within the original in-memory owner. A fresh in-memory owner
+in the next process starts with an empty jar. Persistence across a
+restart remains a T48 prerequisite and renderer-loss evidence belongs
+to the native lifecycle integration.
+[Volatile owner lifetime evidence](native-cookie-c04-broker-verification.md#c11-cookie-scope-across-portal-rebinding-and-process-starts)
+
 ### C12 — Developer migration
 
 Use a small fixture API client with an injected async request function: login,
@@ -579,6 +757,48 @@ forbidden network paths must not reach the server. Do not promise a JS exception
 for legacy cookie writes: silent no-op is the proposed raw behavior. A clear
 development diagnostic can explain unsupported use; it is not an enforcement
 mechanism or a transparent fallback.
+
+The shared fixture client replays the retained Android and iOS broker
+outcomes in Node through an injected async call. The replay covers a
+login and authenticated read, an HTTP 404, a manual 302 and a session
+reset. It requires the corresponding positive HTTPS receipts and zero
+arrivals at the redirect target. The live guest-to-native adapter and
+library compatibility remain integration evidence.
+[Fixture client replay](../experiments/native-http-broker-probe/README.md#developer-migration-replay)
+
+The live fixture runs that client against both native brokers from
+JavaScriptSandbox and JavaScriptCore. The executed script hashes match.
+The two native captures show login, profile, 404, manual 302, reset and
+an unauthenticated read afterward. Independent receipts confirm both
+cookie delivery and the absence of a redirect follow-up. The fixture
+driver checks each call against the fixed scenario. Actual Portal
+integration and named-library compatibility remain open.
+[Native client evidence](native-cookie-c04-broker-verification.md#c12-shared-javascript-client-calls-both-native-brokers)
+
+Both native runtimes also ran the profile body failure and failed reset
+controls. With a fixed error from the broker, the shared client finishes
+with zero pending calls and the original service log has zero follow-up
+requests in either control.
+[Client failure evidence](native-cookie-c04-broker-verification.md#c12-stops-after-a-broker-failure)
+
+### Evidence needed after the bounded fixture review
+
+| Area | Retained evidence | Remaining dependency |
+| --- | --- | --- |
+| C01–C08 broker behavior | Both isolated clients pass the shared suite and the C04 corpus. | Repeat through the approved dispatch and provider paths in T42/T43. |
+| C09/C10 guest and host isolation | Six fixture document paths and paired host, store, and writer controls. | Integrated resource and navigation handling in T38/T39 and T44/T45, and the actual host's writer ownership at T56. |
+| C11 lifetime and failure | Stale work fencing, failed resets, cold admission refusal, Portal rebinding and fresh volatile owners across process starts. | Public error and pending-work semantics at T29/T31, renderer-loss integration, and durable restoration at T48. |
+| C12 migration | One script with the same digest invokes both native brokers under the fixture driver. | Guest Portal transport and live application adapter, then any named-library compatibility claim. |
+
+SPEC §8 records the platform origin mapping, guest WebView store binding, iOS
+store startup, local package loading, the C09 frame, worker, registered image,
+connection and form policies, and the C05 native service cookie context.
+SPEC §9.2 records the approved native navigation rules.
+ADR 0027 records the common interface approved on 2026-12-07. Public contract
+details and the remaining native host rules retain their respective gates.
+The native roadmap scopes real-device, version and integrated acceptance evidence.
+[Proposed SPEC edits and approval](native-origin-contract.md#6-proposed-spec-edits-and-acceptance-gates),
+[Native roadmap](native-implementation-plan.md#scope-and-completion-levels)
 
 ## 5. Suppression feasibility checkpoint and stop conditions
 

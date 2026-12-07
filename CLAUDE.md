@@ -34,8 +34,37 @@ and do not change them without explicit maintainer approval.
   release; not retrofittable.
 - **Never expose host credentials to a mini app.** No session tokens, cookies,
   or API keys cross the bridge.
-- **Origin is `moonpool://<mini-app-id>/`.** Never `file://`. Changing this
-  breaks stored data for every deployed mini app.
+- **Native origins follow the stable platform mapping in `SPEC.md` §8.**
+  Android uses locally intercepted `https://mp-<key>.invalid/` and iOS
+  uses `moonpool://<mini-app-id>/`. Never `file://`. Changing an existing
+  app's origin re-keys its stored data.
+- **Native guest WebView stores are persistent and app-specific.** Bind the
+  store to the exact app id and validate it before guest loading under
+  `SPEC.md` §8.2. A missing or conflicting existing binding blocks loading.
+  On iOS, follow the verified startup sequence before enumerating identified
+  stores under §8.2.1.
+- **Native hosts verify each bridge sender.** Check the active Portal's WebView,
+  exact registered origin, and main frame using callback metadata before kernel
+  delivery under `SPEC.md` §9.1.
+- **Native local loaders stay inside the registered app's package.** Bind the
+  loader to its exact origin and trusted root, verify the file it reads, and
+  fail local requests locally under `SPEC.md` §8.3.
+- **Native document navigation is guarded before guest load.** Enforce the
+  registered origin and retire the affected Portal on forbidden navigation
+  under `SPEC.md` §9.2. A system-browser handoff can preserve the Portal only
+  under that section's external-link rule.
+- **Native executable documents use the frame and worker policy.** Deliver
+  the enforcing response policy from the trusted loader and verify the
+  assigned guest store's eligibility before loading under `SPEC.md` §8.4.
+- **Registered remote images use separate native routes.** Check every
+  HTTPS hop and keep cookies and session credentials out of image requests
+  under `SPEC.md` §8.5.
+- **Native WebView connections and forms follow the request policy.** Install
+  it before guest execution. Remote service APIs use an explicitly granted
+  native client under `SPEC.md` §8.6.
+- **Native cookie context comes from trusted service registration.** Select
+  cookies for the exact app and approved HTTPS service origin under
+  `SPEC.md` §8.7.
 
 ## Out of scope for v0
 

@@ -1,10 +1,11 @@
 # T28 — Common native cookie and HTTP contract proposal
 
 Date: 2026-11-03
-Status: Design proposal for [ADR 0027](adr/0027-unify-cookie-sessions-through-async-native-http.md).
-The maintainer requires Android/iOS parity and prefers the common async API,
-subject to review of developer compatibility. No runtime, public API, manifest
-scope or SPEC change is implemented. This concerns SPEC §3, §6–§9.
+Status: The maintainer approved the common async native cookie and HTTP
+interface for Android and iOS on 2026-12-07. [ADR 0027](adr/0027-unify-cookie-sessions-through-async-native-http.md)
+records the accepted interface and its boundaries. The remaining native host
+contract and detailed public method, scope and error schemas are in review.
+This concerns SPEC §3, §6–§9.
 
 **Accepted amendments, 2026-11-03:** after [native HTTP transport evidence](native-http-transport-verification.md), the maintainer accepted
 one cookie pipeline (§4), OS behavior for HTTP authentication challenges (§5) and commit at header delivery (§5) as
@@ -14,7 +15,9 @@ what its limit does to `HttpOnly` (§4), and committing the first response of an
 On 2026-11-11 the maintainer selected the D2-A public-suffix and exact-IP rules, the D3-B cookie identity, the D4-A path rule,
 the D5 expiry rules including the 400-day lifetime cap, the D6 prefix rules, D8 header ordering and D9 attribute handling (§4).
 On 2026-11-13 the maintainer accepted ASCII-only whitespace in the line split (§4) and canonical request hosts (§2).
-Other clauses remain proposed.
+The December 7 decision accepts the common interface with host-approved HTTPS
+services, one native jar per app, explicit omit, manual redirects and app-wide
+session reset. The exact API and integrated gates below define the follow-up work.
 
 ## 1. Required outcome and compatibility
 
@@ -24,8 +27,8 @@ Do not offer Android-only raw cookies while describing iOS unavailability as an
 acceptable implementation difference. A configuration is unsupported until both
 adapters pass the same contract vectors; no platform-default fallback.
 
-The proposed surface is a native service client. It retains asynchronous bridge
-calls and does not promise the complete browser Fetch/cookie environment.
+The accepted direction is an asynchronous native service client. Its supported
+request adapter features will be specified as part of the public contract.
 
 | Developer's situation | Migration and promise |
 | --- | --- |
@@ -103,15 +106,15 @@ processing belongs to this broker. Never modify application-global native settin
 sentences while a host has set a global `CookieHandler` or `Authenticator`. [OkHttp](native-http-okhttp-verification.md) ignored
 both when measured, so the maintainer accepted OkHttp, pinned to 5.5.1, as a design direction; see [ADR 0027](adr/0027-unify-cookie-sessions-through-async-native-http.md).
 
-**Native service-session context:** an initial request to an approved service
-origin is treated as that service's first-party native transaction. Derive this
-context from trusted registration, not from the guest's physical .invalid or
-moonpool URL, a request-body flag, or claimed top-level navigation. This makes
-the supported context identical on both platforms. Strict/Lax/default cookies
-are eligible within this context; browser SameSite CSRF filtering is not reproduced.
-Permission and service authorization are the boundary. This is a deliberate
-proposal requiring review, not a statement that arbitrary browser cross-site
-cookies work or a way to reuse host login state.
+**Accepted native service-session context (2026-12-07).** Treat each explicitly
+granted request to an approved HTTPS service as a first-party native service
+transaction. Derive context from the trusted registration for that app and
+service origin. The physical guest URL, navigation and request-body flags
+carry no context authority. Select only the app's cookies that meet the matching
+rules, including `Strict`, `Lax`, default and valid `None`. Explicit omit
+suppresses sending and storing cookies. An explicitly requested redirect target
+requires fresh service authorization and context. [SPEC §8.7](../SPEC.md#87-native-service-cookie-context),
+[Accepted C05 rule](native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context)
 
 Native networking does not silently become subject to browser CORS. This profile
 uses explicitly granted native HTTP authority. CORS headers do not decide SDK
@@ -284,16 +287,17 @@ records successful refusal for prepared ordinary/hidden-cookie cases and matchin
 controlled callback traces on both platforms. It does not establish complete iOS
 partitioned inventory, actual writer exclusion or a production admission adapter.
 
-The managed profile routes session/API requests through the SDK. Block remote
-WebView fetch/XHR/connect and form submission before enabling a guest, while
-retaining same-app local resources. Separately approved remote static resources
-have no broker cookies attached to their WebView resource requests. A permitted
+The managed profile routes session and API requests through the SDK. SPEC §8.6
+blocks direct remote WebView connections and off-origin forms before sending
+requests, while retaining same-app local resources. SPEC §8.5 covers delivery of
+registered remote images through a credential-free native client. A permitted
 remote script/module executes in the app's realm and can invoke its granted SDK
 methods; executable resources therefore join app trust. Existing origin/frame
 containment still applies. CSP alone is not proof of
 every network path: workers, cached registrations, frames, redirects and initial
 script timing need actual platform negatives. Do not claim that arbitrary tokens
 in a guest's URL/body can be recognized or prevented as credentials.
+[Accepted C09 connection and form policy](native-cookie-http-conformance-plan.md#accepted-c09-direct-webview-connection-and-form-policy)
 
 This reduces the chance that code works only on Android. It also makes the
 migration cost explicit: libraries using their own global browser requests or

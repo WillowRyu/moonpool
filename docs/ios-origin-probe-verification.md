@@ -26,9 +26,10 @@ supports further custom-scheme investigation on iOS, not full SPEC §8 conforman
 No guest-callable native message handler, Moonpool dispatcher/provider or privileged
 kernel is installed. Navigation is intentionally permitted among the fixed test
 apps and loopback controls to observe it. SPEC §9.1 message authentication and
-§9.2 containment remain unimplemented here; navigation sourceFrame metadata is
-not a substitute for per-message authentication. T25/T26 and the explicit T28
-origin/loader contract decision remain necessary before native SDK loaders.
+§9.2 containment remain unimplemented here. Navigation source-frame metadata
+describes navigation actions. T28 subsequently adopted native sender and local
+package loader requirements. The integrated loader and navigation evidence
+remain T39 and T45 work.
 
 ## Environment and ownership
 

@@ -5,11 +5,10 @@ Status: Supplementary research complete for the recorded configurations; final
 contract review/approval remains. This report does not amend SPEC or establish
 production native SDK conformance. T28 is not yet marked complete.
 
-The maintainer has since required equal cookie behavior on Android/iOS. The
-[common cookie/HTTP design](native-cookie-http-contract.md) is a new proposal.
-This report measures the prior WebView-cookie configuration, not its native
-broker, equal cookie suppression or server-observed API-session behavior. Keep
-these original results; new conformance gates remain open before T28 completion.
+The maintainer subsequently approved the common async interface in the
+[cookie/HTTP design](native-cookie-http-contract.md). These measurements cover
+the earlier WebView-cookie configuration. The native broker, cookie suppression
+and server-observed API sessions have separate conformance gates.
 
 
 The maintainer selected the [T28 proposal](native-origin-contract.md) for bounded
@@ -134,9 +133,13 @@ minimum targets are not product minimum-OS or broad provider support promises.
 | O05 shared remote origin | First-party cookie partitions for A/B/synthetic host and controlled persistence | No server-header receipt, guest cross-origin fetch/ITP or real host-auth integration |
 | O06 failures | Modeled unsupported/lost/conflicting registration tests; actual Android misuse and iOS startup failures | No real unsupported Android provider or old iOS target; no production recovery/durability claim |
 
-These results support the selected design in the recorded configuration, with the
-iOS startup limitation attached. Final contract approval remains necessary before
-SPEC/CLAUDE.md changes or T28 completion. O07–O10 stay with their planned tasks.
+These results support the origin and store rules adopted in SPEC §8 and §8.2
+within the recorded configurations. SPEC §8.2.1 requires a verified iOS startup
+sequence before store enumeration, and T39 verifies it in the integrated loader.
+Further changes for remaining native resource coverage and bootstrap require
+approval before T28 can close. O07–O10 stay with their planned tasks, including
+integrated verification of the local loader, native sender and navigation rules
+adopted in SPEC §8.3, §3.1 and §9.1–§9.2.
 
 ## Interpretation boundaries
 
@@ -148,11 +151,11 @@ policy, authenticated APIs or host session transfer. No actual host credentials
 enter any probe store. HTTP caching is not a cookie delivery receipt.
 
 The local research resolvers deliberately allow public foreign app frame bytes
-to measure browser origin enforcement. That exception is not the proposed
-production per-Portal loader. O07 loader confinement, O08 production sender
-admission, O09 integrated navigation and O10 document/pending semantics remain
-their existing T29–T45 gates. Website profiles are data partitions, not a claim
-of independent OS processes, fault recovery or storage durability under power loss.
+to measure browser origin enforcement. SPEC §8.3 requires the integrated loader
+to refuse local package requests for other apps. O07 loader confinement, O08
+production sender admission, O09 integrated navigation and O10 document/pending
+semantics remain their existing T29–T45 gates. Website profiles are data partitions,
+not a claim of independent OS processes, fault recovery or storage durability under power loss.
 
 ## Reproduction
 

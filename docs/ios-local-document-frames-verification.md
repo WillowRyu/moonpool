@@ -106,9 +106,9 @@ worker refusal. The explicit origin runs record a frame refusal with
 zero child starts. All three runs use separate identified stores.
 [iOS same-app self comparison](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-local-document-frames-explicit-origin-self.json)
 
-The explicit-origin runs cover the tested local frame paths under SPEC
-§8 and §9. The common generated-document policy and remaining C09
-browser paths stay open for the production design.
+The explicit-origin runs cover the tested local frame paths now governed
+by SPEC §8.4. Integrated enforcement for generated documents and existing
+stores remains T38/T39 work, alongside the remaining C09 browser paths.
 [iOS explicit source report](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-local-document-frames-explicit-origin.json),
 [iOS repeat](../experiments/native-cookie-paths-probe/local-document-frames-ios/results/ios-local-document-frames-explicit-origin-repeat.json),
 [Android explicit source report](../experiments/native-cookie-paths-probe/local-document-frames/results/android-local-document-frames-explicit-origin.json),

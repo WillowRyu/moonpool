@@ -52,12 +52,13 @@ can be admitted if the other checks pass. An app with one HttpOnly browser cooki
 is refused even if document.cookie is empty. A populated native HTTP jar does not
 make the browser partition invalid; those are different stores and authorities.
 
-Keep the exact manifest-id → origin → persistent website-store mapping from the
-[origin proposal](native-origin-contract.md). A known missing/mismatched store or
-lost registration is a recovery error, not permission to create a new empty one.
-A new, unambiguous registration may create its owned partition using that proposal's
-registration protocol; no default/shared/ephemeral guest-store fallback is added.
-Ambiguous legacy shared-origin data cannot be adopted as one app's data.
+Use the exact manifest-id, origin and persistent website-store binding in
+[SPEC §8 and §8.2](../SPEC.md#82-native-guest-website-stores). Refuse admission
+when a known store or binding is missing, conflicting or unverifiable, and
+preserve existing data. A first registration may establish a store after the
+host verifies that the app has no prior binding and the chosen store is
+unassigned. Ambiguous legacy shared-origin data cannot be adopted as one app's
+data.
 
 ## 3. Admission sequence and shared ownership
 
@@ -65,9 +66,9 @@ The trusted native app owner coordinates all Portals using the same partition.
 Platform operations remain outside the pure kernel. At every new admission,
 including recreation or restart, perform this sequence without guest authority:
 
-1. Resolve and validate the trusted app registration, exact partition and feature
-   support. Establish the measured safe engine startup order without loading guest
-   content. This proposal does not authorize the stopped store-enumeration crashes.
+1. Validate the trusted app registration and feature support. Complete iOS
+   startup under SPEC §8.2.1 before enumerating identified stores. Verify the
+   exact assigned guest partition before loading guest content.
 2. Serialize admission against policy changes, recovery and all permitted native
    cookie writers for this partition. Enforce exclusive SDK ownership. A second
    process or native component that can write outside this coordination makes

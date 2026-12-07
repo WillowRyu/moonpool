@@ -1,13 +1,30 @@
 # Android and iOS follow-up implementation plan
 
 Date: 2026-10-26
-Last updated: 2026-11-24
+Last updated: 2026-12-07
 
 T22–T27 are complete. T28 has bounded origin, suppression and admission
-evidence and an accepted admission baseline. Both isolated brokers passed
-the C04 corpus and HTTPS suite. C09–C12, physical-device and version evidence,
-recovery and final contract approval remain open. T29–T65 are planned.
+evidence and an accepted admission baseline. SPEC §8 records the approved
+platform origin mapping, guest WebView store binding, iOS store startup, local
+package loader and C09 frame, worker, registered image, connection and form policies.
+ADR 0027 records the approved common async native cookie/HTTP interface and
+the first-party service context in SPEC §8.7.
+SPEC §3.1 and §9.1 record the approved native sender checks, and §9.2 records
+native navigation containment and retirement. Both isolated brokers passed
+the C04 corpus and HTTPS suite. Remaining native host rules, public wire details,
+integrated and physical-device evidence, and recovery stay open.
+T29–T65 are planned.
 [C04 broker evidence](native-cookie-c04-broker-verification.md)
+
+The December 7 follow-up covers six C09 paths for XHR, Beacon,
+WebSocket, EventSource and registered image redirects. It adds C10
+policy-readback refusal with live host controls and C11 cold admission,
+reset failure and volatile owner lifetime observations. One C12 fixture
+script calls both native brokers from their respective JavaScript
+runtimes. Live host integration, durable storage recovery and the final
+contract remain open.
+[Cookie and HTTP conformance evidence](native-cookie-http-conformance-plan.md)
+
 Targets confirmed by the maintainer: Android (AOS) and iOS, both required.
 SDK/reference-host model: framework-neutral Swift/Kotlin facade with private JavaScriptCore / JavaScriptSandbox runtimes (ADR 0025). Actual consumer app/framework remains a T56 decision.
 Baseline: browser v0.1 complete, published through 91d7b46; 1131 tests / 39 files.
@@ -74,7 +91,7 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T25 | Research complete | [Android message observations](android-message-probe-verification.md); metadata and authenticated initial port handoff work, origin-only replacement and transferable-port provenance gaps remain |
 | T26 | Research complete | [iOS replies/worlds](ios-message-probe-verification.md); direct native replies stay with their original Promise; global/old-frame execution can reach the replacement document |
 | T27 | Complete | [Accepted runtime/ownership model and paired evidence](trusted-runtime-verification.md); 12 native runtime owners, 180 kernel vectors, 120 evidence checks and two Node VM tests |
-| T28 | In progress / expanded contract | [Origin evidence](native-origin-contract-verification.md): Android 44 / iOS 52 samples, six startup controls. Maintainer now requires cookie parity; [ADR 0027/common async cookie and HTTP design](native-cookie-http-contract.md) proposed; C01–C12 paired evidence and final approval pending |
+| T28 | In progress | Platform origins, guest stores, local package loading, [native sender and navigation](../SPEC.md#9-security-requirements), C09 frame, worker, [image](../SPEC.md#85-native-routes-for-registered-remote-images), [connection and form policies](../SPEC.md#86-native-webview-connections-and-forms) and the [common async cookie/HTTP interface](adr/0027-unify-cookie-sessions-through-async-native-http.md#accepted-common-interface--2026-12-07) are approved. The [origin evidence](native-origin-contract-verification.md) covers 44 Android and 52 iOS samples and six startup controls. Remaining native host rules and integrated acceptance stay open |
 | T29–T65 | Planned | No production native SDK verification yet |
 
 ## Decisions that precede implementation
@@ -82,12 +99,10 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 1. **Target/host constraints:** framework, candidate OS/WebView versions, real
    host integration, required native build tooling/devices and supported features
    are recorded in T22. Unknown values stay unknown until evidence/maintainer input.
-2. **Origin and loader:** SPEC §8 requires moonpool://<mini-app-id>/ and names
-   WebViewAssetLoader for Android. Official Android documentation describes that
-   loader using HTTP(S), and custom-scheme message allow rules do not include a
-   host pattern. These are concrete feasibility risks, not proof that the current
-   invariant works or permission to replace it. T23/T24 measure; T28 must resolve
-   any conflict in an approved ADR/SPEC decision before implementation.
+2. **Origin and loader:** T23/T24 and the supplementary T28 probes informed the
+   approved platform origin mapping in SPEC §8. Android uses locally intercepted
+   HTTPS and iOS uses the exact `moonpool://<mini-app-id>/` origin. The native
+   loader, store integration and sender checks retain their separate gates.
 3. **Trusted kernel location:** T27 selected framework-neutral native facades,
    per-Portal private JSC VM/context on iOS and an isolate in one app-owned Android
    JavaScriptSandbox. Native owners serialize controls and retain credentials/
@@ -167,10 +182,10 @@ Use the next free ADR number when the task runs; do not create placeholder ADRs.
 | T22 | Both/shared | Completed 2026-10-27: target/toolchain inventory and host-framework decision points. | Existing ARM64 API 37 AVD and iOS 26.4 simulator candidates recorded, with tool warnings, unknown WebView/support/device details and P01–P10 probe criteria. [Evidence and handover](native-target-matrix.md). No native build or SDK install. | T21 |
 | T23 | Android | Completed 2026-10-27: bounded origin/local-content probe with two app ids. | Real API 37/WebView 145 observations: official loader rejects moonpool; public interception loads assets but collapses A/B origin, DOM and storage. HTTPS positive/negative controls, process restart and fallback observations recorded. [Evidence](android-origin-probe-verification.md). T28 resolution remains required. | T22 |
 | T24 | iOS | Completed 2026-11-02: matching WKWebView origin/local-content probe. | Five final runs / 55 observations: distinct A/B custom origins, DOM/storage denial, localStorage/IndexedDB persistence, cookie limitations, offline delivery and started-task cancellation. [Evidence](ios-origin-probe-verification.md). T26/T28 remain open. | T22 |
-| T25 | Android | Completed 2026-11-02: native message-channel/authentication probe. | Four runs / 44 snapshots, 175 controls and 11 JVM gate cases. Actual listener origin/frame/instance metadata, exact injection, native/guest-created ports, replacement/reload/late reply, proof/delegation and retirement observations. [Evidence](android-message-probe-verification.md). No production authentication or transport approval. | T23 |
+| T25 | Android | Completed 2026-11-02: native message-channel/authentication probe. | Four runs / 44 snapshots, 175 controls and 11 JVM gate cases. Actual listener origin/frame/instance metadata, exact injection, native/guest-created ports, replacement/reload/late reply, proof/delegation and retirement observations. [Evidence](android-message-probe-verification.md). T28 adopted per-message listener ingress; T40 verifies the integrated transport. | T23 |
 | T26 | iOS | Completed 2026-11-02: native message/reply/world probe. | Four runs / 80 snapshots, 187 controls and ten Swift admission cases. Native view/origin/frame/world checks, direct versus global/old-frame replies, replacement/reload, isolated globals/shared DOM and retirement/removal observations. [Evidence](ios-message-probe-verification.md). No production epoch/runtime decision. | T24 |
 | T27 | Both/shared | Completed 2026-11-02: accepted ADR 0025 for trusted runtime/native facade ownership. | Maintainer selected the generic Swift/Kotlin SDK model. Unchanged common kernel passes in iOS JSC / Android JavaScriptSandbox, with explicit executor, lifetime, credential and bundle ownership. [Evidence](trusted-runtime-verification.md): four runs, 12 owners / 180 vectors, 120 checks, two Node tests. Production scheduler/providers, framework bindings and real consumer app remain later work. | T22–T26 |
-| T28 | Both/shared | Proposed ADR 0026 origin/loader/bootstrap plus [ADR 0027 common cookie/HTTP contract](native-cookie-http-contract.md). | Keep origin evidence; finalize shared async API and compatibility cost, cookie/native-network authority, equal browser-cookie policy and C01–C12 acceptance. [Paired broker evidence](native-cookie-c04-broker-verification.md) covers the 109-case C04 corpus and 71 broker scenarios. C09–C12 and explicit SPEC approval stay open. | T23–T27 |
+| T28 | Both/shared | ADR 0026 records origin, guest store, iOS startup, local package, sender, navigation and C09 frame and worker rules. ADR 0029 records the registered image rule. ADR 0027 records the common cookie/HTTP interface, connection/form policy and service cookie context in SPEC §8.6–§8.7. | Review the remaining resource coverage and bootstrap rules and the evidence boundary for C01–C12. [Paired broker evidence](native-cookie-c04-broker-verification.md) covers the C04 corpus and later broker cases. T29/T31 own public schemas and error/lifetime details. | T23–T27 |
 | T29 | Both/shared | ADR for lossless native JSON/text boundary and errors. | Define codec ownership, invalid-data handling, parse-error correlation, send/receive failures and compatibility, including proposed cookie/HTTP body/header/error schemas. Cover finite numbers, large-number behavior, Unicode edge cases, null/falsy values and getters/toJSON without coercive repair. | T25–T28 |
 | T30 | Both/shared | Document generations selected on 2026-11-02; full contract pending. | ADR 0024 accepts explicit generation ownership, retirement and captured work identity. Real-kernel regression probe has two controls passing and three safety assertions red under 0.1. Finalize authoritative bootstrap, metadata/validation, retry/reentry and version migration after prerequisites; coordinate pending/close rules with T31. | T25–T29 |
 | T31 | Both/shared | ADR for close, renderer loss and lifecycle/eviction semantics. | Define pending-call disposition, local versus peer close, restart authority, notification/receipt limits and orderly versus abrupt teardown; coordinate native HTTP session-reset rejection without confusing it with terminal bridge close. Reconcile ADR 0002 and §11 using both native probes. | T25–T30 |
@@ -289,10 +304,10 @@ These references inform experiment design; they are not device verification.
 
 - [Android in-app content](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content): WebViewAssetLoader serves local assets through HTTP(S) origins; this is why the current production-scheme assumption needs a probe.
 - [Android WebViewCompat](https://developer.android.com/reference/androidx/webkit/WebViewCompat): message APIs have runtime feature checks and origin restrictions; custom-scheme allow rules have different matching semantics from HTTP(S).
-- [Android message listener](https://developer.android.com/reference/androidx/webkit/WebViewCompat.WebMessageListener): native callbacks expose the WebView, sender origin and main-frame information; a candidate still needs instance/document binding.
+- [Android message listener](https://developer.android.com/reference/androidx/webkit/WebViewCompat.WebMessageListener): native callbacks expose the WebView, sender origin and main-frame information. T40 verifies the integrated instance binding, and T30 specifies document binding.
 - [Android renderer termination](https://developer.android.com/reference/android/webkit/WebViewClient#onRenderProcessGone(android.webkit.WebView,%20android.webkit.RenderProcessGoneDetail)): an affected view needs cleanup and multiple views may share a renderer.
 - [Apple scheme registration](https://developer.apple.com/documentation/webkit/wkwebviewconfiguration/seturlschemehandler(_:forurlscheme:)): custom handler registration is constrained; registering an already handled scheme is not a general HTTPS interception route.
-- [Apple script message](https://developer.apple.com/documentation/webkit/wkscriptmessage) and [frame security origin](https://developer.apple.com/documentation/webkit/wkframeinfo/securityorigin): sender WebView/frame metadata exists; actual custom-scheme semantics still require measurement.
+- [Apple script message](https://developer.apple.com/documentation/webkit/wkscriptmessage) and [frame security origin](https://developer.apple.com/documentation/webkit/wkframeinfo/securityorigin): T26 measured custom-origin and frame metadata on the retained iOS simulator configuration. T41 verifies the integrated transport on its claimed configurations.
 
 ## Current checkpoint
 
@@ -300,23 +315,35 @@ T22–T27 are complete (six of 44 tasks). T23–T26 retain independent native or
 message and document-lifetime evidence. T27 accepts the generic native facade
 and private host engines in ADR 0025; actual providers, authenticated guest
 transport and framework bindings are not implemented by its compatibility probe.
-T28 is in progress. [The review draft](native-origin-contract.md) proposes Android
-local HTTPS, retained iOS custom origins, persistent per-app guest website stores
-and per-message native sender admission. The new namespace/store/cookie cases
-now have [bounded supplementary evidence](native-origin-contract-verification.md).
+T28 is in progress. [SPEC §8](../SPEC.md#8-origin-and-isolation) adopts fixed
+Android local HTTPS, exact iOS custom origins, a persistent guest WebView
+store per exact manifest id and a local loader bound to a trusted package root.
+SPEC §8.2.1 requires verified iOS startup before identified-store enumeration.
+T39 retains integrated verification on the claimed native configurations.
+SPEC §8.4 requires enforcing frame and worker policy and verified store eligibility.
+SPEC §8.5 adopts separate host-registered image routes with pre-request HTTPS
+hop checks. Integrated image handling remains T38/T39 work.
+SPEC §8.6 requires direct remote WebView connection and off-origin form
+refusal before sending. T38/T39, T42/T43 and T44/T45 retain integrated checks.
+SPEC §3.1 and §9.1 require per-message sender checks on both native platforms.
+SPEC §9.2 records navigation containment and terminal retirement. T44/T45 own
+integrated verification. [The remaining review draft](native-origin-contract.md)
+covers other resource coverage and bootstrap. SPEC §8.7 records the host-defined
+[C05 service context](native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context).
+T42/T43 retain the native service integration checks.
+The namespace/store/cookie cases have
+[bounded supplementary evidence](native-origin-contract-verification.md).
 Android four runs/44 samples and iOS four runs/52 samples plus six startup controls
 are independently verified. Retain the measured iOS enumeration/startup ordering
-limit. The maintainer reported disruptive crash dialogs; all device/crash work is
-stopped and future routine verification reads retained evidence only. Final
-evidence/contract approval remains required before
-T28 completion or SPEC changes. T29 and native SDK loaders stay gated; protocol
-0.1 and the pure kernel are unchanged.
+limit. After the maintainer reported disruptive crash dialogs, the crash
+controls were stopped and routine verification used retained evidence. The
+remaining contract approval is required before T28 completion, related SPEC
+amendments, T29 and native loader implementation.
 
-The subsequent cookie discussion adds [ADR 0027](native-cookie-http-contract.md):
-common async SDK preferred, same behavior required on both OSes. The origin
-measurements do not test the new native broker or cookie suppression. T28 is
-open for final cookie/HTTP design and C01–C12 evidence, not only a publication
-or origin-approval checkpoint. No new task ids were added.
+[ADR 0027](native-cookie-http-contract.md) records the common async interface
+approved on 2026-12-07. The paired broker and suppression fixtures supply
+separate C01–C12 evidence, with the integrated suite and remaining host
+contract still open.
 
 
 The maintainer requested Git publication of the current T28 research and cookie
@@ -503,7 +530,7 @@ The next comparison measures Beacon in the two replacement cases.
 [Initial blank measurements](native-cookie-paths-follow-up-verification.md#initial-aboutblank-child-network-check),
 [Initial srcdoc measurements](native-cookie-paths-follow-up-verification.md#initial-srcdoc-child-network-check),
 [Child network measurements](native-cookie-paths-follow-up-verification.md#ordinary-same-origin-child-network-check),
-[C09 frame policy draft](native-cookie-http-conformance-plan.md#common-frame-policy-draft)
+[Subsequent C09 frame and worker decision](native-cookie-http-conformance-plan.md#accepted-c09-frame-and-worker-policy)
 
 The 2026-12-04 C10 follow-up checks `unknown` retirement on both platforms
 by withholding one presence observation from A3. A1/A2 retire, A3/A4

@@ -174,10 +174,11 @@ loopback ports; they do not install an app or start a simulator. See the
 
 ## Scope and retained limits
 
-Browser HTTP origins are a development exception under SPEC §8.1.1. Production
-origins remain `moonpool://<mini-app-id>/`; native cores and production HTTPS
-hosting have separate implementation/verification requirements. The current
-milestone does not establish support for other browser configurations.
+Browser HTTP origins follow the development profile in SPEC §8.1.1.
+[SPEC §8](SPEC.md#8-origin-and-isolation) defines locally intercepted HTTPS
+origins on Android and `moonpool://<mini-app-id>/` on iOS. Native cores,
+production HTTPS hosting, and support for other browser configurations
+have separate verification requirements.
 
 [SPEC §11](SPEC.md#11-open-questions) retains document epochs, peer disconnect,
 consent, throttling and other open questions. Multiple-origin Portal composition

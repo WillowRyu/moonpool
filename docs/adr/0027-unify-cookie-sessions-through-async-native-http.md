@@ -1,13 +1,14 @@
 # 27. Unify cookie sessions through asynchronous native HTTP
 
 Date: 2026-11-03
-Status: Proposed overall; admission baseline, iOS presence-evidence rule and native HTTP transport
-rules accepted as design directions on 2026-11-03, the Android broker client on 2026-11-04,
+Status: The maintainer approved the common asynchronous native cookie and HTTP
+interface and registered first-party service context on 2026-12-07.
+The admission baseline, iOS presence-evidence rule and native HTTP transport
+rules were accepted as design directions on 2026-11-03, the Android broker client on 2026-11-04,
 the shared parser reaffirmed on 2026-11-09, D2-A, D3-B, D4-A, D5, D6, D8 and D9 accepted on 2026-11-11, and
 ASCII whitespace in the line split and canonical request hosts on 2026-11-13.
-Cross-platform cookie parity is a maintainer requirement;
-option 1 is preferred, while its compatibility cost is under review. No SPEC,
-capability, SDK implementation or new native measurement is adopted here.
+Cross-platform cookie parity is a maintainer requirement. Public wire schemas,
+error projection and pending-work semantics remain T29/T31 deliverables.
 
 ## Context
 
@@ -18,8 +19,8 @@ requirement. Portals/Capacitor supplies native cookie/HTTP support, but its
 document.cookie compatibility path includes synchronous native calls. Moonpool's
 all-async bridge and host-credential isolation remain binding constraints.
 
-The maintainer prefers a common asynchronous API and asked whether migration
-would inconvenience developers. The [contract proposal](../native-cookie-http-contract.md)
+The compatibility review considered the migration cost of a common asynchronous
+API. The [contract proposal](../native-cookie-http-contract.md)
 defines automatic session handling, explicit API migration and the remaining gates.
 The [paired evidence plan](../native-cookie-http-conformance-plan.md) records
 the review, C01–C12 procedures and C09/C10 as the first feasibility experiment.
@@ -229,31 +230,62 @@ address the same entry for replacement and expiry. This uses the app-based
 cookie boundary under SPEC §9. T53 defines resource limits and eviction.
 [C04 attribute cases](../native-cookie-c04-profile.md#d9--unknown-and-newer-attributes)
 
-## Proposed decision
+## Accepted common interface — 2026-12-07
 
-- Provide the same Promise-based http.request and cookies.get/set/delete
-  contracts on both native platforms. Native HTTP automatically consumes and
+- Provide the same asynchronous native service and cookie interface on both
+  platforms. Native HTTP automatically consumes and
   attaches app-owned cookies; ordinary login requests require no JS cookie read.
 - Keep one native-owned authoritative cookie jar per full manifest id, shared
   by that app's Portals. Isolate it from WebView jars, host HTTP clients and
   other apps. The broker never directly projects HttpOnly cookie values; public
   header results exclude Set-Cookie. A service can still reflect its own data.
 - Use an explicitly granted native service-client capability with host-approved
-  HTTPS service origins. This is not Fetch/CORS emulation. Each approved initial
-  service request has the declared first-party session context on both OSes;
-  no automatic redirects or guest-supplied same-site claims are permitted.
-- Disable engine-managed WebView cookies on both platforms before guest load.
-  Raw document.cookie is unavailable on both; authenticated API traffic uses
-  the SDK. Remote browser connections/forms to APIs are blocked in this profile;
-  separately allowed resource requests never receive broker cookies. Permitted
-  remote scripts join app trust and can invoke the app's granted SDK methods.
-  Platform-local suppression and network policy must be proven, not assumed.
+  HTTPS service origins. Include approved app cookies by default, support
+  explicit omit for sending and storing, and return redirects for the client
+  to handle explicitly.
+- Keep WebView cookie suppression under the accepted admission baseline.
+  Authenticated service traffic uses the native interface.
 - Serialize native jar operations and fence actual cookie writes on app-wide
-  http.resetSession. A late old response cannot restore the cleared session.
+  session reset. Discard cookie writes from old work after the reset fence.
   Keep storage.* and browser data lifetimes independent of session reset.
 - Offer an explicit request adapter for clients supporting injected transports.
-  Do not patch global fetch/XHR or emulate synchronous document.cookie with an
-  eventually synchronized cache. Document the supported adapter subset.
+  The adapter uses the app's chosen request boundary. Document the supported
+  adapter subset.
+
+## Accepted native WebView connection and form policy — 2026-12-07
+
+SPEC §8.6 requires the native host to enforce and verify the guest WebView
+request policy before guest execution. Block direct remote Fetch, XHR, Beacon,
+WebSocket and EventSource requests and off-origin form submissions before
+they reach the target. Preserve the local loader and any registered image routes.
+Remote service APIs use an explicit native service grant and host-approved
+HTTPS service origins. This decision fixes the runtime boundary. T29 owns the
+public contract and T38/T39, T42/T43 and T44/T45 retain integrated verification.
+[SPEC §8.6](../../SPEC.md#86-native-webview-connections-and-forms),
+[C09 connection and form evidence](../native-cookie-http-conformance-plan.md#accepted-c09-direct-webview-connection-and-form-policy)
+
+## Accepted native service-session context — 2026-12-07
+
+For each explicitly granted request, derive first-party cookie context from
+trusted registration for that app and its approved HTTPS service origin.
+Select only from the app's native jar. `Strict`, `Lax`, default and valid `None`
+are eligible under the applicable cookie matching rules. An explicit omit
+continues to suppress sending and storing cookies. Each manually requested
+redirect target needs its own service authorization and context. Guest
+WebView origin, navigation and claims do not choose that context.
+
+The eight C05 cases pass on both isolated brokers. T42/T43 verify the actual
+guest schemes, native bridge and host grants, and T29/T31 retain the public
+contract and lifetime work. [SPEC §8.7](../../SPEC.md#87-native-service-cookie-context),
+[C05 replay evidence](../native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context)
+
+## Remaining contract and integration work
+
+- Define the public method schemas, typed outcomes and pending-work semantics
+  in T29/T31 and the host-facing provider boundary in T35.
+- Verify the integrated browser connection and form policy before guest load.
+  Separately approved resource requests get no native jar cookies. Permitted
+  remote executable content joins the app's trust and can invoke its grants.
 
 ## Consequences
 
@@ -264,9 +296,9 @@ are not drop-in compatible. An adapter reduces changes only where a client accep
 one. An async API does not alter the server's HTTP Cookie/Set-Cookie format.
 
 The service-client context intentionally permits its own Strict/Lax/default
-cookies on approved native requests. It does not recreate browser SameSite CSRF
-gating; authority comes from the http grant, trusted endpoint configuration and
-app-isolated credentials. This security/compatibility choice needs final review.
+cookies on approved native requests. The native authority comes from the
+service grant, trusted endpoint configuration and app-isolated credentials.
+T42/T43 retain verification through the actual host dispatch path.
 
 Native default jars, CORS bypass hidden behind a fetch label, global cookie
 switches and JS-only guards cannot establish this contract. New public methods,
@@ -274,7 +306,7 @@ scope validation, protected-cookie/error handling and provider outcomes require
 explicit SPEC/implementation work after approval. The current host maps provider
 throws to fixed -32603; the proposed error mapping is not available automatically.
 
-T28 remains open for this contract and paired conformance evidence. Preserve its
-original measurements as evidence of the previous configuration. T29/T31/T35,
-native integration, T48 durability and T53 resource defaults retain their gates.
-No device or crash experiment is resumed by this design task.
+T28 has adopted the common interface and retains the fixture evidence for
+its behavior. The remaining native host contract and integrated conformance
+retain their gates, alongside T29/T31/T35, T48 durability and T53 resource
+defaults.

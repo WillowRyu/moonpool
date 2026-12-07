@@ -102,9 +102,9 @@ archive preserves the inputs to the measured APK.
 ## Remaining evidence
 
 The observed guard applies to the two ordinary document paths on this WebView
-version. Before approving an ownership rule for a production profile, verify
-coverage for every executable document the production loader would allow,
-including inherited document contexts, and verify exclusive profile ownership.
+version. SPEC §8.4 requires verified store eligibility and document policy.
+Production support requires coverage for every executable path allowed by the
+loader, including inherited document contexts, and exclusive profile ownership.
 The probe's native record covers profiles the fixture created and controlled.
 Eligibility for arbitrary existing profiles remains open. C09 and the final
 T28 contract remain in review. Production loaders are tracked in T38/T39.

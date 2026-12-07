@@ -1,22 +1,26 @@
 # T28 — Native origin, local-loader and bootstrap contract proposal
 
 Date: 2026-11-02
-Status: Direction selected and supplementary research completed on 2026-11-03.
+Status: The platform origin mapping, guest WebView store binding, iOS store
+startup, local package loading, native sender checks, native navigation, and
+C09 frame, worker, image, connection and form policies were approved on
+2026-12-07. SPEC records them in [§8](../SPEC.md#8-origin-and-isolation) and
+§8.2–§8.6, [§3.1](../SPEC.md#31-transport-contract), and
+[§9.1–§9.2](../SPEC.md#9-security-requirements). Remaining resource coverage
+and bootstrap rules are under review.
 [Measured results and support limits](native-origin-contract-verification.md)
-inform the origin decision. Cookie parity is now an additional required gate;
-see the [common cookie/HTTP proposal](native-cookie-http-contract.md). No SPEC amendment, production SDK
-implementation, broad support claim or T28 completion. [ADR 0026](adr/0026-bind-native-origins-loaders-and-bootstrap.md)
-summarizes the decision. This draft concerns security requirements §9.1, §9.2,
-§9.4 and §9.6; implementation remains gated.
+inform the decision in [ADR 0026](adr/0026-bind-native-origins-loaders-and-bootstrap.md).
+The [common async cookie/HTTP interface](native-cookie-http-contract.md) is
+approved, with its public details and integrated evidence still under review.
 
 ## Evidence and the proposed change
 
 | Existing rule / evidence | Consequence | Proposal |
 | --- | --- | --- |
-| SPEC §8 mandates the same custom origin shape on both OSes | [T23](android-origin-probe-verification.md) observes Android A/B custom origins collapse and DOM/storage mix | Android local HTTPS with a stable per-app host; retain iOS custom scheme |
-| [T24](ios-origin-probe-verification.md) separates iOS DOM/localStorage/IndexedDB; custom cookies stay empty | Raw browser cookies differ; the maintainer requires equal product behavior | Proposed common async cookie/HTTP API and equal browser-cookie suppression, with new paired evidence |
-| T23/T24 use shared website stores with public fixtures | Neither protects an integrating app's authenticated default store or separates cookies for a common remote API host | Require persistent per-app guest website stores, separate from host stores |
-| [T25](android-message-probe-verification.md) authenticates initial handoff, then allows deliberate port/proof delegation | Port ownership does not establish current sender origin/frame | Native metadata on every inbound bridge message |
+| The original SPEC §8 mandated the same custom origin shape on both OSes | [T23](android-origin-probe-verification.md) observes Android A/B custom origins collapse and DOM/storage mix | Accepted Android local HTTPS with a stable per-app host and the retained iOS custom scheme |
+| [T24](ios-origin-probe-verification.md) separates iOS DOM/localStorage/IndexedDB; custom cookies stay empty | Raw browser cookies differ; the maintainer requires equal product behavior | Approved common async cookie/HTTP API and the accepted browser-cookie admission baseline |
+| T23/T24 use shared website stores with public fixtures | Neither protects an integrating app's authenticated default store or separates cookies for a common remote API host | Accepted persistent per-app guest website stores, separate from host stores |
+| [T25](android-message-probe-verification.md) observes listener metadata and the limits of later port callbacks | Port callbacks lack independent source origin and main-frame metadata | Accepted native metadata checks on every inbound bridge message |
 | [T26](ios-message-probe-verification.md) distinguishes direct replies from generic execution | Correct origin is insufficient for document lifetime | Retain ADR 0024; finalize bootstrap/generation details in T30 |
 
 The original measurements justify changing the platform contract. The new
@@ -35,7 +39,8 @@ permission declaration cannot grant itself access. Provider partitions remain
 keyed by the full manifest id; origin hosts, hashes and guest messages never
 replace that id. The host runtime remains private under ADR 0025.
 
-For Android, define the candidate mapping exactly:
+For Android, SPEC §8 and §8.2 fix the key, origin and profile name. The entry
+URL construction remains part of the loader proposal.
 
 ```text
 key = lowercase RFC 4648 base32(SHA-256(ASCII(exact manifest.id))), no padding
@@ -52,13 +57,12 @@ uniqueness; a collision is an admission error, never app merging. This is stable
 within an integrating host's installation and across app version/Portal changes.
 The key is public naming data, not a secret or authorization proof.
 
-[RFC 6761 §6.4](https://www.rfc-editor.org/rfc/rfc6761#section-6.4) reserves .invalid
-and its descendants. Choosing this namespace is a proposal based on that rule,
-not an Android-documented production recipe. Android's loader documentation
-recommends its reserved default domain or a domain the integrator owns; this
-candidate avoids a registered-site collision by using a standards-reserved name.
-No DNS server, TLS bypass, local HTTP server or CDN is involved. The local
-interceptor still has to deny misses; DNS failure is not an enforcement mechanism.
+[RFC 6761 §6.4](https://www.rfc-editor.org/rfc/rfc6761#section-6.4) reserves `.invalid`
+and its descendants. The approved Android mapping uses that reserved namespace
+to avoid registered-site collisions. Android's loader documentation recommends
+its reserved default domain or a domain the integrator owns. The approved
+mapping requires the host's local interceptor to deny misses without involving
+DNS, TLS or an HTTP server.
 
 For iOS, retain moonpool://<exact manifest.id>/ with no credentials or port.
 Registration must round-trip the exact scheme/host through native URL parsing
@@ -77,21 +81,20 @@ encoding when constructing a load request does not relax manifest validation.
 
 ## 2. Website stores, cookies and retained data
 
-Use one persistent guest website-data partition per registered app, shared by
-same-app Portals. Different apps and every host-authenticated WebView use distinct
-partitions, even when they access the same remote service hostname.
+SPEC §8.2 requires one persistent guest website-data partition per registered
+app, shared by same-app Portals. Other apps, the platform default store and
+every host-authenticated WebView stay outside that partition, even when they
+access the same remote service hostname.
 
-| Platform | Proposed ownership | Admission and lifetime |
+| Platform | Accepted ownership | Admission and lifetime |
 | --- | --- | --- |
 | Android | App-specific WebView Profile, named above | Require MULTI_PROFILE; setProfile before using/loading the WebView; use its own cookie/storage APIs |
 | iOS | App-specific identified persistent WKWebsiteDataStore | Persist a nonzero UUID against the full id before creating/loading its WebView; reuse it across Portals and launches |
 
-Do not use a default or nonpersistent store as a fallback. Native registration
-metadata must be durable and collision checked; loss or mismatch of an existing
-assignment is an explicit recovery error, not permission to allocate a fresh
-empty store silently. Portal teardown releases owners, not the app's website
-data or retained storage.* provider. App removal/data erasure is separate work.
-The draft does not define general backup or provider durability policy (T48).
+Verify the persistent registration before guest load. Loss or mismatch of an
+existing assignment refuses admission and preserves the existing data. Portal
+teardown preserves the app's website store and the retained `storage.*`
+provider. T48 retains recovery and provider durability work.
 
 Host session cookies, tokens and credentials must never be copied into these
 stores. Any later remote-service authentication must use separate app-scoped
@@ -113,8 +116,8 @@ Browser storage is not a provider durability guarantee. T28's retained iOS
 custom-scheme document.cookie remains unavailable in the measured configuration.
 That observation is preserved; it no longer closes the product cookie contract.
 
-The maintainer now requires equal Android/iOS cookie behavior. The
-[common cookie/native-HTTP proposal](native-cookie-http-contract.md) makes engine
+The maintainer requires equal Android/iOS cookie behavior. The approved
+[common cookie/native-HTTP interface](native-cookie-http-contract.md) makes engine
 cookies unavailable on both platforms and supplies an app-owned asynchronous
 session interface. Native HTTP automatically handles eligible server cookies;
 raw document.cookie is not emulated through synchronous bridge calls. Independent
@@ -129,13 +132,14 @@ Original tests remain unchanged; their passing controls are not new broker tests
 
 ## 3. Loader confinement and network separation
 
-Each Portal loader is bound to its registration's package root. A request URL
-cannot select a different app/root even when that app is registered elsewhere.
-Use Android WebViewAssetLoader behind this bound interceptor and iOS
-WKURLSchemeHandler for moonpool. Install the complete policy before the first
-guest script, including a valid initial load; a late page-finished hook is too late.
+### Accepted local package rules
 
-Proposed resource rules:
+Before loading the guest, bind each Portal's local loader to its registration's
+exact origin and package root. A request URL cannot select a different app or
+root. [SPEC §8.3](../SPEC.md#83-native-local-package-loader) records the following
+rules. On Android, a `WebViewAssetLoader` behind the bound interceptor must turn
+misses into local failures. iOS serves its registered `moonpool` origin with
+`WKURLSchemeHandler` under SPEC §8.
 
 1. Admit only the exact registered local authority and GET/HEAD. Serve only
    regular packaged files, with correct MIME; HEAD has no body. No directory
@@ -155,71 +159,82 @@ Proposed resource rules:
    local failure response. A WebViewAssetLoader null result must not become
    default network fallback. Reject other Moonpool app authorities locally;
    never serve their bytes through this Portal. No wildcard CORS response.
-5. Under the proposed common-cookie profile, session/API traffic uses the
-   explicitly granted native HTTP broker. Remote WebView connect/fetch/XHR and
-   form paths are constrained before guest load; same-app local resources remain.
-   Separately approved remote static-resource requests never receive native-jar
-   cookies. Executable remote content still joins the app's trust and can invoke
-   its granted SDK authority. This supersedes the draft's unrestricted browser
-   remote-fetch allowance for this profile; it needs final approval and actual
-   enforcement tests, not just a JS wrapper or a CSP assumption.
 
-6. Interception/navigation gaps, including redirects, workers and unsupported
-   URL schemes, must fail closed for local content. Disable unsupported paths
-   before guest execution or reject the configuration; do not add an unverified
-   service-worker/local-content path. Verify cache/restart behavior as well as
-   online/offline misses. Do not claim that one callback sees every request.
-7. iOS stopped WKURLSchemeTasks receive no further response/data/finish calls;
-   all outstanding task owners are released on retirement.
+### Accepted WebView request policy
 
-These are proposed observable obligations. T38/T39 must derive failing loader
-tests before code, including real filesystem cases and actual network observers.
+SPEC §8.4 requires the native frame and worker response policy and verified
+store eligibility. SPEC §8.5 covers host-registered remote images through
+the isolated native client. SPEC §8.6 blocks direct remote WebView connections
+and off-origin form submission before sending requests. Guest access to
+remote services uses an explicit native service grant. Same-app package
+resources stay with their approved loader.
+
+### Proposed remaining resource coverage and scheme-task rules
+
+- Other remote resource types remain in review. Executable remote content joins
+  the app's trust and can invoke its granted SDK authority, so such delivery
+  needs its own policy and tests.
+- Interception and navigation gaps, including redirects and unsupported URL
+  schemes, must fail closed for local content. Verify cache and restart behavior
+  as well as online and offline misses. The approved worker and document guards
+  still apply under SPEC §8.4 and §9.2.
+- iOS stopped `WKURLSchemeTask`s receive no further response, data or finish
+  calls. Release outstanding task owners on retirement.
+
+T38/T39 must derive failing loader tests before code, including real filesystem
+cases and actual network observers.
 
 ## 4. Navigation and bootstrap authority
 
-The native manager chooses the app, WebView, host-runtime owner, origin, store and
-grants before loading. Inbound admission is ordered: active owner, actual bound
-WebView, actual exact source origin, actual main-frame status, then approved
-document binding (T30), then JSON/kernel validation (T29 and SPEC). An inbound
-guest appId, origin, isMainFrame, generation or proof cannot replace those checks.
-Recheck owner validity after queued asynchronous hops; captured callbacks cannot
-select a replacement owner. Native registration/support errors stay host-local.
+### Accepted native sender checks
 
-For Android, propose WebMessageListener as the per-message ingress, registered
-with the exact origin rule before load. It supplies WebView/sourceOrigin/
-isMainFrame on every callback. The receive boundary rejects transferred-port
-authority; a port plus copied proof cannot bypass the metadata check. This is an
-explicit change to SPEC §3.1's Android mechanism entry, not a new Transport method.
-For iOS, use WKScriptMessageHandlerWithReply with actual WebView/frame origin/
-main-frame checks. Guest-facing handlers remain in the guest-accessible world;
-an isolated-world label alone cannot authenticate a page or make it a host realm.
+The native host uses callback metadata to verify the active Portal's WebView,
+exact registered origin and main-frame sender on every inbound bridge message.
+Drop the message if verification fails. The binding must remain active at
+kernel delivery, including after a queued hop. Payload fields cannot select the
+app, origin, frame or grants. The kernel checks granted scopes at dispatch.
+
+Android uses `WebMessageListener` registered for the exact app origin before
+load. It supplies the WebView, source origin and main-frame flag. iOS retains
+`WKScriptMessageHandlerWithReply` with the equivalent native checks.
+[SPEC §3.1](../SPEC.md#31-transport-contract), [SPEC §9.1](../SPEC.md#9-security-requirements)
 
 Main-frame-only admission restricts direct bridge callers. An authorized top
 frame can still proxy application data on someone else's behalf; neither this
 contract nor a document generation proves the provenance of its arguments.
 The declared scope/grant remains the authority to execute a capability.
 
-Permit ordinary same-origin main-document navigation/reload and local subframes.
-Reject direct native messages attributed to subframes. Same-origin child scripts
-can access the top document's Client/objects/DOM and therefore share its app trust;
-the main-frame gate does not isolate mutually untrusted same-origin documents.
-Foreign frame navigation must be prevented and an enforced containment violation
-must terminally retire the affected Portal. Disallow bridge-enabled about:, data:,
-blob:, file: and content: main documents; the initial empty WebView has no authority.
-Popups/new windows do not inherit a Portal or bridge. A user-activated external
-link may be handed to the system browser by host policy only when its Portal
-navigation is definitively cancelled before replacement. In that handled case,
-the current document/Portal remains active. Other forbidden navigation or an
-enforced containment violation retires it, even when the destination was blocked.
-Opening the system browser cannot undo a retirement already triggered. No
-automatic return/revival is allowed after retirement.
+### Accepted native navigation and retirement
 
-Navigation guards must cover redirects, form/POST submissions, frames, popups,
-history restoration and programmatic replacement in the claimed configuration.
-A top-level URL comparison after load cannot establish prevention. When required
-coverage cannot be enforced, keep the bridge disabled and reject that support
-claim. Retire before cleanup; already-dispatched effects are not rolled back.
-Native T44/T45 must prove these obligations using real negative and positive cases.
+Install document guards before guest load. Permit ordinary same-app navigation
+and reload, and block foreign main-frame and subframe documents. Bridge-enabled
+main documents use the registered local loader. The initial empty WebView has
+no bridge authority, and popups or new windows cannot inherit it. Same-origin
+child documents share the app's trust, while direct bridge messages must still
+pass the native main-frame check.
+
+A user-activated external link may open in the system browser under host
+policy. The host may preserve the current document and Portal only if it
+definitively cancelled the in-Portal navigation before document replacement
+and retirement. Other forbidden navigation or an enforcing containment
+violation retires only the affected Portal, even when the destination was
+blocked. Mark it inactive before bridge and WebView cleanup. Another visit to
+the registered origin cannot reactivate it. After retirement, only an explicit
+host action can create a fresh Portal.
+
+T44/T45 must verify redirects, form/POST submissions, frames, popups, history
+restoration and programmatic replacement in each claimed configuration. When
+coverage cannot be enforced or verified, keep the bridge disabled.
+[SPEC §9.2](../SPEC.md#9-security-requirements)
+
+### Proposed document bootstrap
+
+The native manager chooses the app, WebView, host-runtime owner, origin, store
+and grants before loading. T30 will specify the document binding used after the
+native metadata checks. T29 and SPEC govern JSON/kernel validation. Native
+registration/support errors stay host-local. Guest-facing handlers use the
+guest-accessible world. A content-world label by itself carries no sender or
+host-runtime authority.
 
 Public bootstrap snapshots flow only to the bound admitted document and private
 runtime owner. They contain no credentials and are not selected by guest URL
@@ -246,28 +261,168 @@ owns the future wire migration. If approved, record native compatibility changes
 in CHANGELOG and update CLAUDE.md itself, preserving its instruction symlinks.
 
 Before loading, check the runtime/transport/store features as well as origin and
-package registration. Also establish a verified safe WebKit startup sequence
-before enumerating identified stores. The retained iOS26.4.1 configuration crashes
-when enumeration is first; an empty nonpersistent view initializes the engine
-without loading a guest and is released afterward. This measured workaround is
-not a default/nonpersistent guest-store fallback or an Apple-wide guarantee. Unsupported configurations report a host-local failure
-and expose no guest authority. No file://, shared-origin/default-store, wildcard
+package registration. [SPEC §8.2.1](../SPEC.md#821-ios-identified-store-startup)
+requires verified WebKit startup before enumerating identified stores for guest
+admission. The retained iOS 26.4.1 configuration succeeds after an empty
+nonpersistent view initializes the engine. The host releases this temporary
+view, and each guest uses its assigned persistent store under §8.2. Unsupported
+configurations report a host-local failure before enabling guest authority.
+No file://, shared-origin/default-store, wildcard
 listener, guest-realm kernel or JavascriptInterface fallback. No product minimum
 OS, broad provider range or numeric resource cap is established by API existence.
 Per-app profile/storage overhead must feed the already planned T53 measurements.
 
 ## 6. Proposed SPEC edits and acceptance gates
 
-After explicit approval and the supplementary evidence, apply a focused amendment:
+### Accepted platform origin mapping
+
+T23 observed collapsed app origins and shared DOM and storage on the
+measured Android WebView under the original custom-scheme rule. The
+supplementary probe verified separate Android app origins with the fixed
+HTTPS mapping and retained the exact iOS custom scheme.
+
+The maintainer approved the platform origin mapping on 2026-12-07.
+SPEC §8 now pins the Android origin and local interception requirement,
+retains the iOS mapping, and requires refusal of collisions and remapping.
+The common async cookie/HTTP interface was also approved, with its public
+details tracked separately. The measured WebKit startup condition and
+integrated loader and transport gates remain in scope for review.
+[Origin and store verification](native-origin-contract-verification.md),
+[Cookie and HTTP evidence boundary](native-cookie-http-conformance-plan.md#evidence-needed-after-the-bounded-fixture-review)
+
+### Accepted guest WebView store binding
+
+The maintainer approved the persistent binding in §2 on 2026-12-07.
+SPEC §8.2 fixes Android's named Profile and iOS's persistent identified
+`WKWebsiteDataStore` UUID. Same-app Portals reopen the store assigned to
+their exact manifest id. The host refuses guest load before execution when it
+cannot verify an existing binding or use the required store, preserving data.
+
+Retained Android and iOS runs cover stable ownership and cold reopening.
+Contract tests cover modeled unsupported, collision and lost assignment cases.
+The measured iOS startup constraint still applies to the tested configuration.
+T38/T39 cover the integrated loaders, and T48 covers durable registration
+and recovery semantics.
+[SPEC §8.2](../SPEC.md#82-native-guest-website-stores),
+[Platform store evidence](native-origin-contract-verification.md),
+[Accepted admission boundary](native-cookie-store-admission.md#3-admission-sequence-and-shared-ownership)
+
+### Accepted per-message native sender verification
+
+The maintainer approved the checks in §4 on 2026-12-07. SPEC §3.1 selects
+Android `WebMessageListener` scoped to the registration's exact origin and
+retains iOS `WKScriptMessageHandlerWithReply`. SPEC §9.1 requires checks of the
+active Portal's WebView, exact source origin and main frame before kernel
+delivery. T25 confirms the listener supplies the metadata absent from later
+port callbacks. T26 confirms the equivalent native iOS metadata checks.
+
+The bounded archive replays pass 175 Android controls and 187 iOS controls.
+T40/T41 verify the integrated transports on their claimed configurations.
+T30 owns document binding for same-origin replacement, and T31 owns
+pending-work behavior. Local package loading is recorded separately in §8.3.
+[T25 evidence](android-message-probe-verification.md),
+[T26 evidence](ios-message-probe-verification.md)
+
+### Accepted native local package loading
+
+The maintainer approved the local resource rules in §3 on 2026-12-07.
+SPEC §8.3 binds the native loader to the registered app's exact origin and
+trusted package root. It specifies `GET` and `HEAD` for regular packaged files,
+single decoding and actual file confinement, and local failure without network
+fallback. SPEC §7 still governs validation of the manifest entry.
+
+The manifest test suites pass 196 syntax and validation cases. The T23/T24
+archive verifiers pass 344 Android and 790 iOS assertions, including bundled
+resources with the loopback controls stopped. These fixtures support local
+delivery; O07 at T38/T39 verifies confinement with actual packaged files,
+resolution controls and network observers. T28's local research resolvers were
+designed for origin comparisons, so their results establish no per-Portal
+loader conformance. Remote request policy and navigation retain their own gates.
+[SPEC §8.3](../SPEC.md#83-native-local-package-loader),
+[T23 local resource evidence](android-origin-probe-verification.md#evidence-matrix),
+[T24 local resource evidence](ios-origin-probe-verification.md#evidence-matrix),
+[T28 verification boundary](native-origin-contract-verification.md#interpretation-boundaries)
+
+### Accepted native navigation and Portal retirement
+
+The maintainer approved the native navigation profile in §4 on 2026-12-07.
+SPEC §9.2 now requires pre-load navigation guards, retirement of the affected
+Portal on forbidden navigation and definitive cancellation before a system-browser
+handoff may preserve the current document. It requires coverage verification in
+each claimed configuration and explicit host action to create a new Portal after
+retirement.
+
+T24 observed navigation among test documents in a permissive fixture. The C10
+host-locality replays pass two reports per platform. They confirm that after a
+cookie-policy refusal retires A, B and the control WebViews retain their
+original documents. T44/T45 must verify that actual forbidden navigation
+triggers retirement, that a definitively cancelled handoff preserves the
+original document, and that required frame, redirect, form, popup and history
+paths obey the same rule. Document generations remain T30, and pending-work
+semantics remain T31. The C09 remote-resource and worker gates remain separate.
+[SPEC §9.2](../SPEC.md#9-security-requirements),
+[T24 navigation observations](ios-origin-probe-verification.md#evidence-matrix),
+[C10 retirement evidence](ios-profile-retirement-verification.md#host-and-unrelated-webview-controls-during-retirement)
+
+SPEC §8.4 records the [accepted C09 frame and worker policy](native-cookie-http-conformance-plan.md#accepted-c09-frame-and-worker-policy).
+SPEC §8.5 records the [accepted C09 remote image policy](native-cookie-http-conformance-plan.md#accepted-c09-registered-remote-image-policy).
+SPEC §8.6 records the [accepted direct WebView connection and form policy](native-cookie-http-conformance-plan.md#accepted-c09-direct-webview-connection-and-form-policy).
+
+### Accepted iOS identified-store startup
+
+The maintainer approved verified iOS startup on 2026-12-07. SPEC §8.2.1
+requires a configuration-verified WebKit startup sequence before identified
+persistent store enumeration for guest admission. Initialization runs without
+guest content or authority. Unverified or failed startup results in a host-local
+admission failure before enumeration or guest load.
+
+The iOS archive verifier passes 1,344 assertions with 52 retained observations
+and 92 identity rows. Six separately retained API-order controls record four
+historical cold crashes and two successful initialized cases. The positive
+controls used an empty, never-loaded nonpersistent `WKWebView` for engine
+initialization and then enumerated successfully. The measured initializer
+belongs to that simulator/toolchain configuration. T39 verifies a safe sequence
+and the assigned persistent guest store on each claimed configuration, and T53
+measures startup cost. Routine checks use retained reports.
+[SPEC §8.2.1](../SPEC.md#821-ios-identified-store-startup),
+[Measured startup controls](native-origin-contract-verification.md#ios-startup-ordering-finding)
+
+SPEC §8.7 records the [accepted C05 native service-session context](native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context).
+
+### Native bootstrap ownership decision for approval
+
+SPEC §9.1 verifies sender metadata on inbound messages. ADR 0025 selects a
+private host runtime for each native Portal. The remaining decision assigns
+who chooses initial native configuration and where public bootstrap data can
+be delivered.
+
+| Decision | Consequence |
+| --- | --- |
+| Adopt the native bootstrap ownership rule in §4 | The host selects the trusted app registration, WebView, native runtime owner and Portal grants before loading the guest. Derive the public bootstrap snapshot from that binding and deliver it only to the admitted document and its matching private host runtime. Verify both bindings at delivery. Guest URL parameters and message fields cannot select app identity, policy, grants or provider partitions. |
+| Defer the native bootstrap rule | The native sender and private-runtime decisions apply. The bootstrap selection and delivery requirements stay under review. |
+
+The snapshot contains public configuration and excludes credentials under SPEC §9.4.
+
+The archived T27 checks pass across 12 owners and 180 common-kernel vectors,
+with 120 evidence checks and two local VM contract tests. They cover private
+owner selection, fixture snapshot seeding and retired-owner fencing. T25/T26
+replay 175 Android and 187 iOS controls for native callback identity and reply
+delivery. The evidence does not establish integrated guest bootstrap or a
+cross-platform document identifier. T29 owns the codec and wire validation,
+T30 owns document generation and initial binding, and T31 owns pending work.
+T40–T43 verify the native transport and actual host integration.
+[T27 ownership evidence](trusted-runtime-verification.md#tests-and-measured-runtimes),
+[T25 sender evidence](android-message-probe-verification.md),
+[T26 reply evidence](ios-message-probe-verification.md)
+
+Further proposed amendments require explicit approval.
 
 | Location | Proposed amendment |
 | --- | --- |
-| SPEC §3.1 | Android native ingress uses origin/frame-aware WebMessageListener; Transport remains pure and unchanged |
 | SPEC §7 | Clarify that syntactic manifest validity does not establish platform loader support; native admission never rewrites ids |
-| SPEC §8 | Platform-specific stable physical-origin mapping and app-specific persistent guest stores; remove the blanket cookie guarantee |
-| SPEC §9.1 / §9.2 | Native instance/main-frame checks, bootstrap ownership and containment obligations, alongside existing browser profile |
-| SPEC §9.4 / §9.6 | Guest website stores cannot inherit host credentials; real resource confinement and local-miss behavior |
-| CLAUDE.md | Replace the universal scheme invariant with the approved per-platform rule; preserve symlinks |
+| SPEC §8 | Integrate the agreed portable cookie behavior for approved guest stores |
+| SPEC §9.1 | Document-specific bootstrap ownership |
+| SPEC §9.4 | Credential isolation for the portable cookie profile |
 
 Acceptance cases to write before any supplementary probe/loader implementation:
 
@@ -284,12 +439,14 @@ Acceptance cases to write before any supplementary probe/loader implementation:
 | O09 navigation | Same-app control plus foreign redirects/POST/frames/popups/history; violation retires only A while B works; definitively cancelled host-handled external link keeps its original document active | T44/T45 |
 | O10 lifetime | Old initialize/result/error/notification excluded on reload and A→B→A; grants/provider data and accepted effects retained | T30/T31 contract, T32/T33 and native integration |
 
-The maintainer selected this direction for the supplementary probes on 2026-11-03.
-Those probes and independent verification are complete within the recorded
-limits. Complete T28 and amend SPEC only after reviewing that evidence and
-explicitly approving the final origin and cookie/HTTP contracts, including the
-measured startup limit and the new C01–C12 parity gates.
-T29–T31 and production loaders remain gated meanwhile.
+The maintainer selected this direction for the supplementary probes on
+2026-11-03. Those probes and independent verification are complete within
+the recorded limits. T28 records the approved origin mapping, guest WebView
+store binding, sender verification, local package loading, native navigation,
+C09 frame, worker, registered image, connection and form policies, iOS startup,
+and the common async interface. Review of the remaining native host rules and
+the C01–C12 parity gates precedes the remaining SPEC amendments and dependent
+implementation.
 
 ## Primary sources
 

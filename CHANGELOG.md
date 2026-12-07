@@ -170,6 +170,54 @@ See [completion evidence and retained limits](docs/v0.1-conformance.md).
 
 ### Changed
 
+- SPEC §8.7 defines first-party cookie context for granted native service
+  requests. The host uses trusted app and HTTPS service registration, honors
+  explicit omission, and derives context separately for each authorized target.
+  [ADR 0027](docs/adr/0027-unify-cookie-sessions-through-async-native-http.md)
+
+- SPEC §8.2.1 requires a configuration-verified WebKit startup sequence before
+  iOS identified-store enumeration for guest admission. Unverified or failed
+  startup prevents enumeration and guest load.
+  [ADR 0026](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md)
+
+- SPEC §8.6 requires native WebView hosts to block direct remote connections
+  and off-origin form requests before sending them. Remote service API access
+  uses an explicit native capability with approved HTTPS origins.
+  [C09 connection and form policy](docs/native-cookie-http-conformance-plan.md#accepted-c09-direct-webview-connection-and-form-policy)
+
+- SPEC §8.5 permits host-registered native remote image routes. The image
+  client checks every HTTPS hop, excludes cookies and session credentials,
+  and keeps image routes separate from package files.
+  [ADR 0029](docs/adr/0029-check-static-resource-redirects-in-the-native-probe.md)
+
+- SPEC §8.4 requires enforcing native CSP with the exact registered origin for
+  `frame-src` and `worker-src 'none'`. Inherited frames must retain the policy
+  on verified paths. Guest stores require verified eligibility before load.
+  [C09 policy](docs/native-cookie-http-conformance-plan.md#accepted-c09-frame-and-worker-policy)
+
+- SPEC §9.2 defines native document navigation guards and terminal retirement
+  of the affected Portal. The host may preserve the current document when a
+  user-activated external link goes to the system browser after definitive
+  cancellation inside the Portal.
+  [ADR 0026](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md)
+
+- SPEC §8.3 binds each native Portal's local loader to its exact registered
+  origin and package root. It specifies `GET` and `HEAD`, file resolution and
+  local failure without network fallback.
+  [ADR 0026](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md)
+
+- SPEC §3.1 selects `WebMessageListener` for Android bridge ingress. SPEC §9.1
+  requires both native platforms to verify the active Portal's WebView, exact
+  registered origin and main frame on every inbound message. iOS retains
+  `WKScriptMessageHandlerWithReply`.
+  [ADR 0026](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md)
+
+- SPEC §8 specifies distinct local Android and iOS origins and a persistent
+  guest WebView store per manifest id. Android uses a stable intercepted HTTPS
+  origin and named Profile. iOS retains the exact custom-scheme origin and
+  uses a registered persistent store UUID.
+  [ADR 0026](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md)
+
 - Make local client closure terminal and idempotent. Reject later calls with
   -32008 without sending or allocating timers; drain pending calls before
   once-only adapter cleanup, even when cleanup throws. Map synchronous send

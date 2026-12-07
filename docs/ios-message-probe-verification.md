@@ -9,6 +9,10 @@ Subsequent decision: the maintainer selected explicit document generations in
 bootstrap and lifetime semantics remain T30/T31 work; this research record is
 not a claim that generation support is implemented in the 0.1 kernel.
 
+T28 subsequently approved native per-message sender verification and retained
+`WKScriptMessageHandlerWithReply` in SPEC §3.1. Integration remains T41 work.
+[Accepted native sender verification](native-origin-contract.md#accepted-per-message-native-sender-verification)
+
 ## Result
 
 On the tested iOS 26.4.1 simulator, native WKScriptMessage metadata retains the

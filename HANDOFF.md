@@ -104,8 +104,37 @@
 > Nested and srcdoc-replacement XHR passed on both platforms. The revised
 > host-only audit also counts unsupported HTTP methods before dispatch.
 > XHR after navigation to about:blank and both initial inherited XHR cases passed.
-> Continue with Beacon in the served child replaced by about:blank or srcdoc.
+> Beacon passed in the served child replaced by about:blank or srcdoc.
+> Across both platforms all 16 calls returned true. The eight guarded runs
+> produced local enforcing events and zero tagged POSTs in the raw server log.
+> Three more Beacon paths passed on both platforms with 24 captures. XHR
+> and Beacon now have paired evidence for the same six document paths.
+> WebSocket and EventSource added 80 captures and reached the same six paths.
+> Native image redirects now pass in both replacement documents. Sixteen
+> captures match 72 HTTPS receipts with zero denied final-hop arrivals.
+> Initial and nested image redirects add 24 captures and 108 HTTPS
+> receipts, completing paired coverage of the six fixture paths.
+> Four C10 failed-policy-readback runs retire only A and preserve the H/U
+> controls, B's live document and A's IndexedDB marker.
+> Eight C11 cold admissions refuse when the matching store binding is
+> withheld. A later exact reopen reads the original marker in all eight.
+> A C11 reset failure leaves only A unavailable and fences old work.
+> Both isolated brokers passed their 72-scenario suites with 301 original rows.
+> Two C11 process captures per device show both cookie classes after a
+> Portal rebind, then an empty fresh in-memory owner after a process start.
+> The C12 fixture client replays login, read, 404, 302 and reset outcomes
+> from the two retained broker reports. The live Portal adapter is open.
+> The same C12 client also ran against the live brokers in the two native
+> JavaScript runtimes. Both reports match the script hash and the saved log.
+> C12 profile body failure and failed reset also stop both native clients
+> with zero follow-up requests. Both suites now pass 76 broker scenarios.
+> Two iOS C10 cookie source disagreement runs retire only A while the
+> actual deny and empty inventory are retained.
 > The common policy is a draft. T38/T39 track loader integration and writer ownership.
+> The maintainer approved the platform origin mapping on 2026-12-07.
+> SPEC §8 now requires Android local HTTPS and the exact iOS moonpool origin.
+> The maintainer also approved the common async cookie/HTTP interface.
+> ADR 0027 records its app-owned session and explicit adapter boundaries.
 > Read docs/ios-profile-retirement-verification.md.
 > C09–C12 and final contract approval remain.
 > Native progress is 6/44.
@@ -132,9 +161,9 @@
 > Read docs/ios-message-probe-verification.md and docs/native-document-lifetime-comparison.md.
 > Similar-runtime findings are pinned public-source evidence, not vendor device testing.
 > T28 origin evidence complete: Android 44 / iOS 52 samples, six iOS controls.
-> Maintainer now requires matching cookie behavior; async SDK option 1 preferred
-> with developer compatibility questions. ADR 0027/common-cookie design proposed;
-> C01–C12 paired evidence and final contract approval remain. All devices stopped.
+> ADR 0027 records the approved common async SDK and matching cookie behavior
+> requirement. The remaining host rules and integrated C01–C12 evidence stay open.
+> All devices stopped.
 > T28 cookie research, accepted baseline and study progress are grouped in the
 > latest Git publication checkpoint below. Package/tag release and T28 completion remain separate.
 > Earlier publication through 921d42c was verified; development-environment cleanup
@@ -198,7 +227,7 @@
 > Older checkpoints moved verbatim to docs/handoff-archive.md on 2026-11-03.
 > Pre-T24 cleanup: shared test/probe helpers, provider execution and regression tests added.
 > Run pnpm run check; read docs/code-quality-workflow.md. Native task checks remain separate.
-> Scheme discussion: docs/native-origin-options.md; Android HTTPS is a candidate, not approved policy.
+> Scheme discussion history: docs/native-origin-options.md. The approved mapping is in SPEC §8.
 > The earlier scheme discussion and cleanup were published through 4225453.
 > The maintainer requested commit/push of the completed T24 research and study updates.
 > T24 was published as 5bc8770 / 6c5576e.
@@ -226,6 +255,485 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-07 checkpoint — T28 publication set
+
+The maintainer requested publication of the work to date from `master`. The
+evidence commits retain the C09 frame and request checks (`7187474`), C10
+profile retirement checks (`e105293`) and C11/C12 native broker checks
+(`5153530`). This checkpoint accompanies the approved native policy updates.
+
+The publication checks passed `pnpm run check`, 143 targeted Python fixture
+tests and 29 targeted JavaScript tests. T28 remains open at six of 44 native
+tasks, with the native bootstrap ownership decision awaiting approval.
+[Pending native bootstrap decision](docs/native-origin-contract.md#native-bootstrap-ownership-decision-for-approval)
+
+## 2026-12-07 checkpoint — C05 native service cookie context adopted in SPEC
+
+The maintainer approved the registered first-party service context. SPEC §8.7
+derives it from the exact app's trusted registration and the approved HTTPS
+service origin for each granted request. The host selects only from that app's
+native jar under the matching rules. Explicit omit suppresses sending and
+storing cookies, and each explicit redirect request requires new authorization
+and context. WebView origin, navigation and guest claims carry no authority.
+
+Both platforms' eight isolated C05 cases and eight planned arrivals passed
+and agreed. The 71-case broker replays and both C04 corpora also passed.
+GPT-6.1 Terra confirmed the approved scope. T42/T43 retain real native
+dispatch and guest-origin coverage, with T29/T31 for public and pending-work
+semantics. The final `pnpm run check` passed 1,134 Vitest tests, nine root
+Python checks, both TypeScript configurations and both example builds, with
+existing Biome and Vite notices.
+
+The next approval item is native bootstrap ownership. T27's 120 evidence
+checks reverified 12 owners and 180 common-kernel vectors, and both VM
+contract tests passed. The T25/T26 archives passed 175 and 187 controls.
+Guest bootstrap integration and document-generation rules remain follow-up
+work. T28 remains open, with 6 of 44 native tasks complete.
+[SPEC §8.7](SPEC.md#87-native-service-cookie-context),
+[Accepted C05 rule and evidence](docs/native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context),
+[Native bootstrap decision for approval](docs/native-origin-contract.md#native-bootstrap-ownership-decision-for-approval)
+
+## 2026-12-07 checkpoint — Verified iOS identified-store startup adopted in SPEC
+
+The maintainer approved the iOS startup requirement. SPEC §8.2.1 requires a
+verified WebKit startup sequence to finish before identified persistent store
+enumeration for guest admission. Initialization carries no guest content or
+authority. Unverified or failed startup refuses admission locally before
+enumeration or guest load.
+
+The iOS archive verifier passed 1,344 assertions with 52 observations and
+92 identity rows. The six separate startup controls retain four historical
+cold crashes and two successful pre-initialized cases on iOS 26.4.1 with the
+recorded Xcode/SDK 27 build. Verifier unit tests passed six checks and the
+standalone Swift admission and registry suite passed 37. Routine validation
+used retained archives. GPT-6.1 Terra confirmed the scope. T39 retains the
+integrated startup and persistent-store check for claimed configurations.
+`pnpm run check` passed 1,134 Vitest tests, nine root Python checks, both
+TypeScript configurations and both example builds, with existing notices.
+
+The next approval item at that checkpoint was C05's registered first-party
+native service context.
+The eight C05 cases and eight planned service arrivals passed per platform,
+with matching normalized results and no cross-platform differences. The paired
+71-case suites and shared C04 corpus also passed. They use isolated fixture
+brokers with synthetic Portal owners. T42/T43 retain the actual native bridge,
+grants and physical guest origin checks. T28 remains open, with 6 of 44 native
+tasks complete.
+[SPEC §8.2.1](SPEC.md#821-ios-identified-store-startup),
+[ADR 0026 startup decision](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md#accepted-ios-identified-store-startup--2026-12-07),
+[Subsequent C05 service-session decision](docs/native-cookie-http-conformance-plan.md#accepted-c05-native-service-session-context)
+
+## 2026-12-07 checkpoint — C09 direct WebView connection and form policy adopted in SPEC
+
+The maintainer approved the direct connection and form policy. SPEC §8.6
+requires enforcement before guest execution and before sending direct remote
+WebView Fetch, XHR, Beacon, WebSocket or EventSource requests, or off-origin
+form requests. Local package resources and registered image routes remain
+available. Remote service APIs use the explicit native capability with
+app-specific HTTPS service origins approved by the host.
+
+All 240 archived channel captures passed across the six document paths and
+accounted for 360 HTTPS receipts. The three guarded main-document form attempts
+per platform report six `form-action` observations with zero form receipts.
+The original verifier still reports its six historical image redirect failures.
+T38/T39 retain integrated execution-path controls, T42/T43 the granted service
+path, and T44/T45 native form/navigation checks with positive controls. GPT-6.1
+Terra confirmed the approved scope and flagged an omitted remote qualifier in
+the conformance summary, which was corrected. The final `pnpm run check`
+passed 1,134 Vitest tests, nine root Python checks, both TypeScript configurations
+and both example builds, with existing Biome and Vite notices.
+
+The next approval item at that checkpoint was safe startup before iOS
+identified-store enumeration.
+Offline verification passed 1,344 assertions with 52 samples and 92 identity
+rows. Six separate startup controls record four historical cold crashes and
+two successful pre-initialized cases on the retained iOS configuration.
+T28 remains open, with 6 of 44 native tasks complete.
+[SPEC §8.6](SPEC.md#86-native-webview-connections-and-forms),
+[Accepted C09 connection and form policy](docs/native-cookie-http-conformance-plan.md#accepted-c09-direct-webview-connection-and-form-policy),
+[Subsequent iOS startup decision](docs/native-origin-contract.md#accepted-ios-identified-store-startup)
+
+## 2026-12-07 checkpoint — C09 registered remote images adopted in SPEC
+
+The maintainer approved separate host-registered image routes. SPEC §8.5
+permits fixed local image names mapped to trusted app-specific HTTPS targets.
+Package paths remain subject to §8.3. The dedicated native image client
+checks every request, including redirects, before sending it. It disables
+automatic redirects, ambient credentials, cookies and caching and keeps
+upstream Set-Cookie out of the WebView and every cookie store.
+
+The Android and iOS replays passed 48 image captures across six document
+paths and checked 216 HTTPS receipts. The five paths with separate logs
+matched all 180 relevant rows. Denied final requests had zero receipts.
+The earlier native image redirect pair also replayed. GPT-6.1 Terra
+confirmed the approved scope. T38/T39 retain integrated route separation,
+image response handling and credential isolation. `pnpm run check` passed
+1,134 Vitest tests, nine root Python checks, both type-check configurations
+and both example builds, with existing Biome and Vite notices.
+
+The next approval item at that checkpoint was the rule for direct WebView
+connections and form submission. Five channels passed all 240 archived captures
+across the six paths, accounting for 360 HTTPS receipts. The initial
+fixture shows three guarded main-document form attempts per platform with
+six `form-action` observations and zero form receipts. It retains all six
+historical image redirect failures. Integrated connection, form and grant
+verification stays with T38/T39, T44/T45 and T42/T43 respectively. T28 remains
+open, with 6 of 44 native tasks complete.
+[SPEC §8.5](SPEC.md#85-native-routes-for-registered-remote-images),
+[ADR 0029 image policy](docs/adr/0029-check-static-resource-redirects-in-the-native-probe.md#accepted-native-remote-image-policy--2026-12-07),
+[Subsequent C09 connection and form decision](docs/native-cookie-http-conformance-plan.md#accepted-c09-direct-webview-connection-and-form-policy)
+
+## 2026-12-07 checkpoint — C09 frame and worker policy adopted in SPEC
+
+The maintainer approved the C09 policy. SPEC §8.4 requires the trusted loader
+to serve executable guest HTML with enforcing CSP using the exact registered
+origin for `frame-src` and `worker-src 'none'`. Inherited and replacement
+`about:blank` and `srcdoc` subframes require verified origin and policy
+retention. The host verifies store eligibility before loading and refuses
+unverified stores while preserving existing data.
+
+Four archived report pairs per platform, the iOS comparison and 12 Android
+cold admission cases replayed with zero failures. GPT-6.1 Terra independently
+confirmed the approved scope. `pnpm run check` passed 1,134 Vitest tests,
+nine root Python checks, both TypeScript configurations and both example builds,
+with existing Biome and Vite notices. T38/T39 retain integrated document and
+existing-store coverage, including the production evidence for worker eligibility.
+T28 remains open, with 6 of 44 native tasks complete.
+
+The next approval item at that checkpoint was the registered remote image
+policy. All 48 archived captures across six document paths passed, with 216
+HTTPS receipts checked and 180 matched against separate original server logs.
+Denied final requests had zero receipts. These are bounded images and fixture
+runtimes. T38/T39 retain
+integrated route separation, response and credential-isolation verification.
+[SPEC §8.4](SPEC.md#84-native-frame-and-worker-policy),
+[Accepted C09 policy and evidence](docs/native-cookie-http-conformance-plan.md#accepted-c09-frame-and-worker-policy),
+[Subsequent C09 remote image decision](docs/native-cookie-http-conformance-plan.md#accepted-c09-registered-remote-image-policy)
+
+## 2026-12-07 checkpoint — Native document navigation and Portal retirement adopted in SPEC
+
+The maintainer approved the native navigation profile. SPEC §9.2 requires
+pre-load navigation guards and retirement of only the affected Portal on
+forbidden navigation, even when the destination was blocked. Mark the Portal
+inactive before bridge and WebView cleanup. A host-approved, user-activated
+external link can preserve the current document when its in-Portal navigation
+was definitively cancelled before document replacement and retirement.
+
+T24's retained verifier passed 790 iOS assertions. The two C10 host-locality
+reports per platform replayed with zero failures. They cover permissive
+navigation observations and cookie-policy retirement, respectively. T44/T45
+retain integrated navigation and external-link handoff verification. GPT-6.1
+Terra independently reviewed the rule and agreed scope. `pnpm run check`
+passed 1,134 Vitest tests, nine root Python checks, both TypeScript
+configurations and both example builds, with existing Biome and Vite notices.
+
+The next approval item at that checkpoint was C09's enforcing frame and worker
+policy. Four archived frame-report pairs per platform replayed with zero failures, plus
+the iOS comparison and 12 Android cold admission checks. This evidence covers
+the fixture paths and the recorded environments. T38/T39 retain the integrated
+policy and store eligibility checks. T28 remains open, with 6 of 44 native
+tasks complete.
+[SPEC §9.2](SPEC.md#9-security-requirements),
+[ADR 0026 native navigation decision](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md#accepted-native-navigation-and-portal-retirement--2026-12-07),
+[Subsequent C09 frame and worker decision](docs/native-cookie-http-conformance-plan.md#accepted-c09-frame-and-worker-policy)
+
+## 2026-12-07 checkpoint — Per-Portal local package loader adopted in SPEC
+
+The maintainer approved the local package resource rules. SPEC §8.3 binds
+each native Portal's local loader to its exact registered origin and trusted
+package root before guest loading. It allows `GET` and `HEAD` for regular files,
+requires single decoding and confinement of the file actually read, and fails
+denied or missing package requests locally without network fallback. This
+amendment is confined to the new local loader subsection in SPEC §8.3.
+
+The manifest test suites passed 196 checks. T23/T24 archive replays passed 344
+Android and 790 iOS assertions, including bundled delivery without the loopback
+fixtures. GPT-6.1 Terra confirmed the approved scope. Integrated local loader
+conformance for O07 remains T38/T39 work, including actual packaged files and
+network observations for local failures. `pnpm run check` passed 1,134 Vitest
+tests, nine root Python checks, both TypeScript configurations and both example
+builds, with existing Biome and Vite notices.
+
+The next approval item at that checkpoint was native document navigation and
+Portal retirement.
+Two C10 host-locality reports per platform pass and constrain the retirement
+evidence to cookie-policy refusal. T44/T45 retain actual navigation coverage
+and the system-browser handoff control. T28 remains open, with 6 of 44 native
+tasks complete.
+[SPEC §8.3](SPEC.md#83-native-local-package-loader),
+[ADR 0026 local loader decision](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md#accepted-native-local-package-loader--2026-12-07),
+[Subsequent native navigation decision](docs/native-origin-contract.md#accepted-native-navigation-and-portal-retirement)
+
+## 2026-12-07 checkpoint — Per-message native sender verification adopted in SPEC
+
+The maintainer approved the native sender checks. SPEC §3.1 selects Android
+`WebMessageListener`, registered for the Portal's exact origin before guest
+load, and retains iOS `WKScriptMessageHandlerWithReply`. SPEC §9.1 requires
+platform callback checks for the active Portal's bound WebView, exact registered
+source origin and main frame before kernel delivery. The pure `Transport`
+interface, wire profile and browser containment are unchanged.
+
+Offline archive replays passed 175 Android controls and 187 iOS controls.
+Standalone admission tests passed 11 JVM and 10 Swift cases. These are bounded
+fixture and contract checks. The integrated transports are T40/T41 work, and
+document binding for same-origin replacements remains T30/T31 work. GPT-6.1
+Terra independently confirmed the sender rule and flagged stale iOS measurement
+status in the roadmap, which was corrected. `pnpm run check` passed 1,134 Vitest
+tests, nine root Python checks, both type-check configurations and both example
+builds, with the existing Biome and Vite notices.
+
+The next T28 review at this checkpoint concerned confinement to the registered
+local package root.
+Manifest tests passed 196 cases and the T23/T24 archive verifiers passed 344
+Android and 790 iOS assertions. The actual local loader remains T38/T39 work.
+T28 remains open, with 6 of 44 native tasks complete.
+[SPEC sender requirements](SPEC.md#9-security-requirements),
+[ADR 0026 sender decision](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md#accepted-native-sender-verification--2026-12-07),
+[Subsequent local package loader decision](docs/native-origin-contract.md#accepted-native-local-package-loading)
+
+## 2026-12-07 checkpoint — Persistent guest WebView store binding adopted in SPEC
+
+The maintainer approved binding a persistent guest WebView store to each exact
+manifest id. SPEC §8.2 specifies Android's `moonpool-v1-<key>` Profile and iOS's
+recorded nonzero UUID for an identified `WKWebsiteDataStore`. Same-app Portals
+reuse the store across recreation, restarts and updates. The host validates
+ownership before loading and preserves existing data when it refuses load.
+
+Offline rechecks passed for the Android mapping/admission suite (23 vectors
+plus simulated admission cases), four Android capture runs (44 observations),
+iOS Swift admission and registry checks (37), and retained iOS captures (52
+observations, 92 identity rows, six startup controls and 1,344 independent
+assertions). Lost, conflicting and unsupported bindings have modeled checks;
+the capture evidence covers reuse including cold reopen. No new device runs
+were needed for this checkpoint. T38/T39 retain integrated loader validation,
+and T48 retains durable recovery.
+
+The Android and iOS archive verifier unit suites passed 7 and 6 tests.
+`pnpm run check` passed 1,134 Vitest tests, nine root Python checks, both TypeScript
+configurations and both example builds, with existing Biome and Vite notices.
+GPT-6.1 Terra confirmed the scope and flagged stale approval wording in the
+evidence report, which was corrected. That checkpoint amended only SPEC §8.
+
+The T25 and T26 archives also replayed successfully (175 Android controls
+and 187 iOS controls). The Android mechanism and per-message native sender
+check were the next approval item at that checkpoint. Integrated sender checks
+remain T40/T41, and distinguishing same-origin replacement documents remains
+T30/T31 work. T28 remains open and progress is 6/44.
+[SPEC §8.2](SPEC.md#82-native-guest-website-stores),
+[ADR 0026 binding decision](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md#accepted-guest-webview-store-binding--2026-12-07),
+[Subsequent native sender decision](docs/native-origin-contract.md#accepted-per-message-native-sender-verification)
+
+## 2026-12-07 checkpoint — Common async cookie/HTTP interface accepted
+
+The maintainer approved one explicit native service and cookie interface
+for both OSes. It uses an app-owned native jar, host grants and approved
+HTTPS services. Omit, manual redirects and the separate app-wide reset
+are part of the agreed direction. The existing WebView admission baseline
+controls browser cookie exposure. Public types and error and pending-work
+semantics remain T29/T31 work, and T48 retains durable recovery.
+
+At this checkpoint the native store, loader and bootstrap contract and the
+boundary of the verified configurations were still in review. Native progress
+was 6/44.
+[ADR 0027 accepted scope](docs/adr/0027-unify-cookie-sessions-through-async-native-http.md#accepted-common-interface--2026-12-07),
+[Common interface evidence](docs/native-cookie-http-conformance-plan.md#accepted-common-interface),
+[Subsequent guest store binding decision](docs/native-origin-contract.md#accepted-guest-webview-store-binding)
+
+## 2026-12-07 checkpoint — Platform origin mapping adopted in SPEC
+
+The maintainer directed proceeding on the platform origin approval item.
+SPEC §8 now records fixed Android local HTTPS using the full base32-encoded
+SHA-256 id and the exact `moonpool://` origin on iOS. Registration must
+preserve the origin, reject collisions or remapping, and use no network
+fallback for the Android local origin. CLAUDE.md records the invariant for
+both instruction symlinks. The browser development containment profile
+continues to govern the browser transport.
+
+The common cookie/HTTP contract, remaining loader/bootstrap rules, real
+Portal integration and durable restoration remain open. T28 and native
+progress remain at 6/44.
+[SPEC origin rule](SPEC.md#8-origin-and-isolation),
+[ADR 0026 approval scope](docs/adr/0026-bind-native-origins-loaders-and-bootstrap.md#accepted-platform-origin-mapping--2026-12-07),
+[Common interface decision](docs/native-cookie-http-conformance-plan.md#accepted-common-interface)
+
+## 2026-12-07 checkpoint — Client failures, cookie disagreement and approval review
+
+The original C12 script ran against both native brokers with a truncated
+profile body and failed session reset. Both runtimes returned their
+fixed error with no pending or follow-up request. Guest outcomes contain
+none of the fixture cookie values. Each suite passes all
+76 cases and the two reports match 333 original server rows.
+
+Two iOS C10 captures inject only the A3 cookie data-records bit while
+retaining the observed deny and empty sources. A1/A2 retire and A3/A4
+refuse before guest load. The A marker and the original B/H/U documents
+survive, with twelve H/U HTTPS receipts. GPT-6.1 Terra reviewed both
+fixtures and independently replayed the retained C12 pair.
+
+The next decision is explicit approval of the platform origin rule in
+the T28 draft. The common cookie/HTTP contract, durable restoration and
+integrated device evidence remain open. Native progress is 6/44.
+[C12 failure evidence](docs/native-cookie-c04-broker-verification.md#c12-stops-after-a-broker-failure),
+[iOS cookie-source evidence](docs/ios-profile-retirement-verification.md#retirement-when-the-a3-cookie-sources-disagree),
+[Platform origin decision](docs/native-origin-contract.md#accepted-platform-origin-mapping)
+
+## 2026-12-07 checkpoint — Volatile owner lifetime and T28 fixture boundary
+
+Two native process captures per device used the same installed broker
+artifact and distinct process IDs. In each process a session cookie and
+the expiring cookie survive a same-owner Portal rebind. Each fresh
+in-memory owner starts empty. The persistent marker is classified by its
+expiry, and the 20 lifetime arrivals match the recorded case. Each run
+passes all 74 scenarios. The original server log contains 642 rows.
+GPT-6.1 Terra reviewed the process evidence and its limits.
+
+The owned-fixture work now covers six image redirect paths, a shared
+client calling both native brokers and the volatile lifetime controls.
+Persistent restoration, real Portal integration and the final approved
+origin and cookie/HTTP contract remain open. Native progress is 6/44.
+[Owner lifetime evidence](docs/native-cookie-c04-broker-verification.md#c11-cookie-scope-across-portal-rebinding-and-process-starts),
+[T28 evidence map](docs/native-cookie-http-conformance-plan.md#evidence-needed-after-the-bounded-fixture-review),
+[Korean lesson](study/index.html#c11-volatile-owner-lifetime)
+
+## 2026-12-07 checkpoint — Shared client calls both native brokers
+
+The C12 JavaScript fixture ran on Android JavaScriptSandbox and iOS
+JavaScriptCore with identical script hashes. Each client completed login,
+profile read, 404, manual 302, reset and a 401 after reset. The probe
+drivers checked the call sequence, matched the scenario's request fields,
+and dispatched through the native-owned Portal. Five service arrivals
+per runtime prove the client observations, with zero redirect follow-ups.
+Both brokers passed 73 scenarios and both reports match 311 raw rows.
+GPT-6.1 Terra reviewed the fixture dispatch boundary and replay.
+
+The driver is fixed to the fixture scenario. The real Portal bridge
+and compatibility claims remain integration work.
+[Native client evidence](docs/native-cookie-c04-broker-verification.md#c12-shared-javascript-client-calls-both-native-brokers),
+[Korean lesson](study/index.html#c12-migration-replay)
+
+## 2026-12-07 checkpoint — Image redirects across all six fixture paths
+
+Android and iOS each ran two pairs in initial `about:blank`, initial
+`srcdoc`, and the served grandchild. All 24 runs matched their document
+witnesses, both first hops, the approved final image, and the refused
+final URL. The denied final URLs produced no server receipts. The
+original log has 108 rows, and GPT-6.1 Terra reviewed the fixture and
+verifier. Both owned devices and the loopback fixture stopped.
+[Initial and nested redirect evidence](docs/native-cookie-paths-follow-up-verification.md#native-image-redirects-in-the-initial-and-nested-documents)
+
+## 2026-12-07 checkpoint — Image redirects in both replacement documents
+
+Android and iOS each ran two control/guarded pairs per replacement kind.
+The 16 runs retained document identity and the existing native image
+loader policy. Both first hops reached the fixture in each run. All
+approved final images decoded, the 16 refused images failed to decode,
+and no refused final URL reached the server. The 16 captures match 72
+original HTTPS receipts. GPT-6.1 Terra reviewed the extended fixture and
+its verifier. Both dedicated devices and the loopback fixture stopped.
+
+Further navigation and resource coverage belongs to integrated loaders.
+T28 still requires its contract decisions and host integration evidence.
+Native progress remains 6/44.
+[Replacement image redirect evidence](docs/native-cookie-paths-follow-up-verification.md#native-image-redirects-in-replacement-documents),
+[Korean lesson](study/index.html#c09-replacement-image-redirects)
+
+## 2026-12-07 checkpoint — Broker reset failure closes only the affected app
+
+The existing Android probe passed all 71 prior scenarios and failed the
+new C11 case because it could not inject jar-replacement failure. After
+the fix, Android and iOS each passed all 72 scenarios and 254 C04 checks.
+Failed and queued requests from A had zero new service arrivals, stale
+headers were fenced, and a replacement A Portal remained blocked. The
+host and B kept working. The pair matches 301 independent fixture rows.
+GPT-6.1 Terra found that the verifier accepted records by label without
+checking operation kind or order. Both are now checked and tested.
+
+The case injects failure at the in-memory jar replacement. Durable
+recovery and the public error schema remain separate T28 dependencies.
+[C11 reset failure evidence](docs/native-cookie-c04-broker-verification.md#c11-reset-failure-closes-the-affected-broker-session),
+[Korean lesson](study/index.html#c11-reset-failure)
+
+## 2026-12-07 checkpoint — Cold missing-record refusal and migration replay
+
+The Android and iOS follow-up probes ran eight five-process sequences.
+The cold process withholds the saved matching binding from admission
+while retaining the original store and observing deny and empty cookie
+inventories. It refuses before guest load with zero parsed HTTPS arrivals.
+The following process uses the original binding and reads the same marker.
+The positive readmissions match 12 original HTTPS receipts. GPT-6.1 Terra
+reviewed the producer and replay and checked all eight withheld records.
+
+The C12 fixture client replay in Node uses guest-visible outcomes from
+both retained native broker reports. It reads login and profile results,
+handles 404 and manual 302, and explicitly requests a reset. Review found
+that the replay could miss a missing positive HTTPS receipt. It now checks
+the exact recorded request sequences, and a regression removes each of
+three positive receipts to prove rejection.
+
+T28 remains open. Next gates include the actual loader and writer boundary,
+durable restart and recovery, the live Portal adapter and final contract
+approval. Native progress remains 6/44.
+[Cold missing-record refusal](docs/native-cookie-paths-follow-up-verification.md#cold-admission-when-the-matching-store-record-is-withheld),
+[C12 replay](experiments/native-http-broker-probe/README.md#developer-migration-replay),
+[Korean lesson](study/index.html#c11-missing-store-record)
+
+## 2026-12-07 checkpoint — Stream paths and failed-policy retirement
+
+WebSocket and EventSource passed two pairs on each platform in both
+initial inherited documents, both replacements and the served grandchild.
+The 80 new captures match 120 original receipts. The 40 controls read
+their tagged messages. The 40 guarded runs had local enforcing events
+and zero stream receipts. Both channels now have 48 captures across the
+same six documents as XHR and Beacon. GPT-6.1 Terra reviewed the verdict
+checks and the replay now finds the archived input build for all paths.
+
+Both platforms ran two C10 locality controls with failed policy
+readback injected only into A3's gate input. The actual native deny and
+empty inventories remained available. The A1/A2 views retired before
+A3/A4 could load. The original B and H/U documents continued and the
+host witness read A's original marker. The four runs match 24 H/U HTTPS
+receipts. GPT-6.1 Terra reviewed the two-platform fixture and verifier.
+[Streaming evidence](docs/native-cookie-paths-follow-up-verification.md#websocket-and-eventsource-across-the-six-document-paths),
+[Failed-policy retirement](docs/ios-profile-retirement-verification.md#retirement-when-the-a3-policy-readback-is-invalid)
+
+## 2026-12-07 checkpoint — Beacon across the six document paths
+
+The same Android and iOS builds added 24 Beacon captures across the two
+initial inherited documents and the served grandchild. All calls returned
+`true`. The 12 control POSTs had matching run markers. The 12 guarded
+documents recorded trusted local `connect-src` events with zero tagged
+POSTs. All images decoded and every cookie inventory stayed empty. The
+24 captures match 36 original HTTPS receipts. The archive replay also
+passes when the current checkout's source fingerprints differ. Both
+dedicated devices and the loopback fixture stopped.
+
+Beacon now has 48 captures across the same six document paths as XHR.
+C09–C12 and final contract approval remain open. Native progress is
+6/44. The integrated device checkpoint is T61, followed by the T64 pilot
+and the T65 readiness record.
+[Beacon coverage](docs/native-cookie-paths-follow-up-verification.md#beacon-coverage-across-the-six-document-paths),
+[Korean lesson](study/index.html#c09-beacon-six-documents),
+[Native roadmap](docs/native-implementation-plan.md#scope-and-completion-levels)
+
+## 2026-12-07 checkpoint — Beacon in both replacement documents
+
+The Android 17 emulator with WebView 145.0.7632.218 and the iOS 26.4.1
+simulator each ran two control/guarded pairs in both `about:blank` and
+`about:srcdoc` replacements. All 16 calls returned `true`. The controls
+delivered eight POSTs with the exact run markers. The eight guarded runs
+reported trusted local `connect-src` refusals with zero tagged POSTs.
+All images decoded and the native and guest cookie inventories were empty.
+The verifier matches the 16 captures to 24 original HTTPS receipts by
+run tag and rejects extra or missing tagged POSTs. GPT-6.1 Terra
+independently matched all captures to the same raw log. Both dedicated
+devices and the loopback fixture stopped.
+
+The evidence covers the two replacement paths on fresh stores and the
+recorded runtimes. C09–C12 and final contract approval remain open.
+Native progress is 6/44.
+[Measured results](docs/native-cookie-paths-follow-up-verification.md#beacon-after-replacing-a-served-child),
+[Korean lesson](study/index.html#c09-replacement-beacon)
 
 ## 2026-12-07 checkpoint — XHR in initial inherited and later blank documents
 
@@ -509,7 +1017,7 @@ managed reopening and production ownership remain in the plan.
 This documentation checkpoint uses retained measurements. Twenty-five
 selected reports replay and `pnpm run check` passes. C09–C12 and final
 approval remain open. Native progress is 6/44.
-[Draft and evidence](docs/native-cookie-http-conformance-plan.md#common-frame-policy-draft),
+[Subsequent frame policy and evidence](docs/native-cookie-http-conformance-plan.md#accepted-c09-frame-and-worker-policy),
 [Next bounded check](docs/native-cookie-http-conformance-plan.md#next-bounded-c09-check),
 [Korean lesson](study/index.html#c09-common-policy-draft)
 

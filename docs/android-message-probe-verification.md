@@ -18,9 +18,10 @@ claims never select authority in this probe.
 Both native-created and guest-created MessageChannels exchange ordered strings
 and replies. The guest-created channel's transferred endpoint arrives in an
 origin/frame-attested listener callback, demonstrating authenticated initial
-port handoff without a native targetOrigin transfer race. The listener is an
-experimental control/bootstrap, not adoption of a production transport replacing
-SPEC §3.1's WebMessagePort entry.
+port handoff without a native targetOrigin transfer race. This probe used the
+listener as an experimental control and bootstrap. T28 subsequently adopted
+`WebMessageListener` for per-message ingress in SPEC §3.1. Integrated transport
+validation remains T40 work.
 That attestation identifies the offering frame; it does not independently prove
 where the entangled peer was created or prevent the peer from being transferred.
 

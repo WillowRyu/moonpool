@@ -83,7 +83,11 @@ Known transports:
 | Browser (development) | `iframe` + `window.postMessage`                           |
 | React Native          | `react-native-webview` `postMessage` / `injectJavaScript` |
 | iOS                   | `WKScriptMessageHandlerWithReply`                         |
-| Android               | `WebMessagePort` (Channel Messaging API)                  |
+| Android               | `WebMessageListener`                                     |
+
+Android hosts MUST register a `WebMessageListener` restricted to the Portal's
+exact registered origin (§8) before loading the guest. The host MUST use this
+listener for inbound bridge messages and verify each sender under §9.1.
 
 Android implementations MUST NOT use `@JavascriptInterface` for the bridge.
 Reflection-based interfaces widen the attack surface and do not match
@@ -571,32 +575,34 @@ non-obvious reasons.
 
 ## 8. Origin and isolation
 
-Each Portal MUST be served from an origin unique to its mini app id:
+Each native Portal MUST be served from the platform origin for its exact
+validated manifest `id` (§7).
 
-```
-moonpool://<mini-app-id>/
-```
+- **Android.** The origin is `https://mp-<key>.invalid/` on the default
+  HTTPS port. `key` is the full SHA-256 digest of the ASCII bytes of the
+  exact `id`, encoded as lowercase RFC 4648 base32 without padding. The
+  host MUST serve content at this origin through local WebView request
+  interception. Requests to this origin MUST NOT fall back to the network.
+- **iOS.** The origin is `moonpool://<mini-app-id>/`, where `mini-app-id`
+  is the exact `id`. The host MUST serve content at this origin with a
+  `WKURLSchemeHandler`. The origin has no port or user information.
 
-Hosts MUST implement this via a custom scheme handler
-(`WKURLSchemeHandler` on iOS, `WebViewAssetLoader` on Android) and MUST NOT
-load mini apps from `file://`. A real origin is required for `localStorage`,
-IndexedDB, cookies, and CORS to behave correctly, and it is what makes the
-browser's own origin isolation do the sandboxing work for us.
+The host MUST retain the exact manifest `id` as the app identity and
+verify the assigned origin before loading a guest. The host MUST reject
+a registration if the platform cannot represent the exact origin, if
+different app ids map to the same origin, or if the registration would
+change an existing app's origin. The assigned origin MUST stay stable
+across reloads, Portal recreation, host restarts, and app updates. Native
+hosts MUST NOT load mini apps from `file://`.
 
-Consequences, which are load-bearing rather than incidental:
-
-- Storage isolation between mini apps is enforced by the browser engine, not by
-  Moonpool.
-- The origin is stable across versions of a mini app, so its stored data
-  survives updates.
-- Changing the origin scheme is a breaking change for every deployed mini app.
+The browser uses origins to isolate origin-scoped storage such as
+`localStorage` and IndexedDB. Changing an app's origin re-keys its stored
+data and is a breaking change.
 
 ### 8.1 Development transports
 
-Web browsers provide no way for a page to register a custom scheme handler,
-so a browser development transport cannot serve `moonpool://` origins
-literally. What it MUST still satisfy is the invariant behind the scheme:
-an origin unique to each mini app id, stable across reloads and sessions.
+Browser development transports MUST give each mini app id a unique
+origin that stays stable across reloads and sessions.
 
 A development transport MAY substitute per-mini-app `http(s)` origins — for
 example, one fixed localhost port per mini app. The mapping from mini app id
@@ -609,8 +615,8 @@ development. A same-origin Portal would make the §9.1 origin check pass
 vacuously, leaving the security path untested precisely where it is
 developed.
 
-This subsection applies to development transports only. Production hosts
-remain bound to the custom-scheme requirement above.
+This subsection applies to development transports only. Native hosts
+use the platform mapping in §8.
 
 #### 8.1.1 Browser containment and ownership
 
@@ -669,6 +675,146 @@ adapters, storage lifetime, and cleanup in their claimed browser configuration;
 unverified configurations MUST NOT claim navigation conformance. This profile
 does not define production HTTPS hosting or resolve §11's epoch/disconnect issues.
 
+### 8.2 Native guest website stores
+
+The native host MUST bind each exact validated manifest `id` to one dedicated
+persistent guest WebView store. Portals for the same app MUST reuse this
+store across Portal recreation, host restarts, and app updates. The store
+MUST be separate from the platform default store, other apps' guest stores,
+and stores used by host-authenticated WebViews.
+
+- **Android.** The host MUST require WebView `MULTI_PROFILE` support and
+  select the named WebView `Profile` `moonpool-v1-<key>`, using the same `key`
+  as the Android origin. The host MUST select the Profile before using the
+  WebView for the guest.
+- **iOS.** The host MUST record a nonzero UUID against the exact app `id`
+  and configure the guest WebView with the persistent identified
+  `WKWebsiteDataStore` for that UUID before creating the view.
+
+The host MUST persist the binding in trusted registration data and verify it
+before loading guest content. A first registration MAY establish a store only
+when the host can verify that the app has no prior binding and that its chosen
+store is unassigned. If an existing binding is missing, conflicting, or cannot
+be verified, or if the required store is unavailable, the host MUST reject
+guest loading and preserve existing data. The host MUST NOT substitute a
+default, shared, or nonpersistent store or silently create a replacement for
+a missing existing binding. Portal teardown MUST preserve the app's store.
+
+#### 8.2.1 iOS identified-store startup
+
+Before enumerating identified persistent website stores for guest admission,
+an iOS host MUST complete a WebKit startup sequence verified for the claimed
+configuration. The sequence MUST run without loading guest content or
+granting guest authority. If a safe sequence cannot be verified or completed,
+the host MUST report a host-local admission failure before enumerating stores
+or loading the guest.
+
+### 8.3 Native local package loader
+
+Before loading a native Portal, the host MUST bind its local loader to the
+registered app's exact origin and a single trusted package root. The entry
+and all local package resources MUST use that binding. A request MUST NOT
+select another app or package root.
+
+The loader MUST accept only `GET` and `HEAD` at the exact registered origin
+and serve only regular packaged files. Successful responses MUST carry the
+file's appropriate media type. `HEAD` responses MUST omit the body. The
+loader MUST NOT list directories, substitute an index file on a miss, serve
+package files through `file:` or `content:` URLs, redirect package requests
+to the network, or use a wildcard `Access-Control-Allow-Origin` response.
+
+The loader MUST parse resource URLs with the platform URL parser and decode
+each escaped path segment once from the encoded path using strict UTF-8.
+It MUST reject malformed escapes, decoded separators (including backslashes),
+control characters, and traversal above the registered root. A percent sign
+produced by decoding is literal. Query and fragment components MUST NOT
+select a file. The manifest's accepted entry remains unencoded (§7).
+
+The loader MUST resolve the actual file, including symbolic links where
+applicable, and verify that it is inside the registered package root before
+reading it. That containment check MUST hold for the file actually read.
+APK asset lookup MUST remain within the registered app's package prefix.
+
+Missing, unreadable, unsupported, or denied local package requests MUST fail
+locally, including requests for another app's Moonpool package origin. The
+host MUST NOT fall back to the network for these requests.
+
+### 8.4 Native frame and worker policy
+
+The trusted native local loader (§8.3) MUST supply an enforcing
+`Content-Security-Policy` response header for the entry document and each
+local HTML response that can execute guest code. The policy MUST use the exact
+registered app origin as the sole `frame-src` source and MUST set
+`worker-src 'none'`. The host MUST block `blob:` and `data:` frame documents.
+
+The host MAY allow inherited `about:blank` and `srcdoc` subframes, including
+replacement documents, only on paths verified to retain the registered app
+origin and effective enforcing policy. Native document navigation remains
+subject to §9.2.
+
+Before guest load, the host MUST verify that the assigned guest store is
+eligible for this policy, including when reopening an existing store. The
+verification MUST rule out a retained service worker supplying guest documents
+in place of the trusted loader. If eligibility cannot be verified, the host
+MUST refuse guest loading and preserve existing data.
+
+The host MUST verify enforcement for every admitted document path in each
+claimed native configuration, including paths that use a reopened store.
+
+### 8.5 Native routes for registered remote images
+
+A native host MAY expose registered remote images at fixed local names on
+the Portal's exact registered origin. The host MUST select the upstream
+HTTPS targets from trusted registration for the exact app id. Image routes
+MUST be distinct from local package routes. An image route MUST NOT shadow
+a package resource or handle a package miss under §8.3.
+
+The host MUST use a dedicated native image client with automatic redirects,
+cookies, ambient credentials, and caching disabled. The client MUST NOT
+send cookies or attach host, WebView, or app session credentials. Before
+sending the first request and every redirect request, it MUST check the
+scheme, host, port, and exact encoded path against the app's registered
+HTTPS targets. If a check fails or cannot be completed, the image request
+MUST fail locally before the refused request is sent.
+
+The host MUST deliver approved image bytes with an image media type under
+the fixed local name. The route MUST NOT grant remote content guest code
+execution. The host MUST NOT forward upstream `Set-Cookie` to the WebView
+or persist cookies from the image response in any store.
+
+### 8.6 Native WebView connections and forms
+
+The native host MUST install and verify the WebView request policy before
+guest execution for every admitted document path. It MUST block direct
+WebView requests to remote targets made through Fetch, XMLHttpRequest,
+`navigator.sendBeacon`, WebSocket, and EventSource before sending them.
+Off-origin form submissions MUST be blocked before any request is sent to
+the other origin. If enforcement cannot be verified for a document path,
+the host MUST refuse guest execution on that path.
+
+The policy MUST preserve same-app package resources under §8.3 and any
+registered image routes under §8.5. Guest access to remote service APIs MUST
+use an explicit call to the native service client under a host grant. The
+host MUST restrict that client to HTTPS service origins approved for the app.
+Native document navigation and system-browser handoff are governed by §9.2.
+
+### 8.7 Native service cookie context
+
+For a granted native service request under §8.6, the host MUST derive a
+first-party cookie context for the approved HTTPS service origin from the
+trusted registration for the exact app id. Guest-provided context claims,
+the guest's WebView origin, and navigation state MUST NOT determine the context.
+
+The host MUST select cookies from the app's native jar under the applicable
+cookie matching rules. `SameSite=Strict`, `SameSite=Lax`, default and valid
+`SameSite=None` cookies are eligible in the approved first-party context when
+the other matching rules are met. If the call explicitly omits credentials,
+the host MUST NOT send cookies or store cookies from the response.
+
+A redirect target MUST be reached only through a separate, explicitly
+requested and authorized native service call. The host MUST derive the
+cookie context again for that target.
+
 ---
 
 ## 9. Security requirements
@@ -678,11 +824,45 @@ These are normative. A host that does not enforce all of them is not conforming.
 1. **Origin binding.** The host MUST verify that every inbound message
    originates from the expected Portal origin, and MUST drop messages that do
    not. The bridge MUST NOT be reachable from any other origin.
+
+   For each inbound message from a native Portal, the host MUST verify from
+   platform callback metadata that the sender is the main frame of the WebView
+   bound to the Portal and that the source origin matches the Portal's exact
+   registered origin (§8). The Portal binding MUST still be active at kernel
+   delivery. The host MUST drop the message if any of these checks fails or
+   cannot be completed.
+
 2. **Navigation containment.** If a mini app navigates away from its own
    origin, the host MUST tear down the bridge for that Portal. External links
    SHOULD be opened in the system browser rather than in the Portal.
    Browser-development hosts MUST implement the prevention-and-revocation
    profile in §8.1.1; production hosts remain subject to this requirement.
+
+   A native host MUST install document navigation guards before loading the
+   guest. These guards MUST prevent main-frame and subframe navigation to
+   documents outside the Portal's exact registered origin and allow ordinary
+   same-app navigation and reloads subject to the local loader requirements.
+   A bridge-enabled main document MUST be served through that loader (§8.3).
+   The initial empty WebView MUST have no bridge authority. Popups and new
+   windows MUST NOT inherit the Portal's bridge authority.
+
+   Under host policy, a native host MAY hand a user-activated external link
+   to the system browser and keep the current document and Portal active only
+   if it has definitively cancelled the in-Portal navigation before document
+   replacement and before Portal retirement.
+
+   For other forbidden document navigation or an enforcing containment
+   violation, the host MUST retire only the affected Portal, even if the
+   destination was blocked. The host MUST mark that Portal inactive before
+   cleaning up its bridge and WebView. Returning to the registered origin
+   MUST NOT reactivate a retired Portal. A new Portal requires an explicit
+   host action.
+
+   The native host MUST verify guard coverage for redirects, form submissions,
+   subframes, popups, history restoration, and programmatic replacement in its
+   claimed configuration. If the required coverage cannot be enforced or
+   verified, the host MUST keep the Portal bridge disabled.
+
 3. **Scope enforcement at dispatch.** The host MUST check the granted scope
    immediately before invoking a handler, not at registration time and not in
    the client. Client-side checks are a UX affordance only.
