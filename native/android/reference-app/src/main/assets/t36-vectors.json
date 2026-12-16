@@ -1,0 +1,161 @@
+{
+  "description": "T36 host runtime vectors. Inputs are verified guest text; outputs are exact host text.",
+  "documentGeneration": "1",
+  "invalidDocumentGeneration": "0",
+  "configs": {
+    "a": {
+      "hostInfo": {
+        "name": "Moonpool 레퍼런스",
+        "version": "0.0.1",
+        "platform": "android"
+      },
+      "manifest": {
+        "manifestVersion": 1,
+        "id": "com.example.a",
+        "name": "Reference A",
+        "version": "1.0.0",
+        "entry": "index.html",
+        "protocolVersion": "0.2",
+        "permissions": ["profile", "storage"]
+      },
+      "grantedScopes": ["profile"],
+      "environment": {
+        "locale": "ko-KR",
+        "colorScheme": "light"
+      }
+    },
+    "b": {
+      "hostInfo": {
+        "name": "Moonpool B 🌙\ud800",
+        "version": "0.0.1",
+        "platform": "android"
+      },
+      "manifest": {
+        "manifestVersion": 1,
+        "id": "com.example.b",
+        "name": "Reference B",
+        "version": "1.0.0",
+        "entry": "index.html",
+        "protocolVersion": "0.2",
+        "permissions": ["storage"]
+      },
+      "grantedScopes": ["storage"],
+      "environment": {
+        "locale": "ko-KR",
+        "colorScheme": "light"
+      }
+    }
+  },
+  "beforeConfiguration": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.initialize\",\"documentGeneration\":\"1\",\"params\":{\"protocolVersion\":\"0.2\"}}",
+  "a": [
+    {
+      "case": "initialize",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.initialize\",\"documentGeneration\":\"1\",\"params\":{\"protocolVersion\":\"0.2\"}}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "ping",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "granted scope without a provider",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"profile.get\",\"documentGeneration\":\"1\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":3,\"error\":{\"code\":-32001,\"message\":\"profile.get is not available on this host\"},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "declared but not granted scope",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"storage.get\",\"documentGeneration\":\"1\",\"params\":{\"key\":\"k\"}}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":4,\"error\":{\"code\":-32000,\"message\":\"scope 'storage' not granted to this mini app\",\"data\":{\"scope\":\"storage\"}},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "non-ASCII params",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"portal.close\",\"documentGeneration\":\"1\",\"params\":{\"reason\":\"닫기 🌙\"}}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":5,\"error\":{\"code\":-32001,\"message\":\"portal.close is not available on this host\"},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "unknown namespace",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"nope.x\",\"documentGeneration\":\"1\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":6,\"error\":{\"code\":-32000,\"message\":\"scope 'nope' not granted to this mini app\",\"data\":{\"scope\":\"nope\"}},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "lone surrogate code unit",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"portal.close\",\"documentGeneration\":\"1\",\"params\":{\"reason\":\"\\ud800\"}}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32001,\"message\":\"portal.close is not available on this host\"},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "malformed text",
+      "input": "{bad",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":null,\"documentGeneration\":\"1\",\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}"
+      ]
+    },
+    {
+      "case": "wrong document generation",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"portal.ping\",\"documentGeneration\":\"2\"}",
+      "outputs": []
+    },
+    {
+      "case": "id 8 was not consumed",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":8,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ]
+    }
+  ],
+  "b": [
+    {
+      "case": "initialize",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.initialize\",\"documentGeneration\":\"1\",\"params\":{\"protocolVersion\":\"0.2\"}}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.b\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool B 🌙\\ud800\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"storage\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "ping",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ]
+    }
+  ],
+  "bAfterARetired": [
+    {
+      "case": "ping after A retired",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ]
+    }
+  ],
+  "cycle": [
+    {
+      "case": "initialize",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.initialize\",\"documentGeneration\":\"1\",\"params\":{\"protocolVersion\":\"0.2\"}}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
+      "case": "ping",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ]
+    }
+  ]
+}
