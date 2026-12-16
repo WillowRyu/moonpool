@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — T37 iOS 호스트 실행 환경</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">50 · T37 iOS 호스트 실행</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">무엇을 확인했나</a>
+    <a href="#actor">actor와 전용 큐</a>
+    <a href="#order">메시지 순서 지키기</a>
+    <a href="#text">문자 넘기기: Android와 다른 점</a>
+    <a href="#retire">폐기와 메모리 해제</a>
+    <a href="#review">리뷰에서 고친 것</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.16 · T37 완료<br>ADR 0036 · Swift 참조 라이브러리<br>다음은 T38 Android 로더</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T37 complete · iOS JavaScriptCore</div>
+    <h1>같은 호스트 커널이<br>iOS에서도 같은 답을 냅니다.</h1>
+    <p class="lead">T36에서 Android로 돌린 <code>host.js</code>와 시험 입력을 그대로 iOS의 JavaScriptCore에서 실행했습니다. iOS가 낸 답은 Node·Android의 답과 한 글자도 다르지 않았습니다.</p>
+    <div class="meta"><span class="pill">14 / 44 완료</span><span class="pill">두 번 실행 · 265개 검사 통과</span><span class="pill warm">게스트 WebView 연결은 T41</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 무엇을 확인했나</h2>
+    <p>T37의 기준은 "Android와 같은 소유·생성·폐기 검사가 iOS에서도 통과하고, actor와 스레드 처리를 명시할 것"입니다. 그래서 T36의 A01–A12를 iOS용 I01–I12로 옮겨 먼저 적고, 그다음 구현했습니다.</p>
+    <p>이번에도 미니 앱 화면(WebView)은 띄우지 않았습니다. T36과 같은 시험 입력 파일을 그대로 넣고, 호스트 커널이 내놓는 답을 기록했습니다.</p>
+    <div class="callout"><strong>코드 위치:</strong> 유지보수자가 고른 대로 <code>native/ios/</code>에 Swift Package로 만들었습니다. 라이브러리는 <code>Package.swift</code>로, 시험 앱은 <code>build.py</code>가 <code>swiftc</code>로 빌드합니다. Xcode 프로젝트 파일은 없습니다.</div>
+  </section>
+
+  <section class="section" id="actor">
+    <h2>2 · actor와 전용 큐</h2>
+    <p>JavaScriptCore의 <code>JSContext</code>는 여러 스레드가 동시에 만지면 안 됩니다. Android에서는 "Portal마다 전용 스레드 하나"를 코드 리뷰로 지켰습니다. iOS에서는 Swift의 <strong>actor</strong>를 써서 <strong>컴파일러</strong>가 지키게 했습니다.</p>
+    <pre><code>public actor PortalHostRuntime {
+    private nonisolated let queue: DispatchSerialQueue
+    // 이 actor의 코드는 전부 이 Portal 전용 직렬 큐에서만 실행됩니다.
+    public nonisolated var unownedExecutor: UnownedSerialExecutor {
+        queue.asUnownedSerialExecutor()
+    }
+    private var context: JSContext?   // actor 밖에서 쓰면 컴파일 오류
+}</code></pre>
+    <p>actor는 "내 상태는 한 번에 한 작업만 만진다"를 보장하는 Swift의 타입입니다. 보통은 Swift가 고른 스레드에서 실행되지만, <code>unownedExecutor</code>를 바꾸면 우리가 만든 큐에서만 실행됩니다. 그래서 콜백이 어느 큐에서 왔는지 큐 이름(<code>org.moonpool.host.portal.3</code>)으로 확인할 수 있습니다.</p>
+    <p>라이브러리와 시험 앱 모두 Swift 6 언어 모드로 빌드했고, 경고는 0개였습니다. Swift 6 모드에서는 스레드 간 데이터 공유 실수가 경고가 아니라 오류가 됩니다. 실제로 첫 빌드에서 "<code>JSValue</code>를 다른 스레드로 넘길 수 있다"는 오류가 나서 고쳤습니다.</p>
+  </section>
+
+  <section class="section" id="order">
+    <h2>3 · 메시지 순서 지키기</h2>
+    <p>actor의 메서드를 밖에서 부르려면 보통 <code>await</code>가 필요합니다. 하지만 메시지마다 <code>Task { await runtime.receive(text) }</code>를 만들면 <strong>순서가 보장되지 않습니다</strong>. 게스트가 1, 2, 3 순서로 보낸 요청이 2, 1, 3으로 처리될 수 있습니다.</p>
+    <p>그래서 입구는 <code>await</code> 없이 바로 끝나는 함수로 두고, 작업을 줄 하나(<code>AsyncStream</code>)에 넣습니다. actor는 그 줄을 앞에서부터 하나씩 꺼내 처리합니다.</p>
+    <pre><code>public nonisolated func deliverVerifiedGuestText(_ text: String) -&gt; Delivery {
+    // 1. 지금 상태를 보고 바로 답함 (설정 전이면 거절, 폐기 후면 버림)
+    // 2. 설정된 상태면 줄 끝에 넣음 → 넣은 순서대로 처리됨
+    inbox.yield(.receive(text))
+    return .queued
+}</code></pre>
+  </section>
+
+  <section class="section" id="text">
+    <h2>4 · 문자 넘기기: Android와 다른 점</h2>
+    <div class="table-wrap"><table><thead><tr><th></th><th>Android (T36)</th><th>iOS (T37)</th></tr></thead><tbody>
+      <tr><td>게스트 → 커널</td><td>코드 문자열에 끼워 넣음. 그래서 모든 글자를 <code>\uXXXX</code>로 바꿔야 함</td><td>함수 <strong>인자</strong>로 넘김. 코드를 만들지 않으니 바꿀 것이 없음</td></tr>
+      <tr><td>커널 → 네이티브</td><td>메시지 포트. 깨진 글자를 못 받아서 ASCII JSON으로 감싸 보냄</td><td>Swift 블록(함수)을 어댑터에 직접 건넴</td></tr>
+      <tr><td>짝 없는 서로게이트</td><td>Kotlin 문자열은 담을 수 있음</td><td>Swift 문자열은 <strong>담을 수 없음</strong>(자동으로 �로 바뀜)</td></tr>
+    </tbody></table></div>
+    <p>마지막 줄이 중요합니다. Swift로 넘어오는 순간 깨진 글자가 조용히 다른 글자로 바뀌면, 커널이 만든 답과 실제로 나가는 답이 달라집니다. 그래서 어댑터가 보내기 전에 확인하고, 이상하면 보내지 않고 Portal을 폐기합니다.</p>
+    <pre><code>function send(text) {
+  if (typeof text === 'string' &amp;&amp; isWellFormed.call(text)) {
+    target(text);            // 정상: Swift로 보냄
+    return;
+  }
+  retire();                  // 비정상: 보내지 않고 폐기
+  target(undefined);         // Swift에도 알려서 함께 폐기
+}</code></pre>
+    <p>커널은 JSON으로 답을 만들고, JSON은 깨진 글자를 <code>\ud800</code> 여섯 글자로 바꿔 씁니다. 그래서 실제로 이 길로 가는 일은 없습니다. Node 시험에서 일부러 깨진 답을 만들어 이 경로가 동작하는 것을 확인했습니다.</p>
+    <p>시험 앱도 같은 문제를 만났습니다. B 앱 설정에 <code>\ud800</code>이 들어 있어서 Foundation으로 읽으면 글자가 바뀝니다. 그래서 시험 입력은 별도의 작은 <code>JSContext</code>에서 <code>JSON.parse</code>와 <code>JSON.stringify</code>로 읽습니다. Node가 하는 것과 똑같은 텍스트가 나옵니다.</p>
+  </section>
+
+  <section class="section" id="retire">
+    <h2>5 · 폐기와 메모리 해제</h2>
+    <p>JavaScriptCore는 Promise 작업을 <strong>호출이 끝나기 전에</strong> 모두 처리합니다. 그래서 커널의 답은 그 요청을 처리하는 호출 안에서 바로 나옵니다. 라이브러리는 답을 모아 두었다가, 호출이 끝난 뒤 하나씩 앱에 전달합니다. JavaScript가 실행되는 도중에 앱 코드가 끼어들지 않게 하려는 것입니다.</p>
+    <p>폐기는 Android와 같은 fence(잠금)로 막습니다. <code>retire()</code>가 끝난 뒤에는 폐기 알림 외에 어떤 콜백도 시작되지 않습니다. 첫 응답 콜백 안에서 0.5초 기다린 뒤 폐기하는 시나리오에서는 다음과 같았습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th></th><th>Android</th><th>iOS</th></tr></thead><tbody>
+      <tr><td>JavaScript가 처리한 요청</td><td>10개 모두 (별도 프로세스가 먼저 처리)</td><td>1개</td></tr>
+      <tr><td>버린 것</td><td>이미 만들어진 답 8개</td><td>처리 전의 요청 9개</td></tr>
+      <tr><td>폐기 후 앱이 받은 답</td><td>0개</td><td>0개</td></tr>
+    </tbody></table></div>
+    <p>결과(폐기 후 답 0개)는 같지만 버리는 지점이 다릅니다. iOS는 같은 큐에서 차례로 처리하기 때문에, 콜백이 큐를 잡고 있는 동안 뒤의 요청은 아직 실행되지 않았습니다.</p>
+    <p>폐기 뒤에는 <code>JSContext</code>와 <code>JSVirtualMachine</code>이 실제로 메모리에서 사라졌는지 <code>weak</code> 참조로 확인했습니다. 모든 Portal에서 둘 다 해제되었고, Portal 객체 자체도 해제되었습니다.</p>
+    <pre><code>weak let closedContext = context
+weak let closedMachine = virtualMachine
+context = nil; virtualMachine = nil
+// 다른 곳에서 붙잡고 있지 않으면 여기서 둘 다 nil이 됩니다
+let release = Release(context: closedContext == nil, virtualMachine: closedMachine == nil)</code></pre>
+  </section>
+
+  <section class="section" id="review">
+    <h2>6 · 리뷰에서 고친 것</h2>
+    <p>시뮬레이터에서 처음 돌렸을 때는 바로 통과했습니다. 그래도 "통과했다"는 결과를 믿기 전에 별도 리뷰어에게 코드를 처음부터 읽게 했습니다. 리뷰어는 순서·잠금·메모리 해제 설계에서는 문제를 찾지 못했고, 대신 <strong>검증 도구</strong>와 경계 상황에서 여러 문제를 찾았습니다. 모두 고친 뒤 두 번 다시 수집했습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>문제</th><th>고친 방법</th></tr></thead><tbody>
+      <tr><td>첫 번째 결과 파일을 복사해 "두 번째 실행"이라고 넣어도 검증기가 통과시킴</td><td>각 보고서에 적힌 실행 이름(<code>first</code>/<code>repeat</code>)을 확인. Android 검증기에도 같은 빈틈이 있어 기록해 둠</td></tr>
+      <tr><td><code>retire()</code>가 끝난 뒤에도 <code>readState</code>가 "설정됨" 상태를 답할 수 있음</td><td>콜백과 같은 fence 안에서 상태를 읽음</td></tr>
+      <tr><td>엔진마다 Portal 번호가 1부터 다시 시작해서, 큐 이름만으로 Portal을 구분할 수 없음</td><td>번호를 프로세스 전체에서 하나씩 증가</td></tr>
+      <tr><td>만들지도 않은 JSContext를 "해제됨"으로 기록할 수 있음</td><td>만든 적이 없으면 해제 기록 자체를 남기지 않음</td></tr>
+      <tr><td>시험 결과에 "자기 VM을 따로 쓴다"는 근거가 없음</td><td>B가 살아 있는 동안 A의 VM이 해제되었는지 확인(같은 VM이면 해제될 수 없음)</td></tr>
+    </tbody></table></div>
+    <pre><code>// 고친 뒤: 상태를 읽는 것도 콜백처럼 fence 안에서
+case let .readState(answer):
+    fence.withLock {
+        answer(isPhase(.retired) ? nil : call("state", [])?.toString())
+    }</code></pre>
+    <p>고치지 않고 문서로 남긴 것도 있습니다. 콜백 안에서 <em>다른</em> Portal을 폐기하거나 엔진을 닫으면, 두 Portal이 서로의 잠금을 기다리며 멈출 수 있습니다(교착). Android도 같습니다. 그래서 "콜백 안에서는 자기 Portal만 폐기할 것"을 API 설명에 적었습니다.</p>
+    <p>또 하나는 반대 방향의 깨진 글자입니다. 게스트가 보낸 텍스트도 Swift 문자열이 되는 순간 깨진 글자가 바뀔 수 있습니다. SPEC §4.8은 글자를 바꾸지 말라고 하므로, 진짜 WebView 연결을 만드는 T41에서 Swift 문자열로 바꾸기 전에 거절해야 합니다. 지금은 시험 입력만 쓰므로 이 경로는 아직 없습니다.</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>7 · 검증한 것과 남은 것</h2>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>iOS 26.4.1 시뮬레이터(Moonpool 전용 기기), 두 번 실행</li>
+        <li>Android와 같은 입력에 같은 답(한 글자도 다르지 않음)</li>
+        <li>두 번째 연결 거절, A 폐기 후에도 B는 계속 응답</li>
+        <li>다섯 번 만들고 없애도 요청 번호 1을 다시 받고, 메모리도 해제</li>
+        <li>모든 콜백이 그 Portal의 전용 큐에서 실행</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li>진짜 WebView 연결과 보낸 사람 확인(T41)</li>
+        <li>프로필·저장소 같은 실제 기능 제공(T43)</li>
+        <li>끝나지 않는 스크립트 멈추기(JavaScriptCore에 공개 API 없음, T53)</li>
+        <li>스크립트 변조·기능 부족 시 거절(구현했지만 재현 불가)</li>
+        <li>실제 iPhone과 다른 iOS 버전</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/ios-host-runtime-verification.md">영문 검증 기록</a> · <a href="../native/ios/README.md">I01–I12 기준과 실행법</a> · <a href="../docs/adr/0036-run-the-ios-host-runtime-in-an-actor-per-portal.md">ADR 0036 (승인)</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T38</div><h3>Android 미니 앱 로더 →</h3><p>앱 패키지 안의 파일만 정해진 출처로 읽어 오는 로더를 만듭니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="49-android-host-runtime.html">이전 Android 호스트 실행</a><br>근거: T37 두 번의 시뮬레이터 수집, Node VM 어댑터 시험 14개, Swift 6 빌드 기록.</footer>
+</main>
+</body>
+</html>
