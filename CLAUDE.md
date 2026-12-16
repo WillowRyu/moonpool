@@ -159,6 +159,7 @@ examples/
   hello-miniapp/            minimal mini app
 native/
   android/                  Kotlin reference host runtime and app (T36)
+  ios/                      Swift reference host runtime and app (T37)
 docs/adr/                   architecture decision records
 study/                      Korean learning guide and interactive notes
 ```

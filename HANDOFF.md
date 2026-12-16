@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36 complete (13/44); T28 host baseline recorded; T35 bundles run on Android; next T37 (iOS).
+> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; next T38 (Android loader).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,32 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-16 checkpoint — T37 iOS host runtime verified
+
+The maintainer chose a Swift package in `native/ios/`, an actor per runtime on
+its own serial queue, and the dedicated `Moonpool C10 Retirement` simulator.
+The `MoonpoolHostRuntime` library runs the unchanged T35 `host.js` behind a
+small iOS adapter in one `JSVirtualMachine` and `JSContext` per Portal. Both
+scripts are read from the app bundle and hash-checked. Guest text enters as a
+function argument; host text leaves through a Swift block and reaches the
+listener after the JavaScript call returns. Design and limits: ADR 0036
+(Accepted by the maintainer on 2026-12-16).
+
+Two collections on iOS 26.4.1 (iPhone18,1 simulator, Xcode 26.4.1, Swift
+6.3.1) pass 265 checks in `verify_t37.py`. The host texts equal the Node VM
+vectors and Android's T36 report exactly. Every context and virtual machine
+was released. An independent review found no runtime ordering or locking
+defect; its tooling and evidence findings were fixed before the retained runs.
+The simulator was booted for this task and shut down afterwards; the other
+twelve simulators were never started.
+
+Notes for later tasks: T41 must refuse ill-formed guest text before it
+becomes a Swift string (SPEC §4.8). T43 providers must check the native phase
+(SPEC §5.2). A script that never returns cannot be stopped (T53). Android's
+`verify_t36.py` does not yet check each report's run name.
+[Evidence](docs/ios-host-runtime-verification.md) ·
+[Criteria and commands](native/ios/README.md)
 
 ## 2026-12-16 checkpoint — T36 Android host runtime verified
 
