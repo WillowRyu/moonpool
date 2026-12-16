@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "MoonpoolAndroid"
-include(":host-runtime")
+include(":host-runtime", ":reference-app")

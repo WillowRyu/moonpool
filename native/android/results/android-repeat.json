@@ -1,0 +1,439 @@
+{
+  "platform": "android",
+  "os": "17",
+  "sdk": 37,
+  "model": "sdk_gphone16k_arm64",
+  "abi": "arm64-v8a",
+  "webView": "145.0.7632.218",
+  "webViewPackage": "com.google.android.webview",
+  "supported": true,
+  "connection": {
+    "result": "connected"
+  },
+  "features": {
+    "JS_FEATURE_ISOLATE_TERMINATION": true,
+    "JS_FEATURE_PROMISE_RETURN": true,
+    "JS_FEATURE_PROVIDE_CONSUME_ARRAY_BUFFER": true,
+    "JS_FEATURE_WASM_COMPILATION": true,
+    "JS_FEATURE_ISOLATE_MAX_HEAP_SIZE": true,
+    "JS_FEATURE_EVALUATE_WITHOUT_TRANSACTION_LIMIT": true,
+    "JS_FEATURE_CONSOLE_MESSAGING": true,
+    "JS_FEATURE_EVALUATE_FROM_FD": true,
+    "JS_FEATURE_MESSAGE_PORTS": true
+  },
+  "secondConnection": {
+    "result": "refused",
+    "reason": "ALREADY_CONNECTED"
+  },
+  "a": {
+    "loadCheck": {
+      "protocolVersion": "0.2",
+      "endpointFactory": "function",
+      "namedPorts": true,
+      "primitivesBeforeAdapter": {
+        "queueMicrotask": "undefined",
+        "setTimeout": "undefined",
+        "clearTimeout": "undefined",
+        "console": "object",
+        "TextEncoder": "undefined",
+        "structuredClone": "undefined",
+        "window": "undefined",
+        "document": "undefined",
+        "android": "object"
+      },
+      "microtask": {
+        "order": [1, 2, 3],
+        "capturedDiagnostics": 1
+      }
+    },
+    "stateBeforeConfiguration": {
+      "phase": "loaded",
+      "endpoint": false,
+      "port": false,
+      "diagnostics": 1
+    },
+    "beforeConfiguration": "REFUSED_NOT_CONFIGURED",
+    "receiveEvaluationsBeforeConfiguration": 0,
+    "textsBeforeConfiguration": 0,
+    "deliveries": [
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED"
+    ],
+    "stateAfterVectors": {
+      "phase": "configured",
+      "endpoint": true,
+      "port": true,
+      "diagnostics": 1
+    },
+    "retireCause": "REQUESTED",
+    "terminated": true,
+    "afterRetirement": "DROPPED_RETIRED",
+    "stateAfterRetirement": null,
+    "runtimeId": 1,
+    "phase": "RETIRED",
+    "counters": {
+      "refusedBeforeConfiguration": 1,
+      "droppedAfterRetirement": 1,
+      "receiveEvaluations": 10,
+      "hostTexts": 9,
+      "lateMessagesDropped": 0,
+      "lateCompletionsDropped": 0,
+      "closeFailures": 0,
+      "listenerFailures": 0
+    },
+    "closeCheck": {
+      "portAfterClose": "accepted",
+      "isolateAfterClose": "IllegalStateException"
+    },
+    "texts": [
+      "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":3,\"error\":{\"code\":-32001,\"message\":\"profile.get is not available on this host\"},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":4,\"error\":{\"code\":-32000,\"message\":\"scope 'storage' not granted to this mini app\",\"data\":{\"scope\":\"storage\"}},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":5,\"error\":{\"code\":-32001,\"message\":\"portal.close is not available on this host\"},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":6,\"error\":{\"code\":-32000,\"message\":\"scope 'nope' not granted to this mini app\",\"data\":{\"scope\":\"nope\"}},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32001,\"message\":\"portal.close is not available on this host\"},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":null,\"documentGeneration\":\"1\",\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":8,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+    ],
+    "callbacks": {
+      "threads": ["MoonpoolPortalHost-1"],
+      "mainThreadCallbacks": 0,
+      "foreignThreadCallbacks": 0
+    }
+  },
+  "b": {
+    "deliveries": ["QUEUED", "QUEUED"],
+    "deliveriesAfterARetired": ["QUEUED"],
+    "retireCause": "REQUESTED",
+    "terminated": true,
+    "runtimeId": 2,
+    "phase": "RETIRED",
+    "counters": {
+      "refusedBeforeConfiguration": 0,
+      "droppedAfterRetirement": 0,
+      "receiveEvaluations": 3,
+      "hostTexts": 3,
+      "lateMessagesDropped": 0,
+      "lateCompletionsDropped": 0,
+      "closeFailures": 0,
+      "listenerFailures": 0
+    },
+    "closeCheck": {
+      "portAfterClose": "accepted",
+      "isolateAfterClose": "IllegalStateException"
+    },
+    "texts": [
+      "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.b\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool B 🌙\\ud800\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"storage\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+    ],
+    "callbacks": {
+      "threads": ["MoonpoolPortalHost-2"],
+      "mainThreadCallbacks": 0,
+      "foreignThreadCallbacks": 0
+    }
+  },
+  "invalidGeneration": {
+    "retireCause": "CONFIGURE_FAILED",
+    "terminated": true,
+    "configured": false,
+    "afterFailure": "DROPPED_RETIRED",
+    "runtimeId": 3,
+    "phase": "RETIRED",
+    "failure": "EvaluationFailedException",
+    "counters": {
+      "refusedBeforeConfiguration": 0,
+      "droppedAfterRetirement": 1,
+      "receiveEvaluations": 0,
+      "hostTexts": 0,
+      "lateMessagesDropped": 0,
+      "lateCompletionsDropped": 0,
+      "closeFailures": 0,
+      "listenerFailures": 0
+    },
+    "closeCheck": {
+      "portAfterClose": "accepted",
+      "isolateAfterClose": "IllegalStateException"
+    },
+    "texts": [],
+    "callbacks": {
+      "threads": ["MoonpoolPortalHost-3"],
+      "mainThreadCallbacks": 0,
+      "foreignThreadCallbacks": 0
+    }
+  },
+  "cycles": [
+    {
+      "deliveries": ["QUEUED", "QUEUED"],
+      "retireCause": "REQUESTED",
+      "terminated": true,
+      "runtimeId": 4,
+      "phase": "RETIRED",
+      "counters": {
+        "refusedBeforeConfiguration": 0,
+        "droppedAfterRetirement": 0,
+        "receiveEvaluations": 2,
+        "hostTexts": 2,
+        "lateMessagesDropped": 0,
+        "lateCompletionsDropped": 0,
+        "closeFailures": 0,
+        "listenerFailures": 0
+      },
+      "closeCheck": {
+        "portAfterClose": "accepted",
+        "isolateAfterClose": "IllegalStateException"
+      },
+      "texts": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ],
+      "callbacks": {
+        "threads": ["MoonpoolPortalHost-4"],
+        "mainThreadCallbacks": 0,
+        "foreignThreadCallbacks": 0
+      }
+    },
+    {
+      "deliveries": ["QUEUED", "QUEUED"],
+      "retireCause": "REQUESTED",
+      "terminated": true,
+      "runtimeId": 5,
+      "phase": "RETIRED",
+      "counters": {
+        "refusedBeforeConfiguration": 0,
+        "droppedAfterRetirement": 0,
+        "receiveEvaluations": 2,
+        "hostTexts": 2,
+        "lateMessagesDropped": 0,
+        "lateCompletionsDropped": 0,
+        "closeFailures": 0,
+        "listenerFailures": 0
+      },
+      "closeCheck": {
+        "portAfterClose": "accepted",
+        "isolateAfterClose": "IllegalStateException"
+      },
+      "texts": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ],
+      "callbacks": {
+        "threads": ["MoonpoolPortalHost-5"],
+        "mainThreadCallbacks": 0,
+        "foreignThreadCallbacks": 0
+      }
+    },
+    {
+      "deliveries": ["QUEUED", "QUEUED"],
+      "retireCause": "REQUESTED",
+      "terminated": true,
+      "runtimeId": 6,
+      "phase": "RETIRED",
+      "counters": {
+        "refusedBeforeConfiguration": 0,
+        "droppedAfterRetirement": 0,
+        "receiveEvaluations": 2,
+        "hostTexts": 2,
+        "lateMessagesDropped": 0,
+        "lateCompletionsDropped": 0,
+        "closeFailures": 0,
+        "listenerFailures": 0
+      },
+      "closeCheck": {
+        "portAfterClose": "accepted",
+        "isolateAfterClose": "IllegalStateException"
+      },
+      "texts": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ],
+      "callbacks": {
+        "threads": ["MoonpoolPortalHost-6"],
+        "mainThreadCallbacks": 0,
+        "foreignThreadCallbacks": 0
+      }
+    },
+    {
+      "deliveries": ["QUEUED", "QUEUED"],
+      "retireCause": "REQUESTED",
+      "terminated": true,
+      "runtimeId": 7,
+      "phase": "RETIRED",
+      "counters": {
+        "refusedBeforeConfiguration": 0,
+        "droppedAfterRetirement": 0,
+        "receiveEvaluations": 2,
+        "hostTexts": 2,
+        "lateMessagesDropped": 0,
+        "lateCompletionsDropped": 0,
+        "closeFailures": 0,
+        "listenerFailures": 0
+      },
+      "closeCheck": {
+        "portAfterClose": "accepted",
+        "isolateAfterClose": "IllegalStateException"
+      },
+      "texts": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ],
+      "callbacks": {
+        "threads": ["MoonpoolPortalHost-7"],
+        "mainThreadCallbacks": 0,
+        "foreignThreadCallbacks": 0
+      }
+    },
+    {
+      "deliveries": ["QUEUED", "QUEUED"],
+      "retireCause": "REQUESTED",
+      "terminated": true,
+      "runtimeId": 8,
+      "phase": "RETIRED",
+      "counters": {
+        "refusedBeforeConfiguration": 0,
+        "droppedAfterRetirement": 0,
+        "receiveEvaluations": 2,
+        "hostTexts": 2,
+        "lateMessagesDropped": 0,
+        "lateCompletionsDropped": 0,
+        "closeFailures": 0,
+        "listenerFailures": 0
+      },
+      "closeCheck": {
+        "portAfterClose": "accepted",
+        "isolateAfterClose": "IllegalStateException"
+      },
+      "texts": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ],
+      "callbacks": {
+        "threads": ["MoonpoolPortalHost-8"],
+        "mainThreadCallbacks": 0,
+        "foreignThreadCallbacks": 0
+      }
+    }
+  ],
+  "retireWhileBusy": {
+    "deliveries": [
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED"
+    ],
+    "retireCause": "REQUESTED",
+    "terminated": true,
+    "textsAfterRetiring": 0,
+    "runtimeId": 9,
+    "phase": "RETIRED",
+    "counters": {
+      "refusedBeforeConfiguration": 0,
+      "droppedAfterRetirement": 0,
+      "receiveEvaluations": 10,
+      "hostTexts": 1,
+      "lateMessagesDropped": 8,
+      "lateCompletionsDropped": 10,
+      "closeFailures": 0,
+      "listenerFailures": 0
+    },
+    "closeCheck": {
+      "portAfterClose": "accepted",
+      "isolateAfterClose": "IllegalStateException"
+    },
+    "texts": [
+      "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+    ],
+    "callbacks": {
+      "threads": ["MoonpoolPortalHost-9"],
+      "mainThreadCallbacks": 0,
+      "foreignThreadCallbacks": 0
+    }
+  },
+  "engineClose": {
+    "closedOn": "MoonpoolPortalHost-10",
+    "live": {
+      "retireCause": "ENGINE_CLOSED",
+      "terminated": true,
+      "runtimeId": 10,
+      "phase": "RETIRED",
+      "counters": {
+        "refusedBeforeConfiguration": 0,
+        "droppedAfterRetirement": 0,
+        "receiveEvaluations": 1,
+        "hostTexts": 1,
+        "lateMessagesDropped": 0,
+        "lateCompletionsDropped": 0,
+        "closeFailures": 0,
+        "listenerFailures": 0
+      },
+      "closeCheck": {
+        "portAfterClose": "accepted",
+        "isolateAfterClose": "IllegalStateException"
+      },
+      "texts": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+      ],
+      "callbacks": {
+        "threads": ["MoonpoolPortalHost-10"],
+        "mainThreadCallbacks": 0,
+        "foreignThreadCallbacks": 0
+      }
+    },
+    "createAfterClose": "IllegalStateException",
+    "reconnect": {
+      "result": "connected"
+    }
+  },
+  "run": "repeat",
+  "complete": true,
+  "buildMetadata": {
+    "apkSha256": "282724cdf607e833dac38062f510359435cee3214b6418cac9de124d1cb7ed48",
+    "packaged": {
+      "assets/moonpool/host.js": "0d58d115acb53c3929f709c714aacd24137e3158ad01180f08f79ac12d2faa3b",
+      "assets/moonpool/host-adapter.js": "2de41d55a791be366fb6beedc5dff603a2c276fab3b9bd3b03688bdc08fa2e2f",
+      "assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323"
+    },
+    "lint": {
+      "host-runtime": {
+        "Warning": 2
+      },
+      "reference-app": {
+        "Warning": 4
+      }
+    },
+    "sources": {
+      "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
+      "build.py": "877064fd851d154aee2c936b229eea3dc4a1cd88354ab74503d2ee175384abeb",
+      "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
+      "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "host-runtime/build.gradle.kts": "3d5d488de3df23aeac6d8a091447d69cd4343e0da74d43b5072082ec02410fff",
+      "host-runtime/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "host-runtime/src/main/assets/moonpool/host-adapter.js": "2de41d55a791be366fb6beedc5dff603a2c276fab3b9bd3b03688bdc08fa2e2f",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "a5c754633676a688ab487e1ecad0fc03360ecaf99868402c2ddcc3e34f46a904",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "cfd5923e0b8e979dd1c6faedb90ab1978ae1db3d20aee98ebed1d9b24a6001e0",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "5477e0171645713f2b7d7e722b7258635514a97fe6d21ea547f7e746504e71f2",
+      "reference-app/build.gradle.kts": "320f064fd3feacc3f03d8979f125d9c0e14a4e8419cc357dafce7b90c6992cdb",
+      "reference-app/src/main/AndroidManifest.xml": "26ed32dee0a6b82aa92a7917bf3880b4e258c480c4b17788d2b5b55c2814da8c",
+      "reference-app/src/main/assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "reference-app/src/main/kotlin/org/moonpool/android/reference/HostRuntimeActivity.kt": "b7b5871fe54932f05583d1856aeae1fa9b98e417a78a3ad2b0224653a1e5e6c4",
+      "run_t36.py": "37b3ce278b9f05320a33b67ee4389ed7807b47bdb9fda51ab7eb40175fce38d6",
+      "settings.gradle.kts": "ea27d2fd114a532de90d0cdfe2d08da2c76a70eb8d1408a086c2bc33094cf179",
+      "verify_t36.py": "057b87ecc3a3e35884a121266fd66e36081475d24d0f98f6c3ebbbc24c434a3a"
+    }
+  }
+}
