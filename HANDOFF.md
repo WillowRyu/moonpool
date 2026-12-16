@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-07. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-16. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27 and T29–T34 complete (12/44); T28 host baseline recorded; T35 local bundles ready; next T36/T37.
+> Current checkpoint: T22–T27, T29–T34 and T36 complete (13/44); T28 host baseline recorded; T35 bundles run on Android; next T37 (iOS).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,33 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-16 checkpoint — T36 Android host runtime verified
+
+The maintainer chose a new `native/android/` Gradle project in Kotlin. The
+`host-runtime` library runs the unchanged T35 `host.js` behind a small
+Android adapter in one JavaScriptSandbox isolate per Portal. Both scripts are
+hash-checked before the engine connects. Host text leaves through a message
+port as ASCII JSON; guest text enters as an escaped literal. No endpoint
+exists before configuration. Design and limits: ADR 0035 (Accepted).
+
+Two collections on the dedicated `Moonpool_C10_Retirement_API37` emulator
+(Android 17, WebView 145.0.7632.218) pass 246 checks in `verify_t36.py`,
+including exact output parity with the Node VM vectors. Device collection
+found three defects and an independent review found seven more, all fixed
+before the retained runs (listed in the evidence). The emulator was booted for
+this task and stopped afterwards; no pre-existing device was used.
+
+SPEC §5.2 note for T42: native retirement does not interrupt an evaluation
+already submitted to the isolate, so provider calls must check the native
+phase. Not exercised: tampered-script and missing-feature refusals.
+
+The maintainer accepted ADR 0035 on 2026-12-16. T37 runs the same vectors
+in iOS JavaScriptCore. T40 connects a real guest WebView, T42 providers and
+T46 sandbox-process loss. The Kotlin compiler 2.2.10 is now in the Gradle
+cache, so `python3 native/android/build.py` builds offline.
+[Evidence](docs/android-host-runtime-verification.md) ·
+[Criteria and commands](native/android/README.md)
 
 ## 2026-12-07 checkpoint — T35 native entry and local bundle verified
 

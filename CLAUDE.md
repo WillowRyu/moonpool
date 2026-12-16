@@ -157,6 +157,8 @@ packages/
 examples/
   mock-host/                dev host, runs in a browser
   hello-miniapp/            minimal mini app
+native/
+  android/                  Kotlin reference host runtime and app (T36)
 docs/adr/                   architecture decision records
 study/                      Korean learning guide and interactive notes
 ```

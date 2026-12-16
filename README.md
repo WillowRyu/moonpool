@@ -124,10 +124,12 @@ The actual consumer app/framework remains a later integration decision.
 
 The plan separates reference-app PoCs, actual-host/device verification and an
 evidence-based deployment decision. These are planned milestones, not shipped
-native support. Twelve of the 44 follow-up tasks are complete, including the
+native support. Thirteen of the 44 follow-up tasks are complete, including the
 T28 host design baseline, T29 contract, T30 document-generation contract and
 shared T32–T34 implementation. The separate T35 host/client bundles pass in
-local VM realms. T36/T37 verify them in Android JavaScriptSandbox and iOS
+local VM realms. T36 runs the host bundle in Android JavaScriptSandbox through
+the [Android reference library](native/android/README.md)
+([evidence](docs/android-host-runtime-verification.md)); T37 verifies iOS
 JavaScriptCore. T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
 records an actual emulator run and a custom-origin isolation failure. T24's
@@ -156,8 +158,8 @@ T30 defines the separate native `0.2` document binding while preserving the
 browser `0.1` contract. T31 records endpoint-local pending-call rules and the
 native session-reset fence. T32–T34 implement the shared kernel binding and
 text boundary; T35 produces local host/client bundles. The stale-response
-regression remains until native engine and actual-host checks at T36/T37 and
-later integration.
+regression remains until the iOS engine check at T37 and actual-host
+integration.
 See the [Korean roadmap](study/27-native-roadmap.html).
 
 ## Verification

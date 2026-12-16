@@ -1,0 +1,78 @@
+# Android reference host runtime
+
+T36 boots the shared T35 host bundle in the Portal's private Android runtime.
+This is reference PoC code for the M2 milestone, not a published SDK. The
+`host-runtime` library owns one app-wide `JavaScriptSandbox` connection and one
+`JavaScriptIsolate` per Portal runtime (ADR 0025). The `reference-app` module
+drives the T36 scenarios and writes a report for the verifier.
+
+No guest WebView, loader, transport or capability provider exists yet. T38
+adds the loader, T40 the authenticated guest transport and T42 the providers.
+
+## T36 criteria
+
+The criteria below were written before the implementation. The verifier checks
+the retained reports against them and against the shared vectors.
+
+| Case | Required evidence |
+| --- | --- |
+| A01 | The APK packages the exact `native-runtime/dist/host/host.js` built by `pnpm run build:native`. The library refuses an asset whose SHA-256 differs from the compiled hash. Debug build and lint pass. |
+| A02 | `JavaScriptSandbox.isSupported()` is checked first. `JS_FEATURE_PROMISE_RETURN` and `JS_FEATURE_MESSAGE_PORTS` are required; other features are recorded. An unsupported runtime fails closed with no fallback realm. |
+| A03 | One live engine per process. A second connection request while one is live is refused without creating another sandbox connection. |
+| A04 | Before the adapter installs anything, the isolate's own globals are recorded: `queueMicrotask`, timers, `console`, `TextEncoder`, `structuredClone`, `window` and `document`. |
+| A05 | The adapter and host bundle evaluate in the private isolate. The load check reports protocol `0.2`, the endpoint factory, microtask order and one captured host-only diagnostic. No endpoint exists after loading. |
+| A06 | Before configuration, native delivery of guest text is refused without evaluating anything in the isolate, and no host text leaves the runtime. |
+| A07 | Configuration with an invalid document generation fails and retires the runtime. Later deliveries are dropped. |
+| A08 | For the same input text, the configured runtime emits exactly the vector outputs that Node VM produces from the same adapter and bundle, in order. A wrong-generation frame emits nothing. |
+| A09 | Two live runtimes keep separate app ids and outputs. Retiring A leaves B able to answer. B's host name carries an astral character and an unpaired surrogate through the inbound literal and back out through the port. |
+| A10 | Retirement is terminal: deliveries are dropped, host text arriving after retirement is dropped, the message port and isolate are closed and the runtime executor terminates. A runtime retired from inside a host-text callback delivers no later text, and a closed isolate refuses evaluation. |
+| A11 | Five sequential create, configure, handshake and retire cycles each start from fresh state, so request id 1 is accepted every time. |
+| A12 | Every listener callback runs on its own runtime's executor thread, never the main thread. Closing the engine retires live runtimes before the sandbox closes, then refuses new runtimes, and a new engine can connect afterwards. |
+
+Limits: these are reference-app observations on one emulator configuration.
+They do not establish guest transport security (T40), native providers (T42),
+navigation containment (T44), sandbox-process loss handling (T46) or resource
+limits (T53). Intentional crash controls are excluded. The refusals for a
+tampered packaged script and for a missing required feature are implemented
+but not exercised: neither can be produced on this device without a separate
+build or another WebView.
+
+## Outbound channel and primitives
+
+Host text leaves the isolate through one named message channel
+(`JS_FEATURE_MESSAGE_PORTS`, JavaScriptEngine 1.1.0). Kotlin creates the channel
+before configuration, and the adapter looks up its end during `configure`. The
+engine documents ordered, reliable delivery once the channel exists, so no timer
+or polling is involved. Port strings must be valid Unicode, so each host text
+travels as an escaped JSON string value with only ASCII characters.
+
+Kotlin delivers guest text by evaluating `receive` with an ASCII-only
+JavaScript string literal. Every other UTF-16 code unit is escaped, so building
+the source cannot change the code units, including an unpaired surrogate.
+
+The host kernel calls `queueMicrotask` to report provider failures on the host.
+The adapter always installs its own `queueMicrotask`. It runs callbacks as
+Promise jobs and counts thrown errors in a host-only diagnostic counter. Error
+messages are not kept, because a provider error could contain private data.
+
+## Build, collect and verify
+
+Run from the workspace root with Node 22.19.0 and pnpm 11.1.3. The build uses
+the Android Studio JBR and the Android SDK found by the Gradle wrapper.
+
+```sh
+python3 native/android/build.py               # offline; --online resolves new dependencies
+node --test native/android/host-adapter.test.mjs
+python3 native/android/run_t36.py --run first --install
+python3 native/android/run_t36.py --run repeat
+python3 native/android/verify_t36.py
+```
+
+`build.py` rebuilds the native bundles, assembles and lints both modules and
+checks that the APK's packaged scripts equal their sources. `run_t36.py` needs
+an ignored `local-results/android-ownership.json` that names an emulator this
+task booted; it refuses any other device. Verifying the retained
+`results/android-*.json` needs no device.
+
+Results: [T36 verification](../../docs/android-host-runtime-verification.md).
+Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md).

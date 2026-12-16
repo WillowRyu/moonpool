@@ -101,8 +101,9 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T30 | Design complete | [Native version and document generation contract](adr/0033-bind-native-frames-to-negotiated-document-generations.md) in SPEC §5.2 |
 | T31 | Design complete | [Native pending-call and lifetime rules](adr/0034-settle-native-pending-calls-at-lifetime-boundaries.md) in SPEC §4.9 and §6.5 |
 | T32–T34 | Shared implementation complete | Trusted document binding, local-close coverage and shared native JSON text codec. Native adapter ownership and termination evidence remain scheduled |
-| T35 | In progress | [Native runtime entry](../native-runtime/README.md); separate host/client artifacts pass in local VM realms. T36/T37 verify the selected Android/iOS engines |
-| T36–T65 | Planned | Android/iOS runtime proof, platform integration and production SDK verification remain scheduled |
+| T35 | In progress | [Native runtime entry](../native-runtime/README.md); separate host/client artifacts pass in local VM realms and, through T36, in Android JavaScriptSandbox. T37 verifies iOS JavaScriptCore |
+| T36 | Complete | [Android host runtime](android-host-runtime-verification.md) in the Kotlin [reference library](../native/android/README.md) ([ADR 0035](adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md)); two collections pass 246 checks on Android 17 / WebView 145 |
+| T37–T65 | Planned | iOS runtime proof, platform integration and production SDK verification remain scheduled |
 
 ## Decisions that precede implementation
 
@@ -221,7 +222,7 @@ URL or load callback alone is not an authority check.
 
 | ID | Target | Task / deliverable | Acceptance | Depends on |
 | --- | --- | --- | --- | --- |
-| T36 | Android | Boot the selected trusted host runtime in a minimal native module/reference app. | Clean build and create/destroy cycle; common bundle executes in the trusted owner; no live guest authority before configuration. | T28, T35 |
+| T36 | Android | Complete: boot the selected trusted host runtime in a minimal native module/reference app. | Clean build and create/destroy cycle; common bundle executes in the trusted owner; no live guest authority before configuration. | T28, T35 |
 | T37 | iOS | Matching trusted host runtime/reference app. | The same ownership and create/destroy checks pass with explicit actor/thread handling. | T28, T35 |
 | T38 | Android | Implement the approved manifest/asset loader and pinned app origins. | Valid bundled app loads; traversal, wrong app, missing resource and unintended network fallback fail closed; policy hooks, including approved cookie suppression/network rules, are verified before enabling the guest bridge. | T23, T28, T36 |
 | T39 | iOS | Matching native resource/scheme loader. | Same admission/confinement cases plus approved store-specific cookie suppression, network guards and cancellation/cleanup of outstanding resource tasks; no file:// fallback. | T24, T28, T37 |
@@ -321,8 +322,10 @@ These references inform experiment design; they are not device verification.
 
 ## Current checkpoint
 
-T22–T27 and T29–T34 are complete (12 of 44 tasks). T35's local bundle smoke
-passes. T23–T26 retain independent native origin,
+T22–T27, T29–T34 and T36 are complete (13 of 44 tasks). T35's local bundle
+smoke passes, and T36 runs the same host bundle in Android JavaScriptSandbox
+through the Kotlin reference library in `native/android/`. T37 is next.
+T23–T26 retain independent native origin,
 message and document-lifetime evidence. T27 accepts the generic native facade
 and private host engines in ADR 0025; actual providers, authenticated guest
 transport and framework bindings are not implemented by its compatibility probe.
