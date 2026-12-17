@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) verified, merged into master and pushed, ADR 0037 accepted; next T38 part 2.
+> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified and committed on branch feat/t38-android-store-gate, ADR 0038 accepted; next T38 part 3 (image routes).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,41 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-17 checkpoint — T38 part 2 Android store gate verified
+
+The maintainer chose to gate stores first and move registered image routes
+(§8.5) to a part 3, and to give the library no native cookie writer. Each
+binding now records the store rule `worker-src-none/1`; a record without it is
+refused as `STORE_INELIGIBLE`, since Android cannot list a Profile's service
+workers. Before every load, on the UI thread, `StoreGate` detects a lost
+policy (`POLICY_LOST`), installs and reads back deny for the Profile and the
+WebView (`POLICY_UNVERIFIED`), and requires `hasCookies()` to be false
+(`COOKIES_PRESENT`, `COOKIE_CHECK_FAILED`). A store refusal retires every
+live Portal of that store: all inactive first, then each reported to the
+instance that admitted it and cleaned up. `Portal.close()` ends one Portal.
+Design: ADR 0038 (Accepted by the maintainer on 2026-12-17).
+
+Two collections on Android 17 / WebView 145 pass 1,335 checks in
+`verify_t38.py`, parts 1 and 2 together, and 20 tampered reports each fail at
+the intended criterion. An independent review led to per-Portal listeners, a
+cookie hook that never sees the Profile, retirement when opening the cookie
+operations throws, and evidence for deny locality, the restart, `destroy()`
+and a throwing listener. Part 1's L11 now requires that no store holds a guest
+cookie. T36 sources were not touched and it still passes 246 checks;
+`pnpm run check` passes. The emulator was booted for the task and shut down
+afterwards.
+
+The maintainer answered "그렇게 하자": ADR 0038 is accepted and part 2 is
+committed on branch `feat/t38-android-store-gate`, not yet merged or pushed.
+Open for the maintainer: merging and pushing; writer exclusion stays an
+integration rule that host code must not reach `moonpool-v1-*` Profiles, and
+nothing checks between admissions; stores without the rule stay refused until
+a migration is designed. Part 3 next: registered image routes (§8.5) with OkHttp, the
+network permission and an HTTPS fixture, which also covers partitioned
+cookies.
+[Evidence](docs/android-store-gate-verification.md) ·
+[Criteria and commands](native/android/README.md#t38-store-gate-part-2)
+
 ## 2026-12-17 checkpoint — T38 part 1 Android local loader verified
 
 The maintainer chose to split T38 into two parts, to package mini apps as APK
@@ -285,7 +320,8 @@ pushed; the branch stays at the same commit. Open for the maintainer: whether SP
 subresources such as images and scripts (§8.6 names only five APIs and forms);
 whether `moonpool.json` may start with a BOM (§7 does not say); T42 must run
 full manifest validation before guest load. Part 2 next: cookie admission
-(§8.2.2), store eligibility (§8.4), image routes (§8.5), writer exclusion.
+(§8.2.2), store eligibility (§8.4), image routes (§8.5), writer exclusion;
+image routes later moved to part 3.
 [Evidence](docs/android-loader-verification.md) ·
 [Criteria and commands](native/android/README.md#t38-local-loader-part-1)
 

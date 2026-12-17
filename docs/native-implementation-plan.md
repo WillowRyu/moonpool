@@ -104,7 +104,7 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T35 | In progress | [Native runtime entry](../native-runtime/README.md); separate host/client artifacts pass in local VM realms and, through T36/T37, in Android JavaScriptSandbox and iOS JavaScriptCore. T42/T43 verify providers |
 | T36 | Complete | [Android host runtime](android-host-runtime-verification.md) in the Kotlin [reference library](../native/android/README.md) ([ADR 0035](adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md)); two collections pass 246 checks on Android 17 / WebView 145 |
 | T37 | Complete | [iOS host runtime](ios-host-runtime-verification.md) in the Swift [reference package](../native/ios/README.md) ([ADR 0036](adr/0036-run-the-ios-host-runtime-in-an-actor-per-portal.md)); two collections pass 265 checks on iOS 26.4.1 with output identical to T36 |
-| T38 | Part 1 verified | [Android local loader](android-loader-verification.md) in the Kotlin [reference library](../native/android/README.md#t38-local-loader-part-1) ([ADR 0037](adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md), accepted); two collections pass 1,060 checks on Android 17 / WebView 145. Part 2 (cookie admission, store eligibility, image routes, writer exclusion) remains |
+| T38 | Parts 1 and 2 verified | [Android local loader](android-loader-verification.md) in the Kotlin [reference library](../native/android/README.md#t38-local-loader-part-1) ([ADR 0037](adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md), accepted) and [store gate](android-store-gate-verification.md) ([ADR 0038](adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md), accepted): cookie admission, store eligibility and writer exclusion; two collections pass 1,335 checks on Android 17 / WebView 145. Part 3 (registered image routes) remains |
 | T39–T65 | Planned | Platform integration and production SDK verification remain scheduled |
 
 ## Decisions that precede implementation
@@ -330,7 +330,10 @@ JavaScriptSandbox through the Kotlin reference library in `native/android/`,
 and T37 in iOS JavaScriptCore through the Swift package in `native/ios/`, with
 identical output. T38 part 1 serves registered packages at their exact origins
 from APK assets, with app-specific Profiles and the frame, worker, connection
-and form policy verified in seven document paths. T38 part 2 is next.
+and form policy verified in seven document paths. T38 part 2 gates each
+store before loading: a recorded worker rule, verified cookie deny and an
+empty cookie store, with retirement of every Portal on a refused store. T38
+part 3 (image routes) is next.
 T23–T26 retain independent native origin,
 message and document-lifetime evidence. T27 accepts the generic native facade
 and private host engines in ADR 0025; actual providers, authenticated guest

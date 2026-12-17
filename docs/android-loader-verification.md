@@ -2,8 +2,9 @@
 
 Date: 2026-12-17 (Asia/Seoul)
 Status: T38 part 1 criteria pass in two collections on one emulator
-configuration. Part 2 (cookie admission, store eligibility, image routes,
-writer exclusion) remains. T38 is not complete.
+configuration. [Part 2](android-store-gate-verification.md) adds cookie
+admission, store eligibility and writer exclusion; image routes moved to part
+3. T38 is not complete.
 Design: [ADR 0037](adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t38-local-loader-part-1).
 
@@ -59,7 +60,7 @@ recomputes keys, origins, policies and file digests from the sources. The TS
 | L08 | Every `.invalid` request in both Portals was answered locally. Only the remote image control reached the sink. |
 | L09 | A same-origin frame and a `srcdoc` frame ran at A's origin, and their workers were refused. `data:`, `blob:`, remote and B frames failed with `ERR_BLOCKED_BY_CSP`. Four `<object>`/`<embed>` documents produced `object-src` reports. Dedicated and service workers produced `worker-src` reports, and no worker script was requested. |
 | L10 | In all seven document paths, the five remote channels produced `connect-src` reports and the form produced a `form-action` report. No refused request reached interception. A WebSocket to A's own host was also refused. |
-| L11 | Each page read back only its own value after the restart. Each cookie was only in its own Profile, never in the other or the default, and was expired afterwards. |
+| L11 | Each page read back only its own value after the restart. Each cookie was only in its own Profile, never in the other or the default, and was expired afterwards. Part 2 replaces the cookie half: the gate refuses guest cookie writes. |
 
 Two observations shape the verifier. Chromium reports a blocked `data:`
 frame with an empty `blockedURI` and a cross-origin frame by origin only. The
@@ -97,7 +98,7 @@ changed source hashes differ.
 ## Not established
 
 - Cookie admission (§8.2.2), store eligibility including a retained service
-  worker (§8.4), image routes (§8.5) and writer exclusion: T38 part 2.
+  worker (§8.4) and writer exclusion: T38 part 2. Image routes (§8.5): part 3.
 - Navigation containment (§9.2, T44), the guest bridge (T40) and the providers
   (T42). Full manifest validation before load is a T42 requirement.
 - Remote images, scripts and other subresources load through the WebView,
