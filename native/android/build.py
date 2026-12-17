@@ -40,8 +40,11 @@ def lint_counts(module):
 
 def source_files():
     patterns = ['*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties',
-                '*/build.gradle.kts', '*/src/main/AndroidManifest.xml', '*/src/main/kotlin/**/*.kt',
-                '*/src/main/assets/**/*', 'build.py', 'run_t36.py', 'verify_t36.py']
+                'build.py', 'run_t36.py', 'verify_t36.py']
+    # Only the T36 modules: later tasks' modules have their own build records.
+    for module in ['host-runtime', 'reference-app']:
+        patterns += [f'{module}/build.gradle.kts', f'{module}/src/main/AndroidManifest.xml',
+                     f'{module}/src/main/kotlin/**/*.kt', f'{module}/src/main/assets/**/*']
     return sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()})
 
 

@@ -418,7 +418,7 @@
     },
     "sources": {
       "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
-      "build.py": "877064fd851d154aee2c936b229eea3dc4a1cd88354ab74503d2ee175384abeb",
+      "build.py": "992cac49862103ea39babc7a3c4d9c78ed37d5db87746a5c6681a0bca52b7b6b",
       "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
       "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
       "host-runtime/build.gradle.kts": "3d5d488de3df23aeac6d8a091447d69cd4343e0da74d43b5072082ec02410fff",
@@ -432,7 +432,7 @@
       "reference-app/src/main/assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
       "reference-app/src/main/kotlin/org/moonpool/android/reference/HostRuntimeActivity.kt": "b7b5871fe54932f05583d1856aeae1fa9b98e417a78a3ad2b0224653a1e5e6c4",
       "run_t36.py": "37b3ce278b9f05320a33b67ee4389ed7807b47bdb9fda51ab7eb40175fce38d6",
-      "settings.gradle.kts": "ea27d2fd114a532de90d0cdfe2d08da2c76a70eb8d1408a086c2bc33094cf179",
+      "settings.gradle.kts": "edcd91e5bf529aae960e7321243eff7f2351644de04e410cb0a22476439af32a",
       "verify_t36.py": "057b87ecc3a3e35884a121266fd66e36081475d24d0f98f6c3ebbbc24c434a3a"
     }
   }
