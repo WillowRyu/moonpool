@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) verified and merged into master (not pushed), ADR 0037 accepted; next T38 part 2.
+> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) verified, merged into master and pushed, ADR 0037 accepted; next T38 part 2.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -279,9 +279,9 @@ service worker, the path checks and a cross-Profile cookie check. T38 changed
 and recollected; it still passes 246 checks. The emulator was booted for the
 task and shut down afterwards.
 
-The maintainer answered "합치자": branch `feat/t38-android-local-loader` is
-merged into master by fast-forward and not pushed; the branch stays at the same
-commit. Open for the maintainer: whether SPEC should restrict remote
+The maintainer answered "합치자", then "push해": branch
+`feat/t38-android-local-loader` is merged into master by fast-forward and
+pushed; the branch stays at the same commit. Open for the maintainer: whether SPEC should restrict remote
 subresources such as images and scripts (§8.6 names only five APIs and forms);
 whether `moonpool.json` may start with a BOM (§7 does not say); T42 must run
 full manifest validation before guest load. Part 2 next: cookie admission
