@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — T38 Android 로컬 로더 (1부)</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">51 · T38 Android 로컬 로더</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">무엇을 만들었나</a>
+    <a href="#origin">앱 id에서 출처 만들기</a>
+    <a href="#binding">저장소 묶기: 순서가 중요한 이유</a>
+    <a href="#manifest">설정 파일을 두 번 읽는 이유</a>
+    <a href="#loader">로더: 주소를 파일로 바꾸기</a>
+    <a href="#policy">응답 헤더로 막는 것들</a>
+    <a href="#review">실행과 리뷰에서 고친 것</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.17 · T38 1부<br>ADR 0037 (승인) · Kotlin portal-web<br>다음은 T38 2부</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T38 part 1 · Android WebView loader</div>
+    <h1>미니 앱은 자기 상자 안의<br>파일만 읽을 수 있습니다.</h1>
+    <p class="lead">처음으로 진짜 WebView에 미니 앱 화면을 띄웠습니다. 앱마다 정해진 주소(출처)와 전용 저장소(Profile)를 붙이고, 그 앱의 패키지 안에 있는 파일만 내주는 로더를 만들었습니다.</p>
+    <div class="meta"><span class="pill">14 / 44 완료 · T38 1부</span><span class="pill">두 번 실행 · 1,060개 검사 통과</span><span class="pill warm">쿠키 확인·이미지 경로는 2부</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 무엇을 만들었나</h2>
+    <p>T38의 기준은 "정상 앱은 열리고, 경로 탈출·다른 앱·없는 파일·예상 밖 네트워크 접근은 모두 막힐 것"입니다. 범위가 커서 유지보수자와 정한 대로 두 부분으로 나눴습니다. 이번 1부는 <strong>출처 · 저장소 묶기 · 로더 · 응답 정책</strong>입니다.</p>
+    <p>코드는 두 모듈입니다. <code>portal-web</code>은 라이브러리이고, <code>loader-app</code>은 그 라이브러리를 시험하는 앱입니다. 미니 앱 파일은 APK 안의 <code>assets/moonpool-apps/&lt;앱 id&gt;/</code>에 들어 있습니다.</p>
+    <pre><code>PortalWeb.open(webView, MiniAppRegistration("com.example.loader.a", "moonpool-apps/com.example.loader.a"), registry)
+// 1. id 확인 → 출처와 Profile 이름 계산
+// 2. moonpool.json 읽기 → id가 등록한 id와 같은지 확인
+// 3. 저장소 묶기(처음이면 만들고, 아니면 확인)
+// 4. Profile 선택 → 로더 연결 → 첫 화면 로드   ← 여기까지 와야 미니 앱 코드가 처음 실행됨</code></pre>
+    <p>중요한 점은 <strong>앞 단계가 하나라도 실패하면 WebView에 아무것도 로드하지 않는다</strong>는 것입니다. 실패한 미니 앱의 코드는 한 줄도 실행되지 않습니다.</p>
+  </section>
+
+  <section class="section" id="origin">
+    <h2>2 · 앱 id에서 출처 만들기</h2>
+    <p>브라우저는 "출처(origin)"가 같으면 같은 앱으로 봅니다. 그래서 앱마다 다른 출처가 필요합니다. SPEC §8은 Android 출처를 앱 id에서 계산하라고 정합니다.</p>
+    <pre><code>"com.example.loader.a"
+  → SHA-256 (32바이트)
+  → base32 소문자, = 없음 (52글자): 3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa
+  → 출처:    https://mp-3ilcfg….invalid
+  → Profile: moonpool-v1-3ilcfg…</code></pre>
+    <p><code>.invalid</code>는 인터넷에서 절대 쓰이지 않도록 예약된 이름입니다. 진짜 서버가 있을 수 없으니, 이 주소로 가는 요청은 전부 앱 안의 로더가 대답해야 합니다. 계산만으로 정해지므로 앱을 껐다 켜도, 업데이트해도 같은 출처가 나옵니다.</p>
+    <div class="callout"><strong>검증 방법:</strong> 검증 스크립트(Python)가 같은 계산을 처음부터 따로 해서 기기의 답과 비교합니다. Kotlin 코드의 결과를 그대로 믿지 않습니다.</div>
+  </section>
+
+  <section class="section" id="binding">
+    <h2>3 · 저장소 묶기: 순서가 중요한 이유</h2>
+    <p>Profile은 WebView의 저장소 묶음입니다. localStorage, 쿠키, 캐시가 Profile마다 따로 저장됩니다. 앱 A의 데이터가 앱 B의 Profile에 들어가면 안 되므로, "이 Profile은 이 앱 것"이라는 기록을 호스트 앱의 비공개 저장소(SharedPreferences)에 남깁니다.</p>
+    <pre><code>app/com.example.loader.a        → { origin, profile }
+profile/moonpool-v1-3ilcfg…     → "com.example.loader.a"   // 주인 기록</code></pre>
+    <p>처음 열 때는 <strong>기록을 먼저 쓰고, 그다음 Profile을 만듭니다.</strong> 반대로 하면 이런 문제가 생깁니다. Profile을 만든 직후 앱이 죽으면, 다음에 열 때 "주인 기록이 없는 Profile"이 남아 있습니다. 그 Profile이 정말 이 앱 것인지 증명할 방법이 없습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>열 때 발견한 상태</th><th>결과</th></tr></thead><tbody>
+      <tr><td>기록 없음 + Profile 없음</td><td>처음 등록: 기록 쓰기 → Profile 만들기 (<code>CREATED</code>)</td></tr>
+      <tr><td>기록 · 주인 · Profile이 모두 맞음</td><td>확인 완료 (<code>VERIFIED</code>)</td></tr>
+      <tr><td>기록 없는 Profile이 이미 있음</td><td>거절 (<code>UNVERIFIED_STORE</code>)</td></tr>
+      <tr><td>기록은 있는데 Profile이 없음</td><td>거절 (<code>STORE_MISSING</code>) — 새로 만들어 덮지 않음</td></tr>
+      <tr><td>기록이 다른 출처를 가리키거나 다른 앱이 주인</td><td>거절 (<code>BINDING_CONFLICT</code>)</td></tr>
+    </tbody></table></div>
+    <p>거절할 때는 아무것도 고치거나 지우지 않습니다. 시험에서는 거절 전과 후의 기록·Profile 상태를 비교해서 바뀐 것이 없음을 확인했습니다.</p>
+  </section>
+
+  <section class="section" id="manifest">
+    <h2>4 · 설정 파일을 두 번 읽는 이유</h2>
+    <p>원래 <code>moonpool.json</code>은 TypeScript 커널의 <code>parseManifest</code>가 읽습니다. 그런데 커널은 WebView가 뜬 <em>뒤에</em> 시작합니다. 어느 저장소를 쓸지는 그 <em>전에</em> 정해야 하므로, Kotlin이 <code>id</code>와 <code>entry</code>만 먼저 읽습니다.</p>
+    <p>두 곳에서 읽으면 둘의 결과가 달라질 위험이 있습니다. 예를 들어 같은 이름이 두 번 나오면 JavaScript의 <code>JSON.parse</code>는 <strong>마지막 값</strong>을 씁니다.</p>
+    <pre><code>{ "manifestVersion": 1, "id": "com.example.other", "id": "com.example.loader.a", "entry": "index.html" }
+// JSON.parse → id = "com.example.loader.a" (마지막 값)
+// Kotlin도 반드시 같은 답을 내야 함</code></pre>
+    <p>그래서 58개의 시험 입력(BOM, 주석, 끝 쉼표, <code>1.0</code>과 <code>10e-1</code>, 경로 규칙 등)을 만들어 Kotlin과 TypeScript 양쪽에 똑같이 넣고, 결과가 같은지 확인합니다.</p>
+  </section>
+
+  <section class="section" id="loader">
+    <h2>5 · 로더: 주소를 파일로 바꾸기</h2>
+    <p>WebView가 요청을 보낼 때마다 <code>shouldInterceptRequest</code>가 먼저 불립니다. 여기서 로더가 대답하면 네트워크로 나가지 않습니다. 로더는 호스트가 <code>.invalid</code>로 끝나는 요청에는 <strong>항상</strong> 대답합니다. 실패도 로더가 직접 대답하므로, 이 길로 온 요청은 네트워크로 새어 나갈 수 없습니다. 단, WebSocket과 이미 등록된 Service Worker의 요청은 이 길을 거치지 않습니다. 그래서 WebSocket은 6절의 규칙이 막고, 남아 있는 Service Worker는 2부의 저장소 검사가 맡습니다.</p>
+    <pre><code>https://mp-&lt;A&gt;.invalid/files/space%20name.txt   → 200, "files/space name.txt"
+https://mp-&lt;A&gt;.invalid/files/100%25.txt         → 200, "files/100%.txt"   (%는 한 번만 풀기)
+https://mp-&lt;A&gt;.invalid/files/a%2Fb.txt          → 400  (풀었더니 / 가 나옴)
+https://mp-&lt;A&gt;.invalid/%2e%2e/outside.txt       → 403  (패키지 밖으로 나감)
+https://mp-&lt;A&gt;.invalid/nested/                  → 404  (폴더 목록이나 index.html 대신 주지 않음)
+https://mp-&lt;B&gt;.invalid/index.html  (A의 로더에서) → 403  (다른 앱의 출처)
+POST ...                                          → 405</code></pre>
+    <p><code>%2F</code>를 막는 이유는 이렇습니다. 풀어서 생긴 <code>/</code>를 경로 구분자로 쓰면 <code>a%2F..%2F..</code> 같은 주소로 검사를 피해 위로 올라갈 수 있습니다. 그래서 한 조각씩 한 번만 풀고, 풀었더니 <code>/</code>·<code>\</code>·제어 문자가 나오면 바로 거절합니다.</p>
+  </section>
+
+  <section class="section" id="policy">
+    <h2>6 · 응답 헤더로 막는 것들</h2>
+    <p>로더의 모든 응답에는 CSP(Content-Security-Policy) 헤더가 붙습니다. CSP는 "이 페이지가 무엇을 불러올 수 있는지" 브라우저에게 알려 주는 규칙입니다.</p>
+    <pre><code>frame-src https://mp-&lt;A&gt;.invalid;    // 내 출처의 iframe만 허용 (data:, blob:, 외부 사이트 X)
+worker-src 'none';                   // Worker, Service Worker 금지
+object-src 'none';                   // &lt;object&gt;, &lt;embed&gt; 금지 (여기에도 문서를 띄울 수 있음)
+connect-src https://mp-&lt;A&gt;.invalid;  // fetch·XHR·Beacon·WebSocket·EventSource는 내 출처로만
+form-action https://mp-&lt;A&gt;.invalid    // 폼 전송도 내 출처로만</code></pre>
+    <p>이 규칙은 요청을 <strong>보내기 전에</strong> 막습니다. 시험에서는 외부 주소로 보낸 fetch 등이 로더의 요청 기록에 한 번도 나타나지 않았고, 대신 페이지에 "규칙 위반" 이벤트가 남았습니다.</p>
+    <p>규칙은 응답 헤더로 오기 때문에, 헤더 없이 생기는 문서도 같은 규칙을 물려받는지 확인해야 합니다. T28에서 정한 일곱 가지 문서 경로 모두에서 같은 검사를 돌렸습니다.</p>
+    <pre><code>main            → index.html (헤더를 직접 받음)
+served / nested → child.html, 그 안의 child.html
+initialBlank    → src 없는 iframe의 about:blank
+initialSrcdoc   → srcdoc iframe
+replacedBlank   → child.html을 about:blank로 바꾼 것
+replacedSrcdoc  → child.html에 srcdoc을 넣어 바꾼 것
+// 일곱 곳 모두: 출처는 A, fetch·XHR·Beacon·EventSource·WebSocket·폼 전부 요청 전에 차단</code></pre>
+    <p>Service Worker를 막는 이유는 이렇습니다. Service Worker는 한 번 등록되면 페이지를 닫아도 남아서 다음 요청을 가로챌 수 있습니다. 그러면 로더를 거치지 않고 캐시된 응답이 나올 수 있습니다.</p>
+  </section>
+
+  <section class="section" id="review">
+    <h2>7 · 실행과 리뷰에서 고친 것</h2>
+    <p>첫 실행은 통과했지만, 별도 리뷰어에게 코드와 SPEC만 주고 처음부터 읽게 했습니다. 직접 찾은 것과 리뷰가 찾은 것을 모두 고친 뒤 처음부터 다시 두 번 수집했습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>문제</th><th>고친 방법</th></tr></thead><tbody>
+      <tr><td><code>mp-….invalid.</code>처럼 끝에 점이 붙은 주소는 <code>.invalid</code> 검사를 피해 네트워크로 갈 수 있었음</td><td>끝의 점을 떼고 검사해서 로더가 403으로 대답</td></tr>
+      <tr><td><code>&lt;object&gt;</code>·<code>&lt;embed&gt;</code>로는 <code>data:</code>·<code>blob:</code> 문서를 띄울 수 있었음 (<code>frame-src</code>는 iframe만 다룸)</td><td><code>object-src 'none'</code> 추가, 네 가지 조합 모두 차단 확인</td></tr>
+      <tr><td>Service Worker 등록이 실패하기만 하면 검증기가 통과시킴 (규칙이 없어도 실패할 수 있음)</td><td><code>worker-src</code> 위반 이벤트가 꼭 있어야 통과</td></tr>
+      <tr><td>A·B 저장소 분리 근거가 Profile 이름뿐 (localStorage는 출처만 달라도 원래 분리됨)</td><td>각 페이지가 쓴 쿠키가 <em>자기</em> Profile에만 있는지 세 저장소에서 확인한 뒤 지움</td></tr>
+      <tr><td>잘못된 패키지 경로를 저장소를 만든 <em>뒤에야</em> 발견</td><td>맨 처음에 검사해서 <code>INVALID_PACKAGE_ROOT</code>로 거절</td></tr>
+      <tr><td>설정 파일이 "어떤 이유로든" 거절되면 같다고 봄</td><td>Kotlin과 TS가 <em>같은 항목</em>(json·id·entry 등) 때문에 거절하는지 비교</td></tr>
+    </tbody></table></div>
+    <pre><code>// 고친 뒤: 끝의 점까지 .invalid로 보고 로컬에서 대답
+val host = url.host?.lowercase(Locale.ROOT) ?: return null
+if (!host.trimEnd('.').endsWith(".invalid")) return null   // 다른 호스트만 네트워크 규칙에 맡김</code></pre>
+    <p>리뷰어가 "T36 결과를 다시 수집하지 않았다"고 지적한 것은 사실이 아니었습니다. 파일 시각을 보니 오늘 기기에서 다시 썼고, 출력이 매번 같아서 바뀐 줄이 해시 두 개뿐이었습니다. 리뷰 결과도 그대로 믿지 않고 확인합니다.</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>8 · 검증한 것과 남은 것</h2>
+    <p>Android 17 · WebView 145 전용 에뮬레이터에서, 앱 데이터를 지운 첫 실행(저장소를 새로 만듦)과 그대로 둔 두 번째 실행(저장소를 확인함)을 수집했습니다. 검증 스크립트는 두 보고서에서 1,060개 항목을 확인했습니다. 일부러 망가뜨린 보고서 네 가지(복사한 실행, <code>object-src</code> 없는 헤더, 한 경로의 Beacon 미차단, 쿠키가 섞인 저장소)는 모두 실패했습니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>Android 17 · WebView 145 (Moonpool 전용 에뮬레이터), 처음 실행과 다시 실행</li>
+        <li>출처 계산을 Python이 따로 계산해 비교</li>
+        <li>설정 파일 58개 입력에서 Kotlin과 TypeScript가 같은 답</li>
+        <li>저장소 상태가 이상하면 거절하고, 거절해도 아무것도 바뀌지 않음</li>
+        <li>로더 직접 시험과 실제 페이지 요청이 같은 결과</li>
+        <li>외부 연결·폼·외부 iframe·Worker가 요청 전에 막힘</li>
+        <li>A와 B가 각자 저장한 값만 보고, 다시 켜도 유지</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li>저장소의 쿠키 검사(§8.2.2), 기존 Service Worker 검사 — 2부</li>
+        <li>등록한 외부 이미지 경로(§8.5) — 2부</li>
+        <li>페이지 자체의 이동 차단(§9.2) — T44</li>
+        <li>미니 앱과 호스트 사이의 메시지 통로 — T40</li>
+        <li>외부 이미지·스크립트 같은 나머지 하위 리소스: SPEC §8.6은 다섯 가지 연결과 폼만 정함 (유지보수자 결정 필요)</li>
+        <li>설정 파일 전체 검사(이름·버전·권한)는 T42에서 로드 전에</li>
+        <li>실제 네트워크에서의 동작(시험 앱은 인터넷 권한 없음)</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/android-loader-verification.md">영문 검증 기록</a> · <a href="../native/android/README.md">L01–L11 기준과 실행법</a> · <a href="../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md">ADR 0037 (승인)</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T38 2부</div><h3>쿠키 확인과 이미지 경로 →</h3><p>저장소에 쿠키가 없는지 확인한 뒤에만 미니 앱을 열고, 등록한 외부 이미지를 별도 경로로 가져옵니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="50-ios-host-runtime.html">이전 iOS 호스트 실행</a><br>근거: T38 1부 두 번의 에뮬레이터 수집, 공유 시험 입력, Kotlin·TypeScript 설정 파일 비교.</footer>
+</main>
+</body>
+</html>
