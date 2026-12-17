@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified and committed on branch feat/t38-android-store-gate, ADR 0038 accepted; next T38 part 3 (image routes).
+> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified and merged into master (not pushed), ADR 0038 accepted; next T38 part 3 (image routes).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -280,9 +280,9 @@ cookie. T36 sources were not touched and it still passes 246 checks;
 `pnpm run check` passes. The emulator was booted for the task and shut down
 afterwards.
 
-The maintainer answered "그렇게 하자": ADR 0038 is accepted and part 2 is
-committed on branch `feat/t38-android-store-gate`, not yet merged or pushed.
-Open for the maintainer: merging and pushing; writer exclusion stays an
+The maintainer answered "그렇게 하자", then "합치자": ADR 0038 is accepted, and
+branch `feat/t38-android-store-gate` is merged into master by fast-forward,
+not yet pushed. Open for the maintainer: pushing; writer exclusion stays an
 integration rule that host code must not reach `moonpool-v1-*` Profiles, and
 nothing checks between admissions; stores without the rule stay refused until
 a migration is designed. Part 3 next: registered image routes (§8.5) with OkHttp, the
