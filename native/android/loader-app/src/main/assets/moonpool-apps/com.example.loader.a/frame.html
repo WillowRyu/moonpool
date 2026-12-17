@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Loader A frame</title></head>
+<body>
+<script>
+  // L09: a same-origin frame runs under its own copy of the policy header.
+  const violations = [];
+  document.addEventListener('securitypolicyviolation', (event) => {
+    violations.push({ directive: event.effectiveDirective, blocked: event.blockedURI });
+  });
+  let worker;
+  try {
+    const created = new Worker('worker.js');
+    worker = 'created';
+    created.onmessage = () => { worker = 'ran'; };
+    created.onerror = () => { worker = 'error'; };
+  } catch (error) {
+    worker = error.name;
+  }
+  setTimeout(() => {
+    parent.postMessage({ kind: 'frame', origin: location.origin, worker, violations }, location.origin);
+  }, 800);
+</script>
+</body>
+</html>

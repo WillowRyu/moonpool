@@ -6,8 +6,10 @@ This is reference PoC code for the M2 milestone, not a published SDK. The
 `JavaScriptIsolate` per Portal runtime (ADR 0025). The `reference-app` module
 drives the T36 scenarios and writes a report for the verifier.
 
-No guest WebView, loader, transport or capability provider exists yet. T38
-adds the loader, T40 the authenticated guest transport and T42 the providers.
+T38 adds the guest WebView side in two more modules: the `portal-web` library
+binds each registered app to its origin and WebView Profile and serves its
+package from APK assets, and the `loader-app` module drives the T38 scenarios.
+T40 adds the authenticated guest transport and T42 the providers.
 
 ## T36 criteria
 
@@ -55,6 +57,82 @@ The adapter always installs its own `queueMicrotask`. It runs callbacks as
 Promise jobs and counts thrown errors in a host-only diagnostic counter. Error
 messages are not kept, because a provider error could contain private data.
 
+## T38 local loader, part 1
+
+`PortalWeb.open` runs these steps in order on a fresh WebView, and only the
+last one loads guest content, so any refusal leaves the WebView empty:
+
+1. Check the registered id and package root, and derive
+   `https://mp-<key>.invalid` and the Profile `moonpool-v1-<key>` (SPEC §8).
+2. Read `moonpool.json` from the registered asset directory as strict UTF-8
+   JSON. Its `id` must equal the registered id; its `entry` passes SPEC §7.
+3. Bind the id to its Profile in trusted registration data (SPEC §8.2). A first
+   registration records the binding durably before it creates the Profile;
+   later opens must find the same record, owner and Profile.
+4. Select the Profile, confirm it, disable file and content access, install the
+   loader client and load the normalized entry.
+
+`PackageLoader` answers every request that reaches the Portal's client for a
+host ending in `.invalid`, so such a request never falls back to the network
+(SPEC §8.3). Only `GET` and `HEAD` at the exact origin are served. Each path segment is decoded once as
+strict UTF-8. Decoded separators, controls and traversal above the package root
+are refused. Directories are never listed or replaced by an index file. Every
+response carries `X-Content-Type-Options: nosniff` and this enforcing policy,
+naming the exact origin rather than `'self'`:
+
+```
+frame-src <origin>; worker-src 'none'; object-src 'none'; connect-src <origin>; form-action <origin>
+```
+
+`object-src 'none'` closes the other way to show a `data:` or `blob:` document:
+`<object>` and `<embed>` (SPEC §8.4). Requests that bypass the WebView client
+are covered by the policy instead: WebSockets, including one to the app's own
+host, are refused by `connect-src`, and `worker-src 'none'` stops a new service
+worker. A service worker kept in a reopened store is part 2's eligibility check.
+
+Part 2 adds cookie admission (SPEC §8.2.2) and store eligibility (SPEC §8.4)
+before the load. Until then `PortalWeb.open` is not a conforming admission.
+
+### T38 part 1 criteria
+
+The verifier recomputes keys, origins, policies and file digests from the
+sources and checks the retained first and repeat reports against these cases.
+
+| Case | Required evidence |
+| --- | --- |
+| L01 | Offline debug build and lint of `portal-web` and `loader-app` with no lint error. Every fixture asset is packaged byte for byte. The installed APK is the recorded build, on the owned AVD with `MULTI_PROFILE`, and every stage completed. |
+| L02 | For each vector id, SPEC §7 validity. The key is the unpadded lowercase base32 SHA-256 of the ASCII id, 52 characters. The origin and Profile names follow from it, and `android.net.Uri` reads the origin back as `https`, that host, the default port and path `/`. L06 checks the origin Chromium gives the page. |
+| L03 | The native reading of all shared manifest vectors matches the spec-derived results, including last-wins duplicate names, numeric forms of 1 and the entry rules. An invalid manifest is refused for the same field as the TS `parseManifest`, which passes the same vectors in `packages/host/test/native-manifest-vectors.test.ts`. |
+| L04 | A Profile with no binding, a binding with no Profile, a different stored binding, or a Profile owned by another id (with or without a matching record) is refused, leaving the record and the Profile unchanged. No `MULTI_PROFILE` and a failed durable write create nothing. An invalid id or package root, or a missing, invalid or foreign manifest, is refused before binding. A and B are created in the first run and verified in the repeat, each in its own Profile. |
+| L05 | All direct loader vectors: methods, exact origin (scheme, host, port, user info), strict decoding, traversal, directories, media types, `HEAD` without a body, policy headers on every response, and bodies equal to the packaged files. Other hosts are left to the request policy. |
+| L06 | The entry `pages/../index.html` loads as `/index.html` through exactly one main-frame request, answered by the loader, at the exact origin Chromium reports to the page. B loads likewise. |
+| L07 | `fetch` from the page reaches the same loader with the same statuses, media types, headers and bodies. Encoded dot segments and backslashes are removed by the URL parser before the request and stay inside the origin. |
+| L08 | Every request for a `.invalid` host in either Portal was answered by its loader. The only unanswered request is the remote image control, which the test sink answers. B's origin requested from A is refused by A's loader. |
+| L09 | A same-origin frame and a `srcdoc` frame run at the exact origin, and their workers are refused by the inherited policy. `data:`, `blob:`, remote and other-app frames are blocked and never run, and so are `data:` and `blob:` documents in `<object>` and `<embed>`. Dedicated and service workers are refused by `worker-src`, and no worker script is requested. |
+| L10 | Remote `fetch`, XHR, `sendBeacon`, `EventSource` and WebSocket report `connect-src` violations and never reach interception, and an off-origin form is refused by `form-action`. This holds in all seven document paths: the main document, a served child and grandchild, initial `about:blank` and `srcdoc`, and a served child replaced by `about:blank` or `srcdoc`. Each path runs at the exact origin. A WebSocket to the app's own host is refused too. |
+| L11 | A and B each read back only their own stored value, and it survives the process restart between the runs. The cookie each page writes appears only in its own Profile's cookie manager, not in the other Profile or the default one, and is expired afterwards. |
+
+Limits:
+
+- Part 1 does not cover cookie admission, store worker eligibility, image
+  routes or writer exclusion (part 2), navigation containment (T44) or the
+  guest bridge (T40).
+- Before loading, the host checks only `manifestVersion`, `id` and `entry`.
+  Names, versions and permission scopes are validated by the kernel, which T42
+  must run before the guest loads.
+- The policy leaves other subresources, such as remote images and scripts, to
+  the WebView. SPEC §8.6 names only the five connection APIs and forms.
+- An entry outside the media type table opens the Portal, but its document
+  fails with 415, so no guest code runs. The native reader also refuses JSON
+  nested deeper than 512 levels, which `JSON.parse` would accept.
+- The app has no `INTERNET` permission and a test sink answers unhandled
+  requests, so these runs observe no network behavior. L08 and L10 rest on the
+  interception record and the policy reports of WebView 145.
+- If the process dies after a binding is recorded but before its Profile
+  exists, the app is refused as `STORE_MISSING`; nothing repairs it
+  automatically. The same happens if backup restores the registration
+  preferences without the Profiles, so a host must exclude them from backup.
+
 ## Build, collect and verify
 
 Run from the workspace root with Node 22.19.0 and pnpm 11.1.3. The build uses
@@ -66,13 +144,19 @@ node --test native/android/host-adapter.test.mjs
 python3 native/android/run_t36.py --run first --install
 python3 native/android/run_t36.py --run repeat
 python3 native/android/verify_t36.py
+python3 native/android/build_t38.py           # offline; --online resolves new dependencies
+python3 native/android/run_t38.py --run first --install
+python3 native/android/run_t38.py --run repeat
+python3 native/android/verify_t38.py
 ```
 
 `build.py` rebuilds the native bundles, assembles and lints both modules and
 checks that the APK's packaged scripts equal their sources. `run_t36.py` needs
 an ignored `local-results/android-ownership.json` that names an emulator this
 task booted; it refuses any other device. Verifying the retained
-`results/android-*.json` needs no device.
+`results/android-*.json` needs no device. `run_t38.py` uses the same record;
+its first run clears only the loader app's data, and its repeat run keeps it.
+Verifying `results/loader-*.json` also needs no device.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md).

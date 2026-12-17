@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Loader B</title></head>
+<body>
+<h1>Moonpool T38 &middot; B</h1>
+<script>
+  // L11: B's store is separate from A's and persists across process restarts.
+  const previous = localStorage.getItem('t38-owner');
+  const cookie = document.cookie;
+  localStorage.setItem('t38-owner', 'B');
+  // biome-ignore lint/suspicious/noDocumentCookie: L11 observes the page's own cookie write.
+  document.cookie = 't38-owner=B; Secure; SameSite=Strict; Max-Age=600';
+  window.__t38 = { done: true, result: { origin: location.origin, previous, cookie } };
+</script>
+</body>
+</html>

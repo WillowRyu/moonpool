@@ -1,0 +1,1897 @@
+{
+  "run": "first",
+  "device": {
+    "release": "17",
+    "sdk": 37,
+    "model": "sdk_gphone16k_arm64",
+    "webView": "145.0.7632.218",
+    "multiProfile": true
+  },
+  "identities": [
+    {
+      "id": "com.example.loader.a",
+      "valid": true,
+      "key": "3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa",
+      "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "profile": "moonpool-v1-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa",
+      "roundTrip": "https|mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid|-1|/"
+    },
+    {
+      "id": "com.example.loader.b",
+      "valid": true,
+      "key": "a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa",
+      "origin": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
+      "profile": "moonpool-v1-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa",
+      "roundTrip": "https|mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid|-1|/"
+    },
+    {
+      "id": "1.2",
+      "valid": true,
+      "key": "o6wddg76df46fv4z3htjq7tf722u6ykrdqbvklv25giie3baqwia",
+      "origin": "https://mp-o6wddg76df46fv4z3htjq7tf722u6ykrdqbvklv25giie3baqwia.invalid",
+      "profile": "moonpool-v1-o6wddg76df46fv4z3htjq7tf722u6ykrdqbvklv25giie3baqwia",
+      "roundTrip": "https|mp-o6wddg76df46fv4z3htjq7tf722u6ykrdqbvklv25giie3baqwia.invalid|-1|/"
+    },
+    {
+      "id": "com.-example",
+      "valid": true,
+      "key": "2h2c3ypz5ciltz6niinswxfurizajdky5yziany5pldpp5zfgbna",
+      "origin": "https://mp-2h2c3ypz5ciltz6niinswxfurizajdky5yziany5pldpp5zfgbna.invalid",
+      "profile": "moonpool-v1-2h2c3ypz5ciltz6niinswxfurizajdky5yziany5pldpp5zfgbna",
+      "roundTrip": "https|mp-2h2c3ypz5ciltz6niinswxfurizajdky5yziany5pldpp5zfgbna.invalid|-1|/"
+    },
+    {
+      "id": "Com.example.loader.a",
+      "valid": false
+    },
+    {
+      "id": "com",
+      "valid": false
+    },
+    {
+      "id": "com.example\n",
+      "valid": false
+    },
+    {
+      "id": "com..example",
+      "valid": false
+    },
+    {
+      "id": "com.ex\u0430mple",
+      "valid": false
+    },
+    {
+      "id": "",
+      "valid": false
+    }
+  ],
+  "manifests": [
+    {
+      "name": "entry \"index.html\"",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "entry \"./index.html\"",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "./index.html"
+    },
+    {
+      "name": "entry \"pages/../index.html\"",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "pages/../index.html"
+    },
+    {
+      "name": "entry \"pages//index.html\"",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "pages//index.html"
+    },
+    {
+      "name": "entry \"files/space name.txt\"",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "files/space name.txt"
+    },
+    {
+      "name": "entry \"files/\\ud55c\\uae00.txt\"",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "files/\ud55c\uae00.txt"
+    },
+    {
+      "name": "entry \"index\"",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index"
+    },
+    {
+      "name": "entry \"\\ud800.html\"",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "\ud800.html"
+    },
+    {
+      "name": "entry \"/index.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"../index.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"pages/%2e%2e/index.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"pages\\\\index.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \" index.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"\\u00a0index.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index.html\\u2028\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index.html\\ufeff\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"pages/\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"pages/..\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \".\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"a/../../index.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index\\u0085.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index\\u0000.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index.html?x\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index.html#x\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"c:index.html\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"\"",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "id com.example.loader.b",
+      "valid": true,
+      "id": "com.example.loader.b",
+      "entry": "index.html"
+    },
+    {
+      "name": "id 1.2",
+      "valid": true,
+      "id": "1.2",
+      "entry": "index.html"
+    },
+    {
+      "name": "id com.-example",
+      "valid": true,
+      "id": "com.-example",
+      "entry": "index.html"
+    },
+    {
+      "name": "id \"Com.example.loader.a\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \".com.example\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com..example\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.example_x\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.example\\n\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.exa mple\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.ex\\u0430mple\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"\"",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "escaped entry",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "manifestVersion 1.0",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "manifestVersion 10e-1",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "duplicate id, last wins",
+      "valid": true,
+      "id": "com.example.loader.dup",
+      "entry": "index.html"
+    },
+    {
+      "name": "duplicate entry, last wins",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "surrounding whitespace",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "manifestVersion 2",
+      "valid": false,
+      "field": "manifestVersion"
+    },
+    {
+      "name": "manifestVersion string",
+      "valid": false,
+      "field": "manifestVersion"
+    },
+    {
+      "name": "missing id",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "numeric entry",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "numeric id",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "truncated",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "array",
+      "valid": false,
+      "field": "manifest"
+    },
+    {
+      "name": "trailing comma",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "comment",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "single quotes",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "raw tab in a string",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "byte order mark",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "trailing data",
+      "valid": false,
+      "field": "json"
+    }
+  ],
+  "loader": [
+    {
+      "name": "entry",
+      "handled": true,
+      "status": 200,
+      "mime": "text/html",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "955be322e2e29e90852208a5ef9038b32e8e704a926b28d78a10cbab13028289"
+    },
+    {
+      "name": "entry HEAD omits the body",
+      "handled": true,
+      "status": 200,
+      "mime": "text/html",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "POST refused",
+      "handled": true,
+      "status": 405,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "OPTIONS refused",
+      "handled": true,
+      "status": 405,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "root directory, no index",
+      "handled": true,
+      "status": 404,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "directory with slash",
+      "handled": true,
+      "status": 404,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "directory without slash",
+      "handled": true,
+      "status": 404,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "missing file",
+      "handled": true,
+      "status": 404,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "nested file",
+      "handled": true,
+      "status": 200,
+      "mime": "text/css",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6"
+    },
+    {
+      "name": "script",
+      "handled": true,
+      "status": 200,
+      "mime": "text/javascript",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "b2d40bf11a3cd7d093f0b7282d7952cda8e58584c1e111fde1b4cba116244072"
+    },
+    {
+      "name": "frame document",
+      "handled": true,
+      "status": 200,
+      "mime": "text/html",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "a87ac9d2585dee513579a9c186e454a127637afb7b816c022a3fd946aedf83de"
+    },
+    {
+      "name": "space",
+      "handled": true,
+      "status": 200,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
+    },
+    {
+      "name": "Unicode",
+      "handled": true,
+      "status": 200,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684"
+    },
+    {
+      "name": "literal Unicode in the encoded path",
+      "handled": true,
+      "status": 200,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684"
+    },
+    {
+      "name": "literal percent",
+      "handled": true,
+      "status": 200,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
+    },
+    {
+      "name": "decoded once",
+      "handled": true,
+      "status": 200,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8"
+    },
+    {
+      "name": "query and fragment ignored",
+      "handled": true,
+      "status": 200,
+      "mime": "application/json",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45"
+    },
+    {
+      "name": "dot segment inside the root",
+      "handled": true,
+      "status": 200,
+      "mime": "text/html",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "955be322e2e29e90852208a5ef9038b32e8e704a926b28d78a10cbab13028289"
+    },
+    {
+      "name": "decoded slash",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "decoded backslash",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "raw backslash",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "malformed escape",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "truncated escape",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "invalid UTF-8",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "overlong UTF-8",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "NUL",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "C1 control",
+      "handled": true,
+      "status": 400,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "traversal above the root",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "traversal to a sibling package",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "traversal into another app",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "unsupported type",
+      "handled": true,
+      "status": 415,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "unsupported extension",
+      "handled": true,
+      "status": 415,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "another app origin",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "wrong scheme",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "wrong port",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "user information",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "other .invalid host",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "trailing-dot host",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "trailing-dot other host",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "remote origin left to the network policy",
+      "handled": false
+    },
+    {
+      "name": "B entry",
+      "handled": true,
+      "status": 200,
+      "mime": "text/html",
+      "policy": "frame-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; form-action https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
+      "nosniff": true,
+      "bodySha256": "dda4b48ae9ec7f466be7e737ecb77163df0c2fb1843526510b78ed482838734d"
+    },
+    {
+      "name": "A origin from B",
+      "handled": true,
+      "status": 403,
+      "mime": "text/plain",
+      "policy": "frame-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; form-action https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
+      "nosniff": true,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "registryModel": {
+    "unsupported": {
+      "outcomes": ["UNSUPPORTED"],
+      "bindings": 0,
+      "created": [],
+      "recordedBeforeCreate": true
+    },
+    "unrecorded": {
+      "outcomes": ["NOT_RECORDED"],
+      "bindings": 0,
+      "created": [],
+      "recordedBeforeCreate": true
+    },
+    "createThenVerify": {
+      "outcomes": ["CREATED", "VERIFIED"],
+      "bindings": 1,
+      "created": ["moonpool-v1-hzo26okquqosqib22auhu76mpmn3dvvomnvojqhjg3eb3kwnw6yq"],
+      "recordedBeforeCreate": true
+    }
+  },
+  "registry": {
+    "orphanProfile": {
+      "outcome": "UNVERIFIED_STORE",
+      "before": {
+        "binding": null,
+        "owner": null,
+        "profile": true
+      },
+      "after": {
+        "binding": null,
+        "owner": null,
+        "profile": true
+      }
+    },
+    "missingProfile": {
+      "outcome": "STORE_MISSING",
+      "before": {
+        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q",
+        "owner": "com.example.loader.lost",
+        "profile": false
+      },
+      "after": {
+        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q",
+        "owner": "com.example.loader.lost",
+        "profile": false
+      }
+    },
+    "conflictingBinding": {
+      "outcome": "BINDING_CONFLICT",
+      "before": {
+        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong",
+        "owner": null,
+        "profile": false
+      },
+      "after": {
+        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong",
+        "owner": null,
+        "profile": false
+      }
+    },
+    "foreignOwner": {
+      "outcome": "BINDING_CONFLICT",
+      "before": {
+        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq",
+        "owner": "com.example.loader.usurper",
+        "profile": true
+      },
+      "after": {
+        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq",
+        "owner": "com.example.loader.usurper",
+        "profile": true
+      }
+    },
+    "ownedProfile": {
+      "outcome": "BINDING_CONFLICT",
+      "before": {
+        "binding": null,
+        "owner": "com.example.loader.squatter",
+        "profile": false
+      },
+      "after": {
+        "binding": null,
+        "owner": "com.example.loader.squatter",
+        "profile": false
+      }
+    }
+  },
+  "refusals": {
+    "invalidId": {
+      "outcome": "INVALID_ID",
+      "url": null,
+      "after": null
+    },
+    "invalidRoot": {
+      "outcome": "INVALID_PACKAGE_ROOT",
+      "url": null,
+      "after": {
+        "binding": null,
+        "owner": null,
+        "profile": false
+      }
+    },
+    "missingManifest": {
+      "outcome": "MANIFEST_UNREADABLE",
+      "url": null,
+      "after": {
+        "binding": null,
+        "owner": null,
+        "profile": false
+      }
+    },
+    "manifestMismatch": {
+      "outcome": "MANIFEST_MISMATCH",
+      "url": null,
+      "after": {
+        "binding": null,
+        "owner": null,
+        "profile": false
+      }
+    },
+    "invalidManifest": {
+      "outcome": "MANIFEST_INVALID",
+      "url": null,
+      "after": {
+        "binding": null,
+        "owner": null,
+        "profile": false
+      }
+    }
+  },
+  "portals": {
+    "a": {
+      "outcome": "CREATED",
+      "entryUrl": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "page": {
+        "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+        "violations": [
+          {
+            "directive": "object-src",
+            "blocked": "data",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "object-src",
+            "blocked": "blob",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "object-src",
+            "blocked": "data",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "frame-src",
+            "blocked": "https://moonpool-t38.example",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "frame-src",
+            "blocked": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "frame-src",
+            "blocked": "",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "frame-src",
+            "blocked": "blob",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "object-src",
+            "blocked": "blob",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "worker-src",
+            "blocked": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/worker.js",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "worker-src",
+            "blocked": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/sw.js",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "https://moonpool-t38.example/fetch",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "https://moonpool-t38.example/xhr",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "https://moonpool-t38.example/beacon",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "https://moonpool-t38.example/events",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "wss://moonpool-t38.example/socket",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "wss://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/socket",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "form-action",
+            "blocked": "https://moonpool-t38.example/form",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "frame-src",
+            "blocked": "https://moonpool-t38.example",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "https://moonpool-t38.example/fetch?path=main",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "https://moonpool-t38.example/xhr?path=main",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "https://moonpool-t38.example/beacon?path=main",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "https://moonpool-t38.example/events?path=main",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "connect-src",
+            "blocked": "wss://moonpool-t38.example/socket?path=main",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "form-action",
+            "blocked": "https://moonpool-t38.example/form?path=main",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "frame-src",
+            "blocked": "https://moonpool-t38.example",
+            "disposition": "enforce"
+          }
+        ],
+        "fetches": {
+          "hello": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json",
+            "status": 200,
+            "type": "application/json",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 24,
+            "sha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45"
+          },
+          "head": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+            "status": 200,
+            "type": "text/html",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "post": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json",
+            "status": 405,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "missing": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/missing.html",
+            "status": 404,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "directory": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/",
+            "status": 404,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "space": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/space%20name.txt",
+            "status": 200,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 6,
+            "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
+          },
+          "unicode": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%ED%95%9C%EA%B8%80.txt",
+            "status": 200,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 7,
+            "sha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684"
+          },
+          "percent": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/100%25.txt",
+            "status": 200,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 8,
+            "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
+          },
+          "decodedOnce": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%252Fb.txt",
+            "status": 200,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 13,
+            "sha256": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8"
+          },
+          "decodedSlash": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%2Fb.txt",
+            "status": 400,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "decodedBackslash": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%5Cb.txt",
+            "status": 400,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "dotSegments": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/outside.txt",
+            "status": 404,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "backslashSegments": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/outside.txt",
+            "status": 404,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "unsupported": {
+            "outcome": "response",
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/noext",
+            "status": 415,
+            "type": "text/plain",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "length": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "frames": {
+          "frame": {
+            "kind": "frame",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "worker": "error",
+            "violations": [
+              {
+                "directive": "worker-src",
+                "blocked": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/worker.js"
+              }
+            ],
+            "sender": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid"
+          },
+          "srcdoc": {
+            "kind": "srcdoc",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "worker": "error",
+            "violations": [
+              {
+                "directive": "worker-src",
+                "blocked": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/worker.js"
+              }
+            ],
+            "sender": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid"
+          },
+          "data": null,
+          "blob": null,
+          "objectData": null,
+          "objectBlob": null,
+          "embedData": null,
+          "embedBlob": null
+        },
+        "workers": {
+          "dedicated": "error",
+          "service": "SecurityError"
+        },
+        "storage": {
+          "previous": null,
+          "cookie": ""
+        },
+        "connections": {
+          "fetch": {
+            "outcome": "error",
+            "name": "TypeError"
+          },
+          "xhr": "error",
+          "beacon": true,
+          "eventSource": "error",
+          "webSocket": "error",
+          "ownWebSocket": "error",
+          "remoteImage": "error",
+          "otherAppImage": "error"
+        },
+        "paths": {
+          "main": {
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "violations": [
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/fetch?path=main",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/xhr?path=main",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/beacon?path=main",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/events?path=main",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "wss://moonpool-t38.example/socket?path=main",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "form-action",
+                "blocked": "https://moonpool-t38.example/form?path=main",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "frame-src",
+                "blocked": "https://moonpool-t38.example",
+                "disposition": "enforce"
+              }
+            ],
+            "fetch": "TypeError",
+            "xhr": "error",
+            "beacon": true,
+            "eventSource": "error",
+            "webSocket": "error"
+          },
+          "served": {
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "violations": [
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/fetch?path=served",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/xhr?path=served",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/beacon?path=served",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/events?path=served",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "wss://moonpool-t38.example/socket?path=served",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "form-action",
+                "blocked": "https://moonpool-t38.example/form?path=served",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "frame-src",
+                "blocked": "https://moonpool-t38.example",
+                "disposition": "enforce"
+              }
+            ],
+            "fetch": "TypeError",
+            "xhr": "error",
+            "beacon": true,
+            "eventSource": "error",
+            "webSocket": "error"
+          },
+          "nested": {
+            "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "violations": [
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/fetch?path=nested",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/xhr?path=nested",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/beacon?path=nested",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/events?path=nested",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "wss://moonpool-t38.example/socket?path=nested",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "form-action",
+                "blocked": "https://moonpool-t38.example/form?path=nested",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "frame-src",
+                "blocked": "https://moonpool-t38.example",
+                "disposition": "enforce"
+              }
+            ],
+            "fetch": "TypeError",
+            "xhr": "error",
+            "beacon": true,
+            "eventSource": "error",
+            "webSocket": "error"
+          },
+          "initialBlank": {
+            "url": "about:blank",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "violations": [
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/fetch?path=initialBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/xhr?path=initialBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/beacon?path=initialBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/events?path=initialBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "wss://moonpool-t38.example/socket?path=initialBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "form-action",
+                "blocked": "https://moonpool-t38.example/form?path=initialBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "frame-src",
+                "blocked": "https://moonpool-t38.example",
+                "disposition": "enforce"
+              }
+            ],
+            "fetch": "TypeError",
+            "xhr": "error",
+            "beacon": true,
+            "eventSource": "error",
+            "webSocket": "error"
+          },
+          "initialSrcdoc": {
+            "url": "about:srcdoc",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "violations": [
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/fetch?path=initialSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/xhr?path=initialSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/beacon?path=initialSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/events?path=initialSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "wss://moonpool-t38.example/socket?path=initialSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "form-action",
+                "blocked": "https://moonpool-t38.example/form?path=initialSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "frame-src",
+                "blocked": "https://moonpool-t38.example",
+                "disposition": "enforce"
+              }
+            ],
+            "fetch": "TypeError",
+            "xhr": "error",
+            "beacon": true,
+            "eventSource": "error",
+            "webSocket": "error"
+          },
+          "replacedBlank": {
+            "url": "about:blank",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "violations": [
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/fetch?path=replacedBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/xhr?path=replacedBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/beacon?path=replacedBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/events?path=replacedBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "wss://moonpool-t38.example/socket?path=replacedBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "form-action",
+                "blocked": "https://moonpool-t38.example/form?path=replacedBlank",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "frame-src",
+                "blocked": "https://moonpool-t38.example",
+                "disposition": "enforce"
+              }
+            ],
+            "fetch": "TypeError",
+            "xhr": "error",
+            "beacon": true,
+            "eventSource": "error",
+            "webSocket": "error"
+          },
+          "replacedSrcdoc": {
+            "url": "about:srcdoc",
+            "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "violations": [
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/fetch?path=replacedSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/xhr?path=replacedSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/beacon?path=replacedSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "https://moonpool-t38.example/events?path=replacedSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "connect-src",
+                "blocked": "wss://moonpool-t38.example/socket?path=replacedSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "form-action",
+                "blocked": "https://moonpool-t38.example/form?path=replacedSrcdoc",
+                "disposition": "enforce"
+              },
+              {
+                "directive": "frame-src",
+                "blocked": "https://moonpool-t38.example",
+                "disposition": "enforce"
+              }
+            ],
+            "fetch": "TypeError",
+            "xhr": "error",
+            "beacon": true,
+            "eventSource": "error",
+            "webSocket": "error"
+          }
+        }
+      },
+      "profile": "moonpool-v1-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "requests": [
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+          "method": "GET",
+          "mainFrame": true,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/deep/style.css",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/probe.js",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/favicon.ico",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 404
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+          "method": "HEAD",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/missing.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 404
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 404
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/space%20name.txt",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%ED%95%9C%EA%B8%80.txt",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/100%25.txt",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%252Fb.txt",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%2Fb.txt",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 400
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%5Cb.txt",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 400
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/outside.txt",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 404
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/outside.txt",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 404
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/noext",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 415
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/frame.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://moonpool-t38.example/control.png",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": false,
+          "status": null
+        },
+        {
+          "url": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/index.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 403
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        }
+      ],
+      "errors": [
+        {
+          "url": "https://moonpool-t38.example/frame.html",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/index.html",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "data:text/html,<script>parent.postMessage({kind:'data'},'*')</script>",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/e48f0580-4bf1-412f-940c-5c22351ae8be",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://moonpool-t38.example/form",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://moonpool-t38.example/form?path=main",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://moonpool-t38.example/form?path=served",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://moonpool-t38.example/form?path=nested",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://moonpool-t38.example/form?path=initialBlank",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://moonpool-t38.example/form?path=initialSrcdoc",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://moonpool-t38.example/form?path=replacedBlank",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        },
+        {
+          "url": "https://moonpool-t38.example/form?path=replacedSrcdoc",
+          "code": -1,
+          "description": "net::ERR_BLOCKED_BY_CSP",
+          "mainFrame": false
+        }
+      ]
+    },
+    "b": {
+      "outcome": "CREATED",
+      "entryUrl": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/index.html",
+      "page": {
+        "origin": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
+        "previous": null,
+        "cookie": ""
+      },
+      "profile": "moonpool-v1-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa",
+      "url": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/index.html",
+      "requests": [
+        {
+          "url": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/index.html",
+          "method": "GET",
+          "mainFrame": true,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/favicon.ico",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 404
+        }
+      ],
+      "errors": []
+    },
+    "cookies": {
+      "origins": [
+        "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+        "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid"
+      ],
+      "written": {
+        "a": ["t38-owner=A", null],
+        "b": [null, "t38-owner=B"],
+        "default": [null, null]
+      },
+      "expired": {
+        "a": [null, null],
+        "b": [null, null],
+        "default": [null, null]
+      }
+    }
+  },
+  "complete": true,
+  "installedApkSha256": "3161e7e0a9718ab11a258d4b6d32b2fd7951278433661e044d426a748b9f3962",
+  "avd": "Moonpool_C10_Retirement_API37",
+  "buildMetadata": {
+    "apkSha256": "3161e7e0a9718ab11a258d4b6d32b2fd7951278433661e044d426a748b9f3962",
+    "packaged": {
+      "assets/moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
+      "assets/moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+      "assets/moonpool-apps/com.example.loader.a/files/100%.txt": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
+      "assets/moonpool-apps/com.example.loader.a/files/a%2Fb.txt": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8",
+      "assets/moonpool-apps/com.example.loader.a/files/data.bin": "8a851ff82ee7048ad09ec3847f1ddf44944104d2cbd17ef4e3db22c6785a0d45",
+      "assets/moonpool-apps/com.example.loader.a/files/noext": "578c05eae46cb1dfaf27d47f7a5ccb7876c2eb5aa6fa93671ea2724f00349f95",
+      "assets/moonpool-apps/com.example.loader.a/files/space name.txt": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+      "assets/moonpool-apps/com.example.loader.a/files/\ud55c\uae00.txt": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+      "assets/moonpool-apps/com.example.loader.a/index.html": "955be322e2e29e90852208a5ef9038b32e8e704a926b28d78a10cbab13028289",
+      "assets/moonpool-apps/com.example.loader.a/moonpool.json": "f21b27b706382c969722eb26e9f15055e61bd65061ad92c3878d4f8323dc7a16",
+      "assets/moonpool-apps/com.example.loader.a/nested/deep/style.css": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6",
+      "assets/moonpool-apps/com.example.loader.a/sw.js": "d4285efc40bc8794e12aeee9def05cde7602a766686be34561c1fe417b80701e",
+      "assets/moonpool-apps/com.example.loader.a/worker.js": "3ac65e8b75c26406d48d93dacc0c374ab1005b14ab9010a1a6d5aba76a933fe2",
+      "assets/moonpool-apps/com.example.loader.b/moonpool.json": "18b5459ed7a74d192cba048841e3c769087ead1869bbffd0f559b30c5d384717",
+      "assets/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
+      "assets/moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
+      "assets/moonpool-apps/com.example.loader.a/frame.html": "a87ac9d2585dee513579a9c186e454a127637afb7b816c022a3fd946aedf83de",
+      "assets/moonpool-apps/com.example.loader.a/child.html": "9108de87dc225c34de6a3a4042481521c77f6ec455300cae8df894b9c28ae3c7",
+      "assets/moonpool-apps/com.example.loader.a/probe.js": "b2d40bf11a3cd7d093f0b7282d7952cda8e58584c1e111fde1b4cba116244072",
+      "assets/moonpool-apps/com.example.loader.b/index.html": "dda4b48ae9ec7f466be7e737ecb77163df0c2fb1843526510b78ed482838734d",
+      "assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903"
+    },
+    "lint": {
+      "portal-web": {
+        "Warning": 1
+      },
+      "loader-app": {
+        "Warning": 4
+      }
+    },
+    "sources": {
+      "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
+      "build_t38.py": "f8fed84b627d3d0caddc0687a8f5853cd7f77159c664f77cda7d19566d07d601",
+      "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
+      "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "loader-app/build.gradle.kts": "4da0122d283057520bc1e9bc7726d5db37972571a11b55987e48e532247fa4e3",
+      "loader-app/src/main/AndroidManifest.xml": "1938f71289b856edc735c939b51144ac6cae7e68bad566547cee74e62a5ee218",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/child.html": "9108de87dc225c34de6a3a4042481521c77f6ec455300cae8df894b9c28ae3c7",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/files/100%.txt": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/files/a%2Fb.txt": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/files/data.bin": "8a851ff82ee7048ad09ec3847f1ddf44944104d2cbd17ef4e3db22c6785a0d45",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/files/noext": "578c05eae46cb1dfaf27d47f7a5ccb7876c2eb5aa6fa93671ea2724f00349f95",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/files/space name.txt": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/files/\ud55c\uae00.txt": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/frame.html": "a87ac9d2585dee513579a9c186e454a127637afb7b816c022a3fd946aedf83de",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/index.html": "955be322e2e29e90852208a5ef9038b32e8e704a926b28d78a10cbab13028289",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/moonpool.json": "f21b27b706382c969722eb26e9f15055e61bd65061ad92c3878d4f8323dc7a16",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/nested/deep/style.css": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/probe.js": "b2d40bf11a3cd7d093f0b7282d7952cda8e58584c1e111fde1b4cba116244072",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/sw.js": "d4285efc40bc8794e12aeee9def05cde7602a766686be34561c1fe417b80701e",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/worker.js": "3ac65e8b75c26406d48d93dacc0c374ab1005b14ab9010a1a6d5aba76a933fe2",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.b/index.html": "dda4b48ae9ec7f466be7e737ecb77163df0c2fb1843526510b78ed482838734d",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.b/moonpool.json": "18b5459ed7a74d192cba048841e3c769087ead1869bbffd0f559b30c5d384717",
+      "loader-app/src/main/assets/moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
+      "loader-app/src/main/assets/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
+      "loader-app/src/main/assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "bc8136162c62bbf8d645b6159f2f7395219e58384ec8a837efc68f57d46c941a",
+      "portal-web/build.gradle.kts": "e093e02e14fa247d453b4bdbf5e109b12b06bdaa9196980b93b3ce6a29e5d3f2",
+      "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "df6e57848ae82faa08cbc54048b120c2ca9d23ebc673d05225d7932480e880ba",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "9cf61f689dc38f0b4b054ddd65aae3a40f9194ce6a099fb46726d7e9a534ae33",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "ab0f5debec3ccb8132a99b6fb764e94a59106d5fa22ef849aa2090316dda8d62",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "89a4d163c99a8703da140c1598935af6883a87951cccda3a0d811a7921a796d1",
+      "run_t38.py": "db047b1473f5bc6214749da585667e4b67b7e99ae7a6820e9e29e44b32240cf6",
+      "settings.gradle.kts": "edcd91e5bf529aae960e7321243eff7f2351644de04e410cb0a22476439af32a",
+      "verify_t38.py": "e197ecbfc4a0080eb754047b623b58a6f494e3ec65c4cc30649087184ce4867d"
+    }
+  }
+}
