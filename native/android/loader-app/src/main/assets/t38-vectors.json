@@ -1,0 +1,800 @@
+{
+  "description": "T38 part 1 vectors. Expectations are derived from SPEC sections 7, 8 and 8.3; keys are SHA-256 + RFC 4648 base32 computed with the Python standard library.",
+  "apps": {
+    "a": {
+      "id": "com.example.loader.a",
+      "root": "moonpool-apps/com.example.loader.a",
+      "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid"
+    },
+    "b": {
+      "id": "com.example.loader.b",
+      "root": "moonpool-apps/com.example.loader.b",
+      "origin": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid"
+    }
+  },
+  "identities": [
+    {
+      "id": "com.example.loader.a",
+      "valid": true,
+      "key": "3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa",
+      "origin": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "profile": "moonpool-v1-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa"
+    },
+    {
+      "id": "com.example.loader.b",
+      "valid": true,
+      "key": "a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa",
+      "origin": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
+      "profile": "moonpool-v1-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa"
+    },
+    {
+      "id": "1.2",
+      "valid": true,
+      "key": "o6wddg76df46fv4z3htjq7tf722u6ykrdqbvklv25giie3baqwia",
+      "origin": "https://mp-o6wddg76df46fv4z3htjq7tf722u6ykrdqbvklv25giie3baqwia.invalid",
+      "profile": "moonpool-v1-o6wddg76df46fv4z3htjq7tf722u6ykrdqbvklv25giie3baqwia"
+    },
+    {
+      "id": "com.-example",
+      "valid": true,
+      "key": "2h2c3ypz5ciltz6niinswxfurizajdky5yziany5pldpp5zfgbna",
+      "origin": "https://mp-2h2c3ypz5ciltz6niinswxfurizajdky5yziany5pldpp5zfgbna.invalid",
+      "profile": "moonpool-v1-2h2c3ypz5ciltz6niinswxfurizajdky5yziany5pldpp5zfgbna"
+    },
+    {
+      "id": "Com.example.loader.a",
+      "valid": false
+    },
+    {
+      "id": "com",
+      "valid": false
+    },
+    {
+      "id": "com.example\n",
+      "valid": false
+    },
+    {
+      "id": "com..example",
+      "valid": false
+    },
+    {
+      "id": "com.ex\u0430mple",
+      "valid": false
+    },
+    {
+      "id": "",
+      "valid": false
+    }
+  ],
+  "manifests": [
+    {
+      "name": "entry \"index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "entry \"./index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"./index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "./index.html"
+    },
+    {
+      "name": "entry \"pages/../index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"pages/../index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "pages/../index.html"
+    },
+    {
+      "name": "entry \"pages//index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"pages//index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "pages//index.html"
+    },
+    {
+      "name": "entry \"files/space name.txt\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"files/space name.txt\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "files/space name.txt"
+    },
+    {
+      "name": "entry \"files/\\ud55c\\uae00.txt\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"files/\ud55c\uae00.txt\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "files/\ud55c\uae00.txt"
+    },
+    {
+      "name": "entry \"index\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index"
+    },
+    {
+      "name": "entry \"\\ud800.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"\ud800.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "\ud800.html"
+    },
+    {
+      "name": "entry \"/index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"/index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"../index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"../index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"pages/%2e%2e/index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"pages/%2e%2e/index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"pages\\\\index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"pages\\\\index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \" index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \" index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"\\u00a0index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"\u00a0index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index.html\\u2028\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\u2028\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index.html\\ufeff\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\ufeff\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"pages/\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"pages/\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"pages/..\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"pages/..\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \".\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \".\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"a/../../index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"a/../../index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index\\u0085.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index\u0085.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index\\u0000.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index\\u0000.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index.html?x\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html?x\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"index.html#x\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html#x\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"c:index.html\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"c:index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "entry \"\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "id com.example.loader.b",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.b\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.b",
+      "entry": "index.html"
+    },
+    {
+      "name": "id 1.2",
+      "text": "{\"manifestVersion\": 1, \"id\": \"1.2\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "1.2",
+      "entry": "index.html"
+    },
+    {
+      "name": "id com.-example",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.-example\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.-example",
+      "entry": "index.html"
+    },
+    {
+      "name": "id \"Com.example.loader.a\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"Com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \".com.example\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \".com.example\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com..example\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com..example\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.example_x\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example_x\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.example\\n\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example\\n\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.exa mple\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.exa mple\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"com.ex\\u0430mple\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.ex\u0430mple\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id \"\"",
+      "text": "{\"manifestVersion\": 1, \"id\": \"\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "escaped entry",
+      "text": "{\"manifestVersion\":1,\"id\":\"com.example.loader.a\",\"entry\":\"index\\u002ehtml\",\"name\":\"Loader vector\",\"version\":\"1.0.0\",\"protocolVersion\":\"0.2\",\"permissions\":[]}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "manifestVersion 1.0",
+      "text": "{\"manifestVersion\": 1.0, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "manifestVersion 10e-1",
+      "text": "{\"manifestVersion\": 10e-1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "duplicate id, last wins",
+      "text": "{\"manifestVersion\":1,\"id\":\"Bad Id\",\"entry\":\"index.html\",\"name\":\"Loader vector\",\"version\":\"1.0.0\",\"protocolVersion\":\"0.2\",\"permissions\":[],\"id\":\"com.example.loader.dup\"}",
+      "valid": true,
+      "id": "com.example.loader.dup",
+      "entry": "index.html"
+    },
+    {
+      "name": "duplicate entry, last wins",
+      "text": "{\"manifestVersion\":1,\"id\":\"com.example.loader.a\",\"entry\":\"/abs\",\"name\":\"Loader vector\",\"version\":\"1.0.0\",\"protocolVersion\":\"0.2\",\"permissions\":[],\"entry\":\"index.html\"}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "surrounding whitespace",
+      "text": "\n\t {\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []} \r\n",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "index.html"
+    },
+    {
+      "name": "manifestVersion 2",
+      "text": "{\"manifestVersion\": 2, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "manifestVersion"
+    },
+    {
+      "name": "manifestVersion string",
+      "text": "{\"manifestVersion\": \"1\", \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "manifestVersion"
+    },
+    {
+      "name": "missing id",
+      "text": "{\"manifestVersion\":1,\"entry\":\"index.html\",\"name\":\"Loader vector\",\"version\":\"1.0.0\",\"protocolVersion\":\"0.2\",\"permissions\":[]}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "numeric entry",
+      "text": "{\"manifestVersion\":1,\"id\":\"com.example.loader.a\",\"entry\":5,\"name\":\"Loader vector\",\"version\":\"1.0.0\",\"protocolVersion\":\"0.2\",\"permissions\":[]}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "numeric id",
+      "text": "{\"manifestVersion\":1,\"id\":5,\"entry\":\"index.html\",\"name\":\"Loader vector\",\"version\":\"1.0.0\",\"protocolVersion\":\"0.2\",\"permissions\":[]}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "truncated",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "array",
+      "text": "[]",
+      "valid": false,
+      "field": "manifest"
+    },
+    {
+      "name": "trailing comma",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": [],}",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "comment",
+      "text": "/* c */{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "single quotes",
+      "text": "{'manifestVersion': 1, 'id': 'com.example.loader.a', 'name': 'Loader vector', 'version': '1.0.0', 'entry': 'index.html', 'protocolVersion': '0.2', 'permissions': []}",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "raw tab in a string",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\tvector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "byte order mark",
+      "text": "\ufeff{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "json"
+    },
+    {
+      "name": "trailing data",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader vector\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []} {}",
+      "valid": false,
+      "field": "json"
+    }
+  ],
+  "loader": [
+    {
+      "name": "entry",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "status": 200,
+      "mime": "text/html",
+      "body": "moonpool-apps/com.example.loader.a/index.html",
+      "csp": true
+    },
+    {
+      "name": "entry HEAD omits the body",
+      "loader": "a",
+      "method": "HEAD",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "status": 200,
+      "mime": "text/html",
+      "body": "",
+      "csp": true
+    },
+    {
+      "name": "POST refused",
+      "loader": "a",
+      "method": "POST",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "status": 405,
+      "csp": true
+    },
+    {
+      "name": "OPTIONS refused",
+      "loader": "a",
+      "method": "OPTIONS",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "status": 405,
+      "csp": true
+    },
+    {
+      "name": "root directory, no index",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/",
+      "status": 404,
+      "csp": true
+    },
+    {
+      "name": "directory with slash",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/",
+      "status": 404,
+      "csp": true
+    },
+    {
+      "name": "directory without slash",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested",
+      "status": 404,
+      "csp": true
+    },
+    {
+      "name": "missing file",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/missing.html",
+      "status": 404,
+      "csp": true
+    },
+    {
+      "name": "nested file",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/deep/style.css",
+      "status": 200,
+      "mime": "text/css",
+      "body": "moonpool-apps/com.example.loader.a/nested/deep/style.css",
+      "csp": true
+    },
+    {
+      "name": "script",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/probe.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "body": "moonpool-apps/com.example.loader.a/probe.js",
+      "csp": true
+    },
+    {
+      "name": "frame document",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/frame.html",
+      "status": 200,
+      "mime": "text/html",
+      "body": "moonpool-apps/com.example.loader.a/frame.html",
+      "csp": true
+    },
+    {
+      "name": "space",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/space%20name.txt",
+      "status": 200,
+      "mime": "text/plain",
+      "body": "moonpool-apps/com.example.loader.a/files/space name.txt",
+      "csp": true
+    },
+    {
+      "name": "Unicode",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%ED%95%9C%EA%B8%80.txt",
+      "status": 200,
+      "mime": "text/plain",
+      "body": "moonpool-apps/com.example.loader.a/files/\ud55c\uae00.txt",
+      "csp": true
+    },
+    {
+      "name": "literal Unicode in the encoded path",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/\ud55c\uae00.txt",
+      "status": 200,
+      "mime": "text/plain",
+      "body": "moonpool-apps/com.example.loader.a/files/\ud55c\uae00.txt",
+      "csp": true
+    },
+    {
+      "name": "literal percent",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/100%25.txt",
+      "status": 200,
+      "mime": "text/plain",
+      "body": "moonpool-apps/com.example.loader.a/files/100%.txt",
+      "csp": true
+    },
+    {
+      "name": "decoded once",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%252Fb.txt",
+      "status": 200,
+      "mime": "text/plain",
+      "body": "moonpool-apps/com.example.loader.a/files/a%2Fb.txt",
+      "csp": true
+    },
+    {
+      "name": "query and fragment ignored",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json?x=../../outside.txt#frag",
+      "status": 200,
+      "mime": "application/json",
+      "body": "moonpool-apps/com.example.loader.a/data/hello.json",
+      "csp": true
+    },
+    {
+      "name": "dot segment inside the root",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%2e%2e/index.html",
+      "status": 200,
+      "mime": "text/html",
+      "body": "moonpool-apps/com.example.loader.a/index.html",
+      "csp": true
+    },
+    {
+      "name": "decoded slash",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%2Fb.txt",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "decoded backslash",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%5Cb.txt",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "raw backslash",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a\\b.txt",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "malformed escape",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%zz.txt",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "truncated escape",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%4",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "invalid UTF-8",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%E4.txt",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "overlong UTF-8",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%C0%AF.txt",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "NUL",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%00.txt",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "C1 control",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%C2%85.txt",
+      "status": 400,
+      "csp": true
+    },
+    {
+      "name": "traversal above the root",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/%2e%2e/outside.txt",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "traversal to a sibling package",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/%2e%2e/com.example.loader.a-sibling/leak.txt",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "traversal into another app",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/%2e%2e/com.example.loader.b/index.html",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "unsupported type",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/noext",
+      "status": 415,
+      "csp": true
+    },
+    {
+      "name": "unsupported extension",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/data.bin",
+      "status": 415,
+      "csp": true
+    },
+    {
+      "name": "another app origin",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/index.html",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "wrong scheme",
+      "loader": "a",
+      "method": "GET",
+      "url": "http://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "wrong port",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid:8443/index.html",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "user information",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://user@mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "other .invalid host",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://example.invalid/index.html",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "trailing-dot host",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid./index.html",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "trailing-dot other host",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://example.invalid./index.html",
+      "status": 403,
+      "csp": true
+    },
+    {
+      "name": "remote origin left to the network policy",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://moonpool-t38.example/index.html",
+      "status": null,
+      "csp": false
+    },
+    {
+      "name": "B entry",
+      "loader": "b",
+      "method": "GET",
+      "url": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/index.html",
+      "status": 200,
+      "mime": "text/html",
+      "body": "moonpool-apps/com.example.loader.b/index.html",
+      "csp": true
+    },
+    {
+      "name": "A origin from B",
+      "loader": "b",
+      "method": "GET",
+      "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+      "status": 403,
+      "csp": true
+    }
+  ]
+}
