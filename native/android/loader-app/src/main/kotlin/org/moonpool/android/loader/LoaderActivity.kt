@@ -7,16 +7,13 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.content.Context
 import android.webkit.CookieManager
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
-import java.io.ByteArrayInputStream
 import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
@@ -32,7 +29,6 @@ import org.moonpool.android.portal.PackageManifest
 import org.moonpool.android.portal.PortalOpening
 import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
-import org.moonpool.android.portal.PortalWebViewClient
 import org.moonpool.android.portal.ProfileDirectory
 import org.moonpool.android.portal.RegistrationStore
 import org.moonpool.android.portal.SharedPreferencesRegistrationStore
@@ -40,11 +36,12 @@ import org.moonpool.android.portal.StoredBinding
 import org.moonpool.android.portal.WebViewProfiles
 
 /**
- * T38 part 1 reference scenarios. A driver thread runs the shared vectors
- * against the portal-web library, opens Portals A and B in real WebViews and
- * writes `files/t38-report.json`; `verify_t38.py` checks the criteria.
- * The app has no INTERNET permission, and requests the loader leaves to the
- * network are answered by a local sink, so nothing leaves the device.
+ * T38 reference scenarios. A driver thread runs the shared vectors against the
+ * portal-web library, opens Portals A and B in real WebViews (part 1), runs the
+ * store gate scenarios (part 2) and writes `files/t38-report.json`;
+ * `verify_t38.py` checks the criteria. The app has no INTERNET permission, and
+ * requests the loader leaves to the network are answered by a local sink, so
+ * nothing leaves the device.
  */
 class LoaderActivity : Activity() {
     private lateinit var status: TextView
@@ -86,40 +83,39 @@ class LoaderActivity : Activity() {
         return result.get(WAIT_SECONDS, TimeUnit.SECONDS)
     }
 
-    /** Records every request a Portal's WebView makes and how it was answered. */
-    private class RecordingClient(loader: PackageLoader) : PortalWebViewClient(loader) {
-        val requests = JSONArray()
-        val errors = JSONArray()
+    /** The activity side of the part 2 scenarios. */
+    private val harness = object : Harness {
+        override val context: Context get() = this@LoaderActivity
 
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
-            val answer = super.shouldInterceptRequest(view, request)
-            synchronized(requests) {
-                requests.put(
-                    JSONObject()
-                        .put("url", request.url.toString())
-                        .put("method", request.method)
-                        .put("mainFrame", request.isForMainFrame)
-                        .put("handled", answer != null)
-                        .put("status", answer?.statusCode ?: JSONObject.NULL),
-                )
-            }
-            // Test-only sink: a request the loader leaves to the network stops here.
-            return answer ?: WebResourceResponse(
-                "text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)),
-            )
+        override fun <T> onUi(block: () -> T): T = this@LoaderActivity.onUi(block)
+
+        override fun attach(webView: WebView) {
+            portals.addView(webView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         }
 
-        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-            synchronized(errors) {
-                errors.put(
-                    JSONObject()
-                        .put("url", request.url.toString())
-                        .put("code", error.errorCode)
-                        .put("description", error.description.toString())
-                        .put("mainFrame", request.isForMainFrame),
-                )
-            }
+        override fun awaitPage(webView: WebView): Any = this@LoaderActivity.awaitPage(webView)
+
+        override fun evaluate(webView: WebView, script: String): Any? = this@LoaderActivity.evaluate(webView, script)
+    }
+
+    /** The JSON value of [script], which must return a JSON string, or null. */
+    private fun evaluate(webView: WebView, script: String): Any? {
+        val value = CompletableFuture<String>()
+        main.post { webView.evaluateJavascript(script) { value.complete(it) } }
+        // The callback receives the JSON form of the returned string.
+        val text = JSONTokener(value.get(WAIT_SECONDS, TimeUnit.SECONDS)).nextValue()
+        return if (text is String) JSONTokener(text).nextValue() else null
+    }
+
+    /** Polls the page's `window.__t38` until the page reports a result. */
+    private fun awaitPage(webView: WebView): Any {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(PAGE_SECONDS)
+        while (System.nanoTime() < deadline) {
+            val state = evaluate(webView, "JSON.stringify(window.__t38 || null)")
+            if (state is JSONObject && state.optBoolean("done")) return state.get("result")
+            Thread.sleep(POLL_MS)
         }
+        return "timeout"
     }
 
     private inner class Scenario(private val run: String) {
@@ -145,6 +141,8 @@ class LoaderActivity : Activity() {
                 report.put("refusals", onUi { refusals() })
                 stage = "portals"
                 report.put("portals", portals())
+                stage = "admission"
+                report.put("admission", AdmissionScenarios(harness).execute())
             } catch (failure: Throwable) {
                 report.put(
                     "error",
@@ -226,9 +224,9 @@ class LoaderActivity : Activity() {
         }
 
         /**
-         * L04: refusals of unverifiable store states. Each case first plants its
-         * state the same way in both runs, then checks that binding refuses and
-         * leaves the record and Profile as they were.
+         * L04, L12: refusals of unverifiable store states. Each case first plants
+         * its state the same way in both runs, then checks that binding refuses
+         * and leaves the record and Profile as they were.
          */
         private fun registry(): JSONObject {
             val store = SharedPreferencesRegistrationStore(this@LoaderActivity)
@@ -253,21 +251,26 @@ class LoaderActivity : Activity() {
             case("orphanProfile", "com.example.loader.orphan") { WebViewProfiles.create(it.profileName) }
             // A binding exists whose Profile is gone (never created here).
             case("missingProfile", "com.example.loader.lost") {
-                store.record(StoredBinding(it.id, it.origin, it.profileName))
+                store.record(StoredBinding(it.id, it.origin, it.profileName, RULE))
             }
             // The app's binding names another origin and Profile.
             case("conflictingBinding", "com.example.loader.conflict") {
-                store.record(StoredBinding(it.id, "https://mp-wrong.invalid", "moonpool-v1-wrong"))
+                store.record(StoredBinding(it.id, "https://mp-wrong.invalid", "moonpool-v1-wrong", RULE))
             }
             // The app's record is correct and its Profile exists, but another id owns the Profile.
             case("foreignOwner", "com.example.loader.owned") {
                 WebViewProfiles.create(it.profileName)
-                store.record(StoredBinding(it.id, it.origin, it.profileName))
-                store.record(StoredBinding("com.example.loader.usurper", "https://mp-usurper.invalid", it.profileName))
+                store.record(StoredBinding(it.id, it.origin, it.profileName, RULE))
+                store.record(StoredBinding("com.example.loader.usurper", "https://mp-usurper.invalid", it.profileName, RULE))
             }
             // Another id already owns this app's Profile name.
             case("ownedProfile", "com.example.loader.claimed") {
-                store.record(StoredBinding("com.example.loader.squatter", "https://mp-squatter.invalid", it.profileName))
+                store.record(StoredBinding("com.example.loader.squatter", "https://mp-squatter.invalid", it.profileName, RULE))
+            }
+            // L12: a correct record in part 1's format, without the store rule, and its Profile.
+            case("ineligibleRecord", "com.example.loader.ruleless") {
+                WebViewProfiles.create(it.profileName)
+                AdmissionScenarios.writeRecordWithoutRule(this@LoaderActivity, it)
             }
             return result
         }
@@ -310,9 +313,15 @@ class LoaderActivity : Activity() {
 
             val identity = MiniAppIdentity.of("com.example.loader.model")
             val result = JSONObject()
-            fun case(name: String, supported: Boolean, writes: Boolean, binds: Int) {
+            fun case(name: String, supported: Boolean, writes: Boolean, binds: Int, rule: String? = null) {
                 val store = Memory(writes)
                 val directory = Directory(supported, store)
+                if (rule != null) {
+                    // An existing binding and Profile recorded under [rule].
+                    store.bindings[identity.id] = StoredBinding(identity.id, identity.origin, identity.profileName, rule)
+                    store.owners[identity.profileName] = identity.id
+                    directory.created.add(identity.profileName)
+                }
                 val registry = PortalRegistry(store, directory)
                 val outcomes = JSONArray()
                 repeat(binds) { outcomes.put(describe(registry.bind(identity))) }
@@ -328,11 +337,16 @@ class LoaderActivity : Activity() {
             case("unsupported", supported = false, writes = true, binds = 1)
             case("unrecorded", supported = true, writes = false, binds = 1)
             case("createThenVerify", supported = true, writes = true, binds = 2)
+            case("otherRule", supported = true, writes = true, binds = 1, rule = "worker-src-none/0")
+            case("currentRule", supported = true, writes = true, binds = 1, rule = RULE)
             return result
         }
 
         private fun state(store: SharedPreferencesRegistrationStore, identity: MiniAppIdentity) = JSONObject()
-            .put("binding", store.bindingFor(identity.id)?.let { "${it.origin}|${it.profileName}" } ?: JSONObject.NULL)
+            .put(
+                "binding",
+                store.bindingFor(identity.id)?.let { "${it.origin}|${it.profileName}|${it.eligibility}" } ?: JSONObject.NULL,
+            )
             .put("owner", store.ownerOf(identity.profileName) ?: JSONObject.NULL)
             .put("profile", WebViewProfiles.exists(identity.profileName))
 
@@ -344,7 +358,7 @@ class LoaderActivity : Activity() {
         /** L03/L04: refusals through the full open sequence leave the WebView unused. */
         private fun refusals(): JSONObject {
             val store = SharedPreferencesRegistrationStore(this@LoaderActivity)
-            val registry = PortalRegistry(store)
+            val web = PortalWeb(PortalRegistry(store))
             val result = JSONObject()
             val cases = mapOf(
                 "invalidId" to MiniAppRegistration("Com.Example.Loader", ROOT_A),
@@ -355,7 +369,7 @@ class LoaderActivity : Activity() {
             )
             for ((name, registration) in cases) {
                 val webView = WebView(this@LoaderActivity)
-                val opening = PortalWeb.open(webView, registration, registry)
+                val opening = web.open(webView, registration)
                 val identity = runCatching { MiniAppIdentity.of(registration.id) }.getOrNull()
                 result.put(
                     name,
@@ -369,38 +383,39 @@ class LoaderActivity : Activity() {
             return result
         }
 
-        /** L06–L11: Portals A and B in real WebViews bound to their own Profiles. */
+        /** L06–L11, L13: Portals A and B in real WebViews bound to their own Profiles. */
         @SuppressLint("RequiresFeature") // Read only after PortalWeb.open has bound a Profile.
         private fun portals(): JSONObject {
             val result = JSONObject()
             val opened = onUi {
-                val registry = PortalRegistry(SharedPreferencesRegistrationStore(this@LoaderActivity))
+                var cookies: RecordingCookies? = null
+                val web = PortalWeb(PortalRegistry(SharedPreferencesRegistrationStore(this@LoaderActivity)), { real ->
+                    RecordingCookies(real, RecordingCookies.Mode.REAL).also { cookies = it }
+                })
                 listOf("a" to ROOT_A, "b" to ROOT_B).associate { (name, root) ->
                     val webView = WebView(this@LoaderActivity)
                     portals.addView(webView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
                     var recorder: RecordingClient? = null
-                    val opening = PortalWeb.open(
-                        webView,
-                        MiniAppRegistration("com.example.loader.$name", root),
-                        registry,
-                    ) { loader -> RecordingClient(loader).also { recorder = it } }
-                    name to Triple(webView, opening, recorder)
+                    cookies = null
+                    val opening = web.open(webView, MiniAppRegistration("com.example.loader.$name", root)) { loader ->
+                        RecordingClient(loader).also { recorder = it }
+                    }
+                    name to Opened(webView, opening, recorder, cookies)
                 }
             }
             for ((name, portal) in opened) {
-                val (webView, opening, recorder) = portal
-                val entry = JSONObject()
-                if (opening is PortalOpening.Opened) {
-                    entry.put("outcome", if (opening.created) "CREATED" else "VERIFIED")
-                        .put("entryUrl", opening.entryUrl)
-                        .put("page", awaitPage(webView))
-                } else {
-                    entry.put("outcome", (opening as PortalOpening.Refused).refusal.name)
+                val entry = JSONObject().put("events", portal.cookies?.events ?: JSONArray())
+                when (val opening = portal.opening) {
+                    is PortalOpening.Opened -> entry.put("outcome", if (opening.portal.created) "CREATED" else "VERIFIED")
+                        .put("entryUrl", opening.portal.entryUrl)
+                        .put("page", awaitPage(portal.webView))
+                    is PortalOpening.Refused -> entry.put("outcome", opening.refusal.name)
                 }
                 onUi {
-                    entry.put("profile", WebViewCompat.getProfile(webView).name).put("url", webView.url ?: JSONObject.NULL)
+                    entry.put("profile", WebViewCompat.getProfile(portal.webView).name)
+                        .put("url", portal.webView.url ?: JSONObject.NULL)
                 }
-                recorder?.let { client ->
+                portal.recorder?.let { client ->
                     synchronized(client.requests) { entry.put("requests", JSONArray(client.requests.toString())) }
                     synchronized(client.errors) { entry.put("errors", JSONArray(client.errors.toString())) }
                 }
@@ -409,66 +424,48 @@ class LoaderActivity : Activity() {
             result.put("cookies", cookies())
             onUi {
                 for ((_, portal) in opened) {
-                    portals.removeView(portal.first)
-                    portal.first.destroy()
+                    when (val opening = portal.opening) {
+                        is PortalOpening.Opened -> opening.portal.close()
+                        is PortalOpening.Refused -> {
+                            portals.removeView(portal.webView)
+                            portal.webView.destroy()
+                        }
+                    }
                 }
             }
             return result
         }
 
+        private inner class Opened(
+            val webView: WebView,
+            val opening: PortalOpening,
+            val recorder: RecordingClient?,
+            val cookies: RecordingCookies?,
+        )
+
         /**
-         * L11: each page wrote a cookie for its own origin. Reading both origins
-         * through each Profile's cookie manager shows which store holds them. The
-         * cookies are then expired, so the stores hold no test cookie afterwards.
+         * L11, L13: each page tried to write a cookie for its own origin under the
+         * gate's deny. Reading both origins through each Profile's cookie manager
+         * and the default one shows whether any store holds one.
          */
         @SuppressLint("RequiresFeature") // Both Profiles exist once the Portals opened.
         private fun cookies(): JSONObject {
             val apps = vectors.getJSONObject("apps")
             val origins = listOf("a", "b").map { apps.getJSONObject(it).getString("origin") }
-            val managers = onUi {
+            return onUi {
                 val store = ProfileStore.getInstance()
-                listOf("a", "b").associate { name ->
+                val managers = listOf("a", "b").associate { name ->
                     name to store.getProfile(MiniAppIdentity.of(apps.getJSONObject(name).getString("id")).profileName)!!
                         .cookieManager
                 } + ("default" to CookieManager.getInstance())
-            }
-            fun read() = onUi {
-                JSONObject().apply {
-                    for ((name, manager) in managers) {
-                        put(name, JSONArray(origins.map { manager.getCookie(it) ?: JSONObject.NULL }))
-                    }
+                val stored = JSONObject()
+                val present = JSONObject()
+                for ((name, manager) in managers) {
+                    stored.put(name, JSONArray(origins.map { manager.getCookie(it) ?: JSONObject.NULL }))
+                    present.put(name, manager.hasCookies())
                 }
+                JSONObject().put("origins", JSONArray(origins)).put("stored", stored).put("present", present)
             }
-            val written = read()
-            for (name in listOf("a", "b")) {
-                for (origin in origins) {
-                    val done = CompletableFuture<Boolean>()
-                    main.post { managers.getValue(name).setCookie(origin, "t38-owner=; Max-Age=0; Secure") { done.complete(it) } }
-                    done.get(WAIT_SECONDS, TimeUnit.SECONDS)
-                }
-                val flushed = CompletableFuture<Unit>()
-                main.post {
-                    managers.getValue(name).flush()
-                    flushed.complete(Unit)
-                }
-                flushed.get(WAIT_SECONDS, TimeUnit.SECONDS)
-            }
-            return JSONObject().put("origins", JSONArray(origins)).put("written", written).put("expired", read())
-        }
-
-        /** Polls the page's `window.__t38` until the probe finishes. */
-        private fun awaitPage(webView: WebView): Any {
-            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(PAGE_SECONDS)
-            while (System.nanoTime() < deadline) {
-                val value = CompletableFuture<String>()
-                main.post { webView.evaluateJavascript("JSON.stringify(window.__t38 || null)") { value.complete(it) } }
-                // The callback receives the JSON form of the returned string.
-                val text = JSONTokener(value.get(WAIT_SECONDS, TimeUnit.SECONDS)).nextValue()
-                val state = if (text is String) JSONTokener(text).nextValue() else null
-                if (state is JSONObject && state.optBoolean("done")) return state.get("result")
-                Thread.sleep(POLL_MS)
-            }
-            return "timeout"
         }
 
         private fun sha256(bytes: ByteArray) =
@@ -489,5 +486,6 @@ class LoaderActivity : Activity() {
         const val WAIT_SECONDS = 20L
         const val PAGE_SECONDS = 150L
         const val POLL_MS = 250L
+        const val RULE = PackageLoader.STORE_RULE
     }
 }

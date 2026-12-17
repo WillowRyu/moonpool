@@ -767,6 +767,18 @@
       "bindings": 1,
       "created": ["moonpool-v1-hzo26okquqosqib22auhu76mpmn3dvvomnvojqhjg3eb3kwnw6yq"],
       "recordedBeforeCreate": true
+    },
+    "otherRule": {
+      "outcomes": ["STORE_INELIGIBLE"],
+      "bindings": 1,
+      "created": ["moonpool-v1-hzo26okquqosqib22auhu76mpmn3dvvomnvojqhjg3eb3kwnw6yq"],
+      "recordedBeforeCreate": true
+    },
+    "currentRule": {
+      "outcomes": ["VERIFIED"],
+      "bindings": 1,
+      "created": ["moonpool-v1-hzo26okquqosqib22auhu76mpmn3dvvomnvojqhjg3eb3kwnw6yq"],
+      "recordedBeforeCreate": true
     }
   },
   "registry": {
@@ -786,12 +798,12 @@
     "missingProfile": {
       "outcome": "STORE_MISSING",
       "before": {
-        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q",
+        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q|worker-src-none/1",
         "owner": "com.example.loader.lost",
         "profile": false
       },
       "after": {
-        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q",
+        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q|worker-src-none/1",
         "owner": "com.example.loader.lost",
         "profile": false
       }
@@ -799,12 +811,12 @@
     "conflictingBinding": {
       "outcome": "BINDING_CONFLICT",
       "before": {
-        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong",
+        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong|worker-src-none/1",
         "owner": null,
         "profile": false
       },
       "after": {
-        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong",
+        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong|worker-src-none/1",
         "owner": null,
         "profile": false
       }
@@ -812,12 +824,12 @@
     "foreignOwner": {
       "outcome": "BINDING_CONFLICT",
       "before": {
-        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq",
+        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq|worker-src-none/1",
         "owner": "com.example.loader.usurper",
         "profile": true
       },
       "after": {
-        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq",
+        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq|worker-src-none/1",
         "owner": "com.example.loader.usurper",
         "profile": true
       }
@@ -833,6 +845,19 @@
         "binding": null,
         "owner": "com.example.loader.squatter",
         "profile": false
+      }
+    },
+    "ineligibleRecord": {
+      "outcome": "STORE_INELIGIBLE",
+      "before": {
+        "binding": "https://mp-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq.invalid|moonpool-v1-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq|",
+        "owner": "com.example.loader.ruleless",
+        "profile": true
+      },
+      "after": {
+        "binding": "https://mp-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq.invalid|moonpool-v1-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq|",
+        "owner": "com.example.loader.ruleless",
+        "profile": true
       }
     }
   },
@@ -881,6 +906,13 @@
   },
   "portals": {
     "a": {
+      "events": [
+        "deny",
+        "accepts=false",
+        "denyThirdParty",
+        "acceptsThirdParty=false",
+        "hasCookies=false"
+      ],
       "outcome": "CREATED",
       "entryUrl": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
       "page": {
@@ -1717,7 +1749,7 @@
           "mainFrame": false
         },
         {
-          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/e48f0580-4bf1-412f-940c-5c22351ae8be",
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/c9adedf0-9a18-47fe-b9da-e51e7ab33db4",
           "code": -1,
           "description": "net::ERR_BLOCKED_BY_CSP",
           "mainFrame": false
@@ -1773,6 +1805,13 @@
       ]
     },
     "b": {
+      "events": [
+        "deny",
+        "accepts=false",
+        "denyThirdParty",
+        "acceptsThirdParty=false",
+        "hasCookies=false"
+      ],
       "outcome": "CREATED",
       "entryUrl": "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/index.html",
       "page": {
@@ -1805,23 +1844,620 @@
         "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
         "https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid"
       ],
-      "written": {
-        "a": ["t38-owner=A", null],
-        "b": [null, "t38-owner=B"],
-        "default": [null, null]
-      },
-      "expired": {
+      "stored": {
         "a": [null, null],
         "b": [null, null],
         "default": [null, null]
+      },
+      "present": {
+        "a": false,
+        "b": false,
+        "default": false
+      }
+    }
+  },
+  "admission": {
+    "restart": {
+      "a": null,
+      "p": null
+    },
+    "legacy": {
+      "seed": {
+        "active": true,
+        "cached": true
+      },
+      "before": {
+        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja|",
+        "owner": "com.example.admission.legacy",
+        "profile": true
+      },
+      "L1": {
+        "outcome": "STORE_INELIGIBLE",
+        "events": [],
+        "url": null,
+        "requests": []
+      },
+      "after": {
+        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja|",
+        "owner": "com.example.admission.legacy",
+        "profile": true
+      },
+      "control": {
+        "page": {
+          "source": "worker-cache",
+          "origin": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid",
+          "controlled": true
+        },
+        "requests": [],
+        "workerRequests": []
+      }
+    },
+    "shared": {
+      "A1": {
+        "outcome": "CREATED",
+        "events": [
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=false"
+        ],
+        "page": {
+          "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
+          "marker": "9bac1da4-6f0a-43fc-b57e-b40cf36fd99d",
+          "fresh": true,
+          "cookie": "",
+          "token": "3251ed3b-ed90-4dd0-8d7e-6216454fa477"
+        },
+        "requests": [
+          {
+            "url": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid/index.html",
+            "method": "GET",
+            "mainFrame": true,
+            "handled": true,
+            "status": 200
+          },
+          {
+            "url": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid/favicon.ico",
+            "method": "GET",
+            "mainFrame": false,
+            "handled": true,
+            "status": 404
+          }
+        ]
+      },
+      "A2": {
+        "outcome": "VERIFIED",
+        "events": [
+          "accepts=false",
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=false"
+        ],
+        "page": {
+          "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
+          "marker": "9bac1da4-6f0a-43fc-b57e-b40cf36fd99d",
+          "fresh": false,
+          "cookie": "",
+          "token": "e49fb698-05fd-4cf6-ba77-2b70daefefe2"
+        },
+        "requests": [
+          {
+            "url": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid/index.html",
+            "method": "GET",
+            "mainFrame": true,
+            "handled": true,
+            "status": 200
+          },
+          {
+            "url": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid/favicon.ico",
+            "method": "GET",
+            "mainFrame": false,
+            "handled": true,
+            "status": 404
+          }
+        ]
+      },
+      "B1": {
+        "outcome": "CREATED",
+        "events": [
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=false"
+        ],
+        "page": {
+          "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
+          "marker": "3b5ab8e2-2762-4a63-a06d-6cf63c21e287",
+          "fresh": true,
+          "cookie": "",
+          "token": "b19e5091-629b-40ec-9b10-1d7ad41a4816"
+        },
+        "requests": [
+          {
+            "url": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid/index.html",
+            "method": "GET",
+            "mainFrame": true,
+            "handled": true,
+            "status": 200
+          },
+          {
+            "url": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid/favicon.ico",
+            "method": "GET",
+            "mainFrame": false,
+            "handled": true,
+            "status": 404
+          }
+        ]
+      },
+      "breach": {
+        "stored": true,
+        "present": true,
+        "readback": "t38-breach=1"
+      },
+      "A3": {
+        "outcome": "COOKIES_PRESENT",
+        "events": [
+          "accepts=false",
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=true"
+        ],
+        "url": null,
+        "requests": []
+      },
+      "afterA3": {
+        "A1": {
+          "active": false,
+          "retiredBy": "COOKIES_PRESENT",
+          "attached": false,
+          "destroyed": true
+        },
+        "A2": {
+          "active": false,
+          "retiredBy": "COOKIES_PRESENT",
+          "attached": false,
+          "destroyed": true
+        },
+        "B1": {
+          "active": true,
+          "retiredBy": null,
+          "attached": true,
+          "destroyed": false
+        }
+      },
+      "A4": {
+        "outcome": "COOKIES_PRESENT",
+        "events": [
+          "accepts=false",
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=true"
+        ],
+        "url": null,
+        "requests": []
+      },
+      "continuity": {
+        "before": {
+          "token": "b19e5091-629b-40ec-9b10-1d7ad41a4816",
+          "count": 0,
+          "cookie": ""
+        },
+        "after": {
+          "token": "b19e5091-629b-40ec-9b10-1d7ad41a4816",
+          "count": 42,
+          "cookie": ""
+        }
+      },
+      "retirements": [
+        {
+          "portal": "A1",
+          "refusal": "COOKIES_PRESENT",
+          "active": {
+            "A2": false,
+            "A1": false
+          },
+          "attached": {
+            "A2": true,
+            "A1": true
+          },
+          "destroyed": {
+            "A2": false,
+            "A1": false
+          }
+        }
+      ],
+      "otherRetirements": [
+        {
+          "portal": "A2",
+          "refusal": "COOKIES_PRESENT",
+          "active": {
+            "A2": false,
+            "A1": false
+          },
+          "attached": {
+            "A2": true,
+            "A1": false
+          },
+          "destroyed": {
+            "A2": false,
+            "A1": true
+          }
+        }
+      ],
+      "thirdRetirements": [],
+      "read": {
+        "marker": "9bac1da4-6f0a-43fc-b57e-b40cf36fd99d",
+        "cookie": ""
+      },
+      "cookie": "t38-breach=1",
+      "cleanup": {
+        "stored": true,
+        "present": false
+      },
+      "B1closed": {
+        "active": false,
+        "retiredBy": null,
+        "attached": false,
+        "destroyed": true
+      },
+      "B2": {
+        "outcome": "VERIFIED",
+        "events": [
+          "accepts=false",
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=false"
+        ],
+        "page": {
+          "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
+          "marker": "3b5ab8e2-2762-4a63-a06d-6cf63c21e287",
+          "fresh": false,
+          "cookie": "",
+          "token": "d2995ba3-f25e-42ee-a853-3d7893dd11c5"
+        },
+        "requests": [
+          {
+            "url": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid/index.html",
+            "method": "GET",
+            "mainFrame": true,
+            "handled": true,
+            "status": 200
+          },
+          {
+            "url": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid/favicon.ico",
+            "method": "GET",
+            "mainFrame": false,
+            "handled": true,
+            "status": 404
+          }
+        ]
+      }
+    },
+    "policy": {
+      "P1": {
+        "outcome": "CREATED",
+        "events": [
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=false"
+        ],
+        "page": {
+          "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
+          "marker": "d918282d-c2bc-446b-97ad-50530ab29b9b",
+          "fresh": true,
+          "cookie": "",
+          "token": "619c5065-8a7c-462f-b842-be6c64e0a5b3"
+        },
+        "requests": [
+          {
+            "url": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid/index.html",
+            "method": "GET",
+            "mainFrame": true,
+            "handled": true,
+            "status": 200
+          },
+          {
+            "url": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid/favicon.ico",
+            "method": "GET",
+            "mainFrame": false,
+            "handled": true,
+            "status": 404
+          }
+        ]
+      },
+      "flip": true,
+      "P2": {
+        "outcome": "POLICY_LOST",
+        "events": ["accepts=true"],
+        "url": null,
+        "requests": []
+      },
+      "afterP2": {
+        "active": false,
+        "retiredBy": "POLICY_LOST",
+        "attached": false,
+        "destroyed": true
+      },
+      "P3": {
+        "outcome": "VERIFIED",
+        "events": [
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=false"
+        ],
+        "page": {
+          "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
+          "marker": "d918282d-c2bc-446b-97ad-50530ab29b9b",
+          "fresh": false,
+          "cookie": "",
+          "token": "b4458682-d67c-4b4c-b7c2-520df2f00d05"
+        },
+        "requests": [
+          {
+            "url": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid/index.html",
+            "method": "GET",
+            "mainFrame": true,
+            "handled": true,
+            "status": 200
+          },
+          {
+            "url": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid/favicon.ico",
+            "method": "GET",
+            "mainFrame": false,
+            "handled": true,
+            "status": 404
+          }
+        ]
+      },
+      "P3closed": {
+        "active": false,
+        "retiredBy": null,
+        "attached": false,
+        "destroyed": true
+      },
+      "retirements": [
+        {
+          "portal": "P1",
+          "refusal": "POLICY_LOST",
+          "active": {
+            "P1": false
+          },
+          "attached": {
+            "P1": true
+          },
+          "destroyed": {
+            "P1": false
+          }
+        }
+      ]
+    },
+    "present": {
+      "httponly": {
+        "X1": {
+          "outcome": "CREATED",
+          "events": [
+            "deny",
+            "accepts=false",
+            "denyThirdParty",
+            "acceptsThirdParty=false",
+            "hasCookies=false"
+          ],
+          "page": {
+            "origin": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid",
+            "marker": "010ce41a-814e-4a00-82d9-d9adbdab0449",
+            "fresh": true,
+            "cookie": "",
+            "token": "829c489b-f96f-4d45-a06b-ed5e39afca60"
+          },
+          "requests": [
+            {
+              "url": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid/index.html",
+              "method": "GET",
+              "mainFrame": true,
+              "handled": true,
+              "status": 200
+            },
+            {
+              "url": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid/favicon.ico",
+              "method": "GET",
+              "mainFrame": false,
+              "handled": true,
+              "status": 404
+            }
+          ]
+        },
+        "X1closed": {
+          "active": false,
+          "retiredBy": null,
+          "attached": false,
+          "destroyed": true
+        },
+        "write": {
+          "stored": true,
+          "present": true,
+          "readback": "t38-hidden=1"
+        },
+        "X2": {
+          "outcome": "COOKIES_PRESENT",
+          "events": [
+            "accepts=false",
+            "deny",
+            "accepts=false",
+            "denyThirdParty",
+            "acceptsThirdParty=false",
+            "hasCookies=true"
+          ],
+          "url": null,
+          "requests": []
+        },
+        "retirements": [],
+        "read": {
+          "marker": "010ce41a-814e-4a00-82d9-d9adbdab0449",
+          "cookie": ""
+        },
+        "cookie": "t38-hidden=1"
+      },
+      "foreign": {
+        "X1": {
+          "outcome": "CREATED",
+          "events": [
+            "deny",
+            "accepts=false",
+            "denyThirdParty",
+            "acceptsThirdParty=false",
+            "hasCookies=false"
+          ],
+          "page": {
+            "origin": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid",
+            "marker": "6428c1e3-e473-4f4e-a557-474542173797",
+            "fresh": true,
+            "cookie": "",
+            "token": "e70bad15-ec68-4649-9a2d-e358a8d54fc6"
+          },
+          "requests": [
+            {
+              "url": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid/index.html",
+              "method": "GET",
+              "mainFrame": true,
+              "handled": true,
+              "status": 200
+            },
+            {
+              "url": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid/favicon.ico",
+              "method": "GET",
+              "mainFrame": false,
+              "handled": true,
+              "status": 404
+            }
+          ]
+        },
+        "X1closed": {
+          "active": false,
+          "retiredBy": null,
+          "attached": false,
+          "destroyed": true
+        },
+        "write": {
+          "stored": true,
+          "present": true,
+          "readback": "t38-foreign=1"
+        },
+        "X2": {
+          "outcome": "COOKIES_PRESENT",
+          "events": [
+            "accepts=false",
+            "deny",
+            "accepts=false",
+            "denyThirdParty",
+            "acceptsThirdParty=false",
+            "hasCookies=true"
+          ],
+          "url": null,
+          "requests": []
+        },
+        "retirements": [],
+        "read": {
+          "marker": "6428c1e3-e473-4f4e-a557-474542173797",
+          "cookie": ""
+        },
+        "cookie": "t38-foreign=1"
+      }
+    },
+    "simulated": {
+      "unknown": {
+        "outcome": "COOKIE_CHECK_FAILED",
+        "events": [
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies!"
+        ],
+        "url": null,
+        "requests": []
+      },
+      "unverified": {
+        "outcome": "POLICY_UNVERIFIED",
+        "events": ["deny-ignored", "accepts=true"],
+        "url": null,
+        "requests": []
+      }
+    },
+    "locality": {
+      "defaultAccepts": true,
+      "hostPage": {
+        "cookie": "t38-host=1"
+      },
+      "hostStore": "t38-host=1",
+      "guestsAfterDefaultAccept": {
+        "a": false,
+        "b": false,
+        "p": false
+      },
+      "hostCleanup": false
+    },
+    "bindings": {
+      "a": {
+        "binding": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid|moonpool-v1-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q|worker-src-none/1",
+        "owner": "com.example.admission.a",
+        "profile": true
+      },
+      "b": {
+        "binding": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid|moonpool-v1-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq|worker-src-none/1",
+        "owner": "com.example.admission.b",
+        "profile": true
+      },
+      "p": {
+        "binding": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid|moonpool-v1-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka|worker-src-none/1",
+        "owner": "com.example.admission.p",
+        "profile": true
+      },
+      "httponly": {
+        "binding": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid|moonpool-v1-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a|worker-src-none/1",
+        "owner": "com.example.admission.httponly",
+        "profile": true
+      },
+      "foreign": {
+        "binding": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid|moonpool-v1-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq|worker-src-none/1",
+        "owner": "com.example.admission.foreign",
+        "profile": true
+      },
+      "unknown": {
+        "binding": "https://mp-ozsg4etztu2el353uguflx3uooyd2r6aa2jetmvpvsu4uzjtez2a.invalid|moonpool-v1-ozsg4etztu2el353uguflx3uooyd2r6aa2jetmvpvsu4uzjtez2a|worker-src-none/1",
+        "owner": "com.example.admission.unknown",
+        "profile": true
+      },
+      "unverified": {
+        "binding": "https://mp-zrmv5ftdsnnq5t4lhl6p7eucl2oejvycqpxg6zqmhvo52anmswdq.invalid|moonpool-v1-zrmv5ftdsnnq5t4lhl6p7eucl2oejvycqpxg6zqmhvo52anmswdq|worker-src-none/1",
+        "owner": "com.example.admission.unverified",
+        "profile": true
+      },
+      "legacy": {
+        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja|",
+        "owner": "com.example.admission.legacy",
+        "profile": true
       }
     }
   },
   "complete": true,
-  "installedApkSha256": "3161e7e0a9718ab11a258d4b6d32b2fd7951278433661e044d426a748b9f3962",
+  "installedApkSha256": "16839f4f3174cbc49ea8cd51a4b9c746cb37c7ba6f7b25f0fd8948232907eb05",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "3161e7e0a9718ab11a258d4b6d32b2fd7951278433661e044d426a748b9f3962",
+    "apkSha256": "16839f4f3174cbc49ea8cd51a4b9c746cb37c7ba6f7b25f0fd8948232907eb05",
     "packaged": {
       "assets/moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
       "assets/moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
@@ -1843,7 +2479,23 @@
       "assets/moonpool-apps/com.example.loader.a/child.html": "9108de87dc225c34de6a3a4042481521c77f6ec455300cae8df894b9c28ae3c7",
       "assets/moonpool-apps/com.example.loader.a/probe.js": "b2d40bf11a3cd7d093f0b7282d7952cda8e58584c1e111fde1b4cba116244072",
       "assets/moonpool-apps/com.example.loader.b/index.html": "dda4b48ae9ec7f466be7e737ecb77163df0c2fb1843526510b78ed482838734d",
-      "assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903"
+      "assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
+      "assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.a/moonpool.json": "c78a2398308e13f932be5b55a3c6881ad1f8f27d20edeef434f40eb4df665e76",
+      "assets/moonpool-apps/com.example.admission.b/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.b/moonpool.json": "4bd84095fee93070bb80ffd3a61d08ba75eec83381753874989f1b9e119f81e7",
+      "assets/moonpool-apps/com.example.admission.foreign/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.foreign/moonpool.json": "1858ee7330c62e81f5488ac542ee97fc546224b49e3d5bc25e501e71fd95c71e",
+      "assets/moonpool-apps/com.example.admission.httponly/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.httponly/moonpool.json": "ee73f172d748fc886eb3e1b50e77e240c478e6b686f718b01d1d5083093e5ceb",
+      "assets/moonpool-apps/com.example.admission.legacy/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.legacy/moonpool.json": "4ea43b22ae3679fa1b25200195218e742236ca863e63a671086849ca11b175c7",
+      "assets/moonpool-apps/com.example.admission.p/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.p/moonpool.json": "2465d6790a15141501d14d1d70b5d12e2623bfe34b32b977746df40127af8b16",
+      "assets/moonpool-apps/com.example.admission.unknown/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.unknown/moonpool.json": "48f86f8575e717ed4cd65dfc47d69c0d75510ea053285762ba6c24bcf21c9d38",
+      "assets/moonpool-apps/com.example.admission.unverified/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.unverified/moonpool.json": "9bca72868854c1b9c209ef063c1b81d8a0e68d1d6ec4797c4cbe93f313aa6222"
     },
     "lint": {
       "portal-web": {
@@ -1860,6 +2512,22 @@
       "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
       "loader-app/build.gradle.kts": "4da0122d283057520bc1e9bc7726d5db37972571a11b55987e48e532247fa4e3",
       "loader-app/src/main/AndroidManifest.xml": "1938f71289b856edc735c939b51144ac6cae7e68bad566547cee74e62a5ee218",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.a/moonpool.json": "c78a2398308e13f932be5b55a3c6881ad1f8f27d20edeef434f40eb4df665e76",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.b/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.b/moonpool.json": "4bd84095fee93070bb80ffd3a61d08ba75eec83381753874989f1b9e119f81e7",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.foreign/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.foreign/moonpool.json": "1858ee7330c62e81f5488ac542ee97fc546224b49e3d5bc25e501e71fd95c71e",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.httponly/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.httponly/moonpool.json": "ee73f172d748fc886eb3e1b50e77e240c478e6b686f718b01d1d5083093e5ceb",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.legacy/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.legacy/moonpool.json": "4ea43b22ae3679fa1b25200195218e742236ca863e63a671086849ca11b175c7",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.p/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.p/moonpool.json": "2465d6790a15141501d14d1d70b5d12e2623bfe34b32b977746df40127af8b16",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.unknown/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.unknown/moonpool.json": "48f86f8575e717ed4cd65dfc47d69c0d75510ea053285762ba6c24bcf21c9d38",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.unverified/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.unverified/moonpool.json": "9bca72868854c1b9c209ef063c1b81d8a0e68d1d6ec4797c4cbe93f313aa6222",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/child.html": "9108de87dc225c34de6a3a4042481521c77f6ec455300cae8df894b9c28ae3c7",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/files/100%.txt": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
@@ -1881,17 +2549,20 @@
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
       "loader-app/src/main/assets/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
       "loader-app/src/main/assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "bc8136162c62bbf8d645b6159f2f7395219e58384ec8a837efc68f57d46c941a",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Admission.kt": "d83bbef86df589a7a926834af76e66aa16fa9d5c2794024e6c30ee6efc45c7d1",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "9614b86cee57a20caa03d39c368fe18bcd45b0aa55f7a9f175ecaf850959d759",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Recording.kt": "3ee60afca1737548cd384740280d88d520ba3a6396be131e9535beba15b30fa9",
       "portal-web/build.gradle.kts": "e093e02e14fa247d453b4bdbf5e109b12b06bdaa9196980b93b3ce6a29e5d3f2",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "df6e57848ae82faa08cbc54048b120c2ca9d23ebc673d05225d7932480e880ba",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "b83efe2283690d7aee1657ed7a5916c6e89ec09654a8ad46dcf2a89862b04a84",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "9cf61f689dc38f0b4b054ddd65aae3a40f9194ce6a099fb46726d7e9a534ae33",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "ab0f5debec3ccb8132a99b6fb764e94a59106d5fa22ef849aa2090316dda8d62",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "89a4d163c99a8703da140c1598935af6883a87951cccda3a0d811a7921a796d1",
-      "run_t38.py": "db047b1473f5bc6214749da585667e4b67b7e99ae7a6820e9e29e44b32240cf6",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "e7ec11d9731031e684cb5355e6368a79fa01101a3eae164c743e6b3859e450d6",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "ff735a54e883f9a67678a56682cf5d534e3350accb9cc09d4652d73e802047bf",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "7613d8fb01c5f258ddbfe059fbabd244add5b749eba0defc9759246e98466cde",
+      "run_t38.py": "69b7da4512a5a947127715f3239f59d3685ff6db88d3a64fe3d99504f8b4b0ed",
       "settings.gradle.kts": "edcd91e5bf529aae960e7321243eff7f2351644de04e410cb0a22476439af32a",
-      "verify_t38.py": "e197ecbfc4a0080eb754047b623b58a6f494e3ec65c4cc30649087184ce4867d"
+      "verify_t38.py": "f20e6d4d1da0bd26119ae47ad0ebf3245122189acf2ae7bec80417a3e184b8bd"
     }
   }
 }

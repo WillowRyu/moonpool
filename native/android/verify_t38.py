@@ -1,8 +1,9 @@
-"""Verify retained T38 loader reports against the README criteria L01-L11.
+"""Verify retained T38 loader reports against the README criteria L01-L18.
 
 Usage: python3 native/android/verify_t38.py [results-directory]
 Reads loader-first.json and loader-repeat.json. Keys, origins, policies and
 file digests are recomputed here from the sources, not taken from the reports.
+L01-L11 are part 1 (the loader); L12-L18 are part 2 (the store gate).
 """
 from pathlib import Path
 import base64
@@ -17,6 +18,7 @@ VECTORS = json.loads((ASSETS / 't38-vectors.json').read_text(encoding='utf-8'))
 ID = re.compile(r'[a-z0-9]+(\.[a-z0-9-]+)+')
 REMOTE = 'https://moonpool-t38.example'
 EMPTY = hashlib.sha256(b'').hexdigest()
+RULE = 'worker-src-none/1'
 checks = 0
 
 
@@ -118,25 +120,31 @@ def store_binding(report, label, run):
     require(model['createThenVerify'] == {'outcomes': ['CREATED', 'VERIFIED'], 'bindings': 1,
                                           'created': [model_profile], 'recordedBeforeCreate': True},
             label + ' L04 record before store, then verify')
+    require(model['otherRule'] == {'outcomes': ['STORE_INELIGIBLE'], 'bindings': 1, 'created': [model_profile],
+                                   'recordedBeforeCreate': True}, label + ' L12 a record under another rule')
+    require(model['currentRule'] == {'outcomes': ['VERIFIED'], 'bindings': 1, 'created': [model_profile],
+                                     'recordedBeforeCreate': True}, label + ' L12 a record under the current rule')
 
     def state(binding, owner, exists):
         return {'binding': binding, 'owner': owner, 'profile': exists}
 
-    lost, owned = 'com.example.loader.lost', 'com.example.loader.owned'
+    lost, owned, ruleless = 'com.example.loader.lost', 'com.example.loader.owned', 'com.example.loader.ruleless'
     expected = {
         'orphanProfile': ('UNVERIFIED_STORE', state(None, None, True)),
-        'missingProfile': ('STORE_MISSING', state(f'{origin(lost)}|{profile(lost)}', lost, False)),
+        'missingProfile': ('STORE_MISSING', state(f'{origin(lost)}|{profile(lost)}|{RULE}', lost, False)),
         'conflictingBinding': ('BINDING_CONFLICT',
-                               state('https://mp-wrong.invalid|moonpool-v1-wrong', None, False)),
+                               state(f'https://mp-wrong.invalid|moonpool-v1-wrong|{RULE}', None, False)),
         'ownedProfile': ('BINDING_CONFLICT', state(None, 'com.example.loader.squatter', False)),
         'foreignOwner': ('BINDING_CONFLICT',
-                         state(f'{origin(owned)}|{profile(owned)}', 'com.example.loader.usurper', True)),
+                         state(f'{origin(owned)}|{profile(owned)}|{RULE}', 'com.example.loader.usurper', True)),
+        'ineligibleRecord': ('STORE_INELIGIBLE', state(f'{origin(ruleless)}|{profile(ruleless)}|', ruleless, True)),
     }
     for name, (outcome, before) in expected.items():
         entry = report['registry'][name]
-        require(entry['outcome'] == outcome, f'{label} L04 {name} refused as {outcome}')
+        case = 'L12' if name == 'ineligibleRecord' else 'L04'
+        require(entry['outcome'] == outcome, f'{label} {case} {name} refused as {outcome}')
         require(entry['before'] == before and entry['after'] == before,
-                f'{label} L04 {name} preserved the record and the store')
+                f'{label} {case} {name} preserved the record and the store')
 
     refusals = report['refusals']
     absent = state(None, None, False)
@@ -155,6 +163,8 @@ def store_binding(report, label, run):
         require(portal['outcome'] == ('CREATED' if created else 'VERIFIED'),
                 f'{label} L04 {name} {"created" if created else "verified"} its binding')
         require(portal['profile'] == profile(app_id), f'{label} L04 {name} uses its own Profile')
+        require(portal['events'] == gate_events(first=True, present=False),
+                f'{label} L13 {name} admitted after the full gate sequence')
 
 
 def loader(report, label):
@@ -307,19 +317,197 @@ def page(report, label, run):
     require(result['storage'] == {'previous': previous, 'cookie': ''}, label + ' L11 A storage')
     require(b['page']['previous'] == (None if run == 'first' else 'B') and b['page']['cookie'] == '',
             label + ' L11 B storage')
-    # Each page's cookie landed in its own Profile only, then was expired.
+    # L11, L13: under the gate's deny neither page's cookie write reached any store.
     cookies = report['portals']['cookies']
     require(cookies['origins'] == [oa, ob], label + ' L11 cookie origins')
-    require(cookies['written'] == {'a': ['t38-owner=A', None], 'b': [None, 't38-owner=B'],
-                                   'default': [None, None]}, label + ' L11 each cookie is only in its own Profile')
-    require(cookies['expired'] == {name: [None, None] for name in ['a', 'b', 'default']},
-            label + ' L11 test cookies expired')
+    require(cookies['stored'] == {name: [None, None] for name in ['a', 'b', 'default']},
+            label + ' L13 no store holds a cookie for A or B')
+    require(cookies['present'] == {'a': False, 'b': False, 'default': False},
+            label + ' L13 no store holds any cookie')
+
+
+def gate_events(first, present):
+    """L13: the recorded cookie calls of one admission that reached the gate.
+
+    The first admission of a store in a process installs deny; a later one
+    reads the policy first, because this process installed it before.
+    """
+    events = ['deny', 'accepts=false', 'denyThirdParty', 'acceptsThirdParty=false', f'hasCookies={str(present).lower()}']
+    return events if first else ['accepts=false'] + events
+
+
+def admission_id(app):
+    return f'com.example.admission.{app}'
+
+
+def admitted(entry, app, outcome, events, name):
+    """An admitted attempt: the gate sequence, then one main-frame load at the exact origin."""
+    o = origin(admission_id(app))
+    require(entry['outcome'] == outcome, f'{name} admitted as {outcome}')
+    require(entry['events'] == events, f'{name} gate sequence before the load')
+    main = [r for r in entry['requests'] if r['mainFrame']]
+    require(main == [{'url': f'{o}/index.html', 'method': 'GET', 'mainFrame': True, 'handled': True, 'status': 200}],
+            f'{name} one main-frame request, answered by the loader')
+    page = entry['page']
+    require(isinstance(page, dict) and page['origin'] == o, f'{name} page at the exact origin')
+    require(page['cookie'] == '', f'{name} the page reads back no cookie')
+    return page
+
+
+def refused(entry, outcome, events, name):
+    """A refused attempt: the gate stopped it and the WebView made no request."""
+    require(entry['outcome'] == outcome, f'{name} refused as {outcome}')
+    require(entry['events'] == events, f'{name} gate sequence')
+    require(entry['url'] is None and entry['requests'] == [], f'{name} no document and no request')
+
+
+def handle(state, active, retired_by, attached, name):
+    # Ended Portals are detached and destroyed; a live one is neither.
+    require(state == {'active': active, 'retiredBy': retired_by, 'attached': attached, 'destroyed': not active}, name)
+
+
+def admission(report, label, run, first):
+    """L12-L18: the store gate in real WebViews."""
+    section = report['admission']
+    created = 'CREATED' if run == 'first' else 'VERIFIED'
+    fresh = run == 'first'
+
+    def markers_kept(page, key, name):
+        # The store, and the marker in it, survives the process restart and every refusal.
+        require(page['fresh'] is fresh, f'{name} marker {"written" if fresh else "found"}')
+        if not fresh:
+            require(page['marker'] == key, f'{name} marker kept from the first run')
+
+    # L13: Android does not keep deny across a process restart; the gate installs it again.
+    require(section['restart'] == ({'a': None, 'p': None} if fresh else {'a': True, 'p': True}),
+            f'{label} L13 a new process finds the guest Profiles accepting cookies again')
+
+    # L16, L18: shared retirement on one store, B untouched.
+    s = section['shared']
+    n = f'{label} L16 shared'
+    a1 = admitted(s['A1'], 'a', created, gate_events(True, False), n + ' A1')
+    markers_kept(a1, first and first['admission']['shared']['A1']['page']['marker'], n + ' A1')
+    a2 = admitted(s['A2'], 'a', 'VERIFIED', gate_events(False, False), n + ' A2')
+    require(a2['marker'] == a1['marker'] and a2['fresh'] is False, n + ' A2 shares A1 store')
+    b1 = admitted(s['B1'], 'b', created, gate_events(True, False), n + ' B1')
+    markers_kept(b1, first and first['admission']['shared']['B1']['page']['marker'], n + ' B1')
+    require(s['breach'] == {'stored': True, 'present': True, 'readback': 't38-breach=1'},
+            n + ' native write into A stored a cookie')
+    refused(s['A3'], 'COOKIES_PRESENT', gate_events(False, True), n + ' A3')
+    handle(s['afterA3']['A1'], False, 'COOKIES_PRESENT', False, n + ' A1 retired and cleaned up')
+    handle(s['afterA3']['A2'], False, 'COOKIES_PRESENT', False, n + ' A2 retired and cleaned up')
+    handle(s['afterA3']['B1'], True, None, True, n + ' B1 still live')
+    refused(s['A4'], 'COOKIES_PRESENT', gate_events(False, True), n + ' A4 refused by its own check')
+    # A1's listener (which throws) and A2's belong to different PortalWeb instances;
+    # A3 was refused through a third, which retired nothing of its own.
+    retirements = s['retirements'] + s['otherRetirements']
+    require([(r['portal'], r['refusal']) for r in s['retirements']] == [('A1', 'COOKIES_PRESENT')]
+            and [(r['portal'], r['refusal']) for r in s['otherRetirements']] == [('A2', 'COOKIES_PRESENT')]
+            and s['thirdRetirements'] == [], n + ' each retired Portal reported to the instance that admitted it')
+    require(all(r['active'] == {'A1': False, 'A2': False} for r in retirements),
+            n + ' every A handle inactive before any cleanup')
+    require(retirements[0]['attached'] == {'A1': True, 'A2': True}
+            and retirements[0]['destroyed'] == {'A1': False, 'A2': False}, n + ' no cleanup before the first report')
+    require(retirements[1]['attached'] == {'A1': False, 'A2': True}
+            and retirements[1]['destroyed'] == {'A1': True, 'A2': False},
+            n + ' A1 cleaned up despite its listener throwing, A2 after its report')
+    before, after = s['continuity']['before'], s['continuity']['after']
+    require(before['token'] == after['token'] == b1['token'] and after['count'] > before['count'],
+            n + ' B1 keeps its document and its counter advances')
+    require(s['read']['marker'] == a1['marker'], n + ' A marker survives refusal')
+    require(s['cookie'] == 't38-breach=1', n + ' the written cookie survives refusal')
+    require(s['cleanup'] == {'stored': True, 'present': False}, n + ' fixture cleanup emptied A again')
+    handle(s['B1closed'], False, None, False, f'{label} L18 close ends B1 alone')
+    b2 = admitted(s['B2'], 'b', 'VERIFIED', gate_events(False, False), f'{label} L18 B2')
+    require(b2['marker'] == b1['marker'], f'{label} L18 close kept B store')
+
+    # L17: a policy change under a live Portal.
+    pp = section['policy']
+    n = f'{label} L17 policy'
+    p1 = admitted(pp['P1'], 'p', created, gate_events(True, False), n + ' P1')
+    markers_kept(p1, first and first['admission']['policy']['P1']['page']['marker'], n + ' P1')
+    require(pp['flip'] is True, n + ' the Profile accepts cookies after the change')
+    refused(pp['P2'], 'POLICY_LOST', ['accepts=true'], n + ' P2')
+    handle(pp['afterP2'], False, 'POLICY_LOST', False, n + ' P1 retired')
+    require(pp['retirements'] == [{'portal': 'P1', 'refusal': 'POLICY_LOST', 'active': {'P1': False},
+                                   'attached': {'P1': True}, 'destroyed': {'P1': False}}],
+            n + ' P1 invalidated before its cleanup')
+    p3 = admitted(pp['P3'], 'p', 'VERIFIED', gate_events(True, False), n + ' P3 reinstalls deny and checks again')
+    require(p3['marker'] == p1['marker'], n + ' P store kept')
+    handle(pp['P3closed'], False, None, False, f'{label} L18 close ends P3')
+
+    # L14, L18: cookies the guest cannot see still refuse admission, in this process and the next.
+    for app, cookie in [('httponly', 't38-hidden=1'), ('foreign', 't38-foreign=1')]:
+        x = section['present'][app]
+        n = f'{label} L14 {app}'
+        if fresh:
+            x1 = admitted(x['X1'], app, 'CREATED', gate_events(True, False), n + ' X1')
+            require(x1['fresh'] is True, n + ' X1 wrote its marker')
+            handle(x['X1closed'], False, None, False, f'{label} L18 close ends {app} X1')
+            require(x['write'] == {'stored': True, 'present': True, 'readback': cookie}, n + ' native write stored')
+            refused(x['X2'], 'COOKIES_PRESENT', gate_events(False, True), n + ' X2')
+            marker = x1['marker']
+        else:
+            require('X1closed' not in x and 'write' not in x, n + ' nothing written in the repeat')
+            refused(x['X1'], 'COOKIES_PRESENT', gate_events(True, True), n + ' X1 refused in a new process')
+            refused(x['X2'], 'COOKIES_PRESENT', gate_events(False, True), n + ' X2')
+            marker = first['admission']['present'][app]['X1']['page']['marker']
+        if fresh:
+            # Only the first run admits X1, so only it can show that a closed Portal stays closed.
+            require(x['retirements'] == [], f'{label} L18 a closed Portal is not retired again')
+        require(x['read']['marker'] == marker, n + ' marker survives refusal')
+        require(x['cookie'] == cookie, n + ' cookie survives refusal')
+
+    # L15: failures the device cannot produce on demand, simulated in the recorder.
+    sim = section['simulated']
+    refused(sim['unknown'], 'COOKIE_CHECK_FAILED',
+            ['deny', 'accepts=false', 'denyThirdParty', 'acceptsThirdParty=false', 'hasCookies!'],
+            f'{label} L15 failed presence check')
+    refused(sim['unverified'], 'POLICY_UNVERIFIED', ['deny-ignored', 'accepts=true'], f'{label} L15 deny not taken')
+
+    # L12: a store from before the rule, with a service worker that would answer.
+    legacy = section['legacy']
+    n = f'{label} L12 legacy'
+    lid = admission_id('legacy')
+    if fresh:
+        require(legacy['seed'] == {'active': True, 'cached': True}, n + ' worker seeded without the policy')
+    else:
+        require(legacy['seed'] == 'existing', n + ' seeded store reopened')
+    expected = {'binding': f'{origin(lid)}|{profile(lid)}|', 'owner': lid, 'profile': True}
+    require(legacy['before'] == expected and legacy['after'] == expected, n + ' record and Profile unchanged')
+    refused(legacy['L1'], 'STORE_INELIGIBLE', [], n + ' refused before the cookie gate')
+    control = legacy['control']
+    require(control['page'] == {'source': 'worker-cache', 'origin': origin(lid), 'controlled': True},
+            n + ' control: the retained worker serves its cached page')
+    # The worker made no request of its own. In a cold process the navigation may
+    # also reach the native client once, whose 404 the worker's answer replaces.
+    require(control['workerRequests'] == []
+            and control['requests'] in ([], [{'url': f'{origin(lid)}/index.html', 'mainFrame': True}]),
+            n + ' control: no request but at most the one navigation')
+
+    # L13: the deny is local to the guest Profiles.
+    loc = section['locality']
+    n = f'{label} L13 locality'
+    require(loc['defaultAccepts'] is True, n + ' the default Profile still accepts cookies after every admission')
+    require(loc['hostPage'] == {'cookie': 't38-host=1'} and loc['hostStore'] == 't38-host=1',
+            n + ' a host page in the default Profile stores and reads its cookie')
+    require(loc['guestsAfterDefaultAccept'] == {'a': False, 'b': False, 'p': False},
+            n + ' setting the default policy leaves the guests refusing')
+    require(loc['hostCleanup'] is False, n + ' host cookie expired afterwards')
+
+    # L12: every store the gate created records the rule.
+    for app in ['a', 'b', 'p', 'httponly', 'foreign', 'unknown', 'unverified']:
+        aid = admission_id(app)
+        require(section['bindings'][app] == {'binding': f'{origin(aid)}|{profile(aid)}|{RULE}', 'owner': aid,
+                                             'profile': True}, f'{label} L12 {app} binding records the rule')
+    require(section['bindings']['legacy'] == expected, f'{label} L12 legacy binding has no rule')
 
 
 def main():
     directory = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'results'
-    for run in ['first', 'repeat']:
-        report = json.loads((directory / f'loader-{run}.json').read_text(encoding='utf-8'))
+    reports = {run: json.loads((directory / f'loader-{run}.json').read_text(encoding='utf-8'))
+               for run in ['first', 'repeat']}
+    for run, report in reports.items():
         label = f'Android/{run}'
         require(report['run'] == run, label + ' report is the named run')
         build(report, label)
@@ -328,7 +516,8 @@ def main():
         store_binding(report, label, run)
         loader(report, label)
         page(report, label, run)
-    print(f'T38 part 1: {checks} checks passed')
+        admission(report, label, run, None if run == 'first' else reports['first'])
+    print(f'T38 parts 1 and 2: {checks} checks passed')
 
 
 if __name__ == '__main__':

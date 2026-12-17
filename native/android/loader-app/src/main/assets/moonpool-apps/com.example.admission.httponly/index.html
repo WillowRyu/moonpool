@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>T38 admission</title></head>
+<body>
+<script>
+  // L12-L18: a marker in local storage, a refused cookie write and a live counter.
+  const key = 't38-marker';
+  let marker = localStorage.getItem(key);
+  const fresh = marker === null;
+  if (fresh) {
+    marker = crypto.randomUUID();
+    localStorage.setItem(key, marker);
+  }
+  // biome-ignore lint/suspicious/noDocumentCookie: the store gate's deny must refuse this write.
+  document.cookie = 't38-guest=1; Secure; SameSite=Strict; Max-Age=600';
+  const token = crypto.randomUUID();
+  let count = 0;
+  setInterval(() => {
+    count += 1;
+  }, 100);
+  window.__t38state = () => ({ token, count, cookie: document.cookie });
+  window.__t38 = { done: true, result: { origin: self.origin, marker, fresh, cookie: document.cookie, token } };
+</script>
+</body>
+</html>

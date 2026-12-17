@@ -90,9 +90,6 @@ are covered by the policy instead: WebSockets, including one to the app's own
 host, are refused by `connect-src`, and `worker-src 'none'` stops a new service
 worker. A service worker kept in a reopened store is part 2's eligibility check.
 
-Part 2 adds cookie admission (SPEC §8.2.2) and store eligibility (SPEC §8.4)
-before the load. Until then `PortalWeb.open` is not a conforming admission.
-
 ### T38 part 1 criteria
 
 The verifier recomputes keys, origins, policies and file digests from the
@@ -110,13 +107,13 @@ sources and checks the retained first and repeat reports against these cases.
 | L08 | Every request for a `.invalid` host in either Portal was answered by its loader. The only unanswered request is the remote image control, which the test sink answers. B's origin requested from A is refused by A's loader. |
 | L09 | A same-origin frame and a `srcdoc` frame run at the exact origin, and their workers are refused by the inherited policy. `data:`, `blob:`, remote and other-app frames are blocked and never run, and so are `data:` and `blob:` documents in `<object>` and `<embed>`. Dedicated and service workers are refused by `worker-src`, and no worker script is requested. |
 | L10 | Remote `fetch`, XHR, `sendBeacon`, `EventSource` and WebSocket report `connect-src` violations and never reach interception, and an off-origin form is refused by `form-action`. This holds in all seven document paths: the main document, a served child and grandchild, initial `about:blank` and `srcdoc`, and a served child replaced by `about:blank` or `srcdoc`. Each path runs at the exact origin. A WebSocket to the app's own host is refused too. |
-| L11 | A and B each read back only their own stored value, and it survives the process restart between the runs. The cookie each page writes appears only in its own Profile's cookie manager, not in the other Profile or the default one, and is expired afterwards. |
+| L11 | A and B each read back only their own stored value, and it survives the process restart between the runs. Under the part 2 gate the pages' cookie writes are refused: afterwards neither Profile nor the default store holds a cookie for A or B. |
 
 Limits:
 
-- Part 1 does not cover cookie admission, store worker eligibility, image
-  routes or writer exclusion (part 2), navigation containment (T44) or the
-  guest bridge (T40).
+- Part 1 alone does not cover cookie admission, store worker eligibility or
+  writer exclusion (part 2), image routes (part 3), navigation containment
+  (T44) or the guest bridge (T40).
 - Before loading, the host checks only `manifestVersion`, `id` and `entry`.
   Names, versions and permission scopes are validated by the kernel, which T42
   must run before the guest loads.
@@ -132,6 +129,83 @@ Limits:
   exists, the app is refused as `STORE_MISSING`; nothing repairs it
   automatically. The same happens if backup restores the registration
   preferences without the Profiles, so a host must exclude them from backup.
+
+## T38 store gate, part 2
+
+Part 2 puts the store gate between binding and loading. `PortalWeb.open` now
+runs these steps after step 3 above, still on the UI thread and without
+returning to it before the load:
+
+3a. **Eligibility (SPEC §8.4).** The binding record must carry the loader's
+    store rule `worker-src-none/1`. Only a first registration writes it, before
+    the Profile exists, so every document the loader has given the store
+    carried `worker-src 'none'`, and no service worker for the app's origin
+    can have been registered through it. That holds while host code never
+    loads the Profile outside `PortalWeb` and client subclasses keep the
+    loader's answers. A record without the rule is refused as
+    `STORE_INELIGIBLE`. Android cannot list a Profile's service workers, and
+    removing them would mean clearing the Profile's whole web storage, which a
+    refusal must not do.
+3b. **Cookie policy (SPEC §8.2.2).** If this process already installed deny on
+    the Profile and the Profile now accepts cookies, the policy was lost:
+    `POLICY_LOST`. Otherwise install deny for the Profile and third-party
+    cookies for the WebView, and read both back: `POLICY_UNVERIFIED` if either
+    still accepts. Android does not keep deny across a process restart, so the
+    first admission in each process installs it.
+3c. **Cookie presence (SPEC §8.2.2).** `hasCookies()` on the Profile's cookie
+    manager covers the whole store, including `HttpOnly` cookies and other
+    domains. A cookie gives `COOKIES_PRESENT`; a failed check gives
+    `COOKIE_CHECK_FAILED`. Every admission runs this check; a passed check is
+    never reused.
+
+A refusal from the binding or the gate retires every live Portal bound to
+the same store, whichever `PortalWeb` admitted it: all handles become
+inactive first, then each WebView is stopped, detached and destroyed. Before
+each cleanup, the listener of the `PortalWeb` that admitted that Portal hears
+of it; a listener that throws does not stop the rest. Refusal never deletes
+cookies, local data, the record or the Profile. `Portal.close()` ends one
+Portal the same way without touching the store, and a host calls it when it
+stops showing the Portal, at the latest in `onDestroy`. A WebView that `open`
+refused may already be bound to the app's Profile, so the host destroys it
+and never reuses it.
+
+The library writes no cookies and exposes no cookie manager or Profile; a
+test wrapper around the cookie operations sees only those operations. The
+only native writer it coordinates is therefore itself. All gate work runs on the UI
+thread, from the policy check to `loadUrl`, so two admissions cannot overlap.
+Host code must not reach a `moonpool-v1-*` Profile through `ProfileStore` or
+`WebViewCompat`; the reference app does exactly that, deliberately, to stand in
+for a breach.
+
+### T38 part 2 criteria
+
+| Case | Required evidence |
+| --- | --- |
+| L12 | Every created binding records `worker-src-none/1`. A record without it, with its Profile present, is refused as `STORE_INELIGIBLE` and left unchanged. A legacy Profile seeded without the policy keeps a service worker that controls and serves its cached page while every native answer is a 404 and the worker's own loads are blocked; at most the cold navigation reaches the client. The gate refuses that store with no request and no document, in both runs. |
+| L13 | Each admission reads the policy before reinstalling it once this process has installed it, installs and reads back deny for the Profile and for third-party cookies, and only then checks presence and loads. A new process finds the guest Profiles accepting again before its first admission. Pages that try to set cookies read none back, and after they run neither Profile nor the default store holds a cookie for A or B. The deny stays local: after every admission the default Profile still accepts, a host page in it stores and reads a cookie, and setting the default policy leaves the guests refusing. |
+| L14 | An `HttpOnly` cookie at the app's origin and a cookie for an unrelated domain, each written natively into an admitted app's store, refuse the next admission as `COOKIES_PRESENT` with no request. In the repeat run, a new process refuses the first admission. The cookie and the page's stored marker survive refusal. |
+| L15 | A presence check that fails refuses as `COOKIE_CHECK_FAILED`, and a deny that does not take refuses as `POLICY_UNVERIFIED`, each with no request. |
+| L16 | With A1 and A2 live on one store, admitted through two `PortalWeb` instances, and B1 on another, a cookie written into A's store refuses A3 through a third instance as `COOKIES_PRESENT`. Each retired Portal is reported to the instance that admitted it, and none to the third. A1 and A2 are both inactive before either WebView is detached and destroyed, and A1 is cleaned up although its listener throws. A4 is refused by its own check. B1 keeps its document and its counter advances. A's marker and the written cookie survive. |
+| L17 | With P1 live, switching P's Profile to accept cookies refuses P2 as `POLICY_LOST` and retires P1. A later admission P3 reinstalls deny, checks again and loads. |
+| L18 | `close()` makes one Portal inactive, detaches and destroys its WebView, and keeps its store: the app reopens as `VERIFIED`. In the first run, a closed Portal is not retired by the next refusal of its store. |
+
+Limits:
+
+- One configuration: the owned API 37 AVD with WebView 145. `hasCookies()`
+  coverage of partitioned cookies rests on T28; part 3 brings the HTTPS
+  fixture that can set them.
+- Writer exclusion is an integration rule. Code in the same process that
+  reaches a guest Profile can still write cookies or switch the policy; the
+  next admission finds it, but nothing polls between admissions, so live
+  Portals keep running until then. A policy switched to allow and back to
+  deny between admissions goes unseen.
+- The failed presence check and the deny that does not take are simulated by
+  wrapping the real operations, since the device cannot produce them.
+- WebView ties a data directory to one process, so the gate's per-process
+  state covers every user of these stores.
+- WebView stores a newly registered service worker lazily. The reference app
+  seeds the legacy store at the start of the first run so that it persists
+  into the repeat run.
 
 ## Build, collect and verify
 
@@ -158,5 +232,9 @@ task booted; it refuses any other device. Verifying the retained
 its first run clears only the loader app's data, and its repeat run keeps it.
 Verifying `results/loader-*.json` also needs no device.
 
-Results: [T36 verification](../../docs/android-host-runtime-verification.md).
-Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md).
+Results: [T36 verification](../../docs/android-host-runtime-verification.md),
+[T38 part 1](../../docs/android-loader-verification.md),
+[T38 part 2](../../docs/android-store-gate-verification.md).
+Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
+[ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
+[ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md).

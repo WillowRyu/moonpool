@@ -63,7 +63,7 @@ def main():
             raise SystemExit('could not clear the loader app data')
     adb('shell', 'run-as', PACKAGE, 'rm', '-f', REPORT)
     adb('shell', 'am', 'start', '-n', f'{PACKAGE}/.LoaderActivity', '--es', 'run', args.run)
-    deadline = time.monotonic() + 240
+    deadline = time.monotonic() + 480
     while time.monotonic() < deadline:
         result = adb('exec-out', 'run-as', PACKAGE, 'cat', REPORT, check=False)
         # Until the app renames its finished report into place, `cat` prints an error.
