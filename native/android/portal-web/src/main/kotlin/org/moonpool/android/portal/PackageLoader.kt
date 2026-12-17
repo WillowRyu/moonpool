@@ -134,6 +134,14 @@ class PackageLoader(
     private fun failure(status: Int) = LoaderResponse(status, "text/plain", headers, empty())
 
     companion object {
+        /**
+         * SPEC §8.4: the guarantee a store binding records at creation. Every
+         * response this loader gives carries `worker-src 'none'`, so a store that
+         * has only ever received its documents holds no service worker. Change
+         * this name whenever that guarantee changes.
+         */
+        const val STORE_RULE = "worker-src-none/1"
+
         private fun empty(): InputStream = ByteArrayInputStream(ByteArray(0))
 
         /** A trusted package root: a relative asset directory with no empty, dot or control segment. */

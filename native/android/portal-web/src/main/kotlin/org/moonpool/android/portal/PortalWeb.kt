@@ -7,6 +7,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.Profile
 import androidx.webkit.WebViewCompat
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -19,9 +20,13 @@ class MiniAppRegistration(val id: String, val packageRoot: String)
 
 /** The result of [PortalWeb.open]. */
 sealed interface PortalOpening {
-    class Opened(val identity: MiniAppIdentity, val created: Boolean, val entryUrl: String, val loader: PackageLoader) :
-        PortalOpening
+    class Opened(val portal: Portal) : PortalOpening
 
+    /**
+     * The WebView stays the caller's and holds no guest content. It may already
+     * be bound to the app's Profile, which cannot be undone, so the caller must
+     * destroy it and never reuse it for other content.
+     */
     class Refused(val refusal: Refusal) : PortalOpening
 }
 
@@ -36,15 +41,29 @@ open class PortalWebViewClient(val loader: PackageLoader) : WebViewClient() {
 }
 
 /**
- * T38 part 1: binds a fresh guest WebView to its registered app and loads the
- * entry. Part 2 adds cookie admission (SPEC §8.2.2) and store eligibility
- * (SPEC §8.4) before the load; until then this is not a conforming admission.
+ * Admits registered mini apps into fresh WebViews: binds each to its app's
+ * store, passes the store gate and loads the entry (SPEC §8.2–§8.4).
+ *
+ * The library writes no cookies and hands out no Profile or cookie manager.
+ * Host code must not reach a `moonpool-v1-*` Profile any other way, or the
+ * gate can no longer account for every writer.
+ *
+ * @param cookies may wrap the store's cookie operations, for tests; it never
+ *   sees the Profile or its cookie manager.
+ * @param listener hears of each Portal admitted here that a store refusal
+ *   retires, whichever instance's admission was refused.
  */
-object PortalWeb {
+class PortalWeb(
+    private val registry: PortalRegistry,
+    private val cookies: (StoreCookies) -> StoreCookies = { it },
+    private val listener: PortalRetirementListener? = null,
+) {
     /**
      * Call on the UI thread with a WebView that has not been used. Each step
      * must succeed before the next starts, and only the final step loads guest
-     * content, so a refusal leaves the WebView empty.
+     * content, so a refusal leaves the WebView empty. The whole sequence runs in
+     * one call, so no other admission or store operation of this library can
+     * come between the gate and the load.
      */
     // The registry refuses UNSUPPORTED without MULTI_PROFILE before the Profile calls.
     // JavaScript is the mini app's runtime; the policy and loader bound what it reaches.
@@ -52,7 +71,6 @@ object PortalWeb {
     fun open(
         webView: WebView,
         registration: MiniAppRegistration,
-        registry: PortalRegistry,
         client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
     ): PortalOpening {
         check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.open runs on the UI thread" }
@@ -74,16 +92,18 @@ object PortalWeb {
         val entryUrl = entryUrl(identity, manifest.entrySegments)
             ?: return PortalOpening.Refused(Refusal.ENTRY_UNREPRESENTABLE)
 
+        val gate = StoreGate.forProfile(identity.profileName)
         val created = when (val outcome = registry.bind(identity)) {
-            is PortalRegistry.Outcome.Refused -> return PortalOpening.Refused(outcome.refusal)
+            is PortalRegistry.Outcome.Refused -> return refuse(gate, outcome.refusal)
             is PortalRegistry.Outcome.Bound -> outcome.created
         }
 
         // SPEC §8.2: select the app's Profile before the WebView is used.
         WebViewCompat.setProfile(webView, identity.profileName)
-        if (WebViewCompat.getProfile(webView).name != identity.profileName) {
-            return PortalOpening.Refused(Refusal.PROFILE_NOT_APPLIED)
-        }
+        val profile = WebViewCompat.getProfile(webView)
+        if (profile.name != identity.profileName) return PortalOpening.Refused(Refusal.PROFILE_NOT_APPLIED)
+        gate.admit({ cookies(ProfileCookies(profile)) }, webView)?.let { return refuse(gate, it) }
+
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -91,8 +111,16 @@ object PortalWeb {
             allowContentAccess = false
         }
         webView.webViewClient = client(loader)
+        val portal = Portal(identity, webView, entryUrl, loader, created, gate, listener)
         webView.loadUrl(entryUrl)
-        return PortalOpening.Opened(identity, created, entryUrl, loader)
+        gate.live.add(portal)
+        return PortalOpening.Opened(portal)
+    }
+
+    /** A store refusal also retires the store's live Portals (SPEC §8.2.2). */
+    private fun refuse(gate: StoreGate, refusal: Refusal): PortalOpening.Refused {
+        if (refusal.retiresStore) gate.retire(refusal)
+        return PortalOpening.Refused(refusal)
     }
 
     private fun readManifest(webView: WebView, packageRoot: String): String? = try {

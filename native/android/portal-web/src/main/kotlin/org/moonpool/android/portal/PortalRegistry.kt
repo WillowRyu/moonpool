@@ -7,8 +7,12 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONException
 import org.json.JSONObject
 
-/** Why a Portal was not opened. Every refusal leaves existing data in place. */
-enum class Refusal {
+/**
+ * Why a Portal was not opened. Every refusal leaves existing data in place.
+ * A refusal with [retiresStore] concerns the app's store itself, so it also
+ * retires every live Portal bound to that store (SPEC §8.2.2).
+ */
+enum class Refusal(val retiresStore: Boolean = false) {
     INVALID_ID,
     INVALID_PACKAGE_ROOT,
     MANIFEST_UNREADABLE,
@@ -16,15 +20,34 @@ enum class Refusal {
     MANIFEST_MISMATCH,
     ENTRY_UNREPRESENTABLE,
     UNSUPPORTED,
-    UNVERIFIED_STORE,
-    STORE_MISSING,
-    BINDING_CONFLICT,
-    NOT_RECORDED,
+    UNVERIFIED_STORE(retiresStore = true),
+    STORE_MISSING(retiresStore = true),
+    BINDING_CONFLICT(retiresStore = true),
+    NOT_RECORDED(retiresStore = true),
+
+    /** SPEC §8.4: the record does not show that the store only ever ran under the loader's policy. */
+    STORE_INELIGIBLE(retiresStore = true),
     PROFILE_NOT_APPLIED,
+
+    /** SPEC §8.2.2: cookie deny could not be installed and read back. */
+    POLICY_UNVERIFIED(retiresStore = true),
+
+    /** SPEC §8.2.2: deny installed earlier in this process is no longer in force. */
+    POLICY_LOST(retiresStore = true),
+
+    /** SPEC §8.2.2: the store holds at least one cookie. */
+    COOKIES_PRESENT(retiresStore = true),
+
+    /** SPEC §8.2.2: the presence check gave no answer, which counts as unknown. */
+    COOKIE_CHECK_FAILED(retiresStore = true),
 }
 
-/** The persisted assignment of one exact app id to its origin and Profile. */
-data class StoredBinding(val id: String, val origin: String, val profileName: String)
+/**
+ * The persisted assignment of one exact app id to its origin and Profile.
+ * [eligibility] names the loader rule the store was created under
+ * ([PackageLoader.STORE_RULE]); it is empty in a record without one.
+ */
+data class StoredBinding(val id: String, val origin: String, val profileName: String, val eligibility: String)
 
 /** Trusted registration data. Implementations must write durably before returning. */
 interface RegistrationStore {
@@ -48,10 +71,10 @@ class SharedPreferencesRegistrationStore(
         val text = preferences.getString("app/$id", null) ?: return null
         return try {
             val json = JSONObject(text)
-            StoredBinding(id, json.getString("origin"), json.getString("profile"))
+            StoredBinding(id, json.getString("origin"), json.getString("profile"), json.optString("eligibility", ""))
         } catch (corrupt: JSONException) {
             // An unreadable record is still a record: it conflicts, it is not absent.
-            StoredBinding(id, "", "")
+            StoredBinding(id, "", "", "")
         }
     }
 
@@ -59,6 +82,7 @@ class SharedPreferencesRegistrationStore(
 
     override fun record(binding: StoredBinding): Boolean {
         val json = JSONObject().put("origin", binding.origin).put("profile", binding.profileName)
+            .put("eligibility", binding.eligibility)
         return preferences.edit()
             .putString("app/${binding.id}", json.toString())
             .putString("profile/${binding.profileName}", binding.id)
@@ -94,9 +118,11 @@ object WebViewProfiles : ProfileDirectory {
  * SPEC §8.2: binds each exact app id to one persistent named Profile.
  *
  * A first registration may create the binding only when the app has no record
- * and its Profile neither exists nor has an owner. Afterwards the record, the
- * Profile owner and the Profile itself must all agree. Nothing is ever
- * replaced, repaired or deleted here: a refusal preserves every store.
+ * and its Profile neither exists nor has an owner. It records the loader's
+ * store rule with the binding, before the Profile exists. Afterwards the
+ * record, the Profile owner and the Profile itself must all agree, and the
+ * record must carry the current rule (SPEC §8.4). Nothing is ever replaced,
+ * repaired or deleted here: a refusal preserves every store.
  */
 class PortalRegistry(
     private val store: RegistrationStore,
@@ -111,7 +137,7 @@ class PortalRegistry(
 
     fun bind(identity: MiniAppIdentity): Outcome {
         if (!profiles.supported()) return Outcome.Refused(Refusal.UNSUPPORTED)
-        val expected = StoredBinding(identity.id, identity.origin, identity.profileName)
+        val expected = StoredBinding(identity.id, identity.origin, identity.profileName, PackageLoader.STORE_RULE)
         val stored = store.bindingFor(identity.id)
         val owner = store.ownerOf(identity.profileName)
         val profileExists = profiles.exists(identity.profileName)
@@ -124,9 +150,13 @@ class PortalRegistry(
             profiles.create(identity.profileName)
             return Outcome.Bound(identity, created = true)
         }
-        if (stored != expected || owner != identity.id) return Outcome.Refused(Refusal.BINDING_CONFLICT)
+        if (stored.copy(eligibility = expected.eligibility) != expected || owner != identity.id) {
+            return Outcome.Refused(Refusal.BINDING_CONFLICT)
+        }
         // Never recreate a store that an existing binding has lost.
         if (!profileExists) return Outcome.Refused(Refusal.STORE_MISSING)
+        // A store from before the rule, or under another one, may hold a service worker.
+        if (stored.eligibility != expected.eligibility) return Outcome.Refused(Refusal.STORE_INELIGIBLE)
         return Outcome.Bound(identity, created = false)
     }
 }
