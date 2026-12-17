@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-16. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-17. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; next T38 (Android loader).
+> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) verified and committed on branch feat/t38-android-local-loader (not merged), ADR 0037 accepted; next T38 part 2.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,38 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-17 checkpoint — T38 part 1 Android local loader verified
+
+The maintainer chose to split T38 into two parts, to package mini apps as APK
+assets under `assets/moonpool-apps/<id>/`, and to use the dedicated
+`Moonpool_C10_Retirement_API37` AVD. Part 1 adds the `portal-web` library and
+the `loader-app` reference app to `native/android/`. `PortalWeb.open` checks
+the id and root, reads the manifest's id and entry, binds the app to its
+Profile (record before Profile, refuse every other state), selects the Profile
+and only then loads the entry. `PackageLoader` answers every `.invalid` request
+locally and adds `nosniff` and `frame-src <origin>; worker-src 'none';
+object-src 'none'; connect-src <origin>; form-action <origin>` to every
+response. Design: ADR 0037 (Accepted by the maintainer on 2026-12-17).
+
+Two collections on Android 17 / WebView 145 pass 1,060 checks in
+`verify_t38.py`; the TS `parseManifest` passes the same 58 manifest vectors.
+The connection and form policy holds in all seven document paths. An
+independent review led to `object-src 'none'`, an early root check, streamed
+bodies, field-level manifest parity, a required `worker-src` report for the
+service worker, the path checks and a cross-Profile cookie check. T38 changed
+`settings.gradle.kts` and narrowed T36's `build.py` sources, so T36 was rebuilt
+and recollected; it still passes 246 checks. The emulator was booted for the
+task and shut down afterwards.
+
+The work is committed on branch `feat/t38-android-local-loader`, not yet
+merged or pushed. Open for the maintainer: whether SPEC should restrict remote
+subresources such as images and scripts (§8.6 names only five APIs and forms);
+whether `moonpool.json` may start with a BOM (§7 does not say); T42 must run
+full manifest validation before guest load. Part 2 next: cookie admission
+(§8.2.2), store eligibility (§8.4), image routes (§8.5), writer exclusion.
+[Evidence](docs/android-loader-verification.md) ·
+[Criteria and commands](native/android/README.md#t38-local-loader-part-1)
 
 ## 2026-12-16 checkpoint — T37 iOS host runtime verified
 
