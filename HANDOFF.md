@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and committed on branch feat/t38-android-image-routes, ADR 0039 proposed; next T39 (iOS loader).
+> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and merged into master, ADR 0039 accepted; next T39 (iOS loader).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -266,7 +266,8 @@ follows redirects by hand and checks scheme, host, port and exact encoded path
 before every request, at most five. Its OkHttp 5.5.1 client has redirects,
 retries, cookies, authentication, client certificates, SOCKS proxies and
 caching off. An image that fails before its body is a local 502. Ending a
-Portal cancels its requests. Design: ADR 0039 (Proposed).
+Portal cancels its requests. Design: ADR 0039 (Accepted by the maintainer on
+2026-12-22).
 
 Two collections on Android 17 / WebView 145 pass 2,855 checks in
 `verify_t38.py`, all three parts together, and 56 tampered reports each fail
@@ -284,16 +285,21 @@ Each was reproduced as a failing check before its fix. T36 sources were not
 touched and it still passes 246 checks; `pnpm run check` passes. The emulator
 was booted for the task and shut down afterwards.
 
-Open for the maintainer: ADR 0039 awaits acceptance. The OkHttp settings ADR
-0027 accepted for the native service client (T42) leave the client certificate
-and the SOCKS password exposed too; the suggestion is to amend it when T42
-starts, with both off by default. WebView answers all its views in the process
-on one small set of threads, so many slow images in one app delay package files
-in every Portal; the suggestion is to decide a cap in T53. Whether SPEC should
-restrict remote images a page requests directly (§8.6) stays open from part 1.
-T56 reviews `compileSdk` 37 and what OkHttp adds to a host app: the `INTERNET`
-permission, an `androidx.startup` provider and one asset. Next: T39, the iOS
-loader, gate and image routes.
+The maintainer answered "승인으로 기록", then "master 에 합치고 다음단계
+진행하자": ADR 0039 is accepted, which completes T38, and branch
+`feat/t38-android-image-routes` is merged into master by fast-forward. Pushing
+was not requested.
+
+Open for the maintainer: the OkHttp settings ADR 0027 accepted for the native
+service client (T42) leave the client certificate and the SOCKS password exposed
+too; the suggestion is to amend it when T42 starts, with both off by default.
+WebView answers all its views in the process on one small set of threads, so
+many slow images in one app delay package files in every Portal; the suggestion
+is to decide a cap in T53. Whether SPEC should restrict remote images a page
+requests directly (§8.6) stays open from part 1. T56 reviews `compileSdk` 37
+and what OkHttp adds to a host app: the `INTERNET` permission, an
+`androidx.startup` provider and one asset. Next: T39, the iOS loader, gate and
+image routes.
 [Evidence](docs/android-image-routes-verification.md) ·
 [Criteria and commands](native/android/README.md#t38-image-routes-part-3)
 

@@ -1,7 +1,8 @@
 # 39. Fetch registered Android images through a checked native client
 
 Date: 2026-12-22
-Status: Proposed for T38 part 3. The choices below change no SPEC rule.
+Status: Accepted by the maintainer on 2026-12-22 for T38 part 3. The choices
+below change no SPEC rule.
 
 ## Context
 

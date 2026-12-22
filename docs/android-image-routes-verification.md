@@ -4,7 +4,7 @@ Date: 2026-12-22 (Asia/Seoul)
 Status: T38 part 3 criteria pass in two collections on one emulator
 configuration. With parts 1 and 2 this covers the T38 criteria on that
 configuration.
-Design: [ADR 0039](adr/0039-fetch-registered-android-images-through-a-checked-native-client.md) (proposed).
+Design: [ADR 0039](adr/0039-fetch-registered-android-images-through-a-checked-native-client.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t38-image-routes-part-3).
 Earlier parts: [local loader](android-loader-verification.md),
 [store gate](android-store-gate-verification.md).
