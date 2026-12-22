@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and merged into master, ADR 0039 accepted; T39 part 1 (iOS loader) verified and merged into local master, ADR 0040 accepted; T39 part 2 (iOS store gate) verified and committed on branch `feat/t39-ios-store-gate`, ADR 0041 accepted; next T39 part 3 (iOS image routes).
+> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and merged into master, ADR 0039 accepted; T39 part 1 (iOS loader) verified and merged into local master, ADR 0040 accepted; T39 part 2 (iOS store gate) verified and merged into local master, ADR 0041 accepted; next T39 part 3 (iOS image routes), not started, waiting for the maintainer to ask for it.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -286,10 +286,11 @@ T36–T38 sources were not touched and their verifiers still pass, as does
 `pnpm run check`. The dedicated simulator was booted for the task and shut down
 afterwards, and the other simulators were left as they were.
 
-The maintainer answered "승인 커밋": ADR 0041 is accepted, and part 2 is committed
-on branch `feat/t39-ios-store-gate`. The branch is not merged. Local master ends
-with T39 part 1 (`b97bb3a`) and is ten commits ahead of origin. Pushing was not
-requested.
+The maintainer answered "승인 커밋", which accepted ADR 0041, and later the same
+day "일단 master 에 합쳐만 둬": branch `feat/t39-ios-store-gate` is merged into
+local master by fast-forward. Master is 15 commits ahead of origin with this
+note. Pushing was not requested, and part 3 was not started. Everything the task
+had started is off, and its temporary apps are removed from the simulator.
 
 Open for the maintainer:
 
@@ -299,6 +300,25 @@ Open for the maintainer:
 - The three open points of part 1 below stay open.
 
 Next: T39 part 3, the registered image routes (§8.5), with a partitioned cookie.
+To start it:
+
+- Read SPEC §8.5, ADR 0029 and ADR 0039. The Android criteria L19–L25 in
+  `native/android/README.md` are the model. The iOS ones start at IL22, and their
+  failing checks come before the code.
+- The gaps that ADR 0039 closed in OkHttp need measuring in `URLSession` before
+  the design: the host's client certificate, proxy passwords, requests the client
+  repeats by itself, idle connections and a very long `Location`. T28 already
+  found that `URLSession` sends a request twice after a `Basic` challenge unless
+  the challenge is
+  [cancelled](docs/native-http-transport-verification.md#conflict-2-ios-resends-a-request-after-a-basic-challenge).
+  A 401 fails an image anyway, so cancelling should fit here.
+- A partitioned cookie needs an HTTPS page. T28 measured that both of WebKit's
+  sources name it, so the gate should answer `cookiesPresent`.
+- An image request must end with its Portal, which fails its open requests before
+  it lets go of the WebView.
+- The scripts that planted defects in the library and altered the reports were
+  temporary and are not in the repository.
+
 [Evidence](docs/ios-store-gate-verification.md) ·
 [Criteria and commands](native/ios/README.md#t39-store-gate-part-2)
 
