@@ -79,14 +79,19 @@ class Portal internal constructor(
     fun close() {
         check(Looper.myLooper() == Looper.getMainLooper()) { "Portal.close runs on the UI thread" }
         if (!isActive) return
-        isActive = false
+        end()
         gate.live.remove(this)
         cleanUp()
     }
 
     internal fun invalidate(refusal: Refusal) {
-        isActive = false
+        end()
         retiredBy = refusal
+    }
+
+    private fun end() {
+        isActive = false
+        attempt { loader.endImages() }
     }
 
     /** Attempts every step even if an earlier one fails. */

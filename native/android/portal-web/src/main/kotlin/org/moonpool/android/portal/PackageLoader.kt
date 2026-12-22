@@ -13,14 +13,20 @@ import java.nio.charset.CodingErrorAction
 import java.util.Locale
 
 /**
- * One local answer from [PackageLoader]. [body] streams the file and is empty
- * for `HEAD` and every failure. Whoever receives the response closes it.
+ * One local answer from [PackageLoader]. [body] streams the file or remote image
+ * and is empty for `HEAD` and every failure. A remote image's body can still
+ * fail with a [RemoteImageException] while it is read. Whoever receives the
+ * response closes it.
+ *
+ * @property imageFailure why a remote image was answered with 502, for the
+ *   host's own diagnosis; the mini app does not see it.
  */
 class LoaderResponse internal constructor(
     val status: Int,
     val mimeType: String,
     val headers: Map<String, String>,
     val body: InputStream,
+    val imageFailure: RemoteImageException.Reason? = null,
 ) {
     val reasonPhrase: String get() = REASONS.getValue(status)
 
@@ -37,6 +43,7 @@ class LoaderResponse internal constructor(
             404 to "Not Found",
             405 to "Method Not Allowed",
             415 to "Unsupported Media Type",
+            502 to "Bad Gateway",
         )
         val TEXT_TYPES = setOf("text/html", "text/css", "text/javascript", "text/plain", "application/json", "image/svg+xml")
     }
@@ -51,13 +58,27 @@ class LoaderResponse internal constructor(
  * strict UTF-8, decoded separators and controls are refused, and dot segments
  * may not climb above the root. APK assets have no symbolic links, so the file
  * opened is the file the path names.
+ *
+ * SPEC §8.5: a registered remote image answers only its own exact path, which
+ * must not be in the package.
  */
 class PackageLoader(
     private val assets: AssetManager,
     val identity: MiniAppIdentity,
     packageRoot: String,
+    imageRegistration: RemoteImageRegistration = RemoteImageRegistration(),
 ) {
+    /** An image path is also a file or directory of the package. */
+    internal class ImageConflictException(path: String) : IllegalArgumentException("image path is in the package: $path")
+
     private val root: String = packageRoot.also { require(isValidRoot(it)) { "invalid package root" } }
+
+    private val images: RemoteImages =
+        requireNotNull(RemoteImages.of(imageRegistration)) { "invalid image registration" }
+
+    init {
+        images.paths.firstOrNull { inPackage("$root/$it") }?.let { throw ImageConflictException(it) }
+    }
 
     /**
      * SPEC §8.4 and §8.6: the enforcing policy sent with every local response.
@@ -75,6 +96,7 @@ class PackageLoader(
     /**
      * Answers a request for any Moonpool origin locally, never by the network.
      * Returns null only for other hosts, which the request policy governs.
+     * Blocks on the network for a remote image, so never call it on the UI thread.
      */
     fun respond(method: String, url: Uri): LoaderResponse? {
         val host = url.host?.lowercase(Locale.ROOT) ?: return null
@@ -83,6 +105,14 @@ class PackageLoader(
         val exactOrigin = url.scheme?.lowercase(Locale.ROOT) == "https" && host == identity.host &&
             (url.port == -1 || url.port == 443) && url.encodedUserInfo == null
         if (!exactOrigin) return failure(403)
+        images.route(url.encodedPath)?.let { route ->
+            if (method != "GET") return failure(405)
+            return try {
+                LoaderResponse(200, route.type, headers, images.open(route))
+            } catch (failed: RemoteImageException) {
+                LoaderResponse(502, "text/plain", headers, empty(), failed.reason)
+            }
+        }
         if (method != "GET" && method != "HEAD") return failure(405)
 
         val path = when (val resolution = resolve(url.encodedPath)) {
@@ -108,6 +138,16 @@ class PackageLoader(
             return if (mimeType == null) failure(415) else LoaderResponse(200, mimeType, headers, empty())
         }
         return LoaderResponse(200, mimeType, headers, stream)
+    }
+
+    /** Cancels this loader's image requests and refuses new ones. The package stays readable. */
+    internal fun endImages() = images.end()
+
+    private fun inPackage(path: String): Boolean = try {
+        if (assets.list(path).isNullOrEmpty()) assets.open(path).close()
+        true
+    } catch (missing: IOException) {
+        false
     }
 
     private sealed interface Resolution {

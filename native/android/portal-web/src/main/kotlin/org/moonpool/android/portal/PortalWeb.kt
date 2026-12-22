@@ -15,8 +15,12 @@ import java.nio.CharBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 
-/** Trusted host registration: an exact app id and the asset directory holding its package. */
-class MiniAppRegistration(val id: String, val packageRoot: String)
+/** Trusted host registration: an exact app id, the asset directory holding its package, and its remote images. */
+class MiniAppRegistration(
+    val id: String,
+    val packageRoot: String,
+    val images: RemoteImageRegistration = RemoteImageRegistration(),
+)
 
 /** The result of [PortalWeb.open]. */
 sealed interface PortalOpening {
@@ -32,7 +36,7 @@ sealed interface PortalOpening {
 
 /**
  * Answers every request for a Moonpool origin from the Portal's [loader]
- * (SPEC §8.3). Hosts may subclass it to observe requests; an override must
+ * (SPEC §8.3 and §8.5). Hosts may subclass it to observe requests; an override must
  * keep the loader's answer for every request the loader handles.
  */
 open class PortalWebViewClient(val loader: PackageLoader) : WebViewClient() {
@@ -79,7 +83,14 @@ class PortalWeb(
             return PortalOpening.Refused(Refusal.INVALID_PACKAGE_ROOT)
         }
         val identity = MiniAppIdentity.of(registration.id)
-        val loader = PackageLoader(webView.context.assets, identity, registration.packageRoot)
+        if (RemoteImages.of(registration.images) == null) {
+            return PortalOpening.Refused(Refusal.INVALID_IMAGE_REGISTRATION)
+        }
+        val loader = try {
+            PackageLoader(webView.context.assets, identity, registration.packageRoot, registration.images)
+        } catch (conflict: PackageLoader.ImageConflictException) {
+            return PortalOpening.Refused(Refusal.IMAGE_ROUTE_CONFLICT)
+        }
 
         val text = readManifest(webView, registration.packageRoot)
             ?: return PortalOpening.Refused(Refusal.MANIFEST_UNREADABLE)
