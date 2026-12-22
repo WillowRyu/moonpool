@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and merged into master, ADR 0039 accepted; T39 part 1 (iOS loader) verified and merged into local master, ADR 0040 accepted; T39 part 2 (iOS store gate) verified and merged into local master, ADR 0041 accepted; next T39 part 3 (iOS image routes), not started, waiting for the maintainer to ask for it.
+> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; next T39 part 3 (iOS image routes), not started, waiting for the maintainer to ask for it.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -287,9 +287,9 @@ T36–T38 sources were not touched and their verifiers still pass, as does
 afterwards, and the other simulators were left as they were.
 
 The maintainer answered "승인 커밋", which accepted ADR 0041, and later the same
-day "일단 master 에 합쳐만 둬": branch `feat/t39-ios-store-gate` is merged into
-local master by fast-forward. Master is 15 commits ahead of origin with this
-note. Pushing was not requested, and part 3 was not started. Everything the task
+day "일단 master 에 합쳐만 둬" and "푸시는 해둬": branch `feat/t39-ios-store-gate`
+is merged into master by fast-forward and pushed, together with T38 part 3 and
+T39 part 1. The branch stays local. Part 3 was not started. Everything the task
 had started is off, and its temporary apps are removed from the simulator.
 
 Open for the maintainer:
@@ -351,8 +351,8 @@ The maintainer answered "승인하고 커밋 하자": ADR 0040 is accepted, with
 readings of SPEC §8.3 (WebKit is the "platform URL parser", and refusing every
 symbolic link meets the containment rule), and part 1 is committed on branch
 `feat/t39-ios-local-loader`. Later the same day the maintainer answered "합치고
-시작하자": the branch is merged into local master by fast-forward (`b97bb3a`),
-which is ten commits ahead of origin. Pushing was not requested.
+시작하자": the branch is merged into master by fast-forward (`b97bb3a`). It was
+pushed with part 2.
 
 Open for the maintainer:
 
@@ -398,8 +398,8 @@ was booted for the task and shut down afterwards.
 
 The maintainer answered "승인으로 기록", then "master 에 합치고 다음단계
 진행하자": ADR 0039 is accepted, which completes T38, and branch
-`feat/t38-android-image-routes` is merged into master by fast-forward. Pushing
-was not requested.
+`feat/t38-android-image-routes` is merged into master by fast-forward. It was
+pushed with T39 part 2.
 
 Open for the maintainer: the OkHttp settings ADR 0027 accepted for the native
 service client (T42) leave the client certificate and the SOCKS password exposed
