@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "com.example.loader.broken",
+  "name": "Loader broken",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "protocolVersion": "0.2",
+  "permissions": []
+}

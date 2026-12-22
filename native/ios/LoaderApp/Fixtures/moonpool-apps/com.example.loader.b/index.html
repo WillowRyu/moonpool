@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Loader B</title></head>
+<body>
+<h1>Moonpool T39 &middot; B</h1>
+<script>
+  // IL11: B's store is separate from A's and persists across process restarts.
+  window.probe = () => {
+    const previous = localStorage.getItem('t39-owner');
+    localStorage.setItem('t39-owner', 'B');
+    return { origin: location.origin, previous };
+  };
+</script>
+</body>
+</html>

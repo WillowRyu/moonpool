@@ -2,15 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ManifestError, parseManifest } from '../src/index';
 
-// T38: the Android loader reads `moonpool.json` natively to select the app id and
-// entry. The same vectors run on the device; both sides must agree with this parser,
-// including which rule refuses an invalid manifest.
-const vectors = JSON.parse(
-  readFileSync(
-    new URL('../../../native/android/loader-app/src/main/assets/t38-vectors.json', import.meta.url),
-    'utf8',
-  ),
-) as {
+// The native loaders read `moonpool.json` themselves to select the app id and entry.
+// The same vectors run on the devices; every side must agree with this parser,
+// including which rule refuses an invalid manifest. Both platforms run T38's; T39
+// adds those where Swift's grapheme-based text handling could differ.
+interface Vectors {
   manifests: {
     name: string;
     text: string;
@@ -19,7 +15,12 @@ const vectors = JSON.parse(
     entry?: string;
     field?: string;
   }[];
-};
+}
+
+function read(path: string) {
+  const url = new URL(`../../../native/${path}`, import.meta.url);
+  return (JSON.parse(readFileSync(url, 'utf8')) as Vectors).manifests;
+}
 
 function outcome(text: string) {
   try {
@@ -33,8 +34,11 @@ function outcome(text: string) {
   }
 }
 
-describe('T38 manifest vectors agree with the shared parser (SPEC §7)', () => {
-  it.each(vectors.manifests)('$name', (vector) => {
+describe.each([
+  ['T38', 'android/loader-app/src/main/assets/t38-vectors.json'],
+  ['T39', 'ios/LoaderApp/Fixtures/t39-vectors.json'],
+])('%s manifest vectors agree with the shared parser (SPEC §7)', (_task, path) => {
+  it.each(read(path))('$name', (vector) => {
     const expected = vector.valid
       ? { valid: true, id: vector.id, entry: vector.entry }
       : { valid: false, field: vector.field };

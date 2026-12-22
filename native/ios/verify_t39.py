@@ -1,0 +1,446 @@
+"""Verify retained T39 loader reports against the README criteria IL01-IL14.
+
+Usage: python3 native/ios/verify_t39.py [results-directory]
+Reads loader-first.json and loader-repeat.json. Origins, store UUIDs, policies
+and file digests are recomputed here from the sources, not taken from the
+reports. What was sent comes from the fixture server's receipts.
+"""
+from collections import Counter
+from pathlib import Path
+import hashlib
+import json
+import re
+import sys
+import uuid
+
+ROOT = Path(__file__).resolve().parent
+FIXTURES = ROOT / 'LoaderApp/Fixtures'
+APPS = FIXTURES / 'moonpool-apps'
+SHARED = ROOT.parent / 'android/loader-app/src/main/assets/t38-vectors.json'
+VECTORS = json.loads((FIXTURES / 't39-vectors.json').read_text(encoding='utf-8'))
+T38 = json.loads(SHARED.read_text(encoding='utf-8'))
+ID = re.compile(r'[a-z0-9]+(\.[a-z0-9-]+)+')
+EMPTY = hashlib.sha256(b'').hexdigest()
+RULE = 'worker-src-none/1'
+A, B = 'com.example.loader.a', 'com.example.loader.b'
+HTML, TEXT, JSON_ = ('text/html; charset=utf-8', 'text/plain; charset=utf-8', 'application/json; charset=utf-8')
+PATHS = {'main': f'moonpool://{A}/index.html', 'served': f'moonpool://{A}/child.html',
+         'nested': f'moonpool://{A}/child.html', 'initialBlank': 'about:blank', 'initialSrcdoc': 'about:srcdoc',
+         'replacedBlank': 'about:blank', 'replacedSrcdoc': 'about:srcdoc'}
+CHANNELS = {'fetch': 'GET', 'xhr': 'GET', 'beacon': 'POST', 'events': 'GET', 'socket': 'GET', 'form': 'POST'}
+EMBEDDED = ['frameData', 'frameBlob', 'objectData', 'objectBlob', 'embedData', 'embedBlob']
+checks = 0
+
+
+def require(condition, label):
+    global checks
+    if not condition:
+        raise AssertionError(label)
+    checks += 1
+
+
+def origin(app_id):
+    return f'moonpool://{app_id}'
+
+
+def store_id(app_id):
+    """The first 16 bytes of a namespaced SHA-256, marked as an RFC 9562 version 8 UUID."""
+    data = bytearray(hashlib.sha256(f'moonpool-v1-{app_id}'.encode('ascii')).digest()[:16])
+    data[6] = data[6] & 0x0f | 0x80
+    data[8] = data[8] & 0x3f | 0x80
+    return str(uuid.UUID(bytes=bytes(data))).upper()
+
+
+def policy(app_id):
+    o = origin(app_id)
+    return f"frame-src {o}; worker-src 'none'; object-src 'none'; connect-src {o}; form-action {o}"
+
+
+def headers(app_id, media_type):
+    return {'Content-Type': media_type, 'Content-Security-Policy': policy(app_id), 'X-Content-Type-Options': 'nosniff'}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def record(app_id, **changes):
+    return {'id': app_id, 'origin': origin(app_id), 'store': store_id(app_id), 'rule': RULE} | changes
+
+
+def build(report, label):
+    """IL01: the reported build is the installed one, built clean from these sources."""
+    meta = report['buildMetadata']
+    for name, digest in meta['sources'].items():
+        require(sha(ROOT / name) == digest, f'{label} IL01 source {name}')
+    sources = {str(p.relative_to(ROOT)) for pattern in ['PortalWeb/Package.swift', 'PortalWeb/Sources/**/*.swift',
+                                                        'LoaderApp/*.swift', 'LoaderApp/Fixtures/**/*', '*t39*.py']
+               for p in ROOT.glob(pattern) if p.is_file()}
+    require(sources <= set(meta['sources']), label + ' IL01 every T39 source is recorded')
+    expected = {'moonpool-apps/' + str(p.relative_to(APPS)): sha(p) for p in APPS.rglob('*') if p.is_file()}
+    expected |= {'t39-vectors.json': sha(FIXTURES / 't39-vectors.json'), 't38-vectors.json': sha(SHARED)}
+    require(meta['packaged'] == expected, label + ' IL01 every fixture is packaged byte for byte')
+    require(report['installed'] == {'executable': meta['executableSha256'], 'packaged': meta['packaged']},
+            label + ' IL01 the installed app is the build')
+    require(meta['warnings'] == {'library': [], 'app': []}, label + ' IL01 no warnings')
+    require(meta['toolchain']['target'] == 'arm64-apple-ios17.0-simulator', label + ' IL01 deployment target')
+    device = report['device']
+    require(device['name'] == report['simulator'] == 'Moonpool C10 Retirement', label + ' IL01 owned simulator')
+    require((device['os'], device['model']) == ('26.4.1', 'iPhone18,1'), label + ' IL01 the claimed iOS version and model')
+    require('error' not in report and report['complete'] is True, label + ' IL01 every stage completed')
+    text = json.dumps(report)
+    require('/Users/' not in text and 'CoreSimulator' not in text, label + ' IL01 no path of the host computer')
+
+
+def identities(report, label):
+    """IL02: the mapping matches an independent computation and both platform parsers."""
+    ids = [v['id'] for v in T38['identities']] + VECTORS['identities']
+    require([e['id'] for e in report['identities']] == ids, label + ' IL02 every identity')
+    valid = [i for i in ids if ID.fullmatch(i)]
+    require(valid and len(valid) < len(ids), label + ' IL02 valid and invalid ids')
+    for entry in report['identities']:
+        name = f"{label} IL02 {entry['id'][:40]!r}"
+        if entry['id'] not in valid:
+            require(entry == {'id': entry['id'], 'valid': False}, name + ' refused')
+            continue
+        require(entry == {'id': entry['id'], 'valid': True, 'origin': origin(entry['id']), 'store': store_id(entry['id']),
+                          'foundation': f"moonpool|{entry['id']}|nil|nil|/"}, name + ' mapping')
+    stores = [e['store'] for e in report['identities'] if e['valid']]
+    require(len(stores) == len(set(stores)), label + ' IL02 distinct ids have distinct stores')
+
+    unusual = [i for i in valid if i not in (A, B)]
+    require([e['id'] for e in report['origins']] == unusual, label + ' IL02 every unusual id opened')
+    for entry in report['origins']:
+        name = f"{label} IL02 {entry['id'][:40]!r}"
+        require(entry['page'] == {'locationOrigin': origin(entry['id']), 'selfOrigin': origin(entry['id']),
+                                  'fetch': 200}, name + ' page origin')
+        require(entry['store'] == store_id(entry['id']), name + ' store')
+
+
+def manifests(report, label):
+    """IL03: native reading agrees with the vectors the TS parser and Android also pass."""
+    vectors = T38['manifests'] + VECTORS['manifests']
+    require(len(report['manifests']) == len(vectors), label + ' IL03 every manifest')
+    unrepresentable = 0
+    for vector, entry in zip(vectors, report['manifests']):
+        if not vector['valid']:
+            expected = {'valid': False, 'field': vector['field']}
+        elif any(0xd800 <= ord(c) <= 0xdfff for c in vector['entry']):
+            unrepresentable += 1
+            expected = {'valid': False, 'field': 'unrepresentable'}
+        else:
+            expected = {'valid': True, 'id': vector['id'], 'entry': vector['entry']}
+        require(entry == {'name': vector['name']} | expected, f"{label} IL03 {vector['name']}")
+    require(unrepresentable == 1, label + ' IL03 one entry has an unpaired surrogate')
+
+
+def store_binding(report, label, run):
+    """IL04: binding order, refusals of unverifiable stores, and nothing changed by a refusal."""
+    model = report['registryModel']
+    app = 'com.example.loader.model'
+    events = [f'record {store_id(app)}', f'create {store_id(app)}']
+    require(model['createThenVerify'] == {'outcomes': ['created', 'verified'], 'events': events, 'records': 1},
+            label + ' IL04 record before store, then verify')
+    require(model['failedWrite'] == {'outcomes': ['notRecorded'], 'events': [], 'records': 0},
+            label + ' IL04 a failed write creates no store')
+    require(model['notListed'] == {'outcomes': ['storeUnavailable', 'storeMissing'], 'events': events, 'records': 1},
+            label + ' IL04 a store that never appears is not used')
+    require(model['simultaneous'] == {'outcomes': ['created', 'verified'], 'events': events, 'records': 1},
+            label + ' IL04 two simultaneous first openings')
+
+    def case(app_id):
+        return f'com.example.loader.{app_id}'
+
+    zero = '00000000-0000-0000-0000-000000000000'
+    broken = {
+        'orphanStore': ('unverifiedStore', [], case('orphan'), True),
+        'missingStore': ('storeMissing', [record(case('lost'))], case('lost'), False),
+        'otherStore': ('bindingConflict', [record(case('moved'), store=zero)], case('moved'), False),
+        'otherOrigin': ('bindingConflict', [record(case('rekeyed'), origin='moonpool://com.example.old')],
+                        case('rekeyed'), True),
+        'duplicateRecord': ('bindingConflict', [record(case('twice')), record(case('twice'))], case('twice'), True),
+        'foreignOwner': ('bindingConflict', [record(case('usurper'), store=store_id(case('owned')))],
+                         case('owned'), True),
+        'otherRule': ('storeIneligible', [record(case('ruleless'), rule='')], case('ruleless'), True),
+        'corruptRecords': ('recordsUnreadable', None, case('corrupt'), False),
+        'unwritableRecords': ('notRecorded', [], case('unwritable'), False),
+        'unreadableFolder': ('notRecorded', [], case('unreadable'), False),
+    }
+    require(sorted(report['registry']) == sorted(broken), label + ' IL04 every broken binding')
+    for name, (outcome, records, app_id, exists) in broken.items():
+        entry = report['registry'][name]
+        state = {'records': records, 'storeListed': exists}
+        require(entry['outcome'] == outcome, f'{label} IL04 {name} refused as {outcome}')
+        require(entry['id'] == app_id and entry['before'] == state and entry['after'] == state,
+                f'{label} IL04 {name} set up as intended and left unchanged')
+        require(entry['fileUnchanged'] is True and entry['otherStoresChanged'] is False,
+                f'{label} IL04 {name} touched neither the record file nor any store')
+
+    refusals = {'invalidId': 'invalidID', 'missingRoot': 'invalidPackageRoot', 'fileRoot': 'invalidPackageRoot',
+                'remoteRoot': 'invalidPackageRoot', 'missingManifest': 'manifestUnreadable',
+                'outsideManifest': 'manifestUnreadable', 'notUtf8Manifest': 'manifestUnreadable',
+                'invalidManifest': 'manifestInvalid', 'foreignManifest': 'manifestMismatch',
+                'unrepresentableEntry': 'entryUnrepresentable'}
+    require(report['refusals'] == {name: {'outcome': outcome, 'recorded': False, 'storeListed': False}
+                                   for name, outcome in refusals.items()}, label + ' IL04 refused before binding')
+
+    created = run == 'first'
+    portals = report['portals']
+    for name, app_id, new in [('a', A, created), ('b', B, created), ('aAgain', A, False)]:
+        portal = portals[name]
+        require(portal['created'] is new, f'{label} IL04 {name} {"created" if new else "verified"} its binding')
+        require(portal['store'] == store_id(app_id) and portal['persistent'] is True,
+                f'{label} IL04 {name} runs on its own persistent store')
+    require(portals['aAgain']['page']['stored'] == 'A', label + ' IL04 a second Portal shares A data')
+    require(report['excludedFromBackup'] == {'records': False, 'storeFolder': False},
+            label + ' IL04 neither the record file nor the store folder is excluded from backups')
+    opened = [e['id'] for e in report['origins']] + [A, B, case('big'), case('during')]
+    require(report['records'] == [record(i) for i in opened], label + ' IL04 one durable record per opened app')
+
+
+def loader(report, label):
+    """IL05: each direct loader vector."""
+    require(len(report['loader']) == len(VECTORS['loader']), label + ' IL05 every loader case')
+    for vector, entry in zip(VECTORS['loader'], report['loader']):
+        name = f"{label} IL05 {vector['name']}"
+        app_id = VECTORS['apps'][vector['loader']]['id']
+        body = vector.get('body')
+        require(entry == {'name': vector['name'], 'status': vector['status'],
+                          'headers': headers(app_id, vector.get('type', TEXT)),
+                          'bodySha256': sha(APPS / body) if body else EMPTY}, name)
+
+
+def pages(report, label, run):
+    """IL06-IL11: Portals A and B in real WebViews, and A's page without the policy header."""
+    a, b, again, control = (report['portals'][name] for name in ['a', 'b', 'aAgain', 'control'])
+    page, open_page = a['page'], control['page']
+    oa, ob = origin(A), origin(B)
+    guarded, unrestricted = (report['fixture'][name] for name in ['guarded', 'control'])
+    remote = guarded['origin']
+
+    # IL06: the normalized entry loads at the exact origin.
+    for name, portal, o in [('A', a, oa), ('B', b, ob), ('second A', again, oa)]:
+        require(portal['entryURL'] == portal['url'] == f'{o}/index.html', f'{label} IL06 {name} entry URL')
+        require(portal['page']['origin'] == o, f'{label} IL06 {name} page origin')
+        require([r for r in portal['responses'] if r['main']] == [{'url': f'{o}/index.html', 'main': True}],
+                f'{label} IL06 {name} main response')
+        require(portal['mainFailures'] == [], f'{label} IL06 {name} no main-frame failure')
+    require(page['secure'] is open_page['secure'] is True, label + ' IL06 a secure context')
+    require(open_page['origin'] == oa and [r for r in control['responses'] if r['main']] == [{'url': f'{oa}/index.html', 'main': True}],
+            label + ' IL06 the control page is the same document')
+
+    # IL07: requests made by the page reach the same loader.
+    served = {'hello': ('data/hello.json', JSON_, 'data/hello.json'), 'head': ('index.html', HTML, None),
+              'space': ('files/space%20name.txt', TEXT, 'files/space name.txt'),
+              'unicode': ('files/%ED%95%9C%EA%B8%80.txt', TEXT, 'files/한글.txt'),
+              'percent': ('files/100%25.txt', TEXT, 'files/100%.txt'),
+              'decodedOnce': ('files/a%252Fb.txt', TEXT, 'files/a%2Fb.txt')}
+    refused = {'post': ('/data/hello.json', 405), 'missing': ('/missing.html', 404), 'wrongCase': ('/INDEX.HTML', 404),
+               'directory': ('/nested/', 404), 'origin': ('', 404), 'decodedSlash': ('/files/a%2Fb.txt', 400),
+               'decodedBackslash': ('/files/a%5Cb.txt', 400), 'rawBackslash': ('/files/a\\b.txt', 400),
+               'malformedEscape': ('/files/%zz.txt', 400), 'malformedPercent': ('/files/100%.txt', 400),
+               'truncatedEscape': ('/files/%4', 400),
+               # The URL parser removes dot segments before the request, so it stays inside the root.
+               'dotSegments': ('/outside.txt', 404), 'unsupported': ('/files/noext', 415)}
+    fetches = page['fetches']
+    require(sorted(fetches) == sorted([*served, *refused]), label + ' IL07 every fetch')
+    for name, (path, media_type, file) in served.items():
+        require(fetches[name] == {'outcome': 'response', 'url': f'{oa}/{path}', 'status': 200, 'type': media_type,
+                                  'policy': policy(A), 'sha256': sha(APPS / A / file) if file else EMPTY},
+                f'{label} IL07 {name}')
+    for name, (path, status) in refused.items():
+        require(fetches[name] == {'outcome': 'response', 'url': oa + path, 'status': status, 'type': TEXT,
+                                  'policy': policy(A), 'sha256': EMPTY}, f'{label} IL07 {name} answered {status}')
+    require(open_page['fetches'] == {name: result | {'policy': None} for name, result in fetches.items()},
+            label + ' IL07 the control differs only in the policy')
+    require({path['charset'] for one in [page, open_page] for path in one['paths'].values()} == {'UTF-8'},
+            label + ' IL07 a document without an encoding is UTF-8')
+
+    # IL08: these are all the requests the loaders received, each with their answer.
+    foreign = {'otherApp': f'{ob}/control.png', 'uppercaseHost': 'moonpool://COM.example.loader.a/control.png',
+               'port': f'{oa}:80/control.png', 'userInformation': f'moonpool://user@{A}/control.png',
+               'trailingDot': f'{oa}./control.png', 'escapedHost': 'moonpool://com.example.loader.%61/control.png',
+               'longerHost': f'{oa}bc/control.png', 'noAuthority': 'moonpool:///control.png',
+               'noSlashes': 'moonpool:control.png'}
+    methods = {'head': 'HEAD', 'post': 'POST'}
+    opening = Counter((method, f'{oa}/{path}', 200) for method, path in [
+        ('GET', 'index.html'), ('GET', 'probe.js'), ('GET', 'nested/deep/style.css')])
+    expected = opening + Counter(
+        [(methods.get(name, 'GET'), f'{oa}/{path}', 200) for name, (path, *_) in served.items()]
+        + [(methods.get(name, 'GET'), oa + path, status) for name, (path, status) in refused.items()]
+        + [('GET', url, 403) for url in foreign.values()]
+        + [('GET', f'{oa}/{path}', 200) for path in ['control.png', 'frame.html'] + 4 * ['child.html']])
+    unguarded = expected + Counter([('GET', f'{oa}/worker.js', 200), ('GET', f'{oa}/shared.js', 200),
+                                    ('GET', f'{ob}/index.html', 403)])
+    for name, portal, requests in [('A', a, expected), ('B', b, Counter([('GET', f'{ob}/index.html', 200)])),
+                                   ('second A', again, opening), ('control', control, unguarded)]:
+        require(Counter((r['method'], r['url'], r['status']) for r in portal['requests']) == requests,
+                f'{label} IL08 {name} exact requests and answers')
+    images = {'own': 'load', 'remote': 'load', 'file': 'error'} | dict.fromkeys(foreign, 'error')
+    require(page['images'] == open_page['images'] == images, label + ' IL08 only the own and the remote image loaded')
+    require(page['fileFetch'] == open_page['fileFetch'] == {'outcome': 'error', 'name': 'TypeError'},
+            label + ' IL08 file: fetch')
+
+    # IL09: frames stay on the exact origin and no worker starts.
+    own = [f'{oa}/index.html', f'{oa}/frame.html', *4 * [f'{oa}/child.html']]
+    require(Counter(r['url'] for r in a['responses']) == Counter(own), label + ' IL09 only own documents loaded')
+    documents = Counter(re.sub(r'^(data:|blob:moonpool://[^/]+/).*', r'\1', r['url']) for r in control['responses'])
+    require(documents == Counter(own + 3 * ['data:'] + 3 * [f'blob:{oa}/'] + [
+        f'{ob}/index.html', unrestricted['origin'] + '/frame.html?page=control',
+        *(f"{unrestricted['origin']}/form?page=control&path={tag}" for tag in PATHS)]),
+        label + ' IL09 the control loaded every other document but the file: one')
+    worker = {'directive': 'worker-src', 'blocked': f'{oa}/worker.js'}
+    for kind in ['frame', 'srcdoc']:
+        frame = {'kind': kind, 'sender': oa, 'origin': oa}
+        require(page['frames'][kind] == frame | {'worker': 'error', 'violations': [worker]},
+                f'{label} IL09 {kind} runs at the exact origin without a worker')
+        require(open_page['frames'][kind] == frame | {'worker': 'ran', 'violations': []},
+                f'{label} IL09 {kind} worker runs without the policy')
+    for kind in EMBEDDED:
+        require(page['frames'][kind] is None, f'{label} IL09 {kind} never ran')
+        # A blob: document would even have run at the app's own origin.
+        require(open_page['frames'][kind] == {'kind': kind, 'sender': oa if 'Blob' in kind else 'null'},
+                f'{label} IL09 {kind} runs without the policy')
+    require(page['workers'] == {'dedicated': 'error', 'shared': 'error', 'service': 'undefined'},
+            label + ' IL09 workers refused')
+    require(open_page['workers'] == {'dedicated': 'ran', 'shared': 'ran', 'service': 'undefined'},
+            label + ' IL09 workers run without the policy')
+
+    # IL10: no refused channel reached the fixture, and all of them do without the policy.
+    def refusals(tag):
+        target = {channel: f'{remote}/{channel}?page=a&path={tag}' for channel in CHANNELS}
+        target['socket'] = target['socket'].replace('http', 'ws', 1)
+        return [('form-action' if channel == 'form' else 'connect-src', url) for channel, url in target.items()]
+
+    def reported(violations):
+        require(all(v['disposition'] == 'enforce' for v in violations), label + ' IL10 every refusal is enforced')
+        return Counter((v['directive'], v['blocked']) for v in violations)
+
+    own_socket = ('connect-src', f'ws://{A}/socket')
+    require(reported(page['violations']) == Counter(
+        [('frame-src', blocked) for blocked in ['data', 'blob', remote, ob]] + 2 * [('object-src', 'data')]
+        + 2 * [('object-src', 'blob')] + [('worker-src', f'{oa}/worker.js'), ('worker-src', f'{oa}/shared.js')]
+        + [('connect-src', 'file'), own_socket] + refusals('main')), label + ' IL09 IL10 exact refusals of the main document')
+    require(open_page['violations'] == [] and open_page['ownWebSocket'] == 'created',
+            label + ' IL10 the control has no policy')
+    require(remote != unrestricted['origin'] and guarded['receipts'] == [{'method': 'GET', 'path': '/control.png?page=a'}],
+            label + ' IL10 the fixture received only the image control from A')
+    require(guarded['connections'] == 1, label + ' IL10 A made no other connection to it')
+    require(Counter((r['method'], r['path']) for r in unrestricted['receipts']) == Counter(
+        [('GET', '/control.png?page=control'), ('GET', '/frame.html?page=control')]
+        + [(method, f'/{channel}?page=control&path={tag}') for tag in PATHS for channel, method in CHANNELS.items()]),
+        label + ' IL10 every channel of every path is received without the policy')
+    require(page['ownWebSocket'] == 'SecurityError', label + ' IL10 a WebSocket to the own id is refused')
+    require(sorted(page['paths']) == sorted(open_page['paths']) == sorted(PATHS), label + ' IL10 all seven document paths ran')
+    for tag, url in PATHS.items():
+        path, open_path = page['paths'][tag], open_page['paths'][tag]
+        for name, one in [('', path), (' control', open_path)]:
+            require(one['url'] == url and one['origin'] == oa, f'{label} IL10 {tag}{name} document at the exact origin')
+        # Only the receipts tell whether a request left. sendBeacon reports success although the beacon
+        # was refused, and the control's requests fail in the page although the server received them.
+        results = ['fetch', 'xhr', 'beacon', 'eventSource', 'webSocket']
+        require([path[channel] for channel in results] == ['TypeError', 'error', True, 'SecurityError', 'SecurityError'],
+                f'{label} IL10 {tag} outcomes')
+        require([open_path[channel] for channel in results] == ['TypeError', 'error', True, 'error', 'error'],
+                f'{label} IL10 {tag} control outcomes')
+        require(reported(path['violations']) == Counter(refusals(tag) + [own_socket] * (tag == 'main')),
+                f'{label} IL10 {tag} exact refusals')
+        require(open_path['violations'] == [], f'{label} IL10 {tag} control has no policy')
+
+    # IL11: each store keeps its own data across the restart.
+    require(page['storage'] == {'previous': None if run == 'first' else 'A'}, label + ' IL11 A storage')
+    require(b['page']['previous'] == (None if run == 'first' else 'B'), label + ' IL11 B storage')
+    require(open_page['storage'] == {'previous': None}, label + ' IL11 the same origin in another store sees none of it')
+
+
+def files(report, label):
+    """IL12: what is read is always a file of the package itself."""
+    inside, secret = (hashlib.sha256(t).hexdigest() for t in [b'inside the package', b'outside the package'])
+    served = ['real', 'decomposedName', 'rootThroughLink', 'replacedRoot']
+    missing = ['linkInside', 'linkedDirectoryInside', 'linkThroughExistingDirectory', 'linkThroughMissingDirectory',
+               'linkOutside', 'absoluteLinkOutside', 'linkedDirectoryOutside', 'linkToSiblingPrefix', 'chainOutside',
+               'danglingLink', 'loop', 'fifo', 'directoryNamedLikeAFile', 'unreadable']
+    require(report['files']['outsideReadable'] == secret, label + ' IL12 the outside file is readable by the app')
+    require(sorted(report['files']['cases']) == sorted(served + missing), label + ' IL12 every case')
+    for name, outcome in report['files']['cases'].items():
+        expected = (200, inside) if name in served else (404, EMPTY)
+        require((outcome['status'], outcome['bodySha256']) == expected, f'{label} IL12 {name} answered {expected[0]}')
+    race = report['files']['race']
+    require(race['leaked'] == 0 and race['other'] == 0, label + ' IL12 no outside bytes while names are exchanged')
+    require(race['served'] >= 20 and race['refused'] >= 20, label + ' IL12 the race met both the files and the links')
+    require(report['files']['hardLink'] == {'requests': 5000, 'served': 5000},
+            label + ' IL12 a second name outside does not hide a package file')
+    require(report['files']['noDescriptorLeft'] == {'existing': 503, 'missing': 503},
+            label + ' IL12 a lack of descriptors is not a missing file')
+
+
+def scheme_tasks(report, label):
+    """IL13: nothing reaches a task after it stopped, and reading ends with the Portal."""
+    direct = report['tasks']['direct']
+    require(direct['finished'] == ['response 200', 'data', 'finish'], label + ' IL13 a complete task')
+    require(direct['head'] == ['response 200', 'finish'], label + ' IL13 a complete task without a body')
+    require(direct['stoppedBeforeResponse'] == [], label + ' IL13 stopped before the response')
+    require(direct['stoppedInResponse'] == ['response 200'], label + ' IL13 stopped by its response')
+    require(direct['stoppedInData'] == ['response 200', 'data'], label + ' IL13 stopped by its first chunk')
+    cancelled = 'fail NSURLErrorDomain -999'
+    require(direct['waiting'] == [[]] * 3, label + ' IL13 requests after 16 unfinished ones wait')
+    require(direct['waited'] == [direct['finished']] * 3, label + ' IL13 waiting requests are answered later')
+    require(direct['stillReading'] == 15 and direct['finishedInOrder'] == [0, 1, 2],
+            label + ' IL13 the longest waiting request is next')
+    require(direct['stoppedWhileWaiting'] == [], label + ' IL13 stopped while it waited')
+    require(direct['keptAfterStop'] is False, label + ' IL13 a request stopped while it waited is released at once')
+    require(direct['closed'] == ['response 200', 'data', cancelled], label + ' IL13 closing fails a running task once')
+    require(direct['closedWhileWaiting'] == [cancelled], label + ' IL13 closing fails a waiting task once')
+    require(direct['startedAfterClose'] == [cancelled], label + ' IL13 a closed Portal reads nothing')
+
+    for name, page in [('aborted', 'AbortError'), ('closed', 'TypeError'), ('released', None)]:
+        entry = report['tasks'][name]
+        require(entry['page'] == page, f'{label} IL13 {name} page outcome')
+        require(entry['chunksInFile'] == 2048 and 1 <= entry['chunks'] < 2048, f'{label} IL13 {name} ended while reading')
+        require(entry['callsAfterEnd'] == 0, f'{label} IL13 {name} no later call')
+        require(entry['openDescriptors'] == 0, f'{label} IL13 {name} file closed')
+    require(report['tasks']['aborted']['ending'] == 'stop', label + ' IL13 WebKit stopped the aborted task')
+    require(report['tasks']['closed']['ending'] == cancelled, label + ' IL13 closing failed the task')
+    require(report['tasks']['released']['ending'] == 'none' and report['tasks']['released']['unfinished'] == 20,
+            label + ' IL13 nobody ended the tasks of the released WebView')
+    for name in ['closed', 'released']:
+        require(report['tasks'][name]['deallocated'] == {'handler': True, 'webView': True, 'portal': True},
+                f'{label} IL13 {name} released everything')
+
+
+def shared_resources(report, label, run):
+    """IL14: neither a page nor a package takes from the host what other apps need."""
+    flood = report['shared']['flood']
+    require(flood['unfinishedAtOpening'] > 100, label + ' IL14 the page has many requests at once')
+    require(2 <= flood['mostOpenFiles'] <= 16, label + ' IL14 at most 16 files are open at once')
+    require(flood['answers'] == {f'200 {300 << 10}': 1000}, label + ' IL14 every request got the whole file')
+    require(flood['otherApp'] == ('created' if run == 'first' else 'verified') and flood['unfinishedAfterOpening'] > 0,
+            label + ' IL14 another app opened meanwhile')
+    manifest = report['shared']['largeManifest']
+    require(manifest['outcome'] == 'manifestMismatch' and manifest['milliseconds'] >= 100,
+            label + ' IL14 a manifest that takes long to read')
+    require(manifest['longestPause'] < manifest['milliseconds'] / 2, label + ' IL14 the main actor ran meanwhile')
+
+
+def main():
+    directory = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'results'
+    reports = {run: json.loads((directory / f'loader-{run}.json').read_text(encoding='utf-8'))
+               for run in ['first', 'repeat']}
+    for run, report in reports.items():
+        label = f'loader/{run}'
+        require(report['run'] == run, label + ' run')
+        build(report, label)
+        identities(report, label)
+        manifests(report, label)
+        store_binding(report, label, run)
+        loader(report, label)
+        pages(report, label, run)
+        files(report, label)
+        scheme_tasks(report, label)
+        shared_resources(report, label, run)
+    require(reports['first']['buildMetadata'] == reports['repeat']['buildMetadata'], 'IL01 both runs used one build')
+    print(f'T39 part 1 loader: {checks} checks passed.')
+
+
+if __name__ == '__main__':
+    main()

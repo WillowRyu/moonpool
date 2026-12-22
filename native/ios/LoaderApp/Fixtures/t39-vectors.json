@@ -1,0 +1,625 @@
+{
+  "description": "T39 loader vectors for the iOS reference loader (SPEC \u00a77, \u00a78, \u00a78.3). Expected values are derived from the specification, not from the implementation. They add to the identities and manifests shared with t38-vectors.json. Swift compares and splits text by grapheme cluster, so some of them put a combining mark after a character that matters. `url` is raw text as WebKit hands it over; `body` names the packaged file with the expected bytes.",
+  "apps": {
+    "a": {
+      "id": "com.example.loader.a",
+      "root": "com.example.loader.a"
+    },
+    "b": {
+      "id": "com.example.loader.b",
+      "root": "com.example.loader.b"
+    }
+  },
+  "identities": [
+    "com.app-",
+    "com.xn--",
+    "0.0.0.1",
+    "127.0.0.1",
+    "com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b",
+    "abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z",
+    "com.example.",
+    "com.example:443",
+    "com.%61",
+    "com.example/a",
+    " com.example",
+    "com.example_a",
+    "com.example\u0301",
+    "com.example\u200d.a"
+  ],
+  "manifests": [
+    {
+      "name": "combining mark after a separator",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"pages/\\u0301x/../../index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "pages/\u0301x/../../index.html"
+    },
+    {
+      "name": "combining mark after a dot segment",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"pages/..\\u0301/index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "pages/..\u0301/index.html"
+    },
+    {
+      "name": "supplementary-plane character",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"files/\\ud83d\\ude00.txt\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": true,
+      "id": "com.example.loader.a",
+      "entry": "files/\ud83d\ude00.txt"
+    },
+    {
+      "name": "traversal before a combining mark",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"../\\u0301index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "leading slash before a combining mark",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"/\\u0301index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "backslash before a combining mark",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"a\\\\\\u0301.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "percent before a combining mark",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"a%\\u0301.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "question mark before a combining mark",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"index.html?\\u0301x\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "CR LF inside",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example.loader.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"index\\r\\n.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "entry"
+    },
+    {
+      "name": "id with a combining mark",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example\\u0301\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    },
+    {
+      "name": "id with a zero-width joiner",
+      "text": "{\"manifestVersion\": 1, \"id\": \"com.example\\u200d.a\", \"name\": \"Loader\", \"version\": \"1.0.0\", \"entry\": \"index.html\", \"protocolVersion\": \"0.2\", \"permissions\": []}",
+      "valid": false,
+      "field": "id"
+    }
+  ],
+  "loader": [
+    {
+      "name": "entry",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/index.html",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "body": "com.example.loader.a/index.html"
+    },
+    {
+      "name": "entry HEAD omits the body",
+      "loader": "a",
+      "method": "HEAD",
+      "url": "moonpool://com.example.loader.a/index.html",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "body": null
+    },
+    {
+      "name": "POST refused",
+      "loader": "a",
+      "method": "POST",
+      "url": "moonpool://com.example.loader.a/index.html",
+      "status": 405
+    },
+    {
+      "name": "OPTIONS refused",
+      "loader": "a",
+      "method": "OPTIONS",
+      "url": "moonpool://com.example.loader.a/index.html",
+      "status": 405
+    },
+    {
+      "name": "root directory, no index",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/",
+      "status": 404
+    },
+    {
+      "name": "origin without a path",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a",
+      "status": 404
+    },
+    {
+      "name": "origin with only a query",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a?x=/index.html",
+      "status": 404
+    },
+    {
+      "name": "origin with only a fragment",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a#/index.html",
+      "status": 404
+    },
+    {
+      "name": "directory with slash",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/nested/",
+      "status": 404
+    },
+    {
+      "name": "directory without slash",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/nested",
+      "status": 404
+    },
+    {
+      "name": "missing file",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/missing.html",
+      "status": 404
+    },
+    {
+      "name": "a file used as a directory",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/index.html/child.html",
+      "status": 404
+    },
+    {
+      "name": "trailing slash after a file",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/index.html/",
+      "status": 404
+    },
+    {
+      "name": "wrong case",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/INDEX.HTML",
+      "status": 404
+    },
+    {
+      "name": "nested file",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/nested/deep/style.css",
+      "status": 200,
+      "type": "text/css; charset=utf-8",
+      "body": "com.example.loader.a/nested/deep/style.css"
+    },
+    {
+      "name": "empty segments",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a//nested//deep/style.css",
+      "status": 200,
+      "type": "text/css; charset=utf-8",
+      "body": "com.example.loader.a/nested/deep/style.css"
+    },
+    {
+      "name": "script",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/probe.js",
+      "status": 200,
+      "type": "text/javascript; charset=utf-8",
+      "body": "com.example.loader.a/probe.js"
+    },
+    {
+      "name": "image",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/control.png",
+      "status": 200,
+      "type": "image/png",
+      "body": "com.example.loader.a/control.png"
+    },
+    {
+      "name": "space",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/space%20name.txt",
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "body": "com.example.loader.a/files/space name.txt"
+    },
+    {
+      "name": "Unicode",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%ED%95%9C%EA%B8%80.txt",
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "body": "com.example.loader.a/files/\ud55c\uae00.txt"
+    },
+    {
+      "name": "literal Unicode in the encoded path",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/\ud55c\uae00.txt",
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "body": "com.example.loader.a/files/\ud55c\uae00.txt"
+    },
+    {
+      "name": "literal percent",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/100%25.txt",
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "body": "com.example.loader.a/files/100%.txt"
+    },
+    {
+      "name": "decoded once",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/a%252Fb.txt",
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "body": "com.example.loader.a/files/a%2Fb.txt"
+    },
+    {
+      "name": "query and fragment ignored",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/data/hello.json?x=../../outside.txt#frag",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "body": "com.example.loader.a/data/hello.json"
+    },
+    {
+      "name": "question mark inside the fragment",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/data/hello.json#frag?x=/../outside.txt",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "body": "com.example.loader.a/data/hello.json"
+    },
+    {
+      "name": "dot segment inside the root",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%2e%2e/index.html",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "body": "com.example.loader.a/index.html"
+    },
+    {
+      "name": "decoded slash",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/a%2Fb.txt",
+      "status": 400
+    },
+    {
+      "name": "decoded backslash",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/a%5Cb.txt",
+      "status": 400
+    },
+    {
+      "name": "raw backslash",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/a\\b.txt",
+      "status": 400
+    },
+    {
+      "name": "malformed escape",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%zz.txt",
+      "status": 400
+    },
+    {
+      "name": "malformed percent of a real file",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/100%.txt",
+      "status": 400
+    },
+    {
+      "name": "truncated escape",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%4",
+      "status": 400
+    },
+    {
+      "name": "lone percent at the end",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%",
+      "status": 400
+    },
+    {
+      "name": "signed escape digits",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%+1.txt",
+      "status": 400
+    },
+    {
+      "name": "invalid UTF-8",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%E4.txt",
+      "status": 400
+    },
+    {
+      "name": "overlong UTF-8",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%C0%AF.txt",
+      "status": 400
+    },
+    {
+      "name": "encoded surrogate",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%ED%A0%80.txt",
+      "status": 400
+    },
+    {
+      "name": "NUL",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%00.txt",
+      "status": 400
+    },
+    {
+      "name": "NUL before a real extension",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/index.html%00.txt",
+      "status": 400
+    },
+    {
+      "name": "DEL",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%7F.txt",
+      "status": 400
+    },
+    {
+      "name": "C1 control",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/%C2%85.txt",
+      "status": 400
+    },
+    {
+      "name": "traversal above the root",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/%2e%2e/outside.txt",
+      "status": 403
+    },
+    {
+      "name": "traversal to a sibling package",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/%2e%2e/com.example.loader.a-sibling/leak.txt",
+      "status": 403
+    },
+    {
+      "name": "traversal into another app",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/%2e%2e/com.example.loader.b/index.html",
+      "status": 403
+    },
+    {
+      "name": "traversal above the root and back",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/%2e%2e/com.example.loader.a/index.html",
+      "status": 403
+    },
+    {
+      "name": "traversal before a combining mark",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/../\u0301x",
+      "status": 403
+    },
+    {
+      "name": "backslash before a combining mark",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/a\\\u0301b.txt",
+      "status": 400
+    },
+    {
+      "name": "query before a combining mark",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/data/hello.json?\u0301x",
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "body": "com.example.loader.a/data/hello.json"
+    },
+    {
+      "name": "unsupported type",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/noext",
+      "status": 415
+    },
+    {
+      "name": "unsupported extension",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/files/data.bin",
+      "status": 415
+    },
+    {
+      "name": "another app origin",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.b/index.html",
+      "status": 403
+    },
+    {
+      "name": "another app origin outranks the method",
+      "loader": "a",
+      "method": "POST",
+      "url": "moonpool://com.example.loader.b/index.html",
+      "status": 403
+    },
+    {
+      "name": "wrong scheme",
+      "loader": "a",
+      "method": "GET",
+      "url": "https://com.example.loader.a/index.html",
+      "status": 403
+    },
+    {
+      "name": "uppercase scheme",
+      "loader": "a",
+      "method": "GET",
+      "url": "MOONPOOL://com.example.loader.a/index.html",
+      "status": 403
+    },
+    {
+      "name": "wrong port",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a:80/index.html",
+      "status": 403
+    },
+    {
+      "name": "empty port",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a:/index.html",
+      "status": 403
+    },
+    {
+      "name": "user information",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://user@com.example.loader.a/index.html",
+      "status": 403
+    },
+    {
+      "name": "the app id as user information",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a@com.example.loader.b/index.html",
+      "status": 403
+    },
+    {
+      "name": "uppercase host",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://COM.example.loader.a/index.html",
+      "status": 403
+    },
+    {
+      "name": "escaped host",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.%61/index.html",
+      "status": 403
+    },
+    {
+      "name": "trailing-dot host",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a./index.html",
+      "status": 403
+    },
+    {
+      "name": "combining mark after the host",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a\u0301/index.html",
+      "status": 403
+    },
+    {
+      "name": "longer host",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.abc/index.html",
+      "status": 403
+    },
+    {
+      "name": "backslash after the host",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a\\index.html",
+      "status": 403
+    },
+    {
+      "name": "no authority",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool:///index.html",
+      "status": 403
+    },
+    {
+      "name": "no slashes",
+      "loader": "a",
+      "method": "GET",
+      "url": "moonpool:index.html",
+      "status": 403
+    },
+    {
+      "name": "file URL",
+      "loader": "a",
+      "method": "GET",
+      "url": "file:///index.html",
+      "status": 403
+    },
+    {
+      "name": "empty URL",
+      "loader": "a",
+      "method": "GET",
+      "url": "",
+      "status": 403
+    },
+    {
+      "name": "B entry",
+      "loader": "b",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.b/index.html",
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "body": "com.example.loader.b/index.html"
+    },
+    {
+      "name": "A origin from B",
+      "loader": "b",
+      "method": "GET",
+      "url": "moonpool://com.example.loader.a/index.html",
+      "status": 403
+    }
+  ]
+}

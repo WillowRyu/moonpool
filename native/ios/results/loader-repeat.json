@@ -1,0 +1,3658 @@
+{
+  "complete": true,
+  "device": {
+    "model": "iPhone18,1",
+    "name": "Moonpool C10 Retirement",
+    "os": "26.4.1"
+  },
+  "excludedFromBackup": {
+    "records": false,
+    "storeFolder": false
+  },
+  "files": {
+    "cases": {
+      "absoluteLinkOutside": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "chainOutside": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "danglingLink": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "decomposedName": {
+        "bodySha256": "ec16c57567b1cb552e2e8d9774eaa1b2cdb3083665dd26f27d05d074ab55dca0",
+        "status": 200
+      },
+      "directoryNamedLikeAFile": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "fifo": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "linkedDirectoryInside": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "linkedDirectoryOutside": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "linkInside": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "linkOutside": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "linkThroughExistingDirectory": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "linkThroughMissingDirectory": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "linkToSiblingPrefix": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "loop": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      },
+      "real": {
+        "bodySha256": "ec16c57567b1cb552e2e8d9774eaa1b2cdb3083665dd26f27d05d074ab55dca0",
+        "status": 200
+      },
+      "replacedRoot": {
+        "bodySha256": "ec16c57567b1cb552e2e8d9774eaa1b2cdb3083665dd26f27d05d074ab55dca0",
+        "status": 200
+      },
+      "rootThroughLink": {
+        "bodySha256": "ec16c57567b1cb552e2e8d9774eaa1b2cdb3083665dd26f27d05d074ab55dca0",
+        "status": 200
+      },
+      "unreadable": {
+        "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 404
+      }
+    },
+    "hardLink": {
+      "requests": 5000,
+      "served": 5000
+    },
+    "noDescriptorLeft": {
+      "existing": 503,
+      "missing": 503
+    },
+    "outsideReadable": "15532fa952f2c34b4f64b11c6372244a86e273ed693812838339ff72b1997fb0",
+    "race": {
+      "leaked": 0,
+      "other": 0,
+      "refused": 76976,
+      "served": 42044
+    }
+  },
+  "identities": [
+    {
+      "foundation": "moonpool|com.example.loader.a|nil|nil|/",
+      "id": "com.example.loader.a",
+      "origin": "moonpool://com.example.loader.a",
+      "store": "118C0397-E0E2-8944-BADE-1A9D46E8DF14",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|com.example.loader.b|nil|nil|/",
+      "id": "com.example.loader.b",
+      "origin": "moonpool://com.example.loader.b",
+      "store": "933E4C03-7273-8017-B966-745217A0CDDE",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|1.2|nil|nil|/",
+      "id": "1.2",
+      "origin": "moonpool://1.2",
+      "store": "7ED6CAAE-73B6-8290-AC19-D83A304DDE22",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|com.-example|nil|nil|/",
+      "id": "com.-example",
+      "origin": "moonpool://com.-example",
+      "store": "D96C8BF8-BB7B-8D90-8D91-3BC5ED214C27",
+      "valid": true
+    },
+    {
+      "id": "Com.example.loader.a",
+      "valid": false
+    },
+    {
+      "id": "com",
+      "valid": false
+    },
+    {
+      "id": "com.example\n",
+      "valid": false
+    },
+    {
+      "id": "com..example",
+      "valid": false
+    },
+    {
+      "id": "com.exаmple",
+      "valid": false
+    },
+    {
+      "id": "",
+      "valid": false
+    },
+    {
+      "foundation": "moonpool|com.app-|nil|nil|/",
+      "id": "com.app-",
+      "origin": "moonpool://com.app-",
+      "store": "8CD3F9EA-6731-8DA7-B4A0-895CEC583A6C",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|com.xn--|nil|nil|/",
+      "id": "com.xn--",
+      "origin": "moonpool://com.xn--",
+      "store": "F778C72F-72DF-84AA-B887-B98C19E717E7",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|0.0.0.1|nil|nil|/",
+      "id": "0.0.0.1",
+      "origin": "moonpool://0.0.0.1",
+      "store": "04968647-71A4-8EDF-9CA8-103B27008C97",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|127.0.0.1|nil|nil|/",
+      "id": "127.0.0.1",
+      "origin": "moonpool://127.0.0.1",
+      "store": "20A9945C-4769-84A4-B397-EB602AAEB1B8",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|nil|nil|/",
+      "id": "com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "moonpool://com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "store": "28E43920-CABF-85E9-993D-F0C684097A30",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b|nil|nil|/",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b",
+      "origin": "moonpool://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b",
+      "store": "01030670-FD29-8FDA-A5A6-1A996F5AFD82",
+      "valid": true
+    },
+    {
+      "foundation": "moonpool|abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z|nil|nil|/",
+      "id": "abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z",
+      "origin": "moonpool://abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z",
+      "store": "C0E47A59-819A-8126-8ED0-6A3747DAA3C3",
+      "valid": true
+    },
+    {
+      "id": "com.example.",
+      "valid": false
+    },
+    {
+      "id": "com.example:443",
+      "valid": false
+    },
+    {
+      "id": "com.%61",
+      "valid": false
+    },
+    {
+      "id": "com.example/a",
+      "valid": false
+    },
+    {
+      "id": " com.example",
+      "valid": false
+    },
+    {
+      "id": "com.example_a",
+      "valid": false
+    },
+    {
+      "id": "com.examplé",
+      "valid": false
+    },
+    {
+      "id": "com.example‍.a",
+      "valid": false
+    }
+  ],
+  "loader": [
+    {
+      "bodySha256": "0af4826ecf8f54ce57d7005d29844971cbbe148a5a861794291c94bf1466db49",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "entry",
+      "status": 200
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "entry HEAD omits the body",
+      "status": 200
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "POST refused",
+      "status": 405
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "OPTIONS refused",
+      "status": 405
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "root directory, no index",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "origin without a path",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "origin with only a query",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "origin with only a fragment",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "directory with slash",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "directory without slash",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "missing file",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "a file used as a directory",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "trailing slash after a file",
+      "status": 404
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "wrong case",
+      "status": 404
+    },
+    {
+      "bodySha256": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/css; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "nested file",
+      "status": 200
+    },
+    {
+      "bodySha256": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/css; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "empty segments",
+      "status": 200
+    },
+    {
+      "bodySha256": "fac1462a3faa5321160ead7a98c7f86794f19925b873e4a8ad4cd532bf86db42",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/javascript; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "script",
+      "status": 200
+    },
+    {
+      "bodySha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "image/png",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "image",
+      "status": 200
+    },
+    {
+      "bodySha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "space",
+      "status": 200
+    },
+    {
+      "bodySha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "Unicode",
+      "status": 200
+    },
+    {
+      "bodySha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "literal Unicode in the encoded path",
+      "status": 200
+    },
+    {
+      "bodySha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "literal percent",
+      "status": 200
+    },
+    {
+      "bodySha256": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "decoded once",
+      "status": 200
+    },
+    {
+      "bodySha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "query and fragment ignored",
+      "status": 200
+    },
+    {
+      "bodySha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "question mark inside the fragment",
+      "status": 200
+    },
+    {
+      "bodySha256": "0af4826ecf8f54ce57d7005d29844971cbbe148a5a861794291c94bf1466db49",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "dot segment inside the root",
+      "status": 200
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "decoded slash",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "decoded backslash",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "raw backslash",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "malformed escape",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "malformed percent of a real file",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "truncated escape",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "lone percent at the end",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "signed escape digits",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "invalid UTF-8",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "overlong UTF-8",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "encoded surrogate",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "NUL",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "NUL before a real extension",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "DEL",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "C1 control",
+      "status": 400
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "traversal above the root",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "traversal to a sibling package",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "traversal into another app",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "traversal above the root and back",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "traversal before a combining mark",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "backslash before a combining mark",
+      "status": 400
+    },
+    {
+      "bodySha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "query before a combining mark",
+      "status": 200
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "unsupported type",
+      "status": 415
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "unsupported extension",
+      "status": 415
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "another app origin",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "another app origin outranks the method",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "wrong scheme",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "uppercase scheme",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "wrong port",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "empty port",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "user information",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "the app id as user information",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "uppercase host",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "escaped host",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "trailing-dot host",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "combining mark after the host",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "longer host",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "backslash after the host",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "no authority",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "no slashes",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "file URL",
+      "status": 403
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "empty URL",
+      "status": 403
+    },
+    {
+      "bodySha256": "b4f21a17f77ace081624a3f1786b600de89c74ddba7cc8dd34e0eae78c5e4018",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.b; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.b; form-action moonpool://com.example.loader.b",
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "B entry",
+      "status": 200
+    },
+    {
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "headers": {
+        "Content-Security-Policy": "frame-src moonpool://com.example.loader.b; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.b; form-action moonpool://com.example.loader.b",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "name": "A origin from B",
+      "status": 403
+    }
+  ],
+  "manifests": [
+    {
+      "entry": "index.html",
+      "id": "com.example.loader.a",
+      "name": "entry \"index.html\"",
+      "valid": true
+    },
+    {
+      "entry": "./index.html",
+      "id": "com.example.loader.a",
+      "name": "entry \"./index.html\"",
+      "valid": true
+    },
+    {
+      "entry": "pages/../index.html",
+      "id": "com.example.loader.a",
+      "name": "entry \"pages/../index.html\"",
+      "valid": true
+    },
+    {
+      "entry": "pages//index.html",
+      "id": "com.example.loader.a",
+      "name": "entry \"pages//index.html\"",
+      "valid": true
+    },
+    {
+      "entry": "files/space name.txt",
+      "id": "com.example.loader.a",
+      "name": "entry \"files/space name.txt\"",
+      "valid": true
+    },
+    {
+      "entry": "files/한글.txt",
+      "id": "com.example.loader.a",
+      "name": "entry \"files/\\ud55c\\uae00.txt\"",
+      "valid": true
+    },
+    {
+      "entry": "index",
+      "id": "com.example.loader.a",
+      "name": "entry \"index\"",
+      "valid": true
+    },
+    {
+      "field": "unrepresentable",
+      "name": "entry \"\\ud800.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"/index.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"../index.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"pages/%2e%2e/index.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"pages\\\\index.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \" index.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"\\u00a0index.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"index.html\\u2028\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"index.html\\ufeff\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"pages/\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"pages/..\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \".\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"a/../../index.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"index\\u0085.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"index\\u0000.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"index.html?x\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"index.html#x\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"c:index.html\"",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "entry \"\"",
+      "valid": false
+    },
+    {
+      "entry": "index.html",
+      "id": "com.example.loader.b",
+      "name": "id com.example.loader.b",
+      "valid": true
+    },
+    {
+      "entry": "index.html",
+      "id": "1.2",
+      "name": "id 1.2",
+      "valid": true
+    },
+    {
+      "entry": "index.html",
+      "id": "com.-example",
+      "name": "id com.-example",
+      "valid": true
+    },
+    {
+      "field": "id",
+      "name": "id \"Com.example.loader.a\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \"com\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \"com.\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \".com.example\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \"com..example\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \"com.example_x\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \"com.example\\n\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \"com.exa mple\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \"com.ex\\u0430mple\"",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id \"\"",
+      "valid": false
+    },
+    {
+      "entry": "index.html",
+      "id": "com.example.loader.a",
+      "name": "escaped entry",
+      "valid": true
+    },
+    {
+      "entry": "index.html",
+      "id": "com.example.loader.a",
+      "name": "manifestVersion 1.0",
+      "valid": true
+    },
+    {
+      "entry": "index.html",
+      "id": "com.example.loader.a",
+      "name": "manifestVersion 10e-1",
+      "valid": true
+    },
+    {
+      "entry": "index.html",
+      "id": "com.example.loader.dup",
+      "name": "duplicate id, last wins",
+      "valid": true
+    },
+    {
+      "entry": "index.html",
+      "id": "com.example.loader.a",
+      "name": "duplicate entry, last wins",
+      "valid": true
+    },
+    {
+      "entry": "index.html",
+      "id": "com.example.loader.a",
+      "name": "surrounding whitespace",
+      "valid": true
+    },
+    {
+      "field": "manifestVersion",
+      "name": "manifestVersion 2",
+      "valid": false
+    },
+    {
+      "field": "manifestVersion",
+      "name": "manifestVersion string",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "missing id",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "numeric entry",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "numeric id",
+      "valid": false
+    },
+    {
+      "field": "json",
+      "name": "truncated",
+      "valid": false
+    },
+    {
+      "field": "manifest",
+      "name": "array",
+      "valid": false
+    },
+    {
+      "field": "json",
+      "name": "trailing comma",
+      "valid": false
+    },
+    {
+      "field": "json",
+      "name": "comment",
+      "valid": false
+    },
+    {
+      "field": "json",
+      "name": "single quotes",
+      "valid": false
+    },
+    {
+      "field": "json",
+      "name": "raw tab in a string",
+      "valid": false
+    },
+    {
+      "field": "json",
+      "name": "byte order mark",
+      "valid": false
+    },
+    {
+      "field": "json",
+      "name": "trailing data",
+      "valid": false
+    },
+    {
+      "entry": "pages/́x/../../index.html",
+      "id": "com.example.loader.a",
+      "name": "combining mark after a separator",
+      "valid": true
+    },
+    {
+      "entry": "pages/..́/index.html",
+      "id": "com.example.loader.a",
+      "name": "combining mark after a dot segment",
+      "valid": true
+    },
+    {
+      "entry": "files/😀.txt",
+      "id": "com.example.loader.a",
+      "name": "supplementary-plane character",
+      "valid": true
+    },
+    {
+      "field": "entry",
+      "name": "traversal before a combining mark",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "leading slash before a combining mark",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "backslash before a combining mark",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "percent before a combining mark",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "question mark before a combining mark",
+      "valid": false
+    },
+    {
+      "field": "entry",
+      "name": "CR LF inside",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id with a combining mark",
+      "valid": false
+    },
+    {
+      "field": "id",
+      "name": "id with a zero-width joiner",
+      "valid": false
+    }
+  ],
+  "origins": [
+    {
+      "id": "1.2",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://1.2",
+        "selfOrigin": "moonpool://1.2"
+      },
+      "store": "7ED6CAAE-73B6-8290-AC19-D83A304DDE22"
+    },
+    {
+      "id": "com.-example",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://com.-example",
+        "selfOrigin": "moonpool://com.-example"
+      },
+      "store": "D96C8BF8-BB7B-8D90-8D91-3BC5ED214C27"
+    },
+    {
+      "id": "com.app-",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://com.app-",
+        "selfOrigin": "moonpool://com.app-"
+      },
+      "store": "8CD3F9EA-6731-8DA7-B4A0-895CEC583A6C"
+    },
+    {
+      "id": "com.xn--",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://com.xn--",
+        "selfOrigin": "moonpool://com.xn--"
+      },
+      "store": "F778C72F-72DF-84AA-B887-B98C19E717E7"
+    },
+    {
+      "id": "0.0.0.1",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://0.0.0.1",
+        "selfOrigin": "moonpool://0.0.0.1"
+      },
+      "store": "04968647-71A4-8EDF-9CA8-103B27008C97"
+    },
+    {
+      "id": "127.0.0.1",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://127.0.0.1",
+        "selfOrigin": "moonpool://127.0.0.1"
+      },
+      "store": "20A9945C-4769-84A4-B397-EB602AAEB1B8"
+    },
+    {
+      "id": "com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "selfOrigin": "moonpool://com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "store": "28E43920-CABF-85E9-993D-F0C684097A30"
+    },
+    {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b",
+        "selfOrigin": "moonpool://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b"
+      },
+      "store": "01030670-FD29-8FDA-A5A6-1A996F5AFD82"
+    },
+    {
+      "id": "abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z",
+      "page": {
+        "fetch": 200,
+        "locationOrigin": "moonpool://abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z",
+        "selfOrigin": "moonpool://abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z"
+      },
+      "store": "C0E47A59-819A-8126-8ED0-6A3747DAA3C3"
+    }
+  ],
+  "portals": {
+    "a": {
+      "created": false,
+      "entryURL": "moonpool://com.example.loader.a/index.html",
+      "mainFailures": [],
+      "page": {
+        "fetches": {
+          "decodedBackslash": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/a%5Cb.txt"
+          },
+          "decodedOnce": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8",
+            "status": 200,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/a%252Fb.txt"
+          },
+          "decodedSlash": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/a%2Fb.txt"
+          },
+          "directory": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/nested/"
+          },
+          "dotSegments": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/outside.txt"
+          },
+          "head": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 200,
+            "type": "text/html; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/index.html"
+          },
+          "hello": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+            "status": 200,
+            "type": "application/json; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/data/hello.json"
+          },
+          "malformedEscape": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/%zz.txt"
+          },
+          "malformedPercent": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/100%.txt"
+          },
+          "missing": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/missing.html"
+          },
+          "origin": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a"
+          },
+          "percent": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
+            "status": 200,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/100%25.txt"
+          },
+          "post": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 405,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/data/hello.json"
+          },
+          "rawBackslash": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/a\\b.txt"
+          },
+          "space": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+            "status": 200,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/space%20name.txt"
+          },
+          "truncatedEscape": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/%4"
+          },
+          "unicode": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+            "status": 200,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/%ED%95%9C%EA%B8%80.txt"
+          },
+          "unsupported": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 415,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/noext"
+          },
+          "wrongCase": {
+            "outcome": "response",
+            "policy": "frame-src moonpool://com.example.loader.a; worker-src 'none'; object-src 'none'; connect-src moonpool://com.example.loader.a; form-action moonpool://com.example.loader.a",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/INDEX.HTML"
+          }
+        },
+        "fileFetch": {
+          "name": "TypeError",
+          "outcome": "error"
+        },
+        "frames": {
+          "embedBlob": null,
+          "embedData": null,
+          "frame": {
+            "kind": "frame",
+            "origin": "moonpool://com.example.loader.a",
+            "sender": "moonpool://com.example.loader.a",
+            "violations": [
+              {
+                "blocked": "moonpool://com.example.loader.a/worker.js",
+                "directive": "worker-src"
+              }
+            ],
+            "worker": "error"
+          },
+          "frameBlob": null,
+          "frameData": null,
+          "objectBlob": null,
+          "objectData": null,
+          "srcdoc": {
+            "kind": "srcdoc",
+            "origin": "moonpool://com.example.loader.a",
+            "sender": "moonpool://com.example.loader.a",
+            "violations": [
+              {
+                "blocked": "moonpool://com.example.loader.a/worker.js",
+                "directive": "worker-src"
+              }
+            ],
+            "worker": "error"
+          }
+        },
+        "images": {
+          "escapedHost": "error",
+          "file": "error",
+          "longerHost": "error",
+          "noAuthority": "error",
+          "noSlashes": "error",
+          "otherApp": "error",
+          "own": "load",
+          "port": "error",
+          "remote": "load",
+          "trailingDot": "error",
+          "uppercaseHost": "error",
+          "userInformation": "error"
+        },
+        "origin": "moonpool://com.example.loader.a",
+        "ownWebSocket": "SecurityError",
+        "paths": {
+          "initialBlank": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "SecurityError",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "about:blank",
+            "violations": [
+              {
+                "blocked": "http://localhost:62266/fetch?page=a&path=initialBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/xhr?page=a&path=initialBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/beacon?page=a&path=initialBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/events?page=a&path=initialBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "ws://localhost:62266/socket?page=a&path=initialBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/form?page=a&path=initialBlank",
+                "directive": "form-action",
+                "disposition": "enforce"
+              }
+            ],
+            "webSocket": "SecurityError",
+            "xhr": "error"
+          },
+          "initialSrcdoc": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "SecurityError",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "about:srcdoc",
+            "violations": [
+              {
+                "blocked": "http://localhost:62266/fetch?page=a&path=initialSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/xhr?page=a&path=initialSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/beacon?page=a&path=initialSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/events?page=a&path=initialSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "ws://localhost:62266/socket?page=a&path=initialSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/form?page=a&path=initialSrcdoc",
+                "directive": "form-action",
+                "disposition": "enforce"
+              }
+            ],
+            "webSocket": "SecurityError",
+            "xhr": "error"
+          },
+          "main": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "SecurityError",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "moonpool://com.example.loader.a/index.html",
+            "violations": [
+              {
+                "blocked": "ws://com.example.loader.a/socket",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/fetch?page=a&path=main",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/xhr?page=a&path=main",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/beacon?page=a&path=main",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/events?page=a&path=main",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "ws://localhost:62266/socket?page=a&path=main",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/form?page=a&path=main",
+                "directive": "form-action",
+                "disposition": "enforce"
+              }
+            ],
+            "webSocket": "SecurityError",
+            "xhr": "error"
+          },
+          "nested": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "SecurityError",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "moonpool://com.example.loader.a/child.html",
+            "violations": [
+              {
+                "blocked": "http://localhost:62266/fetch?page=a&path=nested",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/xhr?page=a&path=nested",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/beacon?page=a&path=nested",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/events?page=a&path=nested",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "ws://localhost:62266/socket?page=a&path=nested",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/form?page=a&path=nested",
+                "directive": "form-action",
+                "disposition": "enforce"
+              }
+            ],
+            "webSocket": "SecurityError",
+            "xhr": "error"
+          },
+          "replacedBlank": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "SecurityError",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "about:blank",
+            "violations": [
+              {
+                "blocked": "http://localhost:62266/fetch?page=a&path=replacedBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/xhr?page=a&path=replacedBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/beacon?page=a&path=replacedBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/events?page=a&path=replacedBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "ws://localhost:62266/socket?page=a&path=replacedBlank",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/form?page=a&path=replacedBlank",
+                "directive": "form-action",
+                "disposition": "enforce"
+              }
+            ],
+            "webSocket": "SecurityError",
+            "xhr": "error"
+          },
+          "replacedSrcdoc": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "SecurityError",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "about:srcdoc",
+            "violations": [
+              {
+                "blocked": "http://localhost:62266/fetch?page=a&path=replacedSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/xhr?page=a&path=replacedSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/beacon?page=a&path=replacedSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/events?page=a&path=replacedSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "ws://localhost:62266/socket?page=a&path=replacedSrcdoc",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/form?page=a&path=replacedSrcdoc",
+                "directive": "form-action",
+                "disposition": "enforce"
+              }
+            ],
+            "webSocket": "SecurityError",
+            "xhr": "error"
+          },
+          "served": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "SecurityError",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "moonpool://com.example.loader.a/child.html",
+            "violations": [
+              {
+                "blocked": "http://localhost:62266/fetch?page=a&path=served",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/xhr?page=a&path=served",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/beacon?page=a&path=served",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/events?page=a&path=served",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "ws://localhost:62266/socket?page=a&path=served",
+                "directive": "connect-src",
+                "disposition": "enforce"
+              },
+              {
+                "blocked": "http://localhost:62266/form?page=a&path=served",
+                "directive": "form-action",
+                "disposition": "enforce"
+              }
+            ],
+            "webSocket": "SecurityError",
+            "xhr": "error"
+          }
+        },
+        "secure": true,
+        "storage": {
+          "previous": "A"
+        },
+        "violations": [
+          {
+            "blocked": "file",
+            "directive": "connect-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "http://localhost:62266",
+            "directive": "frame-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "moonpool://com.example.loader.b",
+            "directive": "frame-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "data",
+            "directive": "frame-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "blob",
+            "directive": "frame-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "data",
+            "directive": "object-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "blob",
+            "directive": "object-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "data",
+            "directive": "object-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "blob",
+            "directive": "object-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "moonpool://com.example.loader.a/worker.js",
+            "directive": "worker-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "moonpool://com.example.loader.a/shared.js",
+            "directive": "worker-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "ws://com.example.loader.a/socket",
+            "directive": "connect-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "http://localhost:62266/fetch?page=a&path=main",
+            "directive": "connect-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "http://localhost:62266/xhr?page=a&path=main",
+            "directive": "connect-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "http://localhost:62266/beacon?page=a&path=main",
+            "directive": "connect-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "http://localhost:62266/events?page=a&path=main",
+            "directive": "connect-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "ws://localhost:62266/socket?page=a&path=main",
+            "directive": "connect-src",
+            "disposition": "enforce"
+          },
+          {
+            "blocked": "http://localhost:62266/form?page=a&path=main",
+            "directive": "form-action",
+            "disposition": "enforce"
+          }
+        ],
+        "workers": {
+          "dedicated": "error",
+          "service": "undefined",
+          "shared": "error"
+        }
+      },
+      "persistent": true,
+      "requests": [
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/index.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/nested/deep/style.css"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/probe.js"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/data/hello.json"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/index.html"
+        },
+        {
+          "method": "POST",
+          "status": 405,
+          "url": "moonpool://com.example.loader.a/data/hello.json"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a/missing.html"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a/INDEX.HTML"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a/nested/"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/files/space%20name.txt"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/files/%ED%95%9C%EA%B8%80.txt"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/files/100%25.txt"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/files/a%252Fb.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/a%2Fb.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/a%5Cb.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/a\\b.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/%zz.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/100%.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/%4"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a/outside.txt"
+        },
+        {
+          "method": "GET",
+          "status": 415,
+          "url": "moonpool://com.example.loader.a/files/noext"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.b/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://COM.example.loader.a/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.a:80/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://user@com.example.loader.a/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.a./control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.%61/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.abc/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool:///control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool:control.png"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/frame.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/child.html"
+        }
+      ],
+      "responses": [
+        {
+          "main": true,
+          "url": "moonpool://com.example.loader.a/index.html"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/frame.html"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        }
+      ],
+      "store": "118C0397-E0E2-8944-BADE-1A9D46E8DF14",
+      "url": "moonpool://com.example.loader.a/index.html"
+    },
+    "aAgain": {
+      "created": false,
+      "entryURL": "moonpool://com.example.loader.a/index.html",
+      "mainFailures": [],
+      "page": {
+        "origin": "moonpool://com.example.loader.a",
+        "stored": "A"
+      },
+      "persistent": true,
+      "requests": [
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/index.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/nested/deep/style.css"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/probe.js"
+        }
+      ],
+      "responses": [
+        {
+          "main": true,
+          "url": "moonpool://com.example.loader.a/index.html"
+        }
+      ],
+      "store": "118C0397-E0E2-8944-BADE-1A9D46E8DF14",
+      "url": "moonpool://com.example.loader.a/index.html"
+    },
+    "b": {
+      "created": false,
+      "entryURL": "moonpool://com.example.loader.b/index.html",
+      "mainFailures": [],
+      "page": {
+        "origin": "moonpool://com.example.loader.b",
+        "previous": "B"
+      },
+      "persistent": true,
+      "requests": [
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.b/index.html"
+        }
+      ],
+      "responses": [
+        {
+          "main": true,
+          "url": "moonpool://com.example.loader.b/index.html"
+        }
+      ],
+      "store": "933E4C03-7273-8017-B966-745217A0CDDE",
+      "url": "moonpool://com.example.loader.b/index.html"
+    },
+    "control": {
+      "page": {
+        "fetches": {
+          "decodedBackslash": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/a%5Cb.txt"
+          },
+          "decodedOnce": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8",
+            "status": 200,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/a%252Fb.txt"
+          },
+          "decodedSlash": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/a%2Fb.txt"
+          },
+          "directory": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/nested/"
+          },
+          "dotSegments": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/outside.txt"
+          },
+          "head": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 200,
+            "type": "text/html; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/index.html"
+          },
+          "hello": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+            "status": 200,
+            "type": "application/json; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/data/hello.json"
+          },
+          "malformedEscape": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/%zz.txt"
+          },
+          "malformedPercent": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/100%.txt"
+          },
+          "missing": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/missing.html"
+          },
+          "origin": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a"
+          },
+          "percent": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
+            "status": 200,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/100%25.txt"
+          },
+          "post": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 405,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/data/hello.json"
+          },
+          "rawBackslash": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/a\\b.txt"
+          },
+          "space": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+            "status": 200,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/space%20name.txt"
+          },
+          "truncatedEscape": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 400,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/%4"
+          },
+          "unicode": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+            "status": 200,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/%ED%95%9C%EA%B8%80.txt"
+          },
+          "unsupported": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 415,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/files/noext"
+          },
+          "wrongCase": {
+            "outcome": "response",
+            "policy": null,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 404,
+            "type": "text/plain; charset=utf-8",
+            "url": "moonpool://com.example.loader.a/INDEX.HTML"
+          }
+        },
+        "fileFetch": {
+          "name": "TypeError",
+          "outcome": "error"
+        },
+        "frames": {
+          "embedBlob": {
+            "kind": "embedBlob",
+            "sender": "moonpool://com.example.loader.a"
+          },
+          "embedData": {
+            "kind": "embedData",
+            "sender": "null"
+          },
+          "frame": {
+            "kind": "frame",
+            "origin": "moonpool://com.example.loader.a",
+            "sender": "moonpool://com.example.loader.a",
+            "violations": [],
+            "worker": "ran"
+          },
+          "frameBlob": {
+            "kind": "frameBlob",
+            "sender": "moonpool://com.example.loader.a"
+          },
+          "frameData": {
+            "kind": "frameData",
+            "sender": "null"
+          },
+          "objectBlob": {
+            "kind": "objectBlob",
+            "sender": "moonpool://com.example.loader.a"
+          },
+          "objectData": {
+            "kind": "objectData",
+            "sender": "null"
+          },
+          "srcdoc": {
+            "kind": "srcdoc",
+            "origin": "moonpool://com.example.loader.a",
+            "sender": "moonpool://com.example.loader.a",
+            "violations": [],
+            "worker": "ran"
+          }
+        },
+        "images": {
+          "escapedHost": "error",
+          "file": "error",
+          "longerHost": "error",
+          "noAuthority": "error",
+          "noSlashes": "error",
+          "otherApp": "error",
+          "own": "load",
+          "port": "error",
+          "remote": "load",
+          "trailingDot": "error",
+          "uppercaseHost": "error",
+          "userInformation": "error"
+        },
+        "origin": "moonpool://com.example.loader.a",
+        "ownWebSocket": "created",
+        "paths": {
+          "initialBlank": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "error",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "about:blank",
+            "violations": [],
+            "webSocket": "error",
+            "xhr": "error"
+          },
+          "initialSrcdoc": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "error",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "about:srcdoc",
+            "violations": [],
+            "webSocket": "error",
+            "xhr": "error"
+          },
+          "main": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "error",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "moonpool://com.example.loader.a/index.html",
+            "violations": [],
+            "webSocket": "error",
+            "xhr": "error"
+          },
+          "nested": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "error",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "moonpool://com.example.loader.a/child.html",
+            "violations": [],
+            "webSocket": "error",
+            "xhr": "error"
+          },
+          "replacedBlank": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "error",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "about:blank",
+            "violations": [],
+            "webSocket": "error",
+            "xhr": "error"
+          },
+          "replacedSrcdoc": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "error",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "about:srcdoc",
+            "violations": [],
+            "webSocket": "error",
+            "xhr": "error"
+          },
+          "served": {
+            "beacon": true,
+            "charset": "UTF-8",
+            "eventSource": "error",
+            "fetch": "TypeError",
+            "origin": "moonpool://com.example.loader.a",
+            "url": "moonpool://com.example.loader.a/child.html",
+            "violations": [],
+            "webSocket": "error",
+            "xhr": "error"
+          }
+        },
+        "secure": true,
+        "storage": {
+          "previous": null
+        },
+        "violations": [],
+        "workers": {
+          "dedicated": "ran",
+          "service": "undefined",
+          "shared": "ran"
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/index.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/nested/deep/style.css"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/probe.js"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/data/hello.json"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/index.html"
+        },
+        {
+          "method": "POST",
+          "status": 405,
+          "url": "moonpool://com.example.loader.a/data/hello.json"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a/missing.html"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a/INDEX.HTML"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a/nested/"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/files/space%20name.txt"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/files/%ED%95%9C%EA%B8%80.txt"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/files/100%25.txt"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/files/a%252Fb.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/a%2Fb.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/a%5Cb.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/a\\b.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/%zz.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/100%.txt"
+        },
+        {
+          "method": "GET",
+          "status": 400,
+          "url": "moonpool://com.example.loader.a/files/%4"
+        },
+        {
+          "method": "GET",
+          "status": 404,
+          "url": "moonpool://com.example.loader.a/outside.txt"
+        },
+        {
+          "method": "GET",
+          "status": 415,
+          "url": "moonpool://com.example.loader.a/files/noext"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.b/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://COM.example.loader.a/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.a:80/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://user@com.example.loader.a/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.a./control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.%61/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.abc/control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool:///control.png"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool:control.png"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/frame.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/worker.js"
+        },
+        {
+          "method": "GET",
+          "status": 403,
+          "url": "moonpool://com.example.loader.b/index.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/shared.js"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "moonpool://com.example.loader.a/child.html"
+        }
+      ],
+      "responses": [
+        {
+          "main": true,
+          "url": "moonpool://com.example.loader.a/index.html"
+        },
+        {
+          "main": false,
+          "url": "data:text/html,%3Cscript%3Eparent.postMessage(%7Bkind:'frameData'%7D,'*')%3C/script%3E"
+        },
+        {
+          "main": false,
+          "url": "data:text/html,%3Cscript%3Eparent.postMessage(%7Bkind:'objectData'%7D,'*')%3C/script%3E"
+        },
+        {
+          "main": false,
+          "url": "data:text/html,%3Cscript%3Eparent.postMessage(%7Bkind:'embedData'%7D,'*')%3C/script%3E"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.b/index.html"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/frame.html"
+        },
+        {
+          "main": false,
+          "url": "blob:moonpool://com.example.loader.a/693b9c8b-5538-4e4c-b075-a87589af2bfc"
+        },
+        {
+          "main": false,
+          "url": "blob:moonpool://com.example.loader.a/0282d963-b818-4955-987c-e9f875b49a32"
+        },
+        {
+          "main": false,
+          "url": "blob:moonpool://com.example.loader.a/ea843216-f809-4ae2-9587-19f0d50fd6b8"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:62267/frame.html?page=control"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:62267/form?page=control&path=main"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:62267/form?page=control&path=served"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:62267/form?page=control&path=nested"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:62267/form?page=control&path=initialBlank"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:62267/form?page=control&path=initialSrcdoc"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:62267/form?page=control&path=replacedBlank"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:62267/form?page=control&path=replacedSrcdoc"
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "id": "1.2",
+      "origin": "moonpool://1.2",
+      "rule": "worker-src-none/1",
+      "store": "7ED6CAAE-73B6-8290-AC19-D83A304DDE22"
+    },
+    {
+      "id": "com.-example",
+      "origin": "moonpool://com.-example",
+      "rule": "worker-src-none/1",
+      "store": "D96C8BF8-BB7B-8D90-8D91-3BC5ED214C27"
+    },
+    {
+      "id": "com.app-",
+      "origin": "moonpool://com.app-",
+      "rule": "worker-src-none/1",
+      "store": "8CD3F9EA-6731-8DA7-B4A0-895CEC583A6C"
+    },
+    {
+      "id": "com.xn--",
+      "origin": "moonpool://com.xn--",
+      "rule": "worker-src-none/1",
+      "store": "F778C72F-72DF-84AA-B887-B98C19E717E7"
+    },
+    {
+      "id": "0.0.0.1",
+      "origin": "moonpool://0.0.0.1",
+      "rule": "worker-src-none/1",
+      "store": "04968647-71A4-8EDF-9CA8-103B27008C97"
+    },
+    {
+      "id": "127.0.0.1",
+      "origin": "moonpool://127.0.0.1",
+      "rule": "worker-src-none/1",
+      "store": "20A9945C-4769-84A4-B397-EB602AAEB1B8"
+    },
+    {
+      "id": "com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "moonpool://com.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "rule": "worker-src-none/1",
+      "store": "28E43920-CABF-85E9-993D-F0C684097A30"
+    },
+    {
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b",
+      "origin": "moonpool://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b",
+      "rule": "worker-src-none/1",
+      "store": "01030670-FD29-8FDA-A5A6-1A996F5AFD82"
+    },
+    {
+      "id": "abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z",
+      "origin": "moonpool://abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.abcdefgh.z",
+      "rule": "worker-src-none/1",
+      "store": "C0E47A59-819A-8126-8ED0-6A3747DAA3C3"
+    },
+    {
+      "id": "com.example.loader.a",
+      "origin": "moonpool://com.example.loader.a",
+      "rule": "worker-src-none/1",
+      "store": "118C0397-E0E2-8944-BADE-1A9D46E8DF14"
+    },
+    {
+      "id": "com.example.loader.b",
+      "origin": "moonpool://com.example.loader.b",
+      "rule": "worker-src-none/1",
+      "store": "933E4C03-7273-8017-B966-745217A0CDDE"
+    },
+    {
+      "id": "com.example.loader.big",
+      "origin": "moonpool://com.example.loader.big",
+      "rule": "worker-src-none/1",
+      "store": "CE3C87F1-0BB9-8083-80E6-65A8F4DDB322"
+    },
+    {
+      "id": "com.example.loader.during",
+      "origin": "moonpool://com.example.loader.during",
+      "rule": "worker-src-none/1",
+      "store": "B38CDC31-BBB3-8DF6-A880-865719E8A000"
+    }
+  ],
+  "refusals": {
+    "fileRoot": {
+      "outcome": "invalidPackageRoot",
+      "recorded": false,
+      "storeListed": false
+    },
+    "foreignManifest": {
+      "outcome": "manifestMismatch",
+      "recorded": false,
+      "storeListed": false
+    },
+    "invalidId": {
+      "outcome": "invalidID",
+      "recorded": false,
+      "storeListed": false
+    },
+    "invalidManifest": {
+      "outcome": "manifestInvalid",
+      "recorded": false,
+      "storeListed": false
+    },
+    "missingManifest": {
+      "outcome": "manifestUnreadable",
+      "recorded": false,
+      "storeListed": false
+    },
+    "missingRoot": {
+      "outcome": "invalidPackageRoot",
+      "recorded": false,
+      "storeListed": false
+    },
+    "notUtf8Manifest": {
+      "outcome": "manifestUnreadable",
+      "recorded": false,
+      "storeListed": false
+    },
+    "outsideManifest": {
+      "outcome": "manifestUnreadable",
+      "recorded": false,
+      "storeListed": false
+    },
+    "remoteRoot": {
+      "outcome": "invalidPackageRoot",
+      "recorded": false,
+      "storeListed": false
+    },
+    "unrepresentableEntry": {
+      "outcome": "entryUnrepresentable",
+      "recorded": false,
+      "storeListed": false
+    }
+  },
+  "registry": {
+    "corruptRecords": {
+      "after": {
+        "records": null,
+        "storeListed": false
+      },
+      "before": {
+        "records": null,
+        "storeListed": false
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.corrupt",
+      "otherStoresChanged": false,
+      "outcome": "recordsUnreadable"
+    },
+    "duplicateRecord": {
+      "after": {
+        "records": [
+          {
+            "id": "com.example.loader.twice",
+            "origin": "moonpool://com.example.loader.twice",
+            "rule": "worker-src-none/1",
+            "store": "4E41D898-E18D-863A-A6FE-87AFD5271616"
+          },
+          {
+            "id": "com.example.loader.twice",
+            "origin": "moonpool://com.example.loader.twice",
+            "rule": "worker-src-none/1",
+            "store": "4E41D898-E18D-863A-A6FE-87AFD5271616"
+          }
+        ],
+        "storeListed": true
+      },
+      "before": {
+        "records": [
+          {
+            "id": "com.example.loader.twice",
+            "origin": "moonpool://com.example.loader.twice",
+            "rule": "worker-src-none/1",
+            "store": "4E41D898-E18D-863A-A6FE-87AFD5271616"
+          },
+          {
+            "id": "com.example.loader.twice",
+            "origin": "moonpool://com.example.loader.twice",
+            "rule": "worker-src-none/1",
+            "store": "4E41D898-E18D-863A-A6FE-87AFD5271616"
+          }
+        ],
+        "storeListed": true
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.twice",
+      "otherStoresChanged": false,
+      "outcome": "bindingConflict"
+    },
+    "foreignOwner": {
+      "after": {
+        "records": [
+          {
+            "id": "com.example.loader.usurper",
+            "origin": "moonpool://com.example.loader.usurper",
+            "rule": "worker-src-none/1",
+            "store": "062076BD-CF45-8EB5-B2FF-7EE10D8F97C2"
+          }
+        ],
+        "storeListed": true
+      },
+      "before": {
+        "records": [
+          {
+            "id": "com.example.loader.usurper",
+            "origin": "moonpool://com.example.loader.usurper",
+            "rule": "worker-src-none/1",
+            "store": "062076BD-CF45-8EB5-B2FF-7EE10D8F97C2"
+          }
+        ],
+        "storeListed": true
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.owned",
+      "otherStoresChanged": false,
+      "outcome": "bindingConflict"
+    },
+    "missingStore": {
+      "after": {
+        "records": [
+          {
+            "id": "com.example.loader.lost",
+            "origin": "moonpool://com.example.loader.lost",
+            "rule": "worker-src-none/1",
+            "store": "8283A9F1-4DEE-82A2-97B4-2BF786B9B165"
+          }
+        ],
+        "storeListed": false
+      },
+      "before": {
+        "records": [
+          {
+            "id": "com.example.loader.lost",
+            "origin": "moonpool://com.example.loader.lost",
+            "rule": "worker-src-none/1",
+            "store": "8283A9F1-4DEE-82A2-97B4-2BF786B9B165"
+          }
+        ],
+        "storeListed": false
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.lost",
+      "otherStoresChanged": false,
+      "outcome": "storeMissing"
+    },
+    "orphanStore": {
+      "after": {
+        "records": [],
+        "storeListed": true
+      },
+      "before": {
+        "records": [],
+        "storeListed": true
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.orphan",
+      "otherStoresChanged": false,
+      "outcome": "unverifiedStore"
+    },
+    "otherOrigin": {
+      "after": {
+        "records": [
+          {
+            "id": "com.example.loader.rekeyed",
+            "origin": "moonpool://com.example.old",
+            "rule": "worker-src-none/1",
+            "store": "9F702579-80BB-8478-934B-1424AA28209B"
+          }
+        ],
+        "storeListed": true
+      },
+      "before": {
+        "records": [
+          {
+            "id": "com.example.loader.rekeyed",
+            "origin": "moonpool://com.example.old",
+            "rule": "worker-src-none/1",
+            "store": "9F702579-80BB-8478-934B-1424AA28209B"
+          }
+        ],
+        "storeListed": true
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.rekeyed",
+      "otherStoresChanged": false,
+      "outcome": "bindingConflict"
+    },
+    "otherRule": {
+      "after": {
+        "records": [
+          {
+            "id": "com.example.loader.ruleless",
+            "origin": "moonpool://com.example.loader.ruleless",
+            "rule": "",
+            "store": "9F142212-0FFE-8B81-90DB-75B8BBD552A2"
+          }
+        ],
+        "storeListed": true
+      },
+      "before": {
+        "records": [
+          {
+            "id": "com.example.loader.ruleless",
+            "origin": "moonpool://com.example.loader.ruleless",
+            "rule": "",
+            "store": "9F142212-0FFE-8B81-90DB-75B8BBD552A2"
+          }
+        ],
+        "storeListed": true
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.ruleless",
+      "otherStoresChanged": false,
+      "outcome": "storeIneligible"
+    },
+    "otherStore": {
+      "after": {
+        "records": [
+          {
+            "id": "com.example.loader.moved",
+            "origin": "moonpool://com.example.loader.moved",
+            "rule": "worker-src-none/1",
+            "store": "00000000-0000-0000-0000-000000000000"
+          }
+        ],
+        "storeListed": false
+      },
+      "before": {
+        "records": [
+          {
+            "id": "com.example.loader.moved",
+            "origin": "moonpool://com.example.loader.moved",
+            "rule": "worker-src-none/1",
+            "store": "00000000-0000-0000-0000-000000000000"
+          }
+        ],
+        "storeListed": false
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.moved",
+      "otherStoresChanged": false,
+      "outcome": "bindingConflict"
+    },
+    "unreadableFolder": {
+      "after": {
+        "records": [],
+        "storeListed": false
+      },
+      "before": {
+        "records": [],
+        "storeListed": false
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.unreadable",
+      "otherStoresChanged": false,
+      "outcome": "notRecorded"
+    },
+    "unwritableRecords": {
+      "after": {
+        "records": [],
+        "storeListed": false
+      },
+      "before": {
+        "records": [],
+        "storeListed": false
+      },
+      "fileUnchanged": true,
+      "id": "com.example.loader.unwritable",
+      "otherStoresChanged": false,
+      "outcome": "notRecorded"
+    }
+  },
+  "registryModel": {
+    "createThenVerify": {
+      "events": [
+        "record 36E02A7E-10B5-8FEF-B922-2679F4DDE3A8",
+        "create 36E02A7E-10B5-8FEF-B922-2679F4DDE3A8"
+      ],
+      "outcomes": ["created", "verified"],
+      "records": 1
+    },
+    "failedWrite": {
+      "events": [],
+      "outcomes": ["notRecorded"],
+      "records": 0
+    },
+    "notListed": {
+      "events": [
+        "record 36E02A7E-10B5-8FEF-B922-2679F4DDE3A8",
+        "create 36E02A7E-10B5-8FEF-B922-2679F4DDE3A8"
+      ],
+      "outcomes": ["storeUnavailable", "storeMissing"],
+      "records": 1
+    },
+    "simultaneous": {
+      "events": [
+        "record 36E02A7E-10B5-8FEF-B922-2679F4DDE3A8",
+        "create 36E02A7E-10B5-8FEF-B922-2679F4DDE3A8"
+      ],
+      "outcomes": ["created", "verified"],
+      "records": 1
+    }
+  },
+  "run": "repeat",
+  "shared": {
+    "flood": {
+      "answers": {
+        "200 307200": 1000
+      },
+      "mostOpenFiles": 16,
+      "mostUnfinished": 958,
+      "otherApp": "verified",
+      "unfinishedAfterOpening": 617,
+      "unfinishedAtOpening": 234
+    },
+    "largeManifest": {
+      "longestPause": 2,
+      "milliseconds": 483,
+      "outcome": "manifestMismatch"
+    }
+  },
+  "tasks": {
+    "aborted": {
+      "callsAfterEnd": 0,
+      "chunks": 14,
+      "chunksInFile": 2048,
+      "ending": "stop",
+      "openDescriptors": 0,
+      "page": "AbortError"
+    },
+    "closed": {
+      "callsAfterEnd": 0,
+      "chunks": 61,
+      "chunksInFile": 2048,
+      "deallocated": {
+        "handler": true,
+        "portal": true,
+        "webView": true
+      },
+      "ending": "fail NSURLErrorDomain -999",
+      "openDescriptors": 0,
+      "page": "TypeError"
+    },
+    "direct": {
+      "closed": ["response 200", "data", "fail NSURLErrorDomain -999"],
+      "closedWhileWaiting": ["fail NSURLErrorDomain -999"],
+      "finished": ["response 200", "data", "finish"],
+      "finishedInOrder": [0, 1, 2],
+      "head": ["response 200", "finish"],
+      "keptAfterStop": false,
+      "startedAfterClose": ["fail NSURLErrorDomain -999"],
+      "stillReading": 15,
+      "stoppedBeforeResponse": [],
+      "stoppedInData": ["response 200", "data"],
+      "stoppedInResponse": ["response 200"],
+      "stoppedWhileWaiting": [],
+      "waited": [
+        ["response 200", "data", "finish"],
+        ["response 200", "data", "finish"],
+        ["response 200", "data", "finish"]
+      ],
+      "waiting": [[], [], []]
+    },
+    "released": {
+      "callsAfterEnd": 0,
+      "chunks": 7,
+      "chunksInFile": 2048,
+      "deallocated": {
+        "handler": true,
+        "portal": true,
+        "webView": true
+      },
+      "ending": "none",
+      "openDescriptors": 0,
+      "page": null,
+      "unfinished": 20
+    }
+  },
+  "simulator": "Moonpool C10 Retirement",
+  "fixture": {
+    "guarded": {
+      "origin": "http://localhost:62266",
+      "connections": 1,
+      "receipts": [
+        {
+          "method": "GET",
+          "path": "/control.png?page=a"
+        }
+      ]
+    },
+    "control": {
+      "origin": "http://localhost:62267",
+      "connections": 44,
+      "receipts": [
+        {
+          "method": "GET",
+          "path": "/control.png?page=control"
+        },
+        {
+          "method": "GET",
+          "path": "/frame.html?page=control"
+        },
+        {
+          "method": "GET",
+          "path": "/fetch?page=control&path=main"
+        },
+        {
+          "method": "GET",
+          "path": "/xhr?page=control&path=main"
+        },
+        {
+          "method": "POST",
+          "path": "/beacon?page=control&path=main"
+        },
+        {
+          "method": "GET",
+          "path": "/events?page=control&path=main"
+        },
+        {
+          "method": "GET",
+          "path": "/socket?page=control&path=main"
+        },
+        {
+          "method": "POST",
+          "path": "/form?page=control&path=main"
+        },
+        {
+          "method": "GET",
+          "path": "/fetch?page=control&path=served"
+        },
+        {
+          "method": "GET",
+          "path": "/xhr?page=control&path=served"
+        },
+        {
+          "method": "POST",
+          "path": "/beacon?page=control&path=served"
+        },
+        {
+          "method": "GET",
+          "path": "/events?page=control&path=served"
+        },
+        {
+          "method": "GET",
+          "path": "/socket?page=control&path=served"
+        },
+        {
+          "method": "POST",
+          "path": "/form?page=control&path=served"
+        },
+        {
+          "method": "GET",
+          "path": "/fetch?page=control&path=nested"
+        },
+        {
+          "method": "GET",
+          "path": "/xhr?page=control&path=nested"
+        },
+        {
+          "method": "POST",
+          "path": "/beacon?page=control&path=nested"
+        },
+        {
+          "method": "GET",
+          "path": "/events?page=control&path=nested"
+        },
+        {
+          "method": "GET",
+          "path": "/socket?page=control&path=nested"
+        },
+        {
+          "method": "POST",
+          "path": "/form?page=control&path=nested"
+        },
+        {
+          "method": "GET",
+          "path": "/fetch?page=control&path=initialBlank"
+        },
+        {
+          "method": "GET",
+          "path": "/xhr?page=control&path=initialBlank"
+        },
+        {
+          "method": "POST",
+          "path": "/beacon?page=control&path=initialBlank"
+        },
+        {
+          "method": "GET",
+          "path": "/events?page=control&path=initialBlank"
+        },
+        {
+          "method": "GET",
+          "path": "/socket?page=control&path=initialBlank"
+        },
+        {
+          "method": "POST",
+          "path": "/form?page=control&path=initialBlank"
+        },
+        {
+          "method": "GET",
+          "path": "/fetch?page=control&path=initialSrcdoc"
+        },
+        {
+          "method": "GET",
+          "path": "/xhr?page=control&path=initialSrcdoc"
+        },
+        {
+          "method": "POST",
+          "path": "/beacon?page=control&path=initialSrcdoc"
+        },
+        {
+          "method": "GET",
+          "path": "/events?page=control&path=initialSrcdoc"
+        },
+        {
+          "method": "GET",
+          "path": "/socket?page=control&path=initialSrcdoc"
+        },
+        {
+          "method": "POST",
+          "path": "/form?page=control&path=initialSrcdoc"
+        },
+        {
+          "method": "GET",
+          "path": "/fetch?page=control&path=replacedBlank"
+        },
+        {
+          "method": "GET",
+          "path": "/xhr?page=control&path=replacedBlank"
+        },
+        {
+          "method": "POST",
+          "path": "/beacon?page=control&path=replacedBlank"
+        },
+        {
+          "method": "GET",
+          "path": "/events?page=control&path=replacedBlank"
+        },
+        {
+          "method": "GET",
+          "path": "/socket?page=control&path=replacedBlank"
+        },
+        {
+          "method": "POST",
+          "path": "/form?page=control&path=replacedBlank"
+        },
+        {
+          "method": "GET",
+          "path": "/fetch?page=control&path=replacedSrcdoc"
+        },
+        {
+          "method": "GET",
+          "path": "/xhr?page=control&path=replacedSrcdoc"
+        },
+        {
+          "method": "POST",
+          "path": "/beacon?page=control&path=replacedSrcdoc"
+        },
+        {
+          "method": "GET",
+          "path": "/events?page=control&path=replacedSrcdoc"
+        },
+        {
+          "method": "GET",
+          "path": "/socket?page=control&path=replacedSrcdoc"
+        },
+        {
+          "method": "POST",
+          "path": "/form?page=control&path=replacedSrcdoc"
+        }
+      ]
+    }
+  },
+  "buildMetadata": {
+    "executableSha256": "a88a985ee7ef0414a7367f0c13c40e584dd708077d50896b8393f82bd0aff6f3",
+    "packaged": {
+      "moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
+      "moonpool-apps/com.example.loader.a/child.html": "3949cb6f34969a2d63baf68cebd453c602788393b0c89cc3003ea5d098885545",
+      "moonpool-apps/com.example.loader.a/control.png": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+      "moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+      "moonpool-apps/com.example.loader.a/files/100%.txt": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
+      "moonpool-apps/com.example.loader.a/files/a%2Fb.txt": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8",
+      "moonpool-apps/com.example.loader.a/files/data.bin": "8a851ff82ee7048ad09ec3847f1ddf44944104d2cbd17ef4e3db22c6785a0d45",
+      "moonpool-apps/com.example.loader.a/files/noext": "578c05eae46cb1dfaf27d47f7a5ccb7876c2eb5aa6fa93671ea2724f00349f95",
+      "moonpool-apps/com.example.loader.a/files/space name.txt": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+      "moonpool-apps/com.example.loader.a/files/한글.txt": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+      "moonpool-apps/com.example.loader.a/frame.html": "d38e65bc2336f5a43f3a4e3ceddb81c33e3678856be96ff013fe60b866186e0f",
+      "moonpool-apps/com.example.loader.a/index.html": "0af4826ecf8f54ce57d7005d29844971cbbe148a5a861794291c94bf1466db49",
+      "moonpool-apps/com.example.loader.a/moonpool.json": "f21b27b706382c969722eb26e9f15055e61bd65061ad92c3878d4f8323dc7a16",
+      "moonpool-apps/com.example.loader.a/nested/deep/style.css": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6",
+      "moonpool-apps/com.example.loader.a/probe.js": "fac1462a3faa5321160ead7a98c7f86794f19925b873e4a8ad4cd532bf86db42",
+      "moonpool-apps/com.example.loader.a/shared.js": "b0c080a70e3baa6fd9e71af936553a60702ebd39a9c2ed7e5a47fcfd34ffe75d",
+      "moonpool-apps/com.example.loader.a/worker.js": "3ac65e8b75c26406d48d93dacc0c374ab1005b14ab9010a1a6d5aba76a933fe2",
+      "moonpool-apps/com.example.loader.b/index.html": "b4f21a17f77ace081624a3f1786b600de89c74ddba7cc8dd34e0eae78c5e4018",
+      "moonpool-apps/com.example.loader.b/moonpool.json": "18b5459ed7a74d192cba048841e3c769087ead1869bbffd0f559b30c5d384717",
+      "moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
+      "moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
+      "t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
+      "t39-vectors.json": "e96bd1f16a206c7805e5e999a4e9ce1a1f1476c3833ee082bf5c568959fa6f8f"
+    },
+    "sources": {
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/child.html": "3949cb6f34969a2d63baf68cebd453c602788393b0c89cc3003ea5d098885545",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/control.png": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/files/100%.txt": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/files/a%2Fb.txt": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/files/data.bin": "8a851ff82ee7048ad09ec3847f1ddf44944104d2cbd17ef4e3db22c6785a0d45",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/files/noext": "578c05eae46cb1dfaf27d47f7a5ccb7876c2eb5aa6fa93671ea2724f00349f95",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/files/space name.txt": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/files/한글.txt": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/frame.html": "d38e65bc2336f5a43f3a4e3ceddb81c33e3678856be96ff013fe60b866186e0f",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/index.html": "0af4826ecf8f54ce57d7005d29844971cbbe148a5a861794291c94bf1466db49",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/moonpool.json": "f21b27b706382c969722eb26e9f15055e61bd65061ad92c3878d4f8323dc7a16",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/nested/deep/style.css": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/probe.js": "fac1462a3faa5321160ead7a98c7f86794f19925b873e4a8ad4cd532bf86db42",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/shared.js": "b0c080a70e3baa6fd9e71af936553a60702ebd39a9c2ed7e5a47fcfd34ffe75d",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/worker.js": "3ac65e8b75c26406d48d93dacc0c374ab1005b14ab9010a1a6d5aba76a933fe2",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.b/index.html": "b4f21a17f77ace081624a3f1786b600de89c74ddba7cc8dd34e0eae78c5e4018",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.b/moonpool.json": "18b5459ed7a74d192cba048841e3c769087ead1869bbffd0f559b30c5d384717",
+      "LoaderApp/Fixtures/moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
+      "LoaderApp/Fixtures/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
+      "LoaderApp/Fixtures/t39-vectors.json": "e96bd1f16a206c7805e5e999a4e9ce1a1f1476c3833ee082bf5c568959fa6f8f",
+      "LoaderApp/LoaderApp.swift": "b52f58e752bf69c0f71a72f5b49e4dd5bbfca41b6cf8b6af0ddc7b40dd55f80a",
+      "LoaderApp/LoaderScenario.swift": "7529153aa525b84539d43db2b1cec7a955ce98f9fdf67d285e7ebbf9cb1d5ec8",
+      "LoaderApp/Recording.swift": "8a2dc69bb3f0ddbb5f9da5cbf8d30a89b2a32518aa13a8daabe74b47f3cdb765",
+      "LoaderApp/Registrations.swift": "b9787ffa3c9a5a5f11fff7cec04043dfb6d716e3973b8e059da94d89266b8d2d",
+      "PortalWeb/Package.swift": "a467718c786190740b59c9665e06813bfa56a9a58cf4156208ef91a320d8aa65",
+      "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "84ac31afa687f08095868161dafedee3c7757ef9df4c23e221d232740f966c33",
+      "PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "548cc2949ed903181a2b6df2a280d42f96081e5a919b213bda9beff58e3e4cff",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "2d44c946efbbac53c6b0e459a5ed28fd63d82e86be18281eeea69eee49381e52",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "0a3b189d4d6cfbba37fac852e67f0fab852e6793cc69cfca788ca460c996b20d",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "18eeb4f557752006f78a3afbc16cc6f289b11c75f7c8f60a105d8da12e57e46f",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "d06f133fdbbdc6cdb4c77b19fb48a19a4653d9ced341aaa540e7605d3bfdc721",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "2714fcf5d5ad3cd3619e84afcde720dae877d706042b39046193e63b02cfbabf",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "0324b3a4d3a5809376267b01b36d504319a425cd46ce635409518fe7bcf601e4",
+      "PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "4fdbd89ebe3c521ad33109384bdc46685fb6d76d7e8cff8750e4646170852cc7",
+      "build.py": "818cd7e77d0d94692551e4e401df137cf2ef6d8d0082334217dac5c9ec682bce",
+      "build_t39.py": "fda58e60726810c555c190a807c6266b72bfb8fa01c487533202725acc78822b",
+      "run_t39.py": "4c6a5a001d3407b424507271bafa40c1f19480cabf69442d049e9b32e355813c",
+      "t39_fixture.py": "a7231afa13b84d93918110369f5722df7df5461b23b709d2bd6acccac51ece90",
+      "verify_t39.py": "02e86c3cc9fe2e13a167df867752f343e2edb80c0745b5bf017ba3a8221d837c"
+    },
+    "warnings": {
+      "library": [],
+      "app": []
+    },
+    "toolchain": {
+      "xcode": "Xcode 26.4.1 / Build version 17E202",
+      "swift": "Apple Swift version 6.3.1 (swiftlang-6.3.1.1.2 clang-2100.0.123.102)",
+      "simulatorSdk": "26.4",
+      "target": "arm64-apple-ios17.0-simulator"
+    }
+  },
+  "installed": {
+    "executable": "a88a985ee7ef0414a7367f0c13c40e584dd708077d50896b8393f82bd0aff6f3",
+    "packaged": {
+      "moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
+      "moonpool-apps/com.example.loader.a/child.html": "3949cb6f34969a2d63baf68cebd453c602788393b0c89cc3003ea5d098885545",
+      "moonpool-apps/com.example.loader.a/control.png": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+      "moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
+      "moonpool-apps/com.example.loader.a/files/100%.txt": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
+      "moonpool-apps/com.example.loader.a/files/a%2Fb.txt": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8",
+      "moonpool-apps/com.example.loader.a/files/data.bin": "8a851ff82ee7048ad09ec3847f1ddf44944104d2cbd17ef4e3db22c6785a0d45",
+      "moonpool-apps/com.example.loader.a/files/noext": "578c05eae46cb1dfaf27d47f7a5ccb7876c2eb5aa6fa93671ea2724f00349f95",
+      "moonpool-apps/com.example.loader.a/files/space name.txt": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+      "moonpool-apps/com.example.loader.a/files/한글.txt": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684",
+      "moonpool-apps/com.example.loader.a/frame.html": "d38e65bc2336f5a43f3a4e3ceddb81c33e3678856be96ff013fe60b866186e0f",
+      "moonpool-apps/com.example.loader.a/index.html": "0af4826ecf8f54ce57d7005d29844971cbbe148a5a861794291c94bf1466db49",
+      "moonpool-apps/com.example.loader.a/moonpool.json": "f21b27b706382c969722eb26e9f15055e61bd65061ad92c3878d4f8323dc7a16",
+      "moonpool-apps/com.example.loader.a/nested/deep/style.css": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6",
+      "moonpool-apps/com.example.loader.a/probe.js": "fac1462a3faa5321160ead7a98c7f86794f19925b873e4a8ad4cd532bf86db42",
+      "moonpool-apps/com.example.loader.a/shared.js": "b0c080a70e3baa6fd9e71af936553a60702ebd39a9c2ed7e5a47fcfd34ffe75d",
+      "moonpool-apps/com.example.loader.a/worker.js": "3ac65e8b75c26406d48d93dacc0c374ab1005b14ab9010a1a6d5aba76a933fe2",
+      "moonpool-apps/com.example.loader.b/index.html": "b4f21a17f77ace081624a3f1786b600de89c74ddba7cc8dd34e0eae78c5e4018",
+      "moonpool-apps/com.example.loader.b/moonpool.json": "18b5459ed7a74d192cba048841e3c769087ead1869bbffd0f559b30c5d384717",
+      "moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
+      "moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
+      "t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
+      "t39-vectors.json": "e96bd1f16a206c7805e5e999a4e9ce1a1f1476c3833ee082bf5c568959fa6f8f"
+    }
+  }
+}
