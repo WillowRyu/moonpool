@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — T39 iOS 로컬 로더 (1부)</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">54 · T39 iOS 로컬 로더</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">무엇을 만들었나</a>
+    <a href="#store">저장소에 번호 붙이기</a>
+    <a href="#binding">목록에 늦게 나타나는 저장소</a>
+    <a href="#text">주소를 고치지 않고 읽기</a>
+    <a href="#files">링크를 따라가지 않기</a>
+    <a href="#tasks">끝난 요청을 건드리지 않기</a>
+    <a href="#policy">막혔다는 것을 증명하기</a>
+    <a href="#review">리뷰에서 고친 것</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.22 · T39 1부<br>ADR 0040 (승인) · Swift PortalWeb<br>다음은 T39 2부</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T39 part 1 · iOS WKWebView loader</div>
+    <h1>같은 약속을<br>iOS의 방식으로 지키기.</h1>
+    <p class="lead">T38 1부에서 Android에 만든 로더를 iOS에도 만들었습니다. 지키는 약속은 똑같습니다. 하지만 iOS는 주소를 읽는 법도, 파일을 여는 법도, 요청이 끝나는 방식도 달라서 새로 풀어야 할 문제가 다섯 가지 있었습니다.</p>
+    <div class="meta"><span class="pill">15 / 44 완료 · T39 1부</span><span class="pill">두 번 실행 · 937개 검사 통과</span><span class="pill warm">쿠키 관문은 2부 · 이미지는 3부</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 무엇을 만들었나</h2>
+    <p>미니 앱 폴더를 등록하면, 그 앱만의 주소와 저장소를 가진 WebView를 만들어 돌려주는 Swift 라이브러리 <code>MoonpoolPortalWeb</code>입니다.</p>
+    <pre><code>let portal = try await PortalWeb().open(
+    MiniAppRegistration(id: "com.example.loader.a", packageRoot: 폴더_주소))
+view.addSubview(portal.webView)
+
+// open 안에서 일어나는 일
+// 1. id와 폴더 확인 → 출처와 저장소 번호 계산
+// 2. moonpool.json 읽기 → 적힌 id가 등록한 id와 같은지 확인
+// 3. 저장소 묶기(처음이면 기록하고 만들기, 아니면 확인)
+// 4. WebView 만들기 → 저장소를 다시 읽어 확인 → 첫 화면 로드</code></pre>
+    <p>Android와 다른 점이 하나 있습니다. Android에서는 호스트가 만든 WebView를 넘겨받았는데, iOS에서는 <strong>라이브러리가 WebView를 직접 만듭니다.</strong> iOS의 WebView는 저장소와 로더를 <em>만드는 순간에만</em> 정할 수 있기 때문입니다. 덕분에 거절된 앱은 WebView 자체가 존재하지 않습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th></th><th>Android (T38)</th><th>iOS (T39)</th></tr></thead><tbody>
+      <tr><td>출처</td><td><code>https://mp-&lt;해시&gt;.invalid</code></td><td><code>moonpool://&lt;앱 id&gt;</code></td></tr>
+      <tr><td>요청을 받는 곳</td><td><code>shouldInterceptRequest</code></td><td><code>WKURLSchemeHandler</code></td></tr>
+      <tr><td>저장소</td><td>이름 붙은 Profile</td><td>번호(UUID) 붙은 <code>WKWebsiteDataStore</code></td></tr>
+      <tr><td>패키지</td><td>APK 안의 assets</td><td>폴더. 링크(바로가기)가 들어 있을 수 있음</td></tr>
+    </tbody></table></div>
+    <p><code>moonpool://</code>은 우리가 정한 주소 방식이라 인터넷으로 나갈 길이 아예 없습니다. iOS는 이런 주소를 모두 등록된 핸들러에게 넘깁니다.</p>
+  </section>
+
+  <section class="section" id="store">
+    <h2>2 · 저장소에 번호 붙이기</h2>
+    <p>iOS의 저장소는 이름이 아니라 UUID라는 128비트 번호로 구분합니다. 번호를 정하는 방법은 두 가지입니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>무작위로 뽑기</h3><p>SPEC이 허용하는 쉬운 방법입니다. 하지만 "이 번호는 이 앱 것"이라는 기록을 잃어버리면, 남은 저장소가 누구 것인지 알 수 없습니다. 앱은 새 번호를 받아 <strong>빈 저장소로 조용히 다시 시작</strong>합니다. 사용자에게는 데이터가 사라진 것처럼 보입니다.</p></div>
+      <div class="card focus"><h3>앱 id로 계산하기 (선택)</h3><p>같은 id면 언제나 같은 번호가 나옵니다. 기록을 잃어도 "저장소는 있는데 기록이 없네"라고 알아챌 수 있습니다. 그러면 새로 만들지 않고 <strong>멈춥니다.</strong></p></div>
+    </div>
+    <pre><code>"moonpool-v1-com.example.loader.a"
+  → SHA-256의 앞 16바이트
+  → UUID 표식 6비트만 덮어쓰기 (버전 8 = "앱이 정한 방식으로 만든 번호")</code></pre>
+  </section>
+
+  <section class="section" id="binding">
+    <h2>3 · 목록에 늦게 나타나는 저장소</h2>
+    <p>묶는 순서는 Android와 같습니다. <strong>기록을 먼저 쓰고, 저장소를 나중에 만듭니다.</strong> 그런데 iOS에서 두 가지 문제를 측정으로 발견했습니다.</p>
+    <p><strong>첫째, 저장소가 바로 안 보입니다.</strong> <code>WKWebsiteDataStore(forIdentifier:)</code>를 부르면 저장소가 만들어지지만, 전체 목록에는 조금 늦게 나타날 때가 있습니다. 25번 중 3번이 그랬고, 길어도 0.08초 안에는 나타났습니다. 바로 확인하고 "없네"라고 판단하면 멀쩡한 앱을 거절하게 됩니다.</p>
+    <pre><code>_ = WKWebsiteDataStore(forIdentifier: id)      // 만들기 시작
+for _ in 0..&lt;100 {
+    if await identifiers().contains(id) { return true }
+    try? await Task.sleep(for: .milliseconds(20))
+}
+return false   // 2초가 지나도 없으면 쓰지 않음</code></pre>
+    <p><strong>둘째, 앱을 켜자마자 목록부터 물으면 앱이 죽습니다.</strong> 이 iOS 버전의 문제라서, 아무것도 저장하지 않고 아무것도 열지 않는 빈 WebView를 먼저 하나 만들어 둡니다. T28에서 확인한 순서이고 SPEC §8.2.1에 적혀 있습니다.</p>
+    <p>또 하나, 같은 앱을 <strong>동시에 두 번</strong> 열면 어떻게 될까요? 첫 번째가 기록만 쓰고 저장소는 아직 못 만든 순간에 두 번째가 들어오면 "기록은 있는데 저장소가 없다"며 거절됩니다. 그래서 묶는 일은 한 번에 하나씩 줄을 섭니다.</p>
+  </section>
+
+  <section class="section" id="text">
+    <h2>4 · 주소를 고치지 않고 읽기</h2>
+    <p>SPEC은 "잘못된 주소는 거절하라"고 합니다. <code>%zz</code>는 잘못된 표기입니다. <code>%</code> 뒤에는 0–9나 a–f가 와야 하니까요. 그런데 Swift에서 평범하게 읽으면 이렇게 됩니다.</p>
+    <pre><code>페이지가 보낸 주소      moonpool://…/files/%zz.txt
+url.absoluteString   moonpool://…/files/%25zz.txt   // 친절하게 고쳐 줌!</code></pre>
+    <p>고친 주소는 멀쩡해 보이므로 로더는 거절해야 할 요청에 대답하게 됩니다. 그래서 원래 바이트를 그대로 돌려주는 옛 함수 <code>CFURLGetBytes</code>로 읽습니다.</p>
+    <p>비슷한 함정이 글자 단위에도 있었습니다. Swift는 눈에 보이는 한 글자를 한 단위로 셉니다. <code>/</code> 바로 뒤에 "결합 문자"(앞 글자에 붙는 점이나 획)가 오면, 둘이 합쳐져 <strong>한 글자</strong>가 됩니다.</p>
+    <pre><code>let entry = "a/\u{301}b"          // / 뒤에 결합 악센트
+entry.contains("/")               // false! "/́"라는 다른 글자로 셈
+entry.unicodeScalars.contains("/") // true</code></pre>
+    <p>경로 구분자를 못 보면 <code>..</code> 검사도 피해 갈 수 있습니다. 그래서 경로를 다루는 코드는 모두 바이트나 유니코드 스칼라 단위로 씁니다.</p>
+    <div class="callout"><strong>공통점:</strong> 둘 다 <em>사람에게 친절한</em> 기능입니다. 화면에 보여 줄 때는 좋지만, 보안 검사에서는 "입력을 있는 그대로" 봐야 합니다. 검사한 글자와 실제로 쓰는 글자가 다르면 그 틈이 구멍이 됩니다.</div>
+  </section>
+
+  <section class="section" id="files">
+    <h2>5 · 링크를 따라가지 않기</h2>
+    <p>폴더에는 다른 곳을 가리키는 <strong>심볼릭 링크</strong>(바로가기)가 들어 있을 수 있습니다. 패키지 안에 <code>photo.txt → 호스트 앱의 비밀 파일</code> 같은 링크가 있으면, 로더가 비밀 파일을 읽어 미니 앱에 줄 수도 있습니다. 세 가지 방법을 거쳐 지금의 답에 왔습니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>❌ 1. 확인하고 열기</h3><pre><code>진짜_위치 = 링크를_따라간_경로(이름)
+if 패키지_안(진짜_위치) {
+    // ← 이 순간 링크를 바꿔치기하면?
+    열기(이름)
+}</code></pre><p>확인한 파일과 여는 파일이 다를 수 있습니다.</p></div>
+      <div class="card"><h3>⚠️ 2. 열고 나서 확인하기</h3><pre><code>let d = openat(폴더, 이름, O_RDONLY)
+fcntl(d, F_GETPATH, &amp;path)
+// "방금 연 이 파일은 어디 있나?"
+guard 패키지_안(path)</code></pre><p>이미 연 파일은 바꿔치기할 수 없으니 바깥 내용은 새지 않습니다. 처음에는 이렇게 만들었습니다.</p></div>
+    </div>
+    <p>그런데 리뷰어가 이런 링크를 넣어 봤습니다. <strong>밖으로 나갔다가 다시 돌아오는</strong> 링크입니다.</p>
+    <pre><code>패키지/문.txt → ../호스트_폴더/../패키지/index.html
+
+호스트_폴더가 있으면   → 돌아와서 index.html이 열림     200
+호스트_폴더가 없으면   → 가는 길에 막혀서 못 엶         404</code></pre>
+    <p>도착한 파일은 패키지 안이라 검사를 통과합니다. 내용은 한 글자도 새지 않았습니다. 하지만 200과 404만 보고도 <strong>호스트에 어떤 폴더가 있는지</strong> 하나씩 알아낼 수 있습니다. 링크를 <em>따라가는 것</em> 자체가 문제였던 것입니다.</p>
+    <div class="callout"><strong>3. 링크가 있으면 아예 열지 않기 (지금):</strong> 확인과 열기를 커널이 한 번에 합니다. 경로 어디에든 링크가 있으면 거절하므로 바꿔치기할 틈도, 다녀올 길도 없습니다.</div>
+    <pre><code>let flags = O_RDONLY | O_NOFOLLOW_ANY | O_NONBLOCK | O_CLOEXEC
+let d = openat(폴더, 이름, flags)
+
+// O_NOFOLLOW     마지막 이름만 검사. 중간 폴더가 링크면 따라감!
+// O_NOFOLLOW_ANY 경로의 모든 이름을 검사</code></pre>
+    <p>시험에서는 파일과 폴더를 링크와 쉬지 않고 맞바꾸면서 3초 동안 요청했습니다. 두 번의 수집에서 요청 29만 번 가운데 바깥 파일의 내용이 나온 적은 <strong>한 번도 없습니다.</strong> 거절할 때도 "금지"가 아니라 언제나 <strong>"없는 파일"(404)</strong>이라고만 답합니다. 대답이 다르면 그것도 정보가 되기 때문입니다.</p>
+  </section>
+
+  <section class="section" id="tasks">
+    <h2>6 · 끝난 요청을 건드리지 않기</h2>
+    <p>iOS는 요청 하나를 <code>WKURLSchemeTask</code>라는 물건으로 줍니다. 로더는 여기에 머리말, 내용 조각, 끝 신호를 차례로 넣습니다. 규칙이 하나 있습니다. <strong>페이지가 그만두라고 한(stop) 요청을 건드리면 앱이 죽습니다.</strong></p>
+    <p>파일은 조금씩 나눠 읽고, 읽는 동안에는 화면을 멈추지 않으려고 다른 스레드로 갔다 옵니다. 다녀온 사이에 페이지가 요청을 취소했을 수 있으므로, 넣기 직전마다 다시 확인합니다.</p>
+    <pre><code>while isWanted(), let chunk = try await 조각_읽기(body) {
+    guard isWanted() else { return nil }   // 다녀온 사이에 취소됐나?
+    task.didReceive(chunk)                 // 확인과 호출 사이에 끼어들 틈이 없음 (둘 다 메인 액터)
+}</code></pre>
+    <p>시험이 실제 문제를 하나 찾아냈습니다. 호스트가 Portal을 닫지 않고 WebView를 <em>그냥 놓아 버리면</em>, WebKit은 "그만두라"는 신호를 주지 않습니다. 요청은 영원히 "진행 중"으로 남고, 로더와 요청이 서로를 붙잡아 메모리에서 사라지지 않았습니다. 지금은 WebView가 아직 있는지도 함께 확인하고, 없으면 조용히 정리합니다.</p>
+    <pre><code>// request.webView는 weak: 호스트가 놓으면 nil이 됨
+let error = await send(request.task) { !Task.isCancelled &amp;&amp; request.webView != nil }
+guard !Task.isCancelled else { return }
+running[key] = nil          // 어떻게 끝나든 여기서 목록에서 뺌
+…</code></pre>
+    <h3>한 번에 16개씩 줄 서기</h3>
+    <p>WebKit은 페이지가 보낸 요청을 <em>몇 개든 한꺼번에</em> 로더에게 넘깁니다. 요청마다 파일을 하나씩 열어야 하는데, 한 앱이 동시에 열 수 있는 파일 수에는 한도가 있고 <strong>호스트 앱과 모든 미니 앱이 그 한도를 같이 씁니다.</strong> 미니 앱 하나가 다 써 버리면 다른 앱까지 멈춥니다. 그래서 Portal마다 16개까지만 동시에 처리하고 나머지는 기다립니다.</p>
+    <pre><code>func 요청이_옴(task) {
+    waiting.append(task)            // 일단 줄 뒤에 섬
+    answerNext()
+}
+func answerNext() {
+    while openFiles &lt; 16, !waiting.isEmpty {
+        let request = waiting.removeFirst()   // 가장 오래 기다린 요청부터
+        openFiles += 1
+        Task {
+            await answer(request)
+            openFiles -= 1          // 성공, 실패, 취소 — 어떻게 끝나든 자리를 비우고
+            answerNext()            // 다음 요청을 부름
+        }
+    }
+}</code></pre>
+    <p>페이지가 기다리던 요청을 취소하면 줄에서 <strong>바로 뺍니다.</strong> 처음 만든 줄 서기는 이걸 빠뜨렸습니다. 취소된 요청이 자기 차례가 올 때까지 메모리에 남아서, 10만 번 취소하면 200 MB 넘게 쌓였습니다. 고친 코드를 다시 검토받을 때 나온 지적입니다.</p>
+  </section>
+
+  <section class="section" id="policy">
+    <h2>7 · 막혔다는 것을 증명하기</h2>
+    <p>응답 헤더(CSP)는 Android와 같은 문장입니다. 자기 출처로만 연결하고, Worker와 <code>data:</code>·<code>blob:</code> 문서는 막습니다.</p>
+    <p>"요청이 안 나갔다"는 것은 어떻게 증명할까요? 아무 일도 없었다는 기록만으로는 부족합니다. 시험이 고장 나서 아무것도 안 한 것일 수도 있으니까요. 그래서 <strong>똑같은 페이지를 헤더만 빼고</strong> 한 번 더 엽니다.</p>
+    <div class="table-wrap"><table><thead><tr><th></th><th>헤더 있음</th><th>헤더 없음 (비교용)</th></tr></thead><tbody>
+      <tr><td>서버가 받은 연결</td><td>1개 (확인용 이미지)</td><td>7곳 × 6가지 = 42개 요청 모두 도착</td></tr>
+      <tr><td><code>data:</code> · <code>blob:</code> 문서 6개</td><td>실행 안 됨</td><td>모두 실행됨</td></tr>
+      <tr><td>Worker</td><td>거절</td><td>실행됨</td></tr>
+    </tbody></table></div>
+    <p>헤더가 없을 때 <code>blob:</code> 문서는 심지어 <strong>앱 A와 같은 출처</strong>로 실행됐습니다. 막지 않았다면 미니 앱이 검사받지 않은 문서를 자기 출처로 띄울 수 있었다는 뜻입니다.</p>
+  </section>
+
+  <section class="section" id="review">
+    <h2>8 · 리뷰에서 고친 것</h2>
+    <p>첫 두 번의 수집에서 검사 833개가 모두 통과했습니다. 그 뒤 별도 리뷰어에게 코드와 SPEC만 주고 읽게 했습니다. 바깥 내용이나 다른 앱의 데이터가 새는 길은 찾지 못했습니다. 하지만 제가 <strong>묻지 않았던 질문</strong>에서 다섯 가지가 나왔습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>문제 (고치기 전에 본 것)</th><th>고친 방법</th></tr></thead><tbody>
+      <tr><td>페이지가 파일 1,000개를 한꺼번에 달라고 하면 775개가 동시에 열림. 더 많으면 멀쩡한 파일이 "없다"고 나오고 다른 미니 앱은 열리지도 않음</td><td>Portal마다 16개씩 줄 서기</td></tr>
+      <tr><td>나갔다 돌아오는 링크로 호스트에 어떤 폴더가 있는지 알 수 있음</td><td>링크를 아예 따라가지 않기</td></tr>
+      <tr><td>첫 등록이 마지막 순간에 실패하면 기록만 남아, 그 앱이 계속 거절됨</td><td>실패할 수 있는 일을 기록이 보이기 전에 끝내기</td></tr>
+      <tr><td>16 MiB짜리 <code>moonpool.json</code>을 읽는 동안 앱 화면이 0.5초 멈춤</td><td>화면을 맡은 스레드가 아닌 곳에서 읽기</td></tr>
+      <tr><td>패키지 파일에 바깥 이름이 하나 더 있으면(하드 링크) 5,000번 중 1,159번은 "없는 파일"이라고 답함</td><td>파일에게 위치를 되묻지 않으므로 사라짐</td></tr>
+    </tbody></table></div>
+    <p>세 번째 문제는 코드 순서만 바꿔서 풀었습니다. 기록 파일은 "새 파일을 다 쓴 뒤 이름 바꾸기"로 저장합니다. 이름을 바꾸는 순간 기록이 <strong>보이기 시작</strong>하므로, 그 뒤에는 실패할 일을 남겨 두면 안 됩니다.</p>
+    <pre><code>let directory = try opened(folder)      // ← 전에는 맨 아래에서 열었음
+try data.write(to: replacement)
+try synchronize(opened(replacement))
+rename(replacement.path, file.path)     // 여기부터 기록이 보임
+try synchronize(directory)              // 저장 장치 고장 말고는 실패할 이유가 없음</code></pre>
+    <p>지적마다 <strong>먼저 시험을 만들어</strong> 고치기 전 코드에서 정말 실패하는지 확인하고 나서 고쳤습니다. 검증기도 바꿨습니다. 보고서의 값 4,392개를 하나씩 바꿔 보니 1,014개는 바꿔도 통과하고 있었습니다. 지금은 요청, 대답, 차단 보고가 <em>정확히 일치</em>해야 통과합니다.</p>
+    <p>고친 코드를 같은 리뷰어에게 한 번 더 보였습니다. 새로 만든 줄 서기에서 문제가 하나 더 나왔고(6번에서 본 취소된 요청), "요청이 몰린 동안 다른 앱이 열린다"는 제 시험이 실제로는 <em>요청이 다 끝난 뒤</em>를 보고 있었다는 것도 드러났습니다. <strong>고친 코드도 새 코드</strong>라서 처음 코드만큼 의심해야 합니다.</p>
+    <div class="callout"><strong>배운 점:</strong> 저는 "바깥 것이 <em>새는가</em>?"만 물었습니다. 리뷰어는 "모두가 같이 쓰는 것을 <em>다 써 버릴 수 있나</em>?", "중간에 실패하면 <em>무엇이 남나</em>?"도 물었습니다. 보안은 비밀을 지키는 것만이 아니라, 한 미니 앱이 다른 앱을 멈추게 하지 못하는 것까지입니다.</div>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>9 · 검증한 것과 남은 것</h2>
+    <p>전용 시뮬레이터(iOS 26.4.1)에서 앱을 지우고 새로 설치해 한 번, 데이터를 남긴 채 한 번 수집했습니다. 검사 937개가 모두 통과했습니다. 라이브러리를 일부러 23가지로 망가뜨려 보니 모두 걸렸습니다. 그중 "늦게 온 요청을 먼저 처리하는" 고장은 처음에 빠져나가서 검사를 하나 더 만들었습니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>등록한 출처의 <code>GET</code>·<code>HEAD</code>에만 답하고, 다른 요청은 로더 안에서 거절</li>
+        <li>앱마다 자기 저장소. 다시 시작해도 A는 A의 값만, B는 B의 값만 읽음</li>
+        <li>기록과 저장소가 어긋난 아홉 가지 경우에 아무것도 바꾸지 않고 거절</li>
+        <li>링크 열한 가지, 파이프, 폴더, 읽을 수 없는 파일은 모두 404</li>
+        <li>취소·닫기·놓아 버리기 뒤에 끝난 요청을 건드리지 않고, 메모리와 파일이 남지 않음</li>
+        <li>Worker, <code>data:</code>·<code>blob:</code> 문서, 바깥 연결 여섯 가지가 일곱 곳에서 모두 막힘</li>
+        <li>요청 1,000개가 몰려도 열린 파일은 16개 이하, 다른 앱도 열림</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li>쿠키 관문과 다시 연 저장소의 자격 확인 (T39 2부)</li>
+        <li>등록한 원격 이미지 (T39 3부)</li>
+        <li>미니 앱과 대화하는 브리지 (T41), 다른 주소로 이동하는 것 막기 (T45)</li>
+        <li><code>moonpool.json</code>의 최대 크기. SPEC에 정해진 값이 없음 (T53)</li>
+        <li>기록만 남은 앱을 되살리는 절차 (T48)</li>
+        <li>실제 iPhone과 다른 iOS 버전. 기기 백업을 되돌렸을 때의 모습</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/ios-loader-verification.md">영문 검증 기록</a> · <a href="../native/ios/README.md">IL01–IL14 기준과 실행법</a> · <a href="../docs/adr/0040-serve-ios-packages-from-checked-file-descriptors.md">ADR 0040 (승인)</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T39 2부</div><h3>iOS 저장소 관문 →</h3><p>미니 앱이 열리기 전에 저장소 전체에 쿠키가 하나도 없는지 확인하고, 하나라도 있으면 데이터를 남겨 둔 채 거절합니다. Android에서 만든 관문의 iOS판입니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="53-android-image-routes.html">이전 Android 이미지 경로</a><br>근거: T39 1부 두 번의 시뮬레이터 수집, 독립 리뷰, 비교용 페이지, 두 시험 서버의 요청 기록.</footer>
+</main>
+</body>
+</html>
