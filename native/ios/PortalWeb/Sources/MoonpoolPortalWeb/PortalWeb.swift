@@ -12,48 +12,41 @@ public struct MiniAppRegistration: Sendable {
     }
 }
 
-/// One opened mini app. The host shows `webView` and closes the Portal when it is done.
-@MainActor
-public final class Portal {
-    public let identity: MiniAppIdentity
-    public let webView: WKWebView
-    public let entryURL: URL
-
-    /// Whether this opening made the app's binding and store.
-    public let created: Bool
-
-    private let handler: PortalSchemeHandler
-
-    init(identity: MiniAppIdentity, webView: WKWebView, entryURL: URL, created: Bool, handler: PortalSchemeHandler) {
-        self.identity = identity
-        self.webView = webView
-        self.entryURL = entryURL
-        self.created = created
-        self.handler = handler
-    }
-
-    /// Fails the page's unfinished requests and refuses later ones. The page itself
-    /// ends when the host also releases the WebView. The app's store stays.
-    public func close() {
-        handler.end()
-        webView.stopLoading()
-    }
-}
-
-/// Opens registered mini apps: checks the package, binds the app to its store
-/// and loads the entry in a new WebView (SPEC §8.2–§8.4).
+/// Opens registered mini apps: checks the package, binds the app to its store,
+/// passes the store gate and loads the entry in a new WebView (SPEC §8.2–§8.4).
+///
+/// The library writes no cookies. Host code must not reach an app's store itself,
+/// or the gate can no longer account for every writer.
 @MainActor
 public final class PortalWeb {
     private let registry: PortalRegistry
+    private let cookies: (any StoreCookies) -> any StoreCookies
+    private let onRetire: (Portal, Refusal) -> Void
 
-    public init(registry: PortalRegistry = PortalRegistry()) {
+    /// - Parameters:
+    ///   - cookies: may wrap the gate's operations on a store, for tests.
+    ///   - onRetire: hears of each Portal opened here that ended because an opening
+    ///     of the same app, here or elsewhere, found its store unsafe. Each Portal
+    ///     keeps this closure, so it must not hold a Portal or what owns one: a
+    ///     Portal that the host lets go of would live on.
+    public init(
+        registry: PortalRegistry = PortalRegistry(),
+        cookies: @escaping (any StoreCookies) -> any StoreCookies = { $0 },
+        onRetire: @escaping (Portal, Refusal) -> Void = { _, _ in }
+    ) {
         self.registry = registry
+        self.cookies = cookies
+        self.onRetire = onRetire
     }
 
     /// Each step must succeed before the next starts, and only the last loads
-    /// guest content. A refusal therefore gives the host no WebView at all.
+    /// guest content. A refusal therefore gives the host no Portal at all.
     ///
-    /// - Parameter handler: may make a subclass, to observe requests.
+    /// An opening whose task is cancelled loads nothing. For a caller outside the main
+    /// actor, the Portal can already have ended when this returns.
+    ///
+    /// - Parameter handler: may make a subclass, to observe requests. It must neither
+    ///   keep the WebView that it is given nor use it to reach the app's store.
     public func open(
         _ registration: MiniAppRegistration,
         handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
@@ -66,19 +59,29 @@ public final class PortalWeb {
         guard manifest.id == identity.id else { throw .manifestMismatch }
         guard let entryURL = entryURL(identity, manifest.entrySegments) else { throw .entryUnrepresentable }
 
-        let created = try await registry.bind(identity)
+        let gate = StoreGate.of(identity.storeID)
+        return try await gate.admit { () async throws(Refusal) -> Portal in
+            // While it waited for its turn.
+            guard !Task.isCancelled else { throw .cancelled }
+            let created = try await registry.bind(identity)
 
-        // SPEC §8.2: the store is part of the configuration the view is created with.
-        let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: identity.storeID)
-        let handler = handler(loader)
-        configuration.setURLSchemeHandler(handler, forURLScheme: "moonpool")
-        let webView = WKWebView(frame: .zero, configuration: configuration)
-        let store = webView.configuration.websiteDataStore
-        guard store.isPersistent, store.identifier == identity.storeID else { throw .storeNotApplied }
+            // SPEC §8.2: the store is part of the configuration the view is created with.
+            let configuration = WKWebViewConfiguration()
+            configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: identity.storeID)
+            let handler = handler(loader)
+            configuration.setURLSchemeHandler(handler, forURLScheme: "moonpool")
+            let webView = WKWebView(frame: .zero, configuration: configuration)
+            let store = webView.configuration.websiteDataStore
+            guard store.isPersistent, store.identifier == identity.storeID else { throw .storeNotApplied }
 
-        webView.load(URLRequest(url: entryURL))
-        return Portal(identity: identity, webView: webView, entryURL: entryURL, created: created, handler: handler)
+            if let refusal = await gate.refusal(cookies(WebKitCookies(store: store))) { throw refusal }
+            guard !Task.isCancelled else { throw .cancelled }
+            webView.load(URLRequest(url: entryURL))
+            return Portal(
+                identity: identity, entryURL: entryURL, created: created, webView: webView, handler: handler,
+                onRetire: onRetire
+            )
+        }
     }
 
     /// Off the main actor, because the package decides how long this takes.

@@ -15,7 +15,6 @@ open class PortalSchemeHandler: NSObject, WKURLSchemeHandler {
 
     private struct Request {
         let task: any WKURLSchemeTask
-        weak var webView: WKWebView?
         var work: Task<Void, Never>?
     }
 
@@ -34,7 +33,7 @@ open class PortalSchemeHandler: NSObject, WKURLSchemeHandler {
 
     open func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
         guard !isEnded else { return urlSchemeTask.didFailWithError(URLError(.cancelled)) }
-        waiting.append(Request(task: urlSchemeTask, webView: webView))
+        waiting.append(Request(task: urlSchemeTask))
         answerNext()
     }
 
@@ -53,27 +52,25 @@ open class PortalSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     private func answer(_ request: Request) async {
-        // WebKit does not stop the tasks of a WebView that is released.
-        let error = await send(request.task) { !Task.isCancelled && request.webView != nil }
+        let error = await send(request.task)
         // A stop and the Portal's end have already removed the request.
         guard !Task.isCancelled else { return }
         running[ObjectIdentifier(request.task)] = nil
-        guard request.webView != nil else { return }
         if let error { request.task.didFailWithError(error) } else { request.task.didFinish() }
     }
 
-    /// Sends the package's answer for as long as `isWanted`. Returns the error to end with, if any.
-    private func send(_ task: any WKURLSchemeTask, while isWanted: () -> Bool) async -> URLError? {
-        guard isWanted() else { return nil }
+    /// Sends the package's answer until the request is cancelled. Returns the error to end with, if any.
+    private func send(_ task: any WKURLSchemeTask) async -> URLError? {
+        guard !Task.isCancelled else { return nil }
         let response = await Self.response(to: task.request, from: loader)
         guard let url = task.request.url, let head = HTTPURLResponse(
             url: url, statusCode: response.status, httpVersion: "HTTP/1.1", headerFields: response.headers
         ) else { return URLError(.badURL) }
-        guard isWanted() else { return nil }
+        guard !Task.isCancelled else { return nil }
         task.didReceive(head)
         do {
-            while isWanted(), let body = response.body, let chunk = try await Self.chunk(of: body) {
-                guard isWanted() else { return nil }
+            while !Task.isCancelled, let body = response.body, let chunk = try await Self.chunk(of: body) {
+                guard !Task.isCancelled else { return nil }
                 task.didReceive(chunk)
             }
         } catch {
@@ -88,7 +85,9 @@ open class PortalSchemeHandler: NSObject, WKURLSchemeHandler {
         running.removeValue(forKey: ObjectIdentifier(urlSchemeTask))?.work?.cancel()
     }
 
-    /// Fails each unfinished request once and every later one at its start.
+    /// Fails each unfinished request once and every later one at its start. The Portal
+    /// calls this before it lets go of the WebView, because WebKit does not stop the
+    /// tasks of a WebView that is released.
     func end() {
         isEnded = true
         let requests = running.values + waiting

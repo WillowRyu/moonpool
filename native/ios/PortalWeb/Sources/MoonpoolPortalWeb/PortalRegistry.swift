@@ -1,6 +1,7 @@
 import Foundation
 
 /// Why a Portal was not opened. Every refusal leaves existing data in place.
+/// One that is about the app's store has also retired the app's live Portals.
 public enum Refusal: Error {
     case invalidID
     case invalidPackageRoot
@@ -26,6 +27,21 @@ public enum Refusal: Error {
     /// SPEC §8.4: the record does not show that the store only ever ran under the loader's policy.
     case storeIneligible
     case storeNotApplied
+
+    /// The store no longer denied cookies although a Portal of the app was live.
+    /// Here and in the next case, WebKit also answers so if its network process dies
+    /// during the question.
+    case policyLost
+
+    /// The store does not deny cookies, or did not until the end of the check.
+    case policyUnverified
+    case cookiesPresent
+
+    /// WebKit's network process changed during the check, or it did not answer in time.
+    case cookieCheckFailed
+
+    /// The task that opened the app was cancelled before the page was loaded.
+    case cancelled
 }
 
 /// The persisted assignment of one exact app id to its origin and store.
