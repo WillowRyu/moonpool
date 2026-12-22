@@ -2,8 +2,8 @@
 
 Date: 2026-12-17 (Asia/Seoul)
 Status: T38 part 2 criteria pass in two collections on one emulator
-configuration. Part 3 (registered image routes, SPEC §8.5) remains. T38 is
-not complete.
+configuration. [Part 3](android-image-routes-verification.md) adds the
+registered image routes of SPEC §8.5.
 Design: [ADR 0038](adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t38-store-gate-part-2).
 Part 1: [Android local loader](android-loader-verification.md).
@@ -78,9 +78,8 @@ retained runs:
 
 ## Not established
 
-- Registered image routes (§8.5): T38 part 3.
-- `hasCookies()` with a partitioned cookie in this build. T28 measured it;
-  part 3 brings the HTTPS fixture that can set one.
+- Registered image routes (§8.5) and `hasCookies()` with a partitioned cookie
+  in this build: [part 3](android-image-routes-verification.md) covers both.
 - A real failure of the presence check or of deny; both are simulated.
 - Writer exclusion against code in the same process. The library offers no
   writer, but cannot stop host code from reaching a guest Profile; the next

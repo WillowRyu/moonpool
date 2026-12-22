@@ -3,8 +3,8 @@
 Date: 2026-12-17 (Asia/Seoul)
 Status: T38 part 1 criteria pass in two collections on one emulator
 configuration. [Part 2](android-store-gate-verification.md) adds cookie
-admission, store eligibility and writer exclusion; image routes moved to part
-3. T38 is not complete.
+admission, store eligibility and writer exclusion, and
+[part 3](android-image-routes-verification.md) the image routes.
 Design: [ADR 0037](adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t38-local-loader-part-1).
 
@@ -22,8 +22,8 @@ dedicated `Moonpool_C10_Retirement_API37` AVD. Two modules join the
   - `PackageLoader` serves the package.
   - `PortalWeb.open` runs these in order before any guest load.
 - `loader-app`: a driver activity that runs the scenarios and writes a report.
-  It has no `INTERNET` permission. A test sink answers every request the loader
-  leaves unanswered, so nothing leaves the device.
+  It had no `INTERNET` permission until part 3. A test sink answers every
+  request the loader leaves unanswered, so nothing leaves the device.
 
 Fixtures: apps A and B, a sibling package, a file outside every package, and
 a package whose manifest has `manifestVersion` 2. Shared vectors in
@@ -98,12 +98,14 @@ changed source hashes differ.
 ## Not established
 
 - Cookie admission (§8.2.2), store eligibility including a retained service
-  worker (§8.4) and writer exclusion: T38 part 2. Image routes (§8.5): part 3.
+  worker (§8.4) and writer exclusion: [part 2](android-store-gate-verification.md).
+  Image routes (§8.5): [part 3](android-image-routes-verification.md).
 - Navigation containment (§9.2, T44), the guest bridge (T40) and the providers
   (T42). Full manifest validation before load is a T42 requirement.
 - Remote images, scripts and other subresources load through the WebView,
   because SPEC §8.6 names only the five connection APIs and forms.
-- Network behavior: the app has no `INTERNET` permission.
+- Network behavior: the app had no `INTERNET` permission until
+  [part 3](android-image-routes-verification.md).
 - Devices other than this emulator, and other WebView versions.
 
 ## Reproduce

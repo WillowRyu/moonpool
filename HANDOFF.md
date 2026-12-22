@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-17. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-22. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; next T38 part 3 (image routes).
+> Current checkpoint: T22–T27, T29–T34, T36 and T37 complete (14/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and committed on branch feat/t38-android-image-routes, ADR 0039 proposed; next T39 (iOS loader).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,47 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-22 checkpoint — T38 part 3 Android image routes verified
+
+`MiniAppRegistration` now also carries the remote images of one app: a local
+path, an HTTPS target and a media type each, plus further redirect targets.
+`PackageLoader` tries an image route after the exact-origin check and
+otherwise serves the package; neither falls back to the other. `RemoteImages`
+follows redirects by hand and checks scheme, host, port and exact encoded path
+before every request, at most five. Its OkHttp 5.5.1 client has redirects,
+retries, cookies, authentication, client certificates, SOCKS proxies and
+caching off. An image that fails before its body is a local 502. Ending a
+Portal cancels its requests. Design: ADR 0039 (Proposed).
+
+Two collections on Android 17 / WebView 145 pass 2,855 checks in
+`verify_t38.py`, all three parts together, and 56 tampered reports each fail
+at the intended criterion. `t38_fixture.py` serves the images over HTTPS and
+records every request; `run_t38.py` starts and stops it. Two things changed on
+the way. Measurements disproved the first design, which downloaded
+while WebView read the body: with twelve slow images it delayed package files
+more than waiting for the headers. An independent review then found that the
+client offered the host's TLS client certificate, that OkHttp repeated a 503
+with `Retry-After: 0` (a condition ADR 0027 already named), that idle
+connections broke the next image, that a very long `Location` cost seconds of
+CPU, and that the time limit restarted at each redirect. Its second look at
+the fixes found that Java gives a SOCKS proxy the host's process-wide password.
+Each was reproduced as a failing check before its fix. T36 sources were not
+touched and it still passes 246 checks; `pnpm run check` passes. The emulator
+was booted for the task and shut down afterwards.
+
+Open for the maintainer: ADR 0039 awaits acceptance. The OkHttp settings ADR
+0027 accepted for the native service client (T42) leave the client certificate
+and the SOCKS password exposed too; the suggestion is to amend it when T42
+starts, with both off by default. WebView answers all its views in the process
+on one small set of threads, so many slow images in one app delay package files
+in every Portal; the suggestion is to decide a cap in T53. Whether SPEC should
+restrict remote images a page requests directly (§8.6) stays open from part 1.
+T56 reviews `compileSdk` 37 and what OkHttp adds to a host app: the `INTERNET`
+permission, an `androidx.startup` provider and one asset. Next: T39, the iOS
+loader, gate and image routes.
+[Evidence](docs/android-image-routes-verification.md) ·
+[Criteria and commands](native/android/README.md#t38-image-routes-part-3)
 
 ## 2026-12-17 checkpoint — T38 part 2 Android store gate verified
 

@@ -104,7 +104,7 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T35 | In progress | [Native runtime entry](../native-runtime/README.md); separate host/client artifacts pass in local VM realms and, through T36/T37, in Android JavaScriptSandbox and iOS JavaScriptCore. T42/T43 verify providers |
 | T36 | Complete | [Android host runtime](android-host-runtime-verification.md) in the Kotlin [reference library](../native/android/README.md) ([ADR 0035](adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md)); two collections pass 246 checks on Android 17 / WebView 145 |
 | T37 | Complete | [iOS host runtime](ios-host-runtime-verification.md) in the Swift [reference package](../native/ios/README.md) ([ADR 0036](adr/0036-run-the-ios-host-runtime-in-an-actor-per-portal.md)); two collections pass 265 checks on iOS 26.4.1 with output identical to T36 |
-| T38 | Parts 1 and 2 verified | [Android local loader](android-loader-verification.md) in the Kotlin [reference library](../native/android/README.md#t38-local-loader-part-1) ([ADR 0037](adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md), accepted) and [store gate](android-store-gate-verification.md) ([ADR 0038](adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md), accepted): cookie admission, store eligibility and writer exclusion; two collections pass 1,335 checks on Android 17 / WebView 145. Part 3 (registered image routes) remains |
+| T38 | Verified, ADR 0039 open | [Android local loader](android-loader-verification.md) in the Kotlin [reference library](../native/android/README.md#t38-local-loader-part-1) ([ADR 0037](adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md), accepted) and [store gate](android-store-gate-verification.md) ([ADR 0038](adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md), accepted): cookie admission, store eligibility and writer exclusion; and [registered image routes](android-image-routes-verification.md) ([ADR 0039](adr/0039-fetch-registered-android-images-through-a-checked-native-client.md), proposed); two collections pass 2,855 checks for the three parts together on Android 17 / WebView 145 |
 | T39–T65 | Planned | Platform integration and production SDK verification remain scheduled |
 
 ## Decisions that precede implementation
@@ -333,7 +333,9 @@ from APK assets, with app-specific Profiles and the frame, worker, connection
 and form policy verified in seven document paths. T38 part 2 gates each
 store before loading: a recorded worker rule, verified cookie deny and an
 empty cookie store, with retirement of every Portal on a refused store. T38
-part 3 (image routes) is next.
+part 3 fetches registered remote images through a dedicated client that checks
+every hop and carries no credentials. T38 completes when the maintainer
+accepts ADR 0039; T39 (iOS loader) is next.
 T23–T26 retain independent native origin,
 message and document-lifetime evidence. T27 accepts the generic native facade
 and private host engines in ADR 0025; actual providers, authenticated guest
@@ -345,7 +347,7 @@ SPEC §8.2.1 requires verified iOS startup before identified-store enumeration.
 T39 retains integrated verification on the claimed native configurations.
 SPEC §8.4 requires enforcing frame and worker policy and verified store eligibility.
 SPEC §8.5 adopts separate host-registered image routes with pre-request HTTPS
-hop checks. Integrated image handling remains T38/T39 work.
+hop checks. T38 part 3 verifies them on Android; iOS remains T39 work.
 SPEC §8.6 requires direct remote WebView connection and off-origin form
 refusal before sending. T38/T39, T42/T43 and T44/T45 retain integrated checks.
 SPEC §3.1 and §9.1 require per-message sender checks and verified native
