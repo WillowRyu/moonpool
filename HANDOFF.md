@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and merged into master, ADR 0039 accepted; next T39 (iOS loader).
+> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and merged into master, ADR 0039 accepted; T39 part 1 (iOS loader) verified and committed on branch `feat/t39-ios-local-loader`, ADR 0040 accepted; next T39 part 2 (iOS store gate).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,50 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-22 checkpoint — T39 part 1 iOS local loader verified
+
+T39 follows the three parts of T38. Part 1 adds the Swift package
+`native/ios/PortalWeb`: `PortalWeb.open` checks a registration, reads
+`moonpool.json`, binds the app to its identified store and only then creates a
+WebView at `moonpool://<id>`, whose requests `PackageLoader` answers from the
+registered directory. The driver app is `native/ios/LoaderApp`. Design: ADR
+0040 (Accepted by the maintainer on 2026-12-22). It changes no SPEC rule and
+touches none of §9.
+
+Two collections on iOS 26.4.1 pass 937 checks in `verify_t39.py`, and 23
+defects planted in the library are all caught. An independent review found no
+way to read outside bytes or another app's data, but five other defects: a page
+could use up the file descriptors of the process, a link out through a
+directory and back in told whether the directory exists, a failed first
+registration could leave a record that blocks the app for good, a large
+manifest stopped the main actor, and a package file with a second hard link was
+refused at random. Its second look at the fixes found that a request aborted
+while it waited stayed in memory, and that one check did not show what it
+claimed. Each defect was reproduced as a failing check before its fix.
+T36–T38 sources were not touched and their verifiers still pass, as does
+`pnpm run check`. The dedicated simulator was booted for the task and shut down
+afterwards. It also holds an app that is not part of Moonpool, which was left
+alone.
+
+The maintainer answered "승인하고 커밋 하자": ADR 0040 is accepted, with its two
+readings of SPEC §8.3 (WebKit is the "platform URL parser", and refusing every
+symbolic link meets the containment rule), and part 1 is committed on branch
+`feat/t39-ios-local-loader`. The branch is not merged. Master holds T38 part 3
+and is six commits ahead of origin. Pushing was not requested.
+
+Open for the maintainer:
+
+- One sentence in SPEC §8.3 could state the accepted reading of links, for
+  example "A host MAY refuse any path that passes a symbolic link."
+- SPEC §7 sets no maximum size for `moonpool.json`, and both loaders read it
+  whole. The suggestion is to decide one in T53, with the 16 requests a Portal
+  answers at a time.
+- T48 needs a procedure for an app refused as `storeMissing`.
+
+Next: T39 part 2, the store gate (§8.2.2, §8.4).
+[Evidence](docs/ios-loader-verification.md) ·
+[Criteria and commands](native/ios/README.md#t39-local-loader-part-1)
 
 ## 2026-12-22 checkpoint — T38 part 3 Android image routes verified
 
