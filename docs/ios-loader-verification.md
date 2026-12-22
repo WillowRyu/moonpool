@@ -2,8 +2,8 @@
 
 Date: 2026-12-22 (Asia/Seoul)
 Status: T39 part 1 criteria pass in two collections on one simulator
-configuration. Part 2 will add cookie admission and store eligibility, part 3
-the image routes.
+configuration. [Part 2](ios-store-gate-verification.md) adds cookie admission
+and store eligibility, part 3 will add the image routes.
 Design: [ADR 0040](adr/0040-serve-ios-packages-from-checked-file-descriptors.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t39-local-loader-part-1).
 
@@ -46,6 +46,9 @@ it requires the exact set of requests, answers, policy reports and loaded
 documents, not only that the expected ones are among them. The TS
 `parseManifest` passes the same 69 manifest vectors in Vitest.
 
+These are the numbers of part 1, whose reports are in commit `e423181`. Part 2
+collected both parts again and replaced the retained reports.
+
 | Case | Result |
 | --- | --- |
 | IL01 | Clean build without a warning in the Swift 6 language mode; all 23 fixture files are packaged byte for byte. The installed app is the recorded build. The reports hold no path of the Mac. |
@@ -66,7 +69,8 @@ documents, not only that the expected ones are among them. The TS
 Platform observations that shape the design and the checks:
 
 - WebKit did not call `stop` for the task of a released WebView. The handler's
-  own check of the WebView ended it.
+  own check of the WebView ended it. In part 2 a released Portal ends its requests
+  before it lets go of the WebView, which replaced that check.
 - `sendBeacon` returned true for a beacon the policy refused. Only the server's
   record shows that nothing was sent.
 - For a custom scheme, `WKNavigationResponse` carries no HTTP status. The
@@ -118,8 +122,9 @@ went unnoticed until a check was added.
 
 ## Not established
 
-- Cookie admission (§8.2.2) and the eligibility of a reopened store (§8.4) are
-  part 2, registered image routes (§8.5) part 3.
+- Cookie admission (§8.2.2) and the eligibility of a reopened store (§8.4):
+  [part 2](ios-store-gate-verification.md). Registered image routes (§8.5) are
+  part 3.
 - The guest bridge (T41), navigation containment (§9.2, T45) and the providers
   (T43). Full manifest validation before the load is a T43 requirement.
 - Remote images, scripts and other subresources load through the WebView,

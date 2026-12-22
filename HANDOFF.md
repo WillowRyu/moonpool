@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and merged into master, ADR 0039 accepted; T39 part 1 (iOS loader) verified and committed on branch `feat/t39-ios-local-loader`, ADR 0040 accepted; next T39 part 2 (iOS store gate).
+> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified and merged into master, ADR 0039 accepted; T39 part 1 (iOS loader) verified and merged into local master, ADR 0040 accepted; T39 part 2 (iOS store gate) verified and committed on branch `feat/t39-ios-store-gate`, ADR 0041 accepted; next T39 part 3 (iOS image routes).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,52 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-22 checkpoint — T39 part 2 iOS store gate verified
+
+`PortalWeb.open` now passes a store gate between binding and loading. It installs
+cookie deny for the app's store and reads it back, asks both of WebKit's sources
+for cookies and reads deny again. The first answer that rules the store out ends
+the check, and "no cookies" counts only if one network process answered
+throughout, within ten seconds. The openings of one store run one after the
+other. Every refusal from the binding on retires the app's live Portals: all
+become inactive, then all are cleaned up, then each host hears of it. `Portal` is
+now the view itself and keeps its WebView, because only the release of a WebView
+always ends its page. Design: ADR 0041 (Accepted by the maintainer on
+2026-12-22). It changes no SPEC rule. It carries out §8.2.2, §8.4 and the
+retirement order of §9.2, and leaves §9 as it is.
+
+Two collections on iOS 26.4.1 pass 1,808 checks in `verify_t39.py` for parts 1
+and 2 together, and 57 defects planted in the library are all caught.
+Measurements came first and shaped the design: when WebKit's network process dies
+during a check, both sources answer "no cookie" for a store that has one, and the
+store's own deny does not show it. The gate therefore marks the process through a
+second store that lives only in its memory. Independent reviews found no way to
+load a page against §8.2.2, but that a page could outlive a Portal which the host
+released without closing, that a live Portal ran on until the whole check had
+ended although its store was already known to be unsafe, that an opening cancelled
+while it waited still took its turn, that an ended Portal kept the package's
+directory open, and that 13 of 26 damaged gates passed the first version of the
+tests. Each defect was reproduced as a failing check before its fix.
+T36–T38 sources were not touched and their verifiers still pass, as does
+`pnpm run check`. The dedicated simulator was booted for the task and shut down
+afterwards, and the other simulators were left as they were.
+
+The maintainer answered "승인 커밋": ADR 0041 is accepted, and part 2 is committed
+on branch `feat/t39-ios-store-gate`. The branch is not merged. Local master ends
+with T39 part 1 (`b97bb3a`) and is ten commits ahead of origin. Pushing was not
+requested.
+
+Open for the maintainer:
+
+- One slow binding delays the opening of every other app, because part 1 makes
+  bindings one at a time for the whole process (ADR 0040). An order per app would
+  be enough. The reviewer measured two seconds with a store that answered slowly.
+- The three open points of part 1 below stay open.
+
+Next: T39 part 3, the registered image routes (§8.5), with a partitioned cookie.
+[Evidence](docs/ios-store-gate-verification.md) ·
+[Criteria and commands](native/ios/README.md#t39-store-gate-part-2)
+
 ## 2026-12-22 checkpoint — T39 part 1 iOS local loader verified
 
 T39 follows the three parts of T38. Part 1 adds the Swift package
@@ -284,8 +330,9 @@ alone.
 The maintainer answered "승인하고 커밋 하자": ADR 0040 is accepted, with its two
 readings of SPEC §8.3 (WebKit is the "platform URL parser", and refusing every
 symbolic link meets the containment rule), and part 1 is committed on branch
-`feat/t39-ios-local-loader`. The branch is not merged. Master holds T38 part 3
-and is six commits ahead of origin. Pushing was not requested.
+`feat/t39-ios-local-loader`. Later the same day the maintainer answered "합치고
+시작하자": the branch is merged into local master by fast-forward (`b97bb3a`),
+which is ten commits ahead of origin. Pushing was not requested.
 
 Open for the maintainer:
 
