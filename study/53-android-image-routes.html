@@ -21,14 +21,14 @@
     <a href="#review">리뷰에서 고친 것</a>
     <a href="#evidence">검증한 것과 남은 것</a>
   </nav>
-  <p class="small desktop-only">2026.12.22 · T38 3부<br>ADR 0039 (제안) · OkHttp 5.5.1<br>다음은 T39 iOS 로더</p>
+  <p class="small desktop-only">2026.12.22 · T38 3부<br>ADR 0039 (승인) · OkHttp 5.5.1<br>다음은 T39 iOS 로더</p>
 </aside>
 <main>
   <header>
     <div class="eyebrow">T38 part 3 · Android image routes</div>
     <h1>미니 앱은 로컬 주소만 알고<br>호스트가 진짜 이미지를 가져옵니다.</h1>
     <p class="lead">상품 사진처럼 앱 묶음에 넣을 수 없는 이미지가 있습니다. 미니 앱에 인터넷을 열어 주는 대신, 호스트가 <strong>미리 등록한 이미지</strong>만 대신 받아 로컬 주소로 건네줍니다. 어디서 받는지 매번 확인하고, 쿠키나 로그인 정보는 싣지 않습니다.</p>
-    <div class="meta"><span class="pill">14 / 44 완료 · T38 3부</span><span class="pill">에뮬레이터 두 번 · 검사 2,855개 통과</span><span class="pill warm">가정이 틀려서 설계를 바꿈</span></div>
+    <div class="meta"><span class="pill">15 / 44 완료 · T38 3부</span><span class="pill">에뮬레이터 두 번 · 검사 2,855개 통과</span><span class="pill warm">가정이 틀려서 설계를 바꿈</span></div>
   </header>
 
   <section class="section" id="goal">
@@ -176,7 +176,7 @@ check(usable.isNotEmpty() || offered.isEmpty()) { "only SOCKS proxies" }</code><
         <li>실제 인터넷과 HTTP 프록시 환경, 다른 기기와 다른 WebView 버전</li>
       </ul></div>
     </div>
-    <p class="small">근거: <a href="../docs/android-image-routes-verification.md">영문 검증 기록</a> · <a href="../native/android/README.md">L19–L25 기준과 실행법</a> · <a href="../docs/adr/0039-fetch-registered-android-images-through-a-checked-native-client.md">ADR 0039 (제안)</a></p>
+    <p class="small">근거: <a href="../docs/android-image-routes-verification.md">영문 검증 기록</a> · <a href="../native/android/README.md">L19–L25 기준과 실행법</a> · <a href="../docs/adr/0039-fetch-registered-android-images-through-a-checked-native-client.md">ADR 0039 (승인)</a></p>
     <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T39</div><h3>iOS 로컬 로더 →</h3><p>같은 세 단계(파일 로더, 저장소 관문, 이미지 경로)를 iOS의 <code>moonpool://</code> 출처와 저장소 규칙에 맞춰 만듭니다.</p></a>
   </section>
   <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="52-android-store-gate.html">이전 Android 저장소 관문</a><br>근거: T38 3부 두 번의 에뮬레이터 수집, 독립 리뷰, HTTPS 시험 서버의 요청 영수증.</footer>
