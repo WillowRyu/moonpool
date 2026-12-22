@@ -15,7 +15,7 @@ struct ScenarioFailure: Error {
     let detail: String
 }
 
-/// Runs the stages of IL02–IL14 in order and writes one report.
+/// Runs the stages of IL02–IL14 and those of `AdmissionScenario` in order and writes one report.
 @MainActor
 final class LoaderScenario {
     private let run: String
@@ -47,7 +47,7 @@ final class LoaderScenario {
         let stages: [(String, () async throws -> Void)] = [
             ("identities", identities), ("manifests", manifests), ("loader", loader), ("files", files),
             ("registryModel", registryModel), ("registry", registry), ("refusals", refusals),
-            ("origins", origins), ("portals", portals), ("tasks", tasks),
+            ("origins", origins), ("portals", portals), ("tasks", tasks), ("admission", admission),
         ]
         var seconds: [String: Double] = [:]
         do {
@@ -372,13 +372,6 @@ final class LoaderScenario {
         report["registry"] = results
     }
 
-    private func manifest(_ id: String, entry: String = "index.html") -> String {
-        """
-        {"manifestVersion": 1, "id": "\(id)", "name": "T39", "version": "1.0.0", "entry": "\(entry)", \
-        "protocolVersion": "0.2", "permissions": []}
-        """
-    }
-
     private func refusals() async throws {
         func id(_ name: String) -> String { "com.example.loader.\(name)" }
         try write("x", "refusals/file")
@@ -433,36 +426,14 @@ final class LoaderScenario {
         let watcher = PageWatcher()
         let portal = try await web.open(MiniAppRegistration(id: id, packageRoot: root)) { RecordingHandler(loader: $0, log: log) }
         portal.webView.navigationDelegate = watcher
-        stage.add(portal.webView)
+        stage.add(portal)
         try await wait("\(id) to load") { watcher.isFinished }
         return Opened(portal: portal, log: log, watcher: watcher)
     }
 
-    private func wait(_ what: String, seconds: Double = 15, until done: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(seconds)
-        while !done() {
-            guard ContinuousClock.now < deadline else { throw ScenarioFailure(detail: "timed out waiting for \(what)") }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-    }
-
-    /// A page's answer as JSON text, which unlike its value may cross actors.
-    private struct Answer: Sendable {
-        let json: String
-        var value: Any { get throws { try JSONSerialization.jsonObject(with: Data(json.utf8), options: .fragmentsAllowed) } }
-    }
-
-    private func ask(_ webView: WKWebView, _ script: String, _ arguments: [String: Any] = [:]) async throws -> Answer {
-        let answer = try await webView.callAsyncJavaScript(
-            "return JSON.stringify(await (async () => { \(script) })())", arguments: arguments, contentWorld: .page
-        )
-        guard let json = answer as? String else { throw ScenarioFailure(detail: "no answer from the page") }
-        return Answer(json: json)
-    }
-
     private func dismiss(_ opened: Opened) {
         opened.portal.close()
-        opened.portal.webView.removeFromSuperview()
+        opened.portal.removeFromSuperview()
     }
 
     /// Every unusual valid id serves a real page at exactly its own origin.
@@ -674,18 +645,17 @@ final class LoaderScenario {
 
     private func closed(_ root: URL, _ size: Int) async throws -> [String: Any] {
         // Its own scope, so that no local value keeps the Portal.
-        func close() async throws -> (RequestLog, Watched, Answer) {
+        func close() async throws -> (RequestLog, Watched) {
             let opened = try await open(appBig, root)
-            async let page = ask(opened.portal.webView, """
-                try { await (await fetch('big.txt')).arrayBuffer(); return 'read to the end'; } catch (error) { return error.name; }
-                """)
+            let watched = Watched(opened.portal)
+            _ = try await opened.portal.webView.evaluateJavaScript("fetch('big.txt').then((response) => response.arrayBuffer()); 0")
             try await wait("the first chunk") { (opened.log.entry(endingWith: "/big.txt")?.chunks ?? 0) > 0 }
             dismiss(opened)
-            return (opened.log, Watched(opened.portal), try await page)
+            return (opened.log, watched)
         }
-        let (log, watched, page) = try await close()
+        let (log, watched) = try await close()
         try? await wait("release", seconds: 5) { watched.isReleased }
-        var result = try await ended(log, size, page: page.value)
+        var result = try await ended(log, size, page: NSNull())
         result["deallocated"] = watched.report
         return result
     }
@@ -703,8 +673,9 @@ final class LoaderScenario {
             try await wait("the first chunk of 20 requests") {
                 opened.log.unfinished == 20 && (opened.log.entry(endingWith: "/big.txt")?.chunks ?? 0) > 0
             }
-            opened.portal.webView.removeFromSuperview()
-            return (opened.log, Watched(opened.portal))
+            let watched = Watched(opened.portal)
+            opened.portal.removeFromSuperview()
+            return (opened.log, watched)
         }
         let (log, watched) = try await release()
         try? await wait("release", seconds: 5) { watched.webView == nil }
@@ -712,7 +683,7 @@ final class LoaderScenario {
         try? await wait("release", seconds: 5) { watched.isReleased }
         try await Task.sleep(for: .milliseconds(250))
         var result = try await ended(log, size, page: NSNull())
-        // WebKit may drop the tasks without a stop, so count from the WebView's release.
+        // For all 20 tasks, from the WebView's release on.
         result["callsAfterEnd"] = log.calls - calls
         result["unfinished"] = log.unfinished
         result["deallocated"] = watched.report
@@ -783,6 +754,15 @@ final class LoaderScenario {
         try await Task.sleep(for: .milliseconds(20))
         ticks.cancel()
         return ["outcome": outcome, "milliseconds": Int(total / .milliseconds(1)), "longestPause": Int(longest / .milliseconds(1))]
+    }
+
+    // MARK: IL15–IL21
+
+    /// Last, because it ends WebKit's network process, which all stores share.
+    private func admission() async throws {
+        let scenario = AdmissionScenario(run: run, hostPage: control + "/host", stage: stage, folder: box.appending(path: "admission"))
+        defer { report["admission"] = scenario.report }
+        try await scenario.execute()
     }
 
     /// Weak references to the parts of one Portal, to see that they are released.

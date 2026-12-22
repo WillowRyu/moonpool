@@ -1,4 +1,551 @@
 {
+  "admission": {
+    "binding": {
+      "journal": [
+        "R0 mark",
+        "R0 deny",
+        "R0 denied true",
+        "R0 records false",
+        "R0 cookies false",
+        "R0 denied true",
+        "R0 same true",
+        "R0 verified",
+        "R0 request /index.html",
+        "R0 reported to one as unverifiedStore, still shown: []",
+        "Q0 unverifiedStore",
+        "R1 mark",
+        "R1 deny",
+        "R1 denied true",
+        "R1 records false",
+        "R1 cookies false",
+        "R1 denied true",
+        "R1 same true",
+        "R1 verified",
+        "R1 request /index.html",
+        "R1 reported to one as storeMissing, still shown: []",
+        "Q1 storeMissing",
+        "R2 mark",
+        "R2 deny",
+        "R2 denied true",
+        "R2 records false",
+        "R2 cookies false",
+        "R2 denied true",
+        "R2 same true",
+        "R2 verified",
+        "R2 request /index.html",
+        "R2 reported to one as bindingConflict, still shown: []",
+        "Q2 bindingConflict",
+        "R3 mark",
+        "R3 deny",
+        "R3 denied true",
+        "R3 records false",
+        "R3 cookies false",
+        "R3 denied true",
+        "R3 same true",
+        "R3 verified",
+        "R3 request /index.html",
+        "R3 reported to one as recordsUnreadable, still shown: []",
+        "Q3 recordsUnreadable",
+        "R4 mark",
+        "R4 deny",
+        "R4 denied true",
+        "R4 records false",
+        "R4 cookies false",
+        "R4 denied true",
+        "R4 same true",
+        "R4 verified",
+        "R4 request /index.html",
+        "R4 reported to one as storeIneligible, still shown: []",
+        "Q4 storeIneligible"
+      ]
+    },
+    "cancelling": {
+      "journal": [
+        "K1 mark",
+        "K1 deny",
+        "K1 denied true",
+        "K1 records false",
+        "K1 cookies false",
+        "K1 denied true",
+        "K1 same true",
+        "K1 verified",
+        "K1 request /index.html",
+        "K2 denied true",
+        "K2 mark",
+        "K2 deny",
+        "K2 denied true",
+        "K2 records false",
+        "K2 cookies false",
+        "K2 denied true",
+        "K2 same true",
+        "K2 cancelled",
+        "K3 cancelled",
+        "K4 denied true",
+        "K4 mark",
+        "K4 deny",
+        "K4 denied true",
+        "K4 records false",
+        "K4 cookies false",
+        "K4 denied true",
+        "K4 same true",
+        "K4 verified",
+        "K4 request /index.html",
+        "K5 denied true",
+        "K5 mark",
+        "K5 deny",
+        "K5 denied true",
+        "K5 records true",
+        "K1 reported to its own as cookiesPresent, still shown: []",
+        "K5 cookiesPresent"
+      ],
+      "k1IsActive": true,
+      "page": {
+        "marker": "a27f5683-94cb-468d-bbfd-1cc8c09e7dec",
+        "previous": "a27f5683-94cb-468d-bbfd-1cc8c09e7dec",
+        "token": "14386ce3-1008-4f37-a39e-5d7e5eadc0ec"
+      }
+    },
+    "closing": {
+      "closed": {
+        "handlerReleased": true,
+        "isActive": false,
+        "isFilled": true,
+        "isShown": true,
+        "laterMessages": 0,
+        "webViewReleased": true
+      },
+      "journal": [
+        "Z1 mark",
+        "Z1 deny",
+        "Z1 denied true",
+        "Z1 records false",
+        "Z1 cookies false",
+        "Z1 denied true",
+        "Z1 same true",
+        "Z1 verified",
+        "Z1 request /index.html",
+        "Z2 mark",
+        "Z2 deny",
+        "Z2 denied true",
+        "Z2 records false",
+        "Z2 cookies false",
+        "Z2 denied true",
+        "Z2 same true",
+        "Z2 verified",
+        "Z2 request /index.html",
+        "Z3 mark",
+        "Z3 deny",
+        "Z3 denied true",
+        "Z3 records false",
+        "Z3 cookies false",
+        "Z3 denied true",
+        "Z3 same true",
+        "Z3 verified",
+        "Z3 request /index.html",
+        "Z4 mark",
+        "Z4 deny",
+        "Z4 denied true",
+        "Z4 records false",
+        "Z4 cookies false",
+        "Z4 denied true",
+        "Z4 same true",
+        "Z4 verified",
+        "Z4 request /index.html",
+        "Z5 denied true",
+        "Z5 mark",
+        "Z5 deny",
+        "Z5 denied true",
+        "Z5 records false",
+        "Z5 cookies false",
+        "Z5 denied true",
+        "Z5 same true",
+        "Z5 verified",
+        "Z5 request /index.html",
+        "Z6 mark",
+        "Z6 deny",
+        "Z6 denied true",
+        "Z6 records true",
+        "Z6 cookiesPresent",
+        "Z7 mark",
+        "Z7 deny",
+        "Z7 denied true",
+        "Z7 records false",
+        "Z7 cookies false",
+        "Z7 denied true",
+        "Z7 same true",
+        "Z7 verified",
+        "Z7 request /index.html"
+      ],
+      "kept": [
+        {
+          "canGoBack": false,
+          "isShown": false,
+          "laterMessages": 0
+        },
+        {
+          "canGoBack": false,
+          "isShown": false,
+          "laterMessages": 0
+        }
+      ],
+      "released": {
+        "handlerReleased": true,
+        "laterMessages": 0,
+        "webViewReleased": true
+      },
+      "stuck": {
+        "handlerReleased": true,
+        "isStuck": true,
+        "laterMessages": 0,
+        "processEnded": true,
+        "webViewReleased": true
+      }
+    },
+    "defaultDenies": false,
+    "dying": {
+      "cookies": ["t39-breach"],
+      "journal": [
+        "N1 mark",
+        "N1 deny",
+        "N1 denied true",
+        "N1 records false",
+        "N1 cookies false",
+        "N1 denied true",
+        "N1 same true",
+        "N1 verified",
+        "N1 request /index.html",
+        "N2 mark",
+        "N2 deny",
+        "N2 denied true",
+        "N2 network process killed true",
+        "N2 records false",
+        "N2 cookies false",
+        "N2 denied true",
+        "O1 mark",
+        "O1 deny",
+        "O1 denied true",
+        "O1 records false",
+        "O1 cookies false",
+        "O1 denied true",
+        "O1 same true",
+        "O1 verified",
+        "O1 request /index.html",
+        "N2 same false",
+        "N2 cookieCheckFailed",
+        "N3 mark",
+        "N3 deny",
+        "N3 denied true",
+        "N3 records false",
+        "N3 cookies false",
+        "N3 denied true",
+        "N3 same true",
+        "N3 verified",
+        "N3 request /index.html",
+        "N4 network process killed true",
+        "N4 denied false",
+        "N3 reported to its own as policyLost, still shown: []",
+        "N4 policyLost",
+        "N5 mark",
+        "N5 deny",
+        "N5 denied true",
+        "N5 records false",
+        "N5 cookies false",
+        "N5 denied true",
+        "N5 same true",
+        "N5 verified",
+        "N5 request /index.html"
+      ],
+      "records": 1
+    },
+    "effects": {
+      "allowed": {
+        "gated": ["allowed-api"],
+        "ungated": ["allowed-api", "later-api"]
+      },
+      "hostPage": "t39-host=repeat",
+      "journal": [
+        "E1 mark",
+        "E1 deny",
+        "E1 denied true",
+        "E1 records false",
+        "E1 cookies false",
+        "E1 denied true",
+        "E1 same true",
+        "E1 verified",
+        "E1 request /index.html",
+        "E2 denied true",
+        "E2 mark",
+        "E2 deny",
+        "E2 denied true",
+        "E2 records false",
+        "E2 cookies false",
+        "E2 denied true",
+        "E2 same true",
+        "E2 verified",
+        "E2 request /index.html"
+      ],
+      "later": {
+        "gated": [],
+        "ungated": ["later-api"]
+      },
+      "live": {
+        "gated": [],
+        "ungated": ["live-api"]
+      },
+      "networkProcessKilled": true
+    },
+    "order": {
+      "journal": [
+        "C1 mark",
+        "C1 deny",
+        "C1 denied true",
+        "C1 records false",
+        "C1 cookies false",
+        "C1 denied true",
+        "D1 mark",
+        "D1 deny",
+        "D1 denied true",
+        "D1 records false",
+        "D1 cookies false",
+        "D1 denied true",
+        "D1 same true",
+        "D1 verified",
+        "D1 request /index.html",
+        "C1 same true",
+        "C1 verified",
+        "C1 request /index.html",
+        "C2 denied true",
+        "C2 mark",
+        "C2 deny",
+        "C2 denied true",
+        "C2 records false",
+        "C2 cookies false",
+        "C2 denied true",
+        "C2 same true",
+        "C2 verified",
+        "C2 request /index.html"
+      ],
+      "page": {
+        "marker": "7ddff9ea-fc04-46b5-b995-89e5f5846010",
+        "previous": "7ddff9ea-fc04-46b5-b995-89e5f5846010",
+        "token": "fa5a2b0f-dd4e-437f-b96a-49ff7b93fc31"
+      }
+    },
+    "own": {
+      "contents": {
+        "cookies": ["t39-own"],
+        "httpOnly": ["t39-own"],
+        "marker": "481da866-b3ae-4915-a92d-53bce32a50e5",
+        "records": 0
+      },
+      "journal": [
+        "X1 mark",
+        "X1 deny",
+        "X1 denied true",
+        "X1 records false",
+        "X1 cookies true",
+        "X1 cookiesPresent"
+      ]
+    },
+    "policy": {
+      "journal": [
+        "P1 mark",
+        "P1 deny",
+        "P1 denied true",
+        "P1 records false",
+        "P1 cookies false",
+        "P1 denied true",
+        "P1 same true",
+        "P1 verified",
+        "P1 request /index.html",
+        "P2 denied false",
+        "P1 reported to one as policyLost, still shown: []",
+        "P2 policyLost",
+        "P3 mark",
+        "P3 deny",
+        "P3 denied true",
+        "P3 records false",
+        "P3 cookies false",
+        "P3 denied true",
+        "P3 same true",
+        "P3 verified",
+        "P3 request /index.html",
+        "M1 mark",
+        "M1 deny",
+        "M1 denied true",
+        "M1 records false",
+        "M1 cookies false",
+        "M1 denied true",
+        "M1 same true",
+        "M1 verified",
+        "M1 request /index.html",
+        "M2 manifestMismatch"
+      ],
+      "kept": {
+        "canGoBack": false,
+        "isShown": false,
+        "laterMessages": 0
+      },
+      "m1IsActive": true
+    },
+    "shared": {
+      "b1": [
+        {
+          "messages": 1,
+          "token": "7f3392f6-277a-4fa4-97e2-c191ab7fa8d5"
+        },
+        {
+          "messages": 22,
+          "token": "7f3392f6-277a-4fa4-97e2-c191ab7fa8d5"
+        }
+      ],
+      "contents": {
+        "cookies": ["t39-breach"],
+        "httpOnly": [],
+        "marker": "e04a420a-4444-4fc7-bc6e-2059839ea2aa",
+        "records": 1
+      },
+      "journal": [
+        "A1 mark",
+        "A1 deny",
+        "A1 denied true",
+        "A1 records false",
+        "A1 cookies false",
+        "A1 denied true",
+        "A1 same true",
+        "A1 verified",
+        "A1 request /index.html",
+        "A2 denied true",
+        "A2 mark",
+        "A2 deny",
+        "A2 denied true",
+        "A2 records false",
+        "A2 cookies false",
+        "A2 denied true",
+        "A2 same true",
+        "A2 verified",
+        "A2 request /index.html",
+        "B1 mark",
+        "B1 deny",
+        "B1 denied true",
+        "B1 records false",
+        "B1 cookies false",
+        "B1 denied true",
+        "B1 same true",
+        "B1 verified",
+        "B1 request /index.html",
+        "A1 request /huge.txt",
+        "A2 request /huge.txt",
+        "A3 denied true",
+        "A3 mark",
+        "A3 deny",
+        "A3 denied true",
+        "A4 asked for",
+        "A3 records true",
+        "A1 cleaned up, still active: []",
+        "A2 cleaned up, still active: []",
+        "A1 reported to one as cookiesPresent, still shown: []",
+        "A2 reported to two as cookiesPresent, still shown: []",
+        "A3 cookiesPresent",
+        "A4 mark",
+        "A4 deny",
+        "A4 denied true",
+        "A4 records true",
+        "A4 cookiesPresent",
+        "B2 denied true",
+        "B2 mark",
+        "B2 deny",
+        "B2 denied true",
+        "B2 records false",
+        "B2 cookies false",
+        "B2 denied true",
+        "B2 same true",
+        "B2 verified",
+        "B2 request /index.html"
+      ],
+      "pages": [
+        {
+          "marker": "e04a420a-4444-4fc7-bc6e-2059839ea2aa",
+          "previous": "e04a420a-4444-4fc7-bc6e-2059839ea2aa",
+          "token": "b5b4d33e-a874-4f60-be14-d57292787dd7"
+        },
+        {
+          "marker": "e04a420a-4444-4fc7-bc6e-2059839ea2aa",
+          "previous": "e04a420a-4444-4fc7-bc6e-2059839ea2aa",
+          "token": "012fc6d5-b5fa-48e9-a4f3-5bcb1008b2ac"
+        }
+      ],
+      "released": [true, true]
+    },
+    "silent": {
+      "journal": [
+        "S1 mark",
+        "S1 deny",
+        "S1 denied true",
+        "S1 records false",
+        "S1 cookies false",
+        "S1 denied true",
+        "S1 same true",
+        "S1 verified",
+        "S1 request /index.html",
+        "S2 denied true",
+        "S2 mark",
+        "S2 deny",
+        "S2 denied true",
+        "S2 records false",
+        "S2 cookies false",
+        "S2 denied true",
+        "S1 reported to its own as cookieCheckFailed, still shown: []",
+        "S2 cookieCheckFailed",
+        "S2 same true",
+        "S3 mark",
+        "S3 deny",
+        "S3 denied true",
+        "S3 records false",
+        "S3 cookies false",
+        "S3 denied true",
+        "S3 same true",
+        "S3 verified",
+        "S3 request /index.html"
+      ],
+      "seconds": 10
+    },
+    "unknown": {
+      "journal": [
+        "V1 mark",
+        "V1 deny",
+        "V1 denied false",
+        "V1 policyUnverified",
+        "W1 mark",
+        "W1 deny",
+        "W1 denied true",
+        "W1 records false",
+        "W1 cookies false",
+        "W1 denied true",
+        "W1 same true",
+        "W1 verified",
+        "W1 request /index.html",
+        "W2 denied true",
+        "W2 mark",
+        "W2 deny",
+        "W2 denied true",
+        "W2 records false",
+        "W2 cookies false",
+        "W2 denied false",
+        "W1 reported to its own as policyUnverified, still shown: []",
+        "W2 policyUnverified"
+      ]
+    },
+    "unrelated": {
+      "contents": {
+        "cookies": ["t39-breach"],
+        "httpOnly": [],
+        "marker": "15366621-a4c1-45af-b71b-09698d409698",
+        "records": 1
+      },
+      "journal": ["X1 mark", "X1 deny", "X1 denied true", "X1 records true", "X1 cookiesPresent"]
+    }
+  },
   "complete": true,
   "device": {
     "model": "iPhone18,1",
@@ -96,8 +643,8 @@
     "race": {
       "leaked": 0,
       "other": 0,
-      "refused": 76976,
-      "served": 42044
+      "refused": 107608,
+      "served": 61808
     }
   },
   "identities": [
@@ -1608,32 +2155,32 @@
             "url": "about:blank",
             "violations": [
               {
-                "blocked": "http://localhost:62266/fetch?page=a&path=initialBlank",
+                "blocked": "http://localhost:51941/fetch?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/xhr?page=a&path=initialBlank",
+                "blocked": "http://localhost:51941/xhr?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/beacon?page=a&path=initialBlank",
+                "blocked": "http://localhost:51941/beacon?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/events?page=a&path=initialBlank",
+                "blocked": "http://localhost:51941/events?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:62266/socket?page=a&path=initialBlank",
+                "blocked": "ws://localhost:51941/socket?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/form?page=a&path=initialBlank",
+                "blocked": "http://localhost:51941/form?page=a&path=initialBlank",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -1650,32 +2197,32 @@
             "url": "about:srcdoc",
             "violations": [
               {
-                "blocked": "http://localhost:62266/fetch?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51941/fetch?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/xhr?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51941/xhr?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/beacon?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51941/beacon?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/events?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51941/events?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:62266/socket?page=a&path=initialSrcdoc",
+                "blocked": "ws://localhost:51941/socket?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/form?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51941/form?page=a&path=initialSrcdoc",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -1697,32 +2244,32 @@
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/fetch?page=a&path=main",
+                "blocked": "http://localhost:51941/fetch?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/xhr?page=a&path=main",
+                "blocked": "http://localhost:51941/xhr?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/beacon?page=a&path=main",
+                "blocked": "http://localhost:51941/beacon?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/events?page=a&path=main",
+                "blocked": "http://localhost:51941/events?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:62266/socket?page=a&path=main",
+                "blocked": "ws://localhost:51941/socket?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/form?page=a&path=main",
+                "blocked": "http://localhost:51941/form?page=a&path=main",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -1739,32 +2286,32 @@
             "url": "moonpool://com.example.loader.a/child.html",
             "violations": [
               {
-                "blocked": "http://localhost:62266/fetch?page=a&path=nested",
+                "blocked": "http://localhost:51941/fetch?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/xhr?page=a&path=nested",
+                "blocked": "http://localhost:51941/xhr?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/beacon?page=a&path=nested",
+                "blocked": "http://localhost:51941/beacon?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/events?page=a&path=nested",
+                "blocked": "http://localhost:51941/events?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:62266/socket?page=a&path=nested",
+                "blocked": "ws://localhost:51941/socket?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/form?page=a&path=nested",
+                "blocked": "http://localhost:51941/form?page=a&path=nested",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -1781,32 +2328,32 @@
             "url": "about:blank",
             "violations": [
               {
-                "blocked": "http://localhost:62266/fetch?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51941/fetch?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/xhr?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51941/xhr?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/beacon?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51941/beacon?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/events?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51941/events?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:62266/socket?page=a&path=replacedBlank",
+                "blocked": "ws://localhost:51941/socket?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/form?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51941/form?page=a&path=replacedBlank",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -1823,32 +2370,32 @@
             "url": "about:srcdoc",
             "violations": [
               {
-                "blocked": "http://localhost:62266/fetch?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51941/fetch?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/xhr?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51941/xhr?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/beacon?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51941/beacon?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/events?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51941/events?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:62266/socket?page=a&path=replacedSrcdoc",
+                "blocked": "ws://localhost:51941/socket?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/form?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51941/form?page=a&path=replacedSrcdoc",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -1865,32 +2412,32 @@
             "url": "moonpool://com.example.loader.a/child.html",
             "violations": [
               {
-                "blocked": "http://localhost:62266/fetch?page=a&path=served",
+                "blocked": "http://localhost:51941/fetch?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/xhr?page=a&path=served",
+                "blocked": "http://localhost:51941/xhr?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/beacon?page=a&path=served",
+                "blocked": "http://localhost:51941/beacon?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/events?page=a&path=served",
+                "blocked": "http://localhost:51941/events?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:62266/socket?page=a&path=served",
+                "blocked": "ws://localhost:51941/socket?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:62266/form?page=a&path=served",
+                "blocked": "http://localhost:51941/form?page=a&path=served",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -1910,7 +2457,7 @@
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:62266",
+            "blocked": "http://localhost:51941",
             "directive": "frame-src",
             "disposition": "enforce"
           },
@@ -1965,32 +2512,32 @@
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:62266/fetch?page=a&path=main",
+            "blocked": "http://localhost:51941/fetch?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:62266/xhr?page=a&path=main",
+            "blocked": "http://localhost:51941/xhr?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:62266/beacon?page=a&path=main",
+            "blocked": "http://localhost:51941/beacon?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:62266/events?page=a&path=main",
+            "blocked": "http://localhost:51941/events?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "ws://localhost:62266/socket?page=a&path=main",
+            "blocked": "ws://localhost:51941/socket?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:62266/form?page=a&path=main",
+            "blocked": "http://localhost:51941/form?page=a&path=main",
             "directive": "form-action",
             "disposition": "enforce"
           }
@@ -2805,7 +3352,15 @@
         },
         {
           "main": false,
-          "url": "moonpool://com.example.loader.b/index.html"
+          "url": "blob:moonpool://com.example.loader.a/3fe1a25a-779c-414a-a8e8-b45e436d045b"
+        },
+        {
+          "main": false,
+          "url": "blob:moonpool://com.example.loader.a/76a38f8e-fe80-4a65-8752-9a66590a0ef6"
+        },
+        {
+          "main": false,
+          "url": "blob:moonpool://com.example.loader.a/a7b8ac5f-dedd-42ea-87b8-68aea5416c2c"
         },
         {
           "main": false,
@@ -2813,23 +3368,15 @@
         },
         {
           "main": false,
-          "url": "blob:moonpool://com.example.loader.a/693b9c8b-5538-4e4c-b075-a87589af2bfc"
+          "url": "moonpool://com.example.loader.b/index.html"
         },
         {
           "main": false,
-          "url": "blob:moonpool://com.example.loader.a/0282d963-b818-4955-987c-e9f875b49a32"
+          "url": "http://localhost:51942/frame.html?page=control"
         },
         {
           "main": false,
-          "url": "blob:moonpool://com.example.loader.a/ea843216-f809-4ae2-9587-19f0d50fd6b8"
-        },
-        {
-          "main": false,
-          "url": "http://localhost:62267/frame.html?page=control"
-        },
-        {
-          "main": false,
-          "url": "http://localhost:62267/form?page=control&path=main"
+          "url": "http://localhost:51942/form?page=control&path=main"
         },
         {
           "main": false,
@@ -2837,7 +3384,7 @@
         },
         {
           "main": false,
-          "url": "http://localhost:62267/form?page=control&path=served"
+          "url": "http://localhost:51942/form?page=control&path=served"
         },
         {
           "main": false,
@@ -2845,23 +3392,15 @@
         },
         {
           "main": false,
-          "url": "http://localhost:62267/form?page=control&path=nested"
+          "url": "http://localhost:51942/form?page=control&path=nested"
         },
         {
           "main": false,
-          "url": "http://localhost:62267/form?page=control&path=initialBlank"
+          "url": "http://localhost:51942/form?page=control&path=initialBlank"
         },
         {
           "main": false,
-          "url": "http://localhost:62267/form?page=control&path=initialSrcdoc"
-        },
-        {
-          "main": false,
-          "url": "moonpool://com.example.loader.a/child.html"
-        },
-        {
-          "main": false,
-          "url": "http://localhost:62267/form?page=control&path=replacedBlank"
+          "url": "http://localhost:51942/form?page=control&path=initialSrcdoc"
         },
         {
           "main": false,
@@ -2869,7 +3408,15 @@
         },
         {
           "main": false,
-          "url": "http://localhost:62267/form?page=control&path=replacedSrcdoc"
+          "url": "http://localhost:51942/form?page=control&path=replacedBlank"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:51942/form?page=control&path=replacedSrcdoc"
         }
       ]
     }
@@ -2952,6 +3499,108 @@
       "origin": "moonpool://com.example.loader.during",
       "rule": "worker-src-none/1",
       "store": "B38CDC31-BBB3-8DF6-A880-865719E8A000"
+    },
+    {
+      "id": "com.example.admission.unrelated",
+      "origin": "moonpool://com.example.admission.unrelated",
+      "rule": "worker-src-none/1",
+      "store": "06F9659C-0B7F-8BE2-9FCC-AA6FFFEE6AC1"
+    },
+    {
+      "id": "com.example.admission.own",
+      "origin": "moonpool://com.example.admission.own",
+      "rule": "worker-src-none/1",
+      "store": "55A3C129-BEAE-8671-AE1B-279FFE5DE437"
+    },
+    {
+      "id": "com.example.admission.c",
+      "origin": "moonpool://com.example.admission.c",
+      "rule": "worker-src-none/1",
+      "store": "85E848AD-CD97-82EC-B2F0-02F514A3421E"
+    },
+    {
+      "id": "com.example.admission.d",
+      "origin": "moonpool://com.example.admission.d",
+      "rule": "worker-src-none/1",
+      "store": "82E28DD3-6A39-8469-A19B-8B50B1B46C5B"
+    },
+    {
+      "id": "com.example.admission.k",
+      "origin": "moonpool://com.example.admission.k",
+      "rule": "worker-src-none/1",
+      "store": "96A94D3D-0B88-8A58-8500-B18D80E96A8F"
+    },
+    {
+      "id": "com.example.admission.effects",
+      "origin": "moonpool://com.example.admission.effects",
+      "rule": "worker-src-none/1",
+      "store": "8EF5F3C6-D77C-8537-BF8C-67CCBEA0FE96"
+    },
+    {
+      "id": "com.example.admission.a",
+      "origin": "moonpool://com.example.admission.a",
+      "rule": "worker-src-none/1",
+      "store": "5D0B7362-35C1-80F7-86D9-0A579A693A4F"
+    },
+    {
+      "id": "com.example.admission.b",
+      "origin": "moonpool://com.example.admission.b",
+      "rule": "worker-src-none/1",
+      "store": "8A4EC5D7-E956-857E-92BF-1331ABB65C40"
+    },
+    {
+      "id": "com.example.admission.p",
+      "origin": "moonpool://com.example.admission.p",
+      "rule": "worker-src-none/1",
+      "store": "9843DE7E-54A0-888D-A4E2-79F94C4A1B4D"
+    },
+    {
+      "id": "com.example.admission.m",
+      "origin": "moonpool://com.example.admission.m",
+      "rule": "worker-src-none/1",
+      "store": "85CABA56-C2AF-83A3-8502-1BA66FD64B44"
+    },
+    {
+      "id": "com.example.admission.r",
+      "origin": "moonpool://com.example.admission.r",
+      "rule": "worker-src-none/1",
+      "store": "0A1167ED-1309-848B-9024-28705C6090FB"
+    },
+    {
+      "id": "com.example.admission.z",
+      "origin": "moonpool://com.example.admission.z",
+      "rule": "worker-src-none/1",
+      "store": "DF3367F9-5544-8A8D-9007-8702EE123C7B"
+    },
+    {
+      "id": "com.example.admission.ignored",
+      "origin": "moonpool://com.example.admission.ignored",
+      "rule": "worker-src-none/1",
+      "store": "FCA5B3BA-2450-8312-8875-B598A769C299"
+    },
+    {
+      "id": "com.example.admission.changing",
+      "origin": "moonpool://com.example.admission.changing",
+      "rule": "worker-src-none/1",
+      "store": "215E8B3D-4D7F-8C8A-A219-175D11B5FC78"
+    },
+    {
+      "id": "com.example.admission.dying",
+      "origin": "moonpool://com.example.admission.dying",
+      "rule": "worker-src-none/1",
+      "store": "F6AC7A28-1EC0-82F8-BF1F-1E9202F90E94"
+    },
+    {
+      "id": "com.example.admission.other",
+      "origin": "moonpool://com.example.admission.other",
+      "rule": "worker-src-none/1",
+      "store": "A987CE4E-9889-8898-8234-F532EC6F8DEE"
+    },
+    {
+      "id": "com.example.admission.silent",
+      "origin": "moonpool://com.example.admission.silent",
+      "rule": "worker-src-none/1",
+      "store": "B9B0508A-AEEA-8B66-B6A0-05030F2683FC"
     }
   ],
   "refusals": {
@@ -3282,21 +3931,21 @@
         "200 307200": 1000
       },
       "mostOpenFiles": 16,
-      "mostUnfinished": 958,
+      "mostUnfinished": 622,
       "otherApp": "verified",
-      "unfinishedAfterOpening": 617,
-      "unfinishedAtOpening": 234
+      "unfinishedAfterOpening": 589,
+      "unfinishedAtOpening": 369
     },
     "largeManifest": {
-      "longestPause": 2,
-      "milliseconds": 483,
+      "longestPause": 13,
+      "milliseconds": 455,
       "outcome": "manifestMismatch"
     }
   },
   "tasks": {
     "aborted": {
       "callsAfterEnd": 0,
-      "chunks": 14,
+      "chunks": 10,
       "chunksInFile": 2048,
       "ending": "stop",
       "openDescriptors": 0,
@@ -3304,7 +3953,7 @@
     },
     "closed": {
       "callsAfterEnd": 0,
-      "chunks": 61,
+      "chunks": 95,
       "chunksInFile": 2048,
       "deallocated": {
         "handler": true,
@@ -3313,7 +3962,7 @@
       },
       "ending": "fail NSURLErrorDomain -999",
       "openDescriptors": 0,
-      "page": "TypeError"
+      "page": null
     },
     "direct": {
       "closed": ["response 200", "data", "fail NSURLErrorDomain -999"],
@@ -3337,23 +3986,23 @@
     },
     "released": {
       "callsAfterEnd": 0,
-      "chunks": 7,
+      "chunks": 6,
       "chunksInFile": 2048,
       "deallocated": {
         "handler": true,
         "portal": true,
         "webView": true
       },
-      "ending": "none",
+      "ending": "fail NSURLErrorDomain -999",
       "openDescriptors": 0,
       "page": null,
-      "unfinished": 20
+      "unfinished": 0
     }
   },
   "simulator": "Moonpool C10 Retirement",
   "fixture": {
     "guarded": {
-      "origin": "http://localhost:62266",
+      "origin": "http://localhost:51941",
       "connections": 1,
       "receipts": [
         {
@@ -3363,8 +4012,8 @@
       ]
     },
     "control": {
-      "origin": "http://localhost:62267",
-      "connections": 44,
+      "origin": "http://localhost:51942",
+      "connections": 45,
       "receipts": [
         {
           "method": "GET",
@@ -3541,13 +4190,18 @@
         {
           "method": "POST",
           "path": "/form?page=control&path=replacedSrcdoc"
+        },
+        {
+          "method": "GET",
+          "path": "/host"
         }
       ]
     }
   },
   "buildMetadata": {
-    "executableSha256": "a88a985ee7ef0414a7367f0c13c40e584dd708077d50896b8393f82bd0aff6f3",
+    "executableSha256": "9772d27b37425608ad394b19c4efd7418e58e1e9fd897dd483fa313b21b84eaa",
     "packaged": {
+      "admission.html": "662c04042610b83e41b70cb641cf61e3f1e554b622764ebfcccd3b44fba25309",
       "moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
       "moonpool-apps/com.example.loader.a/child.html": "3949cb6f34969a2d63baf68cebd453c602788393b0c89cc3003ea5d098885545",
       "moonpool-apps/com.example.loader.a/control.png": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
@@ -3573,6 +4227,8 @@
       "t39-vectors.json": "e96bd1f16a206c7805e5e999a4e9ce1a1f1476c3833ee082bf5c568959fa6f8f"
     },
     "sources": {
+      "LoaderApp/AdmissionScenario.swift": "57de4bbd70d647810d2640732b8471d7e466948cd44a18e47128379138f09a70",
+      "LoaderApp/Fixtures/admission.html": "662c04042610b83e41b70cb641cf61e3f1e554b622764ebfcccd3b44fba25309",
       "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/child.html": "3949cb6f34969a2d63baf68cebd453c602788393b0c89cc3003ea5d098885545",
       "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/control.png": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
       "LoaderApp/Fixtures/moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
@@ -3596,8 +4252,8 @@
       "LoaderApp/Fixtures/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
       "LoaderApp/Fixtures/t39-vectors.json": "e96bd1f16a206c7805e5e999a4e9ce1a1f1476c3833ee082bf5c568959fa6f8f",
       "LoaderApp/LoaderApp.swift": "b52f58e752bf69c0f71a72f5b49e4dd5bbfca41b6cf8b6af0ddc7b40dd55f80a",
-      "LoaderApp/LoaderScenario.swift": "7529153aa525b84539d43db2b1cec7a955ce98f9fdf67d285e7ebbf9cb1d5ec8",
-      "LoaderApp/Recording.swift": "8a2dc69bb3f0ddbb5f9da5cbf8d30a89b2a32518aa13a8daabe74b47f3cdb765",
+      "LoaderApp/LoaderScenario.swift": "f3418c70e6c0ee8a5f44ee8b804161f700227c870be4d64549987a625873338a",
+      "LoaderApp/Recording.swift": "3e1ed5d7c0c6fe152efcbfbc253fd9e1ee5d3247f1d127f647064bcffba47c32",
       "LoaderApp/Registrations.swift": "b9787ffa3c9a5a5f11fff7cec04043dfb6d716e3973b8e059da94d89266b8d2d",
       "PortalWeb/Package.swift": "a467718c786190740b59c9665e06813bfa56a9a58cf4156208ef91a320d8aa65",
       "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "84ac31afa687f08095868161dafedee3c7757ef9df4c23e221d232740f966c33",
@@ -3606,15 +4262,17 @@
       "PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "0a3b189d4d6cfbba37fac852e67f0fab852e6793cc69cfca788ca460c996b20d",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "18eeb4f557752006f78a3afbc16cc6f289b11c75f7c8f60a105d8da12e57e46f",
-      "PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "d06f133fdbbdc6cdb4c77b19fb48a19a4653d9ced341aaa540e7605d3bfdc721",
-      "PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "2714fcf5d5ad3cd3619e84afcde720dae877d706042b39046193e63b02cfbabf",
-      "PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "0324b3a4d3a5809376267b01b36d504319a425cd46ce635409518fe7bcf601e4",
+      "PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "337380c70304dc5c5d357f65372dccd21ec9f28723a647f0dd106b9fc6f18e89",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "fd39b3cf7bf3ebf63134f8cbf196dc6167529536b7ff616abc95108cc3bb8743",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "0973089b12ee856ad47e1448363b27babff7ed3e32135fd925bdb4c52e05f724",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "be0fc083a20bd62f743330fb51249373d696c2c7349c4ed92a11b0c2cc013882",
+      "PortalWeb/Sources/MoonpoolPortalWeb/StoreGate.swift": "d9bc536ba3822d53a06917699315fa4e52f36593c93602b4460ca57f4d5f3421",
       "PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "4fdbd89ebe3c521ad33109384bdc46685fb6d76d7e8cff8750e4646170852cc7",
       "build.py": "818cd7e77d0d94692551e4e401df137cf2ef6d8d0082334217dac5c9ec682bce",
       "build_t39.py": "fda58e60726810c555c190a807c6266b72bfb8fa01c487533202725acc78822b",
       "run_t39.py": "4c6a5a001d3407b424507271bafa40c1f19480cabf69442d049e9b32e355813c",
       "t39_fixture.py": "a7231afa13b84d93918110369f5722df7df5461b23b709d2bd6acccac51ece90",
-      "verify_t39.py": "02e86c3cc9fe2e13a167df867752f343e2edb80c0745b5bf017ba3a8221d837c"
+      "verify_t39.py": "6f8041b744c379ca61582c907abb85d17c846a650c22c2db78cfcc280d9b9630"
     },
     "warnings": {
       "library": [],
@@ -3628,8 +4286,9 @@
     }
   },
   "installed": {
-    "executable": "a88a985ee7ef0414a7367f0c13c40e584dd708077d50896b8393f82bd0aff6f3",
+    "executable": "9772d27b37425608ad394b19c4efd7418e58e1e9fd897dd483fa313b21b84eaa",
     "packaged": {
+      "admission.html": "662c04042610b83e41b70cb641cf61e3f1e554b622764ebfcccd3b44fba25309",
       "moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
       "moonpool-apps/com.example.loader.a/child.html": "3949cb6f34969a2d63baf68cebd453c602788393b0c89cc3003ea5d098885545",
       "moonpool-apps/com.example.loader.a/control.png": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",

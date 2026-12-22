@@ -170,6 +170,16 @@ final class ScriptedTask: NSObject, @MainActor WKURLSchemeTask {
     func didFailWithError(_ error: any Error) { add(describe(error)) }
 }
 
+/// Counts a page's messages: one every 20 ms for as long as it runs.
+@MainActor
+final class SignsOfLife: NSObject, WKScriptMessageHandler {
+    private(set) var count = 0
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        count += 1
+    }
+}
+
 /// Records one WebView's document responses and main-frame failures.
 @MainActor
 final class PageWatcher: NSObject, WKNavigationDelegate {
@@ -205,4 +215,40 @@ final class PageWatcher: NSObject, WKNavigationDelegate {
         ])
         return .allow
     }
+}
+
+extension Portal {
+    /// The library keeps the WebView to itself. The tests take it from the view tree.
+    var webView: WKWebView { subviews[0] as! WKWebView }
+}
+
+/// A page's answer as JSON text, which unlike its value may cross actors.
+struct Answer: Sendable {
+    let json: String
+    var value: Any { get throws { try JSONSerialization.jsonObject(with: Data(json.utf8), options: .fragmentsAllowed) } }
+}
+
+@MainActor
+func ask(_ webView: WKWebView, _ script: String, _ arguments: [String: Any] = [:]) async throws -> Answer {
+    let answer = try await webView.callAsyncJavaScript(
+        "return JSON.stringify(await (async () => { \(script) })())", arguments: arguments, contentWorld: .page
+    )
+    guard let json = answer as? String else { throw ScenarioFailure(detail: "no answer from the page") }
+    return Answer(json: json)
+}
+
+@MainActor
+func wait(_ what: String, seconds: Double = 15, until done: () -> Bool) async throws {
+    let deadline = ContinuousClock.now + .seconds(seconds)
+    while !done() {
+        guard ContinuousClock.now < deadline else { throw ScenarioFailure(detail: "timed out waiting for \(what)") }
+        try await Task.sleep(for: .milliseconds(10))
+    }
+}
+
+func manifest(_ id: String, entry: String = "index.html") -> String {
+    """
+    {"manifestVersion": 1, "id": "\(id)", "name": "T39", "version": "1.0.0", "entry": "\(entry)", \
+    "protocolVersion": "0.2", "permissions": []}
+    """
 }

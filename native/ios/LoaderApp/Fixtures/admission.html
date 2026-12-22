@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>T39 admission</title></head>
+<body>
+<script>
+  // IL15-IL21: a marker in local storage, a sign of life and the page's own ways to store a cookie.
+  const token = crypto.randomUUID();
+  const previous = localStorage.getItem('t39-marker');
+  const marker = previous ?? token;
+  localStorage.setItem('t39-marker', marker);
+
+  setInterval(() => window.webkit?.messageHandlers?.alive?.postMessage(''), 20);
+
+  // biome-ignore lint/correctness/noUnusedVariables: AdmissionScenario calls it.
+  async function writeCookies(name) {
+    // biome-ignore lint/suspicious/noDocumentCookie: the store gate's deny must refuse this write.
+    document.cookie = `${name}-script=1; Max-Age=600`;
+    // WebKit reports no refusal. Only its own list tells whether the cookie was stored. The first write after
+    // the end of the network process can fail, so a failed one is repeated once.
+    const set = () => cookieStore.set(`${name}-api`, '1');
+    await set().catch(set);
+  }
+</script>
+</body>
+</html>

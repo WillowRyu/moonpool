@@ -117,7 +117,7 @@ T39 follows the three parts of the [Android loader](../android/README.md):
 this first part serves the package, part 2 adds the cookie gate of SPEC §8.2.2
 and part 3 the registered remote images of SPEC §8.5.
 
-`PortalWeb.open` runs these steps in order. The host gets a WebView only after
+`PortalWeb.open` runs these steps in order. The host gets a Portal only after
 the last one, so a refusal leaves nothing behind that could show a guest:
 
 1. Check the registered id and package directory, and derive the origin
@@ -128,8 +128,10 @@ the last one, so a refusal leaves nothing behind that could show a guest:
    (SPEC §8.2.1). Bind the id to its store in trusted registration data: a first
    registration records the binding durably before it creates the store, and
    later openings must find the same record and the store itself.
-4. Configure a new WebView with that store and the package's scheme handler,
-   read the store back from the view and load the normalized entry.
+4. Configure a new WebView with that store and the package's scheme handler and
+   read the store back from the view.
+5. Pass the [store gate](#t39-store-gate-part-2) of part 2, then load the
+   normalized entry.
 
 `PackageLoader` answers every request that WebKit hands to the Portal's scheme
 handler, and iOS never sends a `moonpool` request to the network. Only `GET`
@@ -174,14 +176,13 @@ sources and checks the retained first and repeat reports.
 | IL10 | Remote `fetch`, XHR, `sendBeacon`, `EventSource`, WebSocket and an off-origin form are refused in all seven document paths of L10, and the fixture server receives none of them. It does receive the image control, and it receives all six from every path of the same page without the policy header. A WebSocket to the app's own id is refused. |
 | IL11 | A and B each read back only their own stored value, and it survives the process restart between the runs. The same page at A's origin in another store reads nothing. |
 | IL12 | A file of the package is served, also when the registered path itself is a link, when the request spells its name in another Unicode normalization and while another thread keeps opening the same file under a second name outside. A path with a symbolic link below the package gets the answer of a missing file wherever the link leads: inside, outside, to a sibling whose name starts with the package's, nowhere, to itself, or out through a directory and back in, whether or not that directory exists. A FIFO, a directory with a file's name and an unreadable file also fail, without blocking. While another thread keeps exchanging a file, or a directory, with a link to one outside, no response carries outside bytes. A directory that replaces the package after registration is never served. A lack of free descriptors gives 503, for an existing and a missing file. |
-| IL13 | A stopped scheme task receives no further call, whether the stop comes before the response, after it, between chunks or while the request waits. A request stopped while it waits is released at once, and the others are answered in their order. A `fetch` the page aborts, a Portal the host closes and a WebView the host releases without closing, with more requests than are answered at once, each end the reading of a large file: no later call reaches a task, no descriptor stays open and the handler and WebView are released. Closing fails a running and a waiting task once, and a request after closing is failed without reading. |
+| IL13 | A stopped scheme task receives no further call, whether the stop comes before the response, after it, between chunks or while the request waits. A request stopped while it waits is released at once, and the others are answered in their order. A `fetch` the page aborts, a Portal the host closes and one the host releases without closing, with more requests than are answered at once, each end the reading of a large file: no later call reaches a task, no descriptor stays open and the handler and WebView are released. Closing and releasing fail running and waiting tasks once, and a request after closing is failed without reading. |
 | IL14 | Neither a page nor a package takes from the host what other apps need. A page makes 1,000 requests at once: at most 16 files are open at any time, every request gets the whole file, and another app opens before the last request ends. The main actor keeps running while a manifest that takes long to parse is read. |
 
 Limits:
 
-- Part 1 alone does not cover cookie admission or the check of a reopened store
-  (part 2), image routes (part 3), the guest bridge (T41) or navigation
-  containment (T45). It is not a conforming admission yet.
+- Image routes (part 3), the guest bridge (T41) and navigation containment (T45)
+  are still missing, so this is not a conforming admission yet.
 - Before loading, the host checks only `manifestVersion`, `id` and `entry`. The
   kernel validates the rest, which T43 must run before the guest loads.
 - The policy leaves other subresources, such as remote images and scripts, to
@@ -197,8 +198,6 @@ Limits:
 - SPEC §7 sets no size limit for `moonpool.json`. A very large one no longer
   blocks the main actor, but it is read whole and can exhaust the host's memory.
 - WebKit's list of stores is awaited without a time limit.
-- `Portal.close()` ends the loader. The page itself ends when the host releases
-  the WebView, because iOS has no public call that ends it.
 - The evidence is one iOS 26.4.1 simulator. A simulator shares the file system
   and the kernel of the Mac; a device's were not measured.
 
@@ -228,12 +227,105 @@ Limits:
   two seconds for it. Listing stores as a process's first WebKit call crashes
   on this iOS version, so an empty WebView that keeps nothing comes first.
 - **Ended requests.** WebKit raises an exception for a call to a scheme task it
-  has stopped, and it does not stop the tasks of a WebView that is released. The
-  handler checks for both directly before each call.
+  has stopped, so the handler checks for a stop directly before each call. It does
+  not stop the tasks of a WebView that is released. A Portal therefore ends its
+  requests before it lets go of the WebView, also when the host just releases it.
 - **Main actor.** WebKit calls the scheme handler on the main thread. Reading and
   parsing happen elsewhere, so a slow or large file does not freeze the host.
 
-### Build, collect and verify T39
+## T39 store gate, part 2
+
+Part 2 follows the [Android store gate](../android/README.md#t38-store-gate-part-2).
+Between binding and loading, every opening of an app checks the cookies of its
+store (SPEC §8.2.2). The openings of one store run one after the other:
+
+| Step | Refused as |
+| --- | --- |
+| If a Portal of the app is live, the store still denies cookies | `policyLost` |
+| Mark WebKit's network process, which gives all the answers | |
+| Install cookie deny and read it back | `policyUnverified` |
+| Neither WebKit's website data records nor its cookie list name a cookie | `cookiesPresent` |
+| The store still denies cookies | `policyUnverified` |
+| The marked process still answers | `cookieCheckFailed` |
+
+The first answer that rules the store out ends the check. Without an answer to
+all of it after ten seconds, the opening is refused as `cookieCheckFailed`.
+
+Every refusal from the binding on concerns the store, so it also retires the
+app's live Portals, whichever `PortalWeb` opened them. All of them become
+inactive before the first is cleaned up. A refusal of the id or the package
+concerns no store and retires nothing, and neither does a cancelled opening
+whose check finds nothing. Nothing deletes or imports cookies.
+
+A `Portal` is a view that keeps its WebView to itself. The host shows it, calls
+`close()` or releases it, and hears of a retirement through `onRetire`. Each
+Portal keeps that closure. One that holds the Portal's owner would keep a Portal
+alive that the host lets go of, and its page with it.
+
+The library writes no cookies, so no writer of its own can disturb a check. Host
+code must not reach an app's store itself, be it through
+`WKWebsiteDataStore(forIdentifier:)`, a Portal's subviews or the WebView that a
+subclass of the scheme handler is given. The reference app does so deliberately,
+to stand in for a breach.
+
+### T39 part 2 criteria
+
+IL15–IL21 follow L12–L18 of the Android store gate and were written before the
+implementation. Independent reviews then extended or corrected them. What IL04
+requires of a record under another loader rule is SPEC §8.4's check of a reopened
+store. No refused opening may send a request.
+
+| Case | Required evidence |
+| --- | --- |
+| IL15 | Every admitted opening runs the whole check after its binding and before the page's first request, which waits for the last answer: also with a live Portal on the store, and for a store reopened in a new process. The openings of one app run one after the other, through any `PortalWeb`. One whose check takes long does not hold up the check of another app. One that is cancelled during its check is refused as `cancelled`, loads nothing and retires nothing; one that is cancelled while it waits for its turn asks nothing either. The gate still knows the live Portals after that and after another has closed: a cookie that a cancelled opening finds refuses it and retires them. |
+| IL16 | A page's `document.cookie` and Cookie Store API writes store nothing, also after WebKit's network process has died under the live page and the next one has first heard from the gate. The same page stores a cookie in a store without the gate, and in its own once the test makes that accept cookies. The deny is local: the default store still accepts, and a host page in it stores and reads a cookie. No source of the library calls anything that writes a cookie or deletes website data. |
+| IL17 | A cookie for an unrelated domain, written natively into an admitted app's store, refuses the next opening as `cookiesPresent`. So does an `HttpOnly` cookie at the app's own host, which WebKit's data records leave out. A cookie that the records name ends the check without a question to the list. In the repeat run both refuse the app's first opening in the new process. The cookies and the pages' stored markers survive. |
+| IL18 | Each unknown result refuses, and retires a Portal that is live. A deny that does not take and a policy that changes during the check give `policyUnverified`. A network process that dies at the question about cookies makes both sources miss one that is in the store, and gives `cookieCheckFailed`. Another app that passes its check in the next process does not hide the change. If the process dies at the question about a live Portal's policy, the result is `policyLost`. Answers that take longer than ten seconds together give `cookieCheckFailed`. The late answer loads nothing, and the app then opens again. |
+| IL19 | With A1 and A2 live on one store through two `PortalWeb`s and B1 on another, a cookie in A's store refuses A3 through a third. A2 is not on the screen. A1 and A2 are both inactive before the cleanup of either, and both are empty before the first is reported. Each is reported by its own `PortalWeb` and none by the third. Both WebViews are released. A4, asked for during A3's check, is refused by its own. B1's document keeps running and B opens again. A's marker and the cookie survive. |
+| IL20 | With P1 live, a store switched to accepting cookies refuses P2 as `policyLost` and retires P1, without any further question. P3 installs deny again and opens. Each refusal of an existing binding also retires the live Portal: a store without a record, a record without a store, one with another store's identifier, records that cannot be read and one without the loader rule (`storeIneligible`). A manifest of another app refuses it and retires nothing. |
+| IL21 | The page fills its Portal on the screen. `close()` ends it at once although the host still holds and shows the Portal: its messages stop and its WebView and scheme handler are released, also while a script runs that never returns. A Portal the host releases ends its page too. If something else still holds the WebView, a blank document replaces the page, whether the Portal was closed, released or retired. The store stays, the app opens again, and an ended Portal is not retired later. |
+
+Limits:
+
+- The gate looks when an app is opened, not in between. A policy that host code
+  switches off and on again between two openings goes unnoticed, but a cookie
+  stored in the meantime is found.
+- A partitioned cookie needs an HTTPS page, so part 3 tests one here. T28
+  measured that both sources name it.
+- A page that calls `window.stop()` all the time also stops the blank document.
+  If something else holds the WebView of such a page, it runs until that lets go.
+  Therefore nothing may keep a Portal's WebView.
+- When the network process dies during an opening, the app's live Portals are
+  retired although their store may be in order. The host can open the app again.
+  A refusal names what WebKit answered, not why: a death during a question about
+  the policy reads as `policyLost` or `policyUnverified`.
+- That the time in which the app is suspended does not count towards the ten
+  seconds was measured once, outside the reports.
+- As in part 1, the evidence is one iOS 26.4.1 simulator.
+
+### What only iOS has in part 2
+
+- **Network process.** WebKit answers every question about cookies from its
+  network process. When that process dies, the pending question gets a default
+  answer, whatever the store holds: no cookies, or a policy that allows them.
+  WebKit ends the process itself if it hangs while a new page needs it. SPEC
+  §8.2.2 therefore requires one process for the policy and the answers. The gate
+  marks it by denying cookies in a second store, which exists only in that
+  process's memory. If this policy is gone at the end of the check, another
+  process may have given some of the answers.
+- **No answer.** If the process hangs and no new page needs it, WebKit does not
+  answer at all. That is what the time limit is for.
+- **Two sources.** Each source alone can miss a cookie: the data records leave out
+  those of the app's own host, and the first list of a new session or process is
+  empty although a cookie is there. A policy call before it prevents that.
+  Neither names a cookie that is not there, so one is enough to refuse.
+- **Cookies of a page.** `document.cookie` does nothing at a `moonpool` origin.
+  The Cookie Store API does store a cookie there unless the store denies it.
+- **Ending a page.** No public call ends a page. Stopping its loads or taking its
+  view off the screen leaves its scripts running; only releasing the WebView or
+  loading another document ends them. That is why a Portal hands out no WebView.
+
+## Build, collect and verify T39
 
 ```sh
 pnpm exec vitest run packages/host/test/native-manifest-vectors.test.ts

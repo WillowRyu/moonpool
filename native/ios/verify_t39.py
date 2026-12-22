@@ -1,4 +1,6 @@
-"""Verify retained T39 loader reports against the README criteria IL01-IL14.
+"""Verify retained T39 loader reports against the README criteria IL01-IL21.
+
+IL01-IL14 are part 1 (the loader); IL15-IL21 are part 2 (the store gate).
 
 Usage: python3 native/ios/verify_t39.py [results-directory]
 Reads loader-first.json and loader-repeat.json. Origins, store UUIDs, policies
@@ -28,6 +30,8 @@ PATHS = {'main': f'moonpool://{A}/index.html', 'served': f'moonpool://{A}/child.
          'nested': f'moonpool://{A}/child.html', 'initialBlank': 'about:blank', 'initialSrcdoc': 'about:srcdoc',
          'replacedBlank': 'about:blank', 'replacedSrcdoc': 'about:srcdoc'}
 CHANNELS = {'fetch': 'GET', 'xhr': 'GET', 'beacon': 'POST', 'events': 'GET', 'socket': 'GET', 'form': 'POST'}
+ADMISSION = ['unrelated', 'own', 'c', 'd', 'k', 'effects', 'a', 'b', 'p', 'm', 'r', 'z',
+             'ignored', 'changing', 'dying', 'other', 'silent']
 EMBEDDED = ['frameData', 'frameBlob', 'objectData', 'objectBlob', 'embedData', 'embedBlob']
 checks = 0
 
@@ -78,7 +82,8 @@ def build(report, label):
                for p in ROOT.glob(pattern) if p.is_file()}
     require(sources <= set(meta['sources']), label + ' IL01 every T39 source is recorded')
     expected = {'moonpool-apps/' + str(p.relative_to(APPS)): sha(p) for p in APPS.rglob('*') if p.is_file()}
-    expected |= {'t39-vectors.json': sha(FIXTURES / 't39-vectors.json'), 't38-vectors.json': sha(SHARED)}
+    expected |= {'t39-vectors.json': sha(FIXTURES / 't39-vectors.json'), 't38-vectors.json': sha(SHARED),
+                 'admission.html': sha(FIXTURES / 'admission.html')}
     require(meta['packaged'] == expected, label + ' IL01 every fixture is packaged byte for byte')
     require(report['installed'] == {'executable': meta['executableSha256'], 'packaged': meta['packaged']},
             label + ' IL01 the installed app is the build')
@@ -195,6 +200,7 @@ def store_binding(report, label, run):
     require(report['excludedFromBackup'] == {'records': False, 'storeFolder': False},
             label + ' IL04 neither the record file nor the store folder is excluded from backups')
     opened = [e['id'] for e in report['origins']] + [A, B, case('big'), case('during')]
+    opened += [f'com.example.admission.{app}' for app in ADMISSION]
     require(report['records'] == [record(i) for i in opened], label + ' IL04 one durable record per opened app')
 
 
@@ -327,7 +333,7 @@ def pages(report, label, run):
             label + ' IL10 the fixture received only the image control from A')
     require(guarded['connections'] == 1, label + ' IL10 A made no other connection to it')
     require(Counter((r['method'], r['path']) for r in unrestricted['receipts']) == Counter(
-        [('GET', '/control.png?page=control'), ('GET', '/frame.html?page=control')]
+        [('GET', '/control.png?page=control'), ('GET', '/frame.html?page=control'), ('GET', '/host')]
         + [(method, f'/{channel}?page=control&path={tag}') for tag in PATHS for channel, method in CHANNELS.items()]),
         label + ' IL10 every channel of every path is received without the policy')
     require(page['ownWebSocket'] == 'SecurityError', label + ' IL10 a WebSocket to the own id is refused')
@@ -393,19 +399,18 @@ def scheme_tasks(report, label):
     require(direct['closedWhileWaiting'] == [cancelled], label + ' IL13 closing fails a waiting task once')
     require(direct['startedAfterClose'] == [cancelled], label + ' IL13 a closed Portal reads nothing')
 
-    for name, page in [('aborted', 'AbortError'), ('closed', 'TypeError'), ('released', None)]:
+    for name, page in [('aborted', 'AbortError'), ('closed', None), ('released', None)]:
         entry = report['tasks'][name]
         require(entry['page'] == page, f'{label} IL13 {name} page outcome')
         require(entry['chunksInFile'] == 2048 and 1 <= entry['chunks'] < 2048, f'{label} IL13 {name} ended while reading')
         require(entry['callsAfterEnd'] == 0, f'{label} IL13 {name} no later call')
         require(entry['openDescriptors'] == 0, f'{label} IL13 {name} file closed')
     require(report['tasks']['aborted']['ending'] == 'stop', label + ' IL13 WebKit stopped the aborted task')
-    require(report['tasks']['closed']['ending'] == cancelled, label + ' IL13 closing failed the task')
-    require(report['tasks']['released']['ending'] == 'none' and report['tasks']['released']['unfinished'] == 20,
-            label + ' IL13 nobody ended the tasks of the released WebView')
     for name in ['closed', 'released']:
+        require(report['tasks'][name]['ending'] == cancelled, f'{label} IL13 the end of a {name} Portal failed the task')
         require(report['tasks'][name]['deallocated'] == {'handler': True, 'webView': True, 'portal': True},
                 f'{label} IL13 {name} released everything')
+    require(report['tasks']['released']['unfinished'] == 0, label + ' IL13 all 20 tasks of the released Portal ended')
 
 
 def shared_resources(report, label, run):
@@ -420,6 +425,155 @@ def shared_resources(report, label, run):
     require(manifest['outcome'] == 'manifestMismatch' and manifest['milliseconds'] >= 100,
             label + ' IL14 a manifest that takes long to read')
     require(manifest['longestPause'] < manifest['milliseconds'] / 2, label + ' IL14 the main actor ran meanwhile')
+
+
+def checked(label, live=False, found=None):
+    """What the gate of one opening asks and hears. A cookie that a source names ends the check."""
+    events = ['denied true'] if live else []
+    events += ['mark', 'deny', 'denied true', 'records false', 'cookies false', 'denied true', 'same true']
+    if found:
+        events = [*events[:events.index(f'{found} false')], f'{found} true']
+    return [f'{label} {event}' for event in events]
+
+
+def opened(label, new, live=False):
+    """A whole admitted opening. The page's only request comes last."""
+    return checked(label, live) + [f'{label} {"created" if new else "verified"}', f'{label} request /index.html']
+
+
+def refused(label, found, retired=(), host='one', live=False):
+    """An opening refused for a cookie: no request, and every live Portal of the store ends."""
+    return checked(label, live, found) + retirement(label, 'cookiesPresent', retired, host)
+
+
+def retirement(label, refusal, retired=(), host='one'):
+    return [f'{name} reported to {host} as {refusal}, still shown: []' for name in retired] + [f'{label} {refusal}']
+
+
+def store_gate(report, label, run):
+    """IL15-IL21: the store gate in real WebViews, read from each stage's journal."""
+    gate = report['admission']
+    new = run == 'first'
+
+    def journal(stage, expected, case):
+        actual = gate[stage]['journal']
+        for number, (one, other) in enumerate(zip(actual, expected)):
+            require(one == other, f'{label} {case} {stage} event {number}: {one!r}, expected {other!r}')
+        require(len(actual) == len(expected), f'{label} {case} {stage} has {len(actual)} events, expected {len(expected)}')
+
+    def marker(page, first, case):
+        """The page of a new store starts its marker; every later page of the store finds it."""
+        require(page['previous'] == (None if first else page['marker']) and page['marker'],
+                f'{label} {case} marker in storage')
+        require((page['marker'] == page['token']) is first, f'{label} {case} the page is a new document')
+
+    # IL17: a cookie that is already there, in this process and in the first check of the next one.
+    for app, found, holds in [
+        ('unrelated', 'records', {'cookies': ['t39-breach'], 'httpOnly': [], 'records': 1}),
+        ('own', 'cookies', {'cookies': ['t39-own'], 'httpOnly': ['t39-own'], 'records': 0}),
+    ]:
+        journal(app, opened('X1', True) + refused('X2', found) if new else refused('X1', found), 'IL17')
+        contents = dict(gate[app]['contents'])
+        stored = contents.pop('marker')
+        require(contents == holds, f'{label} IL17 the {app} cookie survived, and WebKit lists it where expected')
+        if new:
+            marker(gate[app]['page'], True, f'IL17 {app}')
+        require(stored and (not new or stored == gate[app]['page']['marker']), f'{label} IL17 the {app} page data survived')
+
+    # IL15: one opening of an app after the other, and apps independent of each other.
+    order = gate['order']['journal']
+    by = {name: [event for event in order if event.startswith(name + ' ')] for name in ['C1', 'C2', 'D1']}
+    require(sum(map(len, by.values())) == len(order), label + ' IL15 every event')
+    for name, expected in [('C1', opened('C1', new)), ('C2', opened('C2', False, live=True)), ('D1', opened('D1', new))]:
+        require(by[name] == expected, f'{label} IL15 {name} ran the whole check: {by[name]}')
+    require(order.index(by['C1'][-2]) < order.index(by['C2'][0]), label + ' IL15 C2 waited for C1')
+    require(order.index('C1 cookies false') < order.index('D1 request /index.html') < order.index('C1 same true'),
+            label + ' IL15 D1 opened during the check of C1')
+    marker(gate['order']['page'], new, 'IL15 D1')
+    journal('cancelling', [
+        *opened('K1', new), *checked('K2', live=True), 'K2 cancelled', 'K3 cancelled', *opened('K4', False, live=True),
+        *refused('K5', 'records', ['K1'], 'its own', live=True)], 'IL15')
+    require(gate['cancelling']['k1IsActive'] is True, label + ' IL15 a cancelled opening retires nothing')
+    marker(gate['cancelling']['page'], new, 'IL15 K1')
+
+    # IL16: what the deny does to a page, and that it stays in the store.
+    effects = gate['effects']
+    journal('effects', [*opened('E1', new), *opened('E2', False, live=True)], 'IL16')
+    require(effects['live'] == {'gated': [], 'ungated': ['live-api']}, label + ' IL16 only the page without a gate stores a cookie')
+    require(effects['networkProcessKilled'] is True, label + ' IL16 the network process was killed')
+    require(effects['later'] == {'gated': [], 'ungated': ['later-api']}, label + ' IL16 the same in the next network process')
+    require(effects['allowed'] == {'gated': ['allowed-api'], 'ungated': ['allowed-api', 'later-api']},
+            label + ' IL16 without the deny the page of the app stores a cookie too')
+    require(effects['hostPage'] == f't39-host={run}', label + ' IL16 a host page stores and reads a cookie')
+    require(gate['defaultDenies'] is False, label + ' IL16 the default store accepts cookies after every opening')
+    sources = {path.name: path.read_text(encoding='utf-8') for path in (ROOT / 'PortalWeb/Sources').rglob('*.swift')}
+    writers = [name for name, text in sources.items()
+               if re.search(r'setCookies?\(|storeCookies|HTTPCookieStorage|deleteCookie|deleteAllCookies|removeData|removeItem|'
+                            r'remove\(forIdentifier|HTTPCookie\(|evaluateJavaScript|callAsyncJavaScript', text)]
+    require('StoreGate.swift' in sources and writers == [], label + ' IL16 the library writes and deletes nothing in a store')
+
+    # IL19: every Portal of the store is retired, and no other.
+    shared = gate['shared']
+    a3 = checked('A3', live=True, found='records')
+    a3.insert(-1, 'A4 asked for')
+    journal('shared', [
+        *opened('A1', new), *opened('A2', False, live=True), *opened('B1', new), 'A1 request /huge.txt', 'A2 request /huge.txt', *a3,
+        'A1 cleaned up, still active: []', 'A2 cleaned up, still active: []',
+        'A1 reported to one as cookiesPresent, still shown: []', 'A2 reported to two as cookiesPresent, still shown: []',
+        'A3 cookiesPresent', *refused('A4', 'records'), *opened('B2', False, live=True),
+    ], 'IL19')
+    require(shared['released'] == [True, True], label + ' IL19 both WebViews are released')
+    before, after = shared['b1']
+    require(before['token'] == after['token'] and after['messages'] >= before['messages'] + 5, label + ' IL19 B1 keeps running')
+    a1, a2 = shared['pages']
+    marker(a1, new, 'IL19 A1')
+    marker(a2, False, 'IL19 A2')
+    require(shared['contents'] == {'marker': a1['marker'], 'cookies': ['t39-breach'], 'httpOnly': [], 'records': 1},
+            label + ' IL19 the marker and the cookie survived')
+
+    # IL20: a lost policy, a binding that is no longer valid, and a package that is not the app's.
+    blank = {'laterMessages': 0, 'isShown': False, 'canGoBack': False}
+    policy = gate['policy']
+    journal('policy', [
+        *opened('P1', new), 'P2 denied false', *retirement('P2', 'policyLost', ['P1']),
+        *opened('P3', False), *opened('M1', new), 'M2 manifestMismatch'], 'IL20')
+    require(policy['kept'] == blank, label + ' IL20 a retired page whose WebView something holds is blank')
+    require(policy['m1IsActive'] is True, label + ' IL20 a refused package retires nothing')
+    journal('binding', [
+        event for number, refusal in enumerate(['unverifiedStore', 'storeMissing', 'bindingConflict', 'recordsUnreadable', 'storeIneligible'])
+        for event in [*opened(f'R{number}', new and number == 0), *retirement(f'Q{number}', refusal, [f'R{number}'])]], 'IL20')
+
+    # IL21: how a Portal ends.
+    closing = gate['closing']
+    journal('closing', [
+        *opened('Z1', new), *opened('Z2', False), *opened('Z3', False), *opened('Z4', False), *opened('Z5', False, live=True),
+        *refused('Z6', 'records'), *opened('Z7', False)], 'IL21')
+    for name in ['closed', 'stuck', 'released']:
+        require(closing[name]['webViewReleased'] is True and closing[name]['handlerReleased'] is True, f'{label} IL21 {name} releases the page')
+    for name in ['closed', 'released']:
+        require(0 <= closing[name]['laterMessages'] <= 5, f'{label} IL21 {name} ends the page at once')
+    require([closing['closed'][key] for key in ['isFilled', 'isActive', 'isShown']] == [True, False, True],
+            label + ' IL21 the page filled its Portal, which stays on the screen without it')
+    require(closing['stuck']['isStuck'] is True and closing['stuck']['processEnded'] is True, label + ' IL21 close ends a script that never returns')
+    require(closing['kept'] == [blank, blank], label + ' IL21 a WebView that something holds is blank after a close and a release')
+
+    # IL18: a policy that is not there, another process and no answer.
+    journal('unknown', [
+        'V1 mark', 'V1 deny', 'V1 denied false', 'V1 policyUnverified',
+        *opened('W1', new), *checked('W2', live=True)[:-2], 'W2 denied false',
+        *retirement('W2', 'policyUnverified', ['W1'], 'its own')], 'IL18')
+    journal('dying', [
+        *opened('N1', new), 'N2 mark', 'N2 deny', 'N2 denied true', 'N2 network process killed true', 'N2 records false',
+        'N2 cookies false', 'N2 denied true', *opened('O1', new), 'N2 same false', 'N2 cookieCheckFailed',
+        *opened('N3', False), 'N4 network process killed true', 'N4 denied false',
+        *retirement('N4', 'policyLost', ['N3'], 'its own'), *opened('N5', False)], 'IL18')
+    require(gate['dying']['cookies'] == ['t39-breach'] and gate['dying']['records'] == 1,
+            label + ' IL18 both sources missed a cookie that was there')
+    late = checked('S2', live=True)
+    journal('silent', [
+        *opened('S1', new), *late[:-1], *retirement('S2', 'cookieCheckFailed', ['S1'], 'its own'), late[-1],
+        *opened('S3', False)], 'IL18')
+    require(10 <= gate['silent']['seconds'] <= 13, label + ' IL18 the time limit')
 
 
 def main():
@@ -438,8 +592,11 @@ def main():
         files(report, label)
         scheme_tasks(report, label)
         shared_resources(report, label, run)
+        store_gate(report, label, run)
     require(reports['first']['buildMetadata'] == reports['repeat']['buildMetadata'], 'IL01 both runs used one build')
-    print(f'T39 part 1 loader: {checks} checks passed.')
+    markers = [[report['admission'][app]['contents']['marker'] for app in ['unrelated', 'own', 'shared']] for report in reports.values()]
+    require(markers[0] == markers[1], 'IL17 IL19 the same page data in both runs')
+    print(f'T39 loader and store gate: {checks} checks passed.')
 
 
 if __name__ == '__main__':
