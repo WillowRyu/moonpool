@@ -122,9 +122,9 @@ Limits:
 - An entry outside the media type table opens the Portal, but its document
   fails with 415, so no guest code runs. The native reader also refuses JSON
   nested deeper than 512 levels, which `JSON.parse` would accept.
-- The app has no `INTERNET` permission and a test sink answers unhandled
-  requests, so these runs observe no network behavior. L08 and L10 rest on the
-  interception record and the policy reports of WebView 145.
+- In the part 1 and 2 stages a test sink answers every request the loader
+  leaves to the network, so they observe no network behavior. L08 and L10 rest
+  on the interception record and the policy reports of WebView 145.
 - If the process dies after a binding is recorded but before its Profile
   exists, the app is refused as `STORE_MISSING`; nothing repairs it
   automatically. The same happens if backup restores the registration
@@ -207,6 +207,77 @@ Limits:
   seeds the legacy store at the start of the first run so that it persists
   into the repeat run.
 
+## T38 image routes, part 3
+
+A registration may add remote images (SPEC §8.5). Each has a fixed path on the
+app's exact origin, one HTTPS target and the image type it is delivered as:
+
+```kotlin
+MiniAppRegistration(
+    "com.example.shop", "moonpool-apps/com.example.shop",
+    RemoteImageRegistration(
+        images = listOf(RemoteImage("images/banner.png", "https://cdn.example.com/a/banner", "image/png")),
+        redirectTargets = listOf("https://img.example.net/a/banner-v2"),
+    ),
+)
+```
+
+The mini app uses `<img src="/images/banner.png">` and never learns the target.
+
+- **Registration.** `PortalWeb.open` checks the images before it binds
+  anything. A path uses only unreserved characters, so it has one spelling. A
+  target is a canonical `https` URL with no user info or fragment, and a
+  redirect target has no query either, because it is not checked. The type is
+  PNG, JPEG, GIF, WebP or AVIF. SVG is not accepted, because an SVG document at
+  the app's origin can run script. A malformed or repeated entry refuses with
+  `INVALID_IMAGE_REGISTRATION`, and a path the package already has as a file or
+  directory with `IMAGE_ROUTE_CONFLICT`.
+- **Route.** Only the exact registered path is an image route, and only for
+  `GET`. Every other path stays with the package loader, so an image route
+  never answers a package miss.
+- **Requests.** A dedicated OkHttp client speaks only HTTP/1.1 over TLS, with
+  redirects, retries, cookies, authentication, client certificates and caching
+  turned off. It uses the device's HTTP proxies and never a SOCKS proxy, to
+  which Java would give the host's process-wide password. Before the first
+  request and each redirect, the scheme, host, port and exact encoded path must
+  match a registered target of this app; user info and a `Location` over 8 KiB
+  are refused. The guest's query and headers are never forwarded.
+- **Delivery.** The upstream status must be 200 and its type the registered
+  one. Any other answer becomes a 502 with the loader's own headers, and
+  `LoaderResponse.imageFailure` tells the host why. The body is streamed, so an
+  image that turns out too large or incomplete breaks off, which the page sees
+  as a failed image. Upstream headers, `Set-Cookie` included, are never passed
+  on.
+- **Limits.** Five requests, 10 seconds without progress, and 30 seconds and
+  10 MiB for the whole image. Looking up a host name is not covered, because
+  the platform cannot cancel it. Ending a Portal cancels its image requests.
+- **Shared threads.** WebView answers the requests of every WebView in the
+  process on one small set of threads, and an image keeps its thread until it
+  has arrived. One slow image does not delay a package file. Many at once do,
+  in the same Portal and in other apps' Portals. Nothing caps this yet; T53
+  decides resource limits. A mini app should load its own files first.
+
+### T38 part 3 criteria
+
+`t38_fixture.py` runs three listeners on the development machine, reached
+through `adb reverse`: HTTPS, HTTPS on another port, and plain HTTP. It records
+a receipt for every request, including ones it did not expect. A fourth
+listener is a SOCKS proxy that asks for a password and records it. For the whole
+stage the host app holds a cookie for the fixture and has process-wide
+credentials: a `CookieHandler`, an `Authenticator` and a TLS client certificate.
+Its `ProxySelector` offers the SOCKS proxy for two hosts, once as the only way
+and once before a direct connection.
+
+| Case | Required evidence |
+| --- | --- |
+| L19 | Each malformed registration is refused as `INVALID_IMAGE_REGISTRATION` and each path the package has as `IMAGE_ROUTE_CONFLICT`, before binding: no record, no Profile, no document. |
+| L20 | Read directly from the loader, every case gives its expected bytes or failure, and the receipts are exactly the approved requests in order. A redirect to another path, host, port, scheme, encoded spelling or user info, or with a `Location` over 8 KiB, sends nothing, also as a second hop. Redirects to registered targets load for 301, 302, 303, 307 and 308. A loop stops after five requests. A `503` that asks for an immediate retry and a `408` are not retried. Another status, a wrong or missing type and a declared oversize give a 502; an undeclared oversize and a cut-off body break off while being read. An image loads again after the server has closed its idle connections. A server that stays silent fails after 10 seconds; a body that trickles and a chain of slow redirects each fail 30 seconds after the image was requested. |
+| L21 | Every image request carries only the client's fixed headers with its own values: no cookie, credential, referrer or guest header, even after a redirect that set a cookie and after a `401`. A server that asks for a client certificate gets none, and one that prefers HTTP/2 is answered in HTTP/1.1. The SOCKS proxy is never contacted: an image with no other way fails, and one that may connect directly loads. Control requests show that the host's cookie, credentials and certificate were live: `HttpsURLConnection` sends all three, and a plain Java socket gives the proxy the password. Afterwards the default store holds only the host's cookie. |
+| L22 | In a page, the same cases load or fail as in L20 with the same receipts, at the local URL. App B's identical path reaches B's own target. An unregistered path, another spelling of a registered one, and A's paths in B are package 404s with no receipt, and `POST` and `HEAD` are 405. |
+| L23 | HTML delivered as `image/png` loads neither as an image nor as script, and runs nothing in a frame, while the same bytes run as package files. Every image response carries the loader's policy and `nosniff`, and none of the upstream headers. |
+| L24 | While the server holds one image, the page reads a package file at once. The same read during twelve held images is recorded without a limit, because it depends on the device: for the loader, for a client that defers each download to the body, and for a second Portal of another app. Closing a Portal, or a store refusal that retires it, ends a request that waits for headers and one that waits for its body, and its loader then sends nothing. |
+| L25 | A store that holds only a cookie WebView reports as partitioned, set by an HTTPS page while the policy was briefly switched to allow and back, is refused as `COOKIES_PRESENT` in the same process and in a new one. |
+
 ## Build, collect and verify
 
 Run from the workspace root with Node 22.19.0 and pnpm 11.1.3. The build uses
@@ -230,11 +301,16 @@ an ignored `local-results/android-ownership.json` that names an emulator this
 task booted; it refuses any other device. Verifying the retained
 `results/android-*.json` needs no device. `run_t38.py` uses the same record;
 its first run clears only the loader app's data, and its repeat run keeps it.
-Verifying `results/loader-*.json` also needs no device.
+Verifying `results/loader-*.json` also needs no device. `run_t38.py` starts the
+part 3 fixture itself; `build_t38.py` creates its certificates in the ignored
+`local-results/t38-tls`, valid for 30 days, so a build and its runs must use
+the same ones.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T38 part 1](../../docs/android-loader-verification.md),
-[T38 part 2](../../docs/android-store-gate-verification.md).
+[T38 part 2](../../docs/android-store-gate-verification.md),
+[T38 part 3](../../docs/android-image-routes-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
-[ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md).
+[ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
+[ADR 0039](../../docs/adr/0039-fetch-registered-android-images-through-a-checked-native-client.md).

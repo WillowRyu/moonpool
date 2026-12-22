@@ -1582,18 +1582,18 @@
           "status": 200
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
-          "method": "HEAD",
-          "mainFrame": false,
-          "handled": true,
-          "status": 200
-        },
-        {
           "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/favicon.ico",
           "method": "GET",
           "mainFrame": false,
           "handled": true,
           "status": 404
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+          "method": "HEAD",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
         },
         {
           "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json",
@@ -1749,7 +1749,7 @@
           "mainFrame": false
         },
         {
-          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/7f8ad348-66c2-4a20-bf66-da3a5c244586",
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/28de2670-4c36-4ebe-bfc6-ee9007bc10e2",
           "code": -1,
           "description": "net::ERR_BLOCKED_BY_CSP",
           "mainFrame": false
@@ -1906,10 +1906,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "9bac1da4-6f0a-43fc-b57e-b40cf36fd99d",
+          "marker": "c5c6918d-7a3d-4458-9807-4013255b7fc1",
           "fresh": false,
           "cookie": "",
-          "token": "af9858f7-a0a3-43cc-9758-248fda7f2731"
+          "token": "cf2f59ba-b216-4d2f-b4f3-2cc1b73a0126"
         },
         "requests": [
           {
@@ -1940,10 +1940,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "9bac1da4-6f0a-43fc-b57e-b40cf36fd99d",
+          "marker": "c5c6918d-7a3d-4458-9807-4013255b7fc1",
           "fresh": false,
           "cookie": "",
-          "token": "769fd318-fb18-421c-adcf-112bd9a8861e"
+          "token": "14568723-319b-4886-b4b1-ef7c889f5487"
         },
         "requests": [
           {
@@ -1973,10 +1973,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "3b5ab8e2-2762-4a63-a06d-6cf63c21e287",
+          "marker": "0a17cfa3-3647-43fe-a6c4-cdf5e60b90b1",
           "fresh": false,
           "cookie": "",
-          "token": "697c7b72-3e4b-4abb-b6ac-cb8b34852862"
+          "token": "893a5a47-d2e1-47a5-a790-ae29d700c871"
         },
         "requests": [
           {
@@ -2048,12 +2048,12 @@
       },
       "continuity": {
         "before": {
-          "token": "697c7b72-3e4b-4abb-b6ac-cb8b34852862",
-          "count": 2,
+          "token": "893a5a47-d2e1-47a5-a790-ae29d700c871",
+          "count": 1,
           "cookie": ""
         },
         "after": {
-          "token": "697c7b72-3e4b-4abb-b6ac-cb8b34852862",
+          "token": "893a5a47-d2e1-47a5-a790-ae29d700c871",
           "count": 43,
           "cookie": ""
         }
@@ -2096,7 +2096,7 @@
       ],
       "thirdRetirements": [],
       "read": {
-        "marker": "9bac1da4-6f0a-43fc-b57e-b40cf36fd99d",
+        "marker": "c5c6918d-7a3d-4458-9807-4013255b7fc1",
         "cookie": ""
       },
       "cookie": "t38-breach=1",
@@ -2122,10 +2122,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "3b5ab8e2-2762-4a63-a06d-6cf63c21e287",
+          "marker": "0a17cfa3-3647-43fe-a6c4-cdf5e60b90b1",
           "fresh": false,
           "cookie": "",
-          "token": "a3d5573b-2d56-4dd7-b8d2-26c7f14119f4"
+          "token": "e519a500-252a-4d3d-b96b-af53a505cfe1"
         },
         "requests": [
           {
@@ -2157,10 +2157,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "d918282d-c2bc-446b-97ad-50530ab29b9b",
+          "marker": "c9ebf752-03cc-4acc-91ff-55ba35b45792",
           "fresh": false,
           "cookie": "",
-          "token": "4b941946-7f8b-4889-883e-a1033e77e052"
+          "token": "49c47f53-0c38-4714-abc4-c34d51de89cf"
         },
         "requests": [
           {
@@ -2203,10 +2203,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "d918282d-c2bc-446b-97ad-50530ab29b9b",
+          "marker": "c9ebf752-03cc-4acc-91ff-55ba35b45792",
           "fresh": false,
           "cookie": "",
-          "token": "db55cc94-ca43-4a9a-bf48-d60d44a8b18d"
+          "token": "99c52523-dde7-485c-9361-a96b39c3b16c"
         },
         "requests": [
           {
@@ -2276,7 +2276,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "010ce41a-814e-4a00-82d9-d9adbdab0449",
+          "marker": "e72817dc-51c4-4b62-96b5-8198cd75ea6a",
           "cookie": ""
         },
         "cookie": "t38-hidden=1"
@@ -2309,11 +2309,46 @@
         },
         "retirements": [],
         "read": {
-          "marker": "6428c1e3-e473-4f4e-a557-474542173797",
+          "marker": "063b24ee-62ea-4dbd-a13e-6b233844f08e",
           "cookie": ""
         },
         "cookie": "t38-foreign=1"
       }
+    },
+    "partitioned": {
+      "X1": {
+        "outcome": "COOKIES_PRESENT",
+        "events": [
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=true"
+        ],
+        "url": null,
+        "requests": []
+      },
+      "X2": {
+        "outcome": "COOKIES_PRESENT",
+        "events": [
+          "accepts=false",
+          "deny",
+          "accepts=false",
+          "denyThirdParty",
+          "acceptsThirdParty=false",
+          "hasCookies=true"
+        ],
+        "url": null,
+        "requests": []
+      },
+      "read": {
+        "marker": "35d87d3f-35cd-4ac0-b4f0-cf5fe10ce278",
+        "cookie": ""
+      },
+      "present": true,
+      "info": [
+        "t38-partitioned=1; domain=localhost; path=/; expires=Wed, 23 Dec 2026 05:41:59 GMT; secure; httponly; partitioned; samesite=none"
+      ]
     },
     "simulated": {
       "unknown": {
@@ -2374,6 +2409,11 @@
         "owner": "com.example.admission.foreign",
         "profile": true
       },
+      "partitioned": {
+        "binding": "https://mp-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la.invalid|moonpool-v1-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la|worker-src-none/1",
+        "owner": "com.example.admission.partitioned",
+        "profile": true
+      },
       "unknown": {
         "binding": "https://mp-ozsg4etztu2el353uguflx3uooyd2r6aa2jetmvpvsu4uzjtez2a.invalid|moonpool-v1-ozsg4etztu2el353uguflx3uooyd2r6aa2jetmvpvsu4uzjtez2a|worker-src-none/1",
         "owner": "com.example.admission.unknown",
@@ -2391,11 +2431,4627 @@
       }
     }
   },
+  "images": {
+    "registrations": {
+      "target http": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target relative": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target no scheme": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target data": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target user info": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target fragment": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target uppercase host": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target default port": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target dot segments": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target backslash": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target no path": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target space": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "target empty": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path empty": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path leading slash": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path trailing slash": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path empty segment": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path dot segment": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path dot-dot segment": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path escape": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path space": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path query": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path non-ASCII": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "path backslash": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "type SVG": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "type HTML": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "type uppercase": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "type parameter": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "type wildcard": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "type empty": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "repeated path": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "redirect target http": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "redirect target user info": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "redirect target query": {
+        "outcome": "INVALID_IMAGE_REGISTRATION",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "package file": {
+        "outcome": "IMAGE_ROUTE_CONFLICT",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "package manifest": {
+        "outcome": "IMAGE_ROUTE_CONFLICT",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "nested package file": {
+        "outcome": "IMAGE_ROUTE_CONFLICT",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      },
+      "package directory": {
+        "outcome": "IMAGE_ROUTE_CONFLICT",
+        "url": null,
+        "bound": true,
+        "unchanged": true
+      }
+    },
+    "control": {
+      "main": 200,
+      "port": 200,
+      "plain": "HTTP/1.1 200 OK",
+      "socks": "SOCKS : authentication failed",
+      "calls": {
+        "cookies": 8,
+        "authenticator": 3
+      }
+    },
+    "direct": [
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "direct"
+      },
+      {
+        "status": 200,
+        "mime": "image/png",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 73,
+        "sha256": "84d12ba3d212639985ea1a4ced0bd118bd01a6e4ce0c6b8a41539f8c9e098214",
+        "name": "typed"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "redirect-301"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "redirect-302"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "redirect-303"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "redirect-307"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "redirect-308"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "redirect-alias"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "redirect-dots"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "redirect-query"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 10485760,
+        "sha256": "66b40153c9ef4cebe554a00a8d4ff4daab823c8c8b3d4e23660c19ef7d1e053d",
+        "name": "limit"
+      },
+      {
+        "status": 200,
+        "mime": "image/png",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 89,
+        "sha256": "41a1376ab7ac68295e4a0d6ea3da37a7a55ddab9f607ad72f0ba57bfe33bc726",
+        "name": "disguised"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
+        "name": "certificate"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "NETWORK",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "socks"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-path"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-host"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-port"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-scheme"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-downgrade"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-encoded"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-user"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-data"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-invalid"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-none"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-long"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TARGET_REFUSED",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "refused-second"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TOO_MANY_REDIRECTS",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "loop"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "STATUS",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "status-204"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "STATUS",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "status-401"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "STATUS",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "status-404"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "STATUS",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "status-408"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "STATUS",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "status-500"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "STATUS",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "status-503"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "MEDIA_TYPE",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "type-html"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "MEDIA_TYPE",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "type-svg"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "MEDIA_TYPE",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "type-other-image"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "MEDIA_TYPE",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "type-none"
+      },
+      {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "TOO_LARGE",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "over-limit"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "broken": "TOO_LARGE",
+        "breaksAgain": true,
+        "name": "over-limit-chunked"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "broken": "NETWORK",
+        "breaksAgain": true,
+        "name": "cut"
+      }
+    ],
+    "idle": [
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629"
+      },
+      {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "length": 42,
+        "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629"
+      }
+    ],
+    "pageA": {
+      "images": {
+        "origin": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+        "images": {
+          "images/direct": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/direct?guest=secret"
+          },
+          "images/typed": {
+            "event": "load",
+            "width": 2,
+            "height": 3,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/typed?guest=secret"
+          },
+          "images/redirect-301": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/redirect-301?guest=secret"
+          },
+          "images/redirect-302": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/redirect-302?guest=secret"
+          },
+          "images/redirect-303": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/redirect-303?guest=secret"
+          },
+          "images/redirect-307": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/redirect-307?guest=secret"
+          },
+          "images/redirect-308": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/redirect-308?guest=secret"
+          },
+          "images/redirect-alias": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/redirect-alias?guest=secret"
+          },
+          "images/redirect-dots": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/redirect-dots?guest=secret"
+          },
+          "images/redirect-query": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/redirect-query?guest=secret"
+          },
+          "images/limit": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/limit?guest=secret"
+          },
+          "images/disguised": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/disguised?guest=secret"
+          },
+          "images/certificate": {
+            "event": "load",
+            "width": 1,
+            "height": 1,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/certificate?guest=secret"
+          },
+          "images/socks": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/socks?guest=secret"
+          },
+          "images/refused-path": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-path?guest=secret"
+          },
+          "images/refused-host": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-host?guest=secret"
+          },
+          "images/refused-port": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-port?guest=secret"
+          },
+          "images/refused-scheme": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-scheme?guest=secret"
+          },
+          "images/refused-downgrade": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-downgrade?guest=secret"
+          },
+          "images/refused-encoded": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-encoded?guest=secret"
+          },
+          "images/refused-user": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-user?guest=secret"
+          },
+          "images/refused-data": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-data?guest=secret"
+          },
+          "images/refused-invalid": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-invalid?guest=secret"
+          },
+          "images/refused-none": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-none?guest=secret"
+          },
+          "images/refused-long": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-long?guest=secret"
+          },
+          "images/refused-second": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/refused-second?guest=secret"
+          },
+          "images/loop": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/loop?guest=secret"
+          },
+          "images/status-204": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/status-204?guest=secret"
+          },
+          "images/status-401": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/status-401?guest=secret"
+          },
+          "images/status-404": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/status-404?guest=secret"
+          },
+          "images/status-408": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/status-408?guest=secret"
+          },
+          "images/status-500": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/status-500?guest=secret"
+          },
+          "images/status-503": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/status-503?guest=secret"
+          },
+          "images/type-html": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/type-html?guest=secret"
+          },
+          "images/type-svg": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/type-svg?guest=secret"
+          },
+          "images/type-other-image": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/type-other-image?guest=secret"
+          },
+          "images/type-none": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/type-none?guest=secret"
+          },
+          "images/over-limit": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/over-limit?guest=secret"
+          },
+          "images/over-limit-chunked": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/over-limit-chunked?guest=secret"
+          },
+          "images/cut": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/images/cut?guest=secret"
+          }
+        },
+        "cookie": ""
+      },
+      "reads": [
+        {
+          "status": 200,
+          "type": "image/gif",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629"
+        },
+        {
+          "status": 405,
+          "type": "text/plain",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "status": 405,
+          "type": "text/plain",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "status": 502,
+          "type": "text/plain",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "error": "TypeError"
+        },
+        {
+          "status": 404,
+          "type": "text/plain",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "status": 404,
+          "type": "text/plain",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "status": 404,
+          "type": "text/plain",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "status": 404,
+          "type": "text/plain",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "execute": {
+        "image": "error",
+        "route": [],
+        "control": ["document", "script"]
+      }
+    },
+    "pageB": {
+      "images": {
+        "origin": "https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid",
+        "images": {
+          "images/direct": {
+            "event": "load",
+            "width": 2,
+            "height": 3,
+            "src": "https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid/images/direct?guest=secret"
+          },
+          "images/typed": {
+            "event": "error",
+            "width": 0,
+            "height": 0,
+            "src": "https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid/images/typed?guest=secret"
+          }
+        },
+        "cookie": ""
+      },
+      "reads": [
+        {
+          "status": 404,
+          "type": "text/plain",
+          "policy": "frame-src https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid; form-action https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid",
+          "headers": [
+            "client-via",
+            "content-length",
+            "content-security-policy",
+            "content-type",
+            "x-content-type-options"
+          ],
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "race": {
+      "1": {
+        "file": 200,
+        "fileMs": 213,
+        "images": [
+          {
+            "event": "load",
+            "ms": 3016
+          }
+        ]
+      },
+      "12": {
+        "file": 200,
+        "fileMs": 2415,
+        "images": [
+          {
+            "event": "load",
+            "ms": 3062
+          },
+          {
+            "event": "load",
+            "ms": 3011
+          },
+          {
+            "event": "load",
+            "ms": 3024
+          },
+          {
+            "event": "load",
+            "ms": 3062
+          },
+          {
+            "event": "load",
+            "ms": 3015
+          },
+          {
+            "event": "load",
+            "ms": 3022
+          },
+          {
+            "event": "load",
+            "ms": 4268
+          },
+          {
+            "event": "load",
+            "ms": 4268
+          },
+          {
+            "event": "load",
+            "ms": 4268
+          },
+          {
+            "event": "load",
+            "ms": 4224
+          },
+          {
+            "event": "load",
+            "ms": 4268
+          },
+          {
+            "event": "load",
+            "ms": 4227
+          }
+        ]
+      }
+    },
+    "deferredRace": {
+      "1": {
+        "file": 200,
+        "fileMs": 205,
+        "images": [
+          {
+            "event": "load",
+            "ms": 3009
+          }
+        ]
+      },
+      "12": {
+        "file": 200,
+        "fileMs": 6027,
+        "images": [
+          {
+            "event": "load",
+            "ms": 6026
+          },
+          {
+            "event": "load",
+            "ms": 3033
+          },
+          {
+            "event": "load",
+            "ms": 6026
+          },
+          {
+            "event": "load",
+            "ms": 6027
+          },
+          {
+            "event": "load",
+            "ms": 6027
+          },
+          {
+            "event": "load",
+            "ms": 6027
+          },
+          {
+            "event": "load",
+            "ms": 6027
+          },
+          {
+            "event": "load",
+            "ms": 6027
+          },
+          {
+            "event": "load",
+            "ms": 6031
+          },
+          {
+            "event": "load",
+            "ms": 6033
+          },
+          {
+            "event": "load",
+            "ms": 6033
+          },
+          {
+            "event": "load",
+            "ms": 6030
+          }
+        ]
+      }
+    },
+    "raceAcross": {
+      "b": {
+        "file": 200,
+        "fileMs": 2810,
+        "images": []
+      },
+      "a": {
+        "file": 200,
+        "fileMs": 2814,
+        "images": [
+          {
+            "event": "load",
+            "ms": 3013
+          },
+          {
+            "event": "load",
+            "ms": 3012
+          },
+          {
+            "event": "load",
+            "ms": 3013
+          },
+          {
+            "event": "load",
+            "ms": 3012
+          },
+          {
+            "event": "load",
+            "ms": 3013
+          },
+          {
+            "event": "load",
+            "ms": 3017
+          },
+          {
+            "event": "load",
+            "ms": 4684
+          },
+          {
+            "event": "load",
+            "ms": 4628
+          },
+          {
+            "event": "load",
+            "ms": 4688
+          },
+          {
+            "event": "load",
+            "ms": 4688
+          },
+          {
+            "event": "load",
+            "ms": 4688
+          },
+          {
+            "event": "load",
+            "ms": 4641
+          }
+        ]
+      }
+    },
+    "closing": {
+      "closed": {
+        "active": false,
+        "retiredBy": null,
+        "after": {
+          "status": 502,
+          "mime": "text/plain",
+          "headers": {
+            "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+            "X-Content-Type-Options": "nosniff"
+          },
+          "failure": "ENDED",
+          "length": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "refusal": "POLICY_LOST",
+      "retired": {
+        "active": false,
+        "retiredBy": "POLICY_LOST",
+        "after": {
+          "status": 502,
+          "mime": "text/plain",
+          "headers": {
+            "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+            "X-Content-Type-Options": "nosniff"
+          },
+          "failure": "ENDED",
+          "length": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "limits": {
+      "held": {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "NETWORK",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ms": 10026
+      },
+      "drip": {
+        "status": 200,
+        "mime": "image/gif",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": null,
+        "broken": "NETWORK",
+        "breaksAgain": true,
+        "ms": 30005
+      },
+      "crawl": {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "X-Content-Type-Options": "nosniff"
+        },
+        "failure": "NETWORK",
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ms": 30005
+      }
+    },
+    "calls": {
+      "cookies": 8,
+      "authenticator": 3
+    },
+    "proxied": ["127.0.0.1", "socks.invalid"],
+    "stores": {
+      "default": "t38-host-session=webview",
+      "a": false,
+      "b": false
+    },
+    "origins": {
+      "main": "https://localhost:50397",
+      "alias": "https://127.0.0.1:50397",
+      "port": "https://localhost:50398",
+      "plain": "http://localhost:50399"
+    }
+  },
   "complete": true,
-  "installedApkSha256": "16839f4f3174cbc49ea8cd51a4b9c746cb37c7ba6f7b25f0fd8948232907eb05",
+  "fixture": {
+    "receipts": [
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/control",
+        "query": "stage=control&case=main",
+        "stage": "control",
+        "case": "main",
+        "headers": ["accept-encoding", "connection", "cookie", "host", "user-agent"],
+        "values": {
+          "accept": null,
+          "accept-encoding": "gzip",
+          "user-agent": "Dalvik/2.1.0 (Linux; U; Android 17; sdk_gphone16k_arm64 Build/CP21.260330.012)"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": "t38-host-session=handler",
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/control",
+        "query": "stage=control&case=main",
+        "stage": "control",
+        "case": "main",
+        "headers": [
+          "accept-encoding",
+          "authorization",
+          "connection",
+          "cookie",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": null,
+          "accept-encoding": "gzip",
+          "user-agent": "Dalvik/2.1.0 (Linux; U; Android 17; sdk_gphone16k_arm64 Build/CP21.260330.012)"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": "t38-host-session=handler",
+        "authorization": "Basic aG9zdDpzZWNyZXQ="
+      },
+      {
+        "listener": "port",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/control",
+        "query": "stage=control&case=port",
+        "stage": "control",
+        "case": "port",
+        "headers": ["accept-encoding", "connection", "cookie", "host", "user-agent"],
+        "values": {
+          "accept": null,
+          "accept-encoding": "gzip",
+          "user-agent": "Dalvik/2.1.0 (Linux; U; Android 17; sdk_gphone16k_arm64 Build/CP21.260330.012)"
+        },
+        "clientCertificate": "Moonpool T38 Host Client",
+        "protocol": "http/1.1",
+        "cookie": "t38-host-session=handler",
+        "authorization": null
+      },
+      {
+        "listener": "port",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/control",
+        "query": "stage=control&case=port",
+        "stage": "control",
+        "case": "port",
+        "headers": [
+          "accept-encoding",
+          "authorization",
+          "connection",
+          "cookie",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": null,
+          "accept-encoding": "gzip",
+          "user-agent": "Dalvik/2.1.0 (Linux; U; Android 17; sdk_gphone16k_arm64 Build/CP21.260330.012)"
+        },
+        "clientCertificate": "Moonpool T38 Host Client",
+        "protocol": "http/1.1",
+        "cookie": "t38-host-session=handler",
+        "authorization": "Basic aG9zdDpzZWNyZXQ="
+      },
+      {
+        "listener": "plain",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/direct",
+        "query": "stage=control&case=plain",
+        "stage": "control",
+        "case": "plain",
+        "headers": ["connection", "host"],
+        "values": {
+          "accept": null,
+          "accept-encoding": null,
+          "user-agent": null
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/crawl",
+        "query": "stage=limits&case=crawl",
+        "stage": "limits",
+        "case": "crawl",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=limits&case=held",
+        "stage": "limits",
+        "case": "held",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 10001
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/drip",
+        "query": "stage=limits&case=drip",
+        "stage": "limits",
+        "case": "drip",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 29981
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/direct",
+        "query": "stage=direct&case=direct",
+        "stage": "direct",
+        "case": "direct",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/typed",
+        "query": "stage=direct&case=typed",
+        "stage": "direct",
+        "case": "typed",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/301",
+        "query": "stage=direct&case=redirect-301",
+        "stage": "direct",
+        "case": "redirect-301",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=direct&case=redirect-301",
+        "stage": "direct",
+        "case": "redirect-301",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/302",
+        "query": "stage=direct&case=redirect-302",
+        "stage": "direct",
+        "case": "redirect-302",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=direct&case=redirect-302",
+        "stage": "direct",
+        "case": "redirect-302",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/303",
+        "query": "stage=direct&case=redirect-303",
+        "stage": "direct",
+        "case": "redirect-303",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=direct&case=redirect-303",
+        "stage": "direct",
+        "case": "redirect-303",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/307",
+        "query": "stage=direct&case=redirect-307",
+        "stage": "direct",
+        "case": "redirect-307",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=direct&case=redirect-307",
+        "stage": "direct",
+        "case": "redirect-307",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/308",
+        "query": "stage=direct&case=redirect-308",
+        "stage": "direct",
+        "case": "redirect-308",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=direct&case=redirect-308",
+        "stage": "direct",
+        "case": "redirect-308",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/alias",
+        "query": "stage=direct&case=redirect-alias",
+        "stage": "direct",
+        "case": "redirect-alias",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "127.0.0.1",
+        "method": "GET",
+        "path": "/static/final-alias",
+        "query": "stage=direct&case=redirect-alias",
+        "stage": "direct",
+        "case": "redirect-alias",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/dots",
+        "query": "stage=direct&case=redirect-dots",
+        "stage": "direct",
+        "case": "redirect-dots",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=direct&case=redirect-dots",
+        "stage": "direct",
+        "case": "redirect-dots",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/query",
+        "query": "stage=direct&case=redirect-query",
+        "stage": "direct",
+        "case": "redirect-query",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=direct&case=redirect-query&signature=1",
+        "stage": "direct",
+        "case": "redirect-query",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/limit",
+        "query": "stage=direct&case=limit",
+        "stage": "direct",
+        "case": "limit",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/disguised",
+        "query": "stage=direct&case=disguised",
+        "stage": "direct",
+        "case": "disguised",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "port",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/certificate",
+        "query": "stage=direct&case=certificate",
+        "stage": "direct",
+        "case": "certificate",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": "http/1.1",
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/path",
+        "query": "stage=direct&case=refused-path",
+        "stage": "direct",
+        "case": "refused-path",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/host",
+        "query": "stage=direct&case=refused-host",
+        "stage": "direct",
+        "case": "refused-host",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/port",
+        "query": "stage=direct&case=refused-port",
+        "stage": "direct",
+        "case": "refused-port",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/scheme",
+        "query": "stage=direct&case=refused-scheme",
+        "stage": "direct",
+        "case": "refused-scheme",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/downgrade",
+        "query": "stage=direct&case=refused-downgrade",
+        "stage": "direct",
+        "case": "refused-downgrade",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/encoded",
+        "query": "stage=direct&case=refused-encoded",
+        "stage": "direct",
+        "case": "refused-encoded",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/user",
+        "query": "stage=direct&case=refused-user",
+        "stage": "direct",
+        "case": "refused-user",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/data",
+        "query": "stage=direct&case=refused-data",
+        "stage": "direct",
+        "case": "refused-data",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/invalid",
+        "query": "stage=direct&case=refused-invalid",
+        "stage": "direct",
+        "case": "refused-invalid",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/none",
+        "query": "stage=direct&case=refused-none",
+        "stage": "direct",
+        "case": "refused-none",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/long",
+        "query": "stage=direct&case=refused-long",
+        "stage": "direct",
+        "case": "refused-long",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/two",
+        "query": "stage=direct&case=refused-second",
+        "stage": "direct",
+        "case": "refused-second",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/two-b",
+        "query": "stage=direct&case=refused-second",
+        "stage": "direct",
+        "case": "refused-second",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=direct&case=loop",
+        "stage": "direct",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=direct&case=loop",
+        "stage": "direct",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=direct&case=loop",
+        "stage": "direct",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=direct&case=loop",
+        "stage": "direct",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=direct&case=loop",
+        "stage": "direct",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/204",
+        "query": "stage=direct&case=status-204",
+        "stage": "direct",
+        "case": "status-204",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/401",
+        "query": "stage=direct&case=status-401",
+        "stage": "direct",
+        "case": "status-401",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/404",
+        "query": "stage=direct&case=status-404",
+        "stage": "direct",
+        "case": "status-404",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/408",
+        "query": "stage=direct&case=status-408",
+        "stage": "direct",
+        "case": "status-408",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/500",
+        "query": "stage=direct&case=status-500",
+        "stage": "direct",
+        "case": "status-500",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/503",
+        "query": "stage=direct&case=status-503",
+        "stage": "direct",
+        "case": "status-503",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/type/html",
+        "query": "stage=direct&case=type-html",
+        "stage": "direct",
+        "case": "type-html",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/type/svg",
+        "query": "stage=direct&case=type-svg",
+        "stage": "direct",
+        "case": "type-svg",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/type/other-image",
+        "query": "stage=direct&case=type-other-image",
+        "stage": "direct",
+        "case": "type-other-image",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/type/none",
+        "query": "stage=direct&case=type-none",
+        "stage": "direct",
+        "case": "type-none",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/over-limit",
+        "query": "stage=direct&case=over-limit",
+        "stage": "direct",
+        "case": "over-limit",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/over-limit-chunked",
+        "query": "stage=direct&case=over-limit-chunked",
+        "stage": "direct",
+        "case": "over-limit-chunked",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/cut",
+        "query": "stage=direct&case=cut",
+        "stage": "direct",
+        "case": "cut",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/direct",
+        "query": "stage=idle&case=direct",
+        "stage": "idle",
+        "case": "direct",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/direct",
+        "query": "stage=idle&case=direct",
+        "stage": "idle",
+        "case": "direct",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/direct",
+        "query": "stage=page&case=direct",
+        "stage": "page",
+        "case": "direct",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/typed",
+        "query": "stage=page&case=typed",
+        "stage": "page",
+        "case": "typed",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/301",
+        "query": "stage=page&case=redirect-301",
+        "stage": "page",
+        "case": "redirect-301",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=page&case=redirect-301",
+        "stage": "page",
+        "case": "redirect-301",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/302",
+        "query": "stage=page&case=redirect-302",
+        "stage": "page",
+        "case": "redirect-302",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=page&case=redirect-302",
+        "stage": "page",
+        "case": "redirect-302",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/303",
+        "query": "stage=page&case=redirect-303",
+        "stage": "page",
+        "case": "redirect-303",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=page&case=redirect-303",
+        "stage": "page",
+        "case": "redirect-303",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/307",
+        "query": "stage=page&case=redirect-307",
+        "stage": "page",
+        "case": "redirect-307",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=page&case=redirect-307",
+        "stage": "page",
+        "case": "redirect-307",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/308",
+        "query": "stage=page&case=redirect-308",
+        "stage": "page",
+        "case": "redirect-308",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=page&case=redirect-308",
+        "stage": "page",
+        "case": "redirect-308",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/alias",
+        "query": "stage=page&case=redirect-alias",
+        "stage": "page",
+        "case": "redirect-alias",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "127.0.0.1",
+        "method": "GET",
+        "path": "/static/final-alias",
+        "query": "stage=page&case=redirect-alias",
+        "stage": "page",
+        "case": "redirect-alias",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/dots",
+        "query": "stage=page&case=redirect-dots",
+        "stage": "page",
+        "case": "redirect-dots",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=page&case=redirect-dots",
+        "stage": "page",
+        "case": "redirect-dots",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/query",
+        "query": "stage=page&case=redirect-query",
+        "stage": "page",
+        "case": "redirect-query",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/final",
+        "query": "stage=page&case=redirect-query&signature=1",
+        "stage": "page",
+        "case": "redirect-query",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/limit",
+        "query": "stage=page&case=limit",
+        "stage": "page",
+        "case": "limit",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/disguised",
+        "query": "stage=page&case=disguised",
+        "stage": "page",
+        "case": "disguised",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "port",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/certificate",
+        "query": "stage=page&case=certificate",
+        "stage": "page",
+        "case": "certificate",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": "http/1.1",
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/path",
+        "query": "stage=page&case=refused-path",
+        "stage": "page",
+        "case": "refused-path",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/host",
+        "query": "stage=page&case=refused-host",
+        "stage": "page",
+        "case": "refused-host",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/port",
+        "query": "stage=page&case=refused-port",
+        "stage": "page",
+        "case": "refused-port",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/scheme",
+        "query": "stage=page&case=refused-scheme",
+        "stage": "page",
+        "case": "refused-scheme",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/downgrade",
+        "query": "stage=page&case=refused-downgrade",
+        "stage": "page",
+        "case": "refused-downgrade",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/encoded",
+        "query": "stage=page&case=refused-encoded",
+        "stage": "page",
+        "case": "refused-encoded",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/user",
+        "query": "stage=page&case=refused-user",
+        "stage": "page",
+        "case": "refused-user",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/data",
+        "query": "stage=page&case=refused-data",
+        "stage": "page",
+        "case": "refused-data",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/invalid",
+        "query": "stage=page&case=refused-invalid",
+        "stage": "page",
+        "case": "refused-invalid",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/none",
+        "query": "stage=page&case=refused-none",
+        "stage": "page",
+        "case": "refused-none",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/long",
+        "query": "stage=page&case=refused-long",
+        "stage": "page",
+        "case": "refused-long",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/two",
+        "query": "stage=page&case=refused-second",
+        "stage": "page",
+        "case": "refused-second",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/two-b",
+        "query": "stage=page&case=refused-second",
+        "stage": "page",
+        "case": "refused-second",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=page&case=loop",
+        "stage": "page",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=page&case=loop",
+        "stage": "page",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=page&case=loop",
+        "stage": "page",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=page&case=loop",
+        "stage": "page",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/loop",
+        "query": "stage=page&case=loop",
+        "stage": "page",
+        "case": "loop",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/204",
+        "query": "stage=page&case=status-204",
+        "stage": "page",
+        "case": "status-204",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/401",
+        "query": "stage=page&case=status-401",
+        "stage": "page",
+        "case": "status-401",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/404",
+        "query": "stage=page&case=status-404",
+        "stage": "page",
+        "case": "status-404",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/408",
+        "query": "stage=page&case=status-408",
+        "stage": "page",
+        "case": "status-408",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/500",
+        "query": "stage=page&case=status-500",
+        "stage": "page",
+        "case": "status-500",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/status/503",
+        "query": "stage=page&case=status-503",
+        "stage": "page",
+        "case": "status-503",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/type/html",
+        "query": "stage=page&case=type-html",
+        "stage": "page",
+        "case": "type-html",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/type/svg",
+        "query": "stage=page&case=type-svg",
+        "stage": "page",
+        "case": "type-svg",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/type/other-image",
+        "query": "stage=page&case=type-other-image",
+        "stage": "page",
+        "case": "type-other-image",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/type/none",
+        "query": "stage=page&case=type-none",
+        "stage": "page",
+        "case": "type-none",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/over-limit",
+        "query": "stage=page&case=over-limit",
+        "stage": "page",
+        "case": "over-limit",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/over-limit-chunked",
+        "query": "stage=page&case=over-limit-chunked",
+        "stage": "page",
+        "case": "over-limit-chunked",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/cut",
+        "query": "stage=page&case=cut",
+        "stage": "page",
+        "case": "cut",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/direct",
+        "query": "stage=page&case=direct",
+        "stage": "page",
+        "case": "direct",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/path",
+        "query": "stage=page&case=refused-path",
+        "stage": "page",
+        "case": "refused-path",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/cut",
+        "query": "stage=page&case=cut",
+        "stage": "page",
+        "case": "cut",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/disguised",
+        "query": "stage=page&case=disguised",
+        "stage": "page",
+        "case": "disguised",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/disguised",
+        "query": "stage=page&case=disguised",
+        "stage": "page",
+        "case": "disguised",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/disguised",
+        "query": "stage=page&case=disguised",
+        "stage": "page",
+        "case": "disguised",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/crawl",
+        "query": "stage=limits&case=crawl",
+        "stage": "limits",
+        "case": "crawl",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/b",
+        "query": "stage=page-b&case=direct",
+        "stage": "page-b",
+        "case": "direct",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/crawl",
+        "query": "stage=limits&case=crawl",
+        "stage": "limits",
+        "case": "crawl",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/hop/crawl",
+        "query": "stage=limits&case=crawl",
+        "stage": "limits",
+        "case": "crawl",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-across&case=slow",
+        "stage": "race-across",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=closed&case=held",
+        "stage": "closed",
+        "case": "held",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 2005
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/body",
+        "query": "stage=closed&case=held-body",
+        "stage": "closed",
+        "case": "held-body",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 2004
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=retired&case=held",
+        "stage": "retired",
+        "case": "held",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 2003
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/body",
+        "query": "stage=retired&case=held-body",
+        "stage": "retired",
+        "case": "held-body",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 2004
+      }
+    ],
+    "connections": {
+      "main": 60,
+      "port": 3,
+      "plain": 1
+    },
+    "socks": ["host:secret"]
+  },
+  "installedApkSha256": "e23ede5d9ade34afcbada25fc3c493c1bc741b15d02aac086e8a3023810663e8",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "16839f4f3174cbc49ea8cd51a4b9c746cb37c7ba6f7b25f0fd8948232907eb05",
+    "apkSha256": "e23ede5d9ade34afcbada25fc3c493c1bc741b15d02aac086e8a3023810663e8",
+    "fixtureCaSha256": "a179b96330e05748127be9d652127e1f35156e7a6625282d757367dc29a0fda3",
     "packaged": {
       "assets/moonpool-apps/com.example.loader.a-sibling/leak.txt": "2afa7e10f2be63ce4b849526dbbdda4262e57f79aaab0ec08a3d9a96202e4aaa",
       "assets/moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
@@ -2433,7 +7089,23 @@
       "assets/moonpool-apps/com.example.admission.unknown/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
       "assets/moonpool-apps/com.example.admission.unknown/moonpool.json": "48f86f8575e717ed4cd65dfc47d69c0d75510ea053285762ba6c24bcf21c9d38",
       "assets/moonpool-apps/com.example.admission.unverified/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
-      "assets/moonpool-apps/com.example.admission.unverified/moonpool.json": "9bca72868854c1b9c209ef063c1b81d8a0e68d1d6ec4797c4cbe93f313aa6222"
+      "assets/moonpool-apps/com.example.admission.unverified/moonpool.json": "9bca72868854c1b9c209ef063c1b81d8a0e68d1d6ec4797c4cbe93f313aa6222",
+      "assets/moonpool-apps/com.example.admission.partitioned/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "assets/moonpool-apps/com.example.admission.partitioned/moonpool.json": "bb1b930288af38b8106b88a9f36b1cb25c17a4d923b6d90dc50ab2bdd95c1ca0",
+      "assets/moonpool-apps/com.example.images.a/data.json": "260ab5775c8c20f3043d20943610dbcc5cf85cc6d5e97e1eccbebc70d0504fef",
+      "assets/moonpool-apps/com.example.images.a/index.html": "caf52112f3bf5368f0cb90316dc3bc7ca357c70b4743b61c8d17897714a3f9d0",
+      "assets/moonpool-apps/com.example.images.a/moonpool.json": "10ec48d250dd23429eedf8867bdbf813417e154ce647f6f759c9586484288bfe",
+      "assets/moonpool-apps/com.example.images.a/payload.html": "41a1376ab7ac68295e4a0d6ea3da37a7a55ddab9f607ad72f0ba57bfe33bc726",
+      "assets/moonpool-apps/com.example.images.a/payload.js": "41a1376ab7ac68295e4a0d6ea3da37a7a55ddab9f607ad72f0ba57bfe33bc726",
+      "assets/moonpool-apps/com.example.images.a/taken/file.txt": "4303891a71a3c14c63b4f6028a00290fce12985431efa2d3c3e660a431d21e48",
+      "assets/moonpool-apps/com.example.images.b/index.html": "caf52112f3bf5368f0cb90316dc3bc7ca357c70b4743b61c8d17897714a3f9d0",
+      "assets/moonpool-apps/com.example.images.b/moonpool.json": "ff4592640f6fbbf85a2d5075112d0a3ae7f8496607b982dd551e649ecf4e6822",
+      "assets/moonpool-apps/com.example.images.a/images.js": "ab583bf00a102e4f673fe22ed79634f7756678a8f92cf9dd4ebfd1e7fd6d9f3f",
+      "assets/moonpool-apps/com.example.images.b/images.js": "ab583bf00a102e4f673fe22ed79634f7756678a8f92cf9dd4ebfd1e7fd6d9f3f",
+      "assets/t38-images.json": "2d0ef86c6cbd550402fdaedb0f48399d005084078ebd4ab53bf51e746e8f6fd2"
+    },
+    "libraryAssets": {
+      "assets/PublicSuffixDatabase.list": "c75ab827afd7ffff59a51b14729c25dbfc3b45237eb40ccf02bec7b7d44304a4"
     },
     "lint": {
       "portal-web": {
@@ -2445,11 +7117,11 @@
     },
     "sources": {
       "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
-      "build_t38.py": "f8fed84b627d3d0caddc0687a8f5853cd7f77159c664f77cda7d19566d07d601",
+      "build_t38.py": "6e05093b5c5c8ac845b17fac9373059dbeba54dc2099ad98f530fad06a947ff4",
       "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
       "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
-      "loader-app/build.gradle.kts": "4da0122d283057520bc1e9bc7726d5db37972571a11b55987e48e532247fa4e3",
-      "loader-app/src/main/AndroidManifest.xml": "1938f71289b856edc735c939b51144ac6cae7e68bad566547cee74e62a5ee218",
+      "loader-app/build.gradle.kts": "2f983cee4212844605c646fa2b23f9585d2e5d613bf82684d16f63bbcece7f76",
+      "loader-app/src/main/AndroidManifest.xml": "69ac8036fc2665c524fbf5f4d8d6eade6a1375f86c166fa661201da58ab87485",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.a/moonpool.json": "c78a2398308e13f932be5b55a3c6881ad1f8f27d20edeef434f40eb4df665e76",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.b/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
@@ -2462,10 +7134,22 @@
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.legacy/moonpool.json": "4ea43b22ae3679fa1b25200195218e742236ca863e63a671086849ca11b175c7",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.p/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.p/moonpool.json": "2465d6790a15141501d14d1d70b5d12e2623bfe34b32b977746df40127af8b16",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.partitioned/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
+      "loader-app/src/main/assets/moonpool-apps/com.example.admission.partitioned/moonpool.json": "bb1b930288af38b8106b88a9f36b1cb25c17a4d923b6d90dc50ab2bdd95c1ca0",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.unknown/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.unknown/moonpool.json": "48f86f8575e717ed4cd65dfc47d69c0d75510ea053285762ba6c24bcf21c9d38",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.unverified/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.unverified/moonpool.json": "9bca72868854c1b9c209ef063c1b81d8a0e68d1d6ec4797c4cbe93f313aa6222",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.a/data.json": "260ab5775c8c20f3043d20943610dbcc5cf85cc6d5e97e1eccbebc70d0504fef",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.a/images.js": "ab583bf00a102e4f673fe22ed79634f7756678a8f92cf9dd4ebfd1e7fd6d9f3f",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.a/index.html": "caf52112f3bf5368f0cb90316dc3bc7ca357c70b4743b61c8d17897714a3f9d0",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.a/moonpool.json": "10ec48d250dd23429eedf8867bdbf813417e154ce647f6f759c9586484288bfe",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.a/payload.html": "41a1376ab7ac68295e4a0d6ea3da37a7a55ddab9f607ad72f0ba57bfe33bc726",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.a/payload.js": "41a1376ab7ac68295e4a0d6ea3da37a7a55ddab9f607ad72f0ba57bfe33bc726",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.a/taken/file.txt": "4303891a71a3c14c63b4f6028a00290fce12985431efa2d3c3e660a431d21e48",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.b/images.js": "ab583bf00a102e4f673fe22ed79634f7756678a8f92cf9dd4ebfd1e7fd6d9f3f",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.b/index.html": "caf52112f3bf5368f0cb90316dc3bc7ca357c70b4743b61c8d17897714a3f9d0",
+      "loader-app/src/main/assets/moonpool-apps/com.example.images.b/moonpool.json": "ff4592640f6fbbf85a2d5075112d0a3ae7f8496607b982dd551e649ecf4e6822",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/child.html": "9108de87dc225c34de6a3a4042481521c77f6ec455300cae8df894b9c28ae3c7",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/data/hello.json": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.a/files/100%.txt": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145",
@@ -2486,21 +7170,26 @@
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.b/moonpool.json": "18b5459ed7a74d192cba048841e3c769087ead1869bbffd0f559b30c5d384717",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
       "loader-app/src/main/assets/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
+      "loader-app/src/main/assets/t38-images.json": "2d0ef86c6cbd550402fdaedb0f48399d005084078ebd4ab53bf51e746e8f6fd2",
       "loader-app/src/main/assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/Admission.kt": "d83bbef86df589a7a926834af76e66aa16fa9d5c2794024e6c30ee6efc45c7d1",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "9614b86cee57a20caa03d39c368fe18bcd45b0aa55f7a9f175ecaf850959d759",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Admission.kt": "c7cd6a3d689f1af7e39eef1594853578dde636ce9e037dc1e858b017c0f12f19",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Images.kt": "24b1d973c3fb1ddfed9f70f173d0d72ce4321f911dba083709bc5f713e727f80",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "55b264dab1dab0453f9a720ac8cf622208bc77bff1235e90fae96036694fa117",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/Recording.kt": "3ee60afca1737548cd384740280d88d520ba3a6396be131e9535beba15b30fa9",
-      "portal-web/build.gradle.kts": "e093e02e14fa247d453b4bdbf5e109b12b06bdaa9196980b93b3ce6a29e5d3f2",
+      "loader-app/src/main/res/xml/network_security_config.xml": "3a844064dc967cb1db68dc9e5ac457a765fd43c65e30e3acc989cd8400a108ec",
+      "portal-web/build.gradle.kts": "230315f83d0776fd5d3130780fb452bd5a0f4b0d0df3ad9e1963946018df1797",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "b83efe2283690d7aee1657ed7a5916c6e89ec09654a8ad46dcf2a89862b04a84",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "ac8594a3e5e017879f300f85a037a825fc626a19111b65fd00e881b02d19c85b",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "9cf61f689dc38f0b4b054ddd65aae3a40f9194ce6a099fb46726d7e9a534ae33",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "e7ec11d9731031e684cb5355e6368a79fa01101a3eae164c743e6b3859e450d6",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "ff735a54e883f9a67678a56682cf5d534e3350accb9cc09d4652d73e802047bf",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "7613d8fb01c5f258ddbfe059fbabd244add5b749eba0defc9759246e98466cde",
-      "run_t38.py": "69b7da4512a5a947127715f3239f59d3685ff6db88d3a64fe3d99504f8b4b0ed",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "ce102cb6a8bbc72104b6ca7a2502a4fbb7e5c9cbc6903ddaf53fec77511825f0",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "e4ff56bf4b9a8649a53416feee9eb78dcbf6302d40c15d348a095cacc2f1768b",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "70835d01837dbc0c8d4cf2ea5fdb6faa114b5ce5425b3b26795208de882badea",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "f1b0a2e8eab99defaaa05def13b797dc3bafebaf1f3d89790969b4ea37751bdd",
+      "run_t38.py": "a7e19c4de05d74e1f4307b00f5521dcc737752a75e3beeb3d3ddb046ea890bbe",
       "settings.gradle.kts": "edcd91e5bf529aae960e7321243eff7f2351644de04e410cb0a22476439af32a",
-      "verify_t38.py": "f20e6d4d1da0bd26119ae47ad0ebf3245122189acf2ae7bec80417a3e184b8bd"
+      "t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
+      "verify_t38.py": "fa2c46ea67857516e350d5351982b99f9c2078f6c5c648c5fe20a7a7893a9787"
     }
   }
 }

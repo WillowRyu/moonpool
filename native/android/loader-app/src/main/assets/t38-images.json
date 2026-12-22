@@ -1,0 +1,829 @@
+{
+  "note": "SPEC 8.5 cases for T38 part 3. {main}, {alias}, {port} and {plain} are the fixture origins; receipts are \"listener host path\".",
+  "redirectTargets": ["{main}/static/final", "{alias}/static/final-alias", "{main}/hop/two-b"],
+  "cases": [
+    {
+      "name": "direct",
+      "path": "images/direct",
+      "target": "{main}/static/direct",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /static/direct"]
+    },
+    {
+      "name": "typed",
+      "path": "images/typed",
+      "target": "{main}/static/typed",
+      "type": "image/png",
+      "result": "png",
+      "receipts": ["main localhost /static/typed"]
+    },
+    {
+      "name": "redirect-301",
+      "path": "images/redirect-301",
+      "target": "{main}/hop/301",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /hop/301", "main localhost /static/final"]
+    },
+    {
+      "name": "redirect-302",
+      "path": "images/redirect-302",
+      "target": "{main}/hop/302",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /hop/302", "main localhost /static/final"]
+    },
+    {
+      "name": "redirect-303",
+      "path": "images/redirect-303",
+      "target": "{main}/hop/303",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /hop/303", "main localhost /static/final"]
+    },
+    {
+      "name": "redirect-307",
+      "path": "images/redirect-307",
+      "target": "{main}/hop/307",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /hop/307", "main localhost /static/final"]
+    },
+    {
+      "name": "redirect-308",
+      "path": "images/redirect-308",
+      "target": "{main}/hop/308",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /hop/308", "main localhost /static/final"]
+    },
+    {
+      "name": "redirect-alias",
+      "path": "images/redirect-alias",
+      "target": "{main}/hop/alias",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /hop/alias", "main 127.0.0.1 /static/final-alias"]
+    },
+    {
+      "name": "redirect-dots",
+      "path": "images/redirect-dots",
+      "target": "{main}/hop/dots",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /hop/dots", "main localhost /static/final"]
+    },
+    {
+      "name": "redirect-query",
+      "path": "images/redirect-query",
+      "target": "{main}/hop/query",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["main localhost /hop/query", "main localhost /static/final"]
+    },
+    {
+      "name": "limit",
+      "path": "images/limit",
+      "target": "{main}/body/limit",
+      "type": "image/gif",
+      "result": "limit",
+      "receipts": ["main localhost /body/limit"]
+    },
+    {
+      "name": "disguised",
+      "path": "images/disguised",
+      "target": "{main}/body/disguised",
+      "type": "image/png",
+      "result": "payload",
+      "receipts": ["main localhost /body/disguised"]
+    },
+    {
+      "name": "certificate",
+      "path": "images/certificate",
+      "target": "{port}/static/certificate",
+      "type": "image/gif",
+      "result": "gif",
+      "receipts": ["port localhost /static/certificate"]
+    },
+    {
+      "name": "socks",
+      "path": "images/socks",
+      "target": "https://socks.invalid/static/direct",
+      "type": "image/gif",
+      "result": "NETWORK",
+      "receipts": []
+    },
+    {
+      "name": "refused-path",
+      "path": "images/refused-path",
+      "target": "{main}/hop/path",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/path"]
+    },
+    {
+      "name": "refused-host",
+      "path": "images/refused-host",
+      "target": "{main}/hop/host",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/host"]
+    },
+    {
+      "name": "refused-port",
+      "path": "images/refused-port",
+      "target": "{main}/hop/port",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/port"]
+    },
+    {
+      "name": "refused-scheme",
+      "path": "images/refused-scheme",
+      "target": "{main}/hop/scheme",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/scheme"]
+    },
+    {
+      "name": "refused-downgrade",
+      "path": "images/refused-downgrade",
+      "target": "{main}/hop/downgrade",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/downgrade"]
+    },
+    {
+      "name": "refused-encoded",
+      "path": "images/refused-encoded",
+      "target": "{main}/hop/encoded",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/encoded"]
+    },
+    {
+      "name": "refused-user",
+      "path": "images/refused-user",
+      "target": "{main}/hop/user",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/user"]
+    },
+    {
+      "name": "refused-data",
+      "path": "images/refused-data",
+      "target": "{main}/hop/data",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/data"]
+    },
+    {
+      "name": "refused-invalid",
+      "path": "images/refused-invalid",
+      "target": "{main}/hop/invalid",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/invalid"]
+    },
+    {
+      "name": "refused-none",
+      "path": "images/refused-none",
+      "target": "{main}/hop/none",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/none"]
+    },
+    {
+      "name": "refused-long",
+      "path": "images/refused-long",
+      "target": "{main}/hop/long",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/long"]
+    },
+    {
+      "name": "refused-second",
+      "path": "images/refused-second",
+      "target": "{main}/hop/two",
+      "type": "image/gif",
+      "result": "TARGET_REFUSED",
+      "receipts": ["main localhost /hop/two", "main localhost /hop/two-b"]
+    },
+    {
+      "name": "loop",
+      "path": "images/loop",
+      "target": "{main}/hop/loop",
+      "type": "image/gif",
+      "result": "TOO_MANY_REDIRECTS",
+      "receipts": [
+        "main localhost /hop/loop",
+        "main localhost /hop/loop",
+        "main localhost /hop/loop",
+        "main localhost /hop/loop",
+        "main localhost /hop/loop"
+      ]
+    },
+    {
+      "name": "status-204",
+      "path": "images/status-204",
+      "target": "{main}/status/204",
+      "type": "image/gif",
+      "result": "STATUS",
+      "receipts": ["main localhost /status/204"]
+    },
+    {
+      "name": "status-401",
+      "path": "images/status-401",
+      "target": "{main}/status/401",
+      "type": "image/gif",
+      "result": "STATUS",
+      "receipts": ["main localhost /status/401"]
+    },
+    {
+      "name": "status-404",
+      "path": "images/status-404",
+      "target": "{main}/status/404",
+      "type": "image/gif",
+      "result": "STATUS",
+      "receipts": ["main localhost /status/404"]
+    },
+    {
+      "name": "status-408",
+      "path": "images/status-408",
+      "target": "{main}/status/408",
+      "type": "image/gif",
+      "result": "STATUS",
+      "receipts": ["main localhost /status/408"]
+    },
+    {
+      "name": "status-500",
+      "path": "images/status-500",
+      "target": "{main}/status/500",
+      "type": "image/gif",
+      "result": "STATUS",
+      "receipts": ["main localhost /status/500"]
+    },
+    {
+      "name": "status-503",
+      "path": "images/status-503",
+      "target": "{main}/status/503",
+      "type": "image/gif",
+      "result": "STATUS",
+      "receipts": ["main localhost /status/503"]
+    },
+    {
+      "name": "type-html",
+      "path": "images/type-html",
+      "target": "{main}/type/html",
+      "type": "image/gif",
+      "result": "MEDIA_TYPE",
+      "receipts": ["main localhost /type/html"]
+    },
+    {
+      "name": "type-svg",
+      "path": "images/type-svg",
+      "target": "{main}/type/svg",
+      "type": "image/gif",
+      "result": "MEDIA_TYPE",
+      "receipts": ["main localhost /type/svg"]
+    },
+    {
+      "name": "type-other-image",
+      "path": "images/type-other-image",
+      "target": "{main}/type/other-image",
+      "type": "image/gif",
+      "result": "MEDIA_TYPE",
+      "receipts": ["main localhost /type/other-image"]
+    },
+    {
+      "name": "type-none",
+      "path": "images/type-none",
+      "target": "{main}/type/none",
+      "type": "image/gif",
+      "result": "MEDIA_TYPE",
+      "receipts": ["main localhost /type/none"]
+    },
+    {
+      "name": "over-limit",
+      "path": "images/over-limit",
+      "target": "{main}/body/over-limit",
+      "type": "image/gif",
+      "result": "TOO_LARGE",
+      "receipts": ["main localhost /body/over-limit"]
+    },
+    {
+      "name": "over-limit-chunked",
+      "path": "images/over-limit-chunked",
+      "target": "{main}/body/over-limit-chunked",
+      "type": "image/gif",
+      "result": "TOO_LARGE",
+      "receipts": ["main localhost /body/over-limit-chunked"]
+    },
+    {
+      "name": "cut",
+      "path": "images/cut",
+      "target": "{main}/body/cut",
+      "type": "image/gif",
+      "result": "NETWORK",
+      "receipts": ["main localhost /body/cut"]
+    }
+  ],
+  "timed": [
+    {
+      "path": "images/slow",
+      "target": "{main}/slow",
+      "type": "image/gif"
+    },
+    {
+      "path": "images/held",
+      "target": "{main}/held",
+      "type": "image/gif"
+    },
+    {
+      "path": "images/held-body",
+      "target": "{main}/held/body",
+      "type": "image/gif"
+    },
+    {
+      "path": "images/drip",
+      "target": "{main}/drip",
+      "type": "image/gif"
+    },
+    {
+      "path": "images/crawl",
+      "target": "{main}/hop/crawl",
+      "type": "image/gif"
+    }
+  ],
+  "b": [
+    {
+      "path": "images/direct",
+      "target": "{main}/static/b",
+      "type": "image/png"
+    }
+  ],
+  "registrations": [
+    {
+      "name": "target http",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "http://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target relative",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target no scheme",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target data",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "data:image/gif;base64,AA==",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target user info",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://user@cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target fragment",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x#y",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target uppercase host",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://CDN.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target default port",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example:443/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target dot segments",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/a/../x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target backslash",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example\\x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target no path",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target space",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/a b",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "target empty",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path empty",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path leading slash",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "/images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path trailing slash",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path empty segment",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images//x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path dot segment",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/./x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path dot-dot segment",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/../x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path escape",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/%78.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path space",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x y.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path query",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif?a",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path non-ASCII",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/한.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "path backslash",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images\\x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "type SVG",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/svg+xml"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "type HTML",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "text/html"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "type uppercase",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/GIF"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "type parameter",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif; a=b"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "type wildcard",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/*"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "type empty",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": ""
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "repeated path",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        },
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/y",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "redirect target http",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": ["http://cdn.example/y"]
+    },
+    {
+      "name": "redirect target user info",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": ["https://user@cdn.example/y"]
+    },
+    {
+      "name": "redirect target query",
+      "outcome": "INVALID_IMAGE_REGISTRATION",
+      "images": [
+        {
+          "path": "images/x.gif",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": ["https://cdn.example/y?v=1"]
+    },
+    {
+      "name": "package file",
+      "outcome": "IMAGE_ROUTE_CONFLICT",
+      "images": [
+        {
+          "path": "index.html",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "package manifest",
+      "outcome": "IMAGE_ROUTE_CONFLICT",
+      "images": [
+        {
+          "path": "moonpool.json",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "nested package file",
+      "outcome": "IMAGE_ROUTE_CONFLICT",
+      "images": [
+        {
+          "path": "taken/file.txt",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    },
+    {
+      "name": "package directory",
+      "outcome": "IMAGE_ROUTE_CONFLICT",
+      "images": [
+        {
+          "path": "taken",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    }
+  ]
+}

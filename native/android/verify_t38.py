@@ -1,9 +1,11 @@
-"""Verify retained T38 loader reports against the README criteria L01-L18.
+"""Verify retained T38 loader reports against the README criteria L01-L25.
 
 Usage: python3 native/android/verify_t38.py [results-directory]
 Reads loader-first.json and loader-repeat.json. Keys, origins, policies and
 file digests are recomputed here from the sources, not taken from the reports.
-L01-L11 are part 1 (the loader); L12-L18 are part 2 (the store gate).
+L01-L11 are part 1 (the loader); L12-L18 are part 2 (the store gate);
+L19-L24 are part 3 (remote images) and L25 is a store gate case that needs its
+HTTPS fixture. Image bodies are recomputed from the fixture.
 """
 from pathlib import Path
 import base64
@@ -12,9 +14,12 @@ import json
 import re
 import sys
 
+import t38_fixture
+
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / 'loader-app/src/main/assets'
 VECTORS = json.loads((ASSETS / 't38-vectors.json').read_text(encoding='utf-8'))
+IMAGES = json.loads((ASSETS / 't38-images.json').read_text(encoding='utf-8'))
 ID = re.compile(r'[a-z0-9]+(\.[a-z0-9-]+)+')
 REMOTE = 'https://moonpool-t38.example'
 EMPTY = hashlib.sha256(b'').hexdigest()
@@ -63,12 +68,15 @@ def build(report, label):
         require(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, f'{label} L01 source {name}')
     sources = {str(p.relative_to(ROOT)) for pattern in ['portal-web/src/main/kotlin/**/*.kt',
                                                         'loader-app/src/main/kotlin/**/*.kt',
+                                                        'loader-app/src/main/res/**/*',
                                                         'loader-app/src/main/assets/**/*']
                for p in ROOT.glob(pattern) if p.is_file()}
     require(sources <= set(meta['sources']), label + ' L01 every T38 source is recorded')
     expected = {'assets/' + str(p.relative_to(ASSETS)): hashlib.sha256(p.read_bytes()).hexdigest()
                 for p in ASSETS.rglob('*') if p.is_file()}
     require(meta['packaged'] == expected, label + ' L01 every fixture is packaged byte for byte')
+    require(list(meta['libraryAssets']) == ['assets/PublicSuffixDatabase.list'],
+            label + ' L01 the only other asset is the one OkHttp packages')
     for module, counts in meta['lint'].items():
         require(counts.get('Error', 0) == 0 and counts.get('Fatal', 0) == 0, f'{label} L01 lint {module}')
     device = report['device']
@@ -458,6 +466,29 @@ def admission(report, label, run, first):
         require(x['read']['marker'] == marker, n + ' marker survives refusal')
         require(x['cookie'] == cookie, n + ' cookie survives refusal')
 
+    # L25: a partitioned cookie from an HTTPS page, with deny back before the next admission.
+    x = section['partitioned']
+    n = f'{label} L25 partitioned'
+    if fresh:
+        x1 = admitted(x['X1'], 'partitioned', 'CREATED', gate_events(True, False), n + ' X1')
+        marker = x1['marker']
+        require(x['write'] == {'echo': 't38-partitioned=1', 'script': ''},
+                n + ' the page got an HttpOnly cookie and sent it back')
+    else:
+        require('write' not in x, n + ' nothing written in the repeat')
+        refused(x['X1'], 'COOKIES_PRESENT', gate_events(True, True), n + ' X1 refused in a new process')
+        marker = first['admission']['partitioned']['X1']['page']['marker']
+    refused(x['X2'], 'COOKIES_PRESENT', gate_events(False, True), n + ' X2 refused')
+    require(x['present'] is True and x['read']['marker'] == marker, n + ' cookie and marker survive refusal')
+    stored = [[part.strip().lower() for part in cookie.split(';')] for cookie in x['info']]
+    require([cookie[0] for cookie in stored] == ['t38-partitioned=1']
+            and {'partitioned', 'httponly'} <= set(stored[0]),
+            n + ' WebView stored it as a partitioned HttpOnly cookie')
+    writes = [r for r in report['fixture']['receipts'] if r['stage'] == 'partitioned']
+    require([(r['path'], r['cookie']) for r in writes]
+            == ([('/cookie/partitioned', None), ('/cookie/echo', 't38-partitioned=1')] if fresh else []),
+            n + ' fixture receipts')
+
     # L15: failures the device cannot produce on demand, simulated in the recorder.
     sim = section['simulated']
     refused(sim['unknown'], 'COOKIE_CHECK_FAILED',
@@ -496,11 +527,209 @@ def admission(report, label, run, first):
     require(loc['hostCleanup'] is False, n + ' host cookie expired afterwards')
 
     # L12: every store the gate created records the rule.
-    for app in ['a', 'b', 'p', 'httponly', 'foreign', 'unknown', 'unverified']:
+    for app in ['a', 'b', 'p', 'httponly', 'foreign', 'partitioned', 'unknown', 'unverified']:
         aid = admission_id(app)
         require(section['bindings'][app] == {'binding': f'{origin(aid)}|{profile(aid)}|{RULE}', 'owner': aid,
                                              'profile': True}, f'{label} L12 {app} binding records the rule')
     require(section['bindings']['legacy'] == expected, f'{label} L12 legacy binding has no rule')
+
+
+def image_id(app):
+    return f'com.example.images.{app}'
+
+
+BODIES = {
+    'gif': (t38_fixture.GIF, 1, 1),
+    'png': (t38_fixture.PNG, 2, 3),
+    'limit': (t38_fixture.BODIES['/body/limit'][1], 1, 1),
+    'payload': (t38_fixture.PAYLOAD, 0, 0),
+}
+# These fail only while the body is read; every other failure is known from the headers.
+BREAKS_OFF = {'over-limit-chunked', 'cut'}
+IMAGE_HEADERS = ['accept', 'accept-encoding', 'connection', 'host', 'user-agent']
+PAGE_HEADERS = ['client-via', 'content-length', 'content-security-policy', 'content-type', 'x-content-type-options']
+MANY = 12
+
+
+def sent(report, stage, case=None):
+    """The requests the fixture received for one stage, and one case of it if given, in order."""
+    return [f"{r['listener']} {r['host']} {r['path']}" for r in report['fixture']['receipts']
+            if r['stage'] == stage and case in (None, r['case'])]
+
+
+def image_answer(result, type_, breaks_off=False):
+    """What reading one image from A's loader must give, apart from its name and duration."""
+    a = image_id('a')
+    answer = {'headers': {'Content-Security-Policy': policy(a), 'X-Content-Type-Options': 'nosniff'}}
+    if result in BODIES:
+        body = BODIES[result][0]
+        return answer | {'status': 200, 'mime': type_, 'failure': None, 'length': len(body),
+                         'sha256': hashlib.sha256(body).hexdigest()}
+    if breaks_off:
+        return answer | {'status': 200, 'mime': type_, 'failure': None, 'broken': result, 'breaksAgain': True}
+    return answer | {'status': 502, 'mime': 'text/plain', 'failure': result, 'length': 0, 'sha256': EMPTY}
+
+
+def image_registrations(report, label):
+    """L19: refused registrations."""
+    section = report['images']['registrations']
+    require(set(section) == {c['name'] for c in IMAGES['registrations']}, f'{label} L19 every registration tried')
+    for case in IMAGES['registrations']:
+        # The repeat finds the app bound by the first run, and leaves that alone too.
+        require(section[case['name']]
+                == {'outcome': case['outcome'], 'url': None, 'bound': report['run'] == 'repeat', 'unchanged': True},
+                f"{label} L19 {case['name']}: {case['outcome']}, no document and no change to the record or Profile")
+
+
+def image_requests(report, label):
+    """L21: the host's credentials were live, and no image request carried any."""
+    section = report['images']
+    receipts = report['fixture']['receipts']
+    control = section['control']
+    require({k: control[k] for k in ['main', 'port', 'plain']}
+            == {'main': 200, 'port': 200, 'plain': 'HTTP/1.1 200 OK'}, f'{label} L21 control: every listener reachable')
+    require(control['calls']['cookies'] > 0 and control['calls']['authenticator'] > 0,
+            f'{label} L21 control: the host cookie handler and authenticator were used')
+    for case, certificate in [('main', None), ('port', t38_fixture.CLIENT_NAME)]:
+        last = [r for r in receipts if r['stage'] == 'control' and r['case'] == case][-1]
+        require(last['cookie'] == 't38-host-session=handler' and last['authorization'] == 'Basic aG9zdDpzZWNyZXQ=',
+                f'{label} L21 control: the host credentials reached {case}')
+        require(last['clientCertificate'] == certificate, f'{label} L21 control: client certificate at {case}')
+    require(control['socks'] == 'SOCKS : authentication failed' and report['fixture']['socks'][:1] == ['host:secret'],
+            f'{label} L21 control: Java gave the host credentials to a SOCKS proxy')
+    require(section['calls'] == control['calls'], f'{label} L21 no image request asked the host for credentials')
+    require(section['proxied'] == ['127.0.0.1', 'socks.invalid'] and len(report['fixture']['socks']) == 1,
+            f'{label} L21 the image client was offered the SOCKS proxy and did not contact it')
+
+    requested = [r for r in receipts if r['stage'] not in ('control', 'partitioned')]
+    require({r['stage'] for r in requested} == {'direct', 'idle', 'limits', 'page', 'page-b', 'race', 'race-deferred',
+                                                'race-across', 'closed', 'retired'},
+            f'{label} L21 every image receipt belongs to a stage')
+    types = {c['path'].rsplit('/', 1)[-1]: c['type'] for c in IMAGES['cases'] + IMAGES['timed']}
+    for r in requested:
+        n = f"{label} L21 {r['stage']} {r['case']} {r['path']}"
+        accept = IMAGES['b'][0]['type'] if r['stage'] == 'page-b' else types[r['case']]
+        require(r['headers'] == IMAGE_HEADERS and r['method'] == 'GET' and 'guest' not in r['query']
+                and r['values'] == {'accept': accept, 'accept-encoding': 'identity', 'user-agent': 'okhttp/5.5.1'},
+                n + ": only the client's own headers")
+        require(r['cookie'] is None and r['authorization'] is None and r['clientCertificate'] is None,
+                n + ': no credential')
+        require(r['protocol'] == ('http/1.1' if r['listener'] == 'port' else None),
+                n + ': HTTP/1.1 where the server prefers HTTP/2')
+    require(section['stores'] == {'default': 't38-host-session=webview', 'a': False, 'b': False},
+            f'{label} L21 no response cookie stored anywhere')
+
+
+def image_loading(report, label):
+    """L20: each case read straight from the loader."""
+    section = report['images']
+    cases = IMAGES['cases']
+    require([d['name'] for d in section['direct']] == [c['name'] for c in cases], f'{label} L20 every case read')
+    for case, got in zip(cases, section['direct']):
+        n = f"{label} L20 {case['name']}"
+        require(got == image_answer(case['result'], case['type'], case['name'] in BREAKS_OFF) | {'name': case['name']},
+                f"{n}: {case['result']}")
+        require(sent(report, 'direct', case['name']) == case['receipts'], n + ' receipts')
+    for listener, paths in [('port', ['/control', '/static/certificate']), ('plain', ['/static/direct'])]:
+        require(sorted({r['path'] for r in report['fixture']['receipts'] if r['listener'] == listener}) == paths,
+                f'{label} L20 no refused request reached the {listener} listener')
+    require(report['fixture']['connections']['plain'] == 1, f'{label} L20 no refused redirect opened a connection')
+
+    require(section['idle'] == [image_answer('gif', 'image/gif')] * 2,
+            f'{label} L20 an image loads after the server closed its idle connection')
+    require(sent(report, 'idle') == ['main localhost /static/direct'] * 2, f'{label} L20 idle receipts')
+
+    for name, answer, least, most, requests in [
+        ('held', image_answer('NETWORK', 'image/gif'), 9_500, 14_000, ['main localhost /held']),
+        ('drip', image_answer('NETWORK', 'image/gif', True), 29_000, 34_000, ['main localhost /drip']),
+        ('crawl', image_answer('NETWORK', 'image/gif'), 29_000, 34_000, ['main localhost /hop/crawl'] * 4),
+    ]:
+        got = dict(section['limits'][name])
+        elapsed = got.pop('ms')
+        require(got == answer and least <= elapsed <= most, f'{label} L20 {name} gives up in time ({elapsed} ms)')
+        require(sent(report, 'limits', name) == requests, f'{label} L20 {name} receipts')
+
+
+def image_pages(report, label):
+    """L22, L23: the same cases in A's page, attempts to run an image, and B's page."""
+    page = report['images']['pageA']
+    a, o = image_id('a'), origin(image_id('a'))
+    require(page['images']['origin'] == o and page['images']['cookie'] == '', f'{label} L22 page A at its origin')
+    # Requests besides the image itself: a read, or an image and two attempts to run it.
+    extra = {'direct': 1, 'refused-path': 1, 'cut': 1, 'disguised': 3}
+    for case in IMAGES['cases']:
+        n = f"{label} L22 {case['name']}"
+        _, width, height = BODIES.get(case['result'], (None, 0, 0))
+        require(page['images']['images'][case['path']]
+                == {'event': 'load' if width else 'error', 'width': width, 'height': height,
+                    'src': f"{o}/{case['path']}?guest=secret"}, n + ' in the page')
+        require(sent(report, 'page', case['name']) == case['receipts'] * (1 + extra.get(case['name'], 0)),
+                n + ' page receipts')
+
+    def answer(status, body=b'', mime='text/plain', app=a):
+        return {'status': status, 'type': mime, 'policy': policy(app), 'headers': PAGE_HEADERS,
+                'sha256': hashlib.sha256(body).hexdigest()}
+
+    # The fetched answers show the loader's headers and nothing from upstream.
+    require(page['reads'] == [
+        answer(200, t38_fixture.GIF, 'image/gif'),  # with guest headers, which L21 shows were not forwarded
+        answer(405), answer(405),                   # HEAD and POST
+        answer(502),                                # a refused redirect
+        {'error': 'TypeError'},                     # a cut-off body
+        answer(404), answer(404), answer(404), answer(404),  # unregistered path and other spellings
+    ], f'{label} L22 L23 page A reads')
+    require(page['execute'] == {'image': 'error', 'route': [], 'control': ['document', 'script']},
+            f'{label} L23 the image route runs nothing, and the same bytes run as package files')
+
+    # B's identical path has its own target, and A's paths do not exist in B.
+    b, bo = report['images']['pageB'], origin(image_id('b'))
+    require(b['images'] == {'origin': bo, 'cookie': '', 'images': {
+        'images/direct': {'event': 'load', 'width': 2, 'height': 3, 'src': f'{bo}/images/direct?guest=secret'},
+        'images/typed': {'event': 'error', 'width': 0, 'height': 0, 'src': f'{bo}/images/typed?guest=secret'}}},
+        f"{label} L22 B loads its own target and not A's image")
+    require(b['reads'] == [answer(404, app=image_id('b'))], f"{label} L22 A's path is a package 404 in B")
+    require(sent(report, 'page-b') == ['main localhost /static/b'], f'{label} L22 B receipts')
+
+
+def image_lifetime(report, label):
+    """L24: a held image and the page's other files, and the end of a Portal."""
+    section = report['images']
+
+    def loaded(race, count, name):
+        require(race['file'] == 200 and [i['event'] for i in race['images']] == ['load'] * count,
+                f'{label} L24 {name}: the file and {count} images load')
+
+    for name, stage in [('race', 'race'), ('deferredRace', 'race-deferred')]:
+        loaded(section[name]['1'], 1, name)
+        loaded(section[name][str(MANY)], MANY, name)
+        require(sent(report, stage) == ['main localhost /slow'] * (MANY + 1), f'{label} L24 {name} receipts')
+    loaded(section['raceAcross']['a'], MANY, 'race across A')
+    loaded(section['raceAcross']['b'], 0, 'race across B')
+    require(sent(report, 'race-across') == ['main localhost /slow'] * MANY, f'{label} L24 race across receipts')
+    one = section['race']['1']
+    require(one['images'][0]['ms'] >= t38_fixture.SLOW_SECONDS * 1000 and one['fileMs'] < 1000,
+            f'{label} L24 a package file loads while the server holds one image')
+
+    closing = section['closing']
+    require(closing['refusal'] == 'POLICY_LOST', f'{label} L24 the store refusal')
+    for how, reason in [('closed', None), ('retired', 'POLICY_LOST')]:
+        require(closing[how] == {'active': False, 'retiredBy': reason, 'after': image_answer('ENDED', 'image/gif')},
+                f'{label} L24 {how} Portal ended')
+        require(sorted(sent(report, how)) == ['main localhost /held', 'main localhost /held/body'],
+                f'{label} L24 {how} no request after the end')
+        for r in report['fixture']['receipts']:
+            if r['stage'] == how:
+                # Well before the client's own limit of 10 seconds.
+                require(r['closedEarly'] is True and r['heldMs'] < 5_000, f"{label} L24 {how} {r['path']} cancelled")
+
+
+def images(report, label):
+    """L19-L24: registered remote images against the HTTPS fixture."""
+    image_registrations(report, label)
+    image_requests(report, label)
+    image_loading(report, label)
+    image_pages(report, label)
+    image_lifetime(report, label)
 
 
 def main():
@@ -517,7 +746,8 @@ def main():
         loader(report, label)
         page(report, label, run)
         admission(report, label, run, None if run == 'first' else reports['first'])
-    print(f'T38 parts 1 and 2: {checks} checks passed')
+        images(report, label)
+    print(f'T38 parts 1 to 3: {checks} checks passed')
 
 
 if __name__ == '__main__':

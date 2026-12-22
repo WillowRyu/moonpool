@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 1,
+  "id": "com.example.images.a",
+  "name": "Images a",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "protocolVersion": "0.2",
+  "permissions": []
+}

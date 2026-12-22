@@ -38,10 +38,10 @@ import org.moonpool.android.portal.WebViewProfiles
 /**
  * T38 reference scenarios. A driver thread runs the shared vectors against the
  * portal-web library, opens Portals A and B in real WebViews (part 1), runs the
- * store gate scenarios (part 2) and writes `files/t38-report.json`;
- * `verify_t38.py` checks the criteria. The app has no INTERNET permission, and
- * requests the loader leaves to the network are answered by a local sink, so
- * nothing leaves the device.
+ * store gate (part 2) and remote image (part 3) scenarios and writes
+ * `files/t38-report.json`; `verify_t38.py` checks the criteria. In parts 1 and
+ * 2 a local sink answers the requests the loader leaves to the network. Part 3
+ * reaches only the fixture's loopback ports, given as intent extras.
  */
 class LoaderActivity : Activity() {
     private lateinit var status: TextView
@@ -66,7 +66,10 @@ class LoaderActivity : Activity() {
         )
         File(filesDir, REPORT).delete()
         show("T38 / $run / starting")
-        Thread({ Scenario(run).execute() }, "MoonpoolT38Driver").start()
+        val ports = listOf("main", "port", "plain", "socks").map { intent.getIntExtra("${it}Port", 0) }
+        require(ports.all { it > 0 }) { "missing fixture port" }
+        val fixture = FixtureOrigins(ports[0], ports[1], ports[2], ports[3])
+        Thread({ Scenario(run, fixture).execute() }, "MoonpoolT38Driver").start()
     }
 
     private fun show(text: String) = runOnUiThread { status.text = text }
@@ -118,7 +121,7 @@ class LoaderActivity : Activity() {
         return "timeout"
     }
 
-    private inner class Scenario(private val run: String) {
+    private inner class Scenario(private val run: String, private val fixture: FixtureOrigins) {
         private var stage = "start"
         private val vectors by lazy { JSONObject(assets.open("t38-vectors.json").use { it.readBytes() }.decodeToString()) }
 
@@ -142,7 +145,10 @@ class LoaderActivity : Activity() {
                 stage = "portals"
                 report.put("portals", portals())
                 stage = "admission"
-                report.put("admission", AdmissionScenarios(harness).execute())
+                report.put("admission", AdmissionScenarios(harness, fixture).execute())
+                stage = "images"
+                val images = JSONObject(assets.open("t38-images.json").use { it.readBytes() }.decodeToString())
+                report.put("images", ImageScenarios(harness, fixture, images).execute().put("origins", fixture.json()))
             } catch (failure: Throwable) {
                 report.put(
                     "error",

@@ -8,6 +8,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.CookieManagerCompat
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import java.io.ByteArrayInputStream
@@ -41,7 +42,7 @@ internal interface Harness {
 }
 
 /**
- * T38 part 2 (L12–L18): the store gate in real WebViews. Every guest admission
+ * T38 part 2 (L12–L18, and L25 with the HTTPS fixture): the store gate in real WebViews. Every guest admission
  * goes through `PortalWeb`. The scenario itself reaches the apps' Profiles
  * directly, outside the library, only to stand in for a breach: a native
  * cookie write, a policy change, or a store seeded before the gate existed.
@@ -49,7 +50,7 @@ internal interface Harness {
 // The device section requires MULTI_PROFILE, and PortalWeb refuses without it. The
 // host-side views run only fixed test pages.
 @SuppressLint("RequiresFeature", "SetJavaScriptEnabled")
-internal class AdmissionScenarios(private val harness: Harness) {
+internal class AdmissionScenarios(private val harness: Harness, private val fixture: FixtureOrigins) {
     private val context = harness.context
     private val store = SharedPreferencesRegistrationStore(context)
     private val registry = PortalRegistry(store)
@@ -71,6 +72,7 @@ internal class AdmissionScenarios(private val harness: Harness) {
                 .put("httponly", present("httponly", origin("httponly"), "t38-hidden=1; Secure; HttpOnly; Max-Age=86400"))
                 .put("foreign", present("foreign", FOREIGN_URL, "t38-foreign=1; Secure; Max-Age=86400")),
         )
+        .put("partitioned", partitioned())
         .put("simulated", simulated())
         .put("locality", locality())
         .put("bindings", JSONObject().apply { for (app in APPS) put(app, binding(app)) })
@@ -233,6 +235,43 @@ internal class AdmissionScenarios(private val harness: Harness) {
         result.put("retirements", session.retirements)
         result.put("read", hostRead(app))
         result.put("cookie", readCookie(app, cookieUrl))
+        return result
+    }
+
+    /**
+     * L25: an HTTPS page leaves only a partitioned cookie in the app's store,
+     * while the host briefly allows cookies there. Deny is back before the next
+     * admission, so only the presence check can find what happened.
+     */
+    private fun partitioned(): JSONObject {
+        val app = "partitioned"
+        val session = Session()
+        val result = JSONObject()
+        val x1 = session.open("X1", app)
+        result.put("X1", session.record(x1))
+        if (x1.portal != null) {
+            harness.onUi { x1.portal?.close() }
+            val webView = harness.onUi {
+                manager(app).setAcceptCookie(true)
+                WebView(context).also { view ->
+                    WebViewCompat.setProfile(view, MiniAppIdentity.of(id(app)).profileName)
+                    view.settings.javaScriptEnabled = true
+                    harness.attach(view)
+                    view.loadUrl(fixture.main + "/cookie/partitioned?stage=partitioned&case=write")
+                }
+            }
+            result.put("write", harness.awaitPage(webView))
+            harness.onUi {
+                dispose(webView)
+                manager(app).setAcceptCookie(false)
+                manager(app).flush()
+            }
+        }
+        val x2 = session.open("X2", app)
+        result.put("X2", session.record(x2))
+        result.put("read", hostRead(app))
+        result.put("present", harness.onUi { manager(app).hasCookies() })
+        result.put("info", harness.onUi { JSONArray(CookieManagerCompat.getCookieInfo(manager(app), fixture.main + "/")) })
         return result
     }
 
@@ -486,7 +525,7 @@ internal class AdmissionScenarios(private val harness: Harness) {
     }
 
     companion object {
-        val APPS = listOf("a", "b", "p", "httponly", "foreign", "unknown", "unverified", "legacy")
+        val APPS = listOf("a", "b", "p", "httponly", "foreign", "partitioned", "unknown", "unverified", "legacy")
         const val FOREIGN_URL = "https://unrelated.example/"
         const val SEED_PATH = "/__t38-seed"
         const val HOST_PATH = "/__t38-host"

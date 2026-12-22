@@ -2,7 +2,8 @@
 
 Requires local-results/android-ownership.json naming the emulator this task
 booted ({"owned": serial, "avd": name, "protected": [...]}) and the build
-metadata from build_t38.py. Never targets a device the record does not own.
+metadata from build_t38.py. Starts the image fixture and reaches it with
+`adb reverse` for the length of the run. Never targets a device the record does not own.
 
 The first run starts from cleared app data, so it takes the registry's
 creation path; the repeat run keeps that data and takes the verification path.
@@ -15,11 +16,29 @@ import subprocess
 import time
 
 from build_t38 import source_files
+from t38_fixture import TLS, Fixture
 
 ROOT = Path(__file__).resolve().parent
 PACKAGE = 'org.moonpool.android.loader'
 APK = ROOT / 'loader-app/build/outputs/apk/debug/loader-app-debug.apk'
 REPORT = 'files/t38-report.json'
+
+
+def collect(adb, run, ports):
+    """Runs the scenarios and returns the finished report."""
+    adb('shell', 'am', 'start', '-n', f'{PACKAGE}/.LoaderActivity', '--es', 'run', run, *ports)
+    deadline = time.monotonic() + 600
+    while time.monotonic() < deadline:
+        result = adb('exec-out', 'run-as', PACKAGE, 'cat', REPORT, check=False)
+        # Until the app renames its finished report into place, `cat` prints an error.
+        try:
+            report = json.loads(result.stdout)
+        except json.JSONDecodeError:
+            report = {}
+        if report.get('complete') and report.get('run') == run:
+            return report
+        time.sleep(0.5)
+    raise SystemExit('no T38 report')
 
 
 def main():
@@ -46,6 +65,8 @@ def main():
     for name, digest in metadata['sources'].items():
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
             raise SystemExit(f'{name} changed after the build')
+    if hashlib.sha256((TLS / 'ca.pem').read_bytes()).hexdigest() != metadata['fixtureCaSha256']:
+        raise SystemExit('the fixture CA is not the one the build trusts')
     if args.install:
         adb('install', '-r', str(APK))
     paths = adb('shell', 'pm', 'path', PACKAGE).stdout.split()
@@ -62,22 +83,20 @@ def main():
         if adb('shell', 'pm', 'clear', PACKAGE).stdout.strip() != 'Success':
             raise SystemExit('could not clear the loader app data')
     adb('shell', 'run-as', PACKAGE, 'rm', '-f', REPORT)
-    adb('shell', 'am', 'start', '-n', f'{PACKAGE}/.LoaderActivity', '--es', 'run', args.run)
-    deadline = time.monotonic() + 480
-    while time.monotonic() < deadline:
-        result = adb('exec-out', 'run-as', PACKAGE, 'cat', REPORT, check=False)
-        # Until the app renames its finished report into place, `cat` prints an error.
-        try:
-            report = json.loads(result.stdout)
-        except json.JSONDecodeError:
-            report = {}
-        if report.get('complete') and report.get('run') == args.run:
-            break
-        time.sleep(0.5)
-    else:
-        raise SystemExit('no T38 report')
-    adb('shell', 'am', 'force-stop', PACKAGE)
+    fixture = Fixture()
+    ports = []
+    for name, port in fixture.ports.items():
+        adb('reverse', f'tcp:{port}', f'tcp:{port}')
+        ports += ['--ei', f'{name}Port', str(port)]
+    try:
+        report = collect(adb, args.run, ports)
+    finally:
+        adb('shell', 'am', 'force-stop', PACKAGE)
+        for port in fixture.ports.values():
+            adb('reverse', '--remove', f'tcp:{port}', check=False)
+        fixture.close()
 
+    report['fixture'] = {'receipts': fixture.receipts, 'connections': fixture.connections, 'socks': fixture.socks}
     report['installedApkSha256'] = installed_sha
     report['avd'] = ownership['avd']
     report['buildMetadata'] = metadata
