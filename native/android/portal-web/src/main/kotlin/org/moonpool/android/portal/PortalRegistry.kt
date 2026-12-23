@@ -19,7 +19,7 @@ enum class Refusal(val retiresStore: Boolean = false) {
     /** SPEC §8.5: a remote image has a malformed or repeated entry. */
     INVALID_IMAGE_REGISTRATION,
 
-    /** SPEC §8.5: a remote image's path is a file or directory of the package. */
+    /** SPEC §8.5: a remote image's path is a file or directory of the package, or should be its entry. */
     IMAGE_ROUTE_CONFLICT,
     MANIFEST_UNREADABLE,
     MANIFEST_INVALID,

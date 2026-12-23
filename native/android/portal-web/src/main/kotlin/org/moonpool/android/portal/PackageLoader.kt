@@ -140,6 +140,9 @@ class PackageLoader(
         return LoaderResponse(200, mimeType, headers, stream)
     }
 
+    /** Whether [path], relative to the package root and unencoded, is a registered remote image. */
+    internal fun isRemoteImage(path: String): Boolean = path in images.paths
+
     /** Cancels this loader's image requests and refuses new ones. The package stays readable. */
     internal fun endImages() = images.end()
 

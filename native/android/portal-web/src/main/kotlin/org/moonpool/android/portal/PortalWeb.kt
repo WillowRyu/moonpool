@@ -102,6 +102,10 @@ class PortalWeb(
         if (manifest.id != identity.id) return PortalOpening.Refused(Refusal.MANIFEST_MISMATCH)
         val entryUrl = entryUrl(identity, manifest.entrySegments)
             ?: return PortalOpening.Refused(Refusal.ENTRY_UNREPRESENTABLE)
+        // The package lacks its entry, or the loader would have refused this path.
+        if (loader.isRemoteImage(manifest.entrySegments.joinToString("/"))) {
+            return PortalOpening.Refused(Refusal.IMAGE_ROUTE_CONFLICT)
+        }
 
         val gate = StoreGate.forProfile(identity.profileName)
         val created = when (val outcome = registry.bind(identity)) {

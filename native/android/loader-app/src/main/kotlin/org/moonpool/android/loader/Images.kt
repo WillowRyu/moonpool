@@ -83,6 +83,7 @@ internal class ImageScenarios(
     private val harness: Harness,
     private val fixture: FixtureOrigins,
     private val vectors: JSONObject,
+    private val own: JSONObject,
 ) {
     private val context = harness.context
     private val store = SharedPreferencesRegistrationStore(context)
@@ -117,16 +118,17 @@ internal class ImageScenarios(
     /** L19: refused registrations bind nothing and load nothing. */
     private fun registrations(): JSONObject = harness.onUi {
         JSONObject().apply {
-            for (case in objects(vectors.getJSONArray("registrations"))) {
+            for (case in listOf(vectors, own).flatMap { objects(it.getJSONArray("registrations")) }) {
                 val images = objects(case.getJSONArray("images"))
                     .map { RemoteImage(it.getString("path"), it.getString("target"), it.getString("type")) }
                 val targets = strings(case.getJSONArray("redirectTargets"))
-                val identity = MiniAppIdentity.of("com.example.images.a")
+                val app = case.optString("app", "a")
+                val identity = MiniAppIdentity.of("com.example.images.$app")
                 val before = state(identity)
                 val webView = WebView(context)
                 val opening = web.open(
                     webView,
-                    MiniAppRegistration(identity.id, root("a"), RemoteImageRegistration(images, targets)),
+                    MiniAppRegistration(identity.id, root(app), RemoteImageRegistration(images, targets)),
                 )
                 put(
                     case.getString("name"),

@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / 'loader-app/src/main/assets'
 VECTORS = json.loads((ASSETS / 't38-vectors.json').read_text(encoding='utf-8'))
 IMAGES = json.loads((ASSETS / 't38-images.json').read_text(encoding='utf-8'))
+# T39 pins t38-images.json too, so the cases only Android runs have their own file.
+IMAGES['registrations'] += json.loads((ASSETS / 't38-android-images.json').read_text(encoding='utf-8'))['registrations']
 ID = re.compile(r'[a-z0-9]+(\.[a-z0-9-]+)+')
 REMOTE = 'https://moonpool-t38.example'
 EMPTY = hashlib.sha256(b'').hexdigest()
@@ -575,9 +577,10 @@ def image_registrations(report, label):
     section = report['images']['registrations']
     require(set(section) == {c['name'] for c in IMAGES['registrations']}, f'{label} L19 every registration tried')
     for case in IMAGES['registrations']:
-        # The repeat finds the app bound by the first run, and leaves that alone too.
+        # The repeat finds app A bound by the first run, and leaves that alone too.
+        bound = report['run'] == 'repeat' and case.get('app', 'a') == 'a'
         require(section[case['name']]
-                == {'outcome': case['outcome'], 'url': None, 'bound': report['run'] == 'repeat', 'unchanged': True},
+                == {'outcome': case['outcome'], 'url': None, 'bound': bound, 'unchanged': True},
                 f"{label} L19 {case['name']}: {case['outcome']}, no document and no change to the record or Profile")
 
 

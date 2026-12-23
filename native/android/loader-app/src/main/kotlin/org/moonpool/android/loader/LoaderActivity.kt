@@ -147,8 +147,10 @@ class LoaderActivity : Activity() {
                 stage = "admission"
                 report.put("admission", AdmissionScenarios(harness, fixture).execute())
                 stage = "images"
-                val images = JSONObject(assets.open("t38-images.json").use { it.readBytes() }.decodeToString())
-                report.put("images", ImageScenarios(harness, fixture, images).execute().put("origins", fixture.json()))
+                val (images, own) = listOf("t38-images.json", "t38-android-images.json").map { name ->
+                    JSONObject(assets.open(name).use { it.readBytes() }.decodeToString())
+                }
+                report.put("images", ImageScenarios(harness, fixture, images, own).execute().put("origins", fixture.json()))
             } catch (failure: Throwable) {
                 report.put(
                     "error",

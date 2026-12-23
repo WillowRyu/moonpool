@@ -1,0 +1,18 @@
+{
+  "note": "Cases only Android's loader app runs. T39 also packages t38-images.json, so its bytes stay fixed.",
+  "registrations": [
+    {
+      "name": "missing entry",
+      "app": "entryless",
+      "outcome": "IMAGE_ROUTE_CONFLICT",
+      "images": [
+        {
+          "path": "index.html",
+          "target": "https://cdn.example/x",
+          "type": "image/gif"
+        }
+      ],
+      "redirectTargets": []
+    }
+  ]
+}
