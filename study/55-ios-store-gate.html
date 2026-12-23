@@ -150,7 +150,7 @@ answer(.cookieCheckFailed)</code></pre>
       <tr><td><code>stopLoading()</code></td><td>계속 돎</td></tr>
       <tr><td>화면에서 떼어 내기</td><td>느려질 뿐 계속 돎</td></tr>
       <tr><td>빈 문서로 바꾸기</td><td>대개 끝남. <code>window.stop()</code>을 쉬지 않고 부르는 페이지는 버팀</td></tr>
-      <tr><td>WebView를 놓아 버리기</td><td>바로 끝남. 무한 반복 중이어도 끝남</td></tr>
+      <tr><td>WebView를 놓아 버리기</td><td>바로 끝남. 무한 반복 중이어도 끝남 (iOS 26.4.1. 27.0은 아래 참고)</td></tr>
     </tbody></table></div>
     <p>1부에서는 호스트에게 WebView를 그대로 줬습니다. 그러면 호스트가 붙들고 있는 한 라이브러리는 페이지를 끝낼 수 없습니다. 그래서 <strong>Portal 자신이 화면</strong>이 되고 WebView는 안에 숨겼습니다.</p>
     <pre><code>public final class Portal: UIView {      // 호스트는 이것만 받음
@@ -239,7 +239,7 @@ guard await cookies.isSameProcess() else { … }</code></pre>
         <li>여는 순간과 순간 사이. 관문은 <em>열 때만</em> 봄</li>
         <li>호스트 코드가 저장소를 직접 건드리는 것. 규칙으로만 막음</li>
         <li>미니 앱과 대화하는 브리지 (T41), 다른 주소로 이동하는 것 막기 (T45)</li>
-        <li>실제 iPhone과 다른 iOS 버전</li>
+        <li>실제 iPhone과 다른 iOS 버전. 3부에서 iOS 27.0 시뮬레이터로 돌려 보니 하나가 달랐음: 무한 반복 중인 페이지는 WebView를 놓아도 앱이 끝날 때까지 계속 돌았고, 멈추게 할 공개 API를 찾지 못함</li>
       </ul></div>
     </div>
     <p class="small">근거: <a href="../docs/ios-store-gate-verification.md">영문 검증 기록</a> · <a href="../native/ios/README.md">IL15–IL21 기준과 실행법</a> · <a href="../docs/adr/0041-gate-ios-guest-stores-on-the-answers-of-one-network-process.md">ADR 0041 (승인)</a></p>
