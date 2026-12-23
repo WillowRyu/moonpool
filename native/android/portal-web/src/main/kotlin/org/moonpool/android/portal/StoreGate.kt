@@ -42,7 +42,7 @@ internal class ProfileCookies(profile: Profile) : StoreCookies {
     override fun hasCookies() = manager.hasCookies()
 }
 
-/** Hears about each Portal a store refusal retires, before its WebView is cleaned up. */
+/** Hears about each Portal that ends without [Portal.close], before its WebView is cleaned up. */
 fun interface PortalRetirementListener {
     fun retiring(portal: Portal, refusal: Refusal)
 }
@@ -67,11 +67,12 @@ class Portal internal constructor(
     private val gate: StoreGate,
     /** The listener of the [PortalWeb] that admitted this Portal. */
     internal val listener: PortalRetirementListener?,
+    private val bridge: PortalBridge?,
 ) {
     var isActive = true
         private set
 
-    /** The store refusal that retired this Portal; null while active or after [close]. */
+    /** Why this Portal ended without [close]; null while active or after [close]. */
     var retiredBy: Refusal? = null
         private set
 
@@ -79,18 +80,39 @@ class Portal internal constructor(
     fun close() {
         check(Looper.myLooper() == Looper.getMainLooper()) { "Portal.close runs on the UI thread" }
         if (!isActive) return
-        end()
+        isActive = false
         gate.live.remove(this)
+        endReach()
         cleanUp()
     }
 
+    /**
+     * Ends this Portal alone, because something only it depends on has failed,
+     * and tells its listener. Call on the UI thread; after the end it does nothing.
+     */
+    fun fail(refusal: Refusal) {
+        check(Looper.myLooper() == Looper.getMainLooper()) { "Portal.fail runs on the UI thread" }
+        if (isActive) gate.retire(listOf(this), refusal)
+    }
+
+    /** Installs the bridge. If that fails, this Portal ends before it has loaded anything. */
+    internal fun connect(): Boolean = try {
+        bridge?.install(this)
+        true
+    } catch (failure: RuntimeException) {
+        isActive = false
+        endReach()
+        false
+    }
+
     internal fun invalidate(refusal: Refusal) {
-        end()
+        isActive = false
         retiredBy = refusal
     }
 
-    private fun end() {
-        isActive = false
+    /** Ends what the guest could reach beyond its own package. The Portal is already inactive. */
+    internal fun endReach() {
+        attempt { bridge?.retire() }
         attempt { loader.endImages() }
     }
 
@@ -141,15 +163,18 @@ internal class StoreGate private constructor() {
         return if (present) Refusal.COOKIES_PRESENT else null
     }
 
+    /** SPEC §8.2.2: retires every live Portal on this store. */
+    fun retire(refusal: Refusal) = retire(live.toList(), refusal)
+
     /**
-     * Retires every live Portal on this store: all become inactive before any
-     * WebView is cleaned up, and a failing step does not stop the others.
+     * Retires [portals]: all become inactive before the bridge or WebView of any
+     * is cleaned up, and a failing step does not stop the others.
      */
-    fun retire(refusal: Refusal) {
-        val retiring = live.toList()
-        live.clear()
-        retiring.forEach { it.invalidate(refusal) }
-        for (portal in retiring) {
+    fun retire(portals: List<Portal>, refusal: Refusal) {
+        live.removeAll(portals)
+        portals.forEach { it.invalidate(refusal) }
+        portals.forEach { it.endReach() }
+        for (portal in portals) {
             // Each Portal's own host hears of it, whichever PortalWeb was refused.
             attempt { portal.listener?.retiring(portal, refusal) }
             portal.cleanUp()

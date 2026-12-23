@@ -1,6 +1,7 @@
 package org.moonpool.android.portal
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.net.Uri
 import android.os.Looper
 import android.webkit.WebResourceRequest
@@ -22,6 +23,25 @@ class MiniAppRegistration(
     val images: RemoteImageRegistration = RemoteImageRegistration(),
 )
 
+/**
+ * A registered package that passed every check that needs no store. It holds no
+ * state of any Portal, so several may open it.
+ */
+class InspectedPackage internal constructor(
+    val identity: MiniAppIdentity,
+    /** The exact text of the package's `moonpool.json`. */
+    val manifest: String,
+    internal val entryUrl: String,
+    internal val registration: MiniAppRegistration,
+)
+
+/** The result of [PortalWeb.inspect]. */
+sealed interface Inspection {
+    class Accepted(val app: InspectedPackage) : Inspection
+
+    class Refused(val refusal: Refusal) : Inspection
+}
+
 /** The result of [PortalWeb.open]. */
 sealed interface PortalOpening {
     class Opened(val portal: Portal) : PortalOpening
@@ -32,6 +52,21 @@ sealed interface PortalOpening {
      * destroy it and never reuse it for other content.
      */
     class Refused(val refusal: Refusal) : PortalOpening
+}
+
+/**
+ * The channel between one Portal's guest and its host (SPEC §3.1 and §9.1).
+ * Called on the UI thread.
+ */
+interface PortalBridge {
+    /**
+     * Prepares the Portal's WebView, which has its store and has loaded nothing.
+     * Throwing refuses the Portal.
+     */
+    fun install(portal: Portal)
+
+    /** Ends the bridge for good. The Portal is already inactive and still has its WebView. */
+    fun retire()
 }
 
 /**
@@ -54,14 +89,61 @@ open class PortalWebViewClient(val loader: PackageLoader) : WebViewClient() {
  *
  * @param cookies may wrap the store's cookie operations, for tests; it never
  *   sees the Profile or its cookie manager.
- * @param listener hears of each Portal admitted here that a store refusal
- *   retires, whichever instance's admission was refused.
+ * @param listener hears of each Portal admitted here that ends without
+ *   [Portal.close], also when another instance's admission was refused.
  */
 class PortalWeb(
     private val registry: PortalRegistry,
     private val cookies: (StoreCookies) -> StoreCookies = { it },
     private val listener: PortalRetirementListener? = null,
 ) {
+    /**
+     * The checks that need no store: the registration, the package's manifest
+     * and its entry (SPEC §5.2, §7, §8.3 and §8.5). They change nothing.
+     */
+    fun inspect(context: Context, registration: MiniAppRegistration): Inspection {
+        if (!MiniAppIdentity.isValidId(registration.id)) return Inspection.Refused(Refusal.INVALID_ID)
+        if (!PackageLoader.isValidRoot(registration.packageRoot)) {
+            return Inspection.Refused(Refusal.INVALID_PACKAGE_ROOT)
+        }
+        val identity = MiniAppIdentity.of(registration.id)
+        if (RemoteImages.of(registration.images) == null) {
+            return Inspection.Refused(Refusal.INVALID_IMAGE_REGISTRATION)
+        }
+        val loader = try {
+            loader(context, identity, registration)
+        } catch (conflict: PackageLoader.ImageConflictException) {
+            return Inspection.Refused(Refusal.IMAGE_ROUTE_CONFLICT)
+        }
+
+        val text = readManifest(context, registration.packageRoot)
+            ?: return Inspection.Refused(Refusal.MANIFEST_UNREADABLE)
+        val manifest = try {
+            PackageManifest.parse(text)
+        } catch (invalid: PackageManifest.InvalidManifestException) {
+            return Inspection.Refused(Refusal.MANIFEST_INVALID)
+        }
+        if (manifest.id != identity.id) return Inspection.Refused(Refusal.MANIFEST_MISMATCH)
+        if (manifest.protocolVersion != PROTOCOL_VERSION) return Inspection.Refused(Refusal.PROTOCOL_UNSUPPORTED)
+        val entryUrl = entryUrl(identity, manifest.entrySegments)
+            ?: return Inspection.Refused(Refusal.ENTRY_UNREPRESENTABLE)
+        // The package lacks its entry, or the loader would have refused this path.
+        if (loader.isRemoteImage(manifest.entrySegments.joinToString("/"))) {
+            return Inspection.Refused(Refusal.IMAGE_ROUTE_CONFLICT)
+        }
+        return Inspection.Accepted(InspectedPackage(identity, text, entryUrl, registration))
+    }
+
+    /** [inspect]s the registered package and opens it without a bridge. */
+    fun open(
+        webView: WebView,
+        registration: MiniAppRegistration,
+        client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
+    ): PortalOpening = when (val inspection = inspect(webView.context, registration)) {
+        is Inspection.Refused -> PortalOpening.Refused(inspection.refusal)
+        is Inspection.Accepted -> open(webView, inspection.app, null, client)
+    }
+
     /**
      * Call on the UI thread with a WebView that has not been used. Each step
      * must succeed before the next starts, and only the final step loads guest
@@ -74,39 +156,13 @@ class PortalWeb(
     @SuppressLint("RequiresFeature", "SetJavaScriptEnabled")
     fun open(
         webView: WebView,
-        registration: MiniAppRegistration,
+        app: InspectedPackage,
+        bridge: PortalBridge?,
         client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
     ): PortalOpening {
         check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.open runs on the UI thread" }
-        if (!MiniAppIdentity.isValidId(registration.id)) return PortalOpening.Refused(Refusal.INVALID_ID)
-        if (!PackageLoader.isValidRoot(registration.packageRoot)) {
-            return PortalOpening.Refused(Refusal.INVALID_PACKAGE_ROOT)
-        }
-        val identity = MiniAppIdentity.of(registration.id)
-        if (RemoteImages.of(registration.images) == null) {
-            return PortalOpening.Refused(Refusal.INVALID_IMAGE_REGISTRATION)
-        }
-        val loader = try {
-            PackageLoader(webView.context.assets, identity, registration.packageRoot, registration.images)
-        } catch (conflict: PackageLoader.ImageConflictException) {
-            return PortalOpening.Refused(Refusal.IMAGE_ROUTE_CONFLICT)
-        }
-
-        val text = readManifest(webView, registration.packageRoot)
-            ?: return PortalOpening.Refused(Refusal.MANIFEST_UNREADABLE)
-        val manifest = try {
-            PackageManifest.parse(text)
-        } catch (invalid: PackageManifest.InvalidManifestException) {
-            return PortalOpening.Refused(Refusal.MANIFEST_INVALID)
-        }
-        if (manifest.id != identity.id) return PortalOpening.Refused(Refusal.MANIFEST_MISMATCH)
-        val entryUrl = entryUrl(identity, manifest.entrySegments)
-            ?: return PortalOpening.Refused(Refusal.ENTRY_UNREPRESENTABLE)
-        // The package lacks its entry, or the loader would have refused this path.
-        if (loader.isRemoteImage(manifest.entrySegments.joinToString("/"))) {
-            return PortalOpening.Refused(Refusal.IMAGE_ROUTE_CONFLICT)
-        }
-
+        val identity = app.identity
+        val loader = loader(webView.context, identity, app.registration)
         val gate = StoreGate.forProfile(identity.profileName)
         val created = when (val outcome = registry.bind(identity)) {
             is PortalRegistry.Outcome.Refused -> return refuse(gate, outcome.refusal)
@@ -126,11 +182,16 @@ class PortalWeb(
             allowContentAccess = false
         }
         webView.webViewClient = client(loader)
-        val portal = Portal(identity, webView, entryUrl, loader, created, gate, listener)
-        webView.loadUrl(entryUrl)
+        val portal = Portal(identity, webView, app.entryUrl, loader, created, gate, listener, bridge)
+        if (!portal.connect()) return PortalOpening.Refused(Refusal.BRIDGE_UNSUPPORTED)
+        webView.loadUrl(app.entryUrl)
         gate.live.add(portal)
         return PortalOpening.Opened(portal)
     }
+
+    /** Each Portal has its own loader, because ending a Portal ends its loader's image requests. */
+    private fun loader(context: Context, identity: MiniAppIdentity, registration: MiniAppRegistration) =
+        PackageLoader(context.assets, identity, registration.packageRoot, registration.images)
 
     /** A store refusal also retires the store's live Portals (SPEC §8.2.2). */
     private fun refuse(gate: StoreGate, refusal: Refusal): PortalOpening.Refused {
@@ -138,8 +199,8 @@ class PortalWeb(
         return PortalOpening.Refused(refusal)
     }
 
-    private fun readManifest(webView: WebView, packageRoot: String): String? = try {
-        val bytes = webView.context.assets.open("$packageRoot/moonpool.json").use { it.readBytes() }
+    private fun readManifest(context: Context, packageRoot: String): String? = try {
+        val bytes = context.assets.open("$packageRoot/moonpool.json").use { it.readBytes() }
         Charsets.UTF_8.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT)
@@ -164,5 +225,10 @@ class PortalWeb(
             }
         }
         return identity.origin + "/" + segments.joinToString("/") { Uri.encode(it) }
+    }
+
+    private companion object {
+        /** SPEC §5.2: the one protocol profile a native host serves. */
+        const val PROTOCOL_VERSION = "0.2"
     }
 }

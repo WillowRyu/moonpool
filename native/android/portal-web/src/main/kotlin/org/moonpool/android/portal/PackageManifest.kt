@@ -2,14 +2,19 @@ package org.moonpool.android.portal
 
 /**
  * The fields of a package's `moonpool.json` that select native authority:
- * SPEC §7's `manifestVersion`, `id` and `entry`.
+ * SPEC §7's `manifestVersion`, `id`, `entry` and `protocolVersion`.
  *
  * The text is parsed as strict JSON with the same results as `JSON.parse`,
  * including last-wins duplicate names, so this reading agrees with the shared
  * `parseManifest` on these fields. The kernel still validates the whole
  * manifest before it serves the app (T42).
  */
-class PackageManifest private constructor(val id: String, val entry: String) {
+class PackageManifest private constructor(
+    val id: String,
+    val entry: String,
+    /** The protocol the app targets; null if the manifest does not name one. */
+    val protocolVersion: String?,
+) {
     /** The entry as package-relative segments after SPEC §7 dot-segment processing. */
     val entrySegments: List<String> = normalize(entry)
 
@@ -36,7 +41,7 @@ class PackageManifest private constructor(val id: String, val entry: String) {
             if (entry !is String || !isValidEntry(entry)) {
                 throw InvalidManifestException("entry", "manifest.entry must be a relative path inside the package")
             }
-            return PackageManifest(id, entry)
+            return PackageManifest(id, entry, root["protocolVersion"] as? String)
         }
 
         /** SPEC §7 entry syntax, matching the shared parser's lexical check. */

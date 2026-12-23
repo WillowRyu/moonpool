@@ -1,0 +1,212 @@
+package org.moonpool.android.guest
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.webkit.WebView
+import androidx.webkit.WebViewFeature
+import org.json.JSONArray
+import org.json.JSONObject
+import org.moonpool.android.host.LifecycleState
+import org.moonpool.android.host.MoonpoolHostEngine
+import org.moonpool.android.host.PortalHostListener
+import org.moonpool.android.host.PortalHostRuntime
+import org.moonpool.android.portal.InspectedPackage
+import org.moonpool.android.portal.Inspection
+import org.moonpool.android.portal.MiniAppRegistration
+import org.moonpool.android.portal.PackageLoader
+import org.moonpool.android.portal.Portal
+import org.moonpool.android.portal.PortalOpening
+import org.moonpool.android.portal.PortalWeb
+import org.moonpool.android.portal.PortalWebViewClient
+import org.moonpool.android.portal.Refusal
+
+enum class ColorScheme(internal val value: String) { LIGHT("light"), DARK("dark") }
+
+/**
+ * What the trusted host grants a mini app and tells it about itself (SPEC §5).
+ * The mini app can read all of it, so it never holds a credential.
+ */
+class HostConfiguration(
+    val hostName: String,
+    val hostVersion: String,
+    val grantedScopes: List<String>,
+    val locale: String,
+    val colorScheme: ColorScheme,
+)
+
+/** The result of [BridgedPortals.prepare]. */
+sealed interface Preparation {
+    /** Open it or close it: until then it holds a host runtime. */
+    class Ready(val portal: BridgedPortal) : Preparation
+
+    class Refused(val refusal: Refusal) : Preparation
+}
+
+/**
+ * Makes Portals whose guests can reach the host: each has its own private host
+ * runtime and authenticated guest channel.
+ *
+ * @param features whether WebView supports a feature; a test may deny one.
+ */
+class BridgedPortals(
+    context: Context,
+    private val engine: MoonpoolHostEngine,
+    private val web: PortalWeb,
+    private val features: (String) -> Boolean = WebViewFeature::isFeatureSupported,
+) {
+    private val context = context.applicationContext
+    private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * Checks everything that needs no store and starts the Portal's host
+     * runtime, so that a guest loads only once its host is ready. Call on the UI
+     * thread. [result] runs there exactly once, after this call has returned.
+     */
+    fun prepare(
+        registration: MiniAppRegistration,
+        configuration: HostConfiguration,
+        result: (Preparation) -> Unit,
+    ) {
+        check(Looper.myLooper() == Looper.getMainLooper()) { "BridgedPortals.prepare runs on the UI thread" }
+        fun refuse(refusal: Refusal) {
+            main.post { result(Preparation.Refused(refusal)) }
+        }
+        if (!GuestChannel.REQUIRED_FEATURES.all(features)) return refuse(Refusal.BRIDGE_UNSUPPORTED)
+        val script = GuestScripts.load(context) ?: return refuse(Refusal.BRIDGE_UNSUPPORTED)
+        val app = when (val inspection = web.inspect(context, registration)) {
+            is Inspection.Refused -> return refuse(inspection.refusal)
+            is Inspection.Accepted -> inspection.app
+        }
+        val portal = BridgedPortal(web, app, script, kernelConfig(app, configuration), main, result)
+        try {
+            engine.createPortalRuntime(portal.events)
+        } catch (failure: RuntimeException) {
+            // The engine is closed, or its sandbox cannot start another isolate.
+            refuse(Refusal.HOST_RUNTIME_FAILED)
+        }
+    }
+
+    /** The manifest has been parsed as one JSON value, so its text goes in unchanged. */
+    private fun kernelConfig(app: InspectedPackage, host: HostConfiguration): String {
+        val hostInfo = JSONObject().put("name", host.hostName).put("version", host.hostVersion).put("platform", "android")
+        val environment = JSONObject().put("locale", host.locale).put("colorScheme", host.colorScheme.value)
+        return "{\"hostInfo\":$hostInfo,\"manifest\":${app.manifest}," +
+            "\"grantedScopes\":${JSONArray(host.grantedScopes)},\"environment\":$environment}"
+    }
+}
+
+/**
+ * One Portal with its private host runtime and its guest channel (ADR 0025).
+ * It is one Portal from [open] to its end; showing the app again takes a new
+ * one. UI thread only.
+ */
+class BridgedPortal internal constructor(
+    private val web: PortalWeb,
+    private val app: InspectedPackage,
+    script: String,
+    private val config: String,
+    private val main: Handler,
+    private val result: (Preparation) -> Unit,
+) {
+    /** For verification: the runtime and what became of each message. Counts, never text. */
+    class Observations(
+        val runtimeId: Int,
+        val phase: PortalHostRuntime.Phase,
+        val runtime: PortalHostRuntime.Counters,
+        val channel: Map<GuestChannel.Outcome, Int>,
+    )
+
+    private lateinit var runtime: PortalHostRuntime
+    private var answered = false
+    private var opened = false
+
+    /** The Portal that [open] admitted. */
+    var portal: Portal? = null
+        private set
+
+    private val channel = GuestChannel(
+        object : GuestHost {
+            override fun admitDocument() = runtime.admitDocument()
+
+            override fun endDocument() = runtime.endDocument()
+
+            override fun deliver(documentGeneration: String, text: String) {
+                runtime.deliverVerifiedGuestText(documentGeneration, text)
+            }
+
+            override fun retire() = runtime.retire()
+        },
+        script,
+    )
+
+    /** Runs on the runtime's executor, so everything here is handed over and nothing waits. */
+    internal val events = object : PortalHostListener {
+        override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) = runtime.configure(config)
+
+        override fun onConfigured(runtime: PortalHostRuntime) {
+            main.post {
+                this@BridgedPortal.runtime = runtime
+                answered = true
+                result(Preparation.Ready(this@BridgedPortal))
+            }
+        }
+
+        override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String) =
+            channel.send(documentGeneration, text)
+
+        override fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause) {
+            main.post {
+                if (answered) {
+                    // Nothing happens if the Portal ended first and retired its runtime.
+                    portal?.fail(Refusal.HOST_RUNTIME_FAILED)
+                } else {
+                    answered = true
+                    result(Preparation.Refused(Refusal.HOST_RUNTIME_FAILED))
+                }
+            }
+        }
+    }
+
+    /**
+     * Opens the mini app in [webView], as [PortalWeb.open] does, with its bridge.
+     * Allowed once. A refusal also ends the host runtime, and so does an
+     * exception, for example because [webView] has been destroyed meanwhile.
+     */
+    fun open(
+        webView: WebView,
+        client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
+    ): PortalOpening {
+        check(!opened) { "a prepared Portal opens once" }
+        opened = true
+        if (runtime.phase == PortalHostRuntime.Phase.RETIRED) return PortalOpening.Refused(Refusal.HOST_RUNTIME_FAILED)
+        try {
+            return web.open(webView, app, channel, client).also { portal = (it as? PortalOpening.Opened)?.portal }
+        } finally {
+            if (portal == null) runtime.retire()
+        }
+    }
+
+    /** SPEC §6.4: tells the current document that its Portal is shown or hidden, if it has initialized. */
+    fun notifyLifecycle(state: LifecycleState) {
+        channel.generation?.let { runtime.notifyLifecycle(it, state) }
+    }
+
+    /**
+     * SPEC §6.4: what changed since [BridgedPortals.prepare] was told. The current
+     * document hears of it if it has initialized, and every later one starts with it.
+     */
+    fun notifyEnvironment(locale: String? = null, colorScheme: ColorScheme? = null) {
+        // `put` leaves out a member whose value is null.
+        val changes = JSONObject().put("locale", locale).put("colorScheme", colorScheme?.value)
+        runtime.notifyEnvironment(changes.toString())
+    }
+
+    fun observations() = Observations(runtime.runtimeId, runtime.phase, runtime.counters(), channel.counts())
+
+    /** Ends the Portal, or gives up a prepared one that was never opened. */
+    fun close() {
+        opened = true
+        portal?.close() ?: runtime.retire()
+    }
+}

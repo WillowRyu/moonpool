@@ -8,7 +8,7 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /**
- * Why a Portal was not opened. Every refusal leaves existing data in place.
+ * Why a Portal was not opened or has ended. Every refusal leaves existing data in place.
  * A refusal with [retiresStore] concerns the app's store itself, so it also
  * retires every live Portal bound to that store (SPEC §8.2.2).
  */
@@ -25,6 +25,18 @@ enum class Refusal(val retiresStore: Boolean = false) {
     MANIFEST_INVALID,
     MANIFEST_MISMATCH,
     ENTRY_UNREPRESENTABLE,
+
+    /** SPEC §5.2: the app does not target the native protocol profile. */
+    PROTOCOL_UNSUPPORTED,
+
+    /**
+     * SPEC §3.1: this WebView cannot give the guest a channel restricted to its
+     * origin, or the packaged script of the channel is not the one that was built.
+     */
+    BRIDGE_UNSUPPORTED,
+
+    /** The Portal's private host runtime did not start, or it ended while the Portal was live. */
+    HOST_RUNTIME_FAILED,
     UNSUPPORTED,
     UNVERIFIED_STORE(retiresStore = true),
     STORE_MISSING(retiresStore = true),
