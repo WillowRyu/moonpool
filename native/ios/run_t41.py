@@ -1,0 +1,19 @@
+"""Run the T41 bridge scenarios on the owned simulator and export the report.
+
+`--run first` removes the bridge app with its data and installs the build, so
+its Portals create their stores. `--run repeat` starts the same installation
+again and verifies them. Requires local-results/ios-ownership.json (see
+simulator.py) and the build metadata from build_t41.py. Never targets a
+simulator the record does not own.
+"""
+from build_t41 import APP, METADATA
+from simulator import InstalledApp, requested_run
+
+
+def main():
+    app = InstalledApp(APP, METADATA, requested_run(__doc__))
+    app.export(app.collect('t41-report.json'), 'bridge')
+
+
+if __name__ == '__main__':
+    main()

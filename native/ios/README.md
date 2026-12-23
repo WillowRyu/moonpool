@@ -8,16 +8,19 @@ reference PoC code for the M2 milestone, not a published SDK. The
 reference app drives the T37 scenarios and writes a report for the verifier.
 
 T39 adds the [`MoonpoolPortalWeb` library](PortalWeb/) with its own reference
-app, described [below](#t39-local-loader-part-1). The two libraries are not
-connected yet: T41 adds the authenticated guest transport and T43 the
-providers.
+app, described [below](#t39-local-loader-part-1). T41 connects the two: the
+[`MoonpoolGuestBridge` library](GuestBridge/) gives each admitted guest document
+an authenticated channel to its Portal's private runtime, and the
+[bridge app](BridgeApp/) drives the [T41 scenarios](#t41-guest-bridge). T43 adds
+the providers.
 
 ## T37 criteria
 
 The criteria below were written before the implementation. They follow the
-Android criteria A01–A12; differences come from JavaScriptCore and Swift. The
-verifier checks the retained reports against them and against the vectors
-shared with T36.
+Android criteria A01–A14; differences come from JavaScriptCore and Swift. T41
+changed the runtime from one document to a sequence of them, as T40 did on
+Android: I05 to I07 were reworded and I13 and I14 added. The verifier checks the
+retained reports against them and against the vectors shared with T36.
 
 | Case | Required evidence |
 | --- | --- |
@@ -25,14 +28,16 @@ shared with T36.
 | I02 | JavaScriptCore ships with iOS, so there is no engine feature negotiation. The load check requires what the adapter relies on: Promise jobs that finish before the evaluating call returns, and `String.prototype.isWellFormed`. A runtime without them fails closed with no fallback realm. |
 | I03 | One live engine per process. A second connection while one is live is refused. |
 | I04 | Before the adapter installs anything, the context's own globals are recorded under the same names as A04. |
-| I05 | The adapter and host bundle evaluate in the runtime's private context, on its own virtual machine. The load check reports protocol `0.2`, the endpoint factory, the well-formed text check, microtask order and one captured host-only diagnostic, all settled when the call returns. No endpoint exists after loading. |
-| I06 | Before configuration, native delivery of guest text is refused without evaluating anything, and no host text leaves the runtime. |
-| I07 | Configuration with an invalid document generation fails and retires the runtime. Later deliveries are dropped. |
+| I05 | The adapter and host bundle evaluate in the runtime's private context, on its own virtual machine. The load check reports protocol `0.2`, the endpoint factory, the well-formed text check, microtask order and one captured host-only diagnostic, all settled when the call returns. No document is admitted after loading. |
+| I06 | Before configuration no document can be admitted, native delivery of guest text is refused without evaluating anything, and no host text leaves the runtime. |
+| I07 | A configuration that the kernel refuses fails before any document is admitted and retires the runtime. Later deliveries are dropped. |
 | I08 | For the same input text, the configured runtime emits exactly the vector outputs that Node VM produces from the same adapter and bundle, in order. A wrong-generation frame emits nothing. |
 | I09 | Two live runtimes keep separate app ids and outputs. Retiring A leaves B able to answer. B's host name carries an astral character and an unpaired surrogate into the runtime and back out. |
 | I10 | Retirement is terminal: deliveries are dropped, the runtime's work stream ends, and its context and virtual machine are released. A runtime retired from inside a host-text callback delivers no later text, and the deliveries still queued behind it are dropped without evaluation. |
 | I11 | Five sequential create, configure, handshake and retire cycles each start from fresh state, so request id 1 is accepted every time. Each retired runtime object is released. |
 | I12 | Every listener callback runs on its own runtime's serial queue, never the main thread. Closing the engine retires live runtimes before the engine gives up its process slot, then refuses new runtimes, and a new engine can connect afterwards. |
+| I13 | The runtime numbers its documents itself: `"1"`, then `"2"`. Admitting the second drops the first one's text that has not been evaluated yet, including text queued before the admission. The second starts uninitialized with request id 1 free and gives exactly its vector outputs. If a document is replaced while one of its texts is evaluated, the answer does not reach the listener. |
+| I14 | The environment can change only after configuration. A change that the kernel refuses retires the runtime, also when no document is there to hear of it. |
 
 Limits: these are reference-app observations on one simulator configuration.
 They do not establish guest transport security (T41), native providers (T43),
@@ -84,10 +89,9 @@ with the shared kernel.
 - `connect()` is synchronous and hashes both scripts on the calling thread.
 - Runtime ids are unique in the process rather than per engine, so a queue
   label names exactly one runtime.
-- Swift strings cannot hold an unpaired surrogate, in either direction. T41
-  must check guest text before it becomes a Swift string and refuse ill-formed
-  text, because SPEC §4.8 forbids replacement decoding. A text frame in strict
-  UTF-8 cannot carry one, and the reference client escapes it.
+- Swift strings cannot hold an unpaired surrogate, in either direction. Guest
+  text therefore stays an `NSString` from WebKit to the kernel, which keeps every
+  code unit. SPEC §4.8 forbids replacement decoding.
 
 ## Build, collect and verify T37
 
@@ -95,9 +99,9 @@ Run from the workspace root with Node 22.19.0 and pnpm 11.1.3. The build uses
 the selected Xcode toolchain and needs no downloads.
 
 ```sh
-python3 native/ios/build.py
+python3 native/ios/build.py                   # --jobs 2 leaves the machine more room
 node --test native/ios/host-adapter.test.mjs
-python3 native/ios/run_t37.py --run first --install
+python3 native/ios/run_t37.py --run first
 python3 native/ios/run_t37.py --run repeat
 python3 native/ios/verify_t37.py
 ```
@@ -108,8 +112,9 @@ simulator with SwiftPM. It then links the reference app against that library,
 signs the app ad hoc and records the hashes of everything it packages. The
 package needs that generated code, so run `build.py` before building it any
 other way. `run_t37.py` needs an ignored `local-results/ios-ownership.json`
-that names the simulator this task booted; it refuses any other device.
-Verifying the retained `results/ios-*.json` needs no simulator.
+that names the simulator this task booted; it refuses any other device. Its first
+run removes the reference app with its data and installs the build. Verifying the
+retained `results/ios-*.json` needs no simulator.
 
 ## T39 local loader, part 1
 
@@ -181,10 +186,12 @@ sources and checks the retained first and repeat reports.
 
 Limits:
 
-- The guest bridge (T41) and navigation containment (T45) are still missing, so
-  this is not a conforming admission yet.
-- Before loading, the host checks only `manifestVersion`, `id` and `entry`. The
-  kernel validates the rest, which T43 must run before the guest loads.
+- Navigation containment (T45) is still missing, so this is not a conforming
+  admission yet.
+- Before loading, the host checks only `manifestVersion`, `id`, `entry` and, since
+  T41, `protocolVersion`. The other rules of SPEC §7, such as unknown permission
+  scopes, are checked by the kernel's manifest parser, which T43 must run before
+  the guest loads.
 - The policy leaves other subresources, such as remote images and scripts, to
   the WebView. SPEC §8.6 names only the five connection APIs and forms.
 - An entry outside the media type table opens the Portal, but its document
@@ -486,3 +493,178 @@ the owned simulator. Never use that simulator for anything else. The authority
 is valid for 30 days and stays trusted there: `simctl keychain <UDID> reset` does
 not remove it. `xcrun simctl erase <UDID>` does, with everything else on the
 simulator. Verifying the retained `results/loader-*.json` needs no simulator.
+
+## T41 guest bridge
+
+```swift
+let portals = BridgedPortals(engine: engine, web: PortalWeb(onRetire: { portal, refusal in show(refusal) }))
+do {
+    shop = try await portals.open( // The owner calls shop.close() when it is done.
+        MiniAppRegistration(id: "com.example.shop", packageRoot: packages.appending(path: "com.example.shop")),
+        HostConfiguration(
+            hostName: "Shop", hostVersion: "3.2.0", grantedScopes: ["profile"], locale: "ko-KR", colorScheme: .light
+        )
+    )
+    view.addSubview(shop.portal)
+} catch {
+    show(error)
+}
+```
+
+A mini app needs no client of its own. Every main document of its package finds
+one, exactly as on Android:
+
+```js
+const client = await window.moonpool.connect();
+const session = await client.initialize();
+```
+
+**Opening.** `open` first checks what needs no store: the registration and the
+package, whose manifest must target protocol `0.2` (SPEC §5.2). It then starts the
+Portal's private runtime and configures it with that manifest. Only after that does
+it bind the store, pass the T39 gate, install the bridge and load the entry. So no
+guest code runs before its host side is ready. A refusal ends the runtime too.
+
+**Channel.** The bridge registers one `WKScriptMessageHandlerWithReply`
+(SPEC §3.1) and one script, the shared client with `guest-adapter.js`, which WebKit
+runs at the start of every main document. The host never evaluates a script to
+send something: it would run in whatever document is there by then. But the answer
+to a message can only reach the document that sent it. So the document asks:
+
+| The document posts | It is answered with |
+| --- | --- |
+| a fixed start text, once | its generation and a key |
+| the key alone; one such request is always open | the next host texts, as soon as there are any |
+| the key followed by one JSON-RPC text | nothing |
+
+Everything else is refused, always with the same word. A refused request for host
+text is the local control on which the adapter closes its client (SPEC §4.9).
+
+**Sender.** For each message the bridge checks, in this order and before it looks
+at the text (SPEC §9.1): the Portal is active, the WebView is the Portal's, the
+origin is exactly the registered one, the frame is the main frame, and the message
+is one string. The text must then begin with the key of the admitted document.
+What follows it goes to the runtime unread, with that document's generation. Text
+that the runtime already has when its document ends is dropped before it is
+evaluated, except for the one that is being evaluated. So from T43 on, a provider
+call has to compare its document again where it enters Swift (SPEC §5.2).
+
+**Documents.** WebKit reports a new main document (`didCommit`), also one that its
+page cache gives back. The previous generation ends right then. If the URL of the
+new one is below the app's origin, which only the package loader serves, its start
+text admits it. Any other start text is refused. It also ends the admitted
+generation, because it can come from a document that WebKit does not report, like
+that of a `javascript:` URL.
+
+**Host text.** The runtime hands each text to the main thread with its generation.
+There it is dropped unless that document is still the admitted one. Otherwise it
+waits for that document's next request.
+
+**Environment.** Locale and color scheme belong to the Portal, not to a document.
+`notifyEnvironment` tells the current document, if it has initialized, and every
+later handshake answers the new values.
+
+**Ending.** All Portals that end together become inactive first. Then each bridge
+ends: its runtime retires, the document's open request is refused, and the script
+and the handler are removed. The WebViews are cleaned up last. If a runtime ends on
+its own, its Portal ends as `hostRuntimeFailed`. A Portal that its owner just
+releases ends in the same order, but nobody is told.
+
+T41 does not contain navigation. Until T45 adds the guards, this bridge does not
+meet SPEC §9.2 and only the reference app may use it.
+
+### What only iOS has in the bridge
+
+- **A document has no name.** On Android the reply object names the document that
+  sent a message. WebKit names only its frame, its origin and its URL. The key
+  stands in for the name. It is needed: when WebKit gives the next document another
+  process, the last texts of the old one arrive after the new one has started, and
+  both can have the same URL.
+- **Page cache.** `history.back()` can bring back a document with its old window,
+  whose generation has ended. In `pageshow` the adapter closes the old client and
+  starts again (SPEC §4.9), before any `pageshow` listener of the page. The mini
+  app then has to call `connect()` and `initialize()` again.
+- **Frames.** WebKit gives the handler to every frame of the page, also to a
+  sandboxed one. Their messages are refused, and the script runs only in main
+  documents.
+- **Text.** Guest text stays an `NSString`, so an unpaired surrogate reaches the
+  kernel as it was sent, and the kernel decides. Host text is a Swift string,
+  because the host adapter has checked it.
+
+### T41 criteria
+
+The criteria were written before the implementation, after two measurements of
+WebKit in a probe app. IG01–IG15 follow G01–G15 of the
+[Android bridge](../android/README.md#t40-criteria). IG16–IG18 are about what only
+WebKit does: it gives a document back from its page cache, it changes the process
+between two documents, and it holds an unanswered message for the page.
+
+Where a case needs what the adapter keeps to itself, a test script that runs
+before the adapter records it. Where a case needs a host that answers late,
+wrongly or never, a recording host stands in for the runtime; the bridge and the
+WebView are the real ones.
+
+| Case | Required evidence |
+| --- | --- |
+| IG01 | The three libraries and the app build without warnings in the Swift 6 language mode, which the packages and `build.py` set. No source changed during the build. The app packages the shared client and host bundles and both adapters byte for byte. The installed app is the recorded build on the owned simulator, and every stage completed. |
+| IG02 | Refused before anything is bound, with no record, store or scheme handler: a manifest for `0.1` or without a version (`protocolUnsupported`), and a configuration that the kernel refuses or a closed engine (`hostRuntimeFailed`). |
+| IG03 | The WebView's initial empty document and a main document of another scheme have no API, and what they send is dropped. In a package document the API is there before the page's first script and is the one global that the bridge adds; the client bundle is not there. The runtime was configured before the first guest request. |
+| IG04 | The page's own script connects, initializes and pings, and pings again after a garbage collection. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The answer to a document's start text is exactly its generation, `"1"` in the first, and a key that no other document has had. Every later text is a kernel frame of that generation. |
+| IG05 | From the page to the host the channel keeps each of the 65,536 UTF-16 code units, and from the host to the page every Unicode scalar. In both directions it keeps the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. One with two names that differ only in an unpaired surrogate gets one answer, because nothing on the way has made them equal. 500 requests are answered in order, and so is one of 4 MiB. |
+| IG06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type or the key is another one. This holds for a text, for a request for host text and for the start of a document. A start text that comes without a new document is refused too, and it ends the admitted document: its open request is refused and its key opens nothing more. |
+| IG07 | WebKit gives the handler to every frame. Whatever a same-origin subframe (a package document, `srcdoc`, a loaded `about:blank` and an initial empty document) or a sandboxed one posts is dropped, also the start text, and none of them has an API. |
+| IG08 | A reload, a link, `location.replace`, a form, history and a load by the host each give the new document the next generation, uninitialized, with id 1 free and the same grants. Malformed text is answered in that generation. The previous one has ended by then, although each time the host still had calls of its document. The new document gets none of their answers. `pushState`, a fragment and `document.open` keep the generation, the client and a pending call. |
+| IG09 | A main document whose URL is not below the app's origin (`blob:`, `about:blank` and one of another origin) gets no generation. That is also so while WebKit already loads the next package document, and while the replaced page goes on saying the start text from another process, which the report shows. The previous generation ends, and the kernel has no document. The next package document gets the next generation. WebKit does not report the document of a `javascript:` URL as a new one. It gets no generation either, and its start text ends that of the document it replaced. |
+| IG10 | Host text for an ended generation is dropped on the main thread even if it was sent while that generation was current, and so is text that its document had not asked for yet. |
+| IG11 | With two Portals of one app and one of another live, each has its own runtime, configuration, key, generation and answers. The key of one opens nothing in another, also of the same app. Closing one leaves the others answering. |
+| IG12 | When a bridge ends while its document lives, that document's pending call and every later one reject with `-32008`. This holds for a document that waits for host text and for one that has just been given some, which it still receives. No other Portal's document is told, and neither is a document that replaced another one. A later document in the same WebView has neither the handler nor the API. |
+| IG13 | Before a bridge is retired its Portal is inactive or, if its owner only let go of it, gone, and its WebView still shows the page; when a store refusal retires two Portals, both are inactive by then. A message after the end reaches nothing. The private runtime ends with a Portal that is closed, released, refused, retired by its store or cancelled while it opens. |
+| IG14 | When a runtime ends on its own, its Portal ends as `hostRuntimeFailed` and its host hears of it once. A Portal with another runtime keeps answering. A document that starts after its host side has ended, before the Portal has, gets no generation. |
+| IG15 | Lifecycle and environment notifications reach the current document once it is initialized. None is sent before, none reaches a new document before it initializes itself, and one that is meant for an ended generation is dropped. Its handshake answers every environment change until then, whether it was reported before there was a document, before this one initialized or to an earlier one. |
+| IG16 | A document that comes back from the page cache gets the next generation and a new key. Before the page's own `pageshow` listener runs, its old client is closed, and `connect()` gives the new one. A call that was pending when the document left rejects with `-32008`. The new client is uninitialized with id 1 free. |
+| IG17 | When WebKit changes the process between two documents of the package, texts of the old one arrive after the new one has started, also when both have the same URL. The report shows that they did. They reach nothing, and neither does its request for host text. |
+| IG18 | An unanswered request keeps nothing alive: with one open, and with calls that the host never answers, a Portal that is closed or that its owner only lets go of is released with its WebView and its bridge. With a real runtime behind it, that runtime ends and is released too. |
+
+The scenarios ran on one iOS 26.4.1 simulator. Limits of this bridge:
+
+- Navigation is not contained (T45), and the end of a web process is not handled
+  (T47). Until T45, code of the app can also give a `blob:` document a package URL,
+  through a frame that opens that document. If it then comes back from the page
+  cache, the bridge takes it for a package document.
+- Nothing limits the size and number of messages, or of the texts that wait for
+  a request (T53).
+- A page that comes back from the page cache is told `visibilitychange` before
+  `pageshow`. In that listener it still has its old client, whose generation has
+  ended: a call made there rejects with `-32008` as soon as `pageshow` comes. A page
+  that has called `document.open` has lost the adapter's `pageshow` listener with
+  all its own, so it keeps the old client, which then closes.
+- Page code of one app can post to the handler on its own, and WebKit may let a
+  replaced page run on for a while. Such a page can say the start text in the place
+  of its successor or after it, and then the successor has no bridge. The key
+  separates documents, not the code of one origin (ADR 0044).
+- The origin that WebKit reports is that of the document which is in the sender's
+  frame by then. WebKit in iOS 26.4 itself refuses a sender of another origin; its
+  earlier versions may not. The product's minimum version (T60) has to consider
+  that.
+- `bridgeUnsupported` refuses a packaged script whose digest is not the compiled
+  one. No scenario alters a script.
+
+## Build, collect and verify T41
+
+```sh
+python3 native/ios/build_t41.py
+node --test native/ios/guest-adapter.test.mjs
+python3 native/ios/run_t41.py --run first
+python3 native/ios/run_t41.py --run repeat
+python3 native/ios/verify_t41.py
+```
+
+`build_t41.py` builds the three packages and the bridge app like the other build
+scripts and copies `client.js` into the guest bridge. `run_t41.py --run first`
+removes the bridge app with its data and installs the build, so its Portals create
+their stores; `--run repeat` finds them again. It uses the same
+`ios-ownership.json` as T37. The app drives its stages in WebViews and writes one
+report. Verifying the retained `results/bridge-*.json` needs no simulator.
+
+Results: [T41 verification](../../docs/ios-guest-bridge-verification.md).
+Design: [ADR 0044](../../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md).

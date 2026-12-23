@@ -1,0 +1,58 @@
+"""Build the T41 bridge app and record what it packages.
+
+Runs `pnpm run build:native` and copies the client bundle into the
+MoonpoolGuestBridge package and the host bundle into the host runtime. It
+generates the compiled script digests and builds the package, with the two that
+it depends on, for the iOS simulator from a clean state, so every warning is
+counted. It then links the bridge app against that library, signs it ad hoc and
+writes local-results/t41-build-metadata.json with the hashes of what the app
+packages and of every source file.
+"""
+import shutil
+
+from build import (HOST_SCRIPTS, RESOURCE_BUNDLE, ROOT, VECTORS, WORKSPACE, build_app, build_library, copy_files,
+                   copy_script, digests, info_plist, jobs, prepare_host_runtime, write_metadata)
+
+PACKAGE = ROOT / 'GuestBridge'
+TARGET = PACKAGE / 'Sources/MoonpoolGuestBridge'
+GUEST_BUNDLE = 'MoonpoolGuestBridge_MoonpoolGuestBridge.bundle'
+CLIENT = WORKSPACE / 'native-runtime/dist/client/client.js'
+PACKAGES = ROOT / 'BridgeApp/Packages'
+LIBRARY_SCRIPTS = HOST_SCRIPTS | {
+    f'{GUEST_BUNDLE}/moonpool/client.js': CLIENT,
+    f'{GUEST_BUNDLE}/moonpool/guest-adapter.js': TARGET / 'Resources/moonpool/guest-adapter.js',
+}
+FIXTURES = {
+    't41-hook.js': ROOT / 'BridgeApp/t41-hook.js',
+    't36-vectors.json': VECTORS['t36-vectors.json'],
+    'native-text-vectors.json': WORKSPACE / 'packages/protocol/test/fixtures/native-text-vectors.json',
+} | {f'Packages/{path.relative_to(PACKAGES)}': path for path in PACKAGES.rglob('*') if path.is_file()}
+APP = ROOT / 'build/MoonpoolBridge.app'
+EXECUTABLE = 'MoonpoolBridge'
+BUNDLE_ID = 'org.moonpool.ios.bridge'
+METADATA = ROOT / 'local-results/t41-build-metadata.json'
+
+
+def source_files():
+    patterns = ['Package.swift', '*/Package.swift', 'Sources/MoonpoolHostRuntime/*.swift',
+                '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'Shared/*.swift', '*t41*.py', 'build.py', 'simulator.py']
+    return sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()})
+
+
+def main():
+    limit = jobs(__doc__)
+    sources = digests(source_files())
+    prepare_host_runtime()
+    copy_script(TARGET, 'client.js', CLIENT, {'clientBundle': 'client.js', 'guestAdapter': 'guest-adapter.js'})
+    archive, modules, library = build_library(PACKAGE, 'MoonpoolGuestBridge', limit)
+    shutil.rmtree(APP, ignore_errors=True)
+    for bundle in [RESOURCE_BUNDLE, GUEST_BUNDLE]:
+        shutil.copytree(archive.parent / bundle, APP / bundle)
+    copy_files(FIXTURES, APP)
+    app = build_app(APP, info_plist(EXECUTABLE, BUNDLE_ID, 'Moonpool T41', 'MoonpoolBridgeSceneDelegate'),
+                    [*ROOT.glob('BridgeApp/*.swift'), *ROOT.glob('Shared/*.swift')], archive, modules)
+    write_metadata(METADATA, APP, EXECUTABLE, sources, {'library': library, 'app': app})
+
+
+if __name__ == '__main__':
+    main()

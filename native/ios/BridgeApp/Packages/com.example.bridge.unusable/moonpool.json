@@ -1,0 +1,8 @@
+{
+  "manifestVersion": 1,
+  "id": "com.example.bridge.unusable",
+  "name": "Bridge unusable",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "protocolVersion": "0.2"
+}

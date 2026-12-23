@@ -1,5 +1,8 @@
 {
   "a": {
+    "admissionAfterRetirement": null,
+    "admissionBeforeConfiguration": null,
+    "admitted": "1",
     "afterRetirement": "DROPPED_RETIRED",
     "beforeConfiguration": "REFUSED_NOT_CONFIGURED",
     "callbacks": {
@@ -12,7 +15,9 @@
       "hostTexts": 9,
       "lateTextsDropped": 0,
       "receiveEvaluations": 10,
-      "refusedBeforeConfiguration": 1
+      "refusedBeforeConfiguration": 1,
+      "staleGuestTexts": 0,
+      "staleHostTexts": 0
     },
     "deliveries": [
       "QUEUED",
@@ -60,17 +65,18 @@
     "stateAfterRetirement": null,
     "stateAfterVectors": {
       "diagnostics": 1,
-      "endpoint": true,
+      "document": "1",
       "phase": "configured",
       "sink": true
     },
     "stateBeforeConfiguration": {
       "diagnostics": 1,
-      "endpoint": false,
+      "document": null,
       "phase": "loaded",
       "sink": false
     },
     "terminated": true,
+    "textGenerations": ["1", "1", "1", "1", "1", "1", "1", "1", "1"],
     "texts": [
       "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
       "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}",
@@ -95,7 +101,9 @@
       "hostTexts": 3,
       "lateTextsDropped": 0,
       "receiveEvaluations": 3,
-      "refusedBeforeConfiguration": 0
+      "refusedBeforeConfiguration": 0,
+      "staleGuestTexts": 0,
+      "staleHostTexts": 0
     },
     "deliveries": ["QUEUED", "QUEUED"],
     "deliveriesAfterARetired": ["QUEUED"],
@@ -110,6 +118,7 @@
     "retireCause": "REQUESTED",
     "runtimeId": 2,
     "terminated": true,
+    "textGenerations": ["1", "1", "1"],
     "texts": [
       "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.b\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool B 🌙\\ud800\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"storage\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
       "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}",
@@ -125,66 +134,6 @@
       "callbacks": {
         "foreignQueueCallbacks": 0,
         "mainThreadCallbacks": 0,
-        "queues": ["org.moonpool.host.portal.4"]
-      },
-      "counters": {
-        "droppedAfterRetirement": 0,
-        "hostTexts": 2,
-        "lateTextsDropped": 0,
-        "receiveEvaluations": 2,
-        "refusedBeforeConfiguration": 0
-      },
-      "deliveries": ["QUEUED", "QUEUED"],
-      "failure": null,
-      "phase": "RETIRED",
-      "queueLabel": "org.moonpool.host.portal.4",
-      "release": {
-        "context": true,
-        "virtualMachine": true
-      },
-      "released": true,
-      "retireCause": "REQUESTED",
-      "runtimeId": 4,
-      "terminated": true,
-      "texts": [
-        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
-        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
-      ]
-    },
-    {
-      "callbacks": {
-        "foreignQueueCallbacks": 0,
-        "mainThreadCallbacks": 0,
-        "queues": ["org.moonpool.host.portal.5"]
-      },
-      "counters": {
-        "droppedAfterRetirement": 0,
-        "hostTexts": 2,
-        "lateTextsDropped": 0,
-        "receiveEvaluations": 2,
-        "refusedBeforeConfiguration": 0
-      },
-      "deliveries": ["QUEUED", "QUEUED"],
-      "failure": null,
-      "phase": "RETIRED",
-      "queueLabel": "org.moonpool.host.portal.5",
-      "release": {
-        "context": true,
-        "virtualMachine": true
-      },
-      "released": true,
-      "retireCause": "REQUESTED",
-      "runtimeId": 5,
-      "terminated": true,
-      "texts": [
-        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
-        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
-      ]
-    },
-    {
-      "callbacks": {
-        "foreignQueueCallbacks": 0,
-        "mainThreadCallbacks": 0,
         "queues": ["org.moonpool.host.portal.6"]
       },
       "counters": {
@@ -192,7 +141,9 @@
         "hostTexts": 2,
         "lateTextsDropped": 0,
         "receiveEvaluations": 2,
-        "refusedBeforeConfiguration": 0
+        "refusedBeforeConfiguration": 0,
+        "staleGuestTexts": 0,
+        "staleHostTexts": 0
       },
       "deliveries": ["QUEUED", "QUEUED"],
       "failure": null,
@@ -206,6 +157,7 @@
       "retireCause": "REQUESTED",
       "runtimeId": 6,
       "terminated": true,
+      "textGenerations": ["1", "1"],
       "texts": [
         "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
         "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
@@ -222,7 +174,9 @@
         "hostTexts": 2,
         "lateTextsDropped": 0,
         "receiveEvaluations": 2,
-        "refusedBeforeConfiguration": 0
+        "refusedBeforeConfiguration": 0,
+        "staleGuestTexts": 0,
+        "staleHostTexts": 0
       },
       "deliveries": ["QUEUED", "QUEUED"],
       "failure": null,
@@ -236,6 +190,7 @@
       "retireCause": "REQUESTED",
       "runtimeId": 7,
       "terminated": true,
+      "textGenerations": ["1", "1"],
       "texts": [
         "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
         "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
@@ -252,7 +207,9 @@
         "hostTexts": 2,
         "lateTextsDropped": 0,
         "receiveEvaluations": 2,
-        "refusedBeforeConfiguration": 0
+        "refusedBeforeConfiguration": 0,
+        "staleGuestTexts": 0,
+        "staleHostTexts": 0
       },
       "deliveries": ["QUEUED", "QUEUED"],
       "failure": null,
@@ -266,18 +223,46 @@
       "retireCause": "REQUESTED",
       "runtimeId": 8,
       "terminated": true,
+      "textGenerations": ["1", "1"],
       "texts": [
         "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
         "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
       ]
-    }
-  ],
-  "deviceName": "Moonpool C10 Retirement",
-  "engine": "JavaScriptCore",
-  "engineClose": {
-    "closedOn": "org.moonpool.host.portal.10",
-    "createAfterClose": "closed",
-    "live": {
+    },
+    {
+      "callbacks": {
+        "foreignQueueCallbacks": 0,
+        "mainThreadCallbacks": 0,
+        "queues": ["org.moonpool.host.portal.9"]
+      },
+      "counters": {
+        "droppedAfterRetirement": 0,
+        "hostTexts": 2,
+        "lateTextsDropped": 0,
+        "receiveEvaluations": 2,
+        "refusedBeforeConfiguration": 0,
+        "staleGuestTexts": 0,
+        "staleHostTexts": 0
+      },
+      "deliveries": ["QUEUED", "QUEUED"],
+      "failure": null,
+      "phase": "RETIRED",
+      "queueLabel": "org.moonpool.host.portal.9",
+      "release": {
+        "context": true,
+        "virtualMachine": true
+      },
+      "released": true,
+      "retireCause": "REQUESTED",
+      "runtimeId": 9,
+      "terminated": true,
+      "textGenerations": ["1", "1"],
+      "texts": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ]
+    },
+    {
       "callbacks": {
         "foreignQueueCallbacks": 0,
         "mainThreadCallbacks": 0,
@@ -285,11 +270,14 @@
       },
       "counters": {
         "droppedAfterRetirement": 0,
-        "hostTexts": 1,
+        "hostTexts": 2,
         "lateTextsDropped": 0,
-        "receiveEvaluations": 1,
-        "refusedBeforeConfiguration": 0
+        "receiveEvaluations": 2,
+        "refusedBeforeConfiguration": 0,
+        "staleGuestTexts": 0,
+        "staleHostTexts": 0
       },
+      "deliveries": ["QUEUED", "QUEUED"],
       "failure": null,
       "phase": "RETIRED",
       "queueLabel": "org.moonpool.host.portal.10",
@@ -298,9 +286,52 @@
         "virtualMachine": true
       },
       "released": true,
-      "retireCause": "ENGINE_CLOSED",
+      "retireCause": "REQUESTED",
       "runtimeId": 10,
       "terminated": true,
+      "textGenerations": ["1", "1"],
+      "texts": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+      ]
+    }
+  ],
+  "device": {
+    "model": "iPhone18,1",
+    "name": "Moonpool C10 Retirement",
+    "os": "26.4.1"
+  },
+  "engine": "JavaScriptCore",
+  "engineClose": {
+    "closedOn": "org.moonpool.host.portal.12",
+    "createAfterClose": "closed",
+    "live": {
+      "callbacks": {
+        "foreignQueueCallbacks": 0,
+        "mainThreadCallbacks": 0,
+        "queues": ["org.moonpool.host.portal.12"]
+      },
+      "counters": {
+        "droppedAfterRetirement": 0,
+        "hostTexts": 1,
+        "lateTextsDropped": 0,
+        "receiveEvaluations": 1,
+        "refusedBeforeConfiguration": 0,
+        "staleGuestTexts": 0,
+        "staleHostTexts": 0
+      },
+      "failure": null,
+      "phase": "RETIRED",
+      "queueLabel": "org.moonpool.host.portal.12",
+      "release": {
+        "context": true,
+        "virtualMachine": true
+      },
+      "released": true,
+      "retireCause": "ENGINE_CLOSED",
+      "runtimeId": 12,
+      "terminated": true,
+      "textGenerations": ["1"],
       "texts": [
         "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
       ]
@@ -309,49 +340,97 @@
       "result": "connected"
     }
   },
-  "invalidGeneration": {
-    "afterFailure": "DROPPED_RETIRED",
+  "platform": "ios",
+  "replacement": {
     "callbacks": {
       "foreignQueueCallbacks": 0,
       "mainThreadCallbacks": 0,
-      "queues": ["org.moonpool.host.portal.3"]
+      "queues": ["org.moonpool.host.portal.5"]
     },
-    "configured": false,
     "counters": {
-      "droppedAfterRetirement": 1,
-      "hostTexts": 0,
+      "droppedAfterRetirement": 0,
+      "hostTexts": 4,
       "lateTextsDropped": 0,
-      "receiveEvaluations": 0,
-      "refusedBeforeConfiguration": 0
+      "receiveEvaluations": 6,
+      "refusedBeforeConfiguration": 0,
+      "staleGuestTexts": 12,
+      "staleHostTexts": 1
     },
-    "failure": "TypeError",
+    "deliveries": [
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED",
+      "QUEUED"
+    ],
+    "failure": null,
+    "first": "1",
     "phase": "RETIRED",
-    "queueLabel": "org.moonpool.host.portal.3",
+    "queueLabel": "org.moonpool.host.portal.5",
     "release": {
       "context": true,
       "virtualMachine": true
     },
     "released": true,
-    "retireCause": "CONFIGURE_FAILED",
-    "runtimeId": 3,
+    "replacing": {
+      "queuedBefore": "QUEUED",
+      "second": "2",
+      "sentAfter": "DROPPED_STALE"
+    },
+    "retireCause": "REQUESTED",
+    "runtimeId": 5,
+    "secondDeliveries": ["QUEUED", "QUEUED", "QUEUED", "QUEUED"],
+    "sentToEnded": "DROPPED_STALE",
+    "stateAfterEnd": {
+      "diagnostics": 1,
+      "document": null,
+      "phase": "configured",
+      "sink": true
+    },
+    "stateOfSecond": {
+      "diagnostics": 1,
+      "document": "2",
+      "phase": "configured",
+      "sink": true
+    },
     "terminated": true,
-    "texts": []
+    "textGenerations": ["1", "2", "2", "2"],
+    "texts": [
+      "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32005,\"message\":\"portal.initialize must be the first request on the connection\"},\"documentGeneration\":\"2\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"2\"}",
+      "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"pong\":true},\"documentGeneration\":\"2\"}"
+    ],
+    "whileEvaluating": {
+      "sent": "QUEUED",
+      "state": {
+        "diagnostics": 1,
+        "document": "3",
+        "phase": "configured",
+        "sink": true
+      },
+      "third": "3"
+    }
   },
-  "model": "iPhone18,1",
-  "os": "26.4.1",
-  "platform": "ios",
   "retireWhileBusy": {
     "callbacks": {
       "foreignQueueCallbacks": 0,
       "mainThreadCallbacks": 0,
-      "queues": ["org.moonpool.host.portal.9"]
+      "queues": ["org.moonpool.host.portal.11"]
     },
     "counters": {
       "droppedAfterRetirement": 9,
       "hostTexts": 1,
       "lateTextsDropped": 0,
       "receiveEvaluations": 1,
-      "refusedBeforeConfiguration": 0
+      "refusedBeforeConfiguration": 0,
+      "staleGuestTexts": 0,
+      "staleHostTexts": 0
     },
     "deliveries": [
       "QUEUED",
@@ -367,43 +446,109 @@
     ],
     "failure": null,
     "phase": "RETIRED",
-    "queueLabel": "org.moonpool.host.portal.9",
+    "queueLabel": "org.moonpool.host.portal.11",
     "release": {
       "context": true,
       "virtualMachine": true
     },
     "released": true,
     "retireCause": "REQUESTED",
-    "runtimeId": 9,
+    "runtimeId": 11,
     "terminated": true,
+    "textGenerations": ["1"],
     "texts": [
       "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
-    ],
-    "textsAfterRetiring": 0
+    ]
   },
   "run": "first",
   "secondConnection": {
     "reason": "ALREADY_CONNECTED",
     "result": "refused"
   },
+  "unusableChange": {
+    "beforeConfiguration": "notConfigured",
+    "callbacks": {
+      "foreignQueueCallbacks": 0,
+      "mainThreadCallbacks": 0,
+      "queues": ["org.moonpool.host.portal.4"]
+    },
+    "configured": true,
+    "counters": {
+      "droppedAfterRetirement": 0,
+      "hostTexts": 0,
+      "lateTextsDropped": 0,
+      "receiveEvaluations": 0,
+      "refusedBeforeConfiguration": 0,
+      "staleGuestTexts": 0,
+      "staleHostTexts": 0
+    },
+    "failure": "TypeError",
+    "phase": "RETIRED",
+    "queueLabel": "org.moonpool.host.portal.4",
+    "release": {
+      "context": true,
+      "virtualMachine": true
+    },
+    "released": true,
+    "retireCause": "NOTIFICATION_FAILED",
+    "runtimeId": 4,
+    "terminated": true,
+    "textGenerations": [],
+    "texts": []
+  },
+  "unusableConfiguration": {
+    "afterFailure": "DROPPED_RETIRED",
+    "callbacks": {
+      "foreignQueueCallbacks": 0,
+      "mainThreadCallbacks": 0,
+      "queues": ["org.moonpool.host.portal.3"]
+    },
+    "configured": false,
+    "counters": {
+      "droppedAfterRetirement": 1,
+      "hostTexts": 0,
+      "lateTextsDropped": 0,
+      "receiveEvaluations": 0,
+      "refusedBeforeConfiguration": 0,
+      "staleGuestTexts": 0,
+      "staleHostTexts": 0
+    },
+    "failure": "TypeError",
+    "phase": "RETIRED",
+    "queueLabel": "org.moonpool.host.portal.3",
+    "release": {
+      "context": true,
+      "virtualMachine": true
+    },
+    "released": true,
+    "retireCause": "CONFIGURE_FAILED",
+    "runtimeId": 3,
+    "terminated": true,
+    "textGenerations": [],
+    "texts": []
+  },
+  "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
-    "executableSha256": "96b106a7a496da38ea129fc5de4c8d98cbe88231f4260d990c7ae6aa758ad85a",
+    "executableSha256": "af7a57df8f95d5227f2d679c7aa727ed71abea3dcfb6ca1de802991c698db744",
     "packaged": {
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "7b088c0e04f24b9c6b3e1a698acb370eb58310f58001b361913e0b880f0db144",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "0d58d115acb53c3929f709c714aacd24137e3158ad01180f08f79ac12d2faa3b",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "928aff53bf7e85dfd1a624b2195d1a7380852aa28deadaff6619ea54b68a78e7",
+      "t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
       "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323"
     },
     "sources": {
       "Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
-      "ReferenceApp/ReferenceApp.swift": "a4b20d54c159879d6266a86b05aa7d6bb312769ad37651631ca4bc19305edba6",
-      "ReferenceApp/Scenario.swift": "9064da0640cb0ea539e6ade193e62f34e5b3720cd1b8e0411f16fb0c06019167",
-      "Sources/MoonpoolHostRuntime/HostScripts.swift": "36a40de02ce76799ddebae13e247fbe611fd8e01eeabdb10a18803f0040ad23a",
-      "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "a562e9eb6ed6e9973999472d58708af53874eb736d736819b2d42435fd8b20ea",
-      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "45f90b319259d0281fec9433bbdad175c3ecfdcd801bbbf4c209fddff9c3bdf3",
-      "Sources/MoonpoolHostRuntime/Resources/moonpool/host-adapter.js": "928aff53bf7e85dfd1a624b2195d1a7380852aa28deadaff6619ea54b68a78e7",
-      "build.py": "818cd7e77d0d94692551e4e401df137cf2ef6d8d0082334217dac5c9ec682bce",
-      "run_t37.py": "00223fb874ed7d5fee5e534adbe51e69cc5b2ad5f516b626d85372a11e6d171d",
-      "verify_t37.py": "da6adf155fc8804c8573f55bda90afb8bfb939b82e75ae271e1d967a553e0613"
+      "ReferenceApp/ReferenceApp.swift": "5b2158d942f376802bc753e60303f04a7c348658fa0227b6133439fe85f91757",
+      "ReferenceApp/Scenario.swift": "9fc4e89a4de10771e7a5ae7a5e588995d398cfe7c211b90391f18853af02f3b5",
+      "Shared/Stage.swift": "b8d28e35ccd509b851032565da091064a59ee88f9a0b60c7bf42515ee6f5ce9d",
+      "Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
+      "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
+      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "69274424a3be79aadfc779ac3db83a8a0c209b2e43d2d7cb257e196ca17104a5",
+      "Sources/MoonpoolHostRuntime/Resources/moonpool/host-adapter.js": "7b088c0e04f24b9c6b3e1a698acb370eb58310f58001b361913e0b880f0db144",
+      "build.py": "5ff84eae035ee6eff7c822ba1a305fa78eb231e1fa68046414c551e185d0724b",
+      "run_t37.py": "97499622c357b275cbbe049ea781addbea4db1c775a724128c224f3448cc1410",
+      "simulator.py": "18d95f1def23718f067bfec5b12f2b7e5b76b91b8e6a2ab0e2182c81d049b157",
+      "verify_t37.py": "a6fd56f9b5ae563ead9d24caa36071d336fa8e1335c81eb5cfb2b3e0cba5aac4"
     },
     "warnings": {
       "library": [],
@@ -414,6 +559,15 @@
       "swift": "Apple Swift version 6.3.1 (swiftlang-6.3.1.1.2 clang-2100.0.123.102)",
       "simulatorSdk": "26.4",
       "target": "arm64-apple-ios17.0-simulator"
+    }
+  },
+  "installed": {
+    "executable": "af7a57df8f95d5227f2d679c7aa727ed71abea3dcfb6ca1de802991c698db744",
+    "packaged": {
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "7b088c0e04f24b9c6b3e1a698acb370eb58310f58001b361913e0b880f0db144",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "0d58d115acb53c3929f709c714aacd24137e3158ad01180f08f79ac12d2faa3b",
+      "t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
+      "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323"
     }
   }
 }

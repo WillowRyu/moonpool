@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 1,
+  "id": "com.example.bridge.a",
+  "name": "Bridge A",
+  "version": "1.2.3",
+  "entry": "index.html",
+  "protocolVersion": "0.2",
+  "permissions": ["profile"]
+}
