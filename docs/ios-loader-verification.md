@@ -3,7 +3,8 @@
 Date: 2026-12-22 (Asia/Seoul)
 Status: T39 part 1 criteria pass in two collections on one simulator
 configuration. [Part 2](ios-store-gate-verification.md) adds cookie admission
-and store eligibility, part 3 will add the image routes.
+and store eligibility, [part 3](ios-image-routes-verification.md) the image routes
+and new collections of all three parts with Xcode 27.0.
 Design: [ADR 0040](adr/0040-serve-ios-packages-from-checked-file-descriptors.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t39-local-loader-part-1).
 
@@ -123,8 +124,8 @@ went unnoticed until a check was added.
 ## Not established
 
 - Cookie admission (§8.2.2) and the eligibility of a reopened store (§8.4):
-  [part 2](ios-store-gate-verification.md). Registered image routes (§8.5) are
-  part 3.
+  [part 2](ios-store-gate-verification.md). Registered image routes (§8.5):
+  [part 3](ios-image-routes-verification.md).
 - The guest bridge (T41), navigation containment (§9.2, T45) and the providers
   (T43). Full manifest validation before the load is a T43 requirement.
 - Remote images, scripts and other subresources load through the WebView,

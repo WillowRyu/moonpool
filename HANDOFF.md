@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-22. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-23. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T38 complete (15/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; next T39 part 3 (iOS image routes), not started, waiting for the maintainer to ask for it.
+> Current checkpoint: T22–T27, T29–T34 and T36–T39 complete (16/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, committed on branch `feat/t39-ios-image-routes` and pushed, not merged into master, ADR 0042 accepted; next T40/T41, the authenticated guest bridge on each platform.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,81 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-23 checkpoint — T39 part 3 iOS image routes verified
+
+A registration can now name remote images: a fixed path on the app's origin, one
+HTTPS target and an image type. `PackageLoader` answers that exact path with the
+image and everything else from the package, as before. `RemoteImages` compares
+scheme, host, port and encoded path before the first request and each redirect, and
+`ImageRequest` sends each request in a `URLSession` of its own. A Portal answers 16
+images at a time beside its 16 files, lets 1,000 more wait, and ends its image
+requests with itself. Design: ADR 0042 (Accepted by the maintainer on 2026-12-23).
+It changes no SPEC rule. It carries out §8.5 and adds nothing to §9. With this part
+T39 is complete.
+
+Two collections on iOS 26.4.1 pass 5,671 checks in `verify_t39.py` for the three
+parts together, a partitioned cookie included. Measurements came first and shaped
+the design: with every ambient credential off, `URLSession` still repeats a `GET`
+after a dropped connection or a `Negotiate` challenge, follows a server's advice to
+use another port, and has a second loader that a server can crash. Two independent
+reviews then looked at a state that had passed every check, and again at the
+corrections. The one of the library found that a certificate could make the system
+request any URL, that many small chunks delayed the time limit for minutes, that a
+page could stop the host's main thread with 50,000 waiting images, and that a
+`URLProtocol` which another library adds to every new session could take over the
+requests. All are fixed. The one of the tests damaged the library in 28 ways, and
+27 passed: no server of the fixture had a wrong certificate, for example.
+Now the verifier notices 106 of 115 planted defects, and the other nine change
+nothing that a request or an answer shows.
+
+This session ran on another Mac with Xcode 27.0. All three parts were collected
+again there, so the retained reports now name that toolchain. T36–T38 sources were
+not touched and their verifiers still pass, as does `pnpm run check`. The dedicated
+simulator was booted for the task and shut down afterwards. A keychain reset leaves
+its trust store as it is, so the three test authorities of this session were deleted
+from there. The other simulators were left as they were.
+
+Asked whether to accept ADR 0042 and commit part 3, the maintainer answered
+"커밋하고 푸시하자". ADR 0042 is accepted, with its reading of "ambient
+credentials" in SPEC §8.5: a proxy that the host gives to its whole process, with a
+password, also serves the images, and gets that password. Part 3 is committed on
+branch `feat/t39-ios-image-routes`, which is pushed to origin. It is not merged into
+master, and no pull request was opened. Merging is the maintainer's call.
+
+Open for the maintainer:
+
+- A registered image server can still harm the whole app through `URLSession`: very
+  many header fields of one name stop every session of the process for a while, 809
+  bytes of Brotli take 2 GB of memory, and many small chunks keep a processor core
+  busy. No setting that is safe to use limits this. The remedy would be an HTTP
+  client of our own; T53 weighs it with the other limits. These and the crash of the
+  newer loader look like bugs that Apple should hear of.
+- A page can fill the memory of the host app: what it asked for stays there until it
+  reads it, 430 MB for 100 images of 4 MiB. Package files have behaved so since part
+  1, and have no limit on how many may wait. This belongs to T53 too.
+- On an iOS 27.0 simulator a mini app can go on computing after its Portal has
+  ended: a script that never returns keeps its process and a processor core until
+  the host app ends. On iOS 26.4.1 the process ends with the WebView (IL21). No
+  public call was found that stops it. Everything else of T39 behaved the same or
+  more safely there. Whether this also holds on a device, and what a host can do,
+  should be known before T45 and T47.
+- Android's `PortalWeb.open` accepts a remote image at the path of an entry that the
+  package lacks, and would open it as the app's document. iOS refuses that now. The
+  fix is small, but T38 then needs two new collections.
+- Under Xcode 27 `native/ios/build.py` (T37) does not find its product any more,
+  because Swift 6.4 writes the module elsewhere. T39's script handles both. The
+  reports of T37 and T39 pin the hash of `build.py`, whose helpers T39 uses, so a
+  fix needs two new collections of each.
+- The open points of parts 1 and 2 below stay open.
+
+Next: T40 and T41, the authenticated guest bridge on each platform (SPEC §9.1 and
+§5.2). Before the iOS service client (T43), read what ADR 0042 says about repeats:
+a repeated `POST` would matter more than a repeated image. The scripts that planted
+defects and altered the reports were temporary and are not in the repository.
+
+[Evidence](docs/ios-image-routes-verification.md) ·
+[Criteria and commands](native/ios/README.md#t39-image-routes-part-3)
 
 ## 2026-12-22 checkpoint — T39 part 2 iOS store gate verified
 

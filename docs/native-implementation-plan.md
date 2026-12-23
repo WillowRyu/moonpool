@@ -105,7 +105,7 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T36 | Complete | [Android host runtime](android-host-runtime-verification.md) in the Kotlin [reference library](../native/android/README.md) ([ADR 0035](adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md)); two collections pass 246 checks on Android 17 / WebView 145 |
 | T37 | Complete | [iOS host runtime](ios-host-runtime-verification.md) in the Swift [reference package](../native/ios/README.md) ([ADR 0036](adr/0036-run-the-ios-host-runtime-in-an-actor-per-portal.md)); two collections pass 265 checks on iOS 26.4.1 with output identical to T36 |
 | T38 | Complete | [Android local loader](android-loader-verification.md) in the Kotlin [reference library](../native/android/README.md#t38-local-loader-part-1) ([ADR 0037](adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md), accepted) and [store gate](android-store-gate-verification.md) ([ADR 0038](adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md), accepted): cookie admission, store eligibility and writer exclusion; and [registered image routes](android-image-routes-verification.md) ([ADR 0039](adr/0039-fetch-registered-android-images-through-a-checked-native-client.md), accepted); two collections pass 2,855 checks for the three parts together on Android 17 / WebView 145 |
-| T39 | In progress | Part 1, the [iOS local loader](ios-loader-verification.md) in the Swift [reference library](../native/ios/README.md#t39-local-loader-part-1) ([ADR 0040](adr/0040-serve-ios-packages-from-checked-file-descriptors.md), accepted), and part 2, the [store gate](ios-store-gate-verification.md) ([ADR 0041](adr/0041-gate-ios-guest-stores-on-the-answers-of-one-network-process.md), accepted): cookie admission, store eligibility and retirement; two collections pass 1,808 checks for both parts together on iOS 26.4.1. Part 3 adds the registered image routes |
+| T39 | Complete | [iOS local loader](ios-loader-verification.md) in the Swift [reference library](../native/ios/README.md#t39-local-loader-part-1) ([ADR 0040](adr/0040-serve-ios-packages-from-checked-file-descriptors.md), accepted) and [store gate](ios-store-gate-verification.md) ([ADR 0041](adr/0041-gate-ios-guest-stores-on-the-answers-of-one-network-process.md), accepted): cookie admission, store eligibility and retirement; and [registered image routes](ios-image-routes-verification.md) ([ADR 0042](adr/0042-fetch-each-ios-image-hop-in-its-own-urlsession.md), accepted); two collections pass 5,671 checks for the three parts together on iOS 26.4.1 |
 | T40–T65 | Planned | Platform integration and production SDK verification remain scheduled |
 
 ## Decisions that precede implementation
@@ -325,7 +325,7 @@ These references inform experiment design; they are not device verification.
 
 ## Current checkpoint
 
-T22–T27, T29–T34 and T36–T38 are complete (15 of 44 tasks). T35's local
+T22–T27, T29–T34 and T36–T39 are complete (16 of 44 tasks). T35's local
 bundle smoke passes. T36 runs the same host bundle in Android
 JavaScriptSandbox through the Kotlin reference library in `native/android/`,
 and T37 in iOS JavaScriptCore through the Swift package in `native/ios/`, with
@@ -340,7 +340,9 @@ Its part 1 serves registered package directories at `moonpool://<id>/` through
 a scheme handler, with one identified data store per app and the same policy.
 Its part 2 gates each store before loading: verified cookie deny and two empty
 cookie sources, answered by one network process, with retirement of every
-Portal on a refused store. Part 3 (registered image routes) is next.
+Portal on a refused store. Its part 3 fetches registered remote images, each
+request in a `URLSession` of its own that carries no credentials. The
+authenticated guest transports (T40, T41) are next.
 T23–T26 retain independent native origin,
 message and document-lifetime evidence. T27 accepts the generic native facade
 and private host engines in ADR 0025; actual providers, authenticated guest
@@ -352,7 +354,7 @@ SPEC §8.2.1 requires verified iOS startup before identified-store enumeration.
 T39 retains integrated verification on the claimed native configurations.
 SPEC §8.4 requires enforcing frame and worker policy and verified store eligibility.
 SPEC §8.5 adopts separate host-registered image routes with pre-request HTTPS
-hop checks. T38 part 3 verifies them on Android; iOS remains T39 work.
+hop checks. T38 part 3 verifies them on Android and T39 part 3 on iOS.
 SPEC §8.6 requires direct remote WebView connection and off-origin form
 refusal before sending. T38/T39, T42/T43 and T44/T45 retain integrated checks.
 SPEC §3.1 and §9.1 require per-message sender checks and verified native

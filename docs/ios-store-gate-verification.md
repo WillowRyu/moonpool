@@ -2,7 +2,8 @@
 
 Date: 2026-12-22 (Asia/Seoul)
 Status: T39 part 2 criteria pass in two collections on one simulator
-configuration. Part 3 will add the registered image routes of SPEC §8.5.
+configuration. [Part 3](ios-image-routes-verification.md) adds the registered image
+routes of SPEC §8.5 and new collections of all three parts with Xcode 27.0.
 Design: [ADR 0041](adr/0041-gate-ios-guest-stores-on-the-answers-of-one-network-process.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t39-store-gate-part-2).
 Part 1: [iOS local loader](ios-loader-verification.md).
@@ -129,7 +130,8 @@ Two tests of the tests followed the corrections:
 ## Not established
 
 - Registered image routes (§8.5) and a partitioned cookie, which needs an HTTPS
-  page: part 3. T28 measured that both sources name such a cookie.
+  page: [part 3](ios-image-routes-verification.md). T28 measured that both sources
+  name such a cookie.
 - That the time in which the app is suspended does not count towards the ten
   seconds is not part of the retained reports. It was measured once in a copy of
   the app that was stopped for twelve seconds during a check: the app opened.
@@ -144,7 +146,15 @@ Two tests of the tests followed the corrections:
   than its Portal holds the WebView. Only the release of the WebView ends it.
 - The guest bridge (T41), the providers (T43) and navigation containment (§9.2,
   T45).
-- Physical devices and other iOS versions.
+- Physical devices and other iOS versions. Part 3 ran the same app on an iOS 27.0
+  simulator, without retained reports. Two things differed. When the network
+  process died during the check, WebKit still named the cookie, so the app was
+  refused as `cookiesPresent`. And a page whose script never returns outlived its
+  Portal: IL21 fails there. Its process used a processor core for the four minutes
+  until the app ended, although its WebView was released. On iOS 26.4.1 such a
+  process ended within 22 ms. Loading a blank document, another site or a `data:`
+  URL first changed nothing, and neither did an `inactiveSchedulingPolicy` that
+  suspends hidden pages. A device may treat such a process differently.
 
 ## Reproduce
 
