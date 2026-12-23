@@ -108,7 +108,7 @@ fix.
   no-break space.
 - **An image could stand in for the entry.** If the package lacked its entry, an
   image could be registered at that path. The Portal would have opened an image
-  route as its document. Android accepts this too; see below.
+  route as its document. Android accepted this too; see below.
 - **Other code in the host app could take over the requests.** Clearing the list of
   protocols was part of the first version. It was then removed, because no check
   failed without it. The second look found what it was for: a class that monitoring
@@ -170,9 +170,9 @@ Two tests of the tests followed the corrections:
   simulator, which are not retained, passed every check of part 3. Those of part 2
   differed in [two points](ios-store-gate-verification.md#not-established).
 
-Android's `PortalWeb.open` accepts an image at the path of an entry that the
-package lacks. T38 did not look at that case. Its fix belongs to Android, with new
-collections there.
+Android's `PortalWeb.open` accepted an image at the path of an entry that the
+package lacks. T38 did not look at that case. T40 fixed it and collected the T38
+reports again ([evidence](android-guest-bridge-verification.md#defects-found-and-fixed)).
 
 ## Reproduce
 

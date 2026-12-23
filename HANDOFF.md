@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T39 complete (16/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; next T40/T41, the authenticated guest bridge on each platform.
+> Current checkpoint: T22–T27, T29–T34 and T36–T40 complete (17/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, committed and pushed on branch feat/t40-android-guest-transport, not merged into master yet, ADR 0043 accepted; next T41, the same bridge on iOS, or T42, the first providers on Android.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,61 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-23 checkpoint — T40 Android guest bridge verified
+
+A mini app's page and the shared kernel now exchange real messages on Android.
+`BridgedPortals` (new library `guest-bridge`) prepares a Portal with its private
+runtime and then opens it. `GuestChannel` checks every message against what WebView
+itself reports before anyone looks at the text, and gives each document its own
+generation. WebView brings one reply object for each document, and that object is
+the document's identity here. `guest-adapter.js` runs before the page and gives it
+`window.moonpool.connect()`, a new name that mini apps see. `PortalHostRuntime`
+(T36) serves one document after another now, numbers them itself and can send
+notifications. The shared TypeScript packages did not change. Design: ADR 0043
+(Accepted by the maintainer on 2026-12-23). **It implements SPEC §9.1** and carries
+out §3.1, §4.8, §4.9, §5.2 and §6.4. It changes no SPEC rule, but reads two sentences
+in its own way: "before execution" in §5.2 and "before cleanup" in §4.9.
+
+Two collections on Android 17 / WebView 145 pass 498 checks in `verify_t40.py`. T36
+and T38 changed too and were collected again: 316 and 2,861 checks. T37 and T39 pin
+some of the same files, which stayed as they were, and still pass. Two independent
+reviews looked at a state that had passed every check. The one of the library found
+that a reloaded page was told the color scheme of the start, that the bridge asked
+WebView for a URL that may still be pending, and that a failed `open` left its
+runtime alive. All are fixed, and so is the gap that T39 had found in T38: an image
+registered at the path of a missing entry. The one of the tests led to stronger
+scenarios. All 57 defects planted in the Android code and the adapters fail a
+check now.
+
+The emulator took too much of this Mac during the task, which the maintainer
+noticed. Since then it runs with two cores, only while tests run, and is shut down
+right afterwards. It is off now.
+
+Asked whether to accept ADR 0043 and commit T40, the maintainer answered "커밋 푸시
+하자". ADR 0043 is accepted, with the new name `window.moonpool` and both readings.
+T40 is on the branch `feat/t40-android-guest-transport`, which is pushed and not
+merged into master yet.
+
+Open for the maintainer:
+
+- **SPEC §9.2 is not met before T44.** Nothing stops a forbidden navigation yet, so
+  only the reference app may use the bridge.
+- A document that a `javascript:` address made keeps the package's URL and gets a
+  generation. Its content is the app's own and stays under the package's policy, but
+  the loader did not serve it. T44 has to decide.
+- T42 has to compare the document again where a provider call enters Kotlin. Text that
+  the isolate already has when its document ends is still evaluated there; today
+  that starts nothing.
+- Nothing limits the size or the number of messages (T53).
+- The open points of T39 below stay open, except the one about Android's entry path.
+
+Next: T41, the same bridge on iOS, which can take over the shape of ADR 0043, or T42,
+the first providers on Android. The scripts that planted defects and altered the
+reports were temporary and are not in the repository.
+
+[Evidence](docs/android-guest-bridge-verification.md) ·
+[Criteria and commands](native/android/README.md#t40-guest-bridge)
+
 ## 2026-12-23 checkpoint — T39 part 3 iOS image routes verified
 
 A registration can now name remote images: a fixed path on the app's origin, one
@@ -323,9 +378,6 @@ Open for the maintainer:
   to check this on the newest iOS 27 and on an iPhone. The
   [plan](docs/native-implementation-plan.md#before-t45-the-ios-27-check) lists what
   to find out.
-- Android's `PortalWeb.open` accepts a remote image at the path of an entry that the
-  package lacks, and would open it as the app's document. iOS refuses that now. The
-  fix is small, but T38 then needs two new collections.
 - Under Xcode 27 `native/ios/build.py` (T37) does not find its product any more,
   because Swift 6.4 writes the module elsewhere. T39's script handles both. The
   reports of T37 and T39 pin the hash of `build.py`, whose helpers T39 uses, so a

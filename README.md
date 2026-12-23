@@ -124,14 +124,18 @@ The actual consumer app/framework remains a later integration decision.
 
 The plan separates reference-app PoCs, actual-host/device verification and an
 evidence-based deployment decision. These are planned milestones, not shipped
-native support. Fourteen of the 44 follow-up tasks are complete, including the
+native support. Seventeen of the 44 follow-up tasks are complete, including the
 T28 host design baseline, T29 contract, T30 document-generation contract and
 shared T32–T34 implementation. The separate T35 host/client bundles pass in
 local VM realms. T36 runs the host bundle in Android JavaScriptSandbox through
 the [Android reference library](native/android/README.md)
 ([evidence](docs/android-host-runtime-verification.md)), and T37 runs it in
 iOS JavaScriptCore through the [iOS reference package](native/ios/README.md)
-([evidence](docs/ios-host-runtime-verification.md)) with identical output. T22's [target/toolchain inventory](docs/native-target-matrix.md)
+([evidence](docs/ios-host-runtime-verification.md)) with identical output. T38 and
+T39 load a mini app's package in a real WebView on [Android](native/android/README.md#t38-local-loader-part-1)
+and [iOS](native/ios/README.md#t39-local-loader-part-1), and T40 connects its page
+with that runtime on [Android](native/android/README.md#t40-guest-bridge)
+([evidence](docs/android-guest-bridge-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
 records an actual emulator run and a custom-origin isolation failure. T24's
 [iOS probe](docs/ios-origin-probe-verification.md) records distinct custom origins,

@@ -2,6 +2,9 @@
 
 Date: 2026-12-16 (Asia/Seoul)
 Status: T36 criteria pass in two collections on one emulator configuration.
+T40 changed this runtime so that it serves one guest document after another, and
+collected the reports again ([T40 evidence](android-guest-bridge-verification.md)).
+The numbers and cases below are those of T36.
 Design: [ADR 0035](adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md).
 Code: [native/android](../native/android/README.md).
 
