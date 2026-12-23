@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — T40 Android 미니 앱과 호스트 잇기</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">57 · T40 Android 다리</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">무엇을 만들었나</a>
+    <a href="#use">양쪽에서 써 보기</a>
+    <a href="#sender">누가 보냈는지 먼저 보기</a>
+    <a href="#document">문서마다 새 번호</a>
+    <a href="#late">늦게 온 답은 버리기</a>
+    <a href="#ending">끝내는 순서</a>
+    <a href="#device">기기가 가르쳐 준 것</a>
+    <a href="#review">리뷰에서 고친 것</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.23 · T40<br>ADR 0043 (승인) · WebMessageListener<br>다음은 T41 iOS 다리</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T40 · Android guest bridge</div>
+    <h1>드디어 미니 앱이<br>호스트와 말을 합니다.</h1>
+    <p class="lead">T36에서는 호스트 쪽 커널을, T38에서는 미니 앱의 화면을 따로 만들었습니다. T40은 둘을 잇는 <strong>다리</strong>입니다. 다리에서 가장 중요한 일은 메시지를 나르는 것이 아니라, <em>누가 보냈는지</em>를 메시지를 열어 보기 전에 확인하는 것입니다.</p>
+    <div class="meta"><span class="pill">17 / 44 완료 · T40</span><span class="pill">에뮬레이터 두 번 · 검사 498개 통과</span><span class="pill warm">SPEC §9.1을 실제 코드로</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 무엇을 만들었나</h2>
+    <pre><code>미니 앱 화면 (WebView)                         호스트 앱 (Kotlin)
+────────────────────                         ──────────────────────────────
+페이지 스크립트
+  │ window.moonpool.connect()
+클라이언트 (공용 번들)
+  │
+guest-adapter.js ── 글자 그대로 ──▶ GuestChannel ──▶ PortalHostRuntime
+                 ◀── 글자 그대로 ──  보낸 사람 확인      전용 커널 (격리된 JS)</code></pre>
+    <p>메시지의 내용은 <strong>양 끝의 공용 코드</strong>만 읽습니다. 가운데의 Kotlin은 편지를 뜯지 않는 우체부입니다. 봉투(누가, 어느 문서가 보냈나)만 보고, 이상하면 버립니다.</p>
+  </section>
+
+  <section class="section" id="use">
+    <h2>2 · 양쪽에서 써 보기</h2>
+    <p>호스트 앱은 두 단계로 엽니다. 먼저 <code>prepare</code>가 검사하고 커널을 켜 둡니다. 준비가 끝난 뒤 <code>open</code>이 화면을 엽니다.</p>
+    <pre><code>portals.prepare(
+    MiniAppRegistration("com.example.shop", "moonpool-apps/com.example.shop"),
+    HostConfiguration("Shop", "3.2.0", listOf("profile"), "ko-KR", ColorScheme.LIGHT),
+) { preparation -&gt;
+    when (preparation) {
+        is Preparation.Ready   -&gt; preparation.portal.open(webView)
+        is Preparation.Refused -&gt; showError(preparation.refusal)   // 대체 경로는 없음
+    }
+}</code></pre>
+    <p>왜 두 단계일까요? 커널을 켜는 데는 시간이 걸립니다. 화면부터 열면 미니 앱이 말을 걸었는데 들을 사람이 없는 순간이 생깁니다. 그래서 <strong>들을 준비를 마친 뒤에</strong> 화면을 엽니다.</p>
+    <p>미니 앱 쪽은 이것이 전부입니다. 라이브러리를 따로 넣을 필요가 없습니다.</p>
+    <pre><code>const client = await window.moonpool.connect();
+const session = await client.initialize();
+session.grantedScopes;   // ["profile"]</code></pre>
+  </section>
+
+  <section class="section" id="sender">
+    <h2>3 · 누가 보냈는지 먼저 보기</h2>
+    <p>메시지 안에 "저는 쇼핑 앱입니다"라고 써 있어도 믿지 않습니다. 누구나 그렇게 쓸 수 있으니까요. 대신 <strong>WebView가 직접 알려 주는 사실</strong>만 봅니다. 페이지는 이 값을 바꿀 수 없습니다.</p>
+    <pre><code>when {
+    !portal.isActive                                 -&gt; PORTAL_ENDED      // 이미 끝난 화면
+    view !== portal.webView                          -&gt; OTHER_WEB_VIEW    // 다른 WebView
+    sourceOrigin.toString() != identity.origin       -&gt; OTHER_ORIGIN      // 다른 출처
+    !isMainFrame                                     -&gt; SUBFRAME          // 안에 끼운 작은 창(iframe)
+    message.type != TYPE_STRING || ports가 있음       -&gt; NOT_PLAIN_TEXT    // 글자가 아님
+    else                                             -&gt; route(...)        // 이제야 문서를 확인
+}</code></pre>
+    <div class="callout"><strong>시험 방법:</strong> 진짜 메시지를 하나 잡아 두고, <em>딱 한 가지만</em> 바꿔서 다시 넣었습니다. 출처 끝에 <code>/</code> 하나를 붙인 것, 포트를 <code>:8443</code>으로 바꾼 것까지 모두 제 이름으로 거절됐습니다. 아무것도 바꾸지 않은 메시지는 통과했으니, 막은 것은 그 한 가지입니다.</div>
+  </section>
+
+  <section class="section" id="document">
+    <h2>4 · 문서마다 새 번호</h2>
+    <p>사용자가 새로고침을 하면 화면은 같아 보여도 <strong>안의 문서는 새것</strong>입니다. 옛 문서가 물어본 답이 새 문서에 도착하면 엉뚱한 답이 됩니다. 요청 번호가 둘 다 1부터 시작하기 때문입니다.</p>
+    <p>그래서 문서마다 번호(<code>documentGeneration</code>)를 줍니다. 문제는 "새 문서가 왔다"를 어떻게 아느냐입니다. 주소는 같고 출처도 같습니다. 답은 WebView가 문서마다 하나씩 주는 <strong>답장 통로</strong>(reply 객체)였습니다. 이것이 문서의 신분증입니다.</p>
+    <pre><code>// 지금 문서의 통로로 왔나?
+if (document?.reply === sender) { host.deliver(document.generation, text); return DELIVERED }
+
+// 처음 보는 통로라면 "문서가 시작됐다"는 정해진 말만 받아 줌. 그것도 한 번만.
+if (text != STARTED || !started.add(sender)) return UNKNOWN_SENDER
+
+document = null                              // ① 옛 문서부터 끝내고
+val generation = host.admitDocument()        // ② 새 번호를 받아서
+document = Document(generation, sender)      // ③ 새 문서로 바꿈
+sender.postMessage("""{"documentGeneration":"$generation"}""")</code></pre>
+    <p>옛 문서가 뒤늦게 "저 시작했어요"라고 다시 말해도 소용없습니다. 한 번 시작한 통로는 다시 시작할 수 없습니다.</p>
+  </section>
+
+  <section class="section" id="late">
+    <h2>5 · 늦게 온 답은 버리기</h2>
+    <p>커널은 다른 스레드에서 돌아서, 답이 오는 사이에 문서가 바뀔 수 있습니다. 답에는 <em>누구에게 가는 답인지</em>가 적혀 있고, 보내기 직전에 한 번 더 확인합니다.</p>
+    <pre><code>fun send(documentGeneration: String, text: String) = main.post {
+    val current = document
+    if (current?.generation == documentGeneration) current.reply.postMessage(text)   // 아직 그 문서
+    else count(STALE)                                                                 // 이미 바뀜 → 버림
+}</code></pre>
+    <p>시험에서는 문서가 떠나기 직전에 요청 50개를 던져 놓고 새로고침, 링크, 폼, 뒤로 가기를 했습니다. 새 문서에는 옛 답이 한 장도 오지 않았고, 들어온 글과 나간 글의 <strong>수를 맞춰 봐도</strong> 사라진 것이 없었습니다. 처리했거나, "늦어서 버렸다"고 셌거나 둘 중 하나입니다.</p>
+  </section>
+
+  <section class="section" id="ending">
+    <h2>6 · 끝내는 순서</h2>
+    <ol>
+      <li>Portal을 <strong>끝난 상태로 표시</strong>합니다. 이 순간부터 어떤 메시지도 들어오지 못합니다.</li>
+      <li>전용 커널을 끝냅니다.</li>
+      <li>살아 있는 문서에 "끝났다"는 정해진 말을 보냅니다. 미니 앱이 기다리던 약속(Promise)은 <code>-32008</code>로 끝납니다. 영원히 기다리지 않습니다.</li>
+      <li>스크립트와 통로를 걷어 내고, 마지막에 WebView를 치웁니다.</li>
+    </ol>
+    <p>중간에 하나가 실패해도 나머지는 계속합니다. 문을 먼저 잠그고 청소하는 것과 같습니다. 청소하다 넘어져도 문은 잠겨 있습니다.</p>
+  </section>
+
+  <section class="section" id="device">
+    <h2>7 · 기기가 가르쳐 준 것</h2>
+    <p>문서만 읽고 쓴 예상 가운데 실제 기기에서 다르게 나온 것들입니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>예상</th><th>실제</th></tr></thead><tbody>
+      <tr><td>빈 iframe에도 통로가 있다</td><td>처음의 빈 문서에는 없고, 무언가를 <em>불러온</em> 뒤에만 생김</td></tr>
+      <tr><td>시작 스크립트는 문서마다 한 번 돈다</td><td><code>document.open()</code>으로 내용을 갈아 끼우면 같은 창에서 한 번 더 돎. 두 번 돌아도 괜찮은지 시험을 추가함</td></tr>
+      <tr><td>주소를 보면 묶음의 문서인지 알 수 있다</td><td><code>javascript:</code> 주소로 만든 문서는 <strong>묶음의 주소를 그대로</strong> 씀. 주소만으로는 구별할 수 없어서 T44의 숙제로 넘김</td></tr>
+      <tr><td>마지막 답까지 기록에 있다</td><td>WebView는 어댑터에게 먼저, 시험용 기록에는 나중에 알려 줌. 기록을 너무 일찍 읽은 시험이 499개만 세고 실패함</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="review">
+    <h2>8 · 리뷰에서 고친 것</h2>
+    <p>독립 리뷰를 둘 받았습니다. 하나는 라이브러리를 공격했고, 하나는 시험이 정말 틀린 것을 잡아내는지 봤습니다. 둘 다 시험이 모두 통과한 상태에서 시작했습니다. 고칠 때는 실패하는 시험을 먼저 만들었습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>라이브러리에서 찾은 것</th><th>고친 뒤</th></tr></thead><tbody>
+      <tr><td>어두운 화면으로 바꾼 뒤 새로고침하면, 새 문서는 <em>처음의 밝은 화면</em>을 전해 들음</td><td>화면 모드와 언어는 문서가 아니라 <strong>Portal의 것</strong>. 문서가 없을 때 바뀐 것도 기억함</td></tr>
+      <tr><td><code>open</code>이 예외로 끝나면 전용 커널이 켜진 채 남음</td><td>어떻게 끝나든 열지 못했으면 커널도 끝냄</td></tr>
+      <tr><td><code>webView.url</code>은 <em>아직 불러오는 중인</em> 주소를 미리 알려 줌. 그 순간에는 묶음의 문서가 아닌 것도 번호를 받을 수 있음</td><td>확정된 주소(<code>copyBackForwardList</code>의 지금 항목)를 봄</td></tr>
+      <tr><td>앱 묶음에 첫 화면 파일이 없으면 그 자리에 이미지를 등록할 수 있음 (T39에서 찾아 둔 T38의 틈)</td><td>여는 것을 거절함. 이제 두 플랫폼이 같음</td></tr>
+    </tbody></table></div>
+    <pre><code>try {
+    return web.open(webView, app, channel, client).also { portal = (it as? PortalOpening.Opened)?.portal }
+} finally {
+    if (portal == null) runtime.retire()   // 거절이든 예외든, 열지 못했으면 커널도 끝
+}</code></pre>
+    <h3>언제나 통과하는 시험</h3>
+    <p>WebView는 통로를 <strong>약하게만</strong> 붙잡습니다. 어댑터가 통로를 놓아 버리면 쓰레기 수집(GC) 때 사라집니다. 그래서 "쓰레기 수집 뒤에도 말이 통하나"를 시험했습니다. 그런데 이 시험은 두 번이나 헛돌았습니다.</p>
+    <ol>
+      <li>처음에는 수집이 <em>일어났다고 믿기만</em> 했습니다. 재 보니 한 번도 일어나지 않았습니다.</li>
+      <li>수집을 확인하게 고쳤더니, 이번에는 <em>갓 만든 물건</em>만 치우는 작은 수집이었습니다. 통로를 일부러 놓아 버린 어댑터도 통과했습니다.</li>
+      <li>이제는 <strong>통로만큼 오래된 물건</strong>을 옆에 두고, 그것이 치워질 때까지 기다립니다. 통로를 놓아 버린 어댑터는 떨어지고, 진짜 어댑터는 통과합니다.</li>
+    </ol>
+    <pre><code>let companion = {};                                // 통로와 같은 때에 태어난 물건
+collections.register(companion, null);             // 치워지면 알려 줘
+await allocate(30);                                // 작은 수집은 넘기게 하고
+companion = null;                                  // 이제 놓아 줌
+await allocate(1000);                              // 이것이 치워질 만큼 큰 수집을 기다림
+await (await window.moonpool.connect()).call('portal.ping');   // 그래도 통해야 함</code></pre>
+    <div class="callout"><strong>배울 점:</strong> 통과한 시험은 두 가지로 읽을 수 있습니다. "맞게 돌고 있다"거나, "아무것도 보지 않았다"거나. 둘을 가르는 방법은 하나입니다. <strong>일부러 고장 내고 시험이 떨어지는지 보는 것</strong>입니다.</div>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>9 · 검증한 것과 남은 것</h2>
+    <p>전용 에뮬레이터(Android 17 · WebView 145)에서 앱의 데이터를 지우고 한 번, 남긴 채 한 번 수집했습니다. 검사 498개가 모두 통과했습니다. 라이브러리를 57가지로 망가뜨려 보니 모두 시험에 걸렸습니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>글자 65,536가지, 4MiB짜리 글, 1,000개의 순서가 양쪽으로 그대로 감</li>
+        <li>WebView·출처·프레임·종류 가운데 하나만 달라도 거절됨</li>
+        <li>새로고침, 링크, 폼, 뒤로 가기마다 새 번호. 옛 답은 오지 않음</li>
+        <li>iframe은 통로가 보여도 말을 걸 수 없음</li>
+        <li>끝나면 기다리던 약속이 <code>-32008</code>로 끝나고, 그 뒤로는 양쪽 다 조용함</li>
+        <li>커널이 혼자 끝나면 그 Portal만 끝나고 옆의 Portal은 계속 답함</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li><strong>다른 주소로 이동하는 것 막기 (T44).</strong> 그전까지 이 다리는 시험용 앱에서만 씀 (SPEC §9.2)</li>
+        <li><code>javascript:</code> 주소로 만든 문서도 번호를 받음. 막을지는 T44가 정함</li>
+        <li>진짜 기능을 부르는 일 (T42). 문서가 끝난 뒤에도 커널에 이미 들어간 글은 계산됨. 답은 버려지지만, 기능을 부르기 직전에 문서를 한 번 더 확인해야 함</li>
+        <li>WebView의 렌더러가 죽거나 앱이 뒤로 갔을 때 (T46), 글의 크기와 개수 제한 (T53)</li>
+        <li>다른 WebView 버전과 실제 휴대폰, iOS (T41)</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/android-guest-bridge-verification.md">영문 검증 기록</a> · <a href="../native/android/README.md">G01–G15 기준과 실행법</a> · <a href="../docs/adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md">ADR 0043 (승인)</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T41 · T42</div><h3>iOS에도 같은 다리를, Android에는 진짜 기능을 →</h3><p>T41은 iPhone에서 같은 약속을 지키는 다리를 만듭니다. T42는 이 다리 위로 프로필과 저장소를 처음 불러 봅니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="56-ios-image-routes.html">이전 iOS 이미지 통로</a><br>근거: T40 두 번의 에뮬레이터 수집, 심은 결함, 독립 리뷰, Node에서 돌린 어댑터 시험.</footer>
+</main>
+</body>
+</html>
