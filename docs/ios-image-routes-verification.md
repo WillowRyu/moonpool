@@ -3,7 +3,10 @@
 Date: 2026-12-23 (Asia/Seoul)
 Status: T39 part 3 criteria pass in two collections on one simulator
 configuration. With parts 1 and 2 this covers the T39 criteria on that
-configuration.
+configuration. T41 changed how a Portal ends and what a package must target, and
+collected the reports again, with Xcode 26.4.1
+([T41 evidence](ios-guest-bridge-verification.md)). The numbers below are those of
+T39.
 Design: [ADR 0042](adr/0042-fetch-each-ios-image-hop-in-its-own-urlsession.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t39-image-routes-part-3).
 Earlier parts: [local loader](ios-loader-verification.md),

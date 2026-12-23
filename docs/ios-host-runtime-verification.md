@@ -2,6 +2,9 @@
 
 Date: 2026-12-16 (Asia/Seoul)
 Status: T37 criteria pass in two collections on one simulator configuration.
+T41 changed this runtime so that it serves one guest document after another, and
+collected the reports again ([T41 evidence](ios-guest-bridge-verification.md)).
+The numbers and cases below are those of T37.
 Design: [ADR 0036](adr/0036-run-the-ios-host-runtime-in-an-actor-per-portal.md).
 Code: [native/ios](../native/ios/README.md).
 
@@ -126,7 +129,6 @@ python3 native/ios/build.py
 python3 native/ios/verify_t37.py
 ```
 
-`run_t37.py --run first --install` and `--run repeat` collect new reports.
-They need an ownership record in the ignored `native/ios/local-results/`
-naming a simulator this task booted. Verifying the retained reports needs no
-simulator.
+`run_t37.py --run first` and `--run repeat` collect new reports. They need an
+ownership record in the ignored `native/ios/local-results/` naming a simulator
+this task booted. Verifying the retained reports needs no simulator.

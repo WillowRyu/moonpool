@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T40 complete (17/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; next T41, the same bridge on iOS, or T42, the first providers on Android.
+> Current checkpoint: T22–T27, T29–T34 and T36–T41 complete (18/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, committed and pushed on branch feat/t41-ios-guest-transport, not merged into master yet, ADR 0044 accepted; next T42, the first providers on Android, or T43, the same on iOS.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,72 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-23 checkpoint — T41 iOS guest bridge verified
+
+A mini app's page and the shared kernel now exchange real messages on iOS too, and
+the page finds the same `window.moonpool.connect()` as on Android. `BridgedPortals`
+(new Swift package `GuestBridge`) prepares a Portal with its private runtime and
+then opens it. WebKit gives a document no name: a message brings its frame, origin
+and URL, and only the answer belongs to the document that sent it. So
+`guest-adapter.js` asks and the host only answers. The first answer is the
+document's generation and a random key, which every later text has to start with,
+and host text leaves as the answer to a request that the document keeps open. The
+host never evaluates a script to send something. A new generation follows WebKit's
+`didCommit` of a document whose URL only the package loader serves. A start text that
+comes without one is refused and ends the admitted generation. `PortalHostRuntime`
+(T37) serves one document after another now, and `PortalWeb` (T39) installs the
+bridge between the store gate and the load and ends it before the WebView. The
+shared TypeScript packages did not change. Design: ADR 0044 (accepted). **It
+implements SPEC §9.1** and carries out §3.1, §4.8, §4.9, §5.2 and §6.4. It changes no
+SPEC rule and takes over the two readings of ADR 0043.
+
+Two collections on iOS 26.4.1 pass 823 checks in `verify_t41.py`. T37 and T39 changed
+too and were collected again: 331 and 5,569 checks. Two reviews by separate agents,
+which ran the same model as the author, looked at a state that had passed every
+check. The one of the library found that a page which goes on saying the start text
+could get a generation although a `blob:` document had replaced it, that a
+`javascript:` document left the old generation alive, that a made-up `pageshow` event
+closed a healthy client, and that the texts promised a check of the manifest that
+nobody makes. The first three were reproduced as failing checks and fixed. The one of
+the tests led to stronger scenarios. Of 70 defects planted in the Swift code all but
+two fail a check, and those two change nothing that can be observed; all 52 planted
+in the adapters fail one.
+
+Open for the maintainer:
+
+- **SPEC §9.2 is not met before T45.** Nothing stops a forbidden navigation yet, so
+  only the reference app may use the bridge. T45 takes over the navigation delegate
+  and must keep reporting every commit to the bridge.
+- **Nothing validates the whole manifest yet, on either platform.** Before the guest
+  loads, the hosts check `manifestVersion`, `id`, `entry` and `protocolVersion`. SPEC
+  §7 also requires, for example, that an unknown permission scope is refused. The
+  kernel's `parseManifest` does all of it, but the packaged host bundle does not
+  contain it. T42 and T43 have to run it before the load, which changes the bundle
+  that both platforms share.
+- A document that a `javascript:` address made gets no bridge here, because WebKit
+  does not report it. On Android it gets one. T44 and T45 have to agree. WebKit also
+  runs such an address without asking the navigation delegate.
+- Until T45 stops `blob:` documents, one that the app's own code has given a package
+  URL can come back from the page cache and get a bridge.
+- WebKit reports the origin of the document that is in the sender's frame by then.
+  Its source shows that iOS 26.4 refuses a sender of another origin and that earlier
+  versions do not. T45 and the minimum version (T60) have to consider it.
+- T43 has to hand over the answer to `portal.close` before it ends the Portal, and to
+  compare the document again where a provider call enters Swift.
+- Before T45: the iOS 27 check of the plan stays open.
+- Nothing limits the size or the number of messages (T53).
+
+T37, T39 and T41 build with the same functions now, and these look for the product
+where T39's script found it under Xcode 27. That takes up the open point of T39 part 3
+about `native/ios/build.py`. This session had no Xcode 27 to try it.
+
+Next: T42, the first providers on Android, or T43, the same on iOS. The scripts that
+planted defects and altered the reports were temporary and are not in the
+repository.
+
+[Evidence](docs/ios-guest-bridge-verification.md) ·
+[Criteria and commands](native/ios/README.md#t41-guest-bridge)
 
 ## 2026-12-23 checkpoint — T40 Android guest bridge verified
 
