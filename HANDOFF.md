@@ -319,8 +319,10 @@ Open for the maintainer:
   ended: a script that never returns keeps its process and a processor core until
   the host app ends. On iOS 26.4.1 the process ends with the WebView (IL21). No
   public call was found that stops it. Everything else of T39 behaved the same or
-  more safely there. Whether this also holds on a device, and what a host can do,
-  should be known before T45 and T47.
+  more safely there. Asked on 2026-12-23, the maintainer made it a condition for T45
+  to check this on the newest iOS 27 and on an iPhone. The
+  [plan](docs/native-implementation-plan.md#before-t45-the-ios-27-check) lists what
+  to find out.
 - Android's `PortalWeb.open` accepts a remote image at the path of an entry that the
   package lacks, and would open it as the app's document. iOS refuses that now. The
   fix is small, but T38 then needs two new collections.

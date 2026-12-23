@@ -234,12 +234,30 @@ URL or load callback alone is not an authority check.
 | T42 | Android | Connect the real kernel to sample profile and app-partitioned memory providers. | First initialize, ping, profile, storage success/denial and all specified producer errors run through actual native transport; no duplicate native dispatcher; after contract approval integrate the proposed app-owned native cookie/HTTP providers and C01–C12 controls. | T40 |
 | T43 | iOS | Matching capability integration. | Same observable results, grants and app identity as Android, including two distinct app ids and the approved native cookie/HTTP provider vectors. | T41 |
 | T44 | Android | Complete native navigation containment and guest-requested dismissal. | Redirect/form/subframe/foreign and same-origin reload cases follow the approved contract; close acceptance/teardown order, stale handles and A/B independence pass. | T31, T42 |
-| T45 | iOS | Matching containment/dismissal verification. | Equivalent negative/positive cases and cleanup pass; new instances never inherit retired authority. Record iOS evidence for the joint M2 gate. | T31, T43 |
+| T45 | iOS | Matching containment/dismissal verification. | Equivalent negative/positive cases and cleanup pass; new instances never inherit retired authority. Record iOS evidence for the joint M2 gate. | T31, T43, [iOS 27 check](#before-t45-the-ios-27-check) |
 
 M2 gate: both reference apps build and run the same minimal feature/security
 flow. Label emulator/simulator evidence honestly; physical-device coverage is
 mandatory before the pilot gate. Partial native branches remain experimental.
 Browser wrappers/CSP are not automatically the native containment mechanism.
+
+### Before T45: the iOS 27 check
+
+The maintainer made this a condition for T45 on 2026-12-23. On an iOS 27.0
+simulator, a page whose script never returns kept its process and a processor core
+after its Portal had ended, until the host app ended. Criterion IL21 of T39 fails
+there, while it passes on iOS 26.4.1
+([what was measured](ios-store-gate-verification.md#not-established)).
+Before T45 starts, find out:
+
+- whether the newest iOS 27 release still does this;
+- whether an iPhone does, with the host app in the foreground and in the background;
+- whether such processes add up when Portals are opened and closed several times;
+- whether the script can still write to its app's store.
+
+If it still happens, T45 decides what ending a Portal can promise on iOS 27. T47
+takes it up for process handling and T53 for resource limits. The check needs Xcode
+27 and an iPhone that the maintainer provides for it. It does not hold up T40–T44.
 
 ## D. Lifecycle, data and native safety — T46–T55
 
