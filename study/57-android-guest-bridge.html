@@ -174,11 +174,11 @@ await (await window.moonpool.connect()).call('portal.ping');   // 그래도 통�
         <li><code>javascript:</code> 주소로 만든 문서도 번호를 받음. 막을지는 T44가 정함</li>
         <li>진짜 기능을 부르는 일 (T42). 문서가 끝난 뒤에도 커널에 이미 들어간 글은 계산됨. 답은 버려지지만, 기능을 부르기 직전에 문서를 한 번 더 확인해야 함</li>
         <li>WebView의 렌더러가 죽거나 앱이 뒤로 갔을 때 (T46), 글의 크기와 개수 제한 (T53)</li>
-        <li>다른 WebView 버전과 실제 휴대폰, iOS (T41)</li>
+        <li>다른 WebView 버전과 실제 휴대폰. iOS의 다리는 T41에서 놓음</li>
       </ul></div>
     </div>
     <p class="small">근거: <a href="../docs/android-guest-bridge-verification.md">영문 검증 기록</a> · <a href="../native/android/README.md">G01–G15 기준과 실행법</a> · <a href="../docs/adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md">ADR 0043 (승인)</a></p>
-    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T41 · T42</div><h3>iOS에도 같은 다리를, Android에는 진짜 기능을 →</h3><p>T41은 iPhone에서 같은 약속을 지키는 다리를 만듭니다. T42는 이 다리 위로 프로필과 저장소를 처음 불러 봅니다.</p></a>
+    <a class="card next-card" href="58-ios-guest-bridge.html"><div class="eyebrow">Next · T41 · T42</div><h3>iOS에도 같은 다리를, Android에는 진짜 기능을 →</h3><p>T41은 iPhone에서 같은 약속을 지키는 다리를 만듭니다. T42는 이 다리 위로 프로필과 저장소를 처음 불러 봅니다.</p></a>
   </section>
   <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="56-ios-image-routes.html">이전 iOS 이미지 통로</a><br>근거: T40 두 번의 에뮬레이터 수집, 심은 결함, 독립 리뷰, Node에서 돌린 어댑터 시험.</footer>
 </main>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — T41 iOS 미니 앱과 호스트 잇기</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">58 · T41 iOS 다리</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">무엇을 만들었나</a>
+    <a href="#push">밀어 넣기는 왜 안 되나</a>
+    <a href="#pull">물어보면 답한다</a>
+    <a href="#key">문서마다 열쇠 하나</a>
+    <a href="#commit">새 문서는 WebKit이 알려 준다</a>
+    <a href="#cache">되살아난 문서</a>
+    <a href="#ending">끝내는 순서</a>
+    <a href="#device">기기가 가르쳐 준 것</a>
+    <a href="#review">리뷰에서 고친 것</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.23 · T41<br>ADR 0044 (승인) · WKScriptMessageHandlerWithReply<br>다음은 T42·T43 진짜 기능</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T41 · iOS guest bridge</div>
+    <h1>같은 약속,<br>다른 다리입니다.</h1>
+    <p class="lead">T40에서 Android 미니 앱이 호스트와 처음 말을 했습니다. T41은 iPhone에서 <strong>똑같은 약속</strong>을 지킵니다. 미니 앱 코드는 한 글자도 바뀌지 않습니다. 그런데 다리를 짓는 방법은 달라야 했습니다. WebKit은 <em>어느 문서가 보냈는지</em>를 알려 주지 않기 때문입니다.</p>
+    <div class="meta"><span class="pill">18 / 44 완료 · T41</span><span class="pill">시뮬레이터 두 번 · 검사 823개 통과</span><span class="pill warm">SPEC §9.1을 iOS에서도</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 무엇을 만들었나</h2>
+    <p>호스트 앱은 한 번에 엽니다. 검사하고, 전용 커널을 켜고, 그다음에야 화면을 엽니다. 하나라도 안 되면 오류가 나고 아무것도 남지 않습니다.</p>
+    <pre><code>let web = PortalWeb(onRetire: { portal, refusal in show(refusal) })
+let portals = BridgedPortals(engine: engine, web: web)
+
+shop = try await portals.open(
+    MiniAppRegistration(id: "com.example.shop",
+                        packageRoot: packages.appending(path: "com.example.shop")),
+    HostConfiguration(hostName: "Shop", hostVersion: "3.2.0", grantedScopes: ["profile"],
+                      locale: "ko-KR", colorScheme: .light)
+)
+view.addSubview(shop.portal)</code></pre>
+    <p>미니 앱 쪽은 Android와 같습니다.</p>
+    <pre><code>const client = await window.moonpool.connect();
+const session = await client.initialize();
+session.grantedScopes;   // ["profile"]</code></pre>
+  </section>
+
+  <section class="section" id="push">
+    <h2>2 · 밀어 넣기는 왜 안 되나</h2>
+    <p>호스트가 페이지에 말을 거는 가장 쉬운 방법은 스크립트를 실행하는 것입니다.</p>
+    <pre><code>webView.evaluateJavaScript("window.receive(\(text))")   // ✗ 이렇게 하지 않음</code></pre>
+    <p>이것은 편지를 <em>그 집 창문으로 던져 넣는</em> 것과 같습니다. 두 가지가 위험합니다.</p>
+    <ol>
+      <li><strong>이사 간 뒤에 도착합니다.</strong> 던지는 순간과 떨어지는 순간 사이에 문서가 바뀌면, 새 문서가 옛 문서의 답을 받습니다. 재 보니 정말 그랬습니다. 옛 문서의 프레임을 꼭 집어서 실행해도 <em>새 문서</em>에서 돌았습니다.</li>
+      <li><strong>글자가 코드가 됩니다.</strong> 글 안에 따옴표 하나만 잘못 들어가도 스크립트로 실행됩니다. 이번 일의 완료 조건에 "문자열을 끼워 넣지 말 것"이 따로 적혀 있는 이유입니다.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="pull">
+    <h2>3 · 물어보면 답한다</h2>
+    <p>WebKit에는 문서를 정확히 맞히는 길이 딱 하나 있습니다. <strong>받은 메시지에 답하는 것</strong>입니다. 답은 물어본 그 문서에만 갑니다. 그 문서가 사라졌으면 답도 사라집니다.</p>
+    <p>그래서 방향을 뒤집었습니다. 호스트가 밀어 넣지 않고, 페이지가 "저한테 온 것 있나요?" 하고 <em>먼저 물어 둡니다</em>. 호스트는 줄 것이 생기면 그때 답합니다.</p>
+    <pre><code>// guest-adapter.js — 질문 하나를 늘 열어 둠
+while (active) {
+  for (const text of await post(key)) {      // 답이 올 때까지 기다림
+    endpoint.receiveVerifiedText(text);
+  }
+}</code></pre>
+    <pre><code>// GuestChannel.swift — 줄 글과 열린 질문이 둘 다 있을 때만 답함
+guard let texts = document?.waiting, !texts.isEmpty,
+      let request = document?.request else { return }
+document?.waiting = []
+document?.request = nil
+request(texts, nil)</code></pre>
+    <p>식당의 진동벨과 비슷합니다. 음식을 테이블로 던지지 않고, 벨을 가진 손님에게만 건넵니다. 손님이 나갔으면 벨도 없습니다.</p>
+  </section>
+
+  <section class="section" id="key">
+    <h2>4 · 문서마다 열쇠 하나</h2>
+    <p>답은 정확히 가는데, <strong>질문</strong>이 문제입니다. WebKit은 "이 프레임에서 왔다"까지만 알려 줍니다. 옛 문서와 새 문서는 프레임도, 출처도, 때로는 주소까지 같습니다.</p>
+    <p>그래서 문서가 시작할 때 <strong>열쇠</strong>를 하나 줍니다. 아무나 맞힐 수 없는 글자이고, 그 문서에만 답으로 건네집니다. 그 뒤로 보내는 모든 말은 열쇠로 시작해야 합니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>페이지가 보내는 것</th><th>호스트의 답</th></tr></thead><tbody>
+      <tr><td><code>moonpool:document-started</code> (한 번)</td><td>번호와 열쇠</td></tr>
+      <tr><td>열쇠만</td><td>"저한테 온 것 있나요?" → 글이 생기면 그때 답함</td></tr>
+      <tr><td>열쇠 + JSON 글</td><td>빈 답. 글은 뜯지 않고 커널로 보냄</td></tr>
+      <tr><td>그 밖의 모든 것</td><td>언제나 같은 거절. 왜인지는 말하지 않음</td></tr>
+    </tbody></table></div>
+    <pre><code>guard let portal, let webView, portal.isActive
+else { return .portalEnded }                                     // 이미 끝난 화면
+guard message.webView === webView else { return .otherWebView }  // 다른 WebView
+guard message.scheme == "moonpool", message.host == portal.identity.id,
+      message.port == 0 else { return .otherOrigin }             // 다른 출처
+guard message.isMainFrame else { return .subframe }              // 안에 끼운 작은 창
+guard let body = message.body as? NSString
+else { return .notPlainText }                                    // 글자가 아님
+// ── 여기까지는 봉투만 봄. 이제야 열쇠를 확인 ──
+guard let document, let text = body.text(after: document.key)
+else { return .unknownSender }</code></pre>
+    <h3>정말 열쇠까지 필요할까?</h3>
+    <p>처음에는 순서만으로 충분해 보였습니다. 옛 문서의 마지막 말, "새 문서가 왔다"는 알림, 새 문서의 첫말이 늘 차례대로 왔으니까요. 그런데 어떤 이동에서는 WebKit이 새 문서에 <strong>다른 프로세스</strong>를 줍니다. 그러면 옛 문서의 마지막 말이 새 문서가 시작한 <em>뒤에</em> 도착합니다. 주소까지 같은 경우도 있었습니다. 열쇠가 없었다면 옛 문서의 말이 새 문서의 말로 처리됐을 것입니다.</p>
+    <div class="callout"><strong>배울 점:</strong> "늘 이 순서로 오더라"는 약속이 아닙니다. 순서가 뒤집히는 경우를 <em>일부러 찾아본 뒤에</em> 설계를 정했습니다.</div>
+  </section>
+
+  <section class="section" id="commit">
+    <h2>5 · 새 문서는 WebKit이 알려 준다</h2>
+    <p>Android에서는 처음 보는 답장 통로가 곧 새 문서였습니다. iOS에서는 <code>didCommit</code>이라는 알림이 그 역할을 합니다. "이 화면의 문서가 바뀌었다"는, 페이지가 흉내 낼 수 없는 신호입니다.</p>
+    <pre><code>public func documentDidCommit(_ url: URL?) {
+    endDocument()                          // 옛 문서는 바로 끝
+    isExpectingDocument = isPackaged(url)  // 패키지의 문서일 때만 하나를 기다림
+}</code></pre>
+    <p>주소는 <strong>알림이 온 그 순간에</strong> 봅니다. 페이지가 스스로 만든 <code>blob:</code> 문서는 출처가 같아도 주소가 달라서 자리를 얻지 못합니다. 그리고 알림 한 번에 시작은 <strong>한 번만</strong> 받아 줍니다.</p>
+    <pre><code>private func start(_ answer: Answer) -&gt; Outcome {
+    guard isExpectingDocument else {
+        endDocument()                      // 누가 말했는지 알 수 없으니 지금 문서도 끝냄
+        return .unexpectedStart
+    }
+    isExpectingDocument = false            // 자리는 하나
+    …                                      // 번호와 열쇠를 답으로 줌
+}</code></pre>
+    <h3>기다리지 않은 시작이 오면?</h3>
+    <p>WebKit이 알려 주지 않는 문서가 있습니다. <code>javascript:</code> 주소로 만든 문서입니다. 그 문서가 "저 시작했어요"라고 하면, 호스트가 알고 있던 문서는 이미 사라졌을 수 있습니다. 그래서 거절만 하지 않고 <strong>지금 문서의 번호도 끝냅니다</strong>. 헷갈리면 닫는 쪽을 고른 것입니다. 이 말을 할 수 있는 것은 그 앱의 페이지뿐이라, 손해를 봐도 자기 자신입니다.</p>
+  </section>
+
+  <section class="section" id="cache">
+    <h2>6 · 되살아난 문서</h2>
+    <p>iPhone에서 뒤로 가기를 하면 옛 문서가 <strong>얼린 그대로</strong> 돌아올 때가 있습니다(페이지 캐시). 변수도, 기다리던 약속도 그대로입니다. 하지만 호스트는 그 문서를 이미 끝냈습니다. 규격(§4.9)은 이렇게 말합니다. <em>되살아난 문서는 옛 클라이언트를 닫은 다음에야 새로 시작할 수 있다.</em></p>
+    <pre><code>addEventListener('pageshow', ({ isTrusted, persisted }) =&gt; {
+  if (isTrusted &amp;&amp; persisted) {  // 브라우저가 보낸 진짜 신호이고, 되살아난 것이면
+    current.end();       // ① 옛 클라이언트를 닫고 (기다리던 약속은 -32008)
+    current = start();   // ② 새 번호와 새 열쇠를 받으러 감
+  }
+}, { capture: true });   // 페이지의 어떤 pageshow 코드보다 먼저</code></pre>
+    <p>미니 앱도 할 일이 하나 있습니다. 되살아났으면 <code>connect()</code>와 <code>initialize()</code>를 다시 불러야 합니다.</p>
+    <pre><code>addEventListener('pageshow', async ({ persisted }) =&gt; {
+  if (persisted) {
+    client = await window.moonpool.connect();   // 새 클라이언트
+    await client.initialize();
+  }
+});</code></pre>
+  </section>
+
+  <section class="section" id="ending">
+    <h2>7 · 끝내는 순서</h2>
+    <ol>
+      <li>함께 끝나는 Portal을 <strong>모두 끝난 상태로 표시</strong>합니다. 이 순간부터 어떤 메시지도 들어오지 못합니다.</li>
+      <li>전용 커널을 끝냅니다.</li>
+      <li>열려 있던 질문을 <strong>거절</strong>합니다. 이 거절이 "끝났다"는 신호라서, 미니 앱이 기다리던 약속은 <code>-32008</code>로 끝납니다.</li>
+      <li>스크립트와 손잡이(handler)를 걷어 내고, 마지막에 WebView를 치웁니다.</li>
+    </ol>
+    <p>호스트 앱이 <code>close()</code>를 잊고 Portal을 그냥 놓아 버려도 같은 순서로 끝납니다. 답하지 않은 질문이 WebView를 붙잡고 있지 않은지도 따로 확인했습니다.</p>
+  </section>
+
+  <section class="section" id="device">
+    <h2>8 · 기기가 가르쳐 준 것</h2>
+    <div class="table-wrap"><table><thead><tr><th>예상</th><th>실제</th></tr></thead><tbody>
+      <tr><td>프레임을 집어서 스크립트를 실행하면 그 문서에 간다</td><td>그 프레임에 <em>지금 있는</em> 문서에서 돎</td></tr>
+      <tr><td>알림을 사이에 두고 옛 문서와 새 문서의 말이 갈린다</td><td>프로세스가 바뀌면 옛 문서의 말이 뒤늦게 섞여 옴</td></tr>
+      <tr><td>안에 끼운 작은 창에는 손잡이가 없다</td><td>모든 프레임에 있음. 격리된(sandbox) 프레임에도 있음. 그래서 봉투를 꼭 봐야 함</td></tr>
+      <tr><td>손잡이를 치우면 오던 메시지는 거절된다</td><td>이미 오던 것에는 WebKit이 <code>undefined</code>로 답함. 어댑터는 이것도 "끝"으로 읽음</td></tr>
+      <tr><td><code>javascript:</code> 주소로 만든 문서도 알려 준다</td><td>알려 주지 않음. 그래서 번호를 받지 못하고, 원래 문서의 번호도 끝남 (Android에서는 새 번호를 받음)</td></tr>
+      <tr><td>빈 화면(<code>about:blank</code>)에서도 <code>crypto.randomUUID()</code>를 쓸 수 있다</td><td>보안 문맥이 아니라서 없음. 시험 코드가 여기서 멈춤</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="review">
+    <h2>9 · 리뷰에서 고친 것</h2>
+    <p>스스로 만든 시험을 모두 통과한 뒤, 라이브러리와 시험을 따로따로 검토했습니다. 검토는 작업 과정을 모르는 <strong>별도 에이전트</strong> 둘이 코드와 규격을 새로 읽고 했습니다. 다만 모델은 만든 쪽과 같아서, 같은 것을 똑같이 놓칠 수 있습니다. 그래서 검토만 믿지 않고 10번처럼 코드를 일부러 망가뜨려 보는 시험도 함께 합니다. 라이브러리에서 나온 것은 <strong>먼저 실패하는 시험으로 다시 일으켜 본 다음</strong> 고쳤습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>찾은 것</th><th>고친 뒤</th></tr></thead><tbody>
+      <tr><td>이미 떠난 페이지가 "저 시작했어요"를 계속 외치면, <code>blob:</code> 문서가 떠 있는 동안 새 번호를 받음. 시작이 온 <em>그때</em> 주소를 봤기 때문</td><td>WebKit이 새 문서를 알려 준 순간에 자리를 만들지 말지 정함 (5번)</td></tr>
+      <tr><td><code>javascript:</code> 문서가 화면을 차지해도 옛 문서의 번호가 살아 있음</td><td>기다리지 않은 시작이 오면 지금 번호도 끝냄</td></tr>
+      <tr><td>페이지가 가짜 <code>pageshow</code>를 만들어 보내면 멀쩡한 클라이언트가 닫히고 <code>connect()</code>가 영원히 기다림</td><td>브라우저가 만든 신호(<code>isTrusted</code>)만 믿음</td></tr>
+      <tr><td>설명서에는 "커널이 매니페스트 전체를 검사한다"고 적혀 있는데, 실제로는 <strong>아무도 하지 않음</strong></td><td>글을 사실대로 고치고, 검사는 T42·T43의 할 일로 적음</td></tr>
+    </tbody></table></div>
+    <h3>거절할 것이 정말 왔는가</h3>
+    <p>떠난 페이지의 말이 늦게 오는 일은 프로세스가 바뀌는 짧은 순간에만 생깁니다. 어떤 때는 하나도 늦지 않습니다. 그러면 "새 번호를 받지 못했다"는 확인은 <em>아무것도 시험하지 않은 것</em>입니다. 그래서 시험은 늦은 말이 나올 때까지 여섯 번까지 되풀이하고, 하나도 없으면 스스로 떨어집니다.</p>
+    <pre><code>while !isLate, rounds.count &lt; 6 {
+    …                                   // 시작을 계속 외치는 페이지를 blob: 문서로 바꿈
+    isLate = ["text \(left)", "start"].contains { relay.phases.last?.messages[$0] != nil }
+}
+// 검증기: 늦게 온 것이 0개면 통과가 아니라 실패
+require(late &gt; 0, …)</code></pre>
+    <p>마지막 두 번의 수집에서는 떠난 페이지의 시작 말이 80번씩 뒤늦게 왔고, 모두 거절됐습니다.</p>
+    <h3>가끔만 떨어지는 시험</h3>
+    <p>마지막 수집에서 검사 하나가 떨어졌습니다. 다시 돌리면 통과할 것 같았지만, 그냥 다시 돌리지 않았습니다. 기록을 보니 호스트는 번호를 <em>주었는데</em> 페이지에는 아직 닿지 않은 순간에 시험이 페이지를 읽었습니다. 컴퓨터가 바쁠 때만 생기는 일입니다. 그래서 답을 일부러 0.4초 늦춰 봤더니 <strong>같은 검사가 다시 떨어졌습니다</strong>. 원인이 맞다는 뜻입니다. 시험이 답을 기다리도록 고치자, 답이 그만큼 늦어도 모두 통과합니다.</p>
+    <div class="callout"><strong>배울 점:</strong> 가끔 떨어지는 시험은 다시 돌려서 넘기지 말고, <em>늘 떨어지는 조건</em>부터 찾으세요. 그리고 "거절했다"를 확인하려면 거절할 것이 <em>정말 왔는지</em>부터 확인해야 합니다.</div>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>10 · 검증한 것과 남은 것</h2>
+    <p>전용 시뮬레이터(iOS 26.4.1)에서 앱을 새로 깔고 한 번, 데이터를 남긴 채 한 번 수집했습니다. 검사 823개가 모두 통과했습니다. 라이브러리를 70가지, 어댑터를 52가지로 일부러 망가뜨려 보니, 밖에서 차이가 보이지 않는 두 가지를 빼고 모두 시험이 알아챘습니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>페이지가 보낸 글자 65,536가지와 호스트가 보낸 유니코드 글자 전부가 그대로 감. 4MiB짜리 글과 1,000개의 순서도 양쪽 모두 그대로</li>
+        <li>Android와 같은 문제지에 글자 하나까지 같은 답 (T34·T36의 벡터)</li>
+        <li>WebView·출처·프레임·종류·열쇠 가운데 하나만 달라도 거절됨</li>
+        <li>새로고침, 링크, 폼, 뒤로 가기마다 새 번호. 프로세스가 바뀌어 뒤늦게 온 옛 말은 버려짐</li>
+        <li>되살아난 문서는 옛 클라이언트가 먼저 닫히고 새로 시작함</li>
+        <li>끝나면 기다리던 약속이 <code>-32008</code>로 끝나고, WebView도 커널도 남지 않음</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li><strong>다른 주소로 이동하는 것 막기 (T45).</strong> 그전까지 이 다리는 시험용 앱에서만 씀 (SPEC §9.2)</li>
+        <li><strong>매니페스트 전체 검사 (T42·T43).</strong> 지금은 <code>id</code>·<code>entry</code>·버전만 봄. 모르는 권한 이름은 아직 거절되지 않음</li>
+        <li>진짜 기능을 부르는 일 (T43). 부르기 직전에 문서를 한 번 더 확인해야 함</li>
+        <li>웹 프로세스가 죽거나 앱이 뒤로 갔을 때 (T47), 글의 크기와 개수 제한 (T53)</li>
+        <li>다른 iOS 버전과 실제 iPhone. iOS 27에서는 T45 전에 따로 확인할 것이 있음</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/ios-guest-bridge-verification.md">영문 검증 기록</a> · <a href="../native/ios/README.md">IG01–IG18 기준과 실행법</a> · <a href="../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md">ADR 0044 (승인)</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T42 · T43</div><h3>다리 위로 진짜 기능을 →</h3><p>두 플랫폼에 같은 다리가 놓였습니다. 이제 프로필과 저장소를 실제로 불러 볼 차례입니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="57-android-guest-bridge.html">이전 Android 다리</a><br>근거: T41 두 번의 시뮬레이터 수집, 심은 결함, 별도 에이전트의 리뷰, Node에서 돌린 어댑터 시험.</footer>
+</main>
+</body>
+</html>
