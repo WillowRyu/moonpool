@@ -18,6 +18,12 @@ struct ScenarioFailure: Error {
     let detail: String
 }
 
+private extension PortalHostRuntime {
+    nonisolated func deliver(_ text: String, from documentGeneration: String) -> String {
+        deliverVerifiedGuestText(documentGeneration: documentGeneration, text: text as NSString).rawValue
+    }
+}
+
 /// A value that one thread completes once and others wait for.
 final class Future<Value: Sendable>: Sendable {
     private let value = OSAllocatedUnfairLock<Value?>(initialState: nil)
@@ -45,19 +51,17 @@ final class Future<Value: Sendable>: Sendable {
 }
 
 /**
- * Collects one runtime's events and where each callback ran. With
- * `retireOnFirstText`, it retires the runtime from inside its first host-text
- * callback (I10), after holding the runtime's queue for `holdSeconds` so the
- * remaining deliveries are already queued behind it.
+ * Collects one runtime's events and where each callback ran. `onFirstText` runs
+ * inside the first host-text callback (I10 and I13), after the runtime's queue was
+ * held for `holdSeconds`, so the remaining deliveries are already queued behind it.
  */
 final class Recorder: PortalHostListener {
     private struct State: Sendable {
         var texts: [String] = []
+        var generations: [String] = []
         var queues: [String] = []
         var mainThreadCallbacks = 0
         var foreignQueueCallbacks = 0
-        var retiredFromCallback = false
-        var textsAfterRetiring = 0
     }
 
     /// The load check text, or nil if the runtime retired first.
@@ -65,12 +69,12 @@ final class Recorder: PortalHostListener {
     /// Whether configuration succeeded before the runtime retired.
     let configured = Future<Bool>()
     let retired = Future<PortalHostRuntime.RetireCause>()
-    private let retireOnFirstText: Bool
+    private let onFirstText: (@Sendable (PortalHostRuntime) -> Void)?
     private let state = OSAllocatedUnfairLock(initialState: State())
     private let textArrived = DispatchSemaphore(value: 0)
 
-    init(retireOnFirstText: Bool = false) {
-        self.retireOnFirstText = retireOnFirstText
+    init(onFirstText: (@Sendable (PortalHostRuntime) -> Void)? = nil) {
+        self.onFirstText = onFirstText
     }
 
     private func observe(_ runtime: PortalHostRuntime) {
@@ -93,18 +97,17 @@ final class Recorder: PortalHostListener {
         configured.complete(true)
     }
 
-    func portalHostRuntime(_ runtime: PortalHostRuntime, didEmit text: String) {
+    func portalHostRuntime(_ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String) {
         observe(runtime)
         let first = state.withLock { state -> Bool in
-            if state.retiredFromCallback { state.textsAfterRetiring += 1 }
             state.texts.append(text)
+            state.generations.append(documentGeneration)
             return state.texts.count == 1
         }
         textArrived.signal()
-        if retireOnFirstText, first {
+        if first, let onFirstText {
             Thread.sleep(forTimeInterval: holdSeconds)
-            state.withLock { $0.retiredFromCallback = true }
-            runtime.retire()
+            onFirstText(runtime)
         }
     }
 
@@ -116,9 +119,9 @@ final class Recorder: PortalHostListener {
         configured.complete(false)
     }
 
-    var textsAfterRetiring: Int { state.withLock { $0.textsAfterRetiring } }
-
     var texts: [String] { state.withLock { $0.texts } }
+
+    var generations: [String] { state.withLock { $0.generations } }
 
     /// Waits for `count` texts, then a quiet period that would expose extras.
     func awaitTexts(_ count: Int) throws -> [String] {
@@ -143,7 +146,8 @@ final class Recorder: PortalHostListener {
 }
 
 /**
- * The vectors T36 retained. A separate scratch context reads them, because
+ * The vectors T36 retained, with those for a second document. A separate scratch
+ * context reads them, because
  * config B holds an unpaired surrogate that a Swift string cannot represent:
  * `JSON.stringify` turns the config back into text that escapes it, exactly as
  * Node does.
@@ -152,10 +156,11 @@ final class Vectors {
     private let context = JSContext()!
 
     init() throws {
-        let url = Bundle.main.bundleURL.appendingPathComponent("t36-vectors.json")
-        let text = try String(contentsOf: url, encoding: .utf8)
-        context.setObject(text, forKeyedSubscript: "vectorText" as NSString)
-        _ = context.evaluateScript("var vectors = JSON.parse(vectorText);")
+        let texts = try ["t36-documents.json", "t36-vectors.json"].map { name in
+            try String(contentsOf: Bundle.main.bundleURL.appendingPathComponent(name), encoding: .utf8)
+        }
+        context.setObject(texts, forKeyedSubscript: "vectorTexts" as NSString)
+        _ = context.evaluateScript("var vectors = Object.assign({}, ...vectorTexts.map((text) => JSON.parse(text)));")
         if context.exception != nil { throw ScenarioFailure(detail: "unreadable vectors") }
     }
 
@@ -163,9 +168,12 @@ final class Vectors {
         context.evaluateScript(expression)!.toString()
     }
 
+    /// The generation of a runtime's first document.
     var documentGeneration: String { string("vectors.documentGeneration") }
-    var invalidDocumentGeneration: String { string("vectors.invalidDocumentGeneration") }
     var beforeConfiguration: String { string("vectors.beforeConfiguration") }
+
+    /// A configuration for the browser's profile, which the native kernel refuses.
+    var otherProfile: String { string("JSON.stringify(vectors.otherProfile)") }
 
     func config(_ key: String) -> String { string("JSON.stringify(vectors.configs.\(key))") }
 
@@ -181,12 +189,12 @@ final class Vectors {
 /// The T37 scenarios. They use only the library's public API.
 final class Scenario {
     private let run: String
-    private let device: DeviceDescription
+    private let device: [String: String]
     private let show: @Sendable (String) -> Void
     private var report: [String: Any] = [:]
     private var stage = "start"
 
-    init(run: String, device: DeviceDescription, show: @escaping @Sendable (String) -> Void) {
+    init(run: String, device: [String: String], show: @escaping @Sendable (String) -> Void) {
         self.run = run
         self.device = device
         self.show = show
@@ -196,9 +204,7 @@ final class Scenario {
         do {
             report["platform"] = "ios"
             report["engine"] = "JavaScriptCore"
-            report["os"] = device.os
-            report["model"] = device.model
-            report["deviceName"] = device.deviceName
+            report["device"] = device
             stage = "vectors"
             let vectors = try Vectors()
             stage = "connect"
@@ -215,8 +221,12 @@ final class Scenario {
             report["secondConnection"] = describe(MoonpoolHostEngine.connect())
             stage = "runtimes A and B"
             try runAandB(engine, vectors)
-            stage = "invalid generation"
-            report["invalidGeneration"] = try invalidGeneration(engine, vectors)
+            stage = "unusable configuration"
+            report["unusableConfiguration"] = try unusableConfiguration(engine, vectors)
+            stage = "unusable change"
+            report["unusableChange"] = try unusableChange(engine, vectors)
+            stage = "replacement"
+            report["replacement"] = try replacement(engine, vectors)
             stage = "cycles"
             var cycles: [[String: Any]] = []
             for _ in 0..<cycleCount {
@@ -273,15 +283,18 @@ final class Scenario {
         return runtime
     }
 
-    private func configure(_ runtime: PortalHostRuntime, _ recorder: Recorder, _ config: String, _ vectors: Vectors) throws {
-        try runtime.configure(config: config, documentGeneration: vectors.documentGeneration)
+    /// Configures the runtime and admits its first document, whose generation it returns.
+    @discardableResult
+    private func configure(_ runtime: PortalHostRuntime, _ recorder: Recorder, _ config: String) throws -> String? {
+        try runtime.configure(config: config)
         guard try recorder.configured.wait("configuration") else {
             throw ScenarioFailure(detail: "configuration failed: \(runtime.failure ?? "unknown")")
         }
+        return runtime.admitDocument()
     }
 
-    private func deliver(_ runtime: PortalHostRuntime, _ inputs: [String]) -> [String] {
-        inputs.map { runtime.deliverVerifiedGuestText($0).rawValue }
+    private func deliver(_ runtime: PortalHostRuntime, _ inputs: [String], from generation: String = "1") -> [String] {
+        inputs.map { runtime.deliver($0, from: generation) }
     }
 
     private func readState(_ runtime: PortalHostRuntime) throws -> Any {
@@ -306,14 +319,17 @@ final class Scenario {
         entry["counters"] = [
             "refusedBeforeConfiguration": counters.refusedBeforeConfiguration,
             "droppedAfterRetirement": counters.droppedAfterRetirement,
+            "staleGuestTexts": counters.staleGuestTexts,
             "receiveEvaluations": counters.receiveEvaluations,
             "hostTexts": counters.hostTexts,
+            "staleHostTexts": counters.staleHostTexts,
             "lateTextsDropped": counters.lateTextsDropped,
         ]
         entry["release"] = runtime.release.map {
             ["context": $0.context, "virtualMachine": $0.virtualMachine] as Any
         } ?? NSNull()
         entry["texts"] = recorder.texts
+        entry["textGenerations"] = recorder.generations
         entry["callbacks"] = recorder.threadReport()
     }
 
@@ -337,12 +353,13 @@ final class Scenario {
         let loadText = try aRecorder.loaded.wait("load")!
         aEntry["loadCheck"] = try JSONSerialization.jsonObject(with: Data(loadText.utf8))
         aEntry["stateBeforeConfiguration"] = try readState(a!)
-        aEntry["beforeConfiguration"] = a!.deliverVerifiedGuestText(vectors.beforeConfiguration).rawValue
+        aEntry["admissionBeforeConfiguration"] = a!.admitDocument() ?? NSNull()
+        aEntry["beforeConfiguration"] = a!.deliver(vectors.beforeConfiguration, from: vectors.documentGeneration)
         Thread.sleep(forTimeInterval: quietSeconds)
         aEntry["receiveEvaluationsBeforeConfiguration"] = a!.counters.receiveEvaluations
         aEntry["textsBeforeConfiguration"] = aRecorder.texts.count
         stage = "A configure"
-        try configure(a!, aRecorder, vectors.config("a"), vectors)
+        aEntry["admitted"] = try configure(a!, aRecorder, vectors.config("a"))
         stage = "A vectors"
         aEntry["deliveries"] = deliver(a!, vectors.inputs("a"))
         _ = try aRecorder.awaitTexts(vectors.outputCount("a"))
@@ -352,13 +369,14 @@ final class Scenario {
         let bRecorder = Recorder()
         var b: PortalHostRuntime? = try start(engine, bRecorder)
         var bEntry: [String: Any] = [:]
-        try configure(b!, bRecorder, vectors.config("b"), vectors)
+        try configure(b!, bRecorder, vectors.config("b"))
         bEntry["deliveries"] = deliver(b!, vectors.inputs("b"))
         _ = try bRecorder.awaitTexts(vectors.outputCount("b"))
 
         stage = "A retirement"
         try retire(a!, aRecorder, &aEntry)
-        aEntry["afterRetirement"] = a!.deliverVerifiedGuestText(vectors.inputs("a")[1]).rawValue
+        aEntry["afterRetirement"] = a!.deliver(vectors.inputs("a")[1], from: vectors.documentGeneration)
+        aEntry["admissionAfterRetirement"] = a!.admitDocument() ?? NSNull()
         aEntry["stateAfterRetirement"] = try readState(a!)
 
         bEntry["deliveriesAfterARetired"] = deliver(b!, vectors.inputs("bAfterARetired"))
@@ -373,19 +391,90 @@ final class Scenario {
         report["b"] = bEntry
     }
 
-    /// I07: a generation the kernel rejects retires the runtime.
-    private func invalidGeneration(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
+    /// I07: a configuration the kernel rejects retires the runtime before any document.
+    private func unusableConfiguration(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
         let recorder = Recorder()
         var runtime: PortalHostRuntime? = try start(engine, recorder)
         var entry: [String: Any] = [:]
-        try runtime!.configure(config: vectors.config("a"), documentGeneration: vectors.invalidDocumentGeneration)
+        try runtime!.configure(config: vectors.otherProfile)
         entry["retireCause"] = try recorder.retired.wait("retirement").rawValue
         entry["terminated"] = runtime!.awaitTermination(timeout: .now() + waitSeconds)
         entry["configured"] = try recorder.configured.wait("configuration result")
-        entry["afterFailure"] = runtime!.deliverVerifiedGuestText(vectors.inputs("a")[0]).rawValue
+        entry["afterFailure"] = runtime!.deliver(vectors.inputs("a")[0], from: vectors.documentGeneration)
         finish(runtime!, recorder, &entry)
         entry["released"] = released(&runtime)
         return entry
+    }
+
+    /// I14: an environment change before configuration, and one the kernel does not know.
+    private func unusableChange(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
+        let recorder = Recorder()
+        var runtime: PortalHostRuntime? = try start(engine, recorder)
+        var entry: [String: Any] = [:]
+        do {
+            try runtime!.notifyEnvironment(changes: #"{"locale":"en-GB"}"#)
+            entry["beforeConfiguration"] = "accepted"
+        } catch {
+            entry["beforeConfiguration"] = String(describing: error)
+        }
+        try runtime!.configure(config: vectors.config("a"))
+        entry["configured"] = try recorder.configured.wait("configuration")
+        // Without a document nothing is sent, but the change would be in every later handshake.
+        try runtime!.notifyEnvironment(changes: #"{"colorScheme":"blue"}"#)
+        entry["retireCause"] = try recorder.retired.wait("retirement").rawValue
+        entry["terminated"] = runtime!.awaitTermination(timeout: .now() + waitSeconds)
+        finish(runtime!, recorder, &entry)
+        entry["released"] = released(&runtime)
+        return entry
+    }
+
+    /// I13: replaces the document inside its first host-text callback. By then its
+    /// other guest texts wait in the runtime's queue; one more joins them before the
+    /// admission, and one comes after it.
+    private func replacement(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
+        let first = vectors.documentGeneration
+        let late = vectors.inputs("a").last!
+        let replaced = Future<[String: String]>()
+        let recorder = Recorder { runtime in
+            let queuedBefore = runtime.deliver(late, from: first)
+            let second = runtime.admitDocument()
+            replaced.complete([
+                "queuedBefore": queuedBefore,
+                "second": second ?? "none",
+                "sentAfter": runtime.deliver(late, from: first),
+            ])
+        }
+        var runtime: PortalHostRuntime? = try start(engine, recorder)
+        var entry: [String: Any] = [:]
+        entry["first"] = try configure(runtime!, recorder, vectors.config("a"))
+        entry["deliveries"] = deliver(runtime!, vectors.inputs("a"))
+        entry["replacing"] = try replaced.wait("the second document")
+        entry["stateOfSecond"] = try readState(runtime!)
+        entry["secondDeliveries"] = deliver(runtime!, vectors.inputs("secondDocument"), from: "2")
+        _ = try recorder.awaitTexts(1 + vectors.outputCount("secondDocument"))
+        entry["whileEvaluating"] = try replaceWhileEvaluating(runtime!)
+        runtime!.endDocument()
+        entry["sentToEnded"] = runtime!.deliver(vectors.inputs("secondDocument").last!, from: "3")
+        entry["stateAfterEnd"] = try readState(runtime!)
+        try retire(runtime!, recorder, &entry)
+        finish(runtime!, recorder, &entry)
+        entry["released"] = released(&runtime)
+        return entry
+    }
+
+    /// I13: replaces the second document while its last text, one of 4 MiB, is evaluated.
+    private func replaceWhileEvaluating(_ runtime: PortalHostRuntime) throws -> [String: Any] {
+        let padding = String(repeating: "x", count: 4 << 20)
+        let slow = #"{"jsonrpc":"2.0","id":9,"method":"portal.ping","documentGeneration":"2","params":{"padding":"\#(padding)"}}"#
+        let before = runtime.counters.receiveEvaluations
+        let sent = runtime.deliver(slow, from: "2")
+        let deadline = ContinuousClock.now + .seconds(waitSeconds)
+        while runtime.counters.receiveEvaluations == before {
+            guard ContinuousClock.now < deadline else { throw ScenarioFailure(detail: "timed out waiting for the evaluation") }
+        }
+        let third = runtime.admitDocument() ?? "none"
+        // The runtime answers this after the evaluation.
+        return ["sent": sent, "third": third, "state": try readState(runtime)]
     }
 
     /// I11: a fresh runtime accepts request id 1 again, and is freed after.
@@ -393,7 +482,7 @@ final class Scenario {
         let recorder = Recorder()
         var runtime: PortalHostRuntime? = try start(engine, recorder)
         var entry: [String: Any] = [:]
-        try configure(runtime!, recorder, vectors.config("a"), vectors)
+        try configure(runtime!, recorder, vectors.config("a"))
         entry["deliveries"] = deliver(runtime!, vectors.inputs("cycle"))
         _ = try recorder.awaitTexts(vectors.outputCount("cycle"))
         try retire(runtime!, recorder, &entry)
@@ -405,14 +494,13 @@ final class Scenario {
     /// I10: retiring inside the first host-text callback, with the other
     /// vector deliveries queued, lets no later host text reach the listener.
     private func retireWhileBusy(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
-        let recorder = Recorder(retireOnFirstText: true)
+        let recorder = Recorder { $0.retire() }
         var runtime: PortalHostRuntime? = try start(engine, recorder)
-        try configure(runtime!, recorder, vectors.config("a"), vectors)
+        try configure(runtime!, recorder, vectors.config("a"))
         var entry: [String: Any] = ["deliveries": deliver(runtime!, vectors.inputs("a"))]
         entry["retireCause"] = try recorder.retired.wait("retirement").rawValue
         entry["terminated"] = runtime!.awaitTermination(timeout: .now() + waitSeconds)
         Thread.sleep(forTimeInterval: quietSeconds)
-        entry["textsAfterRetiring"] = recorder.textsAfterRetiring
         finish(runtime!, recorder, &entry)
         entry["released"] = released(&runtime)
         return entry
@@ -423,8 +511,8 @@ final class Scenario {
     private func closeEngine(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
         let liveRecorder = Recorder()
         var live: PortalHostRuntime? = try start(engine, liveRecorder)
-        try configure(live!, liveRecorder, vectors.config("a"), vectors)
-        _ = live!.deliverVerifiedGuestText(vectors.inputs("a")[0])
+        try configure(live!, liveRecorder, vectors.config("a"))
+        _ = live!.deliver(vectors.inputs("a")[0], from: vectors.documentGeneration)
         _ = try liveRecorder.awaitTexts(1)
         let closed = Future<String>()
         engine.close { closed.complete(currentQueueLabel()) }

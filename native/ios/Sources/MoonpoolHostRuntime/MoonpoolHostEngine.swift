@@ -97,6 +97,11 @@ public final class MoonpoolHostEngine: Sendable {
         return runtime
     }
 
+    /// For verification: the runtimes that have not finished retiring.
+    public var liveRuntimeCount: Int {
+        state.withLock { $0.runtimes.count }
+    }
+
     /// Called by each runtime as the last step of its retirement.
     private func forget(_ runtime: PortalHostRuntime) {
         let last = state.withLock { state -> Bool in

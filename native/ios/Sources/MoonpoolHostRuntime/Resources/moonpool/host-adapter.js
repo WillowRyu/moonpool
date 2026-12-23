@@ -47,47 +47,55 @@
   });
 
   let phase = 'loaded';
-  let endpoint = null;
+  /** What the kernel is told about the host. Every endpoint reads this one object. */
+  let config = null;
+  /** An endpoint that is never active, for what the kernel has to check without a document. */
+  let idle = null;
   // The Swift block that receives host text. Only this closure holds it.
   let sink = null;
+  /** The admitted guest document: its generation and its own kernel endpoint. */
+  let current = null;
+
+  const createEndpoint = (binding) =>
+    root.MoonpoolNativeHost.createNativeHostEndpoint(config, binding);
+
+  /** SPEC §5.2: the generation ends before its endpoint is cleaned up. */
+  function endDocument() {
+    const ending = current;
+    current = null;
+    ending?.endpoint?.close();
+    return 'ended';
+  }
 
   function retire() {
-    if (phase === 'retired') {
-      return;
-    }
     phase = 'retired';
     sink = null;
-    const closing = endpoint;
-    endpoint = null;
-    if (closing !== null) {
-      closing.close();
-    }
+    config = null;
+    idle = null;
+    endDocument();
   }
 
   /**
    * Swift strings cannot hold an unpaired surrogate, so a text that is not
    * well-formed would change on its way out. Send no text, tell Swift with an
-   * empty call, and retire. JSON host text escapes such units, so the shared
+   * empty one, and retire. JSON host text escapes such units, so the shared
    * kernel never takes this path.
    */
-  function send(text) {
-    if (phase !== 'configured') {
-      return;
-    }
+  function send(documentGeneration, text) {
     const target = sink;
     if (typeof text === 'string' && isWellFormed.call(text)) {
-      target(text);
+      target(documentGeneration, text);
       return;
     }
     retire();
-    target(undefined);
+    target(documentGeneration, undefined);
   }
 
   /**
-   * I06: no endpoint, and so no guest authority, exists before this returns.
+   * I06: no document, and so no guest authority, exists before one is admitted.
    * Swift passes the sink block here; host text leaves only through it.
    */
-  function configure(configText, documentGeneration, nativeSink) {
+  function configure(text, nativeSink) {
     if (phase === 'retired') {
       throw new Error('runtime is retired');
     }
@@ -98,35 +106,92 @@
       if (typeof nativeSink !== 'function') {
         throw new TypeError('configure requires a native sink function');
       }
-      const config = JSON.parse(configText);
+      config = JSON.parse(text);
+      // I07: a configuration that the kernel refuses fails here, before the host
+      // loads any guest. The kernel does not parse the manifest yet (T43).
+      idle = createEndpoint({ documentGeneration: '1', isActive: () => false, sendText() {} });
       sink = nativeSink;
       phase = 'configured';
-      endpoint = root.MoonpoolNativeHost.createNativeHostEndpoint(config, {
-        documentGeneration,
-        isActive: () => phase === 'configured',
-        sendText: send,
-      });
     } catch (error) {
-      // I07: a configuration failure is terminal for this runtime.
+      // A configuration failure is terminal for this runtime.
       retire();
       throw error;
     }
     return 'configured';
   }
 
-  function receive(text) {
-    if (phase === 'retired') {
-      return 'retired';
-    }
+  /** Why a call for this generation has no effect, or null if it is the current document's. */
+  function refusal(documentGeneration) {
     if (phase !== 'configured') {
-      return 'refused';
+      return phase === 'retired' ? 'retired' : 'refused';
     }
-    endpoint.receiveVerifiedText(text);
-    return 'delivered';
+    return current?.documentGeneration === documentGeneration ? null : 'stale';
+  }
+
+  /** I13: ends the previous document, then starts the next one uninitialized. */
+  function admitDocument(documentGeneration) {
+    if (phase !== 'configured') {
+      return refusal(documentGeneration);
+    }
+    endDocument();
+    const admitted = { documentGeneration, endpoint: null };
+    const isActive = () => current === admitted;
+    current = admitted;
+    try {
+      admitted.endpoint = createEndpoint({
+        documentGeneration,
+        isActive,
+        sendText(text) {
+          if (isActive()) {
+            send(documentGeneration, text);
+          }
+        },
+      });
+    } catch (error) {
+      retire();
+      throw error;
+    }
+    return 'admitted';
+  }
+
+  function receive(documentGeneration, text) {
+    const refused = refusal(documentGeneration);
+    if (refused === null) {
+      current.endpoint.receiveVerifiedText(text);
+    }
+    return refused ?? 'delivered';
+  }
+
+  /** SPEC §6.4: the kernel sends nothing until the document is initialized. */
+  async function notifyLifecycle(documentGeneration, state) {
+    const refused = refusal(documentGeneration);
+    if (refused === null) {
+      await current.endpoint.notifyLifecycle(state);
+    }
+    return refused ?? 'notified';
+  }
+
+  /**
+   * SPEC §6.4: the environment is the Portal's, not a document's. The current
+   * document hears of the change, and every later handshake answers it.
+   */
+  async function notifyEnvironment(changesText) {
+    if (phase !== 'configured') {
+      return refusal();
+    }
+    const changes = JSON.parse(changesText);
+    await (current?.endpoint ?? idle).notifyEnvironmentChanged(changes);
+    config.environment = { ...config.environment, ...changes };
+    return 'notified';
   }
 
   function state() {
-    return JSON.stringify({ phase, endpoint: endpoint !== null, sink: sink !== null, diagnostics });
+    return JSON.stringify({
+      phase,
+      document: current?.documentGeneration ?? null,
+      sink: sink !== null,
+      diagnostics,
+    });
   }
 
   /** I05: run once after the host bundle, before configuration. */
@@ -155,6 +220,16 @@
   }
 
   Object.defineProperty(root, '__moonpoolIosHost', {
-    value: Object.freeze({ configure, receive, retire, state, loadCheck }),
+    value: Object.freeze({
+      configure,
+      admitDocument,
+      endDocument,
+      receive,
+      notifyLifecycle,
+      notifyEnvironment,
+      retire,
+      state,
+      loadCheck,
+    }),
   });
 })();

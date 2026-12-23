@@ -4,19 +4,17 @@ Usage: python3 native/ios/verify_t37.py [results-directory]
 Run `pnpm run build:native` first: I01 compares the packaged bundle with it.
 """
 from pathlib import Path
-import hashlib
 import json
 import sys
 
-ROOT = Path(__file__).resolve().parent
-WORKSPACE = ROOT.parents[1]
+from build import HOST_SCRIPTS, ROOT, VECTORS as VECTOR_FILES, source_files
+from simulator import evidence
+
 ANDROID = ROOT.parent / 'android'
-VECTORS_PATH = ANDROID / 'reference-app/src/main/assets/t36-vectors.json'
-VECTORS = json.loads(VECTORS_PATH.read_text())
+VECTORS = {key: value for path in VECTOR_FILES.values() for key, value in json.loads(path.read_text()).items()}
 PRIMITIVES = ['queueMicrotask', 'setTimeout', 'clearTimeout', 'console', 'TextEncoder',
               'structuredClone', 'window', 'document', 'android']
 CYCLES = 5
-RESOURCE_BUNDLE = 'MoonpoolHostRuntime_MoonpoolHostRuntime.bundle'
 RELEASED = {'context': True, 'virtualMachine': True}
 checks = 0
 
@@ -28,12 +26,18 @@ def require(condition, label):
     checks += 1
 
 
-def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def outputs(key):
     return [text for vector in VECTORS[key] for text in vector['outputs']]
+
+
+def configured(document):
+    """What the context itself says of a configured runtime that serves this document."""
+    return {'phase': 'configured', 'document': document, 'sink': True, 'diagnostics': 1}
+
+
+def texts_with_generation(entry, label):
+    require(entry['textGenerations'] == [json.loads(text)['documentGeneration'] for text in entry['texts']],
+            label + ' every host text came with its own generation')
 
 
 def callbacks_on_own_queue(entry, label):
@@ -59,21 +63,10 @@ def retired_cleanly(entry, label):
 
 
 def verify(report, context):
-    require(report.get('complete') is True and 'error' not in report, context + ' completed')
     require(report.get('run') == context, context + ' report is from the named run')
-    meta = report['buildMetadata']
-
-    # I01: the packaged bundle is the shared T35 artifact, byte for byte.
-    packaged = meta['packaged']
-    require(packaged[f'{RESOURCE_BUNDLE}/moonpool/host.js'] ==
-            sha256(WORKSPACE / 'native-runtime/dist/host/host.js'), context + ' I01 host bundle')
-    require(packaged[f'{RESOURCE_BUNDLE}/moonpool/host-adapter.js'] ==
-            sha256(ROOT / 'Sources/MoonpoolHostRuntime/Resources/moonpool/host-adapter.js'),
-            context + ' I01 adapter')
-    require(packaged['t36-vectors.json'] == sha256(VECTORS_PATH), context + ' I01 shared vectors')
-    for name, digest in meta['sources'].items():
-        require(sha256(ROOT / name) == digest, context + ' I01 source ' + name)
-    require(meta['warnings'] == {'library': [], 'app': []}, context + ' I01 Swift 6 build without warnings')
+    # I01: among other things, the packaged bundle is the shared T35 artifact, byte for byte.
+    for name, passed in evidence(report, HOST_SCRIPTS | VECTOR_FILES, source_files()).items():
+        require(passed, f'{context} I01 {name}')
 
     # I02/I03: one engine per process; no feature negotiation on iOS.
     require(report['connection'] == {'result': 'connected'}, context + ' I02 connected')
@@ -90,28 +83,36 @@ def verify(report, context):
     require(check['microtask'] == {'order': [1, 2, 3], 'capturedDiagnostics': 1},
             context + ' I05 microtask order and host-only diagnostic, settled within the call')
     require(a['stateBeforeConfiguration'] ==
-            {'phase': 'loaded', 'endpoint': False, 'sink': False, 'diagnostics': 1},
-            context + ' I05 no endpoint after loading')
+            {'phase': 'loaded', 'document': None, 'sink': False, 'diagnostics': 1},
+            context + ' I05 no document after loading')
 
     # I06: no guest authority before configuration.
+    require(a['admissionBeforeConfiguration'] is None, context + ' I06 no document admitted')
     require(a['beforeConfiguration'] == 'REFUSED_NOT_CONFIGURED', context + ' I06 refused')
     require(a['receiveEvaluationsBeforeConfiguration'] == 0 and a['textsBeforeConfiguration'] == 0,
             context + ' I06 nothing evaluated or emitted')
     require(a['counters']['refusedBeforeConfiguration'] == 1, context + ' I06 refusal counted')
 
-    # I07: an invalid generation retires the runtime.
-    bad = report['invalidGeneration']
+    # I07: a configuration the kernel cannot use retires the runtime.
+    bad = report['unusableConfiguration']
     require(bad['retireCause'] == 'CONFIGURE_FAILED' and bad['configured'] is False
             and bad['failure'] == 'TypeError', context + ' I07 configuration failed')
     require(bad['afterFailure'] == 'DROPPED_RETIRED' and bad['texts'] == [], context + ' I07 terminal')
     closed_quietly(bad, context + ' I07')
 
+    # I14: the environment changes only after configuration, and only as the kernel knows it.
+    change = report['unusableChange']
+    require(change['beforeConfiguration'] == 'notConfigured' and change['configured'] is True,
+            context + ' I14 no change before configuration')
+    require(change['retireCause'] == 'NOTIFICATION_FAILED' and change['failure'] == 'TypeError'
+            and change['texts'] == [], context + ' I14 a change the kernel refuses is terminal')
+    closed_quietly(change, context + ' I14')
+
     # I08: exact outputs, including the silent wrong-generation frame.
+    require(a['admitted'] == VECTORS['documentGeneration'], context + ' I08 first document')
     require(a['deliveries'] == ['QUEUED'] * len(VECTORS['a']), context + ' I08 deliveries queued')
     require(a['texts'] == outputs('a'), context + ' I08 exact vector outputs')
-    require(a['stateAfterVectors'] ==
-            {'phase': 'configured', 'endpoint': True, 'sink': True, 'diagnostics': 1},
-            context + ' I08 configured state')
+    require(a['stateAfterVectors'] == configured('1'), context + ' I08 configured state')
     require(a['counters']['receiveEvaluations'] == len(VECTORS['a'])
             and a['counters']['hostTexts'] == len(outputs('a')), context + ' I08 counts')
 
@@ -133,14 +134,15 @@ def verify(report, context):
     retired_cleanly(b, context + ' I10 B')
     require(a['afterRetirement'] == 'DROPPED_RETIRED' and a['stateAfterRetirement'] is None,
             context + ' I10 delivery dropped and state unavailable')
+    require(a['admissionAfterRetirement'] is None, context + ' I10 no document admitted')
     require(a['counters']['droppedAfterRetirement'] >= 1, context + ' I10 drop counted')
     busy = report['retireWhileBusy']
     counters = busy['counters']
     require(busy['retireCause'] == 'REQUESTED' and busy['failure'] is None, context + ' I10 busy retired on request')
     closed_quietly(busy, context + ' I10 busy')
     require(busy['deliveries'] == ['QUEUED'] * len(VECTORS['a']), context + ' I10 busy deliveries queued')
-    require(busy['texts'] == outputs('a')[:1] and busy['textsAfterRetiring'] == 0
-            and counters['hostTexts'] == 1, context + ' I10 no host text after retiring')
+    require(busy['texts'] == outputs('a')[:1] and counters['hostTexts'] == 1,
+            context + ' I10 no host text after retiring')
     # JavaScriptCore answers within the evaluating call, so the first output
     # reached the listener before the second delivery was evaluated. Every
     # delivery queued behind the callback is dropped without evaluation.
@@ -152,19 +154,43 @@ def verify(report, context):
     cycles = report['cycles']
     require(len(cycles) == CYCLES, context + ' I11 cycle count')
     ids = [cycle['runtimeId'] for cycle in cycles]
-    require(ids == sorted(set(ids)) and ids[0] > bad['runtimeId'], context + ' I11 new runtime each time')
+    require(ids == sorted(set(ids)) and ids[0] > change['runtimeId'] > bad['runtimeId'],
+            context + ' I11 new runtime each time')
     for index, cycle in enumerate(cycles):
         label = f'{context} I11 cycle {index + 1}'
         require(cycle['deliveries'] == ['QUEUED'] * len(VECTORS['cycle']), label + ' deliveries queued')
         require(cycle['texts'] == outputs('cycle'), label + ' request id 1 accepted again')
         retired_cleanly(cycle, label)
 
+    # I13: one document after another in the same runtime.
+    replaced = report['replacement']
+    counters = replaced['counters']
+    require(replaced['first'] == '1' and replaced['deliveries'] == ['QUEUED'] * len(VECTORS['a']),
+            context + ' I13 the first document sent its texts in time')
+    require(replaced['replacing'] == {'queuedBefore': 'QUEUED', 'second': '2', 'sentAfter': 'DROPPED_STALE'},
+            context + ' I13 the runtime numbers its documents and at once drops text for the first')
+    require(replaced['texts'] == outputs('a')[:1] + outputs('secondDocument'),
+            context + ' I13 exact outputs; none of the first document after its replacement')
+    require(replaced['stateOfSecond'] == configured('2')
+            and replaced['secondDeliveries'] == ['QUEUED'] * len(VECTORS['secondDocument']),
+            context + ' I13 the second document is current')
+    require(replaced['whileEvaluating'] == {'sent': 'QUEUED', 'third': '3', 'state': configured('3')}
+            and counters['staleHostTexts'] == 1, context + ' I13 the answer to a document that was replaced meanwhile is dropped')
+    require(replaced['sentToEnded'] == 'DROPPED_STALE' and replaced['stateAfterEnd'] == configured(None),
+            context + ' I13 a document can end without a successor')
+    # As in the busy case, only the first text was evaluated before the replacement. The others, one more
+    # queued before it, one sent after it, and one sent to the ended third document were dropped.
+    require(counters['receiveEvaluations'] == 1 + len(VECTORS['secondDocument']) + 1
+            and counters['staleGuestTexts'] == len(VECTORS['a']) - 1 + 3, context + ' I13 dropped text was not evaluated')
+    retired_cleanly(replaced, context + ' I13')
+
     # I12: callback queues, engine close and reconnection.
     closing = report['engineClose']
     live = closing['live']
-    for label, entry in [('A', a), ('B', b), ('invalid', bad), ('busy', busy), ('live', live)] + [
-            (f'cycle {i + 1}', c) for i, c in enumerate(cycles)]:
+    for label, entry in [('A', a), ('B', b), ('unusable', bad), ('change', change), ('replaced', replaced),
+                         ('busy', busy), ('live', live)] + [(f'cycle {i + 1}', c) for i, c in enumerate(cycles)]:
         callbacks_on_own_queue(entry, f'{context} I12 {label}')
+        texts_with_generation(entry, f'{context} I08 {label}')
     require(live['retireCause'] == 'ENGINE_CLOSED' and live['texts'] == outputs('a')[:1],
             context + ' I12 engine close retired the live runtime')
     closed_quietly(live, context + ' I12 live runtime')
@@ -172,22 +198,22 @@ def verify(report, context):
             context + ' I12 the engine finished closing after the last runtime closed')
     require(closing['createAfterClose'] == 'closed' and closing['reconnect'] == {'result': 'connected'},
             context + ' I12 closed engine refuses runtimes; reconnection works')
-    return meta, report
 
 
 def main():
     directory = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'results'
-    first_meta, first = verify(json.loads((directory / 'ios-first.json').read_text()), 'first')
-    repeat_meta, repeat = verify(json.loads((directory / 'ios-repeat.json').read_text()), 'repeat')
-    require(first_meta == repeat_meta, 'both runs used the same build')
-    require(first['os'] == repeat['os'] and first['model'] == repeat['model'], 'same device configuration')
+    first, repeat = (json.loads((directory / f'ios-{run}.json').read_text()) for run in ['first', 'repeat'])
+    verify(first, 'first')
+    verify(repeat, 'repeat')
+    require(first['buildMetadata'] == repeat['buildMetadata'], 'both runs used the same build')
+    require(first['device'] == repeat['device'], 'same device configuration')
     # The same inputs give the same host text on both platforms.
     android = json.loads((ANDROID / 'results/android-first.json').read_text())
     require(first['a']['texts'] == android['a']['texts'] and first['b']['texts'] == android['b']['texts'],
             'iOS and Android emitted identical host text')
-    print(f"{checks} T37 checks passed on iOS {first['os']} ({first['model']}).")
+    print(f"{checks} T37 checks passed on iOS {first['device']['os']} ({first['device']['model']}).")
     print('Primitives before the adapter: ' + json.dumps(first['a']['loadCheck']['primitivesBeforeAdapter']))
-    print('Toolchain: ' + json.dumps(first_meta['toolchain']))
+    print('Toolchain: ' + json.dumps(first['buildMetadata']['toolchain']))
 
 
 if __name__ == '__main__':
