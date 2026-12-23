@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import MoonpoolPortalWeb
 import WebKit
@@ -9,6 +10,7 @@ final class RequestLog {
     struct Entry {
         let url: String
         let method: String
+        let headers: [String: String]
         var status: Int?
         var calls: [String] = []
         var chunks = 0
@@ -24,7 +26,7 @@ final class RequestLog {
 
     func start(_ task: any WKURLSchemeTask) -> Int {
         let url = task.request.url.flatMap(PackageLoader.text(of:)) ?? "unreadable"
-        entries.append(Entry(url: url, method: task.request.httpMethod ?? "none"))
+        entries.append(Entry(url: url, method: task.request.httpMethod ?? "none", headers: task.request.allHTTPHeaderFields ?? [:]))
         unfinished += 1
         mostUnfinished = max(mostUnfinished, unfinished)
         return entries.count - 1
@@ -220,6 +222,45 @@ final class PageWatcher: NSObject, WKNavigationDelegate {
 extension Portal {
     /// The library keeps the WebView to itself. The tests take it from the view tree.
     var webView: WKWebView { subviews[0] as! WKWebView }
+}
+
+/// A Portal on the screen whose page has loaded, with every request it made.
+@MainActor
+struct Opened {
+    let portal: Portal
+    let log: RequestLog
+    let watcher: PageWatcher
+
+    func dismiss() {
+        portal.close()
+        portal.removeFromSuperview()
+    }
+}
+
+extension PortalWeb {
+    func open(_ registration: MiniAppRegistration, on stage: StageController) async throws -> Opened {
+        let log = RequestLog()
+        let watcher = PageWatcher()
+        let portal = try await open(registration) { RecordingHandler(loader: $0, log: log) }
+        portal.webView.navigationDelegate = watcher
+        stage.add(portal)
+        try await wait("\(registration.id) to load") { watcher.isFinished }
+        return Opened(portal: portal, log: log, watcher: watcher)
+    }
+}
+
+extension LoaderResponse {
+    /// The whole body; empty if there is none.
+    func bytes() async throws -> Data {
+        var bytes = Data()
+        guard let body else { return bytes }
+        for try await chunk in body { bytes += chunk }
+        return bytes
+    }
+}
+
+func sha256(_ data: Data) -> String {
+    SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
 }
 
 /// A page's answer as JSON text, which unlike its value may cross actors.

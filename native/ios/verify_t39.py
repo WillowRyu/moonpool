@@ -1,11 +1,12 @@
-"""Verify retained T39 loader reports against the README criteria IL01-IL21.
+"""Verify retained T39 loader reports against the README criteria IL01-IL28.
 
-IL01-IL14 are part 1 (the loader); IL15-IL21 are part 2 (the store gate).
+IL01-IL14 are part 1 (the loader), IL15-IL21 part 2 (the store gate) and
+IL22-IL28 part 3 (the remote images).
 
 Usage: python3 native/ios/verify_t39.py [results-directory]
 Reads loader-first.json and loader-repeat.json. Origins, store UUIDs, policies
 and file digests are recomputed here from the sources, not taken from the
-reports. What was sent comes from the fixture server's receipts.
+reports. What was sent comes from the receipts of the fixture servers.
 """
 from collections import Counter
 from pathlib import Path
@@ -16,11 +17,17 @@ import sys
 import uuid
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent / 'android'))
+import t38_fixture  # noqa: E402
+
 FIXTURES = ROOT / 'LoaderApp/Fixtures'
 APPS = FIXTURES / 'moonpool-apps'
-SHARED = ROOT.parent / 'android/loader-app/src/main/assets/t38-vectors.json'
+ASSETS = ROOT.parent / 'android/loader-app/src/main/assets'
 VECTORS = json.loads((FIXTURES / 't39-vectors.json').read_text(encoding='utf-8'))
-T38 = json.loads(SHARED.read_text(encoding='utf-8'))
+T38 = json.loads((ASSETS / 't38-vectors.json').read_text(encoding='utf-8'))
+IMAGES, T38_IMAGES = (json.loads(path.read_text(encoding='utf-8'))
+                      for path in [FIXTURES / 't39-images.json', ASSETS / 't38-images.json'])
+CASES = T38_IMAGES['cases'] + IMAGES['cases']
 ID = re.compile(r'[a-z0-9]+(\.[a-z0-9-]+)+')
 EMPTY = hashlib.sha256(b'').hexdigest()
 RULE = 'worker-src-none/1'
@@ -30,7 +37,8 @@ PATHS = {'main': f'moonpool://{A}/index.html', 'served': f'moonpool://{A}/child.
          'nested': f'moonpool://{A}/child.html', 'initialBlank': 'about:blank', 'initialSrcdoc': 'about:srcdoc',
          'replacedBlank': 'about:blank', 'replacedSrcdoc': 'about:srcdoc'}
 CHANNELS = {'fetch': 'GET', 'xhr': 'GET', 'beacon': 'POST', 'events': 'GET', 'socket': 'GET', 'form': 'POST'}
-ADMISSION = ['unrelated', 'own', 'c', 'd', 'k', 'effects', 'a', 'b', 'p', 'm', 'r', 'z',
+IMAGE_A, IMAGE_B = 'com.example.images.a', 'com.example.images.b'
+ADMISSION = ['unrelated', 'own', 'partitioned', 'c', 'd', 'k', 'effects', 'a', 'b', 'p', 'm', 'r', 'z',
              'ignored', 'changing', 'dying', 'other', 'silent']
 EMBEDDED = ['frameData', 'frameBlob', 'objectData', 'objectBlob', 'embedData', 'embedBlob']
 checks = 0
@@ -79,11 +87,12 @@ def build(report, label):
         require(sha(ROOT / name) == digest, f'{label} IL01 source {name}')
     sources = {str(p.relative_to(ROOT)) for pattern in ['PortalWeb/Package.swift', 'PortalWeb/Sources/**/*.swift',
                                                         'LoaderApp/*.swift', 'LoaderApp/Fixtures/**/*', '*t39*.py']
-               for p in ROOT.glob(pattern) if p.is_file()}
+               for p in ROOT.glob(pattern) if p.is_file()} | {'../android/t38_fixture.py'}
     require(sources <= set(meta['sources']), label + ' IL01 every T39 source is recorded')
-    expected = {'moonpool-apps/' + str(p.relative_to(APPS)): sha(p) for p in APPS.rglob('*') if p.is_file()}
-    expected |= {'t39-vectors.json': sha(FIXTURES / 't39-vectors.json'), 't38-vectors.json': sha(SHARED),
-                 'admission.html': sha(FIXTURES / 'admission.html')}
+    shared = [ASSETS / 't38-vectors.json', ASSETS / 't38-images.json',
+              *(p for app in [IMAGE_A, IMAGE_B] for p in (ASSETS / 'moonpool-apps' / app).rglob('*') if p.is_file())]
+    expected = {str(p.relative_to(FIXTURES)): sha(p) for p in FIXTURES.rglob('*') if p.is_file()}
+    expected |= {str(p.relative_to(ASSETS)): sha(p) for p in shared}
     require(meta['packaged'] == expected, label + ' IL01 every fixture is packaged byte for byte')
     require(report['installed'] == {'executable': meta['executableSha256'], 'packaged': meta['packaged']},
             label + ' IL01 the installed app is the build')
@@ -199,7 +208,7 @@ def store_binding(report, label, run):
     require(portals['aAgain']['page']['stored'] == 'A', label + ' IL04 a second Portal shares A data')
     require(report['excludedFromBackup'] == {'records': False, 'storeFolder': False},
             label + ' IL04 neither the record file nor the store folder is excluded from backups')
-    opened = [e['id'] for e in report['origins']] + [A, B, case('big'), case('during')]
+    opened = [e['id'] for e in report['origins']] + [A, B, case('big'), case('during'), IMAGE_A, IMAGE_B]
     opened += [f'com.example.admission.{app}' for app in ADMISSION]
     require(report['records'] == [record(i) for i in opened], label + ' IL04 one durable record per opened app')
 
@@ -427,6 +436,299 @@ def shared_resources(report, label, run):
     require(manifest['longestPause'] < manifest['milliseconds'] / 2, label + ' IL14 the main actor ran meanwhile')
 
 
+FAILED = 'fail NSURLErrorDomain -1008'
+CANCELLED = 'fail NSURLErrorDomain -999'
+WHOLE = ['response 200', 'data', 'finish']
+BODIES = {
+    'gif': (t38_fixture.GIF, 1, 1),
+    'png': (t38_fixture.PNG, 2, 3),
+    'limit': (t38_fixture.BODIES['/body/limit'][1], 1, 1),
+    'payload': (t38_fixture.PAYLOAD, 0, 0),
+    'late': (t38_fixture.GIF + bytes(600), 0, 0),
+}
+# These fail only while the body is read; every other failure is known before the response.
+BREAKS_OFF = {'over-limit-chunked', 'bomb', 'cut-late', 'cut-chunk', 'endless'}
+# The app waits for half a second before it ends its requests. They end at the server within this time.
+ENDS_WITHIN_MS = 1_200
+
+
+def sent(report, stage, case=None):
+    """The requests the image fixture received for one stage, and one case of it if given, in order."""
+    return [f"{r['listener']} {r['host']} {r['path']}" for r in report['imageFixture']['receipts']
+            if r['stage'] == stage and case in (None, r['case'])]
+
+
+def swift(name):
+    """The name that the shared vectors give a reason, as a case of the Swift enumeration."""
+    first, *others = name.lower().split('_')
+    return first + ''.join(map(str.capitalize, others))
+
+
+def image_answer(result, media_type='image/gif', breaks_off=False):
+    """What reading one image from A's loader gives, apart from how long it takes."""
+    if result in BODIES:
+        body = BODIES[result][0]
+        return {'status': 200, 'headers': headers(IMAGE_A, media_type), 'failure': None, 'length': len(body),
+                'sha256': hashlib.sha256(body).hexdigest()}
+    if breaks_off:
+        return {'status': 200, 'headers': headers(IMAGE_A, media_type), 'failure': None, 'broken': swift(result)}
+    return {'status': 502, 'headers': headers(IMAGE_A, TEXT), 'failure': swift(result), 'length': 0, 'sha256': EMPTY}
+
+
+def image_registrations(report, label, run):
+    """IL22: which registrations are refused, and that they are before anything is bound."""
+    section = dict(report['images']['registrations'])
+    require(section.pop('accepted') == {'outcome': 'opened'}, label + ' IL22 every allowed form')
+    refused = {case['name']: swift(case['outcome']) for case in T38_IMAGES['registrations'] + IMAGES['registrations']}
+    refused |= dict.fromkeys(['package link', 'below a package link', 'entry that the package lacks'], 'imageRouteConflict')
+    require(sorted(section) == sorted(refused), label + ' IL22 every registration')
+    # The repeat finds the record and the store of the first run, and leaves them alone too.
+    state = [run == 'repeat'] * 2
+    for name, outcome in refused.items():
+        require(section[name] == {'outcome': outcome, 'madeHandler': False, 'before': state, 'after': state},
+                f'{label} IL22 {name} refused as {outcome}')
+
+
+def image_loading(report, label):
+    """IL23: each case read straight from the loader, with what the servers received for it."""
+    section = report['images']
+    require([answer['name'] for answer in section['direct']] == [case['name'] for case in CASES], label + ' IL23 every case')
+    for case, answer in zip(CASES, section['direct']):
+        name = f"{label} IL23 {case['name']}"
+        expected = image_answer(case['result'], case['type'], case['name'] in BREAKS_OFF)
+        require(answer == {'name': case['name']} | expected, f"{name}: {case['result']}, got {answer}")
+        require(sent(report, 'direct', case['name']) == case['receipts'], name + ' receipts')
+    receipts = report['imageFixture']['receipts']
+    query = next(r['query'] for r in receipts if (r['stage'], r['case'], r['path']) == ('direct', 'redirect-query', '/static/final'))
+    require(query == 'stage=direct&case=redirect-query&signature=1', label + ' IL23 the query of a redirect is passed on')
+    connections = report['imageFixture']['connections']
+    for listener, paths in [('port', ['/control', '/static/certificate']), ('plain', ['/static/b']),
+                            ('stranger', ['/static/b']), ('misnamed', ['/static/b']), ('incomplete', []),
+                            ('incomplete_control', ['/static/b']), ('old', ['/static/b'])]:
+        require(sorted({r['path'] for r in receipts if r['listener'] == listener}) == paths,
+                f'{label} IL23 no refused request reached the {listener} listener')
+    require(connections['plain'] == 1, label + ' IL23 no refused redirect opened a connection')
+    # The host's, if it made any, and at least one for each reading of the image.
+    for listener, least in [('stranger', 3), ('misnamed', 3), ('incomplete', 2), ('old', 4)]:
+        require(connections[listener] >= least, f'{label} IL23 the {listener} server was asked')
+    issuers = report['imageFixture']['issuers']
+    require(issuers and set(issuers) == {'/incomplete_control'},
+            label + ' IL23 only for the host did the system request what a certificate names')
+    require(section['variants'] == {'elsewhere': [403] * 5, 'methods': [405] * 6, 'withoutQuery': [image_answer('gif')] * 2},
+            label + ' IL23 the path at other origins and with other methods')
+    require([(r['path'], r['query']) for r in receipts if r['stage'] == '']
+            == [('/static/plain', ''), ('/hop/bare', 'signature=1'), ('/static/plain', '')],
+            label + " IL23 no query of the guest is passed on, and none of the first target after a redirect")
+    [alone] = IMAGES['alone']
+    require(section['alone'] == image_answer(alone['result']) | {'ms': section['alone']['ms']}
+            and sent(report, 'alone') == alone['receipts'], f"{label} IL23 {alone['name']}")
+    require(section['again'] == [image_answer('gif')] * 4 and sent(report, 'again') == [
+        'main localhost /static/direct', 'main localhost /static/direct', *['main localhost /hop/301', 'main localhost /static/final'] * 2],
+        label + ' IL23 the same image twice is asked for twice')
+
+    for name, breaks_off, least, most, requests in [
+        ('held', False, 9_900, 12_500, ['main localhost /held']),
+        ('held-late', True, 9_900, 12_500, ['main localhost /held/late']),
+        ('held-redirect', False, 9_900, 12_500, ['main localhost /held/redirect']),
+        ('drip', False, 29_900, 35_000, ['main localhost /drip']),
+        ('drip-late', True, 29_900, 35_000, ['main localhost /drip/late']),
+        ('crawl', False, 29_900, 35_000, ['main localhost /hop/crawl'] * 4),
+        ('chunks', True, 29_900, 35_000, ['main localhost /body/chunks']),
+    ]:
+        answer = dict(section['limits'][name])
+        elapsed = answer.pop('ms')
+        require(least <= elapsed <= most, f'{label} IL23 {name} gives up in time ({elapsed} ms)')
+        require(answer == image_answer('NETWORK', breaks_off=breaks_off), f'{label} IL23 {name} fails')
+        require(sent(report, 'limits', name) == requests, f'{label} IL23 {name} receipts')
+        if name in ('crawl', 'chunks'):
+            continue  # Nothing is held, or the connection stays open until URLSession has read everything.
+        [held] = [r for r in receipts if (r['stage'], r['case']) == ('limits', name) and 'heldMs' in r]
+        require(held['closedEarly'] is True and least - 500 <= held['heldMs'] <= most, f'{label} IL23 {name} ended at the server too')
+    queued = sent(report, 'queued')
+    require(section['queued'] == ['response 502', 'finish'] and queued == ['main localhost /held'] * 16 + ['main localhost /drip'],
+            label + ' IL23 an image waited for its place')
+    held = [(r['closedEarly'], r['heldMs']) for r in receipts if r['stage'] == 'queued']
+    require(all(closed is True and 2_000 <= ms <= 4_500 for closed, ms in held[:16]), label + ' IL23 the others left after about three seconds')
+    require(held[16][0] is True and 29_400 <= held[16][1] <= 35_000,
+            f'{label} IL23 its 30 seconds started when it got the place ({held[16][1]} ms)')
+
+
+def image_requests(report, label):
+    """IL24: the host's credentials were live, and no image request carried any."""
+    section, fixture = report['images'], report['imageFixture']
+    receipts, password = fixture['receipts'], 'Basic aG9zdDpzZWNyZXQ='
+    answered = ['main', 'port', 'plain', 'stranger', 'misnamed', 'incomplete', 'old', 'stored', 'storedCertificate', 'watched']
+    require(section['control'] == dict.fromkeys(answered, 200) | {'proxy': 0, 'storedPassword': 0, 'cached': [200, 200],
+                                                                 'cookies': ['t38-image']}, label + ' IL24 the control requests')
+    # URLSession takes the stored password for a server by itself, but not the stored certificate.
+    for case, certificate in [('main', None), ('port', t38_fixture.CLIENT_NAME), ('stored-certificate', None)]:
+        last = [r for r in receipts if (r['stage'], r['case']) == ('control', case)][-1]
+        require((last['cookie'], last['authorization'], last['clientCertificate'])
+                == ('t39-host-session=shared', password, certificate), f'{label} IL24 control: what the host sends to {case}')
+    require(len(sent(report, 'control', 'cached')) == 1, label + ' IL24 control: the second answer came from the cache')
+    require(all(section['kept']['control'].values()), label + " IL24 control: the host's own answer is in its cache and in files")
+    require(section['kept']['image'] == {'cached': False, 'address': [], 'body': []},
+            label + " IL24 no image in the host's cache or in a file")
+    require(section['watched'] == [f"https://localhost:{fixture['ports']['main']}/static/b?stage=control&case=watched"],
+            label + ' IL24 a protocol that the host app adds to every session sees only the request of the host')
+    none = {'quic': 0, 'quic_control': 0}
+    advertised = fixture['advertised'][:4]
+    require(sent(report, 'advertised') == ['main localhost /alt-svc'] * 2, label + ' IL24 the images asked of such a server')
+    require(section['advertised'] == [200] * 4 and [path for path, _ in advertised]
+            == ['/alt-svc/control', '/alt-svc', '/alt-svc', '/alt-svc/control'], label + ' IL24 two servers advertise HTTP/3')
+    require([packets for _, packets in advertised[:3]] == [none] * 3,
+            label + ' IL24 no image follows what was advertised to it or to the host')
+    require(fixture['packets']['quic_control'] > 0, label + ' IL24 control: the host follows an advertised HTTP/3 port')
+    proxied = {name: [given for target, given in fixture['proxy'] if target == f'{name}:443']
+               for name in ['control.proxy.invalid', 'stored.proxy.invalid', 'proxy.invalid']}
+    require(sum(map(len, proxied.values())) == len(fixture['proxy']) and password.lower() in proxied['control.proxy.invalid'],
+            label + ' IL24 control: the host gives the proxy its password')
+    require(set(proxied['stored.proxy.invalid']) == {None}, label + ' IL24 control: URLSession does not take a stored one by itself')
+
+    requested = [r for r in receipts if r['stage'] not in ('control', 'partitioned')]
+    require({r['stage'] for r in requested} == {'advertised', 'alone', 'direct', '', 'again', 'abandoned', 'limits', 'queued', 'calls',
+                                                'page', 'page-b', 'lanes', 'aborted', 'closed', 'released', 'retired'},
+            label + ' IL24 every image receipt belongs to a stage')
+    require(fixture['kept'] and all(re.search('[?&]stage=(control|partitioned)&', path) for paths in fixture['kept'] for path in paths),
+            label + ' IL24 only the host and a page of its own use a connection twice or leave it open')
+    types = {case['path'].rsplit('/', 1)[-1]: case['type'] for case in CASES + IMAGES['alone'] + IMAGES['timed'] + IMAGES['b']}
+    for r in requested:
+        name = f"{label} IL24 {r['stage']} {r['case']} {r['path']}"
+        if r['stage'] == '':  # IL23 has checked their queries.
+            r = r | {'case': 'direct', 'query': 'stage=&case=direct'}
+        accept = T38_IMAGES['b'][0]['type'] if (r['stage'], r['case']) == ('page-b', 'direct') else types[r['case']]
+        require(r['headers'] == ['accept', 'accept-encoding', 'accept-language', 'connection', 'host', 'user-agent']
+                and r['method'] == 'GET', name + ": only the client's own headers")
+        query = f"stage={r['stage']}&case={r['case']}"
+        if r['path'] == '/static/final':  # Two redirects add something, one of them until the address is 8 KiB long.
+            query += {'redirect-query': '&signature=1', 'redirect-8k': '&pad='}.get(r['case'], '')
+            query += 'x' * (8192 - len(f"{r['path']}?{query}")) * (r['case'] == 'redirect-8k')
+        require(r['query'] == query, name + ': the query of the target or the redirect')
+        values = r['values']
+        require((values['accept'], values['accept-encoding']) == (accept, 'identity')
+                and re.fullmatch(r'Moonpool%20T39/\S+ CFNetwork/\S+ Darwin/\S+', values['user-agent']), name + ': their values')
+        require(r['cookie'] is None and r['authorization'] is None and r['clientCertificate'] is None, name + ': no credential')
+    guest = {'Accept-Language': 'guest', 'Authorization': 'guest', 'Range': 'bytes=0-9', 'X-Guest': '1'}
+    require(guest.items() <= section['pageA']['guestHeaders'].items() and fixture['guestLanguages'] == 0,
+            label + " IL24 the guest's headers reached the handler and no server")
+    asked = {name: 1 + sum(r['url'].split('?')[0] == f'{origin(IMAGE_A)}/images/{name}' for r in section['pageA']['requests'])
+             for name in ['proxy', 'socks']}
+    require(proxied['proxy.invalid'] == [None] * asked['proxy'], label + ' IL24 the proxy gets no password with an image')
+    require(fixture['socks'] == ['host:secret'] * asked['socks'], label + ' IL24 the host gave the other proxy its password itself')
+    require(fixture['packets']['quic'] == 0, label + ' IL24 no image follows an advertised HTTP/3 port')
+    stores = section['stores']
+    require(sorted(stores) == ['a', 'b', 'default', 'shared'] and 't39-host-session' in stores['shared'],
+            label + ' IL24 every store was read')
+    # The host page of IL16 leaves a cookie in the default store for ten minutes, also across an installation.
+    require({name for names in stores.values() for name in names} <= {'t39-host-session', 't39-host'} and stores['a'] == stores['b'] == [],
+            label + ' IL24 no response cookie stored anywhere')
+
+
+def image_pages(report, label):
+    """IL25, IL26: the same cases in A's page, attempts to run an image, and B's page."""
+    page, o = report['images']['pageA'], origin(IMAGE_A)
+    require(page['images']['origin'] == o and page['images']['cookie'] == '', label + ' IL25 page A at its origin')
+    require(len(page['images']['images']) == len(CASES), label + ' IL25 every case')
+    for case in CASES:
+        name = f"{label} IL25 {case['name']}"
+        _, width, height = BODIES.get(case['result'], (None, 0, 0))
+        require(page['images']['images'][case['path']]
+                == {'event': 'load' if width else 'error', 'width': width, 'height': height,
+                    'src': f"{o}/{case['path']}?guest=secret"}, name + ' in the page')
+        answers = [r['status'] for r in page['requests']
+                   if (r['method'], r['url'].split('?')[0]) == ('GET', f"{o}/{case['path']}")]
+        status = 200 if case['result'] in BODIES or case['name'] in BREAKS_OFF else 502
+        require(answers and set(answers) == {status}, f'{name} answered {status}')
+        require(sent(report, 'page', case['name']) == case['receipts'] * len(answers), name + ' page receipts')
+
+    def answer(status, body=b'', media_type=TEXT, app=IMAGE_A):
+        return {'status': status, 'type': media_type, 'policy': policy(app), 'sha256': hashlib.sha256(body).hexdigest(),
+                'headers': ['content-security-policy', 'content-type', 'x-content-type-options']}
+
+    # The fetched answers show the loader's headers and nothing from upstream.
+    require(page['reads'] == [
+        answer(200, t38_fixture.GIF, 'image/gif'),  # with guest headers, which IL24 shows were not forwarded
+        answer(405), answer(405),                   # HEAD and POST
+        answer(502),                                # a refused redirect
+        {'error': 'TypeError'},                     # a body cut short
+        *[answer(404)] * 5,                         # an unregistered path and other spellings
+        answer(200, t38_fixture.GIF, 'image/gif'),  # WebKit resolved the dot segments
+    ], label + ' IL25 IL26 page A reads')
+    require(page['execute'] == {'image': 'error', 'route': [], 'control': ['document', 'script']},
+            label + ' IL26 the image route runs nothing, and the same bytes run as package files')
+
+    require(page['redirected'] == {'url': f'{o}/images/redirect-alias', 'redirected': False},
+            label + ' IL25 the page does not learn of a redirect')
+
+    # B's identical path has its own target, and A's paths and redirect targets do not exist in B.
+    b, o = report['images']['pageB'], origin(IMAGE_B)
+    require(b['images'] == {'origin': o, 'cookie': '', 'images': {
+        'images/direct': {'event': 'load', 'width': 2, 'height': 3, 'src': f'{o}/images/direct?guest=secret'},
+        'images/typed': {'event': 'error', 'width': 0, 'height': 0, 'src': f'{o}/images/typed?guest=secret'},
+        'images/foreign': {'event': 'error', 'width': 0, 'height': 0, 'src': f'{o}/images/foreign?guest=secret'}}},
+        label + " IL25 B loads its own target and not A's image")
+    require(b['reads'] == [answer(404, app=IMAGE_B)]
+            and {(r['url'].split('?')[0], r['status']) for r in b['requests'] if '/images/' in r['url']}
+            == {(f'{o}/images/direct', 200), (f'{o}/images/typed', 404), (f'{o}/images/foreign', 502)},
+            label + " IL25 A's path is a package 404 in B, and A's redirect target is refused")
+    require(Counter(sent(report, 'page-b')) == Counter(['main localhost /static/b', 'main localhost /hop/302']), label + ' IL25 B receipts')
+
+
+def image_lifetime(report, label):
+    """IL27: how many images load at once, the calls their tasks get, and how they end."""
+    section = report['images']
+
+    def ended(stage, paths, within=ENDS_WITHIN_MS):
+        """These requests were at the server when they ended, and no other of the stage was held."""
+        held = [r for r in report['imageFixture']['receipts'] if r['stage'] == stage and 'heldMs' in r]
+        require(Counter((r['listener'], r['host'], r['path']) for r in held) == Counter(('main', 'localhost', path) for path in paths),
+                f'{label} IL27 {stage} requests at the server')
+        for r in held:
+            require(r['closedEarly'] is True and r['heldMs'] < within, f"{label} IL27 {stage} {r['path']} ended at once")
+
+    lanes = section['lanes']
+    require([image['event'] for image in lanes['images']] == ['load'] * 40, label + ' IL27 all 40 images load')
+    require(sent(report, 'lanes') == ['main localhost /lane'] * 40, label + ' IL27 each was requested once')
+    require(report['imageFixture']['mostAtOnce'] == 16, label + ' IL27 16 images at a time')
+    require(lanes['file'] == 200 and lanes['fileMs'] < 1_000, label + ' IL27 a package file is answered meanwhile')
+
+    calls = section['calls']
+    require(calls['image'] == WHOLE, label + ' IL27 the calls for an image')
+    require(calls['refused'] == ['response 502', 'finish'], label + ' IL27 the calls for a failure before the response')
+    # URLSession does not always hand over what it had received before the connection broke.
+    require([call for call in calls['broken'] if call != 'data'] == ['response 200', FAILED],
+            label + ' IL27 the calls for a body that breaks off')
+    require(calls['post'] == ['response 405', 'finish'], label + ' IL27 the calls for another method')
+    require(calls['stopped'] == [WHOLE[:1], WHOLE[:2]], label + ' IL27 no call after a stop')
+    require(calls['besideFiles'] == WHOLE and calls['stillReading'] == 16, label + ' IL27 an image beside 16 files')
+    require(calls['besideImages'] == WHOLE, label + ' IL27 a file beside 16 images')
+    require(calls['otherPortal'] == WHOLE, label + ' IL27 an image of another Portal beside 16 images')
+    require(calls['waiting'] == [[]] * 3 and calls['order'] == [0, 1, 2], label + ' IL27 waiting images in their order')
+    require(calls['crowded'] == [[FAILED], []], label + ' IL27 1,000 images may wait, and another fails at once')
+    require(calls['stoppedWhileWaiting'] == [], label + ' IL27 stopped while they waited')
+    # Of the 16 every second was held within its body, and the first was stopped. Two more and one after the end follow.
+    require([[call for call in task if call != 'data'] for task in calls['closed']]
+            == [[CANCELLED] if number % 2 == 0 else ['response 200', CANCELLED] for number in range(1, 16)] + [[CANCELLED]] * 3,
+            label + ' IL27 closing fails every image once')
+    ended('calls', ['/held'] * 9 + ['/held/late'] * 8, within=2_500)
+    require(Counter(sent(report, 'calls')) == Counter({
+        'main localhost /held': 9, 'main localhost /held/late': 8, 'main localhost /static/direct': 8, 'main localhost /hop/path': 1,
+        'main localhost /body/cut-late': 1}), label + ' IL27 no request for an image that was stopped, or after the end')
+
+    # Answers that are refused before their end.
+    for stage in ['direct', 'page']:
+        ended(stage, ['/body/endless', '/held/status', '/held/type'])
+    require(section['abandoned'] == {'dropped': 200, 'cancelled': {'held': image_answer('NETWORK'), 'held-late': image_answer('late')}},
+            label + ' IL27 an answer dropped and two calls cancelled')
+    ended('abandoned', ['/held', '/held/late', '/held/late'])
+    require(sorted(section['endings']) == ['aborted', 'closed', 'released', 'retired'], label + ' IL27 every ending')
+    for how, tasks in section['endings'].items():
+        ending = 'stop' if how == 'aborted' else CANCELLED
+        require(tasks == [{'ending': ending, 'callsAfterEnd': 0}] * 2, f'{label} IL27 {how}: {ending}, and no later call')
+        ended(how, ['/held', '/held/late'])
+        require(len(sent(report, how)) == 2, f'{label} IL27 {how} no further request')
+
+
 def checked(label, live=False, found=None):
     """What the gate of one opening asks and hears. A cookie that a source names ends the check."""
     events = ['denied true'] if live else []
@@ -451,7 +753,7 @@ def retirement(label, refusal, retired=(), host='one'):
 
 
 def store_gate(report, label, run):
-    """IL15-IL21: the store gate in real WebViews, read from each stage's journal."""
+    """IL15-IL21, IL28: the store gate in real WebViews, read from each stage's journal."""
     gate = report['admission']
     new = run == 'first'
 
@@ -467,18 +769,23 @@ def store_gate(report, label, run):
                 f'{label} {case} marker in storage')
         require((page['marker'] == page['token']) is first, f'{label} {case} the page is a new document')
 
-    # IL17: a cookie that is already there, in this process and in the first check of the next one.
-    for app, found, holds in [
-        ('unrelated', 'records', {'cookies': ['t39-breach'], 'httpOnly': [], 'records': 1}),
-        ('own', 'cookies', {'cookies': ['t39-own'], 'httpOnly': ['t39-own'], 'records': 0}),
+    # IL17, IL28: a cookie that is already there, in this process and in the first check of the next one.
+    for case, app, found, holds in [
+        ('IL17', 'unrelated', 'records', {'cookies': ['t39-breach'], 'httpOnly': [], 'records': 1}),
+        ('IL17', 'own', 'cookies', {'cookies': ['t39-own'], 'httpOnly': ['t39-own'], 'records': 0}),
+        ('IL28', 'partitioned', 'records', {'cookies': ['t38-partitioned'], 'httpOnly': ['t38-partitioned'], 'records': 1}),
     ]:
-        journal(app, opened('X1', True) + refused('X2', found) if new else refused('X1', found), 'IL17')
+        journal(app, opened('X1', True) + refused('X2', found) if new else refused('X1', found), case)
         contents = dict(gate[app]['contents'])
         stored = contents.pop('marker')
-        require(contents == holds, f'{label} IL17 the {app} cookie survived, and WebKit lists it where expected')
+        require(contents == holds, f'{label} {case} the {app} cookie survived, and WebKit lists it where expected')
         if new:
-            marker(gate[app]['page'], True, f'IL17 {app}')
-        require(stored and (not new or stored == gate[app]['page']['marker']), f'{label} IL17 the {app} page data survived')
+            marker(gate[app]['page'], True, f'{case} {app}')
+        require(stored and (not new or stored == gate[app]['page']['marker']), f'{label} {case} the {app} page data survived')
+    require(gate['partitioned']['server'] == ({'echo': 't38-partitioned=1', 'script': ''} if new else None),
+            label + ' IL28 the server got its cookie back, and the page did not see it')
+    require(sent(report, 'partitioned') == ['main localhost /cookie/partitioned', 'main localhost /cookie/echo'] * new,
+            label + ' IL28 only the first run set the cookie')
 
     # IL15: one opening of an app after the other, and apps independent of each other.
     order = gate['order']['journal']
@@ -592,11 +899,17 @@ def main():
         files(report, label)
         scheme_tasks(report, label)
         shared_resources(report, label, run)
+        image_registrations(report, label, run)
+        image_loading(report, label)
+        image_requests(report, label)
+        image_pages(report, label)
+        image_lifetime(report, label)
         store_gate(report, label, run)
     require(reports['first']['buildMetadata'] == reports['repeat']['buildMetadata'], 'IL01 both runs used one build')
-    markers = [[report['admission'][app]['contents']['marker'] for app in ['unrelated', 'own', 'shared']] for report in reports.values()]
-    require(markers[0] == markers[1], 'IL17 IL19 the same page data in both runs')
-    print(f'T39 loader and store gate: {checks} checks passed.')
+    markers = [[report['admission'][app]['contents']['marker'] for app in ['unrelated', 'own', 'partitioned', 'shared']]
+               for report in reports.values()]
+    require(markers[0] == markers[1], 'IL17 IL19 IL28 the same page data in both runs')
+    print(f'T39 parts 1 to 3: {checks} checks passed.')
 
 
 if __name__ == '__main__':

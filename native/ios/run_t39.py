@@ -1,7 +1,8 @@
 """Run the T39 loader scenarios on the owned simulator and export the report.
 
 `--run first` removes the loader app with its data and installs the build, so
-every binding is new. `--run repeat` starts the same installation again.
+every binding is new. `--run repeat` starts the same installation again. Both
+make the simulator trust the certificate authority of the image fixture.
 Requires local-results/ios-ownership.json (see run_t37.py) and the build
 metadata from build_t39.py. Never targets a simulator the record does not own.
 """
@@ -9,11 +10,13 @@ from pathlib import Path
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import time
 
 from build_t39 import APP, BUNDLE_ID, EXECUTABLE, METADATA, ROOT, packaged, sha256
 from t39_fixture import Fixture
+from t39_image_fixture import IDENTITY, ImageFixture
 
 REPORT = 'Documents/t39-report.json'
 
@@ -57,10 +60,12 @@ def main():
     report_path = Path(simctl('get_app_container', udid, BUNDLE_ID, 'data').strip()) / REPORT
     report_path.unlink(missing_ok=True)
 
-    fixture = Fixture()
+    fixture, images = Fixture(), ImageFixture()
+    simctl('keychain', udid, 'add-root-cert', str(IDENTITY.with_name('ca.pem')))
+    shutil.copyfile(IDENTITY, report_path.with_name('t39-client.p12'))
     started = time.monotonic()
     pid = int(simctl('launch', udid, BUNDLE_ID, '--run', args.run, '--guarded', fixture.guarded.origin,
-                     '--control', fixture.control.origin).split()[-1])
+                     '--control', fixture.control.origin, '--images', json.dumps(images.ports)).split()[-1])
     # The app moves its finished report into place in one step.
     while not report_path.exists():
         if not is_running(pid) and not report_path.exists():
@@ -73,8 +78,9 @@ def main():
     stages = ', '.join(f'{name} {seconds:.1f}' for name, seconds in report.pop('seconds').items() if seconds >= 1)
     simctl('terminate', udid, BUNDLE_ID, check=False)
     fixture.close()
+    images.close()
 
-    report |= {'simulator': device['name'], 'fixture': fixture.report(), 'buildMetadata': metadata,
+    report |= {'simulator': device['name'], 'fixture': fixture.report(), 'imageFixture': images.report(), 'buildMetadata': metadata,
                'installed': {'executable': sha256((app / EXECUTABLE).read_bytes()), 'packaged': packaged(app)}}
     out = ROOT / 'results' / f'loader-{args.run}.json'
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')

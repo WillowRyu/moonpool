@@ -181,8 +181,8 @@ sources and checks the retained first and repeat reports.
 
 Limits:
 
-- Image routes (part 3), the guest bridge (T41) and navigation containment (T45)
-  are still missing, so this is not a conforming admission yet.
+- The guest bridge (T41) and navigation containment (T45) are still missing, so
+  this is not a conforming admission yet.
 - Before loading, the host checks only `manifestVersion`, `id` and `entry`. The
   kernel validates the rest, which T43 must run before the guest loads.
 - The policy leaves other subresources, such as remote images and scripts, to
@@ -290,8 +290,7 @@ Limits:
 - The gate looks when an app is opened, not in between. A policy that host code
   switches off and on again between two openings goes unnoticed, but a cookie
   stored in the meantime is found.
-- A partitioned cookie needs an HTTPS page, so part 3 tests one here. T28
-  measured that both sources name it.
+- A partitioned cookie needs an HTTPS page, so part 3 tests one (IL28).
 - A page that calls `window.stop()` all the time also stops the blank document.
   If something else holds the WebView of such a page, it runs until that lets go.
   Therefore nothing may keep a Portal's WebView.
@@ -301,7 +300,9 @@ Limits:
   the policy reads as `policyLost` or `policyUnverified`.
 - That the time in which the app is suspended does not count towards the ten
   seconds was measured once, outside the reports.
-- As in part 1, the evidence is one iOS 26.4.1 simulator.
+- As in part 1, the evidence is one iOS 26.4.1 simulator. **On an iOS 27.0
+  simulator a script that never returns runs on after its Portal has ended**, and
+  uses a processor core until the app ends. No public call was found that stops it.
 
 ### What only iOS has in part 2
 
@@ -325,6 +326,147 @@ Limits:
   view off the screen leaves its scripts running; only releasing the WebView or
   loading another document ends them. That is why a Portal hands out no WebView.
 
+## T39 image routes, part 3
+
+Part 3 follows the [Android image routes](../android/README.md#t38-image-routes-part-3)
+(SPEC §8.5). A registration may add remote images. Each has a fixed path on the
+app's exact origin, one HTTPS target and the image type it is delivered as:
+
+```swift
+MiniAppRegistration(
+    id: "com.example.shop", packageRoot: packages.appending(path: "com.example.shop"),
+    images: RemoteImageRegistration(
+        images: [RemoteImage(path: "images/banner.png", target: "https://cdn.example.com/a/banner", type: "image/png")],
+        redirectTargets: ["https://img.example.net/a/banner-v2"]
+    )
+)
+```
+
+The mini app uses `<img src="/images/banner.png">` and never learns the target.
+
+- **Registration.** `PortalWeb.open` checks the images before it binds anything.
+  A path uses only unreserved characters, so it has one spelling. A target is an
+  `https` URL without user info or fragment, written in its canonical form, and a
+  redirect target has no query either, because it is not checked. The type is
+  PNG, JPEG, GIF, WebP or AVIF. A malformed entry or a repeated path refuses with
+  `invalidImageRegistration`. A path at which the package has something, that
+  passes a symbolic link, or at which the manifest expects the entry refuses with
+  `imageRouteConflict`.
+- **Route.** Only the exact registered path is an image route, and only for
+  `GET`. Every other path stays with the package loader, so an image route never
+  answers a package miss.
+- **Requests.** Before the first request and each redirect, the scheme, host,
+  port and exact encoded path must match a registered target of this app; user
+  info and a `Location` over 8 KiB are refused. Each request has a `URLSession` of
+  its own ([ADR 0042](../../docs/adr/0042-fetch-each-ios-image-hop-in-its-own-urlsession.md))
+  with TLS 1.2 or later and without cookies, stored passwords, client certificates,
+  a cache, or the `URLProtocol` classes that monitoring libraries add to every new
+  session of an app. The guest's query and headers are never forwarded. A server
+  must send its whole certificate chain: the system would fetch a missing issuer
+  from the URL that the certificate names, so the client forbids that.
+- **Delivery.** The upstream status must be 200 and its type the registered one.
+  Any other answer becomes a 502 with the loader's own headers, and
+  `LoaderResponse.imageFailure` tells the host why. The body is streamed, so an
+  image that turns out too large or incomplete breaks off, which the page sees as
+  a failed image. Upstream headers, `Set-Cookie` included, are never passed on.
+- **Limits.** Five requests, 10 seconds without progress, and 30 seconds and
+  10 MiB for the whole image, counted after unpacking. A Portal answers 16 images
+  at a time beside its 16 files, so no image server holds up a package file. 1,000
+  more images may wait, and a further one fails at once. The 30 seconds start when
+  an image gets its place.
+- **End.** An image request is cancelled at once when the page stops it, when its
+  Portal is closed, retired or released, and when the host drops the answer unread.
+  If a host reads an answer in a task of its own and cancels that task, the body
+  ends there without an error, so it must not be taken for a whole image.
+
+### T39 part 3 criteria
+
+IL22–IL27 follow L19–L24 of the Android image routes and IL28 follows L25. They
+were written before the implementation, and two independent reviews added to them.
+`t39_image_fixture.py` runs the servers of `t38_fixture.py` on the Mac, which the
+simulator reaches on loopback, and adds the servers and answers that `URLSession`
+treats in its own way. For the whole stage the host app holds a cookie, a password
+and a client certificate for these servers in the storage that its other sessions
+use, and sets two proxies for its process: one asks for a password that the host
+only stored, the other is given it with the setting itself.
+
+| Case | Required evidence |
+| --- | --- |
+| IL22 | Each registration that L19 refuses is refused as `invalidImageRegistration` or `imageRouteConflict` before binding: no record, no store, no scheme handler. So are those that only Swift or Foundation could let pass: a path that equals an ASCII one by Unicode's rules, a target whose host, port, user or escapes Foundation repairs or drops, and a path at which or below which the package has a symbolic link. So is an image in place of an entry that the package lacks. One such entry after a good one is enough. An app with every allowed form of an entry opens, two paths with one target included. |
+| IL23 | Read directly from the loader, every case of L20 gives its expected bytes or failure, and the receipts are exactly the approved requests in order. So do the servers and answers that `URLSession` treats in its own way. A server whose certificate nobody issued, is for another host or comes without its issuer gets no request, and neither does one that speaks only TLS 1.1. The host's own sessions can reach each of them, and only for those does the system fetch the missing issuer. A server that drops the connection, asks for an immediate retry, or answers `401` with `Basic`, `NTLM`, `Negotiate` or `Bearer` gets one request; over TLS 1.2, one that ends its connection properly after a drop or `Negotiate` gets a second. A `206`, a `300`, an empty `Location`, one with an empty user, and two media types fail. A target is requested as it was registered, and a redirect without a query without one. A redirect may name a target with dot segments, with its scheme and host in upper case and in 8 KiB, but not with one byte more, another case in the path, another slash, more characters around the host or no port. The fifth request is checked like the first. Unrequested `gzip` is decoded, and breaks off if it unpacks to more than 10 MiB. A body cut short breaks off, or gives a 502 if none of it was delivered. An answer that is refused or too large ends at the server at once. One with 66,000 header fields does not end the app, and its image arrives. The same image twice is asked for twice, also after a permanent redirect. Its path at another origin is a 403, and another method a 405. A server that falls silent, before its response, within a redirect or within the body, fails after 10 seconds; a body that trickles, one in 200,000 chunks and a chain of slow redirects fail after 30. An image that waits for its place gets its own 30 seconds from then on. |
+| IL24 | Every image request carries only the client's own headers: no cookie, credential or referrer, even after a redirect that set a cookie and after a `401`, and none of the headers that a page set and the loader received. It has a connection of its own, which closes with it. A server that asks for a client certificate gets none, and a proxy that asks for a password gets none. A server that advertises HTTP/3 at another port gets nothing there. A `URLProtocol` that the host app adds to every new session is not offered any of these requests. Control requests show that each server would have noticed: the host's own sessions send its cookie and stored password, answer with its certificate and the proxy's password, keep an image server's cookie, answer from their cache, offer a request to the added protocol and follow the advice to use HTTP/3. By itself `URLSession` takes neither the stored certificate nor the stored password of a proxy. Afterwards no cookie of an image server is in the app's shared storage, the default store or either guest store, and neither the address nor the bytes of an image are in the app's shared cache or files. |
+| IL25 | In a page, the same cases load or fail as in IL23, at the local URL and with the same receipts for each request that reaches the loader. The page does not learn of a redirect. App B's identical path reaches B's own target, and a redirect to a target that only A registered is refused in B. An unregistered path, another spelling of a registered one, and A's paths in B are package 404s with no receipt, and `POST` and `HEAD` are 405. |
+| IL26 | HTML delivered as `image/png` loads neither as an image nor as script, and runs nothing in a frame, while the same bytes run as package files. Every image response carries the loader's policy and `nosniff`, and none of the upstream headers. |
+| IL27 | Of 40 images that a page requests at once and the server holds for a second, 16 are at the server at a time, all load, and a package file is answered meanwhile. An image is answered beside 16 files that never end. A file, and an image of another Portal, are answered beside 16 images that the server holds, half of them within the body. Waiting images are answered in their order, 1,000 may wait and a further one fails at once, and one that is stopped while it waits is never sent. A `fetch` the page aborts, a Portal the host closes or releases, one that a store refusal retires and a cancelled call each end the request at the server at once, both before its response and within its body, and so does an answer that the host drops unread. No later call reaches a task, and a closed Portal sends nothing. |
+| IL28 | A store that holds only a cookie set as partitioned by an HTTPS page, while the test let the store accept cookies, is refused as `cookiesPresent` in the same process and in a new one. The page's server got the cookie back, and its script did not see it. |
+
+Limits:
+
+- **A registered server can harm the host app.** The client ends the image on
+  time, but not what `URLSession` does with the bytes it already has, and no
+  setting that is safe to use limits that. A host should register only servers it
+  trusts that far.
+  - The time to read header fields of the same name grows with the square of their
+    number, and meanwhile every session of the process waits, the host's own too.
+    66,000 fields took 3 seconds, 264,000 (1.3 MB) took 46, and 1,000,000 more than
+    100.
+  - A Brotli body is unpacked before the client sees it. 405 bytes took 1 GB of
+    memory for a moment, 809 bytes 2 GB.
+  - 200,000 chunks of one byte keep one processor core busy for more than 90 seconds.
+- **A page can fill the memory of the host app.** What it asked for stays there
+  until it reads it, because WebKit does not tell the handler when that happens. A
+  page that asked for 100 images of 4 MiB and then blocked its own thread kept 430
+  MB there. Package files behave the same, and have no limit on how many may wait.
+  T53 decides resource limits.
+- A chunked body that is cut between two chunks reaches the page as a complete
+  image. `URLSession` does not tell the difference.
+- A host can give a proxy to its whole process, with a password. Image requests
+  then use that proxy, and it gets that password. No image server does.
+- An image server sees the platform's `User-Agent`, which has the name and version
+  of the host app and the versions of CFNetwork and Darwin, and the user's
+  `Accept-Language`.
+- Code in the host app can still change these requests if it replaces more of
+  `URLSession` than the list of protocols. The host app is trusted.
+- The path conflict is checked when the app is opened. As in part 1, the package
+  must not change after that.
+- HTTP/2 was measured outside the reports. A server that resets the stream instead
+  of answering can get the request nine times on the same connection. One that
+  answers `HTTP_1_1_REQUIRED` fails.
+- WebKit has no public way to ask whether a cookie is partitioned. IL28 shows how
+  it was set, by a page that was not in a frame, and that the gate finds it.
+- As in part 1, the evidence is one iOS 26.4.1 simulator.
+
+### What only iOS has in part 3
+
+- **Repeats.** `URLSession` sends a `GET` again when a server drops the
+  connection or answers `401` with `Negotiate`, and no setting turns that off.
+  Most repeats open a connection and ask again whether to trust the server. The
+  client answers that question once. Over TLS 1.2 a server that ends its connection
+  properly can get one repeat all the same, because the next connection resumes the
+  first without a question. It is the same checked request.
+- **Moved servers.** `Alt-Svc` makes a session use an HTTP/3 port that nobody
+  registered: at once in a new session with the default configuration, after about
+  a second in one that is kept. A new ephemeral session for each request never does.
+- **Two loaders.** `URLSession` has a second loader since iOS 18.4, and a response
+  with 65,536 header fields ends the app there. The client asks for the older one.
+- **Other code in the app.** Monitoring libraries commonly replace the getter of
+  `URLSessionConfiguration.ephemeral` to add a `URLProtocol`, which can answer each
+  request or send it in its own way, with cookies and redirects. The client empties
+  that list. In the test, such a class saw every image request without this, also
+  those for redirect targets that the client refuses.
+- **Time.** The time limit of a session waits until it has read what came, which
+  200,000 small chunks delayed by more than a minute. The client has its own.
+- **Interpreted answers.** Foundation guesses a missing media type, unpacks
+  `gzip`, `deflate` and Brotli that nobody asked for and repairs a `Location` that
+  is no valid URL. The client therefore reads the received header, counts unpacked
+  bytes and writes the next URL itself from what it compared. A GIF, JPEG or PNG
+  arrives only after its first 512 bytes or its end, so a shorter one that is cut
+  gives a 502 instead of breaking off. A redirect arrives only with the end of its
+  own body.
+- **Text.** Swift takes some different characters for equal, for example the
+  Kelvin sign and `K`. Paths are therefore compared byte by byte, and a target
+  holds only ASCII.
+
 ## Build, collect and verify T39
 
 ```sh
@@ -338,5 +480,9 @@ python3 native/ios/verify_t39.py
 `run_t39.py --run first` removes the loader app with its data and installs the
 build, so every binding is new. It uses the same `ios-ownership.json` as T37.
 The app reaches two loopback servers of `t39_fixture.py`, which record what the
-page with the policy and its control really send. Verifying the retained
-`results/loader-*.json` needs no simulator.
+page with the policy and its control really send. The image servers of part 3 use
+a certificate of the test's own authority, so the script adds this authority to
+the owned simulator. Never use that simulator for anything else. The authority
+is valid for 30 days and stays trusted there: `simctl keychain <UDID> reset` does
+not remove it. `xcrun simctl erase <UDID>` does, with everything else on the
+simulator. Verifying the retained `results/loader-*.json` needs no simulator.

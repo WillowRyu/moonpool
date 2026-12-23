@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import JavaScriptCore
 import MoonpoolPortalWeb
@@ -15,12 +14,13 @@ struct ScenarioFailure: Error {
     let detail: String
 }
 
-/// Runs the stages of IL02–IL14 and those of `AdmissionScenario` in order and writes one report.
+/// Runs the stages of IL02–IL14 and those of `ImageScenario` and `AdmissionScenario` in order and writes one report.
 @MainActor
 final class LoaderScenario {
     private let run: String
     private let guarded: String
     private let control: String
+    private let images: ImageFixture
     private let stage: StageController
     private let bundle = Bundle.main.resourceURL!.appending(path: "moonpool-apps")
     private let box = FileManager.default.temporaryDirectory.appending(path: "t39-\(UUID().uuidString)")
@@ -29,10 +29,11 @@ final class LoaderScenario {
     private let web: PortalWeb
     private var report: [String: Any]
 
-    init(run: String, guarded: String, control: String, stage: StageController) {
+    init(run: String, guarded: String, control: String, images: ImageFixture, stage: StageController) {
         self.run = run
         self.guarded = guarded
         self.control = control
+        self.images = images
         self.stage = stage
         web = PortalWeb(registry: PortalRegistry(records: records, stores: stores))
         let environment = ProcessInfo.processInfo.environment
@@ -47,7 +48,7 @@ final class LoaderScenario {
         let stages: [(String, () async throws -> Void)] = [
             ("identities", identities), ("manifests", manifests), ("loader", loader), ("files", files),
             ("registryModel", registryModel), ("registry", registry), ("refusals", refusals),
-            ("origins", origins), ("portals", portals), ("tasks", tasks), ("admission", admission),
+            ("origins", origins), ("portals", portals), ("tasks", tasks), ("images", remoteImages), ("admission", admission),
         ]
         var seconds: [String: Double] = [:]
         do {
@@ -127,32 +128,27 @@ final class LoaderScenario {
         }
     }
 
-    private func loader() throws {
+    private func loader() async throws {
         let vectors = try vectors("t39-vectors.json")
         var loaders: [String: PackageLoader] = [:]
         for (name, app) in vectors["apps"] as! [String: [String: String]] {
             loaders[name] = try packageLoader(app["id"]!, bundle.appending(path: app["root"]!))
         }
-        report["loader"] = try (vectors["loader"] as! [[String: Any]]).map { vector -> [String: Any] in
-            let response = loaders[vector["loader"] as! String]!
+        var answers: [[String: Any]] = []
+        for vector in vectors["loader"] as! [[String: Any]] {
+            let response = await loaders[vector["loader"] as! String]!
                 .respond(method: vector["method"] as! String, url: vector["url"] as! String)
-            return ["name": vector["name"]!, "headers": response.headers].merging(try outcome(response)) { $1 }
+            answers.append(["name": vector["name"]!, "headers": response.headers].merging(try await outcome(response)) { $1 })
         }
+        report["loader"] = answers
     }
 
     private func packageLoader(_ id: String, _ root: URL) throws -> PackageLoader {
-        guard let identity = MiniAppIdentity(id), let loader = PackageLoader(identity: identity, packageRoot: root) else {
-            throw ScenarioFailure(detail: "no loader for \(id)")
-        }
-        return loader
+        try PackageLoader(identity: MiniAppIdentity(id)!, packageRoot: root)
     }
 
-    private func outcome(_ response: LoaderResponse) throws -> [String: Any] {
-        ["status": response.status, "bodySha256": sha256(try response.body?.readToEnd() ?? Data())]
-    }
-
-    private func sha256(_ data: Data) -> String {
-        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    private func outcome(_ response: LoaderResponse) async throws -> [String: Any] {
+        ["status": response.status, "bodySha256": sha256(try await response.bytes())]
     }
 
     // MARK: IL12
@@ -169,7 +165,7 @@ final class LoaderScenario {
 
     /// Runs `body` on one thread while another repeats `work`. Returns when both have ended.
     private func whileRepeating<Result: Sendable>(
-        _ work: @escaping @Sendable () -> Void, _ body: @escaping @Sendable () -> Result
+        _ work: @escaping @Sendable () -> Void, _ body: @escaping @Sendable () async -> Result
     ) async throws -> Result {
         let rounds = OSAllocatedUnfairLock(initialState: 0)
         let repeater = Task.detached {
@@ -207,8 +203,8 @@ final class LoaderScenario {
         ] { try link("pkg/\(path)", to: target) }
 
         let loader = try packageLoader(appA, box.appending(path: "pkg"))
-        func get(_ loader: PackageLoader, _ path: String) throws -> [String: Any] {
-            try outcome(loader.respond(method: "GET", url: "moonpool://\(appA)/\(path)"))
+        func get(_ loader: PackageLoader, _ path: String) async throws -> [String: Any] {
+            try await outcome(loader.respond(method: "GET", url: "moonpool://\(appA)/\(path)"))
         }
         let decomposed = "한글.txt".decomposedStringWithCanonicalMapping.utf8.map { String(format: "%%%02X", $0) }.joined()
         var cases: [String: Any] = [:]
@@ -219,19 +215,21 @@ final class LoaderScenario {
             "absoluteLinkOutside": "absolute.txt", "linkedDirectoryOutside": "dir-outside/secret.txt",
             "linkToSiblingPrefix": "sibling.txt", "chainOutside": "chain.txt", "danglingLink": "dangling.txt",
             "loop": "loop.txt", "fifo": "pipe.txt", "directoryNamedLikeAFile": "folder.txt", "unreadable": "unreadable.txt",
-        ] { cases[name] = try get(loader, path) }
-        cases["rootThroughLink"] = try get(packageLoader(appA, box.appending(path: "pkg-link")), "real/inside.txt")
+        ] { cases[name] = try await get(loader, path) }
+        cases["rootThroughLink"] = try await get(packageLoader(appA, box.appending(path: "pkg-link")), "real/inside.txt")
 
         // A different directory takes the registered path after the loader was made.
         try write(insideText, "updated/file.txt")
         let updated = try packageLoader(appA, box.appending(path: "updated"))
         try FileManager.default.moveItem(at: box.appending(path: "updated"), to: box.appending(path: "moved"))
         try write(outsideText, "updated/file.txt")
-        cases["replacedRoot"] = try get(updated, "file.txt")
+        cases["replacedRoot"] = try await get(updated, "file.txt")
 
         report["files"] = [
             "cases": cases, "race": try await race(loader), "hardLink": try await hardLink(loader),
-            "noDescriptorLeft": ["existing": noDescriptorLeft(loader, "real/inside.txt"), "missing": noDescriptorLeft(loader, "none.txt")],
+            "noDescriptorLeft": [
+                "existing": await noDescriptorLeft(loader, "real/inside.txt"), "missing": await noDescriptorLeft(loader, "none.txt"),
+            ],
             "outsideReadable": sha256(try Data(contentsOf: box.appending(path: "outside/secret.txt"))),
         ]
     }
@@ -253,12 +251,12 @@ final class LoaderScenario {
             let deadline = ContinuousClock.now + .seconds(3)
             while ContinuousClock.now < deadline {
                 for path in ["swap.txt", "swap/secret.txt"] {
-                    let response = loader.respond(method: "GET", url: "moonpool://\(appA)/\(path)")
-                    let body = response.body.flatMap { try? $0.readToEnd() }.map { String(decoding: $0, as: UTF8.self) }
+                    let response = await loader.respond(method: "GET", url: "moonpool://\(appA)/\(path)")
+                    let body = (try? await response.bytes()).map { String(decoding: $0, as: UTF8.self) }
                     switch (response.status, body) {
                     case (_, outsideText): counts["leaked"]! += 1
                     case (200, insideText): counts["served"]! += 1
-                    case (404, nil): counts["refused"]! += 1
+                    case (404, "") where response.body == nil: counts["refused"]! += 1
                     default: counts["other"]! += 1
                     }
                 }
@@ -273,13 +271,17 @@ final class LoaderScenario {
         let other = box.appending(path: "outside/shared.txt").path
         guard Darwin.link(box.appending(path: "pkg/shared.txt").path, other) == 0 else { throw ScenarioFailure(detail: "hard link") }
         return try await whileRepeating({ close(Darwin.open(other, O_RDONLY)) }) {
-            let statuses = (0..<5000).map { _ in loader.respond(method: "GET", url: "moonpool://\(appA)/shared.txt").status }
-            return ["requests": statuses.count, "served": statuses.count { $0 == 200 }]
+            var counts = ["requests": 0, "served": 0]
+            for _ in 0..<5000 {
+                counts["requests"]! += 1
+                if await loader.respond(method: "GET", url: "moonpool://\(appA)/shared.txt").status == 200 { counts["served"]! += 1 }
+            }
+            return counts
         }
     }
 
     /// The status of a request made while the process has no free file descriptor.
-    private func noDescriptorLeft(_ loader: PackageLoader, _ path: String) -> Int {
+    private func noDescriptorLeft(_ loader: PackageLoader, _ path: String) async -> Int {
         var limit = rlimit()
         getrlimit(RLIMIT_NOFILE, &limit)
         let free = Darwin.open("/dev/null", O_RDONLY)
@@ -288,7 +290,7 @@ final class LoaderScenario {
         none.rlim_cur = rlim_t(free)
         setrlimit(RLIMIT_NOFILE, &none)
         defer { setrlimit(RLIMIT_NOFILE, &limit) }
-        return loader.respond(method: "GET", url: "moonpool://\(appA)/\(path)").status
+        return await loader.respond(method: "GET", url: "moonpool://\(appA)/\(path)").status
     }
 
     // MARK: IL04
@@ -415,26 +417,11 @@ final class LoaderScenario {
 
     // MARK: IL02, IL04, IL06–IL11
 
-    private struct Opened {
-        let portal: Portal
-        let log: RequestLog
-        let watcher: PageWatcher
-    }
-
     private func open(_ id: String, _ root: URL) async throws -> Opened {
-        let log = RequestLog()
-        let watcher = PageWatcher()
-        let portal = try await web.open(MiniAppRegistration(id: id, packageRoot: root)) { RecordingHandler(loader: $0, log: log) }
-        portal.webView.navigationDelegate = watcher
-        stage.add(portal)
-        try await wait("\(id) to load") { watcher.isFinished }
-        return Opened(portal: portal, log: log, watcher: watcher)
+        try await web.open(MiniAppRegistration(id: id, packageRoot: root), on: stage)
     }
 
-    private func dismiss(_ opened: Opened) {
-        opened.portal.close()
-        opened.portal.removeFromSuperview()
-    }
+    private func dismiss(_ opened: Opened) { opened.dismiss() }
 
     /// Every unusual valid id serves a real page at exactly its own origin.
     private func origins() async throws {
@@ -756,11 +743,22 @@ final class LoaderScenario {
         return ["outcome": outcome, "milliseconds": Int(total / .milliseconds(1)), "longestPause": Int(longest / .milliseconds(1))]
     }
 
-    // MARK: IL15–IL21
+    // MARK: IL22–IL27
+
+    private func remoteImages() async throws {
+        let scenario = ImageScenario(fixture: images, stage: stage, folder: box.appending(path: "images"))
+        defer { report["images"] = scenario.report }
+        try await scenario.execute()
+    }
+
+    // MARK: IL15–IL21, IL28
 
     /// Last, because it ends WebKit's network process, which all stores share.
     private func admission() async throws {
-        let scenario = AdmissionScenario(run: run, hostPage: control + "/host", stage: stage, folder: box.appending(path: "admission"))
+        let scenario = AdmissionScenario(
+            run: run, hostPage: control + "/host",
+            partitioningPage: images.origin("main") + "/cookie/partitioned?stage=partitioned&case=page",
+            stage: stage, folder: box.appending(path: "admission"))
         defer { report["admission"] = scenario.report }
         try await scenario.execute()
     }

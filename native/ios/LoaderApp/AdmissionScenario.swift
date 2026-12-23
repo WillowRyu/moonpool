@@ -83,7 +83,7 @@ private struct NoStores: StoreDirectory {
     func create(_ id: UUID) async -> Bool { false }
 }
 
-/// T39 part 2 (IL15–IL21): the store gate in real WebViews. Every guest is opened through `PortalWeb`. The
+/// T39 part 2 (IL15–IL21) and IL28: the store gate in real WebViews. Every guest is opened through `PortalWeb`. The
 /// scenario reaches the apps' stores and WebKit's processes itself only to stand in for a breach or a failure,
 /// to read what a store holds and to clean up.
 ///
@@ -122,14 +122,17 @@ final class AdmissionScenario {
 
     private let run: String
     private let hostPage: String
+    private let partitioningPage: String
     private let stage: StageController
     private let folder: URL
     private var journal: [String] = []
     private var guests: [Guest] = []
 
-    init(run: String, hostPage: String, stage: StageController, folder: URL) {
+    /// `partitioningPage` is an HTTPS page that sets a partitioned cookie.
+    init(run: String, hostPage: String, partitioningPage: String, stage: StageController, folder: URL) {
         self.run = run
         self.hostPage = hostPage
+        self.partitioningPage = partitioningPage
         self.stage = stage
         self.folder = folder
     }
@@ -137,7 +140,7 @@ final class AdmissionScenario {
     /// The refusals of a new process come first, before anything else has asked about those stores.
     func execute() async throws {
         let stages: [(String, () async throws -> [String: Any])] = [
-            ("unrelated", unrelated), ("own", own), ("order", order), ("cancelling", cancelling),
+            ("unrelated", unrelated), ("own", own), ("partitioned", partitioned), ("order", order), ("cancelling", cancelling),
             ("effects", effects), ("shared", shared), ("policy", policy), ("binding", binding),
             ("closing", closing), ("unknown", unknown), ("dying", dying), ("silent", silent),
         ]
@@ -191,7 +194,7 @@ final class AdmissionScenario {
         let host = Host()
         host.web = PortalWeb(
             registry: registry,
-            cookies: { [unowned host] real in
+            cookies: { [unowned self, unowned host] real in
                 let label = host.label
                 return RecordedCookies(real, host.fault) { [unowned self] in note("\(label) \($0)") }
             },
@@ -293,7 +296,7 @@ final class AdmissionScenario {
         let identity = MiniAppIdentity(id(app))!
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = store
-        let loader = PackageLoader(identity: identity, packageRoot: try package(app))!
+        let loader = try PackageLoader(identity: identity, packageRoot: try package(app))
         configuration.setURLSchemeHandler(PortalSchemeHandler(loader: loader), forURLScheme: "moonpool")
         return try await loaded(identity.origin + "/index.html", configuration)
     }
@@ -310,24 +313,44 @@ final class AdmissionScenario {
     // MARK: IL17
 
     private func unrelated() async throws -> [String: Any] {
-        try await present("unrelated", breach)
+        try await present("unrelated") { await plant(breach, in: "unrelated") }
     }
 
     private func own() async throws -> [String: Any] {
-        try await present("own", cookie("t39-own", domain: id("own"), [.secure: "TRUE", .init("HttpOnly"): "TRUE"]))
+        try await present("own") {
+            await plant(cookie("t39-own", domain: id("own"), [.secure: "TRUE", .init("HttpOnly"): "TRUE"]), in: "own")
+        }
     }
 
-    /// In the first run the cookie is written after the app was closed. In the repeat run it is already there.
-    private func present(_ app: String, _ cookie: HTTPCookie) async throws -> [String: Any] {
+    /// In the first run `plant` writes a cookie after the app was closed. In the repeat run it is already there.
+    private func present(_ app: String, _ plant: () async throws -> Void) async throws -> [String: Any] {
         guard run == "first" else {
             try await attempt("X1", app)
             return ["contents": try await contents(app)]
         }
         let x1 = try await open("X1", app)
         x1.portal?.close()
-        await plant(cookie, in: app)
+        try await plant()
         try await attempt("X2", app)
         return ["page": x1.page, "contents": try await contents(app)]
+    }
+
+    // MARK: IL28
+
+    /// Only a server can set this cookie. The store accepts cookies while its page is loaded, and denies them again
+    /// before the app is opened.
+    private func partitioned() async throws -> [String: Any] {
+        var answer: Any = NSNull()
+        var result = try await present("partitioned") {
+            let configuration = WKWebViewConfiguration()
+            configuration.websiteDataStore = store("partitioned")
+            await configuration.websiteDataStore.httpCookieStore.setCookiePolicy(.allow)
+            let page = try await loaded(partitioningPage, configuration)
+            answer = try await finishedTask(on: page).value
+            await configuration.websiteDataStore.httpCookieStore.setCookiePolicy(.disallow)
+        }
+        result["server"] = answer
+        return result
     }
 
     // MARK: IL15
