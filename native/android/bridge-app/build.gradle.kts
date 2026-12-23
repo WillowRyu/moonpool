@@ -1,0 +1,35 @@
+plugins {
+    id("com.android.application")
+}
+
+android {
+    namespace = "org.moonpool.android.bridge"
+    compileSdk = 37
+    buildToolsVersion = "36.0.0"
+
+    defaultConfig {
+        applicationId = "org.moonpool.android.bridge"
+        minSdk = 31
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.0.1-t40"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // The vectors of T36 and T34, shared rather than copied.
+    sourceSets.named("main") {
+        assets.directories += listOf(
+            "../reference-app/src/main/assets",
+            "../../../packages/protocol/test/fixtures",
+        )
+    }
+}
+
+dependencies {
+    implementation(project(":guest-bridge"))
+    implementation("androidx.webkit:webkit:1.14.0")
+}

@@ -1,0 +1,8 @@
+{
+  "manifestVersion": 1,
+  "id": "com.example.bridge.unversioned",
+  "name": "Bridge unversioned",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "permissions": []
+}

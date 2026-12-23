@@ -9,12 +9,17 @@ drives the T36 scenarios and writes a report for the verifier.
 T38 adds the guest WebView side in two more modules: the `portal-web` library
 binds each registered app to its origin and WebView Profile and serves its
 package from APK assets, and the `loader-app` module drives the T38 scenarios.
-T40 adds the authenticated guest transport and T42 the providers.
+
+T40 connects the two: the `guest-bridge` library gives each admitted guest
+document an authenticated channel to its Portal's private runtime, and the
+`bridge-app` module drives the T40 scenarios. T42 adds the providers.
 
 ## T36 criteria
 
-The criteria below were written before the implementation. The verifier checks
-the retained reports against them and against the shared vectors.
+The criteria below were written before the implementation. T40 changed the
+runtime from one document to a sequence of them: A05 to A07 were reworded and
+A13 and A14 added. The verifier checks the retained reports against them and against
+the shared vectors.
 
 | Case | Required evidence |
 | --- | --- |
@@ -22,14 +27,16 @@ the retained reports against them and against the shared vectors.
 | A02 | `JavaScriptSandbox.isSupported()` is checked first. `JS_FEATURE_PROMISE_RETURN` and `JS_FEATURE_MESSAGE_PORTS` are required; other features are recorded. An unsupported runtime fails closed with no fallback realm. |
 | A03 | One live engine per process. A second connection request while one is live is refused without creating another sandbox connection. |
 | A04 | Before the adapter installs anything, the isolate's own globals are recorded: `queueMicrotask`, timers, `console`, `TextEncoder`, `structuredClone`, `window` and `document`. |
-| A05 | The adapter and host bundle evaluate in the private isolate. The load check reports protocol `0.2`, the endpoint factory, microtask order and one captured host-only diagnostic. No endpoint exists after loading. |
-| A06 | Before configuration, native delivery of guest text is refused without evaluating anything in the isolate, and no host text leaves the runtime. |
-| A07 | Configuration with an invalid document generation fails and retires the runtime. Later deliveries are dropped. |
+| A05 | The adapter and host bundle evaluate in the private isolate. The load check reports protocol `0.2`, the endpoint factory, microtask order and one captured host-only diagnostic. No document is admitted after loading. |
+| A06 | Before configuration no document can be admitted, native delivery of guest text is refused without evaluating anything in the isolate, and no host text leaves the runtime. |
+| A07 | A configuration the kernel cannot use fails before any document is admitted and retires the runtime. Later deliveries are dropped. |
 | A08 | For the same input text, the configured runtime emits exactly the vector outputs that Node VM produces from the same adapter and bundle, in order. A wrong-generation frame emits nothing. |
 | A09 | Two live runtimes keep separate app ids and outputs. Retiring A leaves B able to answer. B's host name carries an astral character and an unpaired surrogate through the inbound literal and back out through the port. |
 | A10 | Retirement is terminal: deliveries are dropped, host text arriving after retirement is dropped, the message port and isolate are closed and the runtime executor terminates. A runtime retired from inside a host-text callback delivers no later text, and a closed isolate refuses evaluation. |
 | A11 | Five sequential create, configure, handshake and retire cycles each start from fresh state, so request id 1 is accepted every time. |
 | A12 | Every listener callback runs on its own runtime's executor thread, never the main thread. Closing the engine retires live runtimes before the sandbox closes, then refuses new runtimes, and a new engine can connect afterwards. |
+| A13 | The runtime numbers its documents itself: `"1"`, then `"2"`. Admitting the second drops text for the first that Kotlin has not yet handed to the isolate, including text queued before the admission, and none of the first document's later host text reaches the listener. The second starts uninitialized with request id 1 free and gives exactly its vector outputs. |
+| A14 | The environment can change only after configuration. A change that the kernel refuses retires the runtime, also when no document is there to hear of it. |
 
 Limits: these are reference-app observations on one emulator configuration.
 They do not establish guest transport security (T40), native providers (T42),
@@ -46,7 +53,8 @@ Host text leaves the isolate through one named message channel
 before configuration, and the adapter looks up its end during `configure`. The
 engine documents ordered, reliable delivery once the channel exists, so no timer
 or polling is involved. Port strings must be valid Unicode, so each host text
-travels as an escaped JSON string value with only ASCII characters.
+travels as an escaped JSON string value with only ASCII characters, next to the
+generation of the document it belongs to.
 
 Kotlin delivers guest text by evaluating `receive` with an ASCII-only
 JavaScript string literal. Every other UTF-16 code unit is escaped, so building
@@ -115,8 +123,8 @@ Limits:
   writer exclusion (part 2), image routes (part 3), navigation containment
   (T44) or the guest bridge (T40).
 - Before loading, the host checks only `manifestVersion`, `id` and `entry`.
-  Names, versions and permission scopes are validated by the kernel, which T42
-  must run before the guest loads.
+  T40 adds `protocolVersion`. Names, versions and permission scopes are validated
+  by the kernel's manifest parser, which T42 must run before the guest loads.
 - The policy leaves other subresources, such as remote images and scripts, to
   the WebView. SPEC §8.6 names only the five connection APIs and forms.
 - An entry outside the media type table opens the Portal, but its document
@@ -230,8 +238,9 @@ The mini app uses `<img src="/images/banner.png">` and never learns the target.
   redirect target has no query either, because it is not checked. The type is
   PNG, JPEG, GIF, WebP or AVIF. SVG is not accepted, because an SVG document at
   the app's origin can run script. A malformed or repeated entry refuses with
-  `INVALID_IMAGE_REGISTRATION`, and a path the package already has as a file or
-  directory with `IMAGE_ROUTE_CONFLICT`.
+  `INVALID_IMAGE_REGISTRATION`. A path the package already has as a file or
+  directory, or at which it should have its entry, refuses with
+  `IMAGE_ROUTE_CONFLICT`.
 - **Route.** Only the exact registered path is an image route, and only for
   `GET`. Every other path stays with the package loader, so an image route
   never answers a package miss.
@@ -270,13 +279,125 @@ and once before a direct connection.
 
 | Case | Required evidence |
 | --- | --- |
-| L19 | Each malformed registration is refused as `INVALID_IMAGE_REGISTRATION` and each path the package has as `IMAGE_ROUTE_CONFLICT`, before binding: no record, no Profile, no document. |
+| L19 | Each malformed registration is refused as `INVALID_IMAGE_REGISTRATION` and each path the package has, or should have its entry at, as `IMAGE_ROUTE_CONFLICT`, before binding: no record, no Profile, no document. |
 | L20 | Read directly from the loader, every case gives its expected bytes or failure, and the receipts are exactly the approved requests in order. A redirect to another path, host, port, scheme, encoded spelling or user info, or with a `Location` over 8 KiB, sends nothing, also as a second hop. Redirects to registered targets load for 301, 302, 303, 307 and 308. A loop stops after five requests. A `503` that asks for an immediate retry and a `408` are not retried. Another status, a wrong or missing type and a declared oversize give a 502; an undeclared oversize and a cut-off body break off while being read. An image loads again after the server has closed its idle connections. A server that stays silent fails after 10 seconds; a body that trickles and a chain of slow redirects each fail 30 seconds after the image was requested. |
 | L21 | Every image request carries only the client's fixed headers with its own values: no cookie, credential, referrer or guest header, even after a redirect that set a cookie and after a `401`. A server that asks for a client certificate gets none, and one that prefers HTTP/2 is answered in HTTP/1.1. The SOCKS proxy is never contacted: an image with no other way fails, and one that may connect directly loads. Control requests show that the host's cookie, credentials and certificate were live: `HttpsURLConnection` sends all three, and a plain Java socket gives the proxy the password. Afterwards the default store holds only the host's cookie. |
 | L22 | In a page, the same cases load or fail as in L20 with the same receipts, at the local URL. App B's identical path reaches B's own target. An unregistered path, another spelling of a registered one, and A's paths in B are package 404s with no receipt, and `POST` and `HEAD` are 405. |
 | L23 | HTML delivered as `image/png` loads neither as an image nor as script, and runs nothing in a frame, while the same bytes run as package files. Every image response carries the loader's policy and `nosniff`, and none of the upstream headers. |
 | L24 | While the server holds one image, the page reads a package file at once. The same read during twelve held images is recorded without a limit, because it depends on the device: for the loader, for a client that defers each download to the body, and for a second Portal of another app. Closing a Portal, or a store refusal that retires it, ends a request that waits for headers and one that waits for its body, and its loader then sends nothing. |
 | L25 | A store that holds only a cookie WebView reports as partitioned, set by an HTTPS page while the policy was briefly switched to allow and back, is refused as `COOKIES_PRESENT` in the same process and in a new one. |
+
+## T40 guest bridge
+
+```kotlin
+val portals = BridgedPortals(context, engine, PortalWeb(registry))
+portals.prepare(
+    MiniAppRegistration("com.example.shop", "moonpool-apps/com.example.shop"),
+    HostConfiguration("Shop", "3.2.0", listOf("profile"), "ko-KR", ColorScheme.LIGHT),
+) { preparation ->
+    when (preparation) {
+        is Preparation.Ready -> {
+            shop = preparation.portal // The owner calls shop.close() when it is done.
+            val opening = shop.open(webView)
+            if (opening is PortalOpening.Refused) {
+                webView.destroy() // It may be bound to the app's store already.
+                showError(opening.refusal)
+            }
+        }
+        is Preparation.Refused -> showError(preparation.refusal)
+    }
+}
+```
+
+A mini app needs no client of its own. Every main document of its package finds
+one:
+
+```js
+const client = await window.moonpool.connect();
+const session = await client.initialize();
+```
+
+**Opening.** `prepare` checks what needs no store: the WebView's features, the
+registration and the package, whose manifest must target protocol `0.2`
+(SPEC §5.2). It then starts the Portal's private runtime and configures it with
+that manifest. `open` binds the store, passes the T38 gate, installs the bridge
+and loads the entry in one call on the UI thread. So no guest code runs before
+its host side is ready, and nothing comes between the gate and the load.
+
+**Channel.** `WebViewCompat.addWebMessageListener` injects one channel object,
+restricted to the app's exact origin (SPEC §3.1). There is no
+`@JavascriptInterface` and no fallback: without `WEB_MESSAGE_LISTENER` and
+`DOCUMENT_START_SCRIPT` the Portal is refused. At the start of every main
+document, before its scripts, `guest-adapter.js` takes the channel object off
+`window`, says that the document started, and leaves only `window.moonpool`. In a
+subframe of the same origin it leaves nothing.
+
+**Sender.** For each message the bridge checks, in this order and before it looks
+at the text (SPEC §9.1): the Portal is active, the callback's WebView is the
+Portal's, the origin is exactly the registered one, the frame is the main frame,
+and the message is one string without ports. The reply object must be the one of
+the document admitted last. The text then goes to the runtime unread, with that
+document's generation. Text that the isolate already has when its document ends
+is still evaluated there and its answer is dropped. So from T42 on, a provider
+call has to compare its document again where it enters Kotlin (SPEC §5.2).
+
+**Documents.** An unknown reply object that sends the fixed start text belongs to
+a new document. Its committed URL must be one the package loader serves. The
+previous generation ends, the runtime admits the next one, and the document's
+first text is `{"documentGeneration":"2"}`. A replaced document's messages are
+dropped, also if its reply object says the start text again.
+
+**Host text.** The isolate sends each text with its generation. The runtime's
+executor and then the UI thread drop it unless that document is still the current
+one, and it leaves only through that document's own reply object.
+
+**Environment.** Locale and color scheme belong to the Portal, not to a document.
+`notifyEnvironment` tells the current document, if it has initialized, and every
+later handshake answers the new values.
+
+**Ending.** A Portal is marked inactive first. Then its runtime is retired, the
+live document gets the fixed closed text, on which the adapter closes its client
+(SPEC §4.9), and the start script and the listener are removed. The WebView is
+cleaned up last. Every step is attempted. If the runtime ends on its own, its
+Portal ends as `HOST_RUNTIME_FAILED`.
+
+T40 does not contain navigation. Until T44 adds the guards, this bridge does not
+meet SPEC §9.2 and only the reference app may use it.
+
+### T40 criteria
+
+The criteria were written before the implementation. The first device runs changed
+three rows: a frame's initial empty document has no channel at all (G07),
+`document.open` runs the start scripts again in the same window (G08), and the
+bridge cannot tell a `javascript:` document from one of the package (G09). A
+review of the evidence then added the garbage collection (G04), the request with
+two ids (G05), the malformed text and the calls in flight (G08), the start script
+(G12) and what the private runtime itself says of its end (G09, G13 and G14). A
+review of the library added the pending load (G09), the destroyed WebView (G13)
+and the changed environment (G15); all three found a defect.
+
+Where a case needs the channel itself, a test script that runs before the adapter
+keeps a reference to it. Where a case needs a host that answers late, wrongly or
+never, a recording host stands in for the runtime; the bridge and the WebView are
+the real ones.
+
+| Case | Required evidence |
+| --- | --- |
+| G01 | Offline debug build and lint of `guest-bridge` and `bridge-app` with no lint error. The APK packages the shared client and host bundles and both adapters byte for byte. The installed APK is the recorded build, on the owned AVD with `WEB_MESSAGE_LISTENER`, `DOCUMENT_START_SCRIPT` and `MULTI_PROFILE`, and every stage completed. |
+| G02 | Refused before anything is bound, with no record, Profile or document: each missing WebView feature (`BRIDGE_UNSUPPORTED`), a manifest for `0.1` or without a version (`PROTOCOL_UNSUPPORTED`), and a configuration the kernel cannot use or a closed engine (`HOST_RUNTIME_FAILED`). |
+| G03 | The WebView's initial empty document and a foreign main document have neither the channel nor the API. In a package document the API is there before the page's first script, and the channel and the client bundle are not. The runtime was configured before the first guest request. |
+| G04 | The page's own script connects, initializes and pings, and pings again after a garbage collection that took an object as old as its channel. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The first text of each document is exactly its generation, `"1"` in the first. Every later text is a kernel frame of that generation or the closed text. |
+| G05 | In both directions the channel keeps each of the 65,536 UTF-16 code units, the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. 500 requests are answered in order, and so is one of 4 MiB. |
+| G06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type, a port or the reply object is another one. |
+| G07 | A same-origin subframe (a package document, `srcdoc` and a loaded `about:blank`) that posts through its own channel object is dropped as a subframe, gets no reply and has no API. The initial empty document of a frame and a sandboxed frame have no channel. |
+| G08 | A reload, a link, `location.replace`, a form and history each give the new document the next generation, uninitialized, with id 1 free and the same grants. Malformed text is answered in that generation. The previous one has ended by then, although the host still had calls of its document. The new document gets none of their answers, and the previous reply object reaches nobody. `pushState`, a fragment and `document.open` keep the generation, the client and a pending call. |
+| G09 | A main document the loader did not serve (`blob:` and `about:blank`) gets no generation, even while a load of the package's own URL is pending. The previous one ends, and the kernel has no document. The next package document gets the next generation. A `javascript:` document keeps the package's URL and does get one; the report records that for T44. All three stay under the package's policy (SPEC §8.4). |
+| G10 | Host text for an ended generation is dropped on the UI thread even if it was sent while that generation was current. |
+| G11 | With two Portals of one app and one of another live, each has its own runtime, generation and answers. The reply object of one is unknown to the others. Closing one leaves the others answering. |
+| G12 | When a bridge ends while its document lives, that document's pending call and every later one reject with `-32008`. The closed text comes after every text the host had sent it and is the last thing it receives. No other Portal's document receives it, and neither does a document that replaced another one. A later document in the same WebView has neither the channel nor the API, and the start script is gone too. |
+| G13 | Before a bridge is retired its Portal is inactive, and its WebView is still attached; when a store refusal retires two Portals, both are inactive by then. A failing step does not stop the others: the closed text is sent, and the WebView is detached and destroyed. A message after the end reaches nothing. The private runtime ends with a Portal that is closed, refused, retired by its store or never opened, and with one whose WebView was already destroyed. |
+| G14 | When a runtime ends on its own, its Portal ends as `HOST_RUNTIME_FAILED` and its host hears of it once. A Portal with another runtime keeps answering. A document that starts after its host side has ended, before the Portal has, gets no generation. |
+| G15 | Lifecycle and environment notifications reach the current document once it is initialized. None is sent before, and none reaches a new document before it initializes itself. Its handshake answers every environment change until then, whether it was reported before there was a document, before this one initialized or to an earlier one. |
 
 ## Build, collect and verify
 
@@ -293,6 +414,11 @@ python3 native/android/build_t38.py           # offline; --online resolves new d
 python3 native/android/run_t38.py --run first --install
 python3 native/android/run_t38.py --run repeat
 python3 native/android/verify_t38.py
+node --test native/android/guest-adapter.test.mjs
+python3 native/android/build_t40.py           # offline; --online resolves new dependencies
+python3 native/android/run_t40.py --run first --install
+python3 native/android/run_t40.py --run repeat
+python3 native/android/verify_t40.py
 ```
 
 `build.py` rebuilds the native bundles, assembles and lints both modules and
@@ -304,13 +430,16 @@ its first run clears only the loader app's data, and its repeat run keeps it.
 Verifying `results/loader-*.json` also needs no device. `run_t38.py` starts the
 part 3 fixture itself; `build_t38.py` creates its certificates in the ignored
 `local-results/t38-tls`, valid for 30 days, so a build and its runs must use
-the same ones.
+the same ones. `run_t40.py` also uses the record, and its first run clears only
+the bridge app's data. Verifying `results/bridge-*.json` needs no device.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T38 part 1](../../docs/android-loader-verification.md),
 [T38 part 2](../../docs/android-store-gate-verification.md),
-[T38 part 3](../../docs/android-image-routes-verification.md).
+[T38 part 3](../../docs/android-image-routes-verification.md),
+[T40](../../docs/android-guest-bridge-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
 [ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
-[ADR 0039](../../docs/adr/0039-fetch-registered-android-images-through-a-checked-native-client.md).
+[ADR 0039](../../docs/adr/0039-fetch-registered-android-images-through-a-checked-native-client.md),
+[ADR 0043](../../docs/adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md).
