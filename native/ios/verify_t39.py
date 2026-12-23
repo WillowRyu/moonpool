@@ -16,13 +16,13 @@ import re
 import sys
 import uuid
 
-ROOT = Path(__file__).resolve().parent
+from build_t39 import ASSETS, FIXTURES, ROOT, packaged_files, source_files
+from simulator import evidence
+
 sys.path.insert(0, str(ROOT.parent / 'android'))
 import t38_fixture  # noqa: E402
 
-FIXTURES = ROOT / 'LoaderApp/Fixtures'
 APPS = FIXTURES / 'moonpool-apps'
-ASSETS = ROOT.parent / 'android/loader-app/src/main/assets'
 VECTORS = json.loads((FIXTURES / 't39-vectors.json').read_text(encoding='utf-8'))
 T38 = json.loads((ASSETS / 't38-vectors.json').read_text(encoding='utf-8'))
 IMAGES, T38_IMAGES = (json.loads(path.read_text(encoding='utf-8'))
@@ -82,28 +82,8 @@ def record(app_id, **changes):
 
 def build(report, label):
     """IL01: the reported build is the installed one, built clean from these sources."""
-    meta = report['buildMetadata']
-    for name, digest in meta['sources'].items():
-        require(sha(ROOT / name) == digest, f'{label} IL01 source {name}')
-    sources = {str(p.relative_to(ROOT)) for pattern in ['PortalWeb/Package.swift', 'PortalWeb/Sources/**/*.swift',
-                                                        'LoaderApp/*.swift', 'LoaderApp/Fixtures/**/*', '*t39*.py']
-               for p in ROOT.glob(pattern) if p.is_file()} | {'../android/t38_fixture.py'}
-    require(sources <= set(meta['sources']), label + ' IL01 every T39 source is recorded')
-    shared = [ASSETS / 't38-vectors.json', ASSETS / 't38-images.json',
-              *(p for app in [IMAGE_A, IMAGE_B] for p in (ASSETS / 'moonpool-apps' / app).rglob('*') if p.is_file())]
-    expected = {str(p.relative_to(FIXTURES)): sha(p) for p in FIXTURES.rglob('*') if p.is_file()}
-    expected |= {str(p.relative_to(ASSETS)): sha(p) for p in shared}
-    require(meta['packaged'] == expected, label + ' IL01 every fixture is packaged byte for byte')
-    require(report['installed'] == {'executable': meta['executableSha256'], 'packaged': meta['packaged']},
-            label + ' IL01 the installed app is the build')
-    require(meta['warnings'] == {'library': [], 'app': []}, label + ' IL01 no warnings')
-    require(meta['toolchain']['target'] == 'arm64-apple-ios17.0-simulator', label + ' IL01 deployment target')
-    device = report['device']
-    require(device['name'] == report['simulator'] == 'Moonpool C10 Retirement', label + ' IL01 owned simulator')
-    require((device['os'], device['model']) == ('26.4.1', 'iPhone18,1'), label + ' IL01 the claimed iOS version and model')
-    require('error' not in report and report['complete'] is True, label + ' IL01 every stage completed')
-    text = json.dumps(report)
-    require('/Users/' not in text and 'CoreSimulator' not in text, label + ' IL01 no path of the host computer')
+    for name, passed in evidence(report, packaged_files(), source_files()).items():
+        require(passed, f'{label} IL01 {name}')
 
 
 def identities(report, label):

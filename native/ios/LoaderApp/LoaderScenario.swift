@@ -36,12 +36,7 @@ final class LoaderScenario {
         self.images = images
         self.stage = stage
         web = PortalWeb(registry: PortalRegistry(records: records, stores: stores))
-        let environment = ProcessInfo.processInfo.environment
-        report = ["run": run, "device": [
-            "os": UIDevice.current.systemVersion,
-            "model": environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "device",
-            "name": environment["SIMULATOR_DEVICE_NAME"] ?? "device",
-        ]]
+        report = ["run": run, "device": deviceDescription()]
     }
 
     func execute() async {
