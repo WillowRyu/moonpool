@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T39 complete (16/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, committed on branch `feat/t39-ios-image-routes` and pushed, not merged into master, ADR 0042 accepted; next T40/T41, the authenticated guest bridge on each platform.
+> Current checkpoint: T22–T27, T29–T34 and T36–T39 complete (16/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified and merged into local master, ADR 0042 accepted; next T40/T41, the authenticated guest bridge on each platform.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -294,8 +294,16 @@ Asked whether to accept ADR 0042 and commit part 3, the maintainer answered
 "커밋하고 푸시하자". ADR 0042 is accepted, with its reading of "ambient
 credentials" in SPEC §8.5: a proxy that the host gives to its whole process, with a
 password, also serves the images, and gets that password. Part 3 is committed on
-branch `feat/t39-ios-image-routes`, which is pushed to origin. It is not merged into
-master, and no pull request was opened. Merging is the maintainer's call.
+branch `feat/t39-ios-image-routes`, which is pushed to origin. No pull request was
+opened.
+
+Later the same day a session on the Mac of parts 1 and 2 read the branch and checked
+it there. The library and the app also build with Xcode 26.4.1, without a warning.
+The verifiers of T36–T39 pass (246, 265, 2,855 and 5,671 checks), and so does each
+step of `pnpm run check`. Nothing was run on a simulator. Asked whether to merge the
+branch, the maintainer answered "master에 합치자": it is merged into local master by
+fast-forward. Master is five commits ahead of origin with this note. Pushing was not
+requested.
 
 Open for the maintainer:
 
