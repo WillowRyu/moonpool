@@ -10,7 +10,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT.parents[1]
-VECTORS = json.loads((ROOT / 'reference-app/src/main/assets/t36-vectors.json').read_text())
+ASSETS = ROOT / 'reference-app/src/main/assets'
+# T37 pins t36-vectors.json too, so the cases for a second document have their own file.
+VECTORS = {key: value for name in ['t36-documents.json', 't36-vectors.json']
+           for key, value in json.loads((ASSETS / name).read_text(encoding='utf-8')).items()}
 PRIMITIVES = ['queueMicrotask', 'setTimeout', 'clearTimeout', 'console', 'TextEncoder',
               'structuredClone', 'window', 'document', 'android']
 CYCLES = 5
@@ -34,6 +37,11 @@ def sha256(path):
 
 def outputs(key):
     return [text for vector in VECTORS[key] for text in vector['outputs']]
+
+
+def texts_with_generation(entry, label):
+    require(entry['textGenerations'] == [json.loads(text)['documentGeneration'] for text in entry['texts']],
+            label + ' every host text came with its own generation')
 
 
 def callbacks_on_own_worker(entry, label):
@@ -91,27 +99,36 @@ def verify(report, context):
     require(check['microtask'] == {'order': [1, 2, 3], 'capturedDiagnostics': 1},
             context + ' A05 microtask order and host-only diagnostic')
     require(a['stateBeforeConfiguration'] ==
-            {'phase': 'loaded', 'endpoint': False, 'port': False, 'diagnostics': 1},
-            context + ' A05 no endpoint after loading')
+            {'phase': 'loaded', 'document': None, 'port': False, 'diagnostics': 1},
+            context + ' A05 no document after loading')
 
     # A06: no guest authority before configuration.
+    require(a['admissionBeforeConfiguration'] is None, context + ' A06 no document admitted')
     require(a['beforeConfiguration'] == 'REFUSED_NOT_CONFIGURED', context + ' A06 refused')
     require(a['receiveEvaluationsBeforeConfiguration'] == 0 and a['textsBeforeConfiguration'] == 0,
             context + ' A06 nothing evaluated or emitted')
     require(a['counters']['refusedBeforeConfiguration'] == 1, context + ' A06 refusal counted')
 
-    # A07: an invalid generation retires the runtime.
-    bad = report['invalidGeneration']
+    # A07: a configuration the kernel cannot use retires the runtime.
+    bad = report['unusableConfiguration']
     require(bad['retireCause'] == 'CONFIGURE_FAILED' and bad['configured'] is False,
             context + ' A07 configuration failed')
     require(bad['afterFailure'] == 'DROPPED_RETIRED' and bad['texts'] == []
             and bad['terminated'] is True and bad['phase'] == 'RETIRED', context + ' A07 terminal')
 
+    # A14: the environment changes only after configuration, and only as the kernel knows it.
+    change = report['unusableChange']
+    require(change['beforeConfiguration'] == 'IllegalStateException', context + ' A14 no change before configuration')
+    require(change['retireCause'] == 'NOTIFICATION_FAILED' and change['texts'] == []
+            and change['terminated'] is True and change['phase'] == 'RETIRED',
+            context + ' A14 a change the kernel refuses is terminal')
+
     # A08: exact outputs, including the silent wrong-generation frame.
+    require(a['admitted'] == VECTORS['documentGeneration'], context + ' A08 first document')
     require(a['deliveries'] == ['QUEUED'] * len(VECTORS['a']), context + ' A08 deliveries queued')
     require(a['texts'] == outputs('a'), context + ' A08 exact vector outputs')
     require(a['stateAfterVectors'] ==
-            {'phase': 'configured', 'endpoint': True, 'port': True, 'diagnostics': 1},
+            {'phase': 'configured', 'document': '1', 'port': True, 'diagnostics': 1},
             context + ' A08 configured state')
     require(a['counters']['receiveEvaluations'] == len(VECTORS['a'])
             and a['counters']['hostTexts'] == len(outputs('a')), context + ' A08 counts')
@@ -128,13 +145,14 @@ def verify(report, context):
     retired_cleanly(b, context + ' A10 B')
     require(a['afterRetirement'] == 'DROPPED_RETIRED' and a['stateAfterRetirement'] is None,
             context + ' A10 delivery dropped and state unavailable')
+    require(a['admissionAfterRetirement'] is None, context + ' A10 no document admitted')
     require(a['counters']['droppedAfterRetirement'] >= 1, context + ' A10 drop counted')
     busy = report['retireWhileBusy']
     busy_counters = busy['counters']
     retired_cleanly(busy, context + ' A10 busy')
     require(busy['deliveries'] == ['QUEUED'] * len(VECTORS['a']), context + ' A10 busy deliveries queued')
-    require(busy['texts'] == outputs('a')[:1] and busy['textsAfterRetiring'] == 0
-            and busy_counters['hostTexts'] == 1, context + ' A10 no host text after retiring')
+    require(busy['texts'] == outputs('a')[:1] and busy_counters['hostTexts'] == 1,
+            context + ' A10 no host text after retiring')
     require(busy_counters['receiveEvaluations'] + busy_counters['droppedAfterRetirement']
             == len(VECTORS['a']), context + ' A10 every delivery evaluated or dropped')
     # The driver holds the executor before retiring, so every later output is
@@ -146,18 +164,44 @@ def verify(report, context):
     cycles = report['cycles']
     require(len(cycles) == CYCLES, context + ' A11 cycle count')
     ids = [cycle['runtimeId'] for cycle in cycles]
-    require(ids == sorted(set(ids)) and ids[0] > bad['runtimeId'], context + ' A11 new runtime each time')
+    require(ids == sorted(set(ids)) and ids[0] > change['runtimeId'] > bad['runtimeId'],
+            context + ' A11 new runtime each time')
     for index, cycle in enumerate(cycles):
         label = f'{context} A11 cycle {index + 1}'
         require(cycle['texts'] == outputs('cycle'), label + ' request id 1 accepted again')
         retired_cleanly(cycle, label)
 
+    # A13: one document after another in the same runtime.
+    replaced = report['replacement']
+    replaced_counters = replaced['counters']
+    require(replaced['first'] == '1' and replaced['deliveries'] == ['QUEUED'] * len(VECTORS['a']),
+            context + ' A13 the first document sent its texts in time')
+    require(replaced['replacing'] == {'queuedBefore': 'QUEUED', 'second': '2', 'sentAfter': 'DROPPED_STALE'},
+            context + ' A13 the runtime numbers its documents and at once drops text for the first')
+    require(replaced['texts'] == outputs('a')[:1] + outputs('secondDocument'),
+            context + ' A13 exact outputs; none of the first document after its replacement')
+    # As in the busy case, the first document's other outputs were already queued.
+    require(replaced_counters['staleHostTexts'] == len(outputs('a')) - 1,
+            context + ' A13 every later host text of the first document was dropped')
+    require(replaced['stateOfSecond'] == {'phase': 'configured', 'document': '2', 'port': True, 'diagnostics': 1},
+            context + ' A13 the second document is current')
+    require(replaced['secondDeliveries'] == ['QUEUED'] * len(VECTORS['secondDocument']),
+            context + ' A13 second deliveries queued')
+    require(replaced['sentToEnded'] == 'DROPPED_STALE' and replaced['stateAfterEnd']
+            == {'phase': 'configured', 'document': None, 'port': True, 'diagnostics': 1},
+            context + ' A13 a document can end without a successor')
+    # Queued before the replacement, sent after it, and sent to the ended second document.
+    require(replaced_counters['staleGuestTexts'] == 3 and replaced_counters['receiveEvaluations']
+            == len(VECTORS['a']) + len(VECTORS['secondDocument']), context + ' A13 dropped text was not evaluated')
+    retired_cleanly(replaced, context + ' A13')
+
     # A12: callback threads, engine close and reconnection.
     closing = report['engineClose']
     live = closing['live']
-    for label, entry in [('A', a), ('B', b), ('invalid', bad), ('busy', busy), ('live', live)] + [
-            (f'cycle {i + 1}', c) for i, c in enumerate(cycles)]:
+    for label, entry in [('A', a), ('B', b), ('unusable', bad), ('change', change), ('replaced', replaced),
+                         ('busy', busy), ('live', live)] + [(f'cycle {i + 1}', c) for i, c in enumerate(cycles)]:
         callbacks_on_own_worker(entry, f'{context} A12 {label}')
+        texts_with_generation(entry, f'{context} A08 {label}')
     require(live['retireCause'] == 'ENGINE_CLOSED' and live['texts'] == outputs('a')[:1],
             context + ' A12 engine close retired the live runtime')
     closed_quietly(live, context + ' A12 live runtime')

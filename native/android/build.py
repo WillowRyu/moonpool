@@ -21,6 +21,7 @@ PACKAGED = {
     'assets/moonpool/host.js': WORKSPACE / 'native-runtime/dist/host/host.js',
     'assets/moonpool/host-adapter.js': ROOT / 'host-runtime/src/main/assets/moonpool/host-adapter.js',
     'assets/t36-vectors.json': ROOT / 'reference-app/src/main/assets/t36-vectors.json',
+    'assets/t36-documents.json': ROOT / 'reference-app/src/main/assets/t36-documents.json',
 }
 
 

@@ -18,20 +18,24 @@ internal class HostScripts private constructor(
 
         /** Returns null when either asset is missing or differs from its build. */
         fun load(context: Context): HostScripts? {
-            val adapter = read(context, ADAPTER_ASSET, BuildConfig.HOST_ADAPTER_SHA256) ?: return null
-            val bundle = read(context, BUNDLE_ASSET, BuildConfig.HOST_BUNDLE_SHA256) ?: return null
+            val adapter = readPackagedScript(context, ADAPTER_ASSET, BuildConfig.HOST_ADAPTER_SHA256) ?: return null
+            val bundle = readPackagedScript(context, BUNDLE_ASSET, BuildConfig.HOST_BUNDLE_SHA256) ?: return null
             return HostScripts(adapter, bundle)
         }
-
-        private fun read(context: Context, name: String, expectedSha256: String): String? {
-            val bytes = try {
-                context.assets.open(name).use { it.readBytes() }
-            } catch (_: IOException) {
-                return null
-            }
-            return if (sha256Hex(bytes) == expectedSha256) bytes.toString(Charsets.UTF_8) else null
-        }
     }
+}
+
+/**
+ * The text of a script a Moonpool library packages as the asset [name], or null
+ * when it is missing or its SHA-256 is not the one compiled into that library.
+ */
+fun readPackagedScript(context: Context, name: String, expectedSha256: String): String? {
+    val bytes = try {
+        context.assets.open(name).use { it.readBytes() }
+    } catch (_: IOException) {
+        return null
+    }
+    return if (sha256Hex(bytes) == expectedSha256) bytes.toString(Charsets.UTF_8) else null
 }
 
 private const val HEX = "0123456789abcdef"

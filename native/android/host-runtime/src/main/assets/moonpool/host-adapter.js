@@ -61,27 +61,38 @@
   }
 
   let phase = 'loaded';
-  let endpoint = null;
+  /** What the kernel is told about the host. Every endpoint reads this one object. */
+  let config = null;
+  /** An endpoint that is never active, for what the kernel has to check without a document. */
+  let idle = null;
   let port = null;
+  /** The admitted guest document: its generation and its own kernel endpoint. */
+  let current = null;
+
+  const createEndpoint = (binding) =>
+    root.MoonpoolNativeHost.createNativeHostEndpoint(config, binding);
+
+  /** SPEC §5.2: the generation ends before its endpoint is cleaned up. */
+  function endDocument() {
+    const ending = current;
+    current = null;
+    ending?.endpoint?.close();
+    return 'ended';
+  }
 
   function retire() {
-    if (phase === 'retired') {
-      return;
-    }
     phase = 'retired';
     port = null;
-    const closing = endpoint;
-    endpoint = null;
-    if (closing !== null) {
-      closing.close();
-    }
+    config = null;
+    idle = null;
+    endDocument();
   }
 
   /**
-   * A06: no endpoint, and so no guest authority, exists before this resolves.
+   * A06: no document, and so no guest authority, exists before one is admitted.
    * Kotlin creates the named channel first; host text leaves only through it.
    */
-  async function configure(configText, documentGeneration, portName) {
+  async function configure(text, portName) {
     if (phase === 'retired') {
       throw new Error('runtime is retired');
     }
@@ -93,42 +104,96 @@
       if (getNamedPort === null) {
         throw new Error('the engine has no named message ports');
       }
-      const config = JSON.parse(configText);
-      port = await getNamedPort(portName);
+      config = JSON.parse(text);
+      // A07: a configuration the kernel cannot use fails here, before the host
+      // loads any guest.
+      idle = createEndpoint({ documentGeneration: '1', isActive: () => false, sendText() {} });
+      const found = await getNamedPort(portName);
       if (phase !== 'configuring') {
         throw new Error('runtime is retired');
       }
+      port = found;
       phase = 'configured';
-      endpoint = root.MoonpoolNativeHost.createNativeHostEndpoint(config, {
-        documentGeneration,
-        isActive: () => phase === 'configured',
-        sendText(text) {
-          if (phase === 'configured') {
-            port.postMessage(ascii({ text }));
-          }
-        },
-      });
     } catch (error) {
-      // A07: a configuration failure is terminal for this runtime.
+      // A configuration failure is terminal for this runtime.
       retire();
       throw error;
     }
     return 'configured';
   }
 
-  function receive(text) {
-    if (phase === 'retired') {
-      return 'retired';
-    }
+  /** Why a call for this generation has no effect, or null if it is the current document's. */
+  function refusal(documentGeneration) {
     if (phase !== 'configured') {
-      return 'refused';
+      return phase === 'retired' ? 'retired' : 'refused';
     }
-    endpoint.receiveVerifiedText(text);
-    return 'delivered';
+    return current?.documentGeneration === documentGeneration ? null : 'stale';
+  }
+
+  /** A13: ends the previous document, then starts the next one uninitialized. */
+  function admitDocument(documentGeneration) {
+    if (phase !== 'configured') {
+      return refusal(documentGeneration);
+    }
+    endDocument();
+    const admitted = { documentGeneration, endpoint: null };
+    const isActive = () => current === admitted;
+    current = admitted;
+    try {
+      admitted.endpoint = createEndpoint({
+        documentGeneration,
+        isActive,
+        sendText(text) {
+          if (isActive()) {
+            port.postMessage(ascii({ documentGeneration, text }));
+          }
+        },
+      });
+    } catch (error) {
+      retire();
+      throw error;
+    }
+    return 'admitted';
+  }
+
+  function receive(documentGeneration, text) {
+    const refused = refusal(documentGeneration);
+    if (refused === null) {
+      current.endpoint.receiveVerifiedText(text);
+    }
+    return refused ?? 'delivered';
+  }
+
+  /** SPEC §6.4: the kernel sends nothing until the document is initialized. */
+  async function notifyLifecycle(documentGeneration, state) {
+    const refused = refusal(documentGeneration);
+    if (refused === null) {
+      await current.endpoint.notifyLifecycle(state);
+    }
+    return refused ?? 'notified';
+  }
+
+  /**
+   * SPEC §6.4: the environment is the Portal's, not a document's. The current
+   * document hears of the change, and every later handshake answers it.
+   */
+  async function notifyEnvironment(changesText) {
+    if (phase !== 'configured') {
+      return refusal();
+    }
+    const changes = JSON.parse(changesText);
+    await (current?.endpoint ?? idle).notifyEnvironmentChanged(changes);
+    config.environment = { ...config.environment, ...changes };
+    return 'notified';
   }
 
   function state() {
-    return ascii({ phase, endpoint: endpoint !== null, port: port !== null, diagnostics });
+    return ascii({
+      phase,
+      document: current?.documentGeneration ?? null,
+      port: port !== null,
+      diagnostics,
+    });
   }
 
   /** A05: run once after the host bundle, before configuration. */
@@ -157,6 +222,16 @@
   }
 
   Object.defineProperty(root, '__moonpoolAndroidHost', {
-    value: Object.freeze({ configure, receive, retire, state, loadCheck }),
+    value: Object.freeze({
+      configure,
+      admitDocument,
+      endDocument,
+      receive,
+      notifyLifecycle,
+      notifyEnvironment,
+      retire,
+      state,
+      loadCheck,
+    }),
   });
 })();

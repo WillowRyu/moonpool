@@ -1,0 +1,52 @@
+{
+  "description": "Vectors for a runtime that serves one document after another (T40). t36-vectors.json holds the cases both platforms share.",
+  "otherProfile": {
+    "hostInfo": {
+      "name": "Moonpool",
+      "version": "0.0.1",
+      "platform": "android"
+    },
+    "manifest": {
+      "manifestVersion": 1,
+      "id": "com.example.browser",
+      "name": "Browser profile",
+      "version": "1.0.0",
+      "entry": "index.html",
+      "protocolVersion": "0.1",
+      "permissions": []
+    },
+    "grantedScopes": [],
+    "environment": {
+      "locale": "ko-KR",
+      "colorScheme": "light"
+    }
+  },
+  "secondDocument": [
+    {
+      "case": "text labelled for the first document",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}",
+      "outputs": []
+    },
+    {
+      "case": "id 1 is new and the document is not initialized",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.ping\",\"documentGeneration\":\"2\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32005,\"message\":\"portal.initialize must be the first request on the connection\"},\"documentGeneration\":\"2\"}"
+      ]
+    },
+    {
+      "case": "initialize",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"portal.initialize\",\"documentGeneration\":\"2\",\"params\":{\"protocolVersion\":\"0.2\"}}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool 레퍼런스\",\"version\":\"0.0.1\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"2\"}"
+      ]
+    },
+    {
+      "case": "ping",
+      "input": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"portal.ping\",\"documentGeneration\":\"2\"}",
+      "outputs": [
+        "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"pong\":true},\"documentGeneration\":\"2\"}"
+      ]
+    }
+  ]
+}

@@ -44,22 +44,21 @@ class HostRuntimeActivity : Activity() {
 
     /**
      * Collects one runtime's events and where each callback ran.
-     * [retireOnFirstText] retires the runtime from inside its first host-text
-     * callback (A10). It first holds the runtime's executor for [HOLD_MS], so
-     * the later host texts are already queued behind it when retirement starts.
+     * [onFirstText] runs inside the first host-text callback (A10 and A13),
+     * after the runtime's executor was held for [HOLD_MS], so the later host
+     * texts are already queued behind it.
      */
-    private class Recorder(private val retireOnFirstText: Boolean = false) : PortalHostListener {
+    private class Recorder(private val onFirstText: ((PortalHostRuntime) -> Unit)? = null) : PortalHostListener {
         val loaded = CompletableFuture<String>()
         val configured = CompletableFuture<Unit>()
         val retired = CompletableFuture<PortalHostRuntime.RetireCause>()
         private val lock = Object()
         private val texts = mutableListOf<String>()
+        private val generations = mutableListOf<String>()
         private val threads = linkedSetOf<String>()
         private var mainThreadCallbacks = 0
         private var foreignThreadCallbacks = 0
-        private var retiredFromCallback = false
-        var textsAfterRetiring = 0
-            private set
+        private var acted = false
 
         private fun observe(runtime: PortalHostRuntime) = synchronized(lock) {
             val thread = Thread.currentThread()
@@ -78,17 +77,17 @@ class HostRuntimeActivity : Activity() {
             configured.complete(Unit)
         }
 
-        override fun onHostText(runtime: PortalHostRuntime, text: String) {
+        override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String) {
             observe(runtime)
             synchronized(lock) {
-                if (retiredFromCallback) textsAfterRetiring++
                 texts += text
+                generations += documentGeneration
                 lock.notifyAll()
             }
-            if (retireOnFirstText && !retiredFromCallback) {
+            if (onFirstText != null && !acted) {
+                acted = true
                 Thread.sleep(HOLD_MS)
-                synchronized(lock) { retiredFromCallback = true }
-                runtime.retire()
+                onFirstText.invoke(runtime)
             }
         }
 
@@ -117,6 +116,8 @@ class HostRuntimeActivity : Activity() {
 
         fun texts(): List<String> = synchronized(lock) { texts.toList() }
 
+        fun generations(): List<String> = synchronized(lock) { generations.toList() }
+
         fun threadReport() = synchronized(lock) {
             JSONObject()
                 .put("threads", JSONArray(threads.toList()))
@@ -127,10 +128,9 @@ class HostRuntimeActivity : Activity() {
 
     private inner class Scenario(private val run: String) {
         private val report = JSONObject()
-        private val vectors = JSONObject(assets.open("t36-vectors.json").use {
-            it.readBytes().toString(Charsets.UTF_8)
-        })
-        private val generation = vectors.getString("documentGeneration")
+        private val vectors = asset("t36-vectors.json")
+        private val documents = asset("t36-documents.json")
+        private val firstGeneration = vectors.getString("documentGeneration")
         private var stage = "start"
 
         fun execute() {
@@ -151,8 +151,12 @@ class HostRuntimeActivity : Activity() {
                 report.put("secondConnection", describe(connect()))
                 stage = "runtimes A and B"
                 runAandB(engine)
-                stage = "invalid generation"
-                report.put("invalidGeneration", invalidGeneration(engine))
+                stage = "unusable configuration"
+                report.put("unusableConfiguration", unusableConfiguration(engine))
+                stage = "unusable change"
+                report.put("unusableChange", unusableChange(engine))
+                stage = "replacement"
+                report.put("replacement", replacement(engine))
                 stage = "cycles"
                 val cycles = JSONArray()
                 repeat(CYCLES) { cycles.put(cycle(engine)) }
@@ -210,13 +214,17 @@ class HostRuntimeActivity : Activity() {
 
         private fun config(key: String) = vectors.getJSONObject("configs").getJSONObject(key).toString()
 
+        private fun asset(name: String) = JSONObject(assets.open(name).use { it.readBytes().toString(Charsets.UTF_8) })
+
+        private fun cases(key: String) = vectors.optJSONArray(key) ?: documents.getJSONArray(key)
+
         private fun inputs(key: String): List<String> {
-            val list = vectors.getJSONArray(key)
+            val list = cases(key)
             return (0 until list.length()).map { list.getJSONObject(it).getString("input") }
         }
 
         private fun outputCount(key: String): Int {
-            val list = vectors.getJSONArray(key)
+            val list = cases(key)
             return (0 until list.length()).sumOf { list.getJSONObject(it).getJSONArray("outputs").length() }
         }
 
@@ -233,13 +241,15 @@ class HostRuntimeActivity : Activity() {
             return result.get(WAIT_SECONDS, TimeUnit.SECONDS)?.let(::JSONObject) ?: JSONObject.NULL
         }
 
-        private fun configure(runtime: PortalHostRuntime, recorder: Recorder, key: String) {
-            runtime.configure(config(key), generation)
+        /** Configures the runtime and admits its first document, whose generation it returns. */
+        private fun configure(runtime: PortalHostRuntime, recorder: Recorder, key: String): String? {
+            runtime.configure(config(key))
             recorder.configured.get(WAIT_SECONDS, TimeUnit.SECONDS)
+            return runtime.admitDocument()
         }
 
-        private fun deliver(runtime: PortalHostRuntime, key: String) =
-            JSONArray(inputs(key).map { runtime.deliverVerifiedGuestText(it).name })
+        private fun deliver(runtime: PortalHostRuntime, key: String, generation: String = firstGeneration) =
+            JSONArray(inputs(key).map { runtime.deliverVerifiedGuestText(generation, it).name })
 
         private fun retire(runtime: PortalHostRuntime, recorder: Recorder, entry: JSONObject) {
             runtime.retire()
@@ -255,8 +265,10 @@ class HostRuntimeActivity : Activity() {
                     mapOf(
                         "refusedBeforeConfiguration" to it.refusedBeforeConfiguration,
                         "droppedAfterRetirement" to it.droppedAfterRetirement,
+                        "staleGuestTexts" to it.staleGuestTexts,
                         "receiveEvaluations" to it.receiveEvaluations,
                         "hostTexts" to it.hostTexts,
+                        "staleHostTexts" to it.staleHostTexts,
                         "lateMessagesDropped" to it.lateMessagesDropped,
                         "lateCompletionsDropped" to it.lateCompletionsDropped,
                         "closeFailures" to it.closeFailures,
@@ -269,6 +281,7 @@ class HostRuntimeActivity : Activity() {
                         .put("isolateAfterClose", it.isolateAfterClose)
                 } ?: JSONObject.NULL)
                 .put("texts", JSONArray(recorder.texts()))
+                .put("textGenerations", JSONArray(recorder.generations()))
                 .put("callbacks", recorder.threadReport())
 
         /** A05–A10 with two live runtimes. */
@@ -277,13 +290,14 @@ class HostRuntimeActivity : Activity() {
             val (a, aRecorder) = start(engine)
             val aEntry = JSONObject().put("loadCheck", JSONObject(aRecorder.loaded.get()))
             aEntry.put("stateBeforeConfiguration", readState(a))
+            aEntry.put("admissionBeforeConfiguration", a.admitDocument() ?: JSONObject.NULL)
             aEntry.put("beforeConfiguration",
-                a.deliverVerifiedGuestText(vectors.getString("beforeConfiguration")).name)
+                a.deliverVerifiedGuestText(firstGeneration, vectors.getString("beforeConfiguration")).name)
             Thread.sleep(QUIET_MS)
             aEntry.put("receiveEvaluationsBeforeConfiguration", a.counters().receiveEvaluations)
             aEntry.put("textsBeforeConfiguration", aRecorder.texts().size)
             stage = "A configure"
-            configure(a, aRecorder, "a")
+            aEntry.put("admitted", configure(a, aRecorder, "a"))
             stage = "A vectors"
             aEntry.put("deliveries", deliver(a, "a"))
             aRecorder.awaitTexts(outputCount("a"))
@@ -298,7 +312,8 @@ class HostRuntimeActivity : Activity() {
 
             stage = "A retirement"
             retire(a, aRecorder, aEntry)
-            aEntry.put("afterRetirement", a.deliverVerifiedGuestText(inputs("a")[1]).name)
+            aEntry.put("afterRetirement", a.deliverVerifiedGuestText(firstGeneration, inputs("a")[1]).name)
+            aEntry.put("admissionAfterRetirement", a.admitDocument() ?: JSONObject.NULL)
             aEntry.put("stateAfterRetirement", readState(a))
 
             bEntry.put("deliveriesAfterARetired", deliver(b, "bAfterARetired"))
@@ -309,15 +324,58 @@ class HostRuntimeActivity : Activity() {
             report.put("b", finish(b, bRecorder, bEntry))
         }
 
-        /** A07: a generation the kernel rejects retires the runtime. */
-        private fun invalidGeneration(engine: MoonpoolHostEngine): JSONObject {
+        /** A07: a configuration the kernel rejects retires the runtime before any document. */
+        private fun unusableConfiguration(engine: MoonpoolHostEngine): JSONObject {
             val (runtime, recorder) = start(engine)
             val entry = JSONObject()
-            runtime.configure(config("a"), vectors.getString("invalidDocumentGeneration"))
+            runtime.configure(documents.getJSONObject("otherProfile").toString())
             entry.put("retireCause", recorder.retired.get(WAIT_SECONDS, TimeUnit.SECONDS).name)
             entry.put("terminated", runtime.awaitTermination(WAIT_SECONDS, TimeUnit.SECONDS))
             entry.put("configured", recorder.configured.isDone && !recorder.configured.isCompletedExceptionally)
-            entry.put("afterFailure", runtime.deliverVerifiedGuestText(inputs("a")[0]).name)
+            entry.put("afterFailure", runtime.deliverVerifiedGuestText(firstGeneration, inputs("a")[0]).name)
+            return finish(runtime, recorder, entry)
+        }
+
+        /** A14: an environment change before configuration, and one the kernel does not know. */
+        private fun unusableChange(engine: MoonpoolHostEngine): JSONObject {
+            val (runtime, recorder) = start(engine)
+            val early = runCatching { runtime.notifyEnvironment("{\"locale\":\"en-GB\"}") }
+            val entry = JSONObject().put("beforeConfiguration", early.exceptionOrNull()?.javaClass?.simpleName ?: "accepted")
+            runtime.configure(config("a"))
+            recorder.configured.get(WAIT_SECONDS, TimeUnit.SECONDS)
+            // Without a document nothing is sent, but the change would be in every later handshake.
+            runtime.notifyEnvironment("{\"colorScheme\":\"blue\"}")
+            entry.put("retireCause", recorder.retired.get(WAIT_SECONDS, TimeUnit.SECONDS).name)
+            entry.put("terminated", runtime.awaitTermination(WAIT_SECONDS, TimeUnit.SECONDS))
+            return finish(runtime, recorder, entry)
+        }
+
+        /**
+         * A13: replaces the document inside its first host-text callback. By
+         * then its other host texts wait in the runtime's queue, and one guest
+         * text joins them before the admission and one comes after it.
+         */
+        private fun replacement(engine: MoonpoolHostEngine): JSONObject {
+            val late = inputs("a").last()
+            val replaced = CompletableFuture<JSONObject>()
+            val recorder = Recorder { runtime ->
+                replaced.complete(JSONObject()
+                    .put("queuedBefore", runtime.deliverVerifiedGuestText(firstGeneration, late).name)
+                    .put("second", runtime.admitDocument())
+                    .put("sentAfter", runtime.deliverVerifiedGuestText(firstGeneration, late).name))
+            }
+            val runtime = engine.createPortalRuntime(recorder)
+            recorder.loaded.get(WAIT_SECONDS, TimeUnit.SECONDS)
+            val entry = JSONObject().put("first", configure(runtime, recorder, "a"))
+            entry.put("deliveries", deliver(runtime, "a"))
+            entry.put("replacing", replaced.get(WAIT_SECONDS, TimeUnit.SECONDS))
+            entry.put("stateOfSecond", readState(runtime))
+            entry.put("secondDeliveries", deliver(runtime, "secondDocument", "2"))
+            recorder.awaitTexts(1 + outputCount("secondDocument"))
+            runtime.endDocument()
+            entry.put("sentToEnded", runtime.deliverVerifiedGuestText("2", inputs("secondDocument").last()).name)
+            entry.put("stateAfterEnd", readState(runtime))
+            retire(runtime, recorder, entry)
             return finish(runtime, recorder, entry)
         }
 
@@ -337,7 +395,7 @@ class HostRuntimeActivity : Activity() {
          * vector deliveries queued, lets no later host text reach the listener.
          */
         private fun retireWhileBusy(engine: MoonpoolHostEngine): JSONObject {
-            val recorder = Recorder(retireOnFirstText = true)
+            val recorder = Recorder { it.retire() }
             val runtime = engine.createPortalRuntime(recorder)
             recorder.loaded.get(WAIT_SECONDS, TimeUnit.SECONDS)
             configure(runtime, recorder, "a")
@@ -345,7 +403,6 @@ class HostRuntimeActivity : Activity() {
             entry.put("retireCause", recorder.retired.get(WAIT_SECONDS, TimeUnit.SECONDS).name)
             entry.put("terminated", runtime.awaitTermination(WAIT_SECONDS, TimeUnit.SECONDS))
             Thread.sleep(QUIET_MS)
-            entry.put("textsAfterRetiring", recorder.textsAfterRetiring)
             return finish(runtime, recorder, entry)
         }
 
@@ -356,7 +413,7 @@ class HostRuntimeActivity : Activity() {
         private fun closeEngine(engine: MoonpoolHostEngine): JSONObject {
             val (live, liveRecorder) = start(engine)
             configure(live, liveRecorder, "a")
-            live.deliverVerifiedGuestText(inputs("a")[0])
+            live.deliverVerifiedGuestText(firstGeneration, inputs("a")[0])
             liveRecorder.awaitTexts(1)
             val closed = CompletableFuture<String>()
             engine.close { closed.complete(Thread.currentThread().name) }
