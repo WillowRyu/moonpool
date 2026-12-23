@@ -1,11 +1,17 @@
 import Foundation
 
-/// One local answer from `PackageLoader`. `body` reads the very file that was
-/// checked; it is nil for `HEAD` and for every failure.
+/// One local answer from `PackageLoader`.
 public struct LoaderResponse: Sendable {
     public let status: Int
     public let headers: [String: String]
-    public let body: FileHandle?
+
+    /// Reads the very file that was checked, or receives a remote image. The latter fails
+    /// with a `RemoteImageFailure`. If the task that reads it is cancelled, it just ends,
+    /// as if it were complete. Nil for `HEAD` and for every failure.
+    public let body: AsyncThrowingStream<Data, any Error>?
+
+    /// Why a remote image was answered with 502, for the host's own diagnostics.
+    public let imageFailure: RemoteImageFailure?
 }
 
 /// SPEC §8.3: serves one registered app's package at its exact origin and
@@ -14,6 +20,9 @@ public struct LoaderResponse: Sendable {
 /// A request only selects a path below the package root. Each path segment is
 /// decoded once as strict UTF-8, decoded separators and controls are refused,
 /// and dot segments may not climb above the root.
+///
+/// The exact path of a registered remote image leads to that image instead (SPEC §8.5).
+/// Neither takes over what the other does not find.
 public final class PackageLoader: Sendable {
     /// SPEC §8.4: the guarantee a store binding records at creation. Every
     /// response of this loader carries `worker-src 'none'`, so a store that only
@@ -29,10 +38,16 @@ public final class PackageLoader: Sendable {
     public let policy: String
 
     private let root: PackageRoot
+    private let images: RemoteImages
 
-    /// Nil unless `packageRoot` is a directory on this device.
-    public init?(identity: MiniAppIdentity, packageRoot: URL) {
-        guard let root = PackageRoot(packageRoot) else { return nil }
+    /// Refuses a `packageRoot` that is no directory on this device, and `images` that are
+    /// malformed or have the path of something in the package. The package must not change
+    /// from then on.
+    public init(
+        identity: MiniAppIdentity, packageRoot: URL, images: RemoteImageRegistration = RemoteImageRegistration()
+    ) throws(Refusal) {
+        guard let root = PackageRoot(packageRoot) else { throw .invalidPackageRoot }
+        self.images = try RemoteImages(images, besides: root)
         self.identity = identity
         self.root = root
         let own = identity.origin
@@ -45,24 +60,60 @@ public final class PackageLoader: Sendable {
         init(_ status: Int) { self.status = status }
     }
 
-    /// `url` is a request URL as `text(of:)` returns it. Reads the file system,
-    /// so do not call it on the main thread.
-    public func respond(method: String, url: String) -> LoaderResponse {
+    /// `url` is a request URL as `text(of:)` returns it. For a remote image this waits for
+    /// the server's response. Cancelling it or releasing the response ends the request.
+    @concurrent
+    public func respond(method: String, url: String) async -> LoaderResponse {
         do {
-            let (file, type) = try open(method, url)
-            return LoaderResponse(status: 200, headers: headers(type), body: method == "HEAD" ? nil : file)
+            let path = try path(of: url)
+            if let image = images.route(at: path) { return try await respond(method, image) }
+            let (file, type) = try open(method, path)
+            return response(200, type, method == "HEAD" ? nil : AsyncThrowingStream { try await Self.chunk(of: file) })
         } catch {
-            return LoaderResponse(status: error.status, headers: headers("text/plain; charset=utf-8"), body: nil)
+            return failure(error.status)
         }
     }
 
-    private func open(_ method: String, _ url: String) throws(Refused) -> (FileHandle, type: String) {
+    private func respond(_ method: String, _ image: RemoteImages.Route) async throws(Refused) -> LoaderResponse {
+        guard method == "GET" else { throw Refused(405) }
+        do {
+            return response(200, image.type, try await images.load(image))
+        } catch {
+            return failure(502, error)
+        }
+    }
+
+    /// Whether `url` is the exact URL of a registered remote image, whatever its query.
+    func isRemoteImage(_ url: String) -> Bool {
+        (try? path(of: url)).flatMap(images.route) != nil
+    }
+
+    private func response(_ status: Int, _ type: String, _ body: AsyncThrowingStream<Data, any Error>?) -> LoaderResponse {
+        LoaderResponse(status: status, headers: headers(type), body: body, imageFailure: nil)
+    }
+
+    private func failure(_ status: Int, _ failure: RemoteImageFailure? = nil) -> LoaderResponse {
+        LoaderResponse(status: status, headers: headers("text/plain; charset=utf-8"), body: nil, imageFailure: failure)
+    }
+
+    @concurrent
+    private static func chunk(of file: FileHandle) async throws -> Data? {
+        let data = try file.read(upToCount: 256 << 10)
+        return data?.isEmpty == false ? data : nil
+    }
+
+    /// The undecoded path of a URL at the exact origin.
+    private func path(of url: String) throws(Refused) -> Substring.UTF8View {
         // WebKit also sends this handler URLs with a port, user information or
         // another host. Only the exact origin's own text may pass.
         let origin = Array(identity.origin.utf8)
         guard url.utf8.starts(with: origin) else { throw Refused(403) }
         let path = url.utf8.dropFirst(origin.count).prefix { $0 != UInt8(ascii: "?") && $0 != UInt8(ascii: "#") }
         guard path.isEmpty || path.first == UInt8(ascii: "/") else { throw Refused(403) }
+        return path
+    }
+
+    private func open(_ method: String, _ path: Substring.UTF8View) throws(Refused) -> (FileHandle, type: String) {
         guard method == "GET" || method == "HEAD" else { throw Refused(405) }
 
         var segments: [String] = []

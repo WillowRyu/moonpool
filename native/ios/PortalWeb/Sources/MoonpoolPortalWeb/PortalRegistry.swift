@@ -6,6 +6,12 @@ public enum Refusal: Error {
     case invalidID
     case invalidPackageRoot
 
+    /// A malformed entry or a repeated path among the app's remote images.
+    case invalidImageRegistration
+
+    /// The package itself has something at the path of a remote image, or should have its entry there.
+    case imageRouteConflict
+
     /// `moonpool.json` is no regular file of the package or is not UTF-8.
     case manifestUnreadable
     case manifestInvalid

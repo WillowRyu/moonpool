@@ -1,14 +1,16 @@
 import Foundation
 import WebKit
 
-/// Trusted host registration: an exact app id and the directory holding its package.
+/// Trusted host registration: an exact app id, the directory holding its package and its remote images.
 public struct MiniAppRegistration: Sendable {
     public let id: String
     public let packageRoot: URL
+    public let images: RemoteImageRegistration
 
-    public init(id: String, packageRoot: URL) {
+    public init(id: String, packageRoot: URL, images: RemoteImageRegistration = RemoteImageRegistration()) {
         self.id = id
         self.packageRoot = packageRoot
+        self.images = images
     }
 }
 
@@ -52,12 +54,12 @@ public final class PortalWeb {
         handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
     ) async throws(Refusal) -> Portal {
         guard let identity = MiniAppIdentity(registration.id) else { throw .invalidID }
-        guard let loader = PackageLoader(identity: identity, packageRoot: registration.packageRoot) else {
-            throw .invalidPackageRoot
-        }
+        let loader = try PackageLoader(identity: identity, packageRoot: registration.packageRoot, images: registration.images)
         let manifest = try await Self.manifest(of: loader)
         guard manifest.id == identity.id else { throw .manifestMismatch }
         guard let entryURL = entryURL(identity, manifest.entrySegments) else { throw .entryUnrepresentable }
+        // The package lacks its entry, or this route would already have been refused.
+        guard !loader.isRemoteImage(entryURL.absoluteString) else { throw .imageRouteConflict }
 
         let gate = StoreGate.of(identity.storeID)
         return try await gate.admit { () async throws(Refusal) -> Portal in

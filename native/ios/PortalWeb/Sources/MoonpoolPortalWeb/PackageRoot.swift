@@ -34,6 +34,12 @@ final class PackageRoot: Sendable {
         close(directory)
     }
 
+    /// Whether the package has neither a file nor a directory nor a link at `path`, nor a link above it.
+    func hasNothing(at path: String) -> Bool {
+        var status = stat()
+        return fstatat(directory, path, &status, AT_SYMLINK_NOFOLLOW_ANY) != 0 && [ENOENT, ENOTDIR].contains(errno)
+    }
+
     /// Opens a regular file of the package. No segment is empty or a dot segment, or holds a slash or NUL.
     func file(_ segments: [String]) throws(Failure) -> FileHandle {
         // O_NONBLOCK, because opening a FIFO would otherwise wait for a writer.
