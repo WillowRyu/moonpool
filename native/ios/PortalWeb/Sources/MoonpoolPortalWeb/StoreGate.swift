@@ -77,18 +77,9 @@ final class StoreGate {
             members = (live + [portal]).map(Member.init)
             return portal
         } catch {
-            if error != .cancelled { retire(error) }
+            if error != .cancelled { Portal.end(live, error) }
             throw error
         }
-    }
-
-    /// SPEC §8.2.2: every Portal is inactive before the first is cleaned up. Their
-    /// hosts hear of it last, so that nothing they do can keep a page running.
-    private func retire(_ refusal: Refusal) {
-        let retiring = live
-        for portal in retiring { portal.invalidate() }
-        for portal in retiring { portal.cleanUp() }
-        for portal in retiring { portal.onRetire(portal, refusal) }
     }
 
     /// SPEC §8.2.2: installs the policy, reads it back and asks both of WebKit's

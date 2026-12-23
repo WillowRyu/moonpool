@@ -1,0 +1,204 @@
+import Foundation
+import MoonpoolHostRuntime
+import MoonpoolPortalWeb
+
+public enum ColorScheme: String, Sendable {
+    case light, dark
+}
+
+/// What the trusted host grants a mini app and tells it about itself (SPEC §5).
+/// The mini app can read all of it, so it never holds a credential.
+public struct HostConfiguration: Sendable {
+    public let hostName: String
+    public let hostVersion: String
+    public let grantedScopes: [String]
+    public let locale: String
+    public let colorScheme: ColorScheme
+
+    public init(hostName: String, hostVersion: String, grantedScopes: [String], locale: String, colorScheme: ColorScheme) {
+        self.hostName = hostName
+        self.hostVersion = hostVersion
+        self.grantedScopes = grantedScopes
+        self.locale = locale
+        self.colorScheme = colorScheme
+    }
+}
+
+/// Opens Portals whose guests can reach the host: each has its own private host
+/// runtime and authenticated guest channel.
+@MainActor
+public final class BridgedPortals {
+    private let engine: MoonpoolHostEngine
+    private let web: PortalWeb
+
+    public init(engine: MoonpoolHostEngine, web: PortalWeb) {
+        self.engine = engine
+        self.web = web
+    }
+
+    /// Inspects the package and starts the Portal's host runtime, so that a guest loads
+    /// only once its host is ready. Then it opens the app as `PortalWeb.open` does. A
+    /// refusal also ends the runtime.
+    public func open(
+        _ registration: MiniAppRegistration, _ configuration: HostConfiguration,
+        handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
+    ) async throws(Refusal) -> BridgedPortal {
+        guard let script = GuestScripts.load() else { throw .bridgeUnsupported }
+        let app = try await web.inspect(registration)
+        let host = RuntimeHost(config: Self.kernelConfig(app, configuration))
+        guard await host.start(engine) else { throw .hostRuntimeFailed }
+        let channel = GuestChannel(host: host, startScript: script)
+        host.channel = channel
+        do throws(Refusal) {
+            let portal = try await web.open(app, bridge: channel, handler: handler)
+            host.portal = portal
+            // Its end may have come before there was a Portal to tell.
+            guard !host.hasEnded else { throw .hostRuntimeFailed }
+            return BridgedPortal(portal, host, channel)
+        } catch {
+            host.portal?.close()
+            host.retire()
+            throw error
+        }
+    }
+
+    /// The manifest has been parsed as one JSON value, so its text goes in unchanged.
+    private static func kernelConfig(_ app: InspectedPackage, _ host: HostConfiguration) -> String {
+        let hostInfo = object(["name": json(host.hostName), "version": json(host.hostVersion), "platform": json("ios")])
+        return object(["manifest": app.manifest, "hostInfo": hostInfo, "grantedScopes": json(host.grantedScopes),
+                       "environment": environment(host.locale, host.colorScheme)])
+    }
+}
+
+/// SPEC §6.4: the environment, or what changed in it. Absent members are left out.
+private func environment(_ locale: String?, _ colorScheme: ColorScheme?) -> String {
+    object(["locale": locale.map(json), "colorScheme": (colorScheme?.rawValue).map(json)])
+}
+
+/// JSON text of an object with these members in this order, which `JSONEncoder` does not promise.
+private func object(_ members: KeyValuePairs<String, String?>) -> String {
+    "{" + members.compactMap { name, value in value.map { "\"\(name)\":\($0)" } }.joined(separator: ",") + "}"
+}
+
+private func json(_ value: some Encodable) -> String {
+    // Encoding fails only for numbers that JSON lacks, and these values have none.
+    String(decoding: try! JSONEncoder().encode(value), as: UTF8.self)
+}
+
+/// One Portal with its private host runtime and its guest channel (ADR 0025).
+/// Show `portal` like any other view. Releasing both ends them too.
+@MainActor
+public final class BridgedPortal {
+    /// For verification: the runtime and what became of each message. Counts, never text.
+    public struct Observations: Sendable {
+        public let runtimeId: Int
+        public let phase: PortalHostRuntime.Phase
+        public let runtime: PortalHostRuntime.Counters
+        public let channel: [GuestChannel.Outcome: Int]
+    }
+
+    public let portal: Portal
+    private let host: RuntimeHost
+    private let channel: GuestChannel
+
+    fileprivate init(_ portal: Portal, _ host: RuntimeHost, _ channel: GuestChannel) {
+        self.portal = portal
+        self.host = host
+        self.channel = channel
+    }
+
+    /// SPEC §6.4: tells the current document that its Portal is shown or hidden, if it has initialized.
+    public func notifyLifecycle(_ state: LifecycleState) {
+        guard let generation = channel.generation else { return }
+        host.runtime.notifyLifecycle(documentGeneration: generation, state: state)
+    }
+
+    /// SPEC §6.4: what changed since `BridgedPortals.open` was told. The current
+    /// document hears of it if it has initialized, and every later one starts with it.
+    public func notifyEnvironment(locale: String? = nil, colorScheme: ColorScheme? = nil) {
+        // The runtime was configured before this Portal opened, so this cannot throw.
+        try? host.runtime.notifyEnvironment(changes: environment(locale, colorScheme))
+    }
+
+    public func observations() -> Observations {
+        let runtime = host.runtime!
+        return Observations(
+            runtimeId: runtime.runtimeId, phase: runtime.phase, runtime: runtime.counters, channel: channel.counts
+        )
+    }
+
+    /// Ends the Portal and its host runtime, and keeps the app's store.
+    public func close() { portal.close() }
+}
+
+/// One private host runtime as one channel uses it. The runtime reports on its own
+/// queue, so everything here is handed over to the main thread and nothing waits.
+@MainActor
+private final class RuntimeHost: GuestHost, PortalHostListener {
+    private let config: String
+    private var starting: CheckedContinuation<Bool, Never>?
+
+    /// Nil only until `start`.
+    private(set) var runtime: PortalHostRuntime!
+    private(set) var hasEnded = false
+    weak var channel: GuestChannel?
+    weak var portal: Portal?
+
+    init(config: String) { self.config = config }
+
+    /// Whether the runtime has taken its configuration. Called once.
+    func start(_ engine: MoonpoolHostEngine) async -> Bool {
+        await withCheckedContinuation { continuation in
+            starting = continuation
+            do {
+                runtime = try engine.createPortalRuntime(listener: self)
+            } catch {
+                answer(false)
+            }
+        }
+    }
+
+    private func answer(_ isReady: Bool) {
+        starting?.resume(returning: isReady)
+        starting = nil
+    }
+
+    func admitDocument() -> String? { runtime.admitDocument() }
+
+    func endDocument() { runtime.endDocument() }
+
+    func deliver(_ text: NSString, from documentGeneration: String) {
+        _ = runtime.deliverVerifiedGuestText(documentGeneration: documentGeneration, text: text)
+    }
+
+    func retire() { runtime.retire() }
+
+    /// Keeps the order of the runtime's reports, which separate tasks would not.
+    private nonisolated func onMain(_ work: @escaping @MainActor @Sendable (RuntimeHost) -> Void) {
+        DispatchQueue.main.async { MainActor.assumeIsolated { work(self) } }
+    }
+
+    nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didLoad loadCheck: String) {
+        // Throws only if the runtime has retired meanwhile, which `didRetire` reports.
+        try? runtime.configure(config: config)
+    }
+
+    nonisolated func portalHostRuntimeDidConfigure(_ runtime: PortalHostRuntime) {
+        onMain { $0.answer(true) }
+    }
+
+    nonisolated func portalHostRuntime(
+        _ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String
+    ) {
+        onMain { $0.channel?.send(text, to: documentGeneration) }
+    }
+
+    nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didRetire cause: PortalHostRuntime.RetireCause) {
+        onMain {
+            $0.hasEnded = true
+            $0.answer(false)
+            // Nothing happens if the Portal ended first and retired its runtime.
+            $0.portal?.fail(.hostRuntimeFailed)
+        }
+    }
+}

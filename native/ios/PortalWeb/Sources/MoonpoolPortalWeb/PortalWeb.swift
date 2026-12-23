@@ -14,6 +14,17 @@ public struct MiniAppRegistration: Sendable {
     }
 }
 
+/// A registered package that has passed `PortalWeb.inspect`. It holds no state of any
+/// Portal, so several may open it.
+public struct InspectedPackage: Sendable {
+    public let identity: MiniAppIdentity
+
+    /// The exact text of the package's `moonpool.json`.
+    public let manifest: String
+    let entryURL: URL
+    let loader: PackageLoader
+}
+
 /// Opens registered mini apps: checks the package, binds the app to its store,
 /// passes the store gate and loads the entry in a new WebView (SPEC §8.2–§8.4).
 ///
@@ -28,9 +39,9 @@ public final class PortalWeb {
     /// - Parameters:
     ///   - cookies: may wrap the gate's operations on a store, for tests.
     ///   - onRetire: hears of each Portal opened here that ended because an opening
-    ///     of the same app, here or elsewhere, found its store unsafe. Each Portal
-    ///     keeps this closure, so it must not hold a Portal or what owns one: a
-    ///     Portal that the host lets go of would live on.
+    ///     of the same app, here or elsewhere, found its store unsafe, or because its
+    ///     own host side failed. Each Portal keeps this closure, so it must not hold a
+    ///     Portal or what owns one: a Portal that the host lets go of would live on.
     public init(
         registry: PortalRegistry = PortalRegistry(),
         cookies: @escaping (any StoreCookies) -> any StoreCookies = { $0 },
@@ -41,26 +52,45 @@ public final class PortalWeb {
         self.onRetire = onRetire
     }
 
-    /// Each step must succeed before the next starts, and only the last loads
-    /// guest content. A refusal therefore gives the host no Portal at all.
-    ///
-    /// An opening whose task is cancelled loads nothing. For a caller outside the main
-    /// actor, the Portal can already have ended when this returns.
-    ///
-    /// - Parameter handler: may make a subclass, to observe requests. It must neither
-    ///   keep the WebView that it is given nor use it to reach the app's store.
+    /// `inspect` and then `open` without a bridge.
     public func open(
         _ registration: MiniAppRegistration,
         handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
     ) async throws(Refusal) -> Portal {
+        try await open(inspect(registration), handler: handler)
+    }
+
+    /// Makes the checks of the package that `PortalWeb` itself makes. They need no store,
+    /// so nothing is bound yet.
+    public func inspect(_ registration: MiniAppRegistration) async throws(Refusal) -> InspectedPackage {
         guard let identity = MiniAppIdentity(registration.id) else { throw .invalidID }
         let loader = try PackageLoader(identity: identity, packageRoot: registration.packageRoot, images: registration.images)
         let manifest = try await Self.manifest(of: loader)
         guard manifest.id == identity.id else { throw .manifestMismatch }
+        guard manifest.targetsNativeProfile else { throw .protocolUnsupported }
         guard let entryURL = entryURL(identity, manifest.entrySegments) else { throw .entryUnrepresentable }
         // The package lacks its entry, or this route would already have been refused.
         guard !loader.isRemoteImage(entryURL.absoluteString) else { throw .imageRouteConflict }
+        return InspectedPackage(identity: identity, manifest: manifest.text, entryURL: entryURL, loader: loader)
+    }
 
+    /// Each step must succeed before the next starts, and only the last loads
+    /// guest content. A refusal therefore gives the host no Portal at all, and the
+    /// bridge then never hears of one.
+    ///
+    /// An opening whose task is cancelled loads nothing. For a caller outside the main
+    /// actor, the Portal can already have ended when this returns.
+    ///
+    /// - Parameters:
+    ///   - bridge: connects the guest with its host. It serves this Portal only.
+    ///   - handler: may make a subclass, to observe requests. It must neither
+    ///     keep the WebView that it is given nor use it to reach the app's store.
+    public func open(
+        _ app: InspectedPackage,
+        bridge: (any PortalBridge)? = nil,
+        handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
+    ) async throws(Refusal) -> Portal {
+        let identity = app.identity
         let gate = StoreGate.of(identity.storeID)
         return try await gate.admit { () async throws(Refusal) -> Portal in
             // While it waited for its turn.
@@ -70,7 +100,7 @@ public final class PortalWeb {
             // SPEC §8.2: the store is part of the configuration the view is created with.
             let configuration = WKWebViewConfiguration()
             configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: identity.storeID)
-            let handler = handler(loader)
+            let handler = handler(app.loader)
             configuration.setURLSchemeHandler(handler, forURLScheme: "moonpool")
             let webView = WKWebView(frame: .zero, configuration: configuration)
             let store = webView.configuration.websiteDataStore
@@ -78,11 +108,7 @@ public final class PortalWeb {
 
             if let refusal = await gate.refusal(cookies(WebKitCookies(store: store))) { throw refusal }
             guard !Task.isCancelled else { throw .cancelled }
-            webView.load(URLRequest(url: entryURL))
-            return Portal(
-                identity: identity, entryURL: entryURL, created: created, webView: webView, handler: handler,
-                onRetire: onRetire
-            )
+            return Portal(app, created: created, webView: webView, handler: handler, bridge: bridge, onRetire: onRetire)
         }
     }
 

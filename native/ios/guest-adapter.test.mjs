@@ -1,0 +1,378 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import vm from 'node:vm';
+
+const read = (relative) => readFile(new URL(relative, import.meta.url), 'utf8');
+const adapterSource = await read(
+  './GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/guest-adapter.js',
+);
+const clientSource = await read('../../native-runtime/dist/client/client.js');
+/** What GuestScripts.swift gives WebKit to run at the start of each main document. */
+const startScript = `(() => {\n${clientSource}\n${adapterSource}\n})();`;
+
+const STARTED = 'moonpool:document-started';
+
+/**
+ * One main document. WebKit offers the message handler before any script runs.
+ * The test plays the host: `posted` has each message with the two ways to answer it,
+ * and `posting` is called with each one before it leaves.
+ */
+function openDocument({ protocol = 'moonpool:' } = {}) {
+  const window = vm.createContext({ setTimeout, clearTimeout, queueMicrotask });
+  const listeners = [];
+  const posted = [];
+  const page = { posting: () => {} };
+  const handler = {
+    postMessage(body) {
+      assert.equal(this, handler, 'WebKit refuses the call on any other object');
+      page.posting(body);
+      return new Promise((resolve, reject) => {
+        posted.push({ body, answer: resolve, refuse: () => reject(new Error('closed')) });
+      });
+    },
+  };
+  Object.assign(window, {
+    window,
+    location: { protocol },
+    webkit: { messageHandlers: { moonpool: handler } },
+    addEventListener(type, listener, options) {
+      const capture = options === true || options?.capture === true;
+      listeners.push({ type, listener, capture, once: options?.once === true });
+    },
+  });
+  vm.runInContext(startScript, window);
+  return Object.assign(page, {
+    window,
+    posted,
+    /** The message with this position; negative ones count from the last. */
+    message: (index) => posted.at(index),
+    bodies: () => posted.map(({ body }) => body),
+    /** Like WebKit, runs the capturing listeners of the window first. */
+    pageshow(persisted, { isTrusted = true } = {}) {
+      const called = listeners.filter(({ type }) => type === 'pageshow');
+      for (const capture of [true, false]) {
+        for (const entry of called.filter((candidate) => candidate.capture === capture)) {
+          entry.listener({ persisted, isTrusted });
+          if (entry.once) {
+            listeners.splice(listeners.indexOf(entry), 1);
+          }
+        }
+      }
+    },
+    /** `document.open` keeps the window without its listeners, and WebKit runs the start script in it again. */
+    rewrite() {
+      listeners.length = 0;
+      vm.runInContext(startScript, window);
+    },
+  });
+}
+
+const pong = (id, generation) =>
+  JSON.stringify({ jsonrpc: '2.0', id, result: { pong: true }, documentGeneration: generation });
+const ping = (id, generation) =>
+  JSON.stringify({ jsonrpc: '2.0', id, method: 'portal.ping', documentGeneration: generation });
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+/**
+ * Whether a promise is still pending after every queued reaction ran. A race
+ * against a settled promise would not tell: the page's promises belong to
+ * another realm, so they always come second.
+ */
+async function isPending(promise) {
+  let pending = true;
+  const settled = () => {
+    pending = false;
+  };
+  promise.then(settled, settled);
+  await settle();
+  return pending;
+}
+/** Admits the document that sent the last start text. */
+async function admit(page, generation, key = `key ${generation}:`) {
+  assert.equal(page.message(-1).body, STARTED);
+  page.message(-1).answer([generation, key]);
+  const client = await page.window.moonpool.connect();
+  assert.equal(page.message(-1).body, key);
+  return client;
+}
+const closedError = (error) => error.name === 'MoonpoolError' && error.code === -32008;
+
+test('IG03: page code finds the API and not the bundle', () => {
+  const before = ['addEventListener', 'location', 'webkit'];
+  const known = Object.getOwnPropertyNames(vm.createContext({ setTimeout: 0, window: 0 }));
+  const { window, bodies } = openDocument();
+
+  assert.equal('MoonpoolNativeClient' in window, false);
+  const added = Object.getOwnPropertyNames(window).filter((name) => !known.includes(name));
+  assert.deepEqual(added.sort(), [...before, 'clearTimeout', 'moonpool', 'queueMicrotask'].sort());
+  assert.deepEqual(Object.keys(window.moonpool), ['connect']);
+  assert.equal(Object.isFrozen(window.moonpool), true);
+  // Before the host answers, the document has said only that it started.
+  assert.deepEqual(bodies(), [STARTED]);
+});
+
+test('IG03: a script of the page may name its own constant after the API', () => {
+  const { window } = openDocument();
+
+  vm.runInContext('const moonpool = window.moonpool; globalThis.found = moonpool.connect;', window);
+  assert.equal(window.found, window.moonpool.connect);
+});
+
+test('IG03: a main document of another scheme gets no API and says nothing', () => {
+  for (const protocol of ['about:', 'blob:', 'data:', 'https:']) {
+    const { window, bodies } = openDocument({ protocol });
+
+    assert.equal('moonpool' in window, false);
+    assert.deepEqual(bodies(), []);
+  }
+});
+
+test('IG04: connect waits for the generation, then always gives the same client', async () => {
+  const page = openDocument();
+
+  const early = page.window.moonpool.connect();
+  assert.equal(await isPending(early), true);
+  const client = await admit(page, '4');
+
+  assert.equal(await early, client);
+  assert.equal(await page.window.moonpool.connect(), client);
+  assert.deepEqual(Object.keys(client).sort(), ['call', 'close', 'initialize', 'onNotification']);
+});
+
+test('IG04: each text leaves after the key, and the answers come with the open request', async () => {
+  const page = openDocument();
+  const client = await admit(page, '4', 'secret:');
+  const request = page.message(-1);
+
+  const calls = [client.call('portal.ping'), client.call('portal.ping')];
+  assert.deepEqual(page.bodies().slice(2), [`secret:${ping(1, '4')}`, `secret:${ping(2, '4')}`]);
+  // A text the host has taken is answered with nothing.
+  page.message(-1).answer(undefined);
+  await settle();
+  assert.equal(page.posted.length, 4);
+
+  request.answer([pong(1, '4'), pong(2, '4')]);
+  assert.deepEqual(
+    (await Promise.all(calls)).map((result) => result.pong),
+    [true, true],
+  );
+  // One new request follows.
+  await settle();
+  assert.deepEqual(page.bodies().slice(4), ['secret:']);
+});
+
+test('IG05: the texts of one answer are taken in their order', async () => {
+  const page = openDocument();
+  const client = await admit(page, '1');
+  const heard = [];
+  client.onNotification(({ params }) => heard.push(params.state));
+  const note = (state) =>
+    JSON.stringify({
+      jsonrpc: '2.0',
+      method: 'portal.lifecycle',
+      params: { state },
+      documentGeneration: '1',
+    });
+
+  page.message(-1).answer([note('paused'), note('resumed'), note('resumed')]);
+  await settle();
+  page.message(-1).answer([note('paused')]);
+  await settle();
+  assert.deepEqual(heard, ['paused', 'resumed', 'resumed', 'paused']);
+});
+
+test('IG05: text that is not one well-formed frame of this document settles nothing', async () => {
+  const page = openDocument();
+  const client = await admit(page, '2');
+  const request = page.message(-1);
+  const call = client.call('portal.ping');
+
+  request.answer([
+    '{bad',
+    pong(1, '1'),
+    STARTED,
+    '{"jsonrpc":"2.0","id":1,"id":1,"result":{},"documentGeneration":"2"}',
+    { jsonrpc: '2.0', id: 1, result: {}, documentGeneration: '2' },
+    undefined,
+  ]);
+  assert.equal(await isPending(call), true);
+  page.message(-1).answer([pong(1, '2')]);
+  assert.equal((await call).pong, true);
+});
+
+test('IG08: rewriting the document keeps its client and its pending call', async () => {
+  const page = openDocument();
+  const client = await admit(page, '1');
+  const request = page.message(-1);
+  const call = client.call('portal.ping');
+  page.rewrite();
+
+  assert.equal(page.bodies().filter((body) => body === STARTED).length, 1);
+  assert.equal(await page.window.moonpool.connect(), client);
+  request.answer([pong(1, '1')]);
+  assert.equal((await call).pong, true);
+});
+
+test('IG09: a document that is not admitted never gets a client', async () => {
+  // WebKit itself answers with nothing if the host has just removed the handler.
+  for (const end of [({ refuse }) => refuse(), ({ answer }) => answer(undefined)]) {
+    const page = openDocument();
+    const waiting = page.window.moonpool.connect();
+
+    // Node ends the process for a rejection that nobody handles.
+    end(page.message(-1));
+    assert.equal(await isPending(waiting), true);
+    assert.deepEqual(page.bodies(), [STARTED]);
+  }
+});
+
+test('IG12: a refused request ends this client only, for good, after every earlier text', async () => {
+  const ending = openDocument();
+  const other = openDocument();
+  const client = await admit(ending, '1');
+  const otherClient = await admit(other, '1');
+  const otherRequest = other.message(-1);
+  const request = ending.message(-1);
+  const calls = [client.call('portal.ping'), client.call('portal.ping')];
+  const otherCall = otherClient.call('portal.ping');
+
+  request.answer([pong(1, '1')]);
+  await settle();
+  ending.message(-1).refuse();
+
+  assert.equal((await calls[0]).pong, true);
+  await assert.rejects(calls[1], closedError);
+  await assert.rejects(client.call('portal.ping'), closedError);
+  // Nothing more leaves, and nothing opens the client again.
+  const sent = ending.posted.length;
+  ending.pageshow(false);
+  await settle();
+  assert.equal(ending.posted.length, sent);
+  assert.equal(await ending.window.moonpool.connect(), client);
+
+  assert.equal(await isPending(otherCall), true);
+  otherRequest.answer([pong(1, '1')]);
+  assert.equal((await otherCall).pong, true);
+});
+
+test('IG12: an answer without texts ends the client too', async () => {
+  for (const answer of [undefined, null, 5]) {
+    const page = openDocument();
+    const client = await admit(page, '1');
+    const call = client.call('portal.ping');
+
+    page.posted[1].answer(answer);
+    await assert.rejects(call, closedError);
+    await settle();
+    assert.equal(page.posted.length, 3);
+  }
+});
+
+test('IG12: a text the host refuses is only lost', async () => {
+  const page = openDocument();
+  const client = await admit(page, '1');
+  const request = page.message(-1);
+  const call = client.call('portal.ping');
+
+  // Node ends the process for a rejection that nobody handles.
+  page.message(-1).refuse();
+  assert.equal(await isPending(call), true);
+  request.answer([pong(1, '1')]);
+  assert.equal((await call).pong, true);
+});
+
+test('IG16: a document from the page cache closes its client before it starts again', async () => {
+  const page = openDocument();
+  const old = await admit(page, '1');
+  const oldRequest = page.message(-1);
+  const pending = old.call('portal.ping');
+  const seen = [];
+  page.window.addEventListener(
+    'pageshow',
+    () => seen.push(old.call('portal.ping'), page.window.moonpool.connect()),
+    { capture: true },
+  );
+  // An open client would send this call ahead of the new start.
+  let before;
+  page.posting = (body) => {
+    if (body === STARTED) {
+      before = old.call('portal.ping');
+    }
+  };
+
+  page.pageshow(true);
+  await assert.rejects(before, closedError);
+  assert.deepEqual(page.bodies().slice(3), [STARTED]);
+  // What was answered while the document was away is settled only now.
+  oldRequest.refuse();
+  const [late, connecting] = seen;
+  await assert.rejects(pending, closedError);
+  await assert.rejects(late, closedError);
+  assert.equal(await isPending(connecting), true);
+  assert.deepEqual(page.bodies().slice(3), [STARTED]);
+
+  const client = await admit(page, '3', 'another key:');
+  assert.notEqual(client, old);
+  assert.equal(await connecting, client);
+  const call = client.call('portal.ping');
+  assert.equal(page.message(-1).body, `another key:${ping(1, '3')}`);
+  page.message(-2).answer([pong(1, '3')]);
+  assert.equal((await call).pong, true);
+  await assert.rejects(old.call('portal.ping'), closedError);
+});
+
+test('IG16: every return from the page cache starts again', async () => {
+  const page = openDocument();
+  let client = await admit(page, '1');
+  for (const generation of ['3', '5']) {
+    page.pageshow(true);
+    await assert.rejects(client.call('portal.ping'), closedError);
+
+    client = await admit(page, generation);
+    const call = client.call('portal.ping');
+    page.message(-2).answer([pong(1, generation)]);
+    assert.equal((await call).pong, true);
+  }
+});
+
+test('IG16: a first load is no return from the page cache, nor is an event that the page made', async () => {
+  const page = openDocument();
+  page.pageshow(false);
+  assert.deepEqual(page.bodies(), [STARTED]);
+
+  const client = await admit(page, '1');
+  const sent = page.posted.length;
+  page.pageshow(true, { isTrusted: false });
+  assert.equal(page.posted.length, sent);
+  assert.equal(await page.window.moonpool.connect(), client);
+});
+
+test('IG16: a rewritten document has lost the listener, so it keeps its ended client', async () => {
+  const page = openDocument();
+  const client = await admit(page, '1');
+  const request = page.message(-1);
+  page.rewrite();
+  const sent = page.posted.length;
+
+  page.pageshow(true);
+  request.refuse();
+  await settle();
+  assert.equal(await page.window.moonpool.connect(), client);
+  await assert.rejects(client.call('portal.ping'), closedError);
+  assert.equal(page.posted.length, sent);
+});
+
+test('IG16: a document that left before its answer came does not use it', async () => {
+  const page = openDocument();
+  const early = page.window.moonpool.connect();
+  const [first] = page.posted;
+
+  page.pageshow(true);
+  first.answer(['1', 'old key']);
+  const closed = await early;
+  await assert.rejects(closed.call('portal.ping'), closedError);
+  assert.deepEqual(page.bodies(), [STARTED, STARTED]);
+
+  const client = await admit(page, '2');
+  assert.notEqual(client, closed);
+});

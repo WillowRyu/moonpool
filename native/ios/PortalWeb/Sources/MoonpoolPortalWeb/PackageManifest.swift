@@ -2,15 +2,21 @@ import Foundation
 import JavaScriptCore
 
 /// The fields of a package's `moonpool.json` that select native authority:
-/// SPEC §7's `manifestVersion`, `id` and `entry`.
+/// SPEC §7's `manifestVersion`, `id`, `entry` and `protocolVersion`.
 ///
 /// JavaScriptCore's `JSON.parse` reads the text. The host runtime parses the
 /// manifest with the same function, so both see the same values, including the
-/// last of duplicate names. The kernel still validates the whole manifest
-/// before it serves the app (T43).
+/// last of duplicate names. The kernel's manifest parser still has to validate the
+/// whole manifest before the guest loads (T43).
 public struct PackageManifest: Sendable {
     public let id: String
     public let entry: String
+
+    /// Whether `protocolVersion` names the native profile (SPEC §5.2).
+    let targetsNativeProfile: Bool
+
+    /// The text that was parsed.
+    let text: String
 
     /// The entry as package-relative segments after SPEC §7 dot-segment processing.
     let entrySegments: [String]
@@ -44,6 +50,8 @@ public struct PackageManifest: Sendable {
         id = identity.id
         self.entry = entry
         entrySegments = segments
+        targetsNativeProfile = Self.units(root.forProperty("protocolVersion")).map { $0 == Array("0.2".utf16) } ?? false
+        self.text = text
     }
 
     /// The UTF-16 code units of a JavaScript string. Bridging it to `String` would repair them.

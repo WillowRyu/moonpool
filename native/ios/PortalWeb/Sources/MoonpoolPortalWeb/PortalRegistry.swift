@@ -1,7 +1,8 @@
 import Foundation
 
-/// Why a Portal was not opened. Every refusal leaves existing data in place.
-/// One that is about the app's store has also retired the app's live Portals.
+/// Why a Portal was not opened, or why it ended. Every refusal leaves existing
+/// data in place. One that is about the app's store has also retired the app's
+/// live Portals.
 public enum Refusal: Error {
     case invalidID
     case invalidPackageRoot
@@ -17,6 +18,15 @@ public enum Refusal: Error {
     case manifestInvalid
     case manifestMismatch
     case entryUnrepresentable
+
+    /// SPEC §5.2: the app does not target the native protocol profile.
+    case protocolUnsupported
+
+    /// The packaged script of the guest bridge is not the one that was built.
+    case bridgeUnsupported
+
+    /// The Portal's private host runtime did not start, or it ended while the Portal was live.
+    case hostRuntimeFailed
 
     /// The app's store exists, but no record says how it came to be.
     case unverifiedStore
