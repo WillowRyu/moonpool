@@ -529,10 +529,10 @@
   },
   "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
-    "executableSha256": "2ef98269b21921220f027ee839aeab4b7bfc7ef5af0764154c85a25f6e0faf0e",
+    "executableSha256": "bb96ab0f6483cc260d41e8b07f4b047bfa347610b4d38019a707274e3099171a",
     "packaged": {
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "7b088c0e04f24b9c6b3e1a698acb370eb58310f58001b361913e0b880f0db144",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "4436e46425ba6f9c879a4cd7f280e7bdeff4547626f15e3783fb2fde6ac0bb3e",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
       "t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
       "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323"
     },
@@ -545,7 +545,7 @@
       "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
       "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "69274424a3be79aadfc779ac3db83a8a0c209b2e43d2d7cb257e196ca17104a5",
       "Sources/MoonpoolHostRuntime/Resources/moonpool/host-adapter.js": "7b088c0e04f24b9c6b3e1a698acb370eb58310f58001b361913e0b880f0db144",
-      "build.py": "5ff84eae035ee6eff7c822ba1a305fa78eb231e1fa68046414c551e185d0724b",
+      "build.py": "898b9d1b92dcd7d07749645d981a937ebaf44ebe48940e78d0e5081a0377dde4",
       "run_t37.py": "97499622c357b275cbbe049ea781addbea4db1c775a724128c224f3448cc1410",
       "simulator.py": "18d95f1def23718f067bfec5b12f2b7e5b76b91b8e6a2ab0e2182c81d049b157",
       "verify_t37.py": "a6fd56f9b5ae563ead9d24caa36071d336fa8e1335c81eb5cfb2b3e0cba5aac4"
@@ -555,17 +555,17 @@
       "app": []
     },
     "toolchain": {
-      "xcode": "Xcode 26.4.1 / Build version 17E202",
-      "swift": "Apple Swift version 6.3.1 (swiftlang-6.3.1.1.2 clang-2100.0.123.102)",
-      "simulatorSdk": "26.4",
+      "xcode": "Xcode 27.0 / Build version 27A266a",
+      "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)",
+      "simulatorSdk": "27.0",
       "target": "arm64-apple-ios17.0-simulator"
     }
   },
   "installed": {
-    "executable": "2ef98269b21921220f027ee839aeab4b7bfc7ef5af0764154c85a25f6e0faf0e",
+    "executable": "bb96ab0f6483cc260d41e8b07f4b047bfa347610b4d38019a707274e3099171a",
     "packaged": {
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "7b088c0e04f24b9c6b3e1a698acb370eb58310f58001b361913e0b880f0db144",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "4436e46425ba6f9c879a4cd7f280e7bdeff4547626f15e3783fb2fde6ac0bb3e",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
       "t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
       "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323"
     }
