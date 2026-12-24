@@ -35,7 +35,7 @@ private object OnlySocks : ProxySelector() {
     override fun connectFailed(uri: URI, address: SocketAddress, failure: IOException) = Unit
 }
 
-/** Where the service cases run: in pages of this app, or on the development machine without any. */
+/** What the service cases do with a Portal. ServiceScenarios does it in the pages of this app. */
 internal interface ServiceBench {
     /** Opens a Portal as the case file describes it. */
     fun open(name: String, described: JSONObject)

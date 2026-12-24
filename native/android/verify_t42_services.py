@@ -2,7 +2,7 @@
 
 Usage: python3 native/android/verify_t42_services.py [results-directory]
 Reads services-first.json and services-repeat.json. What each step must give, and what
-the service must have received, comes from t42-services.json, the accepted cookie profile
+the service must have received, comes from t42-services.json, the cookie profile
 and SPEC.md, not from the reports. Run `pnpm run build:native` first: P01 compares both
 packaged bundles.
 """
@@ -151,7 +151,7 @@ def receipts(cases, expected, events, label):
 
 
 def cookies(report, label):
-    """C04: the jar gives what the accepted cookie profile and the deletions of check_cookies.py say."""
+    """C04: the jar gives what the cookie profile and the deletions of check_cookies.py say."""
     _, cases = check_cookies.corpus()
     require([seen['id'] for seen in report['cookies']] == [case['id'] for case in cases], label + ' C04 every case replayed')
     for case, seen in zip(cases, report['cookies']):

@@ -45,7 +45,7 @@ internal class ServiceScenarios(
 
     fun hostAfter() = host.signedIn(listOf(A, B, SHOP))
 
-    /** C04: the cases of the accepted cookie profile, on the library's jar alone. */
+    /** C04: the cases of the cookie profile, on the library's jar alone. */
     fun cookies() = CookieReplay.run(publicSuffixes, asset("t42-cookies.json").getJSONArray("cases"))
 
     /** C05: which services can be registered. */
