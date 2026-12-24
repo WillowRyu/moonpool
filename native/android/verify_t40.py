@@ -201,8 +201,8 @@ def exactness(report, label):
     last = '{"jsonrpc":"2.0","id":93,"result":{"pong":true},"documentGeneration":"1"}'
     answers = outputs + malformed + [last]
     require(len(malformed) == 2 and report['vectors']['log'] == [bootstrap(1)] + answers,
-            label + ' G05 exact answers to the T36 and T34 vectors, and none to a request with two ids')
-    every = portal(len(VECTORS['a']) + len(TEXTS) + 2, len(answers))
+            label + ' G05 exact answers to the T36 and T34 vectors, and none to the requests with two ids')
+    every = portal(len(VECTORS['a']) + len(TEXTS) + 3, len(answers))
     require(observed(report['vectors']['observed']) == every, label + ' G05 every text reached the kernel')
     order = report['order']['value']
     require(order['settled'] == list(range(500)) and order['answered'] == list(range(2, 503)),

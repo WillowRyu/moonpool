@@ -61,11 +61,13 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
         fun inputs(list: JSONArray) = List(list.length()) { list.getJSONObject(it).getString("input") }
         fun ping(id: String) = "{\"jsonrpc\":\"2.0\",$id,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}"
         // Silence would not tell a text that was dropped for its duplicate member from one
-        // that never arrived. So the first ping has two ids and the last answer is the second's.
+        // that never arrived. So two pings have two ids each and the last answer is the third's.
+        // The second has them after 10 MiB of letters, more than an engine reads with one pattern.
         val texts = inputs(shared.getJSONArray("a")) + inputs(asset("native-text-vectors.json").getJSONArray("text")) +
-            ping("\"id\":91,\"\\u0069d\":92") + ping("\"id\":93")
+            ping("\"id\":91,\"\\u0069d\":92") + ping("\"long\":\"LETTERS\",\"id\":91,\"id\":92") + ping("\"id\":93")
         portal.page.run(
-            "for (const text of ${asciiJson(JSONArray(texts).toString())}) __t40.raw.postMessage(text);" +
+            "for (const text of ${asciiJson(JSONArray(texts).toString())}) " +
+                "__t40.raw.postMessage(text.replace('LETTERS', 'a'.repeat(10 << 20)));" +
                 "while (!__t40.log.at(-1).includes('\"id\":93')) await new Promise((resolve) => setTimeout(resolve, 20))",
         )
         return JSONObject().put("log", portal.page.log(1)).put("observed", portal.observe()).also { portal.close() }

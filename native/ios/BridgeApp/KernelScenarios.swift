@@ -185,12 +185,14 @@ final class KernelScenarios {
             locale: config.environment.locale, colorScheme: ColorScheme(rawValue: config.environment.colorScheme)!
         ))
         // Silence would not tell a text that was dropped for its duplicate member from one that
-        // never arrived. So the first ping has two ids, and the last answer is that of the last one.
-        // The names in the params of the second differ only if no unpaired surrogate was replaced.
+        // never arrived. So two pings have two ids each, and the last answer is that of the last one.
+        // The second has them after 10 MiB of letters, more than an engine reads with one pattern.
+        // The names in the params of the third differ only if no unpaired surrogate was replaced.
         let log = try await portal.page.run(#"""
             const ping = (rest) => `{"jsonrpc":"2.0","method":"portal.ping","documentGeneration":"1",${rest}}`;
             const inputs = [...JSON.parse(vectors).a, ...JSON.parse(texts).text].map(({ input }) => input);
-            const pings = ['"id":91,"\\u0069d":92', '"id":92,"params":{"\ud800":1,"\ud801":2}', '"id":93'].map(ping);
+            const pings = ['"id":91,"\\u0069d":92', `"long":"${'a'.repeat(10 << 20)}","id":91,"id":92`,
+              '"id":92,"params":{"\ud800":1,"\ud801":2}', '"id":93'].map(ping);
             for (const text of [...inputs, ...pings]) __t41.send(text);
             const { log } = __t41.sessions[0];
             while (!log.at(-1)?.includes('"id":93')) await new Promise((resolve) => setTimeout(resolve, 20));
