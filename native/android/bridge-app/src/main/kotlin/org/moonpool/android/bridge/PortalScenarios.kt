@@ -16,9 +16,11 @@ import org.moonpool.android.host.HostProviders
 import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.PortalHostRuntime
 import org.moonpool.android.portal.MiniAppIdentity
+import org.moonpool.android.portal.MiniAppRegistration
 import org.moonpool.android.portal.PortalOpening
 import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
+import org.moonpool.android.portal.PortalWebViewClient
 import org.moonpool.android.portal.SharedPreferencesRegistrationStore
 import org.moonpool.android.portal.WebViewProfiles
 
@@ -37,7 +39,7 @@ internal abstract class PortalScenarios(
         PortalRegistry(store),
         listener = { portal, refusal -> endings.put(JSONObject().put("app", portal.identity.id).put("refusal", refusal.name)) },
     )
-    private val portals = BridgedPortals(context, engine, web)
+    protected val portals = BridgedPortals(context, engine, web)
 
     /** How `prepare` answered, one entry per answer: the outcome, and where and when it came. */
     private class Answers {
@@ -45,22 +47,34 @@ internal abstract class PortalScenarios(
         val asPromised = ArrayList<Boolean>()
     }
 
-    private fun prepare(app: String, host: HostConfiguration, providers: HostProviders, portals: BridgedPortals): Answers {
+    private fun prepare(
+        app: MiniAppRegistration,
+        host: HostConfiguration,
+        providers: HostProviders,
+        portals: BridgedPortals,
+    ): Answers {
         val answers = Answers()
         harness.onUi {
             var returned = false
-            portals.prepare(registration(app), host, providers) {
+            portals.prepare(app, host, providers) {
                 answers.outcomes += it
                 answers.asPromised += returned && Looper.myLooper() == Looper.getMainLooper()
             }
             returned = true
         }
-        poll("the preparation of $app") { harness.onUi { answers.outcomes.firstOrNull() } }
+        poll("the preparation of ${app.id}") { harness.onUi { answers.outcomes.firstOrNull() } }
         return answers
     }
 
+    protected fun ready(
+        app: MiniAppRegistration,
+        host: HostConfiguration = HOST,
+        providers: HostProviders = HostProviders(),
+        portals: BridgedPortals = this.portals,
+    ) = (prepare(app, host, providers, portals).outcomes.first() as Preparation.Ready).portal
+
     protected fun ready(app: String, host: HostConfiguration = HOST, providers: HostProviders = HostProviders()) =
-        (prepare(app, host, providers, portals).outcomes.first() as Preparation.Ready).portal
+        ready(registration(app), host, providers)
 
     protected inner class Opened(val bridged: BridgedPortal, val webView: TrackedWebView) {
         val page = Page(harness, webView)
@@ -96,13 +110,17 @@ internal abstract class PortalScenarios(
             .put("channel", JSONObject(seen.channel.mapKeys { it.key.name }))
     }
 
-    /** Opens a prepared Portal; [hooked] adds the test script before the bridge's own. */
+    /** Opens a prepared Portal; [hooked] adds the test script before the bridge's own and keeps the page off the network. */
     protected fun open(bridged: BridgedPortal, hooked: Boolean = true): Opened = harness.onUi {
         val webView = TrackedWebView(context)
         harness.attach(webView)
         val opening = bridged.open(webView) { loader ->
-            if (hooked) WebViewCompat.addDocumentStartJavaScript(webView, hook, setOf(loader.identity.origin))
-            LocalClient(loader)
+            if (hooked) {
+                WebViewCompat.addDocumentStartJavaScript(webView, hook, setOf(loader.identity.origin))
+                LocalClient(loader)
+            } else {
+                PortalWebViewClient(loader)
+            }
         }
         check(opening is PortalOpening.Opened) { "refused: ${(opening as PortalOpening.Refused).refusal}" }
         Opened(bridged, webView)
@@ -120,7 +138,7 @@ internal abstract class PortalScenarios(
 
     protected fun refusal(app: String, portals: BridgedPortals = this.portals): JSONObject {
         val before = state(app)
-        val answers = prepare(app, HOST, HostProviders(), portals)
+        val answers = prepare(registration(app), HOST, HostProviders(), portals)
         settle()
         val outcomes = answers.outcomes.map {
             when (it) {
@@ -145,7 +163,14 @@ internal abstract class PortalScenarios(
     protected fun asset(name: String) = JSONObject(context.assets.open(name).use { it.readBytes() }.decodeToString())
 
     protected companion object {
-        val HOST = HostConfiguration("Moonpool bridge", "0.4.0", listOf("profile", "storage"), "ko-KR", ColorScheme.LIGHT)
+        fun granting(scopes: List<String>) = HostConfiguration("Moonpool bridge", "0.4.0", scopes, "ko-KR", ColorScheme.LIGHT)
+
+        val HOST = granting(listOf("profile", "storage"))
+
+        /** Page code: the document's client, and a call whose error is a value too. */
+        const val CLIENT = "const client = await window.moonpool.connect();" +
+            "const attempt = (method, params) => client.call(method, params).then((value) => ({ value })," +
+            "({ name, code, message, data }) => ({ name, code, message, data }));"
     }
 }
 

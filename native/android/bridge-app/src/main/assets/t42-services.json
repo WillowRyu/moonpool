@@ -1,0 +1,1591 @@
+{
+  "registrations": [
+    { "services": [], "valid": true },
+    { "services": ["{main}"], "valid": true },
+    { "services": ["{main}", "{second}"], "valid": true },
+    { "services": ["https://api.example.com"], "valid": true },
+    { "services": ["https://api.example.com:8443"], "valid": true },
+    { "services": ["https://xn--9g3b19w.example"], "valid": true },
+    { "services": ["https://127.0.0.1"], "valid": true },
+    { "services": ["https://[::1]"], "valid": true },
+    { "services": ["https://[2001:db8::1]:8443"], "valid": true },
+    { "services": [""], "valid": false },
+    { "services": ["api.example.com"], "valid": false },
+    { "services": ["http://api.example.com"], "valid": false },
+    { "services": ["wss://api.example.com"], "valid": false },
+    { "services": ["https://api.example.com/"], "valid": false },
+    { "services": ["https://api.example.com/v1"], "valid": false },
+    { "services": ["https://api.example.com?v=1"], "valid": false },
+    { "services": ["https://api.example.com#v1"], "valid": false },
+    { "services": ["https://user@api.example.com"], "valid": false },
+    { "services": ["https://api.example.com:443"], "valid": false },
+    { "services": ["https://api.example.com:0"], "valid": false },
+    { "services": ["https://api.example.com:65536"], "valid": false },
+    { "services": ["https://API.example.com"], "valid": false },
+    { "services": ["HTTPS://api.example.com"], "valid": false },
+    { "services": ["https://*.example.com"], "valid": false },
+    { "services": ["https://api_1.example.com"], "valid": false },
+    { "services": ["https://api..example.com"], "valid": false },
+    { "services": ["https://여보.example"], "valid": false },
+    { "services": ["https://[0:0:0:0:0:0:0:1]"], "valid": false },
+    { "services": ["https://[::ffff:1.2.3.4]"], "valid": false },
+    { "services": [" https://api.example.com"], "valid": false },
+    { "services": ["https://api.example.com\n"], "valid": false },
+    { "services": ["https://"], "valid": false },
+    { "services": ["{main}", "http://api.example.com"], "valid": false }
+  ],
+  "portals": {
+    "A1": { "app": "com.example.service.a", "scopes": ["http", "cookies"], "services": ["{main}"] },
+    "A2": { "app": "com.example.service.a", "scopes": ["http", "cookies"], "services": ["{main}"] },
+    "B": { "app": "com.example.service.b", "scopes": ["http", "cookies"], "services": ["{main}"] },
+    "A no scope": { "app": "com.example.service.a", "scopes": [], "services": ["{main}"] },
+    "A http": { "app": "com.example.service.a", "scopes": ["http"], "services": ["{main}"] },
+    "A cookies": { "app": "com.example.service.a", "scopes": ["cookies"], "services": ["{main}"] },
+    "A no service": {
+      "app": "com.example.service.a",
+      "scopes": ["http", "cookies"],
+      "services": []
+    },
+    "A wide": {
+      "app": "com.example.service.a",
+      "scopes": ["http", "cookies"],
+      "services": ["{main}", "{second}", "{wrong}", "{ip}", "{ipv6}", "https://localhost"]
+    },
+    "A no provider": {
+      "app": "com.example.service.a",
+      "scopes": ["http", "cookies"],
+      "services": ["{main}"],
+      "sessions": "none"
+    },
+    "A clear fails": {
+      "app": "com.example.service.a",
+      "scopes": ["http", "cookies"],
+      "services": ["{main}"],
+      "sessions": "clear fails"
+    },
+    "Shop": {
+      "app": "com.example.service.shop",
+      "scopes": ["http", "cookies"],
+      "services": ["{main}"]
+    }
+  },
+  "cases": [
+    {
+      "id": "C11-cold-start",
+      "about": "Native cookies last as long as the process. The one before this ended with the cookies of C11-left.",
+      "steps": [
+        { "in": "A1", "call": "cookies.get", "result": { "cookies": [] } },
+        { "in": "A1", "request": "first" }
+      ]
+    },
+    {
+      "id": "C01-owners",
+      "about": "Each app has its own session, and all Portals of one app share it.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "loginA",
+          "serve": { "cookies": ["sid=secret-a; Path=/; Secure; HttpOnly"] }
+        },
+        {
+          "in": "B",
+          "request": "loginB",
+          "serve": { "cookies": ["sid=secret-b; Path=/; Secure; HttpOnly"] }
+        },
+        { "in": "A2", "request": "nextA", "cookie": "sid=secret-a" },
+        { "in": "B", "request": "nextB", "cookie": "sid=secret-b" },
+        { "open": "A http" },
+        { "in": "A http", "request": "grant", "cookie": "sid=secret-a" },
+        { "close": "A http" }
+      ]
+    },
+    {
+      "id": "C01-scopes",
+      "about": "The grant is checked first, also for parameters and methods that are wrong. Portals of one app do not share grants.",
+      "steps": [
+        { "open": "A no scope" },
+        { "in": "A no scope", "call": "http.request", "params": { "url": 1 }, "error": "scope" },
+        { "in": "A no scope", "call": "http.resetSession", "params": {}, "error": "scope" },
+        { "in": "A no scope", "call": "http.other", "params": {}, "error": "scope" },
+        { "in": "A no scope", "call": "cookies.get", "params": { "url": 1 }, "error": "scope" },
+        { "in": "A no scope", "call": "cookies.set", "params": {}, "error": "scope" },
+        { "in": "A no scope", "call": "cookies.delete", "params": {}, "error": "scope" },
+        { "close": "A no scope" },
+        { "open": "A http" },
+        { "in": "A http", "call": "cookies.get", "error": "scope" },
+        { "in": "A http", "call": "http.resetSession", "params": {} },
+        { "close": "A http" },
+        { "open": "A cookies" },
+        { "in": "A cookies", "request": "none", "error": "scope" },
+        { "in": "A cookies", "call": "http.resetSession", "params": {}, "error": "scope" },
+        { "in": "A cookies", "call": "cookies.get", "result": { "cookies": [] } },
+        { "close": "A cookies" }
+      ]
+    },
+    {
+      "id": "C01-claims",
+      "about": "A page cannot say for which app or in which context it asks.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "app",
+          "params": { "app": "com.example.service.b" },
+          "error": "invalidParams"
+        },
+        {
+          "in": "A1",
+          "request": "context",
+          "params": { "firstParty": true },
+          "error": "invalidParams"
+        },
+        {
+          "in": "A1",
+          "request": "origin",
+          "params": { "headers": { "origin": "https://localhost" } },
+          "error": "invalidParams"
+        },
+        {
+          "in": "A1",
+          "call": "cookies.get",
+          "params": { "jar": "com.example.service.b" },
+          "error": "invalidParams"
+        },
+        {
+          "in": "A1",
+          "call": "http.resetSession",
+          "params": { "app": "com.example.service.b" },
+          "error": "invalidParams"
+        }
+      ]
+    },
+    {
+      "id": "C01-no-provider",
+      "about": "A host without the native service says so once the grant and the parameters are right.",
+      "steps": [
+        { "open": "A no provider" },
+        { "in": "A no provider", "request": "none", "error": "unavailable" },
+        { "in": "A no provider", "call": "cookies.get", "error": "unavailable" },
+        {
+          "in": "A no provider",
+          "call": "http.resetSession",
+          "params": {},
+          "error": "unavailable"
+        },
+        {
+          "in": "A no provider",
+          "call": "http.request",
+          "params": { "url": "http://localhost" },
+          "error": "invalidParams"
+        },
+        { "in": "A no provider", "call": "http.other", "params": {}, "error": "unknown" },
+        { "close": "A no provider" }
+      ]
+    },
+    {
+      "id": "C01-targets",
+      "about": "Only registered origins can be reached: scheme, host and port.",
+      "steps": [
+        { "in": "A1", "request": "port", "url": "{second}/s", "error": "denied" },
+        { "in": "A1", "request": "host", "url": "{ip}/s", "error": "denied" },
+        { "in": "A1", "request": "ipv6", "url": "{ipv6}/s", "error": "denied" },
+        { "in": "A1", "request": "defaultPort", "url": "https://localhost/s", "error": "denied" },
+        {
+          "in": "A1",
+          "request": "subdomain",
+          "url": "https://a.localhost:{port}/s",
+          "error": "denied"
+        },
+        {
+          "in": "A1",
+          "request": "rootDot",
+          "url": "https://localhost.:{port}/s",
+          "error": "denied"
+        },
+        {
+          "in": "A1",
+          "request": "scheme",
+          "url": "http://localhost:{port}/s",
+          "error": "invalidParams"
+        },
+        { "in": "A1", "request": "noHost", "url": "https:///s", "error": "invalidParams" },
+        { "in": "A1", "call": "cookies.get", "url": "{second}/s", "error": "denied" },
+        {
+          "in": "A1",
+          "call": "cookies.set",
+          "url": "{second}/s",
+          "params": { "name": "a", "value": "1" },
+          "error": "denied"
+        },
+        {
+          "in": "A1",
+          "call": "cookies.delete",
+          "url": "{second}/s",
+          "params": { "name": "a", "domain": "localhost", "path": "/", "hostOnly": true },
+          "error": "denied"
+        },
+        { "in": "A1", "request": "after" },
+        { "open": "A no service" },
+        { "in": "A no service", "request": "none", "error": "denied" },
+        { "in": "A no service", "call": "cookies.get", "error": "denied" },
+        { "in": "A no service", "call": "http.resetSession", "params": {} },
+        { "close": "A no service" }
+      ]
+    },
+    {
+      "id": "C02-login",
+      "about": "The page never sees the session, and every later request has it.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "login",
+          "params": {
+            "method": "POST",
+            "headers": { "Content-Type": "application/json" },
+            "body": "{\"user\":\"민아\"}"
+          },
+          "serve": { "cookies": ["sid=secret-1; Path=/; Secure; HttpOnly; SameSite=Lax"] }
+        },
+        { "in": "A2", "request": "default", "cookie": "sid=secret-1" },
+        {
+          "in": "A2",
+          "request": "include",
+          "params": { "credentials": "include" },
+          "cookie": "sid=secret-1"
+        }
+      ]
+    },
+    {
+      "id": "C02-omit",
+      "about": "Without credentials no cookie goes out or comes in, and the session stays.",
+      "steps": [
+        { "in": "A1", "request": "login", "serve": { "cookies": ["a=1; Path=/; Secure"] } },
+        {
+          "in": "A1",
+          "request": "omit",
+          "params": { "credentials": "omit" },
+          "serve": { "cookies": ["a=2; Path=/; Secure", "b=2; Path=/; Secure"] }
+        },
+        { "in": "A1", "request": "after", "cookie": "a=1" }
+      ]
+    },
+    {
+      "id": "C02-authorization",
+      "about": "The page's own Authorization field is sent in both modes, and the host never adds one.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "include",
+          "params": { "headers": { "Authorization": "Bearer guest" } }
+        },
+        {
+          "in": "A1",
+          "request": "omit",
+          "params": { "headers": { "AUTHORIZATION": "Bearer guest" }, "credentials": "omit" }
+        },
+        { "in": "A1", "request": "none" }
+      ]
+    },
+    {
+      "id": "C02-headers",
+      "about": "Fields arrive with lowercase names and trimmed values, and those of the page win over the client's own.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "fields",
+          "params": {
+            "headers": {
+              "X-Padded": " \ta\tb ~\t",
+              "X-Empty": "",
+              "Accept": "application/json",
+              "User-Agent": "guest",
+              "Cache-Control": "only-if-cached",
+              "If-None-Match": "\"1\""
+            }
+          }
+        },
+        { "in": "A1", "request": "range", "params": { "headers": { "Range": "bytes=0-1" } } },
+        {
+          "in": "A1",
+          "request": "coding",
+          "params": { "headers": { "Accept-Encoding": "identity" } }
+        },
+        {
+          "in": "A1",
+          "request": "cookie",
+          "params": { "headers": { "Cookie": "sid=guest" } },
+          "error": "invalidParams"
+        },
+        {
+          "in": "A1",
+          "request": "proxy",
+          "params": { "headers": { "PROXY-Authorization": "Basic YTpi" } },
+          "error": "invalidParams"
+        }
+      ]
+    },
+    {
+      "id": "C03-protected",
+      "about": "The page can neither read nor change a protected cookie.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "login",
+          "serve": {
+            "cookies": ["sid=secret-1; Path=/; Secure; HttpOnly", "seen=1; Path=/; Secure"]
+          }
+        },
+        {
+          "in": "A1",
+          "call": "cookies.get",
+          "result": {
+            "cookies": [
+              { "name": "seen", "value": "1", "domain": "localhost", "path": "/", "hostOnly": true }
+            ]
+          }
+        },
+        {
+          "in": "A1",
+          "call": "cookies.set",
+          "params": { "name": "sid", "value": "2" },
+          "error": "denied"
+        },
+        {
+          "in": "A1",
+          "call": "cookies.set",
+          "params": { "name": "sid", "value": "", "maxAge": 0 },
+          "error": "denied"
+        },
+        {
+          "in": "A1",
+          "call": "cookies.delete",
+          "params": { "name": "sid", "domain": "localhost", "path": "/", "hostOnly": true },
+          "error": "denied"
+        },
+        { "in": "A2", "request": "after", "cookie": "sid=secret-1; seen=1" }
+      ]
+    },
+    {
+      "id": "C03-other-path",
+      "about": "The same name under another path is another cookie.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "login",
+          "url": "{main}/deep/s",
+          "serve": { "cookies": ["sid=secret-1; Path=/deep; Secure; HttpOnly"] }
+        },
+        {
+          "in": "A1",
+          "call": "cookies.set",
+          "url": "{main}/deep/s",
+          "params": { "name": "sid", "value": "2" }
+        },
+        {
+          "in": "A1",
+          "call": "cookies.get",
+          "url": "{main}/deep/s",
+          "result": {
+            "cookies": [
+              { "name": "sid", "value": "2", "domain": "localhost", "path": "/", "hostOnly": true }
+            ]
+          }
+        },
+        { "in": "A1", "request": "deep", "url": "{main}/deep/s", "cookie": "sid=secret-1; sid=2" },
+        { "in": "A1", "request": "top", "cookie": "sid=2" }
+      ]
+    },
+    {
+      "id": "C03-projection",
+      "about": "The page gets seven fields of a response and no other.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "all",
+          "serve": {
+            "headers": [
+              ["Cache-Control", "no-store"],
+              ["CONTENT-TYPE", "text/plain; charset=euc-kr"],
+              ["Date", "Thu, 24 Dec 2026 00:00:00 GMT"],
+              ["Location", "../next?a=1#b"],
+              ["Retry-After", "0"],
+              ["server", "fixture"],
+              ["WWW-Authenticate", "Basic realm=\"a\""],
+              ["Set-Cookie2", "b=1"],
+              ["ETag", "\"1\""],
+              ["X-Other", "1"]
+            ],
+            "cookies": ["a=1; Path=/; Secure"]
+          },
+          "result": {
+            "headers": {
+              "cache-control": "no-store",
+              "content-type": "text/plain; charset=euc-kr",
+              "date": "Thu, 24 Dec 2026 00:00:00 GMT",
+              "location": "../next?a=1#b",
+              "retry-after": "0",
+              "server": "fixture",
+              "www-authenticate": "Basic realm=\"a\""
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "repeated",
+          "serve": {
+            "headers": [
+              ["Cache-Control", "no-store"],
+              ["Content-Type", "text/plain"],
+              ["Date", "Thu, 24 Dec 2026 00:00:00 GMT"],
+              ["Retry-After", "0"],
+              ["Server", "a"],
+              ["WWW-Authenticate", "Basic realm=\"a\", Digest realm=\"b\""],
+              ["cache-control", "max-age=0"],
+              ["content-type", "text/plain"],
+              ["date", "Thu, 24 Dec 2026 00:00:00 GMT"],
+              ["retry-after", "1"],
+              ["server", "b"],
+              ["www-authenticate", "Bearer"]
+            ]
+          },
+          "cookie": "a=1",
+          "result": {
+            "headers": {
+              "cache-control": "no-store, max-age=0",
+              "www-authenticate": "Basic realm=\"a\", Digest realm=\"b\", Bearer"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "twoLocations",
+          "serve": {
+            "status": 302,
+            "headers": [
+              ["Location", "/a"],
+              ["Set-Cookie", "b=1; Path=/; Secure"],
+              ["Location", "/a"]
+            ]
+          },
+          "cookie": "a=1",
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "unsafe",
+          "serve": { "headers": [["Server", "a\u0000b"]] },
+          "cookie": "a=1; b=1",
+          "error": "network"
+        },
+        { "in": "A1", "request": "after", "cookie": "a=1; b=1" }
+      ]
+    },
+    {
+      "id": "C04-paths",
+      "about": "A cookie's path is compared with the path that is sent, encoded as it is.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "encoded",
+          "url": "{main}/deep%2Fsegment/s",
+          "serve": { "cookies": ["e=1; Secure", "d=1; Path=/deep; Secure"] }
+        },
+        { "in": "A1", "request": "same", "url": "{main}/deep%2Fsegment/t", "cookie": "e=1" },
+        { "in": "A1", "request": "decoded", "url": "{main}/deep/segment/s", "cookie": "d=1" },
+        {
+          "in": "A1",
+          "call": "cookies.get",
+          "url": "{main}/deep%2Fsegment/t",
+          "result": {
+            "cookies": [
+              {
+                "name": "e",
+                "value": "1",
+                "domain": "localhost",
+                "path": "/deep%2Fsegment",
+                "hostOnly": true
+              }
+            ]
+          }
+        },
+        { "in": "A1", "request": "dots", "url": "{main}/deep/%2e%2e/s", "target": "/s" },
+        {
+          "in": "A1",
+          "call": "cookies.get",
+          "url": "{main}/deep/../s",
+          "result": { "cookies": [] }
+        }
+      ]
+    },
+    {
+      "id": "C04-hosts",
+      "about": "A URL names its host in one spelling only. IPv6 addresses are compared as numbers.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "login",
+          "url": "HTTPS://localhost:{port}/s",
+          "serve": { "cookies": ["a=1; Path=/; Secure"] }
+        },
+        {
+          "in": "A1",
+          "request": "capitals",
+          "url": "https://LocalHost:{port}/s",
+          "error": "invalidParams"
+        },
+        {
+          "in": "A1",
+          "request": "escaped",
+          "url": "https://%6cocalhost:{port}/s",
+          "error": "invalidParams"
+        },
+        { "in": "A1", "request": "same", "cookie": "a=1" },
+        { "open": "A wide" },
+        {
+          "in": "A wide",
+          "call": "cookies.set",
+          "url": "{ipv6}/s",
+          "params": { "name": "a", "value": "6" }
+        },
+        {
+          "in": "A wide",
+          "call": "cookies.get",
+          "url": "https://[0:0:0:0:0:0:0:1]:{port}/s",
+          "result": {
+            "cookies": [
+              { "name": "a", "value": "6", "domain": "[::1]", "path": "/", "hostOnly": true }
+            ]
+          }
+        },
+        { "close": "A wide" }
+      ]
+    },
+    {
+      "id": "C04-expiry",
+      "about": "Cookies expire by the clock of the device. Meanwhile an answer takes twelve seconds, longer than OkHttp by itself would wait.",
+      "steps": [
+        {
+          "in": "A2",
+          "request": "slow",
+          "later": true,
+          "serve": { "delay": 12 },
+          "params": { "credentials": "omit" }
+        },
+        {
+          "in": "A1",
+          "call": "cookies.set",
+          "params": { "name": "short", "value": "1", "maxAge": 3 }
+        },
+        {
+          "in": "A1",
+          "request": "login",
+          "serve": {
+            "cookies": ["old=1; Path=/; Secure; Max-Age=3", "long=1; Path=/; Secure; Max-Age=3600"]
+          },
+          "cookie": "short=1"
+        },
+        { "in": "A1", "request": "early", "cookie": "short=1; old=1; long=1" },
+        { "wait": 4000 },
+        { "in": "A1", "request": "late", "cookie": "long=1" },
+        {
+          "in": "A1",
+          "call": "cookies.get",
+          "result": {
+            "cookies": [
+              { "name": "long", "value": "1", "domain": "localhost", "path": "/", "hostOnly": true }
+            ]
+          }
+        },
+        { "answered": "slow" }
+      ]
+    },
+    {
+      "id": "C05-context",
+      "about": "Every SameSite kind is sent, because the registration makes the service first-party.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "login",
+          "serve": {
+            "cookies": [
+              "strict=1; Path=/; Secure; SameSite=Strict",
+              "lax=1; Path=/; Secure; SameSite=Lax",
+              "none=1; Path=/; Secure; SameSite=None",
+              "plain=1; Path=/"
+            ]
+          }
+        },
+        {
+          "in": "A1",
+          "request": "next",
+          "params": { "method": "POST" },
+          "cookie": "strict=1; lax=1; none=1; plain=1"
+        }
+      ]
+    },
+    {
+      "id": "C05-origins",
+      "about": "Ports share cookies as in a browser, but each port needs its own approval. Hosts have their own cookies.",
+      "steps": [
+        { "open": "A wide" },
+        { "in": "A wide", "request": "login", "serve": { "cookies": ["a=1; Path=/; Secure"] } },
+        { "in": "A wide", "request": "port", "url": "{second}/s", "cookie": "a=1" },
+        {
+          "in": "A wide",
+          "request": "host",
+          "url": "{ip}/s",
+          "serve": { "cookies": ["b=1; Path=/; Secure"] }
+        },
+        { "in": "A wide", "request": "hostAgain", "url": "{ip}/s", "cookie": "b=1" },
+        { "in": "A wide", "request": "again", "cookie": "a=1" },
+        {
+          "in": "A wide",
+          "call": "cookies.get",
+          "url": "{ip}/s",
+          "result": {
+            "cookies": [
+              { "name": "b", "value": "1", "domain": "127.0.0.1", "path": "/", "hostOnly": true }
+            ]
+          }
+        },
+        {
+          "in": "A wide",
+          "request": "defaultPort",
+          "url": "https://localhost:443/s",
+          "received": false,
+          "error": "network"
+        },
+        {
+          "in": "A wide",
+          "request": "certificate",
+          "url": "{wrong}/s",
+          "received": false,
+          "error": "network"
+        },
+        { "close": "A wide" }
+      ]
+    },
+    {
+      "id": "C05-delete",
+      "about": "cookies.delete names one cookie exactly, and only one that the URL could have.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "login",
+          "url": "{main}/deep/s",
+          "serve": { "cookies": ["a=1; Path=/; Secure", "a=2; Path=/deep; Secure"] }
+        },
+        {
+          "in": "A1",
+          "call": "cookies.delete",
+          "params": { "name": "a", "domain": "localhost", "path": "/deep", "hostOnly": true },
+          "error": "invalidParams"
+        },
+        {
+          "in": "A1",
+          "call": "cookies.delete",
+          "params": { "name": "a", "domain": "example.com", "path": "/", "hostOnly": true },
+          "error": "invalidParams"
+        },
+        {
+          "in": "A1",
+          "call": "cookies.delete",
+          "params": { "name": "a", "domain": "localhost", "path": "/", "hostOnly": false }
+        },
+        { "in": "A1", "request": "before", "url": "{main}/deep/s", "cookie": "a=2; a=1" },
+        {
+          "in": "A1",
+          "call": "cookies.delete",
+          "url": "{main}/deep/s",
+          "params": { "name": "a", "domain": "localhost", "path": "/deep", "hostOnly": true }
+        },
+        { "in": "A2", "request": "after", "url": "{main}/deep/s", "cookie": "a=1" },
+        { "open": "A wide" },
+        {
+          "in": "A wide",
+          "call": "cookies.delete",
+          "url": "{ip}/s",
+          "params": { "name": "a", "domain": "0.0.1", "path": "/", "hostOnly": false },
+          "error": "invalidParams"
+        },
+        { "close": "A wide" }
+      ]
+    },
+    {
+      "id": "C06-redirects",
+      "about": "A redirect is an answer. The page asks for its target itself, and that request is checked like any other.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "r301",
+          "serve": {
+            "status": 301,
+            "headers": [["Location", "{main}/moved"]],
+            "cookies": ["r=301; Path=/; Secure"]
+          },
+          "result": { "headers": { "location": "{main}/moved" } }
+        },
+        {
+          "in": "A1",
+          "request": "r302",
+          "params": { "method": "POST", "body": "a" },
+          "serve": {
+            "status": 302,
+            "headers": [["Location", "{main}/moved"]],
+            "cookies": ["r=302; Path=/; Secure"]
+          },
+          "cookie": "r=301",
+          "result": { "headers": { "location": "{main}/moved" } }
+        },
+        {
+          "in": "A1",
+          "request": "r303",
+          "params": { "method": "POST", "body": "a" },
+          "serve": {
+            "status": 303,
+            "headers": [["Location", "/moved"]],
+            "cookies": ["r=303; Path=/; Secure"]
+          },
+          "cookie": "r=302",
+          "result": { "headers": { "location": "/moved" } }
+        },
+        {
+          "in": "A1",
+          "request": "r307",
+          "serve": {
+            "status": 307,
+            "headers": [["Location", "{main}/moved"]],
+            "cookies": ["r=307; Path=/; Secure"]
+          },
+          "cookie": "r=303",
+          "result": { "headers": { "location": "{main}/moved" } }
+        },
+        {
+          "in": "A1",
+          "request": "r308",
+          "params": { "credentials": "omit" },
+          "serve": {
+            "status": 308,
+            "headers": [["Location", "{second}/moved"]],
+            "cookies": ["r=308; Path=/; Secure"]
+          },
+          "result": { "headers": { "location": "{second}/moved" } }
+        },
+        { "in": "A1", "request": "approved", "url": "{main}/moved", "cookie": "r=307" },
+        { "in": "A1", "request": "forbidden", "url": "{second}/moved", "error": "denied" }
+      ]
+    },
+    {
+      "id": "C06-statuses",
+      "about": "Each status is an answer to one request. OkHttp by itself would repeat several of them.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "s401",
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Basic realm=\"a\""]],
+            "cookies": ["s=401; Path=/; Secure"]
+          },
+          "result": { "headers": { "www-authenticate": "Basic realm=\"a\"" } }
+        },
+        {
+          "in": "A1",
+          "request": "s404",
+          "serve": { "status": 404, "cookies": ["s=404; Path=/; Secure"] },
+          "cookie": "s=401"
+        },
+        {
+          "in": "A1",
+          "request": "s407",
+          "serve": { "status": 407, "headers": [["Proxy-Authenticate", "Basic realm=\"a\""]] },
+          "cookie": "s=404"
+        },
+        {
+          "in": "A1",
+          "request": "s408",
+          "serve": { "status": 408, "headers": [["Retry-After", "0"]] },
+          "cookie": "s=404",
+          "result": { "headers": { "retry-after": "0" } }
+        },
+        { "in": "A1", "request": "s421", "serve": { "status": 421 }, "cookie": "s=404" },
+        {
+          "in": "A1",
+          "request": "s500",
+          "serve": { "status": 500, "cookies": ["s=500; Path=/; Secure"] },
+          "cookie": "s=404"
+        },
+        {
+          "in": "A1",
+          "request": "s503",
+          "serve": { "status": 503, "headers": [["Retry-After", "0"]] },
+          "cookie": "s=500",
+          "result": { "headers": { "retry-after": "0" } }
+        },
+        { "in": "A1", "request": "s599", "serve": { "status": 599 }, "cookie": "s=500" },
+        {
+          "in": "A1",
+          "request": "s600",
+          "serve": { "status": 600 },
+          "cookie": "s=500",
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "s101",
+          "serve": { "status": 101, "framing": "none" },
+          "cookie": "s=500",
+          "error": "network"
+        }
+      ]
+    },
+    {
+      "id": "C06-methods",
+      "about": "All seven methods, with a body or without one. Nothing is added to say what the body is.",
+      "steps": [
+        { "in": "A1", "request": "get", "params": { "method": "GET" } },
+        {
+          "in": "A1",
+          "request": "head",
+          "params": { "method": "HEAD" },
+          "result": { "bodyText": "" }
+        },
+        { "in": "A1", "request": "post", "params": { "method": "POST", "body": "여보세요 🌙" } },
+        { "in": "A1", "request": "postEmpty", "params": { "method": "POST", "body": "" } },
+        { "in": "A1", "request": "postNone", "params": { "method": "POST" } },
+        { "in": "A1", "request": "put", "params": { "method": "PUT", "body": "put" } },
+        { "in": "A1", "request": "putNone", "params": { "method": "PUT" } },
+        { "in": "A1", "request": "patch", "params": { "method": "PATCH", "body": "patch" } },
+        { "in": "A1", "request": "delete", "params": { "method": "DELETE", "body": "delete" } },
+        { "in": "A1", "request": "deleteEmpty", "params": { "method": "DELETE", "body": "" } },
+        { "in": "A1", "request": "deleteNone", "params": { "method": "DELETE" } },
+        { "in": "A1", "request": "options", "params": { "method": "OPTIONS", "body": "options" } },
+        { "in": "A1", "request": "optionsNone", "params": { "method": "OPTIONS" } }
+      ]
+    },
+    {
+      "id": "C06-no-body",
+      "about": "An answer without a body has an empty text, whatever its fields promise.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "s204",
+          "serve": { "status": 204, "framing": "none", "cookies": ["a=1; Path=/; Secure"] },
+          "result": { "bodyText": "" }
+        },
+        {
+          "in": "A1",
+          "request": "s204chunked",
+          "serve": {
+            "status": 204,
+            "framing": "none",
+            "headers": [["Transfer-Encoding", "chunked"]]
+          },
+          "cookie": "a=1",
+          "result": { "bodyText": "" }
+        },
+        {
+          "in": "A1",
+          "request": "s304",
+          "serve": {
+            "status": 304,
+            "framing": "none",
+            "headers": [["Content-Length", "100"], ["Content-Encoding", "gzip"]]
+          },
+          "cookie": "a=1",
+          "result": { "bodyText": "" }
+        },
+        {
+          "in": "A1",
+          "request": "headCoded",
+          "params": { "method": "HEAD" },
+          "serve": { "headers": [["Content-Encoding", "br"]] },
+          "cookie": "a=1",
+          "result": { "bodyText": "" }
+        },
+        { "in": "A1", "request": "empty", "serve": { "body": "" }, "cookie": "a=1" },
+        {
+          "in": "A1",
+          "request": "emptyCoded",
+          "serve": { "body": "", "headers": [["Content-Encoding", "gzip"]] },
+          "cookie": "a=1"
+        },
+        { "in": "A1", "request": "after", "cookie": "a=1" }
+      ]
+    },
+    {
+      "id": "C06-text",
+      "about": "A body is strict UTF-8, whatever its type says. Up to 2 MiB of it are read.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "wide",
+          "serve": {
+            "body": "\ufeff민아 🌙\u0000\u2028\"\\",
+            "headers": [["Content-Type", "text/plain; charset=euc-kr"]]
+          },
+          "result": { "headers": { "content-type": "text/plain; charset=euc-kr" } }
+        },
+        {
+          "in": "A1",
+          "request": "chunked",
+          "serve": { "framing": "chunked", "body": "여러 조각" }
+        },
+        { "in": "A1", "request": "gzip", "serve": { "gzip": true, "body": "압축" } },
+        {
+          "in": "A1",
+          "request": "gzipChunked",
+          "serve": { "gzip": true, "framing": "chunked", "body": "압축" }
+        },
+        {
+          "in": "A1",
+          "request": "identity",
+          "serve": { "headers": [["Content-Encoding", "Identity"]] }
+        },
+        {
+          "in": "A1",
+          "request": "brotli",
+          "serve": { "headers": [["Content-Encoding", "br"]] },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "notGzip",
+          "serve": { "headers": [["Content-Encoding", "gzip"]] },
+          "error": "network"
+        },
+        { "in": "A1", "request": "overlong", "serve": { "hex": "c0af" }, "error": "network" },
+        { "in": "A1", "request": "surrogate", "serve": { "hex": "eda080" }, "error": "network" },
+        { "in": "A1", "request": "unfinished", "serve": { "hex": "61ed95" }, "error": "network" },
+        {
+          "in": "A1",
+          "request": "longest",
+          "serve": { "body": "0123456789abcdef", "repeat": 131072 }
+        },
+        { "in": "A1", "request": "escaped", "serve": { "body": "\u0001", "repeat": 2097152 } },
+        {
+          "in": "A1",
+          "request": "tooLong",
+          "serve": { "body": "a", "repeat": 2097153 },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "gzipLongest",
+          "serve": { "gzip": true, "body": "0123456789abcdef", "repeat": 131072 }
+        },
+        {
+          "in": "A1",
+          "request": "gzipTooLong",
+          "serve": { "gzip": true, "body": "a", "repeat": 2097153 },
+          "error": "network"
+        },
+        { "in": "A1", "request": "after" }
+      ]
+    },
+    {
+      "id": "C06-broken",
+      "about": "A request whose answer does not come is not sent again, also on a connection that has worked before. If only the body breaks off, the cookies still count.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "noHeader",
+          "serve": { "cut": "header", "cookies": ["a=1; Path=/; Secure"] },
+          "error": "network"
+        },
+        { "in": "A1", "request": "good" },
+        {
+          "in": "A1",
+          "request": "noHeaderAgain",
+          "params": { "method": "POST", "body": "once" },
+          "serve": { "cut": "header" },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "halfBody",
+          "serve": { "cut": "body", "cookies": ["b=1; Path=/; Secure"] },
+          "error": "network"
+        },
+        { "in": "A1", "request": "after", "cookie": "b=1" }
+      ]
+    },
+    {
+      "id": "C07-awaited",
+      "about": "What a script changed is there for the next request of any Portal.",
+      "steps": [
+        { "in": "A1", "call": "cookies.set", "params": { "name": "theme", "value": "dark" } },
+        { "in": "A2", "request": "set", "cookie": "theme=dark" },
+        {
+          "in": "A2",
+          "call": "cookies.set",
+          "params": { "name": "deep", "value": "1", "path": "/deep" }
+        },
+        { "in": "A1", "request": "path", "url": "{main}/deep/s", "cookie": "deep=1; theme=dark" },
+        {
+          "in": "A2",
+          "call": "cookies.set",
+          "params": { "name": "theme", "value": "", "maxAge": 0 }
+        },
+        { "in": "A1", "request": "expired" },
+        {
+          "in": "A2",
+          "call": "cookies.delete",
+          "url": "{main}/deep/s",
+          "params": { "name": "deep", "domain": "localhost", "path": "/deep", "hostOnly": true }
+        },
+        { "in": "A1", "request": "deleted", "url": "{main}/deep/s" }
+      ]
+    },
+    {
+      "id": "C07-header-order",
+      "about": "The cookies of two responses are stored in the order in which their headers come.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "first",
+          "later": true,
+          "serve": { "hold": "header", "cookies": ["order=first; Path=/; Secure"] }
+        },
+        { "held": "first" },
+        {
+          "in": "A2",
+          "request": "second",
+          "later": true,
+          "serve": { "hold": "header", "cookies": ["order=second; Path=/; Secure"] }
+        },
+        { "held": "second" },
+        { "release": "second" },
+        { "answered": "second" },
+        { "in": "A1", "request": "between", "cookie": "order=second" },
+        { "release": "first" },
+        { "answered": "first" },
+        { "in": "A1", "request": "after", "cookie": "order=first" }
+      ]
+    },
+    {
+      "id": "C07-closed-portal",
+      "about": "A Portal closes while its login is under way. The login counts for the next Portal, which has only its own grants.",
+      "steps": [
+        { "open": "A http" },
+        {
+          "in": "A http",
+          "request": "login",
+          "later": true,
+          "serve": { "hold": "header", "cookies": ["late=1; Path=/; Secure"] }
+        },
+        { "held": "login" },
+        { "close": "A http" },
+        { "release": "login" },
+        {
+          "in": "A1",
+          "call": "cookies.get",
+          "until": "late",
+          "result": {
+            "cookies": [
+              { "name": "late", "value": "1", "domain": "localhost", "path": "/", "hostOnly": true }
+            ]
+          }
+        },
+        { "open": "A cookies" },
+        { "in": "A cookies", "request": "next", "error": "scope" },
+        { "close": "A cookies" },
+        { "open": "A http" },
+        { "in": "A http", "request": "again", "cookie": "late=1" },
+        { "close": "A http" }
+      ]
+    },
+    {
+      "id": "C07-queue",
+      "about": "Six requests of an app are under way at a time. The others are sent in their order as soon as one has ended.",
+      "steps": [
+        { "in": "A1", "request": "q1", "later": true, "serve": { "hold": "header" } },
+        { "in": "A1", "request": "q2", "later": true, "serve": { "hold": "header" } },
+        { "in": "A1", "request": "q3", "later": true, "serve": { "hold": "header" } },
+        { "in": "A2", "request": "q4", "later": true, "serve": { "hold": "header" } },
+        { "in": "A2", "request": "q5", "later": true, "serve": { "hold": "header" } },
+        { "in": "A2", "request": "q6", "later": true, "serve": { "hold": "header" } },
+        { "held": "q1" },
+        { "held": "q2" },
+        { "held": "q3" },
+        { "held": "q4" },
+        { "held": "q5" },
+        { "held": "q6" },
+        { "in": "A2", "request": "q7", "later": true, "cookie": "late=1", "after": "q3" },
+        { "in": "A1", "request": "q8", "later": true, "cookie": "late=1", "after": "q7" },
+        { "in": "A1", "call": "cookies.set", "params": { "name": "late", "value": "1" } },
+        { "in": "B", "request": "other" },
+        { "release": "q3" },
+        { "answered": "q3" },
+        { "answered": "q7" },
+        { "answered": "q8" },
+        { "release": "q1" },
+        { "release": "q2" },
+        { "release": "q4" },
+        { "release": "q5" },
+        { "release": "q6" },
+        { "answered": "q1" },
+        { "answered": "q2" },
+        { "answered": "q4" },
+        { "answered": "q5" },
+        { "answered": "q6" }
+      ]
+    },
+    {
+      "id": "C08-before-header",
+      "about": "A reset ends requests that are under way. Their cookies come too late.",
+      "steps": [
+        { "in": "B", "request": "loginB", "serve": { "cookies": ["sid=b; Path=/; Secure"] } },
+        {
+          "in": "A1",
+          "request": "login",
+          "serve": { "cookies": ["sid=secret-old; Path=/; Secure; HttpOnly"] }
+        },
+        {
+          "in": "A1",
+          "request": "old",
+          "later": true,
+          "serve": { "hold": "header", "cookies": ["sid=stale; Path=/; Secure"] },
+          "cookie": "sid=secret-old",
+          "error": "sessionReset"
+        },
+        { "held": "old" },
+        { "in": "A2", "call": "http.resetSession", "params": {} },
+        { "answered": "old" },
+        { "in": "A1", "call": "cookies.get", "result": { "cookies": [] } },
+        { "release": "old" },
+        { "wait": 400 },
+        { "in": "A1", "call": "cookies.get", "result": { "cookies": [] } },
+        { "in": "A1", "request": "after" },
+        { "in": "B", "request": "afterB", "cookie": "sid=b" }
+      ]
+    },
+    {
+      "id": "C08-after-header",
+      "about": "The header has come and its cookie is stored. A reset takes the cookie away, and the body does not bring it back.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "old",
+          "later": true,
+          "serve": { "hold": "body", "cookies": ["sid=stale; Path=/; Secure"] },
+          "error": "sessionReset"
+        },
+        { "held": "old" },
+        {
+          "in": "A2",
+          "call": "cookies.get",
+          "until": "stale",
+          "result": {
+            "cookies": [
+              {
+                "name": "sid",
+                "value": "stale",
+                "domain": "localhost",
+                "path": "/",
+                "hostOnly": true
+              }
+            ]
+          }
+        },
+        { "in": "A2", "call": "http.resetSession", "params": {} },
+        { "answered": "old" },
+        { "release": "old" },
+        { "wait": 400 },
+        { "in": "A1", "call": "cookies.get", "result": { "cookies": [] } },
+        { "in": "A1", "request": "after" }
+      ]
+    },
+    {
+      "id": "C08-new-session",
+      "about": "Two resets, and a login after them while a request of the first session is still under way.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "old",
+          "later": true,
+          "serve": { "hold": "header", "cookies": ["sid=stale; Path=/; Secure"] },
+          "error": "sessionReset"
+        },
+        { "held": "old" },
+        { "in": "A1", "call": "http.resetSession", "params": {} },
+        { "in": "A2", "call": "http.resetSession", "params": {} },
+        { "in": "A1", "request": "login", "serve": { "cookies": ["sid=new; Path=/; Secure"] } },
+        { "release": "old" },
+        { "answered": "old" },
+        { "wait": 400 },
+        { "in": "A2", "request": "after", "cookie": "sid=new" }
+      ]
+    },
+    {
+      "id": "C08-queue",
+      "about": "A reset also ends the requests that wait for their turn. They are never sent, and the next ones find nothing of the old session.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "q1",
+          "later": true,
+          "serve": { "hold": "header", "cookies": ["a=1; Path=/; Secure"] },
+          "error": "sessionReset"
+        },
+        {
+          "in": "A1",
+          "request": "q2",
+          "later": true,
+          "serve": { "hold": "header" },
+          "error": "sessionReset"
+        },
+        {
+          "in": "A1",
+          "request": "q3",
+          "later": true,
+          "serve": { "hold": "header" },
+          "error": "sessionReset"
+        },
+        {
+          "in": "A1",
+          "request": "q4",
+          "later": true,
+          "serve": { "hold": "header" },
+          "error": "sessionReset"
+        },
+        {
+          "in": "A1",
+          "request": "q5",
+          "later": true,
+          "serve": { "hold": "header" },
+          "error": "sessionReset"
+        },
+        {
+          "in": "A1",
+          "request": "q6",
+          "later": true,
+          "serve": { "hold": "header" },
+          "error": "sessionReset"
+        },
+        { "held": "q1" },
+        { "held": "q2" },
+        { "held": "q3" },
+        { "held": "q4" },
+        { "held": "q5" },
+        { "held": "q6" },
+        { "in": "A2", "request": "q7", "later": true, "received": false, "error": "sessionReset" },
+        { "in": "A2", "call": "cookies.get", "result": { "cookies": [] } },
+        { "in": "A2", "call": "http.resetSession", "params": {} },
+        { "answered": "q1" },
+        { "answered": "q2" },
+        { "answered": "q3" },
+        { "answered": "q4" },
+        { "answered": "q5" },
+        { "answered": "q6" },
+        { "answered": "q7" },
+        { "in": "A2", "request": "next", "later": true, "after": "q1" },
+        { "release": "q1" },
+        { "answered": "next" },
+        { "release": "q2" },
+        { "release": "q3" },
+        { "release": "q4" },
+        { "release": "q5" },
+        { "release": "q6" },
+        { "wait": 400 },
+        { "in": "A1", "request": "after" }
+      ]
+    },
+    {
+      "id": "C08-closed-queue",
+      "about": "The requests of a closed Portal that still wait are never sent. Those under way keep their effect.",
+      "steps": [
+        { "open": "A http" },
+        {
+          "in": "A http",
+          "request": "q1",
+          "later": true,
+          "serve": { "hold": "header", "cookies": ["a=1; Path=/; Secure"] }
+        },
+        { "in": "A http", "request": "q2", "later": true, "serve": { "hold": "header" } },
+        { "in": "A http", "request": "q3", "later": true, "serve": { "hold": "header" } },
+        { "in": "A http", "request": "q4", "later": true, "serve": { "hold": "header" } },
+        { "in": "A http", "request": "q5", "later": true, "serve": { "hold": "header" } },
+        { "in": "A http", "request": "q6", "later": true, "serve": { "hold": "header" } },
+        { "held": "q1" },
+        { "held": "q2" },
+        { "held": "q3" },
+        { "held": "q4" },
+        { "held": "q5" },
+        { "held": "q6" },
+        { "in": "A http", "request": "q7", "later": true, "received": false },
+        { "in": "A http", "call": "http.unknown", "params": {}, "error": "unknown" },
+        { "close": "A http" },
+        { "in": "A1", "request": "next", "later": true, "cookie": "a=1", "after": "q1" },
+        { "release": "q1" },
+        { "answered": "next" },
+        { "release": "q2" },
+        { "release": "q3" },
+        { "release": "q4" },
+        { "release": "q5" },
+        { "release": "q6" },
+        { "in": "A1", "request": "after", "cookie": "a=1" }
+      ]
+    },
+    {
+      "id": "C08-replaced-document",
+      "about": "The same for a document that another one has replaced in its Portal.",
+      "steps": [
+        { "open": "A http" },
+        { "in": "A2", "request": "q1", "later": true, "serve": { "hold": "header" } },
+        { "in": "A2", "request": "q2", "later": true, "serve": { "hold": "header" } },
+        { "in": "A2", "request": "q3", "later": true, "serve": { "hold": "header" } },
+        { "in": "A2", "request": "q4", "later": true, "serve": { "hold": "header" } },
+        { "in": "A2", "request": "q5", "later": true, "serve": { "hold": "header" } },
+        { "in": "A2", "request": "q6", "later": true, "serve": { "hold": "header" } },
+        { "held": "q1" },
+        { "held": "q2" },
+        { "held": "q3" },
+        { "held": "q4" },
+        { "held": "q5" },
+        { "held": "q6" },
+        { "in": "A http", "request": "q7", "later": true, "received": false },
+        { "in": "A http", "call": "http.unknown", "params": {}, "error": "unknown" },
+        { "reload": "A http" },
+        { "in": "A http", "request": "next", "later": true, "after": "q1" },
+        { "release": "q1" },
+        { "answered": "q1" },
+        { "answered": "next" },
+        { "release": "q2" },
+        { "answered": "q2" },
+        { "release": "q3" },
+        { "answered": "q3" },
+        { "release": "q4" },
+        { "answered": "q4" },
+        { "release": "q5" },
+        { "answered": "q5" },
+        { "release": "q6" },
+        { "answered": "q6" },
+        { "close": "A http" }
+      ]
+    },
+    {
+      "id": "C11-failed-clear",
+      "about": "If the cookies cannot be cleared once, the app has no session any more, in no Portal and for no request. Other apps go on.",
+      "steps": [
+        {
+          "in": "B",
+          "request": "loginB",
+          "serve": { "cookies": ["sid=secret-b; Path=/; Secure; HttpOnly"] }
+        },
+        { "open": "A clear fails" },
+        {
+          "in": "A clear fails",
+          "request": "login",
+          "serve": {
+            "cookies": ["sid=secret-f; Path=/; Secure; HttpOnly", "seen=1; Path=/; Secure"]
+          }
+        },
+        {
+          "in": "A clear fails",
+          "request": "old",
+          "later": true,
+          "serve": { "hold": "header", "cookies": ["seen=2; Path=/; Secure"] },
+          "cookie": "sid=secret-f; seen=1",
+          "error": "sessionReset"
+        },
+        { "held": "old" },
+        {
+          "in": "A clear fails",
+          "call": "http.resetSession",
+          "params": {},
+          "error": "sessionReset"
+        },
+        { "answered": "old" },
+        { "release": "old" },
+        { "wait": 400 },
+        { "in": "A clear fails", "call": "cookies.get", "error": "sessionReset" },
+        {
+          "in": "A clear fails",
+          "call": "cookies.set",
+          "params": { "name": "a", "value": "1" },
+          "error": "sessionReset"
+        },
+        {
+          "in": "A clear fails",
+          "call": "cookies.delete",
+          "params": { "name": "a", "domain": "localhost", "path": "/", "hostOnly": true },
+          "error": "sessionReset"
+        },
+        { "in": "A clear fails", "request": "include", "received": false, "error": "sessionReset" },
+        {
+          "in": "A clear fails",
+          "request": "omit",
+          "params": { "credentials": "omit" },
+          "received": false,
+          "error": "sessionReset"
+        },
+        {
+          "in": "A clear fails",
+          "call": "http.resetSession",
+          "params": {},
+          "error": "sessionReset"
+        },
+        { "in": "A clear fails", "request": "forbidden", "url": "{second}/s", "error": "denied" },
+        { "close": "A clear fails" },
+        { "open": "A clear fails" },
+        { "in": "A clear fails", "call": "cookies.get", "error": "sessionReset" },
+        { "in": "A clear fails", "request": "again", "received": false, "error": "sessionReset" },
+        { "close": "A clear fails" },
+        { "in": "B", "request": "afterB", "cookie": "sid=secret-b" }
+      ]
+    },
+    {
+      "id": "C11-left",
+      "about": "The last case leaves cookies that would last for a year, for C11-cold-start in the next process.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "login",
+          "serve": {
+            "cookies": [
+              "sid=secret-year; Path=/; Secure; HttpOnly; Max-Age=31536000",
+              "seen=1; Path=/; Secure; Max-Age=31536000"
+            ]
+          }
+        },
+        { "in": "A1", "request": "next", "cookie": "sid=secret-year; seen=1" },
+        {
+          "in": "A2",
+          "call": "cookies.get",
+          "result": {
+            "cookies": [
+              { "name": "seen", "value": "1", "domain": "localhost", "path": "/", "hostOnly": true }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "C10-host",
+      "by": "the host app",
+      "about": "The host app has cookies for the same service, in its own client and in its own web view. It keeps them while the other cases run, and none of those requests carries them.",
+      "steps": [
+        {
+          "client": "browser",
+          "request": "page",
+          "serve": {
+            "headers": [["Content-Type", "text/html"]],
+            "cookies": ["web=1; Path=/; Secure"],
+            "body": "<!doctype html><link rel=icon href=data:,><title>Host</title>"
+          }
+        },
+        { "client": "host", "request": "seed", "serve": { "cookies": ["host=1; Path=/; Secure"] } },
+        { "client": "host", "request": "before", "cookie": "host=1" },
+        { "client": "browser", "request": "fetchBefore", "cookie": "web=1" },
+        { "client": "host", "request": "after", "cookie": "host=1" },
+        { "client": "browser", "request": "fetchAfter", "cookie": "web=1" },
+        {
+          "client": "host",
+          "request": "challenge",
+          "serve": { "status": 401, "headers": [["WWW-Authenticate", "Basic realm=\"a\""]] },
+          "cookie": "host=1",
+          "received": 2
+        }
+      ]
+    },
+    {
+      "id": "C12-shop",
+      "by": "shop.js",
+      "about": "An app that kept its session in the browser before. Its script now sends its requests through the host, and what it could do in a browser has no effect.",
+      "steps": [
+        {
+          "in": "Shop",
+          "request": "login",
+          "url": "{main}/login",
+          "params": {
+            "method": "POST",
+            "headers": { "content-type": "application/json" },
+            "body": "{\"user\":\"민아\"}"
+          },
+          "serve": {
+            "headers": [["Content-Type", "application/json"]],
+            "cookies": ["sid=secret-shop; Path=/; Secure; HttpOnly; SameSite=Lax"],
+            "body": "{\"ok\":true}"
+          },
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        {
+          "in": "Shop",
+          "request": "profile",
+          "url": "{main}/profile",
+          "serve": {
+            "headers": [["Content-Type", "application/json"]],
+            "body": "{\"name\":\"민아\"}"
+          },
+          "cookie": "sid=secret-shop",
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        {
+          "in": "Shop",
+          "request": "missing",
+          "url": "{main}/orders/7",
+          "serve": {
+            "status": 404,
+            "headers": [["Content-Type", "application/json"]],
+            "body": "{\"error\":\"no such order\"}"
+          },
+          "cookie": "sid=secret-shop",
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        {
+          "in": "Shop",
+          "request": "moved",
+          "url": "{main}/cart",
+          "serve": { "status": 302, "headers": [["Location", "/basket"]], "body": "" },
+          "cookie": "sid=secret-shop",
+          "result": { "headers": { "location": "/basket" } }
+        },
+        {
+          "in": "Shop",
+          "request": "basket",
+          "url": "{main}/basket",
+          "serve": { "headers": [["Content-Type", "application/json"]], "body": "[]" },
+          "cookie": "sid=secret-shop",
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        { "in": "Shop", "request": "fetch", "received": false, "client": "page" },
+        { "in": "Shop", "request": "xhr", "received": false, "client": "page" },
+        { "in": "Shop", "request": "beacon", "received": false, "client": "page" },
+        { "in": "Shop", "request": "worker", "received": false, "client": "page" },
+        {
+          "in": "Shop",
+          "client": "image",
+          "request": "picture",
+          "url": "{main}/picture.gif",
+          "serve": {
+            "headers": [["Content-Type", "image/gif"]],
+            "cookies": ["picture=1; Path=/; Secure"],
+            "hex": "47494638396101000100800000000000ffffff21f90401000000002c000000000100010000020144003b"
+          }
+        },
+        {
+          "in": "Shop",
+          "request": "themed",
+          "url": "{main}/profile",
+          "serve": {
+            "headers": [["Content-Type", "application/json"]],
+            "body": "{\"name\":\"민아\"}"
+          },
+          "cookie": "sid=secret-shop; theme=dark",
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        {
+          "in": "Shop",
+          "request": "signedOut",
+          "url": "{main}/profile",
+          "serve": {
+            "status": 401,
+            "headers": [["Content-Type", "application/json"]],
+            "body": "{\"error\":\"no session\"}"
+          },
+          "result": { "headers": { "content-type": "application/json" } }
+        }
+      ]
+    }
+  ]
+}

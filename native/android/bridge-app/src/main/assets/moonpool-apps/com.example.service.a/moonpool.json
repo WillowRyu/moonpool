@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 1,
+  "id": "com.example.service.a",
+  "name": "Service A",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "protocolVersion": "0.2",
+  "permissions": ["http", "cookies"]
+}

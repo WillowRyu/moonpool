@@ -15,14 +15,18 @@ import subprocess
 import time
 
 from build_t40 import APK, source_files
+from t38_fixture import certificates
 
 ROOT = Path(__file__).resolve().parent
 PACKAGE = 'org.moonpool.android.bridge'
 
 
-def collect(adb, task, run):
-    """Runs the scenarios of the task and returns the finished report."""
-    adb('shell', 'am', 'start', '-n', f'{PACKAGE}/.BridgeActivity', '--es', 'task', task, '--es', 'run', run)
+def collect(adb, task, run, ports):
+    """Runs the scenarios of the task and returns the finished report. The device reaches each of `ports` as its own."""
+    extras = [part for name, port in ports.items() for part in ['--ei', f'{name}Port', str(port)]]
+    for port in ports.values():
+        adb('reverse', f'tcp:{port}', f'tcp:{port}')
+    adb('shell', 'am', 'start', '-n', f'{PACKAGE}/.BridgeActivity', '--es', 'task', task, '--es', 'run', run, *extras)
     deadline = time.monotonic() + 420
     while time.monotonic() < deadline:
         result = adb('exec-out', 'run-as', PACKAGE, 'cat', f'files/{task}-report.json', check=False)
@@ -37,8 +41,8 @@ def collect(adb, task, run):
     raise SystemExit(f'no {task} report')
 
 
-def main(task, name, description):
-    """Collects one run of the task and exports it as results/<name>-<run>.json."""
+def main(task, name, description, fixture=None):
+    """Collects one run of the task and exports it as results/<name>-<run>.json, with what the fixture received."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--run', choices=['first', 'repeat'], required=True)
     parser.add_argument('--install', action='store_true', help='install the built APK first')
@@ -61,6 +65,8 @@ def main(task, name, description):
     for source, digest in metadata['sources'].items():
         if hashlib.sha256((ROOT / source).read_bytes()).hexdigest() != digest:
             raise SystemExit(f'{source} changed after the build')
+    if fixture and hashlib.sha256((certificates() / 'ca.pem').read_bytes()).hexdigest() != metadata['fixtureCaSha256']:
+        raise SystemExit('the fixture has new certificates; build the app again')
     if args.install:
         adb('install', '-r', str(APK))
     paths = adb('shell', 'pm', 'path', PACKAGE).stdout.split()
@@ -76,10 +82,15 @@ def main(task, name, description):
         if adb('shell', 'pm', 'clear', PACKAGE).stdout.strip() != 'Success':
             raise SystemExit('could not clear the bridge app data')
     adb('shell', 'run-as', PACKAGE, 'rm', '-f', f'files/{task}-report.json')
+    ports = fixture.ports if fixture else {}
     try:
-        report = collect(adb, task, args.run)
+        report = collect(adb, task, args.run, ports)
     finally:
         adb('shell', 'am', 'force-stop', PACKAGE)
+        for port in ports.values():
+            adb('reverse', '--remove', f'tcp:{port}', check=False)
+    if fixture:
+        report['fixture'] = {'ports': ports, 'events': fixture.receipts}
 
     report['installedApkSha256'] = installed_sha
     report['avd'] = ownership['avd']

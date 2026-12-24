@@ -12,7 +12,7 @@ import json
 import re
 import sys
 
-from build_t40 import packaged_sources, source_files
+from build_t40 import MODULES, packaged_digests, source_files
 
 ROOT = Path(__file__).resolve().parent
 APPS = ROOT / 'bridge-app/src/main/assets/moonpool-apps'
@@ -124,11 +124,11 @@ def build(report, label, case='G01'):
             at + ' every source is recorded')
     for name, digest in meta['sources'].items():
         require(sha256((ROOT / name).read_bytes()) == digest, f'{at} source {name}')
-    require(meta['packaged'] == {name: sha256(path.read_bytes()) for name, path in packaged_sources().items()},
+    require(meta['packaged'] == packaged_digests(),
             at + ' the APK packages both bundles, both adapters and every fixture byte for byte')
     require(list(meta['libraryAssets']) == ['assets/PublicSuffixDatabase.list'],
             at + ' the only other asset is the one OkHttp packages')
-    require(set(meta['lint']) == {'host-runtime', 'guest-bridge', 'bridge-app'}, at + ' every module under test linted')
+    require(set(meta['lint']) == set(MODULES), at + ' every module under test linted')
     for module, counts in meta['lint'].items():
         require(counts.get('Error', 0) == 0 and counts.get('Fatal', 0) == 0, f'{at} lint {module}')
     require(report['features'] == {name: True for name in [

@@ -476,10 +476,5 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         const val VISITS = 5
         const val CALLS = 50
         const val MANY = 500
-
-        /** Page code: the document's client, and a call whose error is a value too. */
-        const val CLIENT = "const client = await window.moonpool.connect();" +
-            "const attempt = (method, params) => client.call(method, params).then((value) => ({ value })," +
-            "({ name, code, message, data }) => ({ name, code, message, data }));"
     }
 }

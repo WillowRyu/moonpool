@@ -22,6 +22,7 @@ import org.moonpool.android.portal.PackageLoader
 import org.moonpool.android.portal.Portal
 import org.moonpool.android.portal.PortalBridge
 import org.moonpool.android.portal.PortalWebViewClient
+import org.moonpool.android.portal.RemoteImageRegistration
 
 /** What the scenarios need from the activity: its context, UI thread, layout and page reads. */
 internal interface Harness {
@@ -39,7 +40,11 @@ internal interface Harness {
     fun evaluate(webView: WebView, script: String): Any?
 }
 
-internal fun registration(app: String) = MiniAppRegistration(app, "moonpool-apps/$app")
+internal fun registration(
+    app: String,
+    images: RemoteImageRegistration = RemoteImageRegistration(),
+    services: List<String> = emptyList(),
+) = MiniAppRegistration(app, "moonpool-apps/$app", images, services)
 
 /** Driver thread: waits until [read] gives a value. */
 internal fun <T : Any> poll(what: String, read: () -> T?): T {

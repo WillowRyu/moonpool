@@ -25,7 +25,8 @@ import org.moonpool.android.host.MoonpoolHostEngine
 /**
  * Reference scenarios of T40 and T42. A driver thread opens bridged Portals in
  * real WebViews and writes `files/<task>-report.json`; `verify_<task>.py` checks
- * the criteria. Nothing here reaches the network.
+ * the criteria. Only the services of T42 reach the network, and of that only the
+ * fixture's loopback ports, given as intent extras.
  */
 class BridgeActivity : Activity() {
     private lateinit var status: TextView
@@ -36,7 +37,7 @@ class BridgeActivity : Activity() {
         super.onCreate(savedInstanceState)
         val task = intent.getStringExtra("task")
         val run = intent.getStringExtra("run")
-        require(task == "t40" || task == "t42") { "unknown task" }
+        require(task == "t40" || task == "t42" || task == "t42-services") { "unknown task" }
         require(run == "first" || run == "repeat") { "unknown run" }
         status = TextView(this).apply {
             textSize = 17f
@@ -102,7 +103,11 @@ class BridgeActivity : Activity() {
             section("features") { features() }
             stage = "engine"
             val hook = assets.open("t40-hook.js").use { it.readBytes() }.decodeToString()
-            if (task == "t40") bridge(section, hook) else providers(section, hook)
+            when (task) {
+                "t40" -> bridge(section, hook)
+                "t42" -> providers(section, hook)
+                else -> services(section, hook)
+            }
         } catch (failure: Throwable) {
             report.put(
                 "error",
@@ -159,6 +164,21 @@ class BridgeActivity : Activity() {
         section("order") { providers.order() }
         section("timeout") { providers.timeout() }
         section("engineClosed") { providers.engineClosed() }
+    }
+
+    private fun services(section: (String, () -> Any) -> Unit, hook: String) {
+        val ports = listOf("main", "second", "wrong", "control").associateWith { intent.getIntExtra("${it}Port", 0) }
+        require(ports.values.all { it > 0 }) { "missing fixture port" }
+        val main = ports["main"]
+        val places = ports.mapValues { "https://localhost:${it.value}" } +
+            mapOf("ip" to "https://127.0.0.1:$main", "ipv6" to "https://[::1]:$main", "port" to "$main")
+        val services = ServiceScenarios(harness, connect(), hook, places)
+        section("hostBefore") { services.hostBefore() }
+        section("registrations") { services.registrations() }
+        section("cookies") { services.cookies() }
+        section("cases") { services.cases() }
+        section("shop") { services.shop() }
+        section("hostAfter") { services.hostAfter() }
     }
 
     private fun show(text: String) = runOnUiThread { status.text = text }
