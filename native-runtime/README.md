@@ -25,6 +25,30 @@ adapter retains `receiveVerifiedText` as a separate ingress. Only verified
 host request ingress can return a fixed parse error. Duplicate members and
 malformed guest ingress are discarded at their respective boundaries.
 
+## Configuration and capability providers
+
+`parseNativeHostConfig` reads the JSON text of one Portal's configuration and runs
+the shared manifest parser over the whole manifest in it (SPEC §7). It throws that
+parser's `ManifestError`. Call it before a guest loads.
+
+`createNativeProviders` makes the kernel's `profile` and `storage` providers for a
+host whose implementations are native code. It takes the names of the providers
+that the host has and one function that carries a call into native code. A call is
+a method name and strings, and so is its answer:
+
+| Method | Arguments | Answer |
+| --- | --- | --- |
+| `profile.get` | none | JSON text of the profile |
+| `storage.get` | key | JSON text of the value, or `null` if there is none |
+| `storage.set` | key, JSON text of the value | not read |
+| `storage.delete` | key | not read |
+
+The kernel has checked the grant and the parameters before a call leaves. A call
+names no app: the native side takes the app id from its trusted registration (§9.1)
+and compares the calling document again (§5.2). An answer that is not one JSON
+value, or not a profile, fails the call.
+[Android use](../native/android/README.md#t42-providers)
+
 ## Native provider contract
 
 The private host supplies `HostCapabilities.nativeService`. The kernel checks
@@ -43,4 +67,4 @@ all protected values and native diagnostics in its own authority.
 The local smoke test exercises trusted realm separation and the wire entry
 contract. T36/T37 verify these artifacts in Android JavaScriptSandbox and
 iOS JavaScriptCore. T40–T43 verify actual document ownership, trusted delivery
-and native service integration.
+and native provider and service integration.

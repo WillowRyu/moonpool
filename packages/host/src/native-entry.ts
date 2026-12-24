@@ -2,6 +2,11 @@ import { createNativeTextEndpoint, ERROR_CODES, type NativeTextBinding } from '@
 import { createHost, type HostConfig, type HostConnectionOptions } from './index';
 
 export { NATIVE_PROTOCOL_VERSION } from '@moonpool/protocol';
+export {
+  createNativeProviders,
+  type NativeProviderCall,
+  parseNativeHostConfig,
+} from './native-providers';
 
 /** Host-only: the caller owns and verifies the native document binding. */
 export function createNativeHostEndpoint(
