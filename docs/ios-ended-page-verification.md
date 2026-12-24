@@ -136,10 +136,10 @@ These are proposals. The maintainer decides in T45.
 - **Minimum version (T60).** This speaks against supporting iOS 26.5.2 to 27.2. Asking for
   27.3 costs no iPhone its support: by Apple's list, 26.4 and 27.3 both run on the iPhone
   11 and later. Some iPads stay on iOS 26.
-- **Comment in the library.** `Portal` says that once it lets go of the WebView, "the page
+- **Comment in the library.** `Portal` said that once it lets go of the WebView, "the page
   is gone, whatever its scripts do". That is wrong on the affected versions, and early by
-  a second on 27.3. The retained reports of T39 and T41 pin that file, so it is corrected
-  with its next change.
+  a second on 27.3. It was corrected when T39 and T41, whose reports pin that file, were
+  collected again for T42.
 
 T47 (process handling) and T53 (limits on resources) take up the rest.
 

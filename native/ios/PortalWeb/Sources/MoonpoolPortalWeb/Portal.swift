@@ -31,8 +31,11 @@ private final class DocumentWatch: NSObject, WKNavigationDelegate {
 /// One opened mini app, shown like any other view.
 ///
 /// WebKit has no public call that ends a page. The Portal therefore keeps the
-/// WebView to itself: once it lets go, the page is gone, whatever its scripts do.
-/// That happens with `close()`, when an opening of the same app finds the app's
+/// WebView to itself: once it lets go, the page is off the screen and cannot reach
+/// the host app any more, and WebKit ends it. A page whose script does not return
+/// can go on for another second, and on some versions of iOS until the host app
+/// ends (docs/ios-ended-page-verification.md).
+/// The Portal lets go with `close()`, when an opening of the same app finds the app's
 /// store unsafe, when the Portal's host side fails, or when the host releases the
 /// Portal. An ended Portal is empty.
 /// Nothing else may keep the WebView, or the page may be able to live on.
