@@ -7,6 +7,7 @@ import android.webkit.WebView
 import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
+import org.moonpool.android.host.HostProviders
 import org.moonpool.android.host.LifecycleState
 import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.PortalHostListener
@@ -60,12 +61,16 @@ class BridgedPortals(
 
     /**
      * Checks everything that needs no store and starts the Portal's host
-     * runtime, so that a guest loads only once its host is ready. Call on the UI
-     * thread. [result] runs there exactly once, after this call has returned.
+     * runtime, so that a guest loads only once its host is ready. The shared
+     * kernel checks the whole manifest on the way (SPEC §7). [providers] are the
+     * capabilities this Portal's host has; the scopes of [configuration] say what
+     * the mini app may use of them. Call on the UI thread. [result] runs there
+     * exactly once, after this call has returned.
      */
     fun prepare(
         registration: MiniAppRegistration,
         configuration: HostConfiguration,
+        providers: HostProviders = HostProviders(),
         result: (Preparation) -> Unit,
     ) {
         check(Looper.myLooper() == Looper.getMainLooper()) { "BridgedPortals.prepare runs on the UI thread" }
@@ -78,7 +83,7 @@ class BridgedPortals(
             is Inspection.Refused -> return refuse(inspection.refusal)
             is Inspection.Accepted -> inspection.app
         }
-        val portal = BridgedPortal(web, app, script, kernelConfig(app, configuration), main, result)
+        val portal = BridgedPortal(web, app, script, kernelConfig(app, configuration), providers, main, result)
         try {
             engine.createPortalRuntime(portal.events)
         } catch (failure: RuntimeException) {
@@ -106,6 +111,7 @@ class BridgedPortal internal constructor(
     private val app: InspectedPackage,
     script: String,
     private val config: String,
+    private val providers: HostProviders,
     private val main: Handler,
     private val result: (Preparation) -> Unit,
 ) {
@@ -142,7 +148,8 @@ class BridgedPortal internal constructor(
 
     /** Runs on the runtime's executor, so everything here is handed over and nothing waits. */
     internal val events = object : PortalHostListener {
-        override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) = runtime.configure(config)
+        override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) =
+            runtime.configure(config, app.identity.id, providers)
 
         override fun onConfigured(runtime: PortalHostRuntime) {
             main.post {
@@ -162,7 +169,8 @@ class BridgedPortal internal constructor(
                     portal?.fail(Refusal.HOST_RUNTIME_FAILED)
                 } else {
                     answered = true
-                    result(Preparation.Refused(Refusal.HOST_RUNTIME_FAILED))
+                    val invalid = cause == PortalHostRuntime.RetireCause.MANIFEST_INVALID
+                    result(Preparation.Refused(if (invalid) Refusal.MANIFEST_INVALID else Refusal.HOST_RUNTIME_FAILED))
                 }
             }
         }

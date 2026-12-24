@@ -50,29 +50,59 @@
    * JSON text with every non-ASCII UTF-16 code unit escaped. Port strings must
    * be valid Unicode, so the host text travels as an escaped JSON string value.
    */
-  function ascii(value) {
-    const text = JSON.stringify(value);
-    let output = '';
-    for (let index = 0; index < text.length; index += 1) {
-      const unit = text.charCodeAt(index);
-      output += unit < 0x7f ? text[index] : `\\u${unit.toString(16).padStart(4, '0')}`;
-    }
-    return output;
-  }
+  const ascii = (value) =>
+    JSON.stringify(value).replace(
+      /[^ -~]/g,
+      (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`,
+    );
 
   let phase = 'loaded';
   /** What the kernel is told about the host. Every endpoint reads this one object. */
   let config = null;
+  /** The names of the providers that Kotlin has. */
+  let providers = null;
   /** An endpoint that is never active, for what the kernel has to check without a document. */
   let idle = null;
   let port = null;
-  /** The admitted guest document: its generation and its own kernel endpoint. */
+  /** The length of the longest text that the app accepts from the port. */
+  let longest = 0;
+  /** The admitted guest document: its generation, its own kernel endpoint and its unanswered calls. */
   let current = null;
+  /** Provider calls made so far. A call's number is its id and is never used again. */
+  let calls = 0;
 
-  const createEndpoint = (binding) =>
-    root.MoonpoolNativeHost.createNativeHostEndpoint(config, binding);
+  /**
+   * P04: host text and provider calls take this one port, so Kotlin sees both in
+   * the kernel's order.
+   * P08: on a longer text the app would throw back into the sandbox, and that ends
+   * the runtimes of all Portals. So it is not sent, and the kernel fails the one
+   * request it belongs to.
+   */
+  function post(message) {
+    const text = ascii(message);
+    if (text.length > longest) {
+      throw new RangeError('the text is too long for the port');
+    }
+    port.postMessage(text);
+  }
 
-  /** SPEC §5.2: the generation ends before its endpoint is cleaned up. */
+  /** The environment changes while an endpoint lives, so it is read at each handshake. */
+  const createEndpoint = (binding, callNative) =>
+    root.MoonpoolNativeHost.createNativeHostEndpoint(
+      {
+        ...config,
+        get environment() {
+          return config.environment;
+        },
+        capabilities: root.MoonpoolNativeHost.createNativeProviders(providers, callNative),
+      },
+      binding,
+    );
+
+  /**
+   * SPEC §5.2: the generation ends before its endpoint is cleaned up. Its
+   * unanswered calls go with it: what Kotlin has begun goes on, unheard.
+   */
   function endDocument() {
     const ending = current;
     current = null;
@@ -91,8 +121,10 @@
   /**
    * A06: no document, and so no guest authority, exists before one is admitted.
    * Kotlin creates the named channel first; host text leaves only through it.
+   * P02: a manifest that breaks SPEC §7 is not an error of the host, so it has a
+   * result of its own. It ends the runtime all the same.
    */
-  async function configure(text, portName) {
+  async function configure(text, portName, providersText, longestText) {
     if (phase === 'retired') {
       throw new Error('runtime is retired');
     }
@@ -104,7 +136,9 @@
       if (getNamedPort === null) {
         throw new Error('the engine has no named message ports');
       }
-      config = JSON.parse(text);
+      config = root.MoonpoolNativeHost.parseNativeHostConfig(text);
+      providers = JSON.parse(providersText);
+      longest = Number(longestText);
       // A07: a configuration the kernel cannot use fails here, before the host
       // loads any guest.
       idle = createEndpoint({ documentGeneration: '1', isActive: () => false, sendText() {} });
@@ -117,6 +151,9 @@
     } catch (error) {
       // A configuration failure is terminal for this runtime.
       retire();
+      if (error?.name === 'ManifestError') {
+        return 'invalid manifest';
+      }
       throw error;
     }
     return 'configured';
@@ -136,19 +173,29 @@
       return refusal(documentGeneration);
     }
     endDocument();
-    const admitted = { documentGeneration, endpoint: null };
+    const admitted = { documentGeneration, endpoint: null, calls: new Map() };
     const isActive = () => current === admitted;
     current = admitted;
-    try {
-      admitted.endpoint = createEndpoint({
-        documentGeneration,
-        isActive,
-        sendText(text) {
-          if (isActive()) {
-            port.postMessage(ascii({ documentGeneration, text }));
-          }
-        },
+    const callNative = (method, args) =>
+      new Promise((resolve, reject) => {
+        calls += 1;
+        const call = String(calls);
+        post({ documentGeneration, call, method, arguments: args });
+        admitted.calls.set(call, { resolve, reject });
       });
+    try {
+      admitted.endpoint = createEndpoint(
+        {
+          documentGeneration,
+          isActive,
+          sendText(text) {
+            if (isActive()) {
+              post({ documentGeneration, text });
+            }
+          },
+        },
+        callNative,
+      );
     } catch (error) {
       retire();
       throw error;
@@ -162,6 +209,28 @@
       current.endpoint.receiveVerifiedText(text);
     }
     return refused ?? 'delivered';
+  }
+
+  /**
+   * Kotlin's one answer to a provider call: its text, or none if the provider
+   * failed. The kernel replies to the guest from here on (SPEC §6.3).
+   */
+  function answerCall(documentGeneration, call, text) {
+    const refused = refusal(documentGeneration);
+    if (refused !== null) {
+      return refused;
+    }
+    const pending = current.calls.get(call);
+    if (pending === undefined) {
+      return 'unknown';
+    }
+    current.calls.delete(call);
+    if (text === undefined) {
+      pending.reject(new Error('the native provider failed'));
+    } else {
+      pending.resolve(text);
+    }
+    return 'answered';
   }
 
   /** SPEC §6.4: the kernel sends nothing until the document is initialized. */
@@ -227,6 +296,7 @@
       admitDocument,
       endDocument,
       receive,
+      answerCall,
       notifyLifecycle,
       notifyEnvironment,
       retire,

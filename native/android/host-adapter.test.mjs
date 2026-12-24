@@ -6,23 +6,39 @@ import vm from 'node:vm';
 const read = (relative) => readFile(new URL(relative, import.meta.url), 'utf8');
 const vectors = JSON.parse(await read('./reference-app/src/main/assets/t36-vectors.json'));
 const documents = JSON.parse(await read('./reference-app/src/main/assets/t36-documents.json'));
+const { manifests } = JSON.parse(await read('./loader-app/src/main/assets/t38-vectors.json'));
 const adapterSource = await read('./host-runtime/src/main/assets/moonpool/host-adapter.js');
 const hostSource = await read('../../native-runtime/dist/host/host.js');
 
+const BRIDGE = './bridge-app/src/main/assets';
 const PORT = 'moonpool.host.outbound';
+/** The engine's own limit for one text. */
+const LONGEST = String(20 * 1024 * 1024);
 
 /** Stands in for the engine's named ports; Kotlin creates the channel first. */
 function fakeEngine() {
   const messages = [];
   const generations = [];
+  /** Provider calls, and everything the port carried in its order. */
+  const calls = [];
+  const sent = [];
+  let longest = 0;
   const waiting = new Set();
   const port = {
     postMessage(message) {
       assert.equal(typeof message, 'string');
       assert.match(message, /^[\x20-\x7e]*$/u, 'port messages are ASCII-only');
-      const { documentGeneration, text } = JSON.parse(message);
-      generations.push(documentGeneration);
-      messages.push(text);
+      longest = Math.max(longest, message.length);
+      const { documentGeneration, text, ...call } = JSON.parse(message);
+      if (text === undefined) {
+        calls.push({ documentGeneration, ...call });
+        sent.push(call.method);
+      } else {
+        assert.deepEqual(call, {});
+        generations.push(documentGeneration);
+        messages.push(text);
+        sent.push(JSON.parse(text).id);
+      }
       for (const check of waiting) {
         check();
       }
@@ -31,6 +47,11 @@ function fakeEngine() {
   return {
     messages,
     generations,
+    calls,
+    sent,
+    get longest() {
+      return longest;
+    },
     android: {
       getNamedPort(name) {
         return name === PORT ? Promise.resolve(port) : Promise.reject(new Error('no such port'));
@@ -70,11 +91,11 @@ function loadRuntime() {
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 const state = (adapter) => JSON.parse(adapter.state());
 const expected = (list) => list.flatMap((vector) => vector.outputs);
-const configure = (adapter, key, port = PORT) =>
-  adapter.configure(JSON.stringify(vectors.configs[key]), port);
+const configure = (adapter, key, { port = PORT, providers = [], longest = LONGEST } = {}) =>
+  adapter.configure(JSON.stringify(vectors.configs[key]), port, JSON.stringify(providers), longest);
 /** Configures the runtime and admits its first document. */
-async function start(adapter, key) {
-  await configure(adapter, key);
+async function start(adapter, key, options) {
+  assert.equal(await configure(adapter, key, options), 'configured');
   assert.equal(adapter.admitDocument('1'), 'admitted');
 }
 const frame = (generation, id, method, params) =>
@@ -161,7 +182,7 @@ test('A07: a configuration the kernel cannot use fails and retires the runtime',
   const { adapter, engine } = loadRuntime();
 
   await assert.rejects(
-    adapter.configure(JSON.stringify(documents.otherProfile), PORT),
+    adapter.configure(JSON.stringify(documents.otherProfile), PORT, '[]'),
     named('TypeError', /document binding does not match/u),
   );
   assert.equal(state(adapter).phase, 'retired');
@@ -186,7 +207,7 @@ test('an invalid document generation retires the runtime', async () => {
 test('A07: a missing port fails configuration and retires the runtime', async () => {
   const { adapter } = loadRuntime();
 
-  await assert.rejects(configure(adapter, 'a', 'other'), named('Error', /no such port/u));
+  await assert.rejects(configure(adapter, 'a', { port: 'other' }), named('Error', /no such port/u));
   assert.equal(state(adapter).phase, 'retired');
 });
 
@@ -303,6 +324,7 @@ test('A13: a document is no longer active when its endpoint closes, and then the
   const steps = [];
   const bindings = [];
   realm.MoonpoolNativeHost = {
+    ...host,
     createNativeHostEndpoint(config, binding) {
       const generation = binding.documentGeneration;
       const endpoint = host.createNativeHostEndpoint(config, binding);
@@ -476,4 +498,254 @@ test('the adapter global cannot be replaced by later scripts', () => {
   vm.runInContext('globalThis.__moonpoolAndroidHost = null;', realm);
   assert.equal(realm.__moonpoolAndroidHost, adapter);
   assert.equal(Object.isFrozen(adapter), true);
+});
+
+test('P02: a manifest that breaks any SPEC §7 rule is told apart and retires the runtime', async () => {
+  const { manifest, ...host } = vectors.configs.a;
+  const broken = [
+    ...manifests.filter(({ valid, field }) => !valid && field !== 'json').map(({ text }) => text),
+    ...[
+      { name: '' },
+      { name: 'n'.repeat(41) },
+      { version: '1.0' },
+      { protocolVersion: 0.2 },
+      { permissions: 'storage' },
+      { permissions: ['storage', 'camera'] },
+      { permissions: ['portal'] },
+      { permissions: undefined },
+    ].map((change) => JSON.stringify({ ...manifest, ...change })),
+  ];
+  assert.ok(broken.length > 30);
+  for (const text of broken) {
+    const { adapter, engine } = loadRuntime();
+    const config = `${JSON.stringify(host).slice(0, -1)},"manifest":${text}}`;
+
+    assert.equal(await adapter.configure(config, PORT, '[]', LONGEST), 'invalid manifest', text);
+    assert.equal(state(adapter).phase, 'retired');
+    assert.equal(adapter.admitDocument('1'), 'retired');
+    assert.deepEqual(engine.sent, []);
+  }
+});
+
+test('an unknown provider name retires the runtime before any document', async () => {
+  const { adapter } = loadRuntime();
+
+  await assert.rejects(
+    configure(adapter, 'b', { providers: ['storage', 'camera'] }),
+    named('TypeError', /unknown native provider/u),
+  );
+  assert.equal(state(adapter).phase, 'retired');
+});
+
+test('P04/P05: requests lead to exactly the provider calls and host texts of the vectors', async () => {
+  const { host, profile, portals } = JSON.parse(await read(`${BRIDGE}/t42-vectors.json`));
+  for (const { about, app, grantedScopes, providers, exchanges } of portals) {
+    const { adapter, engine } = loadRuntime();
+    const manifest = JSON.parse(await read(`${BRIDGE}/moonpool-apps/${app}/moonpool.json`));
+    const config = JSON.stringify({ ...host, manifest, grantedScopes });
+    assert.equal(
+      await adapter.configure(config, PORT, JSON.stringify(providers), LONGEST),
+      'configured',
+    );
+    assert.equal(adapter.admitDocument('1'), 'admitted');
+
+    // Like the Android sample host, this one keeps a value as the text it came in.
+    const stored = new Map();
+    const provide = {
+      'profile.get': () => JSON.stringify(profile),
+      'storage.get': (key) => stored.get(key) ?? 'null',
+      'storage.set': (key, value) => stored.set(key, value) && '',
+      'storage.delete': (key) => String(stored.delete(key)),
+    };
+    for (const { case: name, input, call, output } of exchanges) {
+      const texts = engine.messages.length;
+      const calls = engine.calls.length;
+      assert.equal(adapter.receive('1', input), 'delivered');
+      const made = engine.calls.slice(calls);
+      for (const { documentGeneration, call: id, method, arguments: args } of made) {
+        adapter.answerCall(documentGeneration, id, provide[method](...args));
+      }
+      await settle();
+      const at = `${about}: ${name}`;
+      const heard = made.map(({ method, arguments: args }) => [method, ...args]);
+      assert.deepEqual(heard, call === undefined ? [] : [call], at);
+      assert.deepEqual(engine.messages.slice(texts), output === undefined ? [] : [output], at);
+    }
+    assert.equal(state(adapter).diagnostics, 0);
+  }
+});
+
+test('P04: a provider call names its document and its own id, and its answer becomes the reply', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'] });
+  adapter.receive('1', initialize('1'));
+  // `JSON.stringify` would drop the sign of the zero.
+  adapter.receive(
+    '1',
+    frame('1', 2, 'storage.set', { key: 'k \ud800', value: { zero: 'Z', a: [null] } }).replace(
+      '"Z"',
+      '-0',
+    ),
+  );
+  adapter.receive('1', frame('1', 3, 'storage.get', { key: 'k' }));
+  adapter.receive('1', frame('1', 4, 'portal.ping'));
+  adapter.receive('1', frame('1', 5, 'storage.delete', { key: 'k' }));
+
+  assert.deepEqual(engine.calls, [
+    {
+      documentGeneration: '1',
+      call: '1',
+      method: 'storage.set',
+      arguments: ['k \ud800', '{"zero":-0,"a":[null]}'],
+    },
+    { documentGeneration: '1', call: '2', method: 'storage.get', arguments: ['k'] },
+    { documentGeneration: '1', call: '3', method: 'storage.delete', arguments: ['k'] },
+  ]);
+  // Calls and host text share the port, so Kotlin sees them in the kernel's order.
+  assert.deepEqual(engine.sent, [1, 'storage.set', 'storage.get', 4, 'storage.delete']);
+
+  // The answers may come in any order. The text of a write is not used.
+  assert.equal(adapter.answerCall('1', '2', '{"half":"\\ud800","zero":-0}'), 'answered');
+  assert.equal(adapter.answerCall('1', '3', ''), 'answered');
+  assert.equal(adapter.answerCall('1', '1', ''), 'answered');
+  assert.deepEqual((await engine.until(5)).slice(2), [
+    '{"jsonrpc":"2.0","id":3,"result":{"value":{"half":"\\ud800","zero":-0}},"documentGeneration":"1"}',
+    '{"jsonrpc":"2.0","id":5,"result":{},"documentGeneration":"1"}',
+    '{"jsonrpc":"2.0","id":2,"result":{},"documentGeneration":"1"}',
+  ]);
+  assert.equal(state(adapter).diagnostics, 0);
+});
+
+test('P06: a failed call and an unusable answer give one fixed error and one diagnostic each', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'] });
+  adapter.receive('1', initialize('1'));
+  const failures = [
+    ['storage.get', { key: 'k' }],
+    ['storage.get', { key: 'k' }, '{private'],
+    ['storage.get', { key: 'k' }, '1e400'],
+    ['storage.set', { key: 'k', value: 1 }],
+    ['storage.delete', { key: 'k' }],
+  ];
+  for (const [index, [method, params, ...answer]] of failures.entries()) {
+    const id = index + 2;
+    adapter.receive('1', frame('1', id, method, params));
+    assert.equal(adapter.answerCall('1', String(index + 1), ...answer), 'answered');
+    const reply = (await engine.until(id)).at(-1);
+    assert.deepEqual(JSON.parse(reply), {
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32603, message: `${method} failed inside the host` },
+      documentGeneration: '1',
+    });
+    await settle();
+    assert.equal(state(adapter).diagnostics, index + 1);
+  }
+});
+
+test('P07: the end of a document forgets its calls, and an id is never used again', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'] });
+  adapter.receive('1', initialize('1'));
+  adapter.receive('1', frame('1', 2, 'storage.get', { key: 'old' }));
+  adapter.admitDocument('2');
+  adapter.receive('2', initialize('2'));
+  adapter.receive('2', frame('2', 2, 'storage.get', { key: 'new' }));
+
+  assert.deepEqual(
+    engine.calls.map(({ documentGeneration, call }) => [documentGeneration, call]),
+    [
+      ['1', '1'],
+      ['2', '2'],
+    ],
+  );
+  assert.equal(adapter.answerCall('1', '1', '"old"'), 'stale');
+  // The old call under the new document's name, and a second answer.
+  assert.equal(adapter.answerCall('2', '1', '"old"'), 'unknown');
+  assert.equal(adapter.answerCall('2', '2', '"new"'), 'answered');
+  assert.equal(adapter.answerCall('2', '2', '"again"'), 'unknown');
+  const replies = await engine.until(3);
+  await settle();
+  assert.equal(engine.messages.length, 3);
+  assert.deepEqual(JSON.parse(replies[2]).result, { value: 'new' });
+  assert.equal(state(adapter).diagnostics, 0);
+
+  adapter.receive('2', frame('2', 3, 'storage.get', { key: 'pending' }));
+  adapter.retire();
+  assert.equal(adapter.answerCall('2', '3', '1'), 'retired');
+  await settle();
+  assert.equal(engine.messages.length, 3);
+});
+
+test('P08: every UTF-16 code unit crosses the port unchanged, in a call and in its answer', async () => {
+  const everyUnit = Array.from({ length: 65536 }, (_, unit) => String.fromCharCode(unit)).join('');
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'] });
+  adapter.receive('1', initialize('1'));
+  adapter.receive('1', frame('1', 2, 'storage.set', { key: everyUnit, value: everyUnit }));
+  const [{ call, arguments: args }] = engine.calls;
+  assert.deepEqual([args[0], JSON.parse(args[1])], [everyUnit, everyUnit]);
+  adapter.answerCall('1', call, '');
+  adapter.receive('1', frame('1', 3, 'storage.get', { key: 'k' }));
+  adapter.answerCall('1', '2', args[1]);
+  assert.equal(JSON.parse((await engine.until(3)).at(-1)).result.value, everyUnit);
+});
+
+test('P08: a text that is too long for the port is not sent, and only its call fails', async () => {
+  const { adapter, engine } = loadRuntime();
+  const longest = 1000;
+  await start(adapter, 'b', { providers: ['storage'], longest: String(longest) });
+  adapter.receive('1', initialize('1'));
+  /** The value with which the port's text for it, as `carry` writes it, has exactly `length` characters. */
+  const valueFor = (length, carry) => {
+    const value = '\uac00'; // Six characters in the port's text.
+    return value + 'x'.repeat(length - 5 - JSON.stringify(carry(value)).length);
+  };
+  const call = (value) => ({
+    documentGeneration: '1',
+    call: '1',
+    method: 'storage.set',
+    arguments: ['k', JSON.stringify(value)],
+  });
+  const reply = (value) => ({
+    documentGeneration: '1',
+    text: JSON.stringify({ jsonrpc: '2.0', id: 2, result: { value }, documentGeneration: '1' }),
+  });
+  const failed = (id, method) => ({
+    jsonrpc: '2.0',
+    id,
+    error: { code: -32603, message: `${method} failed inside the host` },
+    documentGeneration: '1',
+  });
+  const lastOf = async (count) => JSON.parse((await engine.until(count)).at(-1));
+
+  adapter.receive('1', frame('1', 2, 'storage.set', { key: 'k', value: valueFor(1000, call) }));
+  assert.equal(engine.calls.length, 1);
+  adapter.answerCall('1', '1', '');
+  assert.deepEqual((await lastOf(2)).result, {});
+  adapter.receive('1', frame('1', 3, 'storage.set', { key: 'k', value: valueFor(1001, call) }));
+  assert.deepEqual(await lastOf(3), failed(3, 'storage.set'));
+  assert.equal(engine.calls.length, 1);
+
+  for (const [id, length] of [
+    [4, 1000],
+    [5, 1001],
+  ]) {
+    adapter.receive('1', frame('1', id, 'storage.get', { key: 'k' }));
+    const { call: asked } = engine.calls.at(-1);
+    adapter.answerCall('1', asked, JSON.stringify(valueFor(length, reply)));
+  }
+  assert.equal((await engine.until(5))[3].length > 0, true);
+  assert.deepEqual(await lastOf(5), failed(5, 'storage.get'));
+  await settle();
+  assert.equal(state(adapter).diagnostics, 2);
+  assert.equal(engine.longest, longest);
+
+  adapter.receive('1', frame('1', 6, 'portal.ping'));
+  assert.equal((await lastOf(6)).result.pong, true);
+  // This error repeats the name, so there is no text left to answer with. Kotlin ends the runtime.
+  assert.throws(
+    () => adapter.receive('1', frame('1', 7, `storage.${'m'.repeat(longest)}`)),
+    named('RangeError', /too long/u),
+  );
 });

@@ -1,9 +1,11 @@
 package org.moonpool.android.host
 
 import android.annotation.SuppressLint
+import androidx.javascriptengine.IsolateStartupParameters
 import androidx.javascriptengine.JavaScriptIsolate
 import androidx.javascriptengine.Message
 import androidx.javascriptengine.MessagePort
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
@@ -12,6 +14,7 @@ import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -68,6 +71,9 @@ class PortalHostRuntime internal constructor(
         REQUESTED,
         LOAD_FAILED,
         CONFIGURE_FAILED,
+
+        /** SPEC §7: the app's manifest breaks a rule. Nothing is wrong with the host. */
+        MANIFEST_INVALID,
         ADMISSION_FAILED,
         INBOUND_FAILED,
         NOTIFICATION_FAILED,
@@ -79,7 +85,9 @@ class PortalHostRuntime internal constructor(
     /**
      * Observations for verification. They hold counts, never message text.
      * [lateCompletionsDropped] also counts work of either kind that reaches
-     * the executor after it stopped, including port messages.
+     * the executor after it stopped, including port messages. A provider call is
+     * stale if its document ended before it reached Kotlin: no provider hears of
+     * it. An answer is stale if its document ended meanwhile.
      */
     data class Counters(
         val refusedBeforeConfiguration: Int,
@@ -88,6 +96,10 @@ class PortalHostRuntime internal constructor(
         val receiveEvaluations: Int,
         val hostTexts: Int,
         val staleHostTexts: Int,
+        val providerCalls: Int,
+        val staleProviderCalls: Int,
+        val failedProviderCalls: Int,
+        val staleProviderAnswers: Int,
         val lateMessagesDropped: Int,
         val lateCompletionsDropped: Int,
         val closeFailures: Int,
@@ -103,10 +115,14 @@ class PortalHostRuntime internal constructor(
     private val phaseRef = AtomicReference(Phase.LOADING)
     private var port: MessagePort? = null
 
+    /** Set on the executor by [configure]. */
+    private var miniAppId = ""
+    private var providers = HostProviders()
+
     /**
-     * Held while a check of the phase or document and the listener call it
-     * guards run together, and while retirement or the end of a document takes
-     * effect. After [retire] returns, no callback other than
+     * Held while a check of the phase or document and the listener or provider
+     * call it guards run together, and while retirement or the end of a document
+     * takes effect. After [retire] returns, no callback other than
      * [PortalHostListener.onRetired] starts, and after [admitDocument] or
      * [endDocument] returns, none starts for the document that ended.
      */
@@ -134,6 +150,10 @@ class PortalHostRuntime internal constructor(
     private val receiveEvaluations = AtomicInteger()
     private val hostTexts = AtomicInteger()
     private val staleHostTexts = AtomicInteger()
+    private val providerCalls = AtomicInteger()
+    private val staleProviderCalls = AtomicInteger()
+    private val failedProviderCalls = AtomicInteger()
+    private val staleProviderAnswers = AtomicInteger()
     private val lateMessagesDropped = AtomicInteger()
     private val lateCompletionsDropped = AtomicInteger()
     private val closeFailures = AtomicInteger()
@@ -158,6 +178,10 @@ class PortalHostRuntime internal constructor(
         receiveEvaluations.get(),
         hostTexts.get(),
         staleHostTexts.get(),
+        providerCalls.get(),
+        staleProviderCalls.get(),
+        failedProviderCalls.get(),
+        staleProviderAnswers.get(),
         lateMessagesDropped.get(),
         lateCompletionsDropped.get(),
         closeFailures.get(),
@@ -182,17 +206,21 @@ class PortalHostRuntime internal constructor(
     /**
      * Gives this runtime its host configuration: public JSON text from the
      * trusted registration. Allowed once, after [PortalHostListener.onLoaded].
-     * A configuration the kernel cannot use retires the runtime.
+     * A configuration the kernel cannot use retires the runtime, and so does a
+     * manifest that breaks SPEC §7. [miniAppId] is the registered app, for which
+     * the [providers] act.
      */
     // MoonpoolHostEngine.connect refuses a sandbox without JS_FEATURE_MESSAGE_PORTS,
     // and only a connected engine creates runtimes, so the feature is present here.
     @SuppressLint("RequiresFeature")
-    fun configure(config: String) {
+    fun configure(config: String, miniAppId: String, providers: HostProviders = HostProviders()) {
         check(phaseRef.compareAndSet(Phase.LOADED, Phase.CONFIGURING)) {
             "configure is allowed once, after loading"
         }
         executor.execute {
             if (phaseRef.get() != Phase.CONFIGURING) return@execute
+            this.miniAppId = miniAppId
+            this.providers = providers
             // Besides IllegalStateException, a failed binder call surfaces as
             // another RuntimeException after the engine closes the sandbox.
             port = try {
@@ -201,11 +229,12 @@ class PortalHostRuntime internal constructor(
                 retire(RetireCause.CONFIGURE_FAILED, error)
                 return@execute
             }
-            evaluate(call("configure", config, PORT_NAME), RetireCause.CONFIGURE_FAILED) { result ->
-                if (result != "configured") {
-                    retire(RetireCause.CONFIGURE_FAILED)
-                } else {
-                    advance(Phase.CONFIGURING, Phase.CONFIGURED) { listener.onConfigured(this) }
+            val names = JSONArray(providers.names).toString()
+            evaluate(call("configure", config, PORT_NAME, names, LONGEST_TEXT), RetireCause.CONFIGURE_FAILED) { result ->
+                when (result) {
+                    "configured" -> advance(Phase.CONFIGURING, Phase.CONFIGURED) { listener.onConfigured(this) }
+                    "invalid manifest" -> retire(RetireCause.MANIFEST_INVALID)
+                    else -> retire(RetireCause.CONFIGURE_FAILED)
                 }
             }
         }
@@ -426,18 +455,40 @@ class PortalHostRuntime internal constructor(
         }
     }
 
+    /** What the adapter sends for the document admitted as [generation]. */
+    private sealed interface Outbound {
+        val generation: String
+
+        class HostText(override val generation: String, val text: String) : Outbound
+
+        /** The kernel asks a provider. [id] names the call in the answer. */
+        class ProviderCall(
+            override val generation: String,
+            val id: String,
+            val method: String,
+            val arguments: List<String>,
+        ) : Outbound
+    }
+
+    /** Throws [JSONException] or a [RuntimeException] for anything the adapter does not send. */
+    private fun outbound(message: Message): Outbound {
+        check(message.type == Message.TYPE_STRING) { "the adapter sends string messages" }
+        val sent = JSONObject(message.string)
+        val generation = sent.getString("documentGeneration")
+        if (!sent.has("call")) return Outbound.HostText(generation, sent.getString("text"))
+        val arguments = sent.getJSONArray("arguments")
+        return Outbound.ProviderCall(
+            generation, sent.getString("call"), sent.getString("method"), List(arguments.length(), arguments::getString),
+        )
+    }
+
     private fun onPortMessage(message: Message) {
         if (phaseRef.get() != Phase.CONFIGURED) {
             lateMessagesDropped.incrementAndGet()
             return
         }
-        val generation: String
-        val text: String
-        try {
-            check(message.type == Message.TYPE_STRING) { "host text must be a string message" }
-            val envelope = JSONObject(message.string)
-            generation = envelope.getString("documentGeneration")
-            text = envelope.getString("text")
+        val sent = try {
+            outbound(message)
         } catch (error: RuntimeException) {
             retire(RetireCause.OUTBOUND_FAILED, error)
             return
@@ -450,12 +501,50 @@ class PortalHostRuntime internal constructor(
                 lateMessagesDropped.incrementAndGet()
                 return
             }
-            if (document != generation) {
-                staleHostTexts.incrementAndGet()
-                return
+            // SPEC §5.2: the isolate may still evaluate text of a document that has ended here.
+            val current = document == sent.generation
+            when (sent) {
+                is Outbound.HostText -> if (current) {
+                    hostTexts.incrementAndGet()
+                    notify { listener.onHostText(this, sent.generation, sent.text) }
+                } else {
+                    staleHostTexts.incrementAndGet()
+                }
+                is Outbound.ProviderCall -> if (current) {
+                    providerCalls.incrementAndGet()
+                    callProvider(sent)
+                } else {
+                    staleProviderCalls.incrementAndGet()
+                }
             }
-            hostTexts.incrementAndGet()
-            notify { listener.onHostText(this, generation, text) }
+        }
+    }
+
+    /** An exception of the provider, now or through its stage, is a failed call. This runtime goes on. */
+    private fun callProvider(asked: Outbound.ProviderCall) {
+        val stage = try {
+            providers.start(miniAppId, asked.method, asked.arguments)
+        } catch (failure: Exception) {
+            CompletableFuture.failedFuture(failure)
+        }
+        stage.whenComplete { text, failure ->
+            executor.execute { answer(asked, text.takeIf { failure == null }) }
+        }
+    }
+
+    /**
+     * Hands the provider's answer to the kernel; a null [text] is a failure. If the
+     * document has ended nobody hears it, and what the provider did stays done.
+     */
+    private fun answer(asked: Outbound.ProviderCall, text: String?) {
+        if (!isCurrent(asked.generation)) {
+            staleProviderAnswers.incrementAndGet()
+            return
+        }
+        if (text == null) failedProviderCalls.incrementAndGet()
+        val arguments = listOfNotNull(asked.generation, asked.id, text).toTypedArray()
+        evaluate(call("answerCall", *arguments), RetireCause.INBOUND_FAILED) { result ->
+            if (result != "answered") retire(RetireCause.INBOUND_FAILED)
         }
     }
 
@@ -484,5 +573,8 @@ class PortalHostRuntime internal constructor(
     private companion object {
         const val PORT_NAME = "moonpool.host.outbound"
         const val PROTOCOL_VERSION = "0.2"
+
+        /** The engine limits the port's texts like the results of an evaluation. The adapter's are ASCII. */
+        const val LONGEST_TEXT = "${IsolateStartupParameters.DEFAULT_MAX_EVALUATION_RETURN_SIZE_BYTES}"
     }
 }

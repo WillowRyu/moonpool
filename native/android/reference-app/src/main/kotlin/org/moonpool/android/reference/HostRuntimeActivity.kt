@@ -212,7 +212,11 @@ class HostRuntimeActivity : Activity() {
             }
         }
 
-        private fun config(key: String) = vectors.getJSONObject("configs").getJSONObject(key).toString()
+        private fun config(key: String) = vectors.getJSONObject("configs").getJSONObject(key)
+
+        /** This app has no providers (T42), so the registered id reaches nobody. */
+        private fun PortalHostRuntime.configure(config: JSONObject) =
+            configure(config.toString(), config.getJSONObject("manifest").getString("id"))
 
         private fun asset(name: String) = JSONObject(assets.open(name).use { it.readBytes().toString(Charsets.UTF_8) })
 
@@ -328,7 +332,7 @@ class HostRuntimeActivity : Activity() {
         private fun unusableConfiguration(engine: MoonpoolHostEngine): JSONObject {
             val (runtime, recorder) = start(engine)
             val entry = JSONObject()
-            runtime.configure(documents.getJSONObject("otherProfile").toString())
+            runtime.configure(documents.getJSONObject("otherProfile"))
             entry.put("retireCause", recorder.retired.get(WAIT_SECONDS, TimeUnit.SECONDS).name)
             entry.put("terminated", runtime.awaitTermination(WAIT_SECONDS, TimeUnit.SECONDS))
             entry.put("configured", recorder.configured.isDone && !recorder.configured.isCompletedExceptionally)

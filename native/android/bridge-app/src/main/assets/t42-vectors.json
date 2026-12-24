@@ -1,0 +1,324 @@
+{
+  "description": "T42 provider vectors. An exchange is one verified guest text, the provider call it leads to, if any, and the exact host text, if any. Values are JSON texts that a page stores and reads back.",
+  "host": {
+    "hostInfo": {
+      "name": "Moonpool providers",
+      "version": "0.4.2",
+      "platform": "android"
+    },
+    "environment": {
+      "locale": "ko-KR",
+      "colorScheme": "light"
+    }
+  },
+  "profile": {
+    "displayName": "Mina 🌙 민아",
+    "avatarUrl": "https://images.example/mina.png"
+  },
+  "portals": [
+    {
+      "about": "both scopes and both providers",
+      "app": "com.example.provider.a",
+      "grantedScopes": ["profile", "storage"],
+      "providers": ["profile", "storage"],
+      "exchanges": [
+        {
+          "case": "profile.get before initialize",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"profile.get\",\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32005,\"message\":\"portal.initialize must be the first request on the connection\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "initialize for another version",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"portal.initialize\",\"params\":{\"protocolVersion\":\"0.1\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":2,\"error\":{\"code\":-32004,\"message\":\"unsupported protocolVersion; this host speaks 0.2\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "initialize",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"portal.initialize\",\"params\":{\"protocolVersion\":\"0.2\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.provider.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool providers\",\"version\":\"0.4.2\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\",\"storage\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "ping",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "profile.get",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"profile.get\",\"documentGeneration\":\"1\"}",
+          "call": ["profile.get"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"displayName\":\"Mina 🌙 민아\",\"avatarUrl\":\"https://images.example/mina.png\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "profile.get with empty params",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"profile.get\",\"params\":{},\"documentGeneration\":\"1\"}",
+          "call": ["profile.get"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":6,\"result\":{\"displayName\":\"Mina 🌙 민아\",\"avatarUrl\":\"https://images.example/mina.png\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "profile.get with a parameter",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"profile.get\",\"params\":{\"fields\":[\"email\"]},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32602,\"message\":\"params contains unsupported fields\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get of an absent key",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.get", "note"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":8,\"result\":{\"value\":null},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"storage.set\",\"params\":{\"key\":\"note\",\"value\":{\"text\":\"Buy milk 🥛\",\"tags\":[null,-0,\"\\ud800\"]}},\"documentGeneration\":\"1\"}",
+          "call": [
+            "storage.set",
+            "note",
+            "{\"text\":\"Buy milk 🥛\",\"tags\":[null,-0,\"\\ud800\"]}"
+          ],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":9,\"result\":{},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":10,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.get", "note"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":10,\"result\":{\"value\":{\"text\":\"Buy milk 🥛\",\"tags\":[null,-0,\"\\ud800\"]}},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set of false over it",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":11,\"method\":\"storage.set\",\"params\":{\"key\":\"note\",\"value\":false},\"documentGeneration\":\"1\"}",
+          "call": ["storage.set", "note", "false"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":11,\"result\":{},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get of false",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":12,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.get", "note"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":12,\"result\":{\"value\":false},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.delete",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":13,\"method\":\"storage.delete\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.delete", "note"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":13,\"result\":{},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get of a deleted key",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":14,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.get", "note"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":14,\"result\":{\"value\":null},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.delete of an absent key",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":15,\"method\":\"storage.delete\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.delete", "note"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":15,\"result\":{},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set with an empty key",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":16,\"method\":\"storage.set\",\"params\":{\"key\":\"\",\"value\":\"\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.set", "", "\"\""],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":16,\"result\":{},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get with an empty key",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":17,\"method\":\"storage.get\",\"params\":{\"key\":\"\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.get", ""],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":17,\"result\":{\"value\":\"\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set without a value",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":18,\"method\":\"storage.set\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":18,\"error\":{\"code\":-32602,\"message\":\"storage.set requires a string key and a non-null JSON value\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set of null",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":19,\"method\":\"storage.set\",\"params\":{\"key\":\"note\",\"value\":null},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":19,\"error\":{\"code\":-32602,\"message\":\"storage.set requires a string key and a non-null JSON value\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set of a number that is not finite",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":20,\"method\":\"storage.set\",\"params\":{\"key\":\"note\",\"value\":[1e400]},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":20,\"error\":{\"code\":-32602,\"message\":\"params must contain only JSON data\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set with a number as its key",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":21,\"method\":\"storage.set\",\"params\":{\"key\":1,\"value\":1},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":21,\"error\":{\"code\":-32602,\"message\":\"storage.set requires a string key and a non-null JSON value\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get without params",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":22,\"method\":\"storage.get\",\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":22,\"error\":{\"code\":-32602,\"message\":\"storage.get requires a string key\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get that names an app",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":23,\"method\":\"storage.get\",\"params\":{\"key\":\"note\",\"miniAppId\":\"com.example.provider.b\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":23,\"error\":{\"code\":-32602,\"message\":\"params contains unsupported fields\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "params that are a list",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":24,\"method\":\"storage.get\",\"params\":[\"note\"],\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":24,\"error\":{\"code\":-32602,\"message\":\"params must be an object or omitted\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "an unknown method of a granted scope",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":25,\"method\":\"storage.clear\",\"params\":{},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":25,\"error\":{\"code\":-32601,\"message\":\"unknown method: storage.clear\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "a method of an unknown scope",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":26,\"method\":\"camera.open\",\"params\":{},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":26,\"error\":{\"code\":-32000,\"message\":\"scope 'camera' not granted to this mini app\",\"data\":{\"scope\":\"camera\"}},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "a method the host does not have",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":27,\"method\":\"portal.close\",\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":27,\"error\":{\"code\":-32001,\"message\":\"portal.close is not available on this host\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "a method that breaks the grammar",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":28,\"method\":\"storage\",\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":28,\"error\":{\"code\":-32600,\"message\":\"malformed request: expected a JSON envelope with valid jsonrpc, id, and method\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "an id that was used before",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":28,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"request ids must increase within a document\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "a batch",
+          "input": "[{\"jsonrpc\":\"2.0\",\"id\":29,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}]",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"batch requests are not supported\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "malformed text",
+          "input": "{bad",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":null,\"documentGeneration\":\"1\",\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}"
+        },
+        {
+          "case": "a member twice",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":29,\"method\":\"storage.get\",\"params\":{\"key\":\"note\",\"k\\u0065y\":\"other\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "another generation",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":29,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"2\"}"
+        },
+        {
+          "case": "a notification",
+          "input": "{\"jsonrpc\":\"2.0\",\"method\":\"storage.delete\",\"params\":{\"key\":\"\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get afterwards",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":29,\"method\":\"storage.get\",\"params\":{\"key\":\"\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.get", ""],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":29,\"result\":{\"value\":\"\"},\"documentGeneration\":\"1\"}"
+        }
+      ]
+    },
+    {
+      "about": "a scope the manifest does not declare",
+      "app": "com.example.provider.b",
+      "grantedScopes": ["profile", "storage"],
+      "providers": ["profile", "storage"],
+      "exchanges": [
+        {
+          "case": "initialize",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.initialize\",\"params\":{\"protocolVersion\":\"0.2\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.provider.b\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool providers\",\"version\":\"0.4.2\",\"platform\":\"android\"},\"grantedScopes\":[\"storage\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "profile.get without the scope",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"profile.get\",\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":2,\"error\":{\"code\":-32000,\"message\":\"scope 'profile' not granted to this mini app\",\"data\":{\"scope\":\"profile\"}},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"storage.set\",\"params\":{\"key\":\"note\",\"value\":1},\"documentGeneration\":\"1\"}",
+          "call": ["storage.set", "note", "1"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.get", "note"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":{\"value\":1},\"documentGeneration\":\"1\"}"
+        }
+      ]
+    },
+    {
+      "about": "a scope the host does not grant",
+      "app": "com.example.provider.a",
+      "grantedScopes": ["storage"],
+      "providers": ["profile", "storage"],
+      "exchanges": [
+        {
+          "case": "initialize",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.initialize\",\"params\":{\"protocolVersion\":\"0.2\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.provider.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool providers\",\"version\":\"0.4.2\",\"platform\":\"android\"},\"grantedScopes\":[\"storage\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "profile.get without the scope",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"profile.get\",\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":2,\"error\":{\"code\":-32000,\"message\":\"scope 'profile' not granted to this mini app\",\"data\":{\"scope\":\"profile\"}},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"storage.set\",\"params\":{\"key\":\"note\",\"value\":1},\"documentGeneration\":\"1\"}",
+          "call": ["storage.set", "note", "1"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "call": ["storage.get", "note"],
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":{\"value\":1},\"documentGeneration\":\"1\"}"
+        }
+      ]
+    },
+    {
+      "about": "both scopes and no provider",
+      "app": "com.example.provider.a",
+      "grantedScopes": ["profile", "storage"],
+      "providers": [],
+      "exchanges": [
+        {
+          "case": "initialize",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"portal.initialize\",\"params\":{\"protocolVersion\":\"0.2\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.provider.a\",\"version\":\"1.0.0\"},\"host\":{\"name\":\"Moonpool providers\",\"version\":\"0.4.2\",\"platform\":\"android\"},\"grantedScopes\":[\"profile\",\"storage\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "profile.get",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"profile.get\",\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":2,\"error\":{\"code\":-32001,\"message\":\"profile.get is not available on this host\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"storage.get\",\"params\":{\"key\":\"note\"},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":3,\"error\":{\"code\":-32001,\"message\":\"storage.get is not available on this host\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.get with wrong params",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"storage.get\",\"params\":{\"key\":null},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":4,\"error\":{\"code\":-32602,\"message\":\"storage.get requires a string key\"},\"documentGeneration\":\"1\"}"
+        },
+        {
+          "case": "storage.set of null",
+          "input": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"storage.set\",\"params\":{\"key\":\"note\",\"value\":null},\"documentGeneration\":\"1\"}",
+          "output": "{\"jsonrpc\":\"2.0\",\"id\":5,\"error\":{\"code\":-32602,\"message\":\"storage.set requires a string key and a non-null JSON value\"},\"documentGeneration\":\"1\"}"
+        }
+      ]
+    }
+  ],
+  "values": [
+    "0",
+    "-0",
+    "false",
+    "true",
+    "\"\"",
+    "[]",
+    "{}",
+    "[null,[null],{\"a\":null}]",
+    "{\"__proto__\":{\"a\":1},\"constructor\":2,\"toJSON\":3,\"\":4}",
+    "1.7976931348623157e+308",
+    "5e-324",
+    "9007199254740991"
+  ]
+}
