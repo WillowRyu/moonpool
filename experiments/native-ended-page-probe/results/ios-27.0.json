@@ -1,0 +1,524 @@
+{
+  "device": {
+    "model": "iPhone18,1",
+    "os": "27.0",
+    "name": "Moonpool iOS 27 Check"
+  },
+  "build": {
+    "sources": {
+      "experiments/native-ended-page-probe/build_probe.py": "994ffac3814c4733b8d185d99b7be67e599ff9bbe0bd7df0eaf81ed79301217d",
+      "experiments/native-ended-page-probe/ios/Probe.swift": "59c961d6b19f04160a25a3cb9d09e9d6a7db48a8374c118f0159a9cde8a1b183",
+      "experiments/native-ended-page-probe/page.html": "2d1bedb73fedff75e55c9990049a6365aab7e4216df3f0f7cd60f4858b6fcb1f",
+      "experiments/native-ended-page-probe/run_probe.py": "9e8e950c98f6e982806050216dcf89ddc32f54dc5733a4dc42211773fe8ee5bb",
+      "native/ios/PortalWeb/Package.swift": "a467718c786190740b59c9665e06813bfa56a9a58cf4156208ef91a320d8aa65",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "84ac31afa687f08095868161dafedee3c7757ef9df4c23e221d232740f966c33",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "0e21ef0e1e4045ea968dd085466d2343d0723eb37ce41c938f39f94acfb7991c",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "548cc2949ed903181a2b6df2a280d42f96081e5a919b213bda9beff58e3e4cff",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "0a9198aaa8dc8752111216e4025dadf179732f635fba030b2de757a73fddb6e8",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "9a18472a1015c39fa50a448c39ab5efae53c71b2154e7db60d04cfb088a5a0f5",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "d76c950e0eba23d0db6082b0ab69341c212db3a70b8941ed4869d14e1fd3909f",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "8e7f9170f19df21f0a705d0b497ef7d72a4f53d879d3a6c1927e4b86a9b15d55",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "0b3e64d2b17f07e59ced0a9f65338e59dcc7d6dde3c254022028f7860ca92fb9",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "f3fa3d4433a769a5824f1344e1ec145eb7a6066773c8e8ad43fe565a4cc30afb",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "4f972eda1f9ff8e742c01957d404238c7859dc02b9fc8586ff85b81a1542a842",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/RemoteImages.swift": "32690d3099b81a6085cebce71ff80ba5bcc35e9824d1b090ccf30abafe0f599b",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/StoreGate.swift": "c5b612056456e499773c22ece8ffe1682a7f711f2cd13bb37469412d8146e682",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "4fdbd89ebe3c521ad33109384bdc46685fb6d76d7e8cff8750e4646170852cc7",
+      "native/ios/Shared/Stage.swift": "b8d28e35ccd509b851032565da091064a59ee88f9a0b60c7bf42515ee6f5ce9d"
+    },
+    "executableSha256": "2213793f494ca4411f5422e78dd3b5f5f9c18d0b725ddaac9afc7a7405d864d6",
+    "warnings": [],
+    "xcode": "Xcode 27.0 / Build version 27A266a",
+    "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)",
+    "target": "arm64-apple-ios17.0-simulator"
+  },
+  "runs": [
+    {
+      "returning": {
+        "running": {
+          "cores": 0.0,
+          "megabytes": 15
+        },
+        "images": 20,
+        "released": true,
+        "ended": 0.03,
+        "next": {
+          "before": {
+            "beats of A": "21",
+            "last writer": "A 21"
+          },
+          "after": {
+            "beats of A": "21",
+            "last writer": "B"
+          },
+          "heard": 0,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        },
+        "reached": {
+          "messages": 0,
+          "images": 0
+        },
+        "removal": {
+          "isListed": false
+        }
+      },
+      "slow": {
+        "running": {
+          "cores": 1.0,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": 2.98,
+        "next": {
+          "before": {
+            "beats of A": "50",
+            "last writer": "A 50"
+          },
+          "after": {
+            "beats of A": "50",
+            "last writer": "B"
+          },
+          "heard": 0,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        }
+      },
+      "leaving": {
+        "running": {
+          "cores": 0.01,
+          "megabytes": 15
+        },
+        "images": 20,
+        "released": true,
+        "ended": null,
+        "next": {
+          "before": {
+            "beats of A": "55",
+            "last writer": "A 55"
+          },
+          "after": {
+            "beats of A": "75",
+            "last writer": "A 75"
+          },
+          "heard": 20,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        }
+      },
+      "stuck": {
+        "running": {
+          "cores": 0.98,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "later": {
+          "cores": 0.91,
+          "megabytes": 17
+        },
+        "next": {
+          "before": {
+            "beats of A": "385",
+            "last writer": "A 385"
+          },
+          "after": {
+            "beats of A": "405",
+            "last writer": "A 405"
+          },
+          "heard": 20,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        },
+        "reached": {
+          "messages": 0,
+          "images": 0
+        },
+        "endedWithHost": 0.0
+      },
+      "holding": {
+        "running": {
+          "cores": 1.0,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "next": {
+          "before": {
+            "beats of A": "55",
+            "last writer": "A 55"
+          },
+          "after": {
+            "beats of A": "75",
+            "last writer": "A 75"
+          },
+          "heard": 20,
+          "lockIsFree": true,
+          "noteIsWritten": false
+        }
+      },
+      "several": {
+        "openingBefore": 476,
+        "later": [
+          {
+            "cores": 0.63,
+            "megabytes": 17
+          },
+          {
+            "cores": 0.59,
+            "megabytes": 17
+          },
+          {
+            "cores": 0.63,
+            "megabytes": 16
+          },
+          {
+            "cores": 0.63,
+            "megabytes": 17
+          },
+          {
+            "cores": 0.63,
+            "megabytes": 16
+          }
+        ],
+        "openingAfter": 449
+      },
+      "cleared": {
+        "running": {
+          "cores": 1.01,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "next": {
+          "before": {
+            "beats of A": "65",
+            "last writer": "A 65"
+          },
+          "after": {
+            "beats of A": "85",
+            "last writer": "A 85"
+          },
+          "heard": 20,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        }
+      },
+      "removed": {
+        "running": {
+          "cores": 0.99,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "removal": {
+          "error": "Error Domain=WKWebSiteDataStore Code=1 \"Data store is in use (by network process)\" UserInfo={NSLocalizedDescription=Data store is in use (by network process)}"
+        },
+        "removalByNextHost": {
+          "isListed": false
+        }
+      },
+      "background": {
+        "running": {
+          "cores": 1.0,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "away": {
+          "cores": 0.81,
+          "megabytes": 17
+        },
+        "openAway": {
+          "cores": 0.81,
+          "megabytes": 17
+        },
+        "sameHost": true
+      },
+      "ways": {
+        "nothing": {
+          "leftPage": false,
+          "ended": null
+        },
+        "stopLoading": {
+          "leftPage": false,
+          "ended": null
+        },
+        "blank document": {
+          "leftPage": false,
+          "ended": null
+        },
+        "data URL": {
+          "leftPage": false,
+          "ended": null
+        },
+        "another site": {
+          "leftPage": false,
+          "ended": null
+        },
+        "simulated site": {
+          "leftPage": false,
+          "ended": null
+        },
+        "suspended when inactive": {
+          "leftPage": false,
+          "ended": null
+        },
+        "private call": {
+          "leftPage": true,
+          "ended": 0.01
+        }
+      }
+    },
+    {
+      "returning": {
+        "running": {
+          "cores": 0.01,
+          "megabytes": 15
+        },
+        "images": 20,
+        "released": true,
+        "ended": 0.02,
+        "next": {
+          "before": {
+            "beats of A": "21",
+            "last writer": "A 21"
+          },
+          "after": {
+            "beats of A": "21",
+            "last writer": "B"
+          },
+          "heard": 0,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        },
+        "reached": {
+          "messages": 0,
+          "images": 0
+        },
+        "removal": {
+          "isListed": false
+        }
+      },
+      "slow": {
+        "running": {
+          "cores": 1.0,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": 2.99,
+        "next": {
+          "before": {
+            "beats of A": "50",
+            "last writer": "A 50"
+          },
+          "after": {
+            "beats of A": "50",
+            "last writer": "B"
+          },
+          "heard": 0,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        }
+      },
+      "leaving": {
+        "running": {
+          "cores": 0.01,
+          "megabytes": 15
+        },
+        "images": 20,
+        "released": true,
+        "ended": null,
+        "next": {
+          "before": {
+            "beats of A": "56",
+            "last writer": "A 56"
+          },
+          "after": {
+            "beats of A": "76",
+            "last writer": "A 76"
+          },
+          "heard": 20,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        }
+      },
+      "stuck": {
+        "running": {
+          "cores": 0.99,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "later": {
+          "cores": 0.97,
+          "megabytes": 18
+        },
+        "next": {
+          "before": {
+            "beats of A": "384",
+            "last writer": "A 384"
+          },
+          "after": {
+            "beats of A": "404",
+            "last writer": "A 404"
+          },
+          "heard": 20,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        },
+        "reached": {
+          "messages": 0,
+          "images": 0
+        },
+        "endedWithHost": 0.0
+      },
+      "holding": {
+        "running": {
+          "cores": 1.0,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "next": {
+          "before": {
+            "beats of A": "55",
+            "last writer": "A 55"
+          },
+          "after": {
+            "beats of A": "75",
+            "last writer": "A 75"
+          },
+          "heard": 20,
+          "lockIsFree": true,
+          "noteIsWritten": false
+        }
+      },
+      "several": {
+        "openingBefore": 462,
+        "later": [
+          {
+            "cores": 0.66,
+            "megabytes": 16
+          },
+          {
+            "cores": 0.65,
+            "megabytes": 16
+          },
+          {
+            "cores": 0.66,
+            "megabytes": 16
+          },
+          {
+            "cores": 0.65,
+            "megabytes": 16
+          },
+          {
+            "cores": 0.66,
+            "megabytes": 17
+          }
+        ],
+        "openingAfter": 430
+      },
+      "cleared": {
+        "running": {
+          "cores": 0.99,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "next": {
+          "before": {
+            "beats of A": "66",
+            "last writer": "A 66"
+          },
+          "after": {
+            "beats of A": "86",
+            "last writer": "A 86"
+          },
+          "heard": 20,
+          "lockIsFree": true,
+          "noteIsWritten": true
+        }
+      },
+      "removed": {
+        "running": {
+          "cores": 1.0,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "removal": {
+          "error": "Error Domain=WKWebSiteDataStore Code=1 \"Data store is in use (by network process)\" UserInfo={NSLocalizedDescription=Data store is in use (by network process)}"
+        },
+        "removalByNextHost": {
+          "isListed": false
+        }
+      },
+      "background": {
+        "running": {
+          "cores": 0.99,
+          "megabytes": 16
+        },
+        "images": 21,
+        "released": true,
+        "ended": null,
+        "away": {
+          "cores": 0.89,
+          "megabytes": 16
+        },
+        "openAway": {
+          "cores": 0.89,
+          "megabytes": 17
+        },
+        "sameHost": true
+      },
+      "ways": {
+        "nothing": {
+          "leftPage": false,
+          "ended": null
+        },
+        "stopLoading": {
+          "leftPage": false,
+          "ended": null
+        },
+        "blank document": {
+          "leftPage": false,
+          "ended": null
+        },
+        "data URL": {
+          "leftPage": false,
+          "ended": null
+        },
+        "another site": {
+          "leftPage": false,
+          "ended": null
+        },
+        "simulated site": {
+          "leftPage": false,
+          "ended": null
+        },
+        "suspended when inactive": {
+          "leftPage": false,
+          "ended": null
+        },
+        "private call": {
+          "leftPage": true,
+          "ended": 0.0
+        }
+      }
+    }
+  ]
+}
