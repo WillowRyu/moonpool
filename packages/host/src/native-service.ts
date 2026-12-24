@@ -61,6 +61,10 @@ const responseFields = [
   'www-authenticate',
 ];
 
+// C04 D1: what a response cookie may have, a script cookie may have too. All of it is ASCII.
+const maxCookieOctets = 4096;
+const maxCookiePathOctets = 1024;
+
 function isToken(value: JsonValue | undefined): value is string {
   return (
     typeof value === 'string' && /^[!#$%&'*+.^_\x60|~0-9A-Za-z-]+$/u.exec(value)?.[0] === value
@@ -144,6 +148,8 @@ function prepareCookieParams(
     /^__(secure|host)-/i.test(name) ||
     typeof value !== 'string' ||
     /^[\x21\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]*$/u.exec(value)?.[0] !== value ||
+    name.length + value.length > maxCookieOctets ||
+    path.length > maxCookiePathOctets ||
     (maxAge !== undefined && !Number.isSafeInteger(maxAge))
   ) {
     return undefined;
