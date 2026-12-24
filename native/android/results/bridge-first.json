@@ -231,7 +231,7 @@
       "runtime": {
         "staleGuestTexts": 0,
         "staleHostTexts": 0,
-        "receiveEvaluations": 17,
+        "receiveEvaluations": 22,
         "hostTexts": 12,
         "providerCalls": 0,
         "staleProviderCalls": 0,
@@ -240,7 +240,7 @@
       },
       "channel": {
         "ADMITTED": 1,
-        "DELIVERED": 17,
+        "DELIVERED": 22,
         "SENT": 12
       }
     }
@@ -755,10 +755,10 @@
         "diagnostics": 1
       },
       "runtime": {
-        "staleGuestTexts": 124,
-        "staleHostTexts": 117,
-        "receiveEvaluations": 144,
-        "hostTexts": 27,
+        "staleGuestTexts": 106,
+        "staleHostTexts": 133,
+        "receiveEvaluations": 162,
+        "hostTexts": 29,
         "providerCalls": 0,
         "staleProviderCalls": 0,
         "failedProviderCalls": 0,
@@ -767,8 +767,7 @@
       "channel": {
         "ADMITTED": 6,
         "DELIVERED": 268,
-        "SENT": 22,
-        "STALE": 5
+        "SENT": 29
       }
     },
     "kept": {
@@ -795,10 +794,10 @@
         "diagnostics": 1
       },
       "runtime": {
-        "staleGuestTexts": 124,
-        "staleHostTexts": 117,
-        "receiveEvaluations": 146,
-        "hostTexts": 29,
+        "staleGuestTexts": 106,
+        "staleHostTexts": 133,
+        "receiveEvaluations": 164,
+        "hostTexts": 31,
         "providerCalls": 0,
         "staleProviderCalls": 0,
         "failedProviderCalls": 0,
@@ -807,21 +806,20 @@
       "channel": {
         "ADMITTED": 6,
         "DELIVERED": 270,
-        "SENT": 24,
-        "STALE": 5
+        "SENT": 31
       }
     }
   },
   "unpackaged": {
     "blob:": {
-      "url": "blob:https://mp-wrvvnfdqqo5rrremrmqvxhqxe4r3pbexspatf7bndt56ihez5hka.invalid/c47114f3-7177-437c-8b4f-302428c62fde",
+      "url": "blob:https://mp-wrvvnfdqqo5rrremrmqvxhqxe4r3pbexspatf7bndt56ihez5hka.invalid/eae288df-2950-42d0-85b5-bc4948aeac0d",
       "origin": "https://mp-wrvvnfdqqo5rrremrmqvxhqxe4r3pbexspatf7bndt56ihez5hka.invalid",
       "channel": "object",
       "api": "object",
       "persisted": false,
       "connecting": "pending",
       "log": [],
-      "webViewUrl": "blob:https://mp-wrvvnfdqqo5rrremrmqvxhqxe4r3pbexspatf7bndt56ihez5hka.invalid/c47114f3-7177-437c-8b4f-302428c62fde",
+      "webViewUrl": "blob:https://mp-wrvvnfdqqo5rrremrmqvxhqxe4r3pbexspatf7bndt56ihez5hka.invalid/eae288df-2950-42d0-85b5-bc4948aeac0d",
       "calls": ["admit 1", "end"],
       "policy": {
         "value": ["connect-src", "frame-src", "worker-src"]
@@ -899,10 +897,10 @@
         "diagnostics": 1
       },
       "runtime": {
-        "staleGuestTexts": 0,
+        "staleGuestTexts": 30,
         "staleHostTexts": 18,
-        "receiveEvaluations": 51,
-        "hostTexts": 33,
+        "receiveEvaluations": 21,
+        "hostTexts": 3,
         "providerCalls": 0,
         "staleProviderCalls": 0,
         "failedProviderCalls": 0,
@@ -912,8 +910,7 @@
         "ADMITTED": 1,
         "DELIVERED": 51,
         "UNPACKAGED_DOCUMENT": 1,
-        "SENT": 32,
-        "STALE": 1
+        "SENT": 3
       }
     },
     "after": {
@@ -945,10 +942,10 @@
         "diagnostics": 1
       },
       "runtime": {
-        "staleGuestTexts": 0,
+        "staleGuestTexts": 30,
         "staleHostTexts": 18,
-        "receiveEvaluations": 52,
-        "hostTexts": 34,
+        "receiveEvaluations": 22,
+        "hostTexts": 4,
         "providerCalls": 0,
         "staleProviderCalls": 0,
         "failedProviderCalls": 0,
@@ -958,8 +955,7 @@
         "ADMITTED": 2,
         "DELIVERED": 52,
         "UNPACKAGED_DOCUMENT": 1,
-        "SENT": 33,
-        "STALE": 1
+        "SENT": 4
       }
     }
   },
@@ -1654,10 +1650,10 @@
     }
   },
   "complete": true,
-  "installedApkSha256": "6ab2be42075c16d85e0ebad5f0959c26db5f9b4598c454df3bdeb45799430adf",
+  "installedApkSha256": "84b7d42eb22455eed1db682222875fc7e43bc9b131511fa057309cfe18e63888",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "6ab2be42075c16d85e0ebad5f0959c26db5f9b4598c454df3bdeb45799430adf",
+    "apkSha256": "84b7d42eb22455eed1db682222875fc7e43bc9b131511fa057309cfe18e63888",
     "packaged": {
       "assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "assets/moonpool-apps/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
@@ -1675,19 +1671,13 @@
       "assets/moonpool-apps/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
       "assets/moonpool-apps/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
       "assets/moonpool-apps/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "assets/moonpool-apps/com.example.bridge.page/page.js": "af53619a9ab2c860bc7206e5fee1ea9e78188e7b465ef6b1173422ac4ec5ee6d",
       "assets/moonpool-apps/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "assets/moonpool-apps/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
       "assets/moonpool-apps/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "assets/moonpool-apps/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
       "assets/moonpool-apps/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "assets/moonpool-apps/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
-      "assets/moonpool/client.js": "52eff3991c063a275e09f808f0446a6cae2e2bec858e9b7e484955bddb0f0f34",
-      "assets/native-text-vectors.json": "6f2fe2b56a9f5505a5bb11cce5751ae970fbf03e4d1bf96c459c8b2da99e3daa",
-      "assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
-      "assets/t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
-      "assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
-      "assets/moonpool/guest-adapter.js": "88e4349fb9e2e9ac7f0185ed5620dd70cbd8235391df5ba903f6b86923eebe83",
-      "assets/moonpool-apps/com.example.bridge.page/page.js": "af53619a9ab2c860bc7206e5fee1ea9e78188e7b465ef6b1173422ac4ec5ee6d",
       "assets/moonpool-apps/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "assets/moonpool-apps/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
       "assets/moonpool-apps/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -1701,27 +1691,44 @@
       "assets/moonpool-apps/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
       "assets/moonpool-apps/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "assets/moonpool-apps/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "assets/moonpool-apps/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "assets/moonpool-apps/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "assets/moonpool-apps/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "assets/moonpool-apps/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "assets/moonpool-apps/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "assets/moonpool-apps/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "assets/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "assets/moonpool/guest-adapter.js": "88e4349fb9e2e9ac7f0185ed5620dd70cbd8235391df5ba903f6b86923eebe83",
       "assets/moonpool/host-adapter.js": "03512e2ccccc5856d021070188948220f8a08cd61132409d439d398b4e19d6e4",
-      "assets/moonpool/host.js": "4436e46425ba6f9c879a4cd7f280e7bdeff4547626f15e3783fb2fde6ac0bb3e",
-      "assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e"
+      "assets/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
+      "assets/native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
+      "assets/t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
+      "assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
+      "assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "assets/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
+      "assets/t42-cookies.json": "beb372f7c0d3df763c831b5474a202e879d68d8b99f10a538de47dab84467322",
+      "assets/t42-services.json": "ee982c17747308d2055b9abb7938756522f7ddb55e908e2380c54bdf78aab833"
     },
     "libraryAssets": {
       "assets/PublicSuffixDatabase.list": "c75ab827afd7ffff59a51b14729c25dbfc3b45237eb40ccf02bec7b7d44304a4"
     },
+    "fixtureCaSha256": "5e0b66f2d34ac1f24920c0c7bf568245a33e46cd8ddd76665d1ee8a73584c90c",
     "lint": {
+      "native-http": {},
       "host-runtime": {
         "Warning": 1
       },
-      "guest-bridge": {
-        "Warning": 1
-      },
+      "guest-bridge": {},
       "bridge-app": {
-        "Warning": 7
+        "Warning": 9
       }
     },
     "sources": {
-      "bridge-app/build.gradle.kts": "eb34cc19f9792f9a5659edda45899e4503bac93a0c0a30d26da42fb141281ba0",
-      "bridge-app/src/main/AndroidManifest.xml": "e8523e7e8f6fb164e3b4c94b542ba1242ffca3631ba0deb1b1599d9103ec8cf5",
+      "bridge-app/build.gradle.kts": "ba2a1e47f86fae8db3e8e1c39c221113b87cd01f0a99751a564ead789a9f1163",
+      "bridge-app/src/main/AndroidManifest.xml": "b6f42a112bee47ed71a058bdc6fcbe6fe2156507514c3b2344ecac51b9707af9",
       "bridge-app/src/main/assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "bridge-app/src/main/assets/moonpool-apps/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
       "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
@@ -1758,24 +1765,39 @@
       "bridge-app/src/main/assets/moonpool-apps/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
       "bridge-app/src/main/assets/moonpool-apps/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "bridge-app/src/main/assets/moonpool-apps/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
       "bridge-app/src/main/assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
+      "bridge-app/src/main/assets/t42-services.json": "ee982c17747308d2055b9abb7938756522f7ddb55e908e2380c54bdf78aab833",
       "bridge-app/src/main/assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/BridgeActivity.kt": "2c4ff1425d8874f545017a4d3cbfa67adc64d94a26eb0159c52b9cdae7ecf6d7",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/BridgeActivity.kt": "8956224ba9a8f2f8fd9e92544968b668d043efceee0e5f31c644a67aab8d364c",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ChannelScenarios.kt": "621d34cabd2826ac6c3f37d88a20f7f2bf977619bbac6cf30b40dfd334f0282e",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/Harness.kt": "89e28da3e4baaf8f8ecaf3ede28981f592640dd70fe31a3d692dc3f4da9bb0e4",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "7c66009e28baf951012fa8a31c98e3dcfac0ac92cfb798f1b47d6a1e318266a4",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PortalScenarios.kt": "8e5ad5f493b66633c1e9fbcf329beb0e0cb8b1685d131f9fbae02749bddb8714",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProviderScenarios.kt": "8ec7a8f732cb2d7fec97f1d77276df522dc6d9181620daa562229b8592193596",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/CookieReplay.kt": "f278955ce18638e3c75daf90ad7101266d1507fdc9a74b2629a28d972da5cde5",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/Harness.kt": "6be469d122f0c293bb326b754de307b69faebf9fbedc79a54214463ebb6da48d",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/HostClients.kt": "b8c88bd118d11ed8fa3a8b694ede415ea3cd6a3884eb190a22d53264833ee7ec",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "d946e66bec6675859930db10e474a31dcbf39988e334af01d2fb42f49374ae2e",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PortalScenarios.kt": "f6a69daa603872f5cd982641afcdb556a20a87255e09dd371dce7d93bba6f8a1",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProviderScenarios.kt": "0f391c811d30a5bc49efb85e165dc30b93ce6e1b310beb4f8989ffb4f1d9fdec",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SampleProviders.kt": "d0e1afa9e27964a18a381cc2743010ee7e1690fc4c4363119c1da5efcd53c0fa",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceCases.kt": "e758728abd1bc79c4a99b910fef204935335371869a6e0fc41fdd31468ccd21f",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceScenarios.kt": "7fd70886acdf5d5ddff7530f1becd36c9c17e144c1cb8f8bfab1fd643db91300",
+      "bridge-app/src/main/res/xml/network_security_config.xml": "ca96eea6cbf19ac0073eb2889d5b00ae2e2c9398801d4ea33929130906a69598",
       "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
-      "build_t40.py": "ec2058d326a5f2d544ad162e17d0c8279e1a5326e46f2f70fb4615da34877459",
+      "build_t40.py": "6c970614110bd159f9443d7c174eddf0d1ed3f576246f2f5e1300f4d4762d985",
+      "check_cookies.py": "68925665378b2ccaf031a879b05a81e5d94592cbd5b4c0fc4791d16793f07829",
       "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
       "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
       "guest-adapter.test.mjs": "2f4c03febb325fa8be5240e51bc6c33c4687c9426fbcf3da7d69feb2050d42ea",
-      "guest-bridge/build.gradle.kts": "ea9a1215a74bf22efe8393b6a0df122ec723719bf38369dbd331baefda828cb3",
+      "guest-bridge/build.gradle.kts": "91d431089abe9e50ad2b2266b009f0dab4ef7dbe2f29d146dae321bc912592ca",
       "guest-bridge/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "guest-bridge/src/main/assets/moonpool/guest-adapter.js": "88e4349fb9e2e9ac7f0185ed5620dd70cbd8235391df5ba903f6b86923eebe83",
-      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "d6bc64e01d157949526513cb609f62c0e29419a6e9b373b0532fa17dc453840b",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "838bfa1381466d6cd58ca9745364cbe12022dea73de2b00bbfcefcf46fa34d7d",
       "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestChannel.kt": "a5a0770d5a79ec9b325a96aebf32a4d2e0dde570eeb7a8d6177fd33de28df63a",
       "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestScripts.kt": "f761bb384a961696913af7f686fdd7e6713096a137721654a84a99c5f8c7d630",
       "host-adapter.test.mjs": "ccac9cb72cb737c1bf34662aa6e5b8e79d5222eb0e0008f2cd8054be3260d188",
@@ -1783,23 +1805,37 @@
       "host-runtime/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "host-runtime/src/main/assets/moonpool/host-adapter.js": "03512e2ccccc5856d021070188948220f8a08cd61132409d439d398b4e19d6e4",
       "host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "f463dd14f81495ddaba7710275df1dc0d9c26fcb1866d32667ee1c0d8eb021bb",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "64aa09db93091a1e7037849037643cf96863dc22ce23dde15c8d500045f5b20c",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "cfd5923e0b8e979dd1c6faedb90ab1978ae1db3d20aee98ebed1d9b24a6001e0",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "0759ab8dcea31a1c84de7f77eb53c66004323a0db323653a5c46d0c4d6dbb488",
-      "portal-web/build.gradle.kts": "230315f83d0776fd5d3130780fb452bd5a0f4b0d0df3ad9e1963946018df1797",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "36e0fce00f85ea06d649542f6b7f431ff92f45f0672f4b02ceb3438d44280350",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostService.kt": "aa88fb16847436c525b78da19fd44999741c033248225b3a2fedf54ec047b23f",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "043c45a397e2babe7fa0617588dff32329b579a27c4759bcafc5b61039cfac4d",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "bb15e115110ff714f69070e230c09f9d7e8d4c0ae97f1bf89d44aa2238403b28",
+      "native-http/build.gradle.kts": "411ab638f39d41f655a9bad2a36340035c746443b978ba9edfad6a0abc9f103f",
+      "native-http/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "31579bc9d3cb639a251d0d423c6825c5692f2fdf0e0eb48630cd34735176a21f",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "38613ac5638ac392679a727ec3d6cee7203c566fbf7a480ebd5f4a746e86b00a",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "f81bb49aa2a3b7109326489398c574928daeba5b6c71c58a22758350469798c1",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "cdf4b3abd2f4f3df0af285c5c47da18222bcda7414bace00d8327716d7ce0331",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "f8b9b8f0edccb594dee910d886e055503463e19422864cdde171bb0bd3eb2f2f",
+      "native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "39b8f4004b172cd5c109ff43750fde2bb20c74a376c5746ecec4a772256dd964",
+      "native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "49c450062fc60f923bd9fe9208b0d8daf8970560a10536d4ab82918068633338",
+      "portal-web/build.gradle.kts": "0def890f3b05efc6588e94fcacdf0973648908d499e86c1b6041f26996110fcc",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "dfc525c5267f51f03c9fb6cd6a66a9b87c535ecb7937fd6d59531ace40091ee5",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "57c7c7e663ba461ad629ab6fcada734460a9ac0aad3049652be4670a02748820",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "b5233168f1cd9a5f9cfa78e88c26fd73a215478b76d6d62dfb7aa47faed50a90",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "70835d01837dbc0c8d4cf2ea5fdb6faa114b5ce5425b3b26795208de882badea",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "67542b51beaa637ac7e3df900688823ad96fa4d3b96e9f0bf3d897b9acd457ab",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "10dbb29697d00bad12b3687838ccc6cad8593162992bcf47f88479068f9e3263",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "b6319b7d69e11644550b99388afe795cffc0444f7d01a6297621eaa2a39b03e1",
-      "run_t40.py": "4782aae41386e582e993c4eac00a3f1e678178ddd8358ab4374c08d37e6d116a",
+      "run_t40.py": "dc6abc57d13d1b395cb5405f32f4f4ba27e633afb3e8d0003a2ae4bf6f13e963",
       "run_t42.py": "e07273ef99aafe0fb78bfeb177acf4cb6cd6c4011fb1a5c64994a5e541a19205",
-      "settings.gradle.kts": "ee5ed12078ddfae8583cd918a4e593553fe7dfb5fe7a17626e32a66f7e6ce3b5",
-      "verify_t40.py": "d1caeab802a299fa51f2ea66061798de32245ce82889fd308a75c08d0a7aa86b",
-      "verify_t42.py": "40b7ce54c2a7c369ab4de8f33f944df0cf48af3870e838676a6942bfeeb6c3bd"
+      "run_t42_services.py": "fbd89500c1f6558c30d9fc30426c4a8d7bdc2cfd7b608dbe8a99d4a61e2290c5",
+      "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",
+      "t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
+      "t42_fixture.py": "2c173655ec7fd6b0a4a67243af28a75b36b0cf5a5af37a0765f748c89b494f36",
+      "verify_t40.py": "caad22726b964374b133c5c6801e5069dcb9bc1c52fe7dcb11b5a010254afb81",
+      "verify_t42.py": "40b7ce54c2a7c369ab4de8f33f944df0cf48af3870e838676a6942bfeeb6c3bd",
+      "verify_t42_services.py": "08ef5ff95c464e915bd996fc1128b2ce7418ef69f5cf989cafd49aae3a303304"
     }
   }
 }
