@@ -24,6 +24,9 @@ ENDED = {'error': {'name': 'MoonpoolError', 'code': -32008}}
 REFUSED = {'refused': 'Error: closed'}
 NO_HANDLER = 'InvalidAccessError: The object does not support the operation or argument.'
 MALFORMED = next(json.loads(vector['outputs'][0]) for vector in VECTORS['a'] if vector['input'] == '{bad')
+# What a runtime counts. No mini app of T41 calls a provider.
+COUNTERS = dict.fromkeys(['staleGuestTexts', 'staleHostTexts', 'receiveEvaluations', 'hostTexts', 'providerCalls',
+                          'staleProviderCalls', 'failedProviderCalls', 'staleProviderAnswers'], 0)
 checks = 0
 owners = {}
 
@@ -95,21 +98,24 @@ def counted(counts, label, **expected):
     require(('SENT' in counts) <= asked <= expected.get('ADMITTED', 0) + counts.get('SENT', 0), label + ': never two open requests')
 
 
-def serves(seen, label, generation):
-    """What a configured runtime and its kernel say themselves: the current document, or none."""
+def serves(seen, label, generation, failures=0):
+    """
+    What a configured runtime and its kernel say themselves: the current document, or none. The load check
+    leaves one diagnostic, and so does each failure of a provider.
+    """
     require((seen['phase'], seen['context']) == (
-        'CONFIGURED', {'phase': 'configured', 'document': generation, 'sink': True, 'diagnostics': 1}),
+        'CONFIGURED', {'phase': 'configured', 'document': generation, 'sink': True, 'diagnostics': 1 + failures}),
         f'{label}: the kernel serves {f"document {generation}" if generation else "no document"}')
 
 
-def kernel(seen, label, texts, answers, generation='1', **channel):
-    """All that is observed of a real Portal which had to drop nothing. Without a generation it has ended."""
+def kernel(seen, label, texts, answers, generation='1', failures=0, providers={}, **channel):
+    """All that is observed of a real Portal which had to drop no text. Without a generation it has ended."""
     if generation:
-        serves(seen, label, generation)
+        serves(seen, label, generation, failures)
     else:
         require((seen['phase'], seen['context']) == ('RETIRED', None), label + ': the kernel has ended')
-    require(seen['runtime'] == {'staleGuestTexts': 0, 'staleHostTexts': 0, 'receiveEvaluations': texts, 'hostTexts': answers},
-            label + ': every text reached the kernel and every answer left it')
+    require(seen['runtime'] == COUNTERS | {'receiveEvaluations': texts, 'hostTexts': answers, **providers},
+            label + ': every text reached the kernel, every answer left it, and what became of each provider call')
     counted(seen['channel'], label, **{name: count for name, count in
                                        {'DELIVERED': texts, 'SENT': answers, **channel}.items() if count})
 
@@ -125,15 +131,15 @@ def accounted(seen, label):
             label + ': every such answer was sent or dropped as stale')
 
 
-def build(report, label):
+def build(report, label, case='IG01'):
     for name, passed in evidence(report, LIBRARY_SCRIPTS | FIXTURES, source_files()).items():
-        require(passed, f'{label} IG01 {name}')
+        require(passed, f'{label} {case} {name}')
 
 
 def refusals(report, label):
     seen = report['refusals'] | {'closedEngine': report['runtimeLoss']['closedEngine']}
     for name, refusal in {'legacy': 'protocolUnsupported', 'unversioned': 'protocolUnsupported',
-                          'unusable': 'hostRuntimeFailed', 'closedEngine': 'hostRuntimeFailed'}.items():
+                          'unusable': 'manifestInvalid', 'closedEngine': 'hostRuntimeFailed'}.items():
         require(seen.pop(name) == {'outcome': refusal, 'handlers': 0, 'before': UNBOUND, 'after': UNBOUND},
                 f'{label} IG02 {name}: {refusal}, and nothing bound')
     require(seen == {}, label + ' IG02 every refusal checked')
@@ -350,7 +356,7 @@ def late(report, label):
     require(section['emitted'] is True and section['session'] == {'value': session(A)},
             label + ' IG10 the kernel had spoken before the document was replaced')
     require(frames(section['log'], 1, label + ' IG10')[0]['result'] == session(A) and len(section['log']) == 1
-            and seen['runtime'] == {'staleGuestTexts': 0, 'staleHostTexts': 0, 'receiveEvaluations': 1, 'hostTexts': 2},
+            and seen['runtime'] == COUNTERS | {'receiveEvaluations': 1, 'hostTexts': 2},
             label + ' IG10 its text left the kernel and reached no document')
     serves(seen, label + ' IG10', None)
     page(section['page'], [1], label + ' IG10 the replaced document', refused=['request'])

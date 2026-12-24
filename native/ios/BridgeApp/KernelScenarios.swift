@@ -17,111 +17,17 @@ private let callWhenLeaving = """
     });
     """
 
-/// Whole bridged Portals: the shared client in a real page, the channel, and a
-/// real private host runtime each.
+/// T41's scenarios with whole bridged Portals.
 @MainActor
-final class KernelScenarios {
+final class KernelScenarios: PortalScenarios {
     /// The name has what JSON must escape, and a character outside the Basic Multilingual Plane.
     private static let host = HostConfiguration(
         hostName: #"Moonpool "bridge" \ 🌊"#, hostVersion: "0.4.0", grantedScopes: ["profile", "storage"],
         locale: "ko-KR", colorScheme: .light
     )
 
-    @MainActor
-    private final class Opened {
-        let bridged: BridgedPortal
-        let page: Page
-
-        init(_ bridged: BridgedPortal) {
-            self.bridged = bridged
-            page = Page(bridged.portal)
-        }
-
-        func close() {
-            bridged.close()
-            bridged.portal.removeFromSuperview()
-        }
-    }
-
-    private let stage: StageController
-    private let engine: MoonpoolHostEngine
-    private let records = FileRegistrationStore()
-    private let stores = WebKitStores()
-    private var endings: [Section] = []
-    private lazy var web = PortalWeb(registry: PortalRegistry(records: records, stores: stores), onRetire: { [unowned self] portal, refusal in
-        endings.append(["app": portal.identity.id, "refusal": "\(refusal)", "active": portal.isActive])
-    })
-    private lazy var portals = BridgedPortals(engine: engine, web: web)
-
     init(stage: StageController, engine: MoonpoolHostEngine) {
-        self.stage = stage
-        self.engine = engine
-    }
-
-    private func open(_ app: String, _ host: HostConfiguration = KernelScenarios.host) async throws -> Opened {
-        let bridged = try await portals.open(registration(app), host, handler: hooked)
-        stage.add(bridged.portal)
-        return Opened(bridged)
-    }
-
-    /// Opens `app` and waits for its first document.
-    private func connected(_ app: String, _ host: HostConfiguration = KernelScenarios.host) async throws -> Opened {
-        let opened = try await open(app, host)
-        try await opened.page.next()
-        return opened
-    }
-
-    /// The library keeps these to itself. Only a test has to look at a runtime or end it.
-    private func channel(of portal: Portal) -> GuestChannel {
-        Mirror(reflecting: portal).descendant("page", "some", "bridge", "some") as! GuestChannel
-    }
-
-    private func runtime(of channel: GuestChannel) -> PortalHostRuntime {
-        Mirror(reflecting: channel).descendant("host", "runtime") as! PortalHostRuntime
-    }
-
-    private func runtime(of bridged: BridgedPortal) -> PortalHostRuntime {
-        Mirror(reflecting: bridged).descendant("host", "runtime") as! PortalHostRuntime
-    }
-
-    /// What the library counted, and what the kernel's context itself says: null once it has ended.
-    private func observe(_ bridged: BridgedPortal) async throws -> Section {
-        let runtime = runtime(of: bridged)
-        let state = await withCheckedContinuation { continuation in
-            runtime.readState { continuation.resume(returning: $0) }
-        }
-        // Host texts take another way than this answer, so the last of them may still be coming.
-        try await settle()
-        let seen = bridged.observations()
-        return [
-            "runtimeId": seen.runtimeId, "phase": seen.phase.rawValue,
-            "context": try state.map { try JSONSerialization.jsonObject(with: Data($0.utf8)) } ?? NSNull(),
-            "runtime": [
-                "staleGuestTexts": seen.runtime.staleGuestTexts, "staleHostTexts": seen.runtime.staleHostTexts,
-                "receiveEvaluations": seen.runtime.receiveEvaluations, "hostTexts": seen.runtime.hostTexts,
-            ],
-            "channel": Dictionary(uniqueKeysWithValues: seen.channel.map { ($0.key.rawValue, $0.value) }),
-        ]
-    }
-
-    private func refusal(_ app: String) async throws -> Section {
-        func state() async throws -> Section {
-            let listed = await stores.identifiers()
-            return ["record": try records.bindings().contains { $0.id == app },
-                    "store": listed.contains(MiniAppIdentity(app)!.storeID)]
-        }
-        let before = try await state()
-        var outcome = "opened"
-        var handlers = 0
-        do {
-            try await portals.open(registration(app), Self.host) { loader in
-                handlers += 1
-                return PortalSchemeHandler(loader: loader)
-            }.close()
-        } catch {
-            outcome = "\(error)"
-        }
-        return ["outcome": outcome, "handlers": handlers, "before": before, "after": try await state()]
+        super.init(stage: stage, engine: engine, host: Self.host)
     }
 
     /// IG02: nothing is bound for an app the bridge cannot serve.
@@ -169,21 +75,14 @@ final class KernelScenarios {
 
     /// IG05: the shared vectors through the real kernel.
     func vectors() async throws -> Section {
-        struct Config: Decodable {
-            struct HostInfo: Decodable { let name: String, version: String }
-            struct Environment: Decodable { let locale: String, colorScheme: String }
-            let hostInfo: HostInfo
-            let grantedScopes: [String]
-            let environment: Environment
-        }
+        struct Granted: Decodable { let grantedScopes: [String] }
         // Foundation refuses the whole file, because another of its texts has an unpaired surrogate.
         let shared = try file("t36-vectors.json")
         let read = JSContext()?.evaluateScript("(text) => JSON.stringify(JSON.parse(text).configs.a)")
-        let config = try JSONDecoder().decode(Config.self, from: Data((read?.call(withArguments: [shared])?.toString() ?? "").utf8))
-        let portal = try await connected("com.example.a", HostConfiguration(
-            hostName: config.hostInfo.name, hostVersion: config.hostInfo.version, grantedScopes: config.grantedScopes,
-            locale: config.environment.locale, colorScheme: ColorScheme(rawValue: config.environment.colorScheme)!
-        ))
+        let config = Data((read?.call(withArguments: [shared])?.toString() ?? "").utf8)
+        let host = try JSONDecoder().decode(DescribedHost.self, from: config)
+        let scopes = try JSONDecoder().decode(Granted.self, from: config).grantedScopes
+        let portal = try await connected("com.example.a", host.granting(scopes))
         // Silence would not tell a text that was dropped for its duplicate member from one that
         // never arrived. So two pings have two ids each, and the last answer is that of the last one.
         // The second has them after 10 MiB of letters, more than an engine reads with one pattern.

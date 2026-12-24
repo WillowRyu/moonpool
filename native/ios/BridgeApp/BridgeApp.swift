@@ -2,9 +2,9 @@ import MoonpoolGuestBridge
 import MoonpoolHostRuntime
 import UIKit
 
-/// T41 bridge app. `run_t41.py` launches it with `--run first|repeat`; it opens
-/// Portals with and without a real kernel behind them and writes
-/// `Documents/t41-report.json`. Nothing here reaches the network.
+/// The bridge app of T41 and T43. Their run scripts launch it with `--task t41|t43`
+/// and `--run first|repeat`. It opens Portals with and without a real kernel behind
+/// them and writes `Documents/<task>-report.json`. Nothing here reaches the network.
 @main
 @MainActor
 final class BridgeApp: UIResponder, UIApplicationDelegate {}
@@ -22,43 +22,55 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let scene = scene as? UIWindowScene else { return }
         guard let run = argument("--run"), run == "first" || run == "repeat" else { preconditionFailure("unknown run") }
+        guard let task = argument("--task"), task == "t41" || task == "t43" else { preconditionFailure("unknown task") }
         let stage = StageController()
         window = stage.window(in: scene)
-        Task { await execute(run, on: stage) }
+        Task { await execute(task, run, on: stage) }
     }
 }
 
 /// Runs every stage, also after one that failed. The report is written after each
 /// of them, so a run that hangs leaves what it has.
 @MainActor
-private func execute(_ run: String, on stage: StageController) async {
+private func execute(_ task: String, _ run: String, on stage: StageController) async {
     var report: Section = ["run": run, "device": deviceDescription()]
     var seconds: [String: Double] = [:]
     var failures: [String: String] = [:]
-    for (name, body) in stages(on: stage) {
-        stage.show("T41 / \(run) / \(name)")
+    for (name, body) in stages(of: task, on: stage) {
+        stage.show("\(task) / \(run) / \(name)")
         let start = ContinuousClock.now
-        do { report[name] = try await within(20, body) } catch { failures[name] = String(describing: error) }
+        do { report[name] = try await within(40, body) } catch { failures[name] = String(describing: error) }
         seconds[name] = (ContinuousClock.now - start) / .seconds(1)
         if !failures.isEmpty { report["error"] = failures }
         report["seconds"] = seconds
-        write(report)
+        write(report, of: task)
     }
     report["complete"] = true
-    write(report)
-    stage.show("T41 / \(run) / \(failures.isEmpty ? "complete" : "failed: \(failures.keys.sorted())")")
+    write(report, of: task)
+    stage.show("\(task) / \(run) / \(failures.isEmpty ? "complete" : "failed: \(failures.keys.sorted())")")
 }
 
-private func write(_ report: Section) {
+private func write(_ report: Section, of task: String) {
     // Every stage returns JSON values only, and the app's own folder can be written.
     let data = try! JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .withoutEscapingSlashes])
-    try! data.write(to: .documentsDirectory.appending(path: "t41-report.json"), options: .atomic)
+    try! data.write(to: .documentsDirectory.appending(path: "\(task)-report.json"), options: .atomic)
 }
 
+/// The last stage of each task closes the engine.
 @MainActor
-private func stages(on stage: StageController) -> [(String, @MainActor () async throws -> Section)] {
+private func stages(of task: String, on stage: StageController) -> [(String, @MainActor () async throws -> Section)] {
     guard case let .connected(engine) = MoonpoolHostEngine.connect(), let script = GuestScripts.load() else {
         preconditionFailure("no host engine, or the packaged guest script is not the build's")
+    }
+    if task == "t43" {
+        let providers = ProviderScenarios(stage: stage, engine: engine)
+        return [
+            ("unanswered", providers.beginTimeout), ("manifests", providers.manifests), ("page", providers.page),
+            ("vectors", providers.vectors), ("failures", providers.failures), ("documents", providers.documents),
+            ("replaced", providers.replaced), ("busy", providers.busy), ("values", providers.values),
+            ("partitions", providers.partitions), ("order", providers.order), ("timeout", providers.timeout),
+            ("engineClosed", providers.engineClosed),
+        ]
     }
     let channel = ChannelScenarios(stage: stage, startScript: script)
     let kernel = KernelScenarios(stage: stage, engine: engine)
@@ -70,7 +82,6 @@ private func stages(on stage: StageController) -> [(String, @MainActor () async 
         ("several", kernel.several), ("closed", channel.closed), ("ending", channel.ending),
         ("leftovers", kernel.leftovers), ("hostEnded", channel.hostEnded), ("restored", channel.restored),
         ("swapped", channel.swapped), ("released", channel.released), ("notifications", kernel.notifications),
-        // The last one closes the engine.
         ("runtimeLoss", kernel.runtimeLoss),
     ]
 }

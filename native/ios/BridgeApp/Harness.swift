@@ -12,12 +12,14 @@ typealias Section = [String: Any]
 
 /// Waits until `read` gives a value.
 @MainActor
-func wait<Value>(for what: String, seconds: Double = 10, _ read: () async throws -> Value?) async throws -> Value {
+func wait<Value>(
+    for what: String, seconds: Double = 10, every pause: Duration = .milliseconds(10), _ read: () async throws -> Value?
+) async throws -> Value {
     let deadline = ContinuousClock.now + .seconds(seconds)
     while true {
         if let value = try await read() { return value }
         guard ContinuousClock.now < deadline else { throw ScenarioFailure(detail: "timed out waiting for \(what)") }
-        try await Task.sleep(for: .milliseconds(10))
+        try await Task.sleep(for: pause)
     }
 }
 
@@ -35,8 +37,9 @@ func within(_ seconds: Double, _ work: @escaping @MainActor () async throws -> S
 /// Long enough for something that must not arrive to have arrived.
 func settle() async throws { try await Task.sleep(for: .milliseconds(300)) }
 
-func sha256(_ data: Data) -> String {
-    SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+/// Over the UTF-16LE code units, so nothing is replaced before hashing.
+func sha256(units: [UInt16]) -> String {
+    units.withUnsafeBytes { SHA256.hash(data: $0) }.map { String(format: "%02x", $0) }.joined()
 }
 
 func file(_ name: String) throws -> String {

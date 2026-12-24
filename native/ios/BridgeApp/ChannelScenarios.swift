@@ -148,11 +148,10 @@ final class ChannelScenarios {
         return ["fromPage": fromPage, "fromHost": fromHost["value"] ?? NSNull()]
     }
 
-    /// SHA-256 over the UTF-16LE code units.
     private func digest(_ text: NSString) -> String {
         var units = [unichar](repeating: 0, count: text.length)
         text.getCharacters(&units, range: NSRange(location: 0, length: text.length))
-        return sha256(units.withUnsafeBytes { Data($0) })
+        return sha256(units: units)
     }
 
     /// IG06: a real message with one detail changed, as a text, as a request for host text and as a start.

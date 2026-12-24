@@ -12,7 +12,7 @@ from simulator import InstalledApp, requested_run
 
 def main():
     app = InstalledApp(APP, METADATA, requested_run(__doc__))
-    app.export(app.collect('t41-report.json'), 'bridge')
+    app.export(app.collect('t41-report.json', '--task', 't41'), 'bridge')
 
 
 if __name__ == '__main__':

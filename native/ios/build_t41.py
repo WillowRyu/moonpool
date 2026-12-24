@@ -1,4 +1,4 @@
-"""Build the T41 bridge app and record what it packages.
+"""Build the bridge app of T41 and T43 and record what it packages.
 
 Runs `pnpm run build:native` and copies the client bundle into the
 MoonpoolGuestBridge package and the host bundle into the host runtime. It
@@ -18,6 +18,10 @@ TARGET = PACKAGE / 'Sources/MoonpoolGuestBridge'
 GUEST_BUNDLE = 'MoonpoolGuestBridge_MoonpoolGuestBridge.bundle'
 CLIENT = WORKSPACE / 'native-runtime/dist/client/client.js'
 PACKAGES = ROOT / 'BridgeApp/Packages'
+# T43 uses the mini apps and the request vectors of T42.
+ANDROID = ROOT.parent / 'android/bridge-app/src/main/assets'
+SHARED_PACKAGES = [path for path in (ANDROID / 'moonpool-apps').glob('com.example.*/*')
+                   if path.parent.name.split('.')[2] in ('provider', 'refused')]
 LIBRARY_SCRIPTS = HOST_SCRIPTS | {
     f'{GUEST_BUNDLE}/moonpool/client.js': CLIENT,
     f'{GUEST_BUNDLE}/moonpool/guest-adapter.js': TARGET / 'Resources/moonpool/guest-adapter.js',
@@ -26,7 +30,9 @@ FIXTURES = {
     't41-hook.js': ROOT / 'BridgeApp/t41-hook.js',
     't36-vectors.json': VECTORS['t36-vectors.json'],
     'native-text-vectors.json': WORKSPACE / 'packages/protocol/test/fixtures/native-text-vectors.json',
-} | {f'Packages/{path.relative_to(PACKAGES)}': path for path in PACKAGES.rglob('*') if path.is_file()}
+    't42-vectors.json': ANDROID / 't42-vectors.json',
+} | {f'Packages/{path.relative_to(PACKAGES)}': path for path in PACKAGES.rglob('*') if path.is_file()} | {
+    f'Packages/{path.relative_to(ANDROID / "moonpool-apps")}': path for path in SHARED_PACKAGES}
 APP = ROOT / 'build/MoonpoolBridge.app'
 EXECUTABLE = 'MoonpoolBridge'
 BUNDLE_ID = 'org.moonpool.ios.bridge'
@@ -35,7 +41,8 @@ METADATA = ROOT / 'local-results/t41-build-metadata.json'
 
 def source_files():
     patterns = ['Package.swift', '*/Package.swift', 'Sources/MoonpoolHostRuntime/*.swift',
-                '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'Shared/*.swift', '*t41*.py', 'build.py', 'simulator.py']
+                '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'Shared/*.swift', '*t41*.py', '*t43*.py',
+                'build.py', 'simulator.py']
     return sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()})
 
 
@@ -49,7 +56,7 @@ def main():
     for bundle in [RESOURCE_BUNDLE, GUEST_BUNDLE]:
         shutil.copytree(archive.parent / bundle, APP / bundle)
     copy_files(FIXTURES, APP)
-    app = build_app(APP, info_plist(EXECUTABLE, BUNDLE_ID, 'Moonpool T41', 'MoonpoolBridgeSceneDelegate'),
+    app = build_app(APP, info_plist(EXECUTABLE, BUNDLE_ID, 'Moonpool bridge', 'MoonpoolBridgeSceneDelegate'),
                     [*ROOT.glob('BridgeApp/*.swift'), *ROOT.glob('Shared/*.swift')], archive, modules)
     write_metadata(METADATA, APP, EXECUTABLE, sources, {'library': library, 'app': app})
 

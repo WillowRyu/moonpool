@@ -1,0 +1,134 @@
+import Foundation
+import MoonpoolGuestBridge
+import MoonpoolHostRuntime
+import MoonpoolPortalWeb
+
+/// Whole bridged Portals: the shared client in a real page, the channel, and a real
+/// private host runtime each. The scenarios that share them open them here and look
+/// into them.
+@MainActor
+class PortalScenarios {
+    @MainActor
+    final class Opened {
+        let bridged: BridgedPortal
+        let page: Page
+
+        init(_ bridged: BridgedPortal) {
+            self.bridged = bridged
+            page = Page(bridged.portal)
+        }
+
+        func close() {
+            bridged.close()
+            bridged.portal.removeFromSuperview()
+        }
+    }
+
+    let stage: StageController
+    let engine: MoonpoolHostEngine
+    private let host: HostConfiguration
+    private let records = FileRegistrationStore()
+    private let stores = WebKitStores()
+    private(set) var endings: [Section] = []
+    private(set) lazy var web = PortalWeb(registry: PortalRegistry(records: records, stores: stores), onRetire: { [unowned self] portal, refusal in
+        endings.append(["app": portal.identity.id, "refusal": "\(refusal)", "active": portal.isActive])
+    })
+    private(set) lazy var portals = BridgedPortals(engine: engine, web: web)
+
+    /// `host` is the one that Portals get unless a scenario names another.
+    init(stage: StageController, engine: MoonpoolHostEngine, host: HostConfiguration) {
+        self.stage = stage
+        self.engine = engine
+        self.host = host
+    }
+
+    /// Shows a Portal of `app`. The default handler puts the test script in front of the library's own.
+    func open(
+        _ app: String, _ host: HostConfiguration? = nil, providers: HostProviders = HostProviders(),
+        handler: (PackageLoader) -> PortalSchemeHandler = { hooked($0) }
+    ) async throws -> Opened {
+        let bridged = try await portals.open(registration(app), host ?? self.host, providers: providers, handler: handler)
+        stage.add(bridged.portal)
+        return Opened(bridged)
+    }
+
+    /// Opens `app` and waits for its first document.
+    func connected(
+        _ app: String, _ host: HostConfiguration? = nil, providers: HostProviders = HostProviders()
+    ) async throws -> Opened {
+        let opened = try await open(app, host, providers: providers)
+        try await opened.page.next()
+        return opened
+    }
+
+    /// The library keeps these to itself. Only a test has to look at a runtime or end it.
+    func channel(of portal: Portal) -> GuestChannel {
+        Mirror(reflecting: portal).descendant("page", "some", "bridge", "some") as! GuestChannel
+    }
+
+    func runtime(of channel: GuestChannel) -> PortalHostRuntime {
+        Mirror(reflecting: channel).descendant("host", "runtime") as! PortalHostRuntime
+    }
+
+    func runtime(of bridged: BridgedPortal) -> PortalHostRuntime {
+        Mirror(reflecting: bridged).descendant("host", "runtime") as! PortalHostRuntime
+    }
+
+    /// What the library counted, and what the kernel's context itself says: null once it has ended.
+    func observe(_ bridged: BridgedPortal) async throws -> Section {
+        let runtime = runtime(of: bridged)
+        let state = await withCheckedContinuation { continuation in
+            runtime.readState { continuation.resume(returning: $0) }
+        }
+        // Host texts take another way than this answer, so the last of them may still be coming.
+        try await settle()
+        let seen = bridged.observations()
+        return [
+            "runtimeId": seen.runtimeId, "phase": seen.phase.rawValue,
+            "context": try state.map { try JSONSerialization.jsonObject(with: Data($0.utf8)) } ?? NSNull(),
+            "runtime": [
+                "staleGuestTexts": seen.runtime.staleGuestTexts, "staleHostTexts": seen.runtime.staleHostTexts,
+                "receiveEvaluations": seen.runtime.receiveEvaluations, "hostTexts": seen.runtime.hostTexts,
+                "providerCalls": seen.runtime.providerCalls, "staleProviderCalls": seen.runtime.staleProviderCalls,
+                "failedProviderCalls": seen.runtime.failedProviderCalls, "staleProviderAnswers": seen.runtime.staleProviderAnswers,
+            ],
+            "channel": Dictionary(uniqueKeysWithValues: seen.channel.map { ($0.key.rawValue, $0.value) }),
+        ]
+    }
+
+    /// Whether an opening of `app` is refused, how many scheme handlers it made, and what is bound for the app.
+    func refusal(_ app: String) async throws -> Section {
+        func state() async throws -> Section {
+            let listed = await stores.identifiers()
+            return ["record": try records.bindings().contains { $0.id == app },
+                    "store": listed.contains(MiniAppIdentity(app)!.storeID)]
+        }
+        let before = try await state()
+        var outcome = "opened"
+        var handlers = 0
+        do {
+            try await portals.open(registration(app), host) { loader in
+                handlers += 1
+                return PortalSchemeHandler(loader: loader)
+            }.close()
+        } catch {
+            outcome = "\(error)"
+        }
+        return ["outcome": outcome, "handlers": handlers, "before": before, "after": try await state()]
+    }
+}
+
+/// A host as the shared vectors describe one.
+struct DescribedHost: Decodable {
+    struct HostInfo: Decodable { let name: String, version: String }
+    struct Environment: Decodable { let locale: String, colorScheme: String }
+    let hostInfo: HostInfo
+    let environment: Environment
+
+    func granting(_ scopes: [String]) -> HostConfiguration {
+        HostConfiguration(
+            hostName: hostInfo.name, hostVersion: hostInfo.version, grantedScopes: scopes,
+            locale: environment.locale, colorScheme: ColorScheme(rawValue: environment.colorScheme)!
+        )
+    }
+}
