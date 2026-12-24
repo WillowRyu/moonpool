@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — T42 Android 첫 기능 연결</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">60 · T42 1부 Android 기능</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">무엇을 만들었나</a>
+    <a href="#decide">결정은 커널, 실행은 Kotlin</a>
+    <a href="#name">앱 이름은 누가 말하나</a>
+    <a href="#text">값은 글자 그대로</a>
+    <a href="#document">그 사이 문서가 바뀌면</a>
+    <a href="#failure">실패는 호스트 안에 남는다</a>
+    <a href="#manifest">서류는 열기 전에 전부</a>
+    <a href="#size">글 하나가 모두를 멈출 뻔</a>
+    <a href="#tests">시험이 놓친 것</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.24 · T42 1부<br>ADR 0045 (제안) · HostProviders<br>다음은 2부 쿠키·HTTP</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T42 1부 · Android providers</div>
+    <h1>다리를 건너서,<br>처음으로 일을 시킵니다.</h1>
+    <p class="lead">T40에서 미니 앱과 커널이 말을 주고받게 됐습니다. 그런데 무엇을 부탁해도 답은 늘 "그 기능은 없어요"(<code>-32001</code>)였습니다. 기능을 실제로 하는 쪽, <strong>provider</strong>가 연결되지 않았기 때문입니다. T42 1부에서 프로필과 저장소를 Kotlin에 연결했습니다.</p>
+    <div class="meta"><span class="pill">T42 1부 · 쿠키·HTTP는 2부</span><span class="pill">에뮬레이터 두 번 · 검사 300개 통과</span><span class="pill warm">SPEC §6.3 · §7 · §5.2</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 무엇을 만들었나</h2>
+    <p>호스트 앱은 자기가 가진 기능만 만들어서 넘깁니다. 갖고 있지 않은 것은 비워 둡니다.</p>
+    <pre><code>class ShopProfile(private val accounts: Accounts) : ProfileProvider {
+    override fun get() = accounts.current().thenApply { Profile(it.nickname) }
+}
+
+val providers = HostProviders(profile = ShopProfile(accounts), storage = shopStorage)
+portals.prepare(registration, configuration, providers) { preparation -&gt; … }</code></pre>
+    <p>미니 앱은 브라우저 예제에서 쓰던 코드 그대로입니다.</p>
+    <pre><code>const client = await window.moonpool.connect();
+await client.initialize();
+await client.call('storage.set', { key: 'note', value: { text: 'Buy milk 🥛' } });
+const { value } = await client.call('storage.get', { key: 'note' });</code></pre>
+    <div class="callout"><strong>"갖고 있다"와 "써도 된다"는 다릅니다.</strong> <code>HostProviders</code>는 이 호스트에 있는 기능이고, <code>grantedScopes</code>는 이 미니 앱에 허락한 기능입니다. 둘 다 있어야 부를 수 있습니다.</div>
+  </section>
+
+  <section class="section" id="decide">
+    <h2>2 · 결정은 커널, 실행은 Kotlin</h2>
+    <div class="flow"><div class="node">① 페이지<br>부탁</div><span class="sep">→</span><div class="node">② 다리 (T40)<br>보낸 사람 확인</div><span class="sep">→</span><div class="node current">③ 커널<br><strong>권한·입력 검사</strong></div><span class="sep">→</span><div class="node">④ Kotlin<br>정해진 일을 함</div><span class="sep">→</span><div class="node">⑤ 커널<br>답을 만듦</div></div>
+    <p>커널은 모든 검사를 마친 뒤에 Kotlin으로 짧은 쪽지를 보냅니다.</p>
+    <pre><code>{ "documentGeneration": "1", "call": "3",
+  "method": "storage.set", "arguments": ["theme", "\"dark\""] }</code></pre>
+    <p>Kotlin이 하는 일은 이름 네 개를 짝지어 주는 것이 전부입니다. 권한을 다시 보지도, 입력을 다시 검사하지도 않습니다.</p>
+    <pre><code>when (method) {
+    "profile.get"    -&gt; profile.get()
+    "storage.get"    -&gt; storage.get(miniAppId, arguments[0])
+    "storage.set"    -&gt; storage.set(miniAppId, arguments[0], arguments[1])
+    "storage.delete" -&gt; storage.delete(miniAppId, arguments[0])
+}   // 실제 코드에서 답을 글로 바꾸는 부분은 줄였음</code></pre>
+    <p><strong>왜 한 번 더 검사하지 않을까요?</strong> 같은 규칙이 두 군데 있으면 언젠가 서로 달라집니다. 그러면 더 느슨한 쪽이 구멍이 됩니다. 검사하는 곳이 하나면 Android와 iOS도 저절로 같은 답을 합니다.</p>
+  </section>
+
+  <section class="section" id="name">
+    <h2>3 · 앱 이름은 누가 말하나</h2>
+    <p>위의 쪽지를 다시 보세요. <em>어느 앱의 저장소인지</em>가 없습니다. 빠뜨린 것이 아니라 일부러 뺐습니다. 앱 이름은 호스트가 Portal을 만들 때 <strong>스스로 적어 둔 것</strong>만 씁니다.</p>
+    <pre><code>runtime.configure(config, app.identity.id, providers)   // 등록 정보에서 온 이름</code></pre>
+    <p>은행 창구에서 손님이 "저 김씨인데요"라고 말하는 대로 통장을 꺼내 주지 않는 것과 같습니다. 창구는 이미 확인한 신분증을 봅니다. 그래서 미니 앱이 어떤 글을 보내도 남의 저장소를 열 수 없습니다.</p>
+    <p>같은 앱의 Portal 두 개는 저장소를 함께 쓰고, 다른 앱은 같은 key를 써도 자기 것만 봅니다.</p>
+  </section>
+
+  <section class="section" id="text">
+    <h2>4 · 값은 글자 그대로</h2>
+    <p>저장할 값은 JSON <strong>글자</strong>로 건너갑니다. Kotlin은 그 글자를 열어 보지 않고 보관했다가 그대로 돌려줍니다. 열어서 다시 쓰면 달라지는 값이 있기 때문입니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>미니 앱이 저장한 것</th><th>열었다가 다시 쓰면</th></tr></thead><tbody>
+      <tr><td><code>-0</code></td><td>그냥 <code>0</code>이 될 수 있음</td></tr>
+      <tr><td>짝이 없는 이모지 반쪽 (<code>"\ud83c"</code>)</td><td>물음표나 다른 글자로 바뀔 수 있음</td></tr>
+      <tr><td>이름이 <code>__proto__</code>인 항목</td><td>사라지거나 특별한 뜻으로 읽힐 수 있음</td></tr>
+    </tbody></table></div>
+    <p>기기에서 글자 65,536가지를 모두 key와 value로 저장했다가 읽어서, 그대로인지 확인했습니다.</p>
+  </section>
+
+  <section class="section" id="document">
+    <h2>5 · 그 사이 문서가 바뀌면</h2>
+    <p>미니 앱이 저장을 부탁하고 바로 새로고침하면 어떻게 될까요? 어디까지 진행됐는지에 따라 다릅니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>문서가 바뀐 때</th><th>일어나는 일</th></tr></thead><tbody>
+      <tr><td>쪽지가 아직 Kotlin에 닿지 않음</td><td>provider를 <strong>부르지 않음</strong></td></tr>
+      <tr><td>provider가 일하는 중</td><td>일은 <strong>끝까지 함</strong>. 저장은 되고, 답은 버려짐</td></tr>
+      <tr><td>답이 커널에 닿기 전</td><td>답을 버림. 새 문서는 아무것도 듣지 못함</td></tr>
+    </tbody></table></div>
+    <p>첫 줄이 까다롭습니다. "문서가 그대로인지 확인"과 "provider 부르기" 사이에 문서가 바뀔 수 있으니까요. 그래서 두 일을 <strong>자물쇠 하나</strong> 안에서 합니다. 문서를 바꾸는 쪽도 같은 자물쇠를 잡아야 합니다.</p>
+    <pre><code>synchronized(fence) {                       // 줄인 코드. 문서를 바꾸는 쪽도 이 자물쇠를 씀
+    if (document == call.generation) {
+        callProvider(call)                  // 확인과 시작 사이에 아무도 끼어들지 못함
+    } else {
+        staleProviderCalls.incrementAndGet()
+    }
+}</code></pre>
+    <div class="callout warm"><strong>그래서 provider는 기다리면 안 됩니다.</strong> 자물쇠를 잡은 채로 불리기 때문입니다. 일을 <em>시작만</em> 하고 "나중에 알려 줄게요"(<code>CompletionStage</code>)를 바로 돌려줘야 합니다. 멈춰 있으면 화면 전체가 같이 멈춥니다.</div>
+  </section>
+
+  <section class="section" id="failure">
+    <h2>6 · 실패는 호스트 안에 남는다</h2>
+    <p>provider는 여러 가지로 실패합니다. 예외를 던지거나, 나중에 실패하거나, JSON이 아닌 글을 돌려주기도 합니다. 미니 앱에는 언제나 <strong>같은 한 줄</strong>만 갑니다.</p>
+    <pre><code>{ "code": -32603, "message": "storage.get failed inside the host" }</code></pre>
+    <p>예외 메시지에는 <code>/data/user/0/…</code> 같은 경로나 다른 사용자의 정보가 들어 있을 수 있습니다. 그래서 요약하거나 가려서 보내지 않고, 아예 보내지 않습니다. 그리고 한 번 실패해도 Portal은 계속 돌아갑니다. 바로 다음 부탁에는 정상으로 답합니다.</p>
+  </section>
+
+  <section class="section" id="manifest">
+    <h2>7 · 서류는 열기 전에 전부</h2>
+    <p>T41 노트에서 "매니페스트 전체는 아직 아무도 검사하지 않는다"고 적었습니다. 이제 Android에서는 합니다. 화면을 열기 <em>전에</em> 커널의 검사기가 <code>moonpool.json</code> 전체를 봅니다.</p>
+    <pre><code>"permissions": ["profile", "camera"]     // camera라는 권한은 없음
+→ Preparation.Refused(MANIFEST_INVALID)  // WebView도 저장소도 만들지 않음</code></pre>
+    <p>검사 규칙을 Kotlin으로 다시 쓰지 않았습니다. 브라우저 버전이 쓰는 <code>parseManifest</code>를 두 플랫폼이 나눠 쓰는 묶음에 넣었습니다. iOS는 T43에서 같은 것을 부르면 됩니다.</p>
+  </section>
+
+  <section class="section" id="size">
+    <h2>8 · 글 하나가 모두를 멈출 뻔</h2>
+    <p>모든 Portal의 커널은 Android가 주는 <strong>안전 상자(sandbox) 프로세스 하나</strong>를 같이 씁니다. 이 상자는 한 번에 20 MiB까지만 글을 내보냅니다. 엔진의 공개된 소스를 읽어 보니, 더 긴 글을 보내면 예외가 상자 안에서 터지고 받아 주는 곳이 없었습니다. 그러면 상자가 죽고, <strong>모든 미니 앱이 함께 멈춥니다</strong>.</p>
+    <p>큰 값을 저장하는 것만으로 옆 앱까지 멈출 수 있다는 뜻입니다. 그래서 보내기 전에 길이를 잽니다.</p>
+    <pre><code>function post(message) {
+  const text = ascii(message);
+  if (text.length &gt; longest) {
+    throw new RangeError('the text is too long for the port');  // 이 부탁 하나만 실패
+  }
+  port.postMessage(text);
+}</code></pre>
+    <p>한글은 상자 밖으로 나갈 때 <code>\uac00</code>처럼 여섯 글자가 됩니다. 그래서 한글로는 약 350만 자가 한계입니다. 정확히 20 MiB인 글은 통과하고, 한 글자만 더 길면 그 부탁만 실패하는 것을 기기에서 확인했습니다. 상자가 정말 죽는지는 <em>일부러 시험하지 않았습니다</em>. 충돌 창을 띄우지 않기로 했기 때문입니다.</p>
+  </section>
+
+  <section class="section" id="tests">
+    <h2>9 · 시험이 놓친 것</h2>
+    <h3>"17개 중 17개를 잡았다"는 거짓말</h3>
+    <p>코드를 일부러 17가지로 망가뜨리고 시험이 알아채는지 봤습니다. 첫 결과는 "17개 모두 잡았다"였습니다. 그런데 <strong>멀쩡한 코드</strong>를 넣어 봐도 시험이 떨어졌습니다. 복사한 폴더에 파일이 빠져서, 무엇을 넣어도 떨어지는 상태였습니다. 고치고 다시 하니 네 가지를 놓치고 있었습니다. 시험을 더해서 이제는 정말로 모두 잡습니다.</p>
+    <div class="callout"><strong>배울 점:</strong> 고장 낸 것만 넣어 보면 안 됩니다. <em>멀쩡한 것을 넣었을 때 통과하는지</em>부터 봐야 "잡았다"는 말에 뜻이 생깁니다.</div>
+    <h3>두 번 돌렸더니 1과 0</h3>
+    <p>같은 앱을 두 번 돌렸는데 "버린 답"의 개수가 한 번은 1, 한 번은 0이었습니다. Portal을 닫은 직후에 provider가 답하는 장면입니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>답이 온 때</th><th>기록</th></tr></thead><tbody>
+      <tr><td>Portal의 스레드가 아직 정리 중</td><td>"버린 답 1개"로 셈</td></tr>
+      <tr><td>스레드가 이미 멈춤</td><td>셀 사람이 없어서 0개</td></tr>
+    </tbody></table></div>
+    <p>둘 다 맞는 동작입니다. 미니 앱이 아무것도 듣지 못하는 것도 같습니다. 틀린 것은 <strong>언제 답하는지를 정하지 않은 시험</strong>이었습니다. 숫자를 둘 다 받아 주면 진짜 문제도 지나칠 수 있습니다. 그래서 스레드가 멈추기를 기다린 다음 답하게 했습니다.</p>
+    <pre><code>a1.close()
+a1.awaitEnd()     // 스레드가 멈출 때까지 기다리고
+host.release()    // 그다음에 provider가 답함 → 언제나 0</code></pre>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>10 · 검증한 것과 남은 것</h2>
+    <p>전용 에뮬레이터(Android 17 · WebView 145)에서 데이터를 지우고 한 번, 남긴 채 한 번 수집했습니다. 검사 300개가 모두 통과했습니다. 함께 바뀐 T36(318개)과 T40(542개)도 다시 수집해서 통과했습니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>부탁 48개에 답과 provider 호출이 글자 하나까지 정해진 대로</li>
+        <li>커널이 내는 오류 코드 8가지. 거절된 부탁은 provider에게 가지 않음</li>
+        <li>문서가 바뀌거나 Portal·엔진이 닫혀도, 시작한 일은 끝나고 답은 아무에게도 가지 않음</li>
+        <li>한꺼번에 500개를 부르고 거꾸로 답해도 각자 자기 답을 받음</li>
+        <li>답이 없으면 30초 뒤 <code>-32003</code>. 늦게 온 답은 아무것도 바꾸지 않음</li>
+        <li>같은 앱끼리는 저장소를 함께 쓰고, 다른 앱의 것은 볼 수도 지울 수도 없음</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li><strong>쿠키와 HTTP (T42 2부).</strong> 그래서 T42는 아직 끝나지 않음</li>
+        <li>앱을 껐다 켜도 남는 저장소와 용량 제한 (T48·T49). 지금 예제는 메모리에만 둠</li>
+        <li>다른 주소로 이동하는 것 막기와 <code>portal.close</code> (T44)</li>
+        <li>글의 개수와 메모리 제한 (T53), 상자 프로세스가 죽었을 때 (T46)</li>
+        <li>iOS에서 같은 일 (T43)</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/android-provider-verification.md">영문 검증 기록</a> · <a href="../native/android/README.md">P01–P11 기준과 실행법</a> · <a href="../docs/adr/0045-start-android-providers-from-the-kernels-calls.md">ADR 0045 (제안)</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T42 2부</div><h3>서버까지 다녀오기 →</h3><p>다음은 네이티브 쪽이 쿠키를 맡아 두고, 허락한 서버에만 대신 다녀오는 기능입니다. 로그인 쿠키는 미니 앱에 보이지 않아야 합니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="59-ios-ended-page.html">이전 iOS 27 점검</a><br>근거: T42 두 번의 에뮬레이터 수집, 일부러 심은 결함, Node에서 돌린 어댑터 시험.</footer>
+</main>
+</body>
+</html>
