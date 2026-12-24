@@ -1,5 +1,6 @@
 import Foundation
 import MoonpoolHostRuntime
+import MoonpoolNativeHTTP
 import MoonpoolPortalWeb
 
 public enum ColorScheme: String, Sendable {
@@ -25,15 +26,26 @@ public struct HostConfiguration: Sendable {
 }
 
 /// Opens Portals whose guests can reach the host: each has its own private host
-/// runtime and authenticated guest channel.
+/// runtime and authenticated guest channel. An app with the scopes `http` and
+/// `cookies` has one native session with its registered services, whichever Portal
+/// asks (SPEC §6.5).
 @MainActor
 public final class BridgedPortals {
     private let engine: MoonpoolHostEngine
     private let web: PortalWeb
+    private let service: (InspectedPackage) -> HostService?
 
-    public init(engine: MoonpoolHostEngine, web: PortalWeb) {
+    /// - Parameter service: what answers an app's `http.*` and `cookies.*`. A test may give
+    ///   another, or none.
+    public init(
+        engine: MoonpoolHostEngine, web: PortalWeb,
+        service: @escaping (InspectedPackage) -> HostService? = { app in
+            NativeServices(session: NativeSessions.shared.of(app.identity.id), origins: app.services).start
+        }
+    ) {
         self.engine = engine
         self.web = web
+        self.service = service
     }
 
     /// Inspects the package and starts the Portal's host runtime, so that a guest loads
@@ -50,7 +62,9 @@ public final class BridgedPortals {
     ) async throws(Refusal) -> BridgedPortal {
         guard let script = GuestScripts.load() else { throw .bridgeUnsupported }
         let app = try await web.inspect(registration)
-        let host = RuntimeHost(app.identity.id, config: Self.kernelConfig(app, configuration), providers: providers)
+        let host = RuntimeHost(
+            app.identity.id, config: Self.kernelConfig(app, configuration), providers: providers, service: service(app)
+        )
         if let refusal = await host.start(engine) { throw refusal }
         let channel = GuestChannel(host: host, startScript: script)
         host.channel = channel
@@ -143,6 +157,7 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
     private let miniAppId: String
     private let config: String
     private let providers: HostProviders
+    private let service: HostService?
     private var starting: CheckedContinuation<Refusal?, Never>?
 
     /// Nil only until `start`.
@@ -151,10 +166,11 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
     weak var channel: GuestChannel?
     weak var portal: Portal?
 
-    init(_ miniAppId: String, config: String, providers: HostProviders) {
+    init(_ miniAppId: String, config: String, providers: HostProviders, service: HostService?) {
         self.miniAppId = miniAppId
         self.config = config
         self.providers = providers
+        self.service = service
     }
 
     /// Returns why the runtime did not take its configuration, or nil if it did. Called once.
@@ -191,7 +207,7 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
 
     nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didLoad loadCheck: String) {
         // Throws only if the runtime has retired meanwhile, which `didRetire` reports.
-        try? runtime.configure(config: config, miniAppId: miniAppId, providers: providers)
+        try? runtime.configure(config: config, miniAppId: miniAppId, providers: providers, service: service)
     }
 
     nonisolated func portalHostRuntimeDidConfigure(_ runtime: PortalHostRuntime) {

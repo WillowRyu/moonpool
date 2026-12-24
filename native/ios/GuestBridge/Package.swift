@@ -14,6 +14,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "MoonpoolHostRuntime", path: ".."),
+        .package(name: "MoonpoolNativeHTTP", path: "../NativeHTTP"),
         .package(name: "MoonpoolPortalWeb", path: "../PortalWeb"),
     ],
     targets: [
@@ -21,6 +22,7 @@ let package = Package(
             name: "MoonpoolGuestBridge",
             dependencies: [
                 .product(name: "MoonpoolHostRuntime", package: "MoonpoolHostRuntime"),
+                .product(name: "MoonpoolNativeHTTP", package: "MoonpoolNativeHTTP"),
                 .product(name: "MoonpoolPortalWeb", package: "MoonpoolPortalWeb"),
             ],
             resources: [.copy("Resources/moonpool")]

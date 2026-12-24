@@ -10,6 +10,9 @@ public enum Refusal: Error {
     /// A malformed entry or a repeated path among the app's remote images.
     case invalidImageRegistration
 
+    /// SPEC §8.6: a service is not an HTTPS origin in its canonical spelling.
+    case invalidServiceRegistration
+
     /// The package itself has something at the path of a remote image, or should have its entry there.
     case imageRouteConflict
 

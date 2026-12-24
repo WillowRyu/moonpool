@@ -133,6 +133,7 @@ public actor PortalHostRuntime {
         let config: String
         let miniAppId: String
         let providers: HostProviders
+        let service: HostService?
     }
 
     private enum Work: Sendable {
@@ -184,6 +185,7 @@ public actor PortalHostRuntime {
     private var adapter: JSValue?
     private var miniAppId = ""
     private var providers = HostProviders()
+    private var service: HostService?
     /// The JavaScript error name of the last failed call, never its message.
     private var lastErrorName: String?
 
@@ -236,9 +238,10 @@ public actor PortalHostRuntime {
     /// Gives this runtime its host configuration: public JSON text from the
     /// trusted registration. Allowed once, after `didLoad`. A configuration the
     /// kernel cannot use retires the runtime, and so does a manifest that breaks
-    /// SPEC §7. `miniAppId` is the registered app, for which the providers act.
+    /// SPEC §7. `miniAppId` is the registered app, for which the providers act. So does
+    /// `service`, which knows it already.
     public nonisolated func configure(
-        config: String, miniAppId: String, providers: HostProviders = HostProviders()
+        config: String, miniAppId: String, providers: HostProviders = HostProviders(), service: HostService? = nil
     ) throws(ConfigureError) {
         let moved = status.withLock { status -> Bool in
             guard status.phase == .loaded else { return false }
@@ -246,7 +249,9 @@ public actor PortalHostRuntime {
             return true
         }
         guard moved else { throw .notLoaded }
-        inbox.yield(.configure(Configuration(config: config, miniAppId: miniAppId, providers: providers)))
+        inbox.yield(.configure(
+            Configuration(config: config, miniAppId: miniAppId, providers: providers, service: service)
+        ))
     }
 
     /// SPEC §5.2: ends the previous document at once and admits a new one, which
@@ -445,6 +450,7 @@ public actor PortalHostRuntime {
         guard isPhase(.configuring), let context else { return }
         miniAppId = configuration.miniAppId
         providers = configuration.providers
+        service = configuration.service
         let outbox = self.outbox
         let send: @convention(block) (JSValue, JSValue) -> Void = { generation, text in
             let sent = Outbound.hostText(
@@ -459,7 +465,8 @@ public actor PortalHostRuntime {
             )
             outbox.withLock { $0.append(.providerCall(asked)) }
         }
-        let names = "[" + providers.names.map { "\"\($0)\"" }.joined(separator: ",") + "]"
+        let has = providers.names + (service == nil ? [] : ["nativeService"])
+        let names = "[" + has.map { "\"\($0)\"" }.joined(separator: ",") + "]"
         let result = call("configure", [
             configuration.config, names, JSValue(object: send, in: context) as Any, JSValue(object: ask, in: context) as Any,
         ])
@@ -557,13 +564,17 @@ public actor PortalHostRuntime {
 
     /// The provider begins before this returns. Its answer takes its turn like any other work.
     private func start(_ call: ProviderCall) {
-        let answer = providers.start(miniAppId: miniAppId, method: call.method, arguments: call.arguments)
-        Task.detached { [inbox, status] in
-            let text = try? await answer()
+        let answer = { @Sendable [inbox, status] (text: String?) in
             if case .terminated = inbox.yield(.answer(call, text: text)) {
                 status.withLock { $0.counters.staleProviderAnswers += 1 }
             }
         }
+        if let service, call.method.hasPrefix("http.") || call.method.hasPrefix("cookies.") {
+            let isCurrent = { @Sendable [weak self] in self?.isServing(call.documentGeneration) ?? false }
+            return service(call.method, call.arguments[0] as String, isCurrent, answer)
+        }
+        let work = providers.start(miniAppId: miniAppId, method: call.method, arguments: call.arguments)
+        Task.detached { answer(try? await work()) }
     }
 
     private func close(_ cause: RetireCause) {

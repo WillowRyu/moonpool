@@ -1,16 +1,24 @@
 import Foundation
+import MoonpoolNativeHTTP
 import WebKit
 
-/// Trusted host registration: an exact app id, the directory holding its package and its remote images.
+/// Trusted host registration: an exact app id, the directory holding its package, its remote images and its services.
 public struct MiniAppRegistration: Sendable {
     public let id: String
     public let packageRoot: URL
     public let images: RemoteImageRegistration
 
-    public init(id: String, packageRoot: URL, images: RemoteImageRegistration = RemoteImageRegistration()) {
+    /// The HTTPS origins the app may reach with `http.request` (SPEC §8.6 and §8.7), such as
+    /// `https://api.example.com`: lowercase, without a path and without the default port.
+    public let services: [String]
+
+    public init(
+        id: String, packageRoot: URL, images: RemoteImageRegistration = RemoteImageRegistration(), services: [String] = []
+    ) {
         self.id = id
         self.packageRoot = packageRoot
         self.images = images
+        self.services = services
     }
 }
 
@@ -21,6 +29,9 @@ public struct InspectedPackage: Sendable {
 
     /// The exact text of the package's `moonpool.json`.
     public let manifest: String
+
+    /// The services of the registration.
+    public let services: ServiceOrigins
     let entryURL: URL
     let loader: PackageLoader
 }
@@ -65,13 +76,16 @@ public final class PortalWeb {
     public func inspect(_ registration: MiniAppRegistration) async throws(Refusal) -> InspectedPackage {
         guard let identity = MiniAppIdentity(registration.id) else { throw .invalidID }
         let loader = try PackageLoader(identity: identity, packageRoot: registration.packageRoot, images: registration.images)
+        guard let services = ServiceOrigins(registration.services) else { throw .invalidServiceRegistration }
         let manifest = try await Self.manifest(of: loader)
         guard manifest.id == identity.id else { throw .manifestMismatch }
         guard manifest.targetsNativeProfile else { throw .protocolUnsupported }
         guard let entryURL = entryURL(identity, manifest.entrySegments) else { throw .entryUnrepresentable }
         // The package lacks its entry, or this route would already have been refused.
         guard !loader.isRemoteImage(entryURL.absoluteString) else { throw .imageRouteConflict }
-        return InspectedPackage(identity: identity, manifest: manifest.text, entryURL: entryURL, loader: loader)
+        return InspectedPackage(
+            identity: identity, manifest: manifest.text, services: services, entryURL: entryURL, loader: loader
+        )
     }
 
     /// Each step must succeed before the next starts, and only the last loads
