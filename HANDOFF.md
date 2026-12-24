@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T41 complete (18/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 part 1 (Android profile and storage providers, full manifest check) verified on feat/t42-android-providers, ADR 0045 proposed; T42 part 2 (native cookie and HTTP services) is UNFINISHED on the same branch and moves to another Mac: read the first checkpoint below.
+> Current checkpoint: T22–T27, T29–T34 and T36–T41 complete (18/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified on feat/t42-android-providers, ADR 0045, ADR 0046 and cookie profile c04-2 proposed, merge open: read the first checkpoint below; next T43, the same on iOS.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,107 +256,112 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
-## 2026-12-24 checkpoint — T42 part 2 UNFINISHED, the work moves to another Mac
+## 2026-12-24 checkpoint — T42 part 2 Android services verified
 
-The maintainer asked to move the work at once ("지금 옮겨줘") and to clean up the first
-Mac. Part 2 stops in the middle. Everything is pushed on `feat/t42-android-providers`,
-on top of master 327e5b4, and nothing of it is merged. Part 1 ends at 68222d8.
-`pnpm run check` passes: 1,414 tests in 48 files.
+A mini app on Android can now sign in to its service and use it. It calls
+`http.request`, `http.resetSession` and `cookies.*`, the shared kernel checks the call,
+and Kotlin sends it with a client, connections and a cookie jar that belong to this one
+app (SPEC §6.5, §8.7). A host app writes no code for this. It lists the approved HTTPS
+origins in `MiniAppRegistration.services` and grants the scopes. **This carries out SPEC
+§9.1, §9.4 and §9.6.** It changes no SPEC rule. Design: ADR 0046 (proposed), with limits
+that hold until T53.
 
-**What part 2 adds.** A mini app calls `http.request`, `http.resetSession` and
-`cookies.*` (SPEC §6.5, §8.7). The kernel checks the call, and Kotlin sends it with a
-client and a cookie jar that belong to this one app. The host registers the approved
-HTTPS origins in `MiniAppRegistration.services`. **This carries out SPEC §9.1, §9.4 and
-§9.6.** It changes no SPEC rule.
+Two collections on Android 17 / WebView 145 pass 2,694 checks of C01–C12 in
+`verify_t42_services.py`. Everything that shares the changed code was collected again:
 
-| Piece | State |
-| --- | --- |
-| Shared TypeScript: 96a3584, 194825a, b30c6a2 | Done, with tests. One defect found since, see below. |
-| Cookie jar in `native/android/native-http`, Public Suffix List in `native/shared` | Done. `check_cookies.py` passed all 113 cases and compared 30,000 generated ones, before the module got its other files. Run it once more. |
-| Client, sessions and services in `native-http` | Done on the desktop: 572 checks in 37 cases. The cases notice all planted defects but four. Two of these change nothing that a mini app sees, and the other two, redirects and SOCKS, belong to the evidence of T38. |
-| Registration, `HostService`, `PortalHostRuntime`, `BridgedPortals` | Written and built, lint has no error. |
-| Device scenarios, fixture, `run_t42_services.py`, `verify_t42_services.py` | One trial on the emulator (Android 17, WebView 145). Of its 1,310 checks one fails for a real reason. The trial is not evidence and is not kept. |
-| README criteria C01–C12, ADR 0046, verification document, lesson 61, plan row | Not begun. The README still says that part 2 is missing. |
+| Task | Checks | Configuration |
+| --- | --- | --- |
+| T36 | 320 | Android 17 / WebView 145 |
+| T38 | 2,881 | Android 17 / WebView 145 |
+| T40 | 602 | Android 17 / WebView 145 |
+| T42 part 1 | 360 | Android 17 / WebView 145 |
+| T37 | 331 | iOS 26.4.1, Xcode 27.0 |
+| T39 | 5,569 | iOS 26.4.1, Xcode 27.0 |
+| T41 | 823 | iOS 26.4.1, Xcode 27.0 |
 
-**Known defect, fix it first.** Case `C06-text`, step `escaped`: a body of 2 MiB of
-U+0001 fails with `-32603`. The cause is shared code. `hasDuplicateMemberNames` in
-`packages/protocol/src/native-text.ts` finds strings with
-`/"(?:[^"\\]|\\[\s\S])*"/`, and V8 keeps 8 bytes for every round of that loop, up to
-64 MiB. So a JSON string of more than about 8.3 million characters throws a
-`RangeError`, plain letters too. U+0001 takes five rounds: a body of 1,677,714 of them
-passes and one more fails, also in Node, without a device. Start with a failing test in
-`packages/protocol`, then read strings without a loop that can go back. A guest can send
-such a text too, so test the receiving side as well. The bundle changes with it, which
-costs nothing now: all reports have to be collected again anyway.
+Two agents reviewed parts 1 and 2 without knowing each other's work, one for defects in
+general and one for security. Their four findings are settled, one of them by a proposal.
+The [verification document](docs/android-service-verification.md#defects-found-and-fixed)
+has all defects. Those that T43 has to know:
 
-Next steps, in this order:
+- Long texts broke the check for duplicate names in the shared codec, on iOS silently.
+- One long URL or many header fields could stop the host app. The shared kernel now
+  refuses more than 8192 characters and more than 64 KiB.
+- A client that refuses a SOCKS proxy with an `IOException` asks OkHttp to try again,
+  without end.
+- The accepted cookie rule D2 let a service plant a cookie for the hosts of strangers.
 
-1. The defect above.
-2. Build with `build_t40.py`, then collect `run_t42_services.py --run first --install`
-   and `--run repeat`, and run `verify_t42_services.py`. Alter the reports on purpose and
-   see that the verifier notices, as for part 1.
-3. Collect again what pins the changed bundle and sources: T36, T38, T40 and T42 part 1
-   on Android, T37 and T41 on iOS. Their verifiers fail until then, and that is
-   expected. T39 is not affected and passes its 5,569 checks. `PortalScenarios.open` now
-   gives its page the library's own WebView client, so watch the T40 and part 1 reports.
-4. Once on the desktop, outside the evidence: a response that stops has to end after
-   40 seconds and one that only drips after 120.
-5. Criteria C01–C12 in the README, ADR 0046, the verification document, lesson 61, the
-   plan row and this file. C12 also wants the list of what an app has to change: `fetch`
-   to `http.request`, `document.cookie` to `cookies.*`, redirects followed by the app
-   itself, text bodies only, seven response fields, sign-out through `http.resetSession`.
-6. Delete `native/android/unfinished-t42`, then `pnpm run check`.
+Open for the maintainer:
 
-The commits of part 2 were cut by file and only the last state was built.
+- **Accept ADR 0045 and ADR 0046**, and merge `feat/t42-android-providers` into master.
+  On a yes, change the status lines of both ADRs and of the two verification documents,
+  the T42 row of the plan and its count (19 / 44), this file, and lessons 60 and 61 with
+  their cards.
+- **Accept cookie profile `c04-2`.** Rule D2 is accepted, so the change is only
+  proposed: a cookie is shared only below the public suffix of the host that sent it, as
+  in Chromium and Firefox. Code, corpus and documents carry it already. On a no, revert
+  8bcce9c and collect the Android reports again.
+  [Rule D2](docs/native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
+- **A mini app can lose its store for good (SPEC §8.2, T38).** WebView writes its list of
+  Profiles after ten seconds, or when its last visible view goes to the background. If
+  the host app dies before that during the first start of a mini app, the Profile is
+  gone and the record remains, so the app is refused with `STORE_MISSING` for ever. The
+  next new Profile, also one of another app, gets the same directory with the old files.
+  Reproduced on the emulator, see ADR 0037. Proposal, not built: a record counts as
+  settled once a later process has found the Profile, and until then a missing store may
+  be created again. It needs one sentence in §8.2 and does not block T42 or T43.
+- The client takes no client certificate and no SOCKS password of the host app. The
+  maintainer has been told and can object.
+- SPEC §7 does not say whether `moonpool.json` may start with a BOM. Every reader
+  refuses one today.
+- SPEC does not say what a host learns when its provider fails. The library counts such
+  calls and gives no reason.
 
-Open for the maintainer: accept ADR 0045, and merge part 1 into master or wait for all of
-T42. On a yes, change the status line of ADR 0045, `docs/android-provider-verification.md`,
-the T42 row of the plan, this file and lesson 60 with its card in `study/`.
+For T43, which does the same on iOS:
 
-For ADR 0046, decided and not yet written down:
+- `t42-services.json`, `t42_fixture.py` and the corpus of `check_cookies.py` do not
+  depend on Android. The steps have two keys that need the platform, `size` and
+  `proxies`. The Swift port in `experiments/native-cookie-profile` is a ready jar.
+- Compare what SPEC leaves open: a response with the status 101 or 600 fails here, but
+  its cookies are stored, and OkHttp turns a byte above 0x7F in a header into U+FFFD.
+- A document is compared only before a request is sent. A reset cancels nothing that is
+  under way, and such requests keep their places among the six.
 
-- The client uses no cookie, password, client certificate or SOCKS password of the host
-  app. This settles the point that ADR 0027 left open. The maintainer has been told and
-  can object.
-- HTTP/1.1 only, and no request is sent twice. Each session has its own connections,
-  because some servers sign in a connection.
-- 2 MiB for a body, 40 seconds of silence, 120 seconds in all, six requests at a time.
-  These numbers hold until T53.
-- A failed clear closes the session of that app until the process ends. Recovery and
-  cookies on disk are T48. The jar is in memory only.
-- A guest may send `Accept-Encoding` and `Expect`, which SPEC §6.5 does not refuse. A
-  coding other than gzip then fails as `network`.
-- The Public Suffix List is under MPL-2.0. It is unmodified, see
-  `native/shared/README.md`.
-- The engine must support `JS_FEATURE_EVALUATE_WITHOUT_TRANSACTION_LIMIT`.
+The scripts that planted defects, ran the cases on the desktop and booted the owned
+devices were temporary. Git has them up to f505a72, in `native/android/unfinished-t42`.
 
-What the first Mac had and Git does not:
+Next: T43. `portal.close` and navigation are T44.
 
-- **Tools.** Node 22.19.0, pnpm 11.1.3, Java 17 as `java` and `keytool`, OpenSSL 3.6.3 as
-  `openssl`, Python 3.13. Android Studio in `/Applications`: the scripts use its Java and
-  its Kotlin compiler. `ANDROID_HOME` names the SDK with platform `android-37.0`,
-  build-tools 36.0.0 and emulator 36.6.11. The Gradle cache is not in Git either, so the
-  first run of each build script needs `--online`.
+[Evidence](docs/android-service-verification.md) ·
+[Criteria and commands](native/android/README.md#t42-services)
+
+### What a Mac needs besides Git
+
+The work moved to another Mac on 2026-12-24 ("지금 옮겨줘"). It needs:
+
+- **Tools.** Node 22.19.0, pnpm 11.1.3, Java 17 as `java` and `keytool`, OpenSSL 3 as
+  `openssl`, Python 3.12 or later. Android Studio in `/Applications`: the scripts use its
+  Java and its Kotlin compiler. `ANDROID_HOME` or `local.properties` names the SDK with
+  platform `android-37.0`, build-tools 36.0.0 and emulator 36.6.11 or 37.1.11. The
+  Gradle cache is not in Git, so the first run of each build script needs `--online`.
 - **Emulator.** AVD `Moonpool_C10_Retirement_API37`, the name that the verifiers expect:
   Pixel 7 Pro, `system-images;android-37.0;google_apis_ps16k;arm64-v8a` revision 3, 2 GB
   of memory, 6 GB of data. Its WebView is 145.0.7632.218, and T38 accepts only 145. The
   port is 5580. `native/android/local-results/android-ownership.json` names it:
   `{"owned": "emulator-5580", "avd": "…", "bootedBy": "…", "protected": [{"serial": "…",
   "avd": "…", "reason": "…"}]}`.
-- **Simulator.** "Moonpool C10 Retirement", iPhone 17 Pro (`iPhone18,1`) with iOS 26.4.1,
-  built with Xcode 26.4.1. The verifiers of T37 and T41 accept only this version and
-  model. `native/ios/local-results/ios-ownership.json` names it: `{"owned": "<UDID>",
-  "name": "…", "bootedBy": "…", "protected": [{"id": "<UDID>", "state": "…"}]}`.
+- **Simulator.** "Moonpool C10 Retirement", iPhone 17 Pro (`iPhone18,1`) with iOS 26.4.1.
+  The verifiers accept only this version and model. This Mac builds with Xcode 27.0, the
+  first one with 26.4.1. `native/ios/local-results/ios-ownership.json` names it:
+  `{"owned": "<UDID>", "name": "…", "bootedBy": "…", "protected": [{"id": "<UDID>",
+  "state": "…"}]}`.
 - **Certificates.** The scripts make them in `local-results` when they are missing or
   about to expire. An app that was built before that has to be built again.
-- **`okhttp-jvm-5.5.1.jar`**, only for the desktop run. The README of
-  `experiments/native-cookie-parser-comparison` says how to get it.
-- Raw captures of the older probes, in the ignored `local-results` folders of
-  `experiments/`. They stay on the first Mac. No step above needs them.
+- Raw captures of the older probes stay on the first Mac, in the ignored `local-results`
+  folders of `experiments/`. Nothing needs them.
 
-Builds and test runs went one at a time and at low priority, and the emulator ran only
-while a collection did, because that Mac is shared with other work.
-`native/android/unfinished-t42` has the scripts for that.
+Builds and test runs go one at a time and at low priority, and the emulator runs only
+while a collection does.
 
 ## 2026-12-24 checkpoint — T42 part 1 Android providers verified
 
@@ -383,26 +388,21 @@ most 20 MiB of text out of an isolate, and by its sources a longer one ends the
 sandbox process that all Portals share. The adapter now measures each text and fails
 only the request it belongs to. No test provokes the crash. 16 defects planted in the
 Kotlin code and 42 in the scripts all fail a check now; seven of the scripts' did not
-at first. No second person or agent has reviewed this part.
-
-**T42 is not complete.** Part 2 connects the native cookie and HTTP services of SPEC
-§6.5 and §8.7 and runs C01–C12.
+at first. The reviews of part 2 read this part too and found nothing in it.
 
 Open for the maintainer:
 
 - Accept ADR 0045 or not.
 - The library counts failed provider calls and does not tell the host why one failed.
   SPEC does not say what a host should learn.
-- ADR 0027 leaves OkHttp's client certificate and SOCKS password on for the native
-  service client. Part 2 switches both off by default, and ADR 0046 will say so.
 - SPEC §7 does not say whether `moonpool.json` may start with a BOM. Every reader
   refuses one today. One sentence in SPEC would settle it.
 - `portal.close` answers `-32001` until T44. Quotas and durability of `storage.*` are
   T48 and T49. The number of messages and their memory stay unlimited (T53).
 
-The work is on `feat/t42-android-providers` up to 68222d8, pushed and not merged. The
+The work is on `feat/t42-android-providers` up to 68222d8, not merged. The
 scripts that planted defects and altered the reports were temporary and are not in
-the repository. Next: T42 part 2.
+the repository.
 
 [Evidence](docs/android-provider-verification.md) ·
 [Criteria and commands](native/android/README.md#t42-providers)
@@ -442,9 +442,6 @@ Open for the maintainer:
   The report proposes to promise that the script has stopped only where WebKit ends the
   process, and to state the second as a limit. T48: how a host deletes an app's data for
   sure. T60: whether the affected versions are supported at all.
-- A comment in `Portal.swift` says that the page is gone "whatever its scripts do". That
-  is wrong on the affected versions, and early by a second on iOS 27.3. The retained
-  reports pin the file, so its next change corrects it.
 
 [Evidence](docs/ios-ended-page-verification.md) ·
 [Probe](experiments/native-ended-page-probe/README.md)
