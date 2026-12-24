@@ -12,7 +12,11 @@ package from APK assets, and the `loader-app` module drives the T38 scenarios.
 
 T40 connects the two: the `guest-bridge` library gives each admitted guest
 document an authenticated channel to its Portal's private runtime, and the
-`bridge-app` module drives the T40 scenarios. T42 adds the providers.
+`bridge-app` module drives the T40 scenarios.
+
+T42 adds the providers: `host-runtime` starts a provider of the host app when the
+shared kernel asks for one, and the `bridge-app` module also drives the T42
+scenarios.
 
 ## T36 criteria
 
@@ -122,9 +126,9 @@ Limits:
 - Part 1 alone does not cover cookie admission, store worker eligibility or
   writer exclusion (part 2), image routes (part 3), navigation containment
   (T44) or the guest bridge (T40).
-- Before loading, the host checks only `manifestVersion`, `id` and `entry`.
-  T40 adds `protocolVersion`. Names, versions and permission scopes are validated
-  by the kernel's manifest parser, which T42 must run before the guest loads.
+- Before loading, this library checks only `manifestVersion`, `id` and `entry`.
+  The guest bridge adds `protocolVersion` (T40) and the kernel's own parser,
+  which checks the whole manifest (T42).
 - The policy leaves other subresources, such as remote images and scripts, to
   the WebView. SPEC §8.6 names only the five connection APIs and forms.
 - An entry outside the media type table opens the Portal, but its document
@@ -338,8 +342,8 @@ Portal's, the origin is exactly the registered one, the frame is the main frame,
 and the message is one string without ports. The reply object must be the one of
 the document admitted last. The text then goes to the runtime unread, with that
 document's generation. Text that the isolate already has when its document ends
-is still evaluated there and its answer is dropped. So from T42 on, a provider
-call has to compare its document again where it enters Kotlin (SPEC §5.2).
+is still evaluated there and its answer is dropped. So a provider call compares
+its document again where it enters Kotlin (T42, SPEC §5.2).
 
 **Documents.** An unknown reply object that sends the fixed start text belongs to
 a new document. Its committed URL must be one the package loader serves. The
@@ -383,8 +387,8 @@ the real ones.
 
 | Case | Required evidence |
 | --- | --- |
-| G01 | Offline debug build and lint of `guest-bridge` and `bridge-app` with no lint error. The APK packages the shared client and host bundles and both adapters byte for byte. The installed APK is the recorded build, on the owned AVD with `WEB_MESSAGE_LISTENER`, `DOCUMENT_START_SCRIPT` and `MULTI_PROFILE`, and every stage completed. |
-| G02 | Refused before anything is bound, with no record, Profile or document: each missing WebView feature (`BRIDGE_UNSUPPORTED`), a manifest for `0.1` or without a version (`PROTOCOL_UNSUPPORTED`), and a configuration the kernel cannot use or a closed engine (`HOST_RUNTIME_FAILED`). |
+| G01 | Offline debug build and lint of `host-runtime`, `guest-bridge` and `bridge-app` with no lint error. The APK packages the shared client and host bundles and both adapters byte for byte. The installed APK is the recorded build, on the owned AVD with `WEB_MESSAGE_LISTENER`, `DOCUMENT_START_SCRIPT` and `MULTI_PROFILE`, and every stage completed. |
+| G02 | Refused before anything is bound, with no record, Profile or document: each missing WebView feature (`BRIDGE_UNSUPPORTED`), a manifest for `0.1` or without a version (`PROTOCOL_UNSUPPORTED`), one the kernel refuses (`MANIFEST_INVALID` since T42), and a closed engine (`HOST_RUNTIME_FAILED`). |
 | G03 | The WebView's initial empty document and a foreign main document have neither the channel nor the API. In a package document the API is there before the page's first script, and the channel and the client bundle are not. The runtime was configured before the first guest request. |
 | G04 | The page's own script connects, initializes and pings, and pings again after a garbage collection that took an object as old as its channel. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The first text of each document is exactly its generation, `"1"` in the first. Every later text is a kernel frame of that generation or the closed text. |
 | G05 | In both directions the channel keeps each of the 65,536 UTF-16 code units, the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. 500 requests are answered in order, and so is one of 4 MiB. |
@@ -398,6 +402,84 @@ the real ones.
 | G13 | Before a bridge is retired its Portal is inactive, and its WebView is still attached; when a store refusal retires two Portals, both are inactive by then. A failing step does not stop the others: the closed text is sent, and the WebView is detached and destroyed. A message after the end reaches nothing. The private runtime ends with a Portal that is closed, refused, retired by its store or never opened, and with one whose WebView was already destroyed. |
 | G14 | When a runtime ends on its own, its Portal ends as `HOST_RUNTIME_FAILED` and its host hears of it once. A Portal with another runtime keeps answering. A document that starts after its host side has ended, before the Portal has, gets no generation. |
 | G15 | Lifecycle and environment notifications reach the current document once it is initialized. None is sent before, and none reaches a new document before it initializes itself. Its handshake answers every environment change until then, whether it was reported before there was a document, before this one initialized or to an earlier one. |
+
+## T42 providers
+
+```kotlin
+class ShopProfile(private val accounts: Accounts) : ProfileProvider {
+    override fun get() = accounts.current().thenApply { Profile(it.nickname) }
+}
+
+val providers = HostProviders(profile = ShopProfile(accounts), storage = shopStorage)
+portals.prepare(registration, configuration, providers) { preparation -> /* as above */ }
+```
+
+A host implements the capabilities it has. `HostConfiguration.grantedScopes` says
+which of them this mini app may use.
+
+**Decisions.** The shared kernel makes all of them: the grant, the parameters and
+which error a mini app gets (SPEC §9.3, §9.6). Kotlin has no dispatcher and no
+second check. It knows the four provider methods of SPEC §6.3 and starts the one
+that the kernel names.
+
+**Call.** The isolate sends a provider call through the port that also carries
+host text, so Kotlin sees both in the kernel's order. A call names its document,
+its own number, the method and the arguments. It does not name the app: Kotlin
+takes that from the trusted registration (§9.1), so no text of a mini app can
+choose a partition. A stored value travels as its JSON text. Kotlin neither reads
+nor changes it, and `-0` or an unpaired surrogate comes back as it was.
+
+**Document.** The check that the asking document is still the current one and the
+start of the provider run together under the lock that replacing a document takes.
+Once a document has ended, no provider starts for it. What a provider has already
+begun goes on, and its answer is dropped (SPEC §5.2). A provider therefore starts
+its work, returns a `CompletionStage` at once and never waits for another thread.
+
+**Failure.** A provider that throws, fails or answers what no mini app can have
+stored gives the fixed `-32603`. Its message stays in the host app. The library
+counts such calls and does not report them: a host that wants to know more has to
+log it in its provider.
+
+**Manifest.** The kernel's own parser checks the whole manifest while the runtime
+is configured, before a WebView is bound (SPEC §7). A manifest that breaks a rule
+is refused as `MANIFEST_INVALID`, like one that the package check refuses.
+
+**Size.** The engine passes texts of up to 20 MiB out of an isolate. It answers a
+longer one with an exception inside the sandbox process, which would end the
+runtimes of all Portals. So the adapter does not send it, and the request it
+belongs to fails with `-32603`. A character outside ASCII takes six bytes there.
+
+### T42 criteria
+
+The criteria were planned with the implementation and written down here before
+the first device run. The bridge app plays the host: its providers write down
+every call as they get it.
+
+| Case | Required evidence |
+| --- | --- |
+| P01 | The build record of G01, with the same rules, also covers this report. Every stage completed. |
+| P02 | A manifest with an empty name, a version that is not SemVer or an unknown scope is refused as `MANIFEST_INVALID`: once, later on the UI thread, and with no record, Profile or document. The adapter test does the same for every invalid manifest of the shared vectors. |
+| P03 | The own script of an ordinary mini app reads the profile, stores a value, reads it back and deletes it. A user without a picture gives a profile without `avatarUrl`. |
+| P04 | One request after the other, the shared vectors lead to exactly their host texts and exactly their provider calls, in this order. Each storage call names the registered app, and each call comes on the Portal runtime's own thread. |
+| P05 | The vectors contain every error the kernel produces: `-32700`, `-32600`, `-32601`, `-32602`, `-32000`, `-32001`, `-32004` and `-32005`. A scope is denied if the manifest does not declare it and if the host does not grant it. No provider hears of a refused request. |
+| P06 | A provider that throws, whose stage fails or is cancelled, and a stored text that is not JSON, names a member twice or is not finite, each give the fixed `-32603` for their method. Nothing of the failure reaches the page, and the next call is answered. |
+| P07 | A document that is replaced, or a Portal or engine that closes, while a provider works: the answer reaches nobody, what the provider did stays done, and the next document starts from id 1 with only its own answers. A call that the isolate had already made for the replaced document starts no provider. A replacement on another thread waits until a provider that is just starting has returned. When busy documents leave, each of their calls is accounted for. |
+| P08 | Keys and values with every UTF-16 code unit, 4 MiB of ASCII and a million wide characters come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. A text of exactly 20 MiB passes in both directions. The request of a longer one fails alone, and no provider hears of a write that is too long. An error that would be too long ends its own Portal and no other. |
+| P09 | Two Portals of one app share their stored data. Another app with the same key has its own and cannot delete theirs. The data outlives the Portals. |
+| P10 | The provider hears 500 calls in their order. Answered from the last to the first, each call gets its own answer. Until then the same Portal and another one are answered as usual. |
+| P11 | A call that its provider does not answer ends in the page with `-32003` after 30 seconds. The late answer changes nothing, and the next call is answered. |
+
+Limits:
+
+- The sample providers keep their data in memory. T48 and T49 decide and add
+  persistent storage with its quotas.
+- Native cookie and HTTP services (SPEC §6.5) are part 2 of T42.
+- A provider runs on its Portal's runtime thread until it returns its stage. One
+  that blocks there holds up its own Portal, and the UI thread as soon as a
+  document starts or ends. A Kotlin `Error`, unlike an `Exception`, is not caught.
+- Only the size of a single text is limited. Many large texts can still use up the
+  memory of the sandbox or the app (T53).
+- `portal.close` answers `-32001`: the reference host connects it in T44.
 
 ## Build, collect and verify
 
@@ -419,6 +501,9 @@ python3 native/android/build_t40.py           # offline; --online resolves new d
 python3 native/android/run_t40.py --run first --install
 python3 native/android/run_t40.py --run repeat
 python3 native/android/verify_t40.py
+python3 native/android/run_t42.py --run first --install  # the app of build_t40.py
+python3 native/android/run_t42.py --run repeat
+python3 native/android/verify_t42.py
 ```
 
 `build.py` rebuilds the native bundles, assembles and lints both modules and
@@ -431,15 +516,19 @@ Verifying `results/loader-*.json` also needs no device. `run_t38.py` starts the
 part 3 fixture itself; `build_t38.py` creates its certificates in the ignored
 `local-results/t38-tls`, valid for 30 days, so a build and its runs must use
 the same ones. `run_t40.py` also uses the record, and its first run clears only
-the bridge app's data. Verifying `results/bridge-*.json` needs no device.
+the bridge app's data. Verifying `results/bridge-*.json` needs no device. T42
+uses the same app, build record and device; `run_t42.py` exports
+`results/providers-*.json`.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T38 part 1](../../docs/android-loader-verification.md),
 [T38 part 2](../../docs/android-store-gate-verification.md),
 [T38 part 3](../../docs/android-image-routes-verification.md),
-[T40](../../docs/android-guest-bridge-verification.md).
+[T40](../../docs/android-guest-bridge-verification.md),
+[T42](../../docs/android-provider-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
 [ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
 [ADR 0039](../../docs/adr/0039-fetch-registered-android-images-through-a-checked-native-client.md),
-[ADR 0043](../../docs/adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md).
+[ADR 0043](../../docs/adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md),
+[ADR 0045](../../docs/adr/0045-start-android-providers-from-the-kernels-calls.md).

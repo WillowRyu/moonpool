@@ -1,7 +1,7 @@
-"""Build the T40 bridge reference app and record what it packages.
+"""Build the bridge reference app of T40 and T42 and record what it packages.
 
-Runs `pnpm run build:native`, then a Gradle debug build and lint of the
-guest-bridge library and the bridge app, offline unless given --online. Writes
+Runs `pnpm run build:native`, then a Gradle debug build and lint of the bridge
+app and the libraries under test, offline unless given --online. Writes
 local-results/t40-build-metadata.json with the APK hash, the hash of every
 packaged asset, the lint counts and the hashes of every source the app contains.
 """
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT.parents[1]
 JAVA_HOME = '/Applications/Android Studio.app/Contents/jbr/Contents/Home'
 APK = ROOT / 'bridge-app/build/outputs/apk/debug/bridge-app-debug.apk'
-MODULES = ['guest-bridge', 'bridge-app']
+MODULES = ['host-runtime', 'guest-bridge', 'bridge-app']
 
 
 def sha256(data):
@@ -26,7 +26,7 @@ def sha256(data):
 
 
 def packaged_sources():
-    """G01: every asset of the APK and the file it must equal."""
+    """G01, P01: every asset of the APK and the file it must equal."""
     sources = {
         'assets/moonpool/client.js': WORKSPACE / 'native-runtime/dist/client/client.js',
         'assets/moonpool/host.js': WORKSPACE / 'native-runtime/dist/host/host.js',
@@ -41,9 +41,10 @@ def packaged_sources():
 
 def source_files():
     patterns = ['*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties',
-                'build_t40.py', 'run_t40.py', 'verify_t40.py', 'guest-adapter.test.mjs']
-    # The bridge contains both earlier libraries, so its evidence depends on their sources too.
-    for module in ['host-runtime', 'portal-web', *MODULES]:
+                'build_t40.py', 'run_t40.py', 'verify_t40.py', 'run_t42.py', 'verify_t42.py',
+                'guest-adapter.test.mjs', 'host-adapter.test.mjs']
+    # The app contains the loader library too, so its evidence depends on those sources as well.
+    for module in ['portal-web', *MODULES]:
         patterns += [f'{module}/build.gradle.kts', f'{module}/src/main/AndroidManifest.xml',
                      f'{module}/src/main/kotlin/**/*.kt', f'{module}/src/main/assets/**/*']
     return sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()})
@@ -91,7 +92,7 @@ def main():
     out = ROOT / 'local-results'
     out.mkdir(exist_ok=True)
     (out / 't40-build-metadata.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
-    print(f'T40 bridge app built; {len(packaged)} packaged assets match their sources.')
+    print(f'Bridge app built; {len(packaged)} packaged assets match their sources.')
 
 
 if __name__ == '__main__':

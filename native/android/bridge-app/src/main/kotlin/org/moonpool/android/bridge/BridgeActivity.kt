@@ -23,9 +23,9 @@ import org.moonpool.android.guest.GuestScripts
 import org.moonpool.android.host.MoonpoolHostEngine
 
 /**
- * T40 reference scenarios. A driver thread opens bridged Portals in real
- * WebViews and writes `files/t40-report.json`; `verify_t40.py` checks the
- * criteria. Nothing here reaches the network.
+ * Reference scenarios of T40 and T42. A driver thread opens bridged Portals in
+ * real WebViews and writes `files/<task>-report.json`; `verify_<task>.py` checks
+ * the criteria. Nothing here reaches the network.
  */
 class BridgeActivity : Activity() {
     private lateinit var status: TextView
@@ -34,7 +34,9 @@ class BridgeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val task = intent.getStringExtra("task")
         val run = intent.getStringExtra("run")
+        require(task == "t40" || task == "t42") { "unknown task" }
         require(run == "first" || run == "repeat") { "unknown run" }
         status = TextView(this).apply {
             textSize = 17f
@@ -48,8 +50,7 @@ class BridgeActivity : Activity() {
                 addView(portals, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
             },
         )
-        File(filesDir, REPORT).delete()
-        Thread({ execute(run) }, "MoonpoolT40Driver").start()
+        Thread({ execute(task, run) }, "MoonpoolDriver").start()
     }
 
     private val harness = object : Harness {
@@ -86,42 +87,22 @@ class BridgeActivity : Activity() {
         }
     }
 
-    private fun execute(run: String) {
+    private fun execute(task: String, run: String) {
+        val output = File(filesDir, "$task-report.json").apply { delete() }
         val report = JSONObject().put("run", run)
         var stage = "device"
         try {
-            fun section(name: String, scenario: () -> JSONObject) {
+            val section = { name: String, scenario: () -> Any ->
                 stage = name
-                show("T40 / $run / $name")
+                show("$task / $run / $name")
                 report.put(name, scenario())
+                Unit
             }
             section("device") { device() }
             section("features") { features() }
             stage = "engine"
             val hook = assets.open("t40-hook.js").use { it.readBytes() }.decodeToString()
-            val script = checkNotNull(GuestScripts.load(this)) { "the packaged guest scripts are not the build's" }
-            val channel = ChannelScenarios(harness, script, hook)
-            val kernel = KernelScenarios(harness, connect(), hook)
-            section("refusals") { kernel.refusals() }
-            section("page") { kernel.page() }
-            section("strangers") { channel.strangers() }
-            section("exact") { channel.exact() }
-            section("vectors") { kernel.vectors() }
-            section("order") { kernel.order() }
-            section("sender") { channel.sender() }
-            section("frames") { channel.frames() }
-            section("documents") { kernel.documents() }
-            section("unpackaged") { channel.unpackaged() }
-            section("pending") { channel.pending() }
-            section("outside") { kernel.outside() }
-            section("late") { channel.late() }
-            section("several") { kernel.several() }
-            section("closed") { channel.closed() }
-            section("ending") { channel.ending() }
-            section("leftovers") { kernel.leftovers() }
-            section("hostEnded") { channel.hostEnded() }
-            section("notifications") { kernel.notifications() }
-            section("runtimeLoss") { kernel.runtimeLoss() }
+            if (task == "t40") bridge(section, hook) else providers(section, hook)
         } catch (failure: Throwable) {
             report.put(
                 "error",
@@ -130,10 +111,54 @@ class BridgeActivity : Activity() {
             )
         }
         report.put("complete", true)
-        val temporary = File(filesDir, "$REPORT.tmp")
+        val temporary = File(filesDir, "${output.name}.tmp")
         temporary.writeText(asciiJson(report.toString(2)))
-        temporary.renameTo(File(filesDir, REPORT))
-        show("T40 / $run / " + if (report.has("error")) "stopped at $stage" else "complete")
+        temporary.renameTo(output)
+        show("$task / $run / " + if (report.has("error")) "stopped at $stage" else "complete")
+    }
+
+    private fun bridge(section: (String, () -> Any) -> Unit, hook: String) {
+        val script = checkNotNull(GuestScripts.load(this)) { "the packaged guest scripts are not the build's" }
+        val channel = ChannelScenarios(harness, script, hook)
+        val kernel = KernelScenarios(harness, connect(), hook)
+        section("refusals") { kernel.refusals() }
+        section("page") { kernel.page() }
+        section("strangers") { channel.strangers() }
+        section("exact") { channel.exact() }
+        section("vectors") { kernel.vectors() }
+        section("order") { kernel.order() }
+        section("sender") { channel.sender() }
+        section("frames") { channel.frames() }
+        section("documents") { kernel.documents() }
+        section("unpackaged") { channel.unpackaged() }
+        section("pending") { channel.pending() }
+        section("outside") { kernel.outside() }
+        section("late") { channel.late() }
+        section("several") { kernel.several() }
+        section("closed") { channel.closed() }
+        section("ending") { channel.ending() }
+        section("leftovers") { kernel.leftovers() }
+        section("hostEnded") { channel.hostEnded() }
+        section("notifications") { kernel.notifications() }
+        section("runtimeLoss") { kernel.runtimeLoss() }
+    }
+
+    private fun providers(section: (String, () -> Any) -> Unit, hook: String) {
+        val providers = ProviderScenarios(harness, connect(), hook)
+        section("unanswered") { providers.beginTimeout() }
+        section("manifests") { providers.manifests() }
+        section("page") { providers.page() }
+        section("vectors") { providers.vectors() }
+        section("failures") { providers.failures() }
+        section("documents") { providers.documents() }
+        section("replaced") { providers.replaced() }
+        section("busy") { providers.busy() }
+        section("values") { providers.values() }
+        section("longest") { providers.longest() }
+        section("partitions") { providers.partitions() }
+        section("order") { providers.order() }
+        section("timeout") { providers.timeout() }
+        section("engineClosed") { providers.engineClosed() }
     }
 
     private fun show(text: String) = runOnUiThread { status.text = text }
@@ -162,7 +187,6 @@ class BridgeActivity : Activity() {
     }
 
     private companion object {
-        const val REPORT = "t40-report.json"
         const val WAIT_SECONDS = 30L
         const val EVALUATE_SECONDS = 5L
     }

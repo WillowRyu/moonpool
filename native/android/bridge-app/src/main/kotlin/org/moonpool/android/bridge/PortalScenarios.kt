@@ -1,0 +1,152 @@
+package org.moonpool.android.bridge
+
+import android.annotation.SuppressLint
+import android.os.Looper
+import androidx.webkit.WebViewCompat
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
+import org.json.JSONArray
+import org.json.JSONObject
+import org.moonpool.android.guest.BridgedPortal
+import org.moonpool.android.guest.BridgedPortals
+import org.moonpool.android.guest.ColorScheme
+import org.moonpool.android.guest.HostConfiguration
+import org.moonpool.android.guest.Preparation
+import org.moonpool.android.host.HostProviders
+import org.moonpool.android.host.MoonpoolHostEngine
+import org.moonpool.android.host.PortalHostRuntime
+import org.moonpool.android.portal.MiniAppIdentity
+import org.moonpool.android.portal.PortalOpening
+import org.moonpool.android.portal.PortalRegistry
+import org.moonpool.android.portal.PortalWeb
+import org.moonpool.android.portal.SharedPreferencesRegistrationStore
+import org.moonpool.android.portal.WebViewProfiles
+
+/** What the scenarios with whole bridged Portals share: they open them and look into them. */
+@SuppressLint("RequiresFeature") // The report's feature section requires all of them.
+internal abstract class PortalScenarios(
+    protected val harness: Harness,
+    protected val engine: MoonpoolHostEngine,
+    private val hook: String,
+) {
+    protected val context = harness.context
+    private val store = SharedPreferencesRegistrationStore(context)
+    protected val endings = JSONArray()
+
+    protected val web = PortalWeb(
+        PortalRegistry(store),
+        listener = { portal, refusal -> endings.put(JSONObject().put("app", portal.identity.id).put("refusal", refusal.name)) },
+    )
+    private val portals = BridgedPortals(context, engine, web)
+
+    /** How `prepare` answered, one entry per answer: the outcome, and where and when it came. */
+    private class Answers {
+        val outcomes = ArrayList<Preparation>()
+        val asPromised = ArrayList<Boolean>()
+    }
+
+    private fun prepare(app: String, host: HostConfiguration, providers: HostProviders, portals: BridgedPortals): Answers {
+        val answers = Answers()
+        harness.onUi {
+            var returned = false
+            portals.prepare(registration(app), host, providers) {
+                answers.outcomes += it
+                answers.asPromised += returned && Looper.myLooper() == Looper.getMainLooper()
+            }
+            returned = true
+        }
+        poll("the preparation of $app") { harness.onUi { answers.outcomes.firstOrNull() } }
+        return answers
+    }
+
+    protected fun ready(app: String, host: HostConfiguration = HOST, providers: HostProviders = HostProviders()) =
+        (prepare(app, host, providers, portals).outcomes.first() as Preparation.Ready).portal
+
+    protected inner class Opened(val bridged: BridgedPortal, val webView: TrackedWebView) {
+        val page = Page(harness, webView)
+
+        fun observe() = observe(bridged)
+
+        fun close() = harness.onUi { bridged.close() }
+    }
+
+    /** The library keeps the runtime to itself. Only a test has to look at it or end it. */
+    protected fun runtimeOf(bridged: BridgedPortal) =
+        BridgedPortal::class.java.getDeclaredField("runtime").apply { isAccessible = true }.get(bridged) as PortalHostRuntime
+
+    /** What the library counted, and what the isolate itself says of its document: null once it has ended. */
+    protected fun observe(bridged: BridgedPortal): JSONObject {
+        val isolate = CompletableFuture<String?>()
+        runtimeOf(bridged).readState { isolate.complete(it) }
+        val state = isolate.get(30, TimeUnit.SECONDS)
+        // The isolate's answers take another way than its state, so the last of them may still be coming.
+        settle()
+        val seen = harness.onUi { bridged.observations() }
+        return JSONObject().put("runtimeId", seen.runtimeId).put("phase", seen.phase.name)
+            .put("isolate", state?.let(::JSONObject) ?: JSONObject.NULL)
+            .put("runtime", JSONObject()
+                .put("staleGuestTexts", seen.runtime.staleGuestTexts)
+                .put("staleHostTexts", seen.runtime.staleHostTexts)
+                .put("receiveEvaluations", seen.runtime.receiveEvaluations)
+                .put("hostTexts", seen.runtime.hostTexts)
+                .put("providerCalls", seen.runtime.providerCalls)
+                .put("staleProviderCalls", seen.runtime.staleProviderCalls)
+                .put("failedProviderCalls", seen.runtime.failedProviderCalls)
+                .put("staleProviderAnswers", seen.runtime.staleProviderAnswers))
+            .put("channel", JSONObject(seen.channel.mapKeys { it.key.name }))
+    }
+
+    /** Opens a prepared Portal; [hooked] adds the test script before the bridge's own. */
+    protected fun open(bridged: BridgedPortal, hooked: Boolean = true): Opened = harness.onUi {
+        val webView = TrackedWebView(context)
+        harness.attach(webView)
+        val opening = bridged.open(webView) { loader ->
+            if (hooked) WebViewCompat.addDocumentStartJavaScript(webView, hook, setOf(loader.identity.origin))
+            LocalClient(loader)
+        }
+        check(opening is PortalOpening.Opened) { "refused: ${(opening as PortalOpening.Refused).refusal}" }
+        Opened(bridged, webView)
+    }
+
+    /** Opens [app] and waits for its first document's generation. */
+    protected fun connected(app: String, host: HostConfiguration = HOST, providers: HostProviders = HostProviders()) =
+        open(ready(app, host, providers)).also { it.page.awaitDocument().log(1) }
+
+    /** What [app] has in the registration data and in the WebView. */
+    protected fun state(app: String) = MiniAppIdentity.of(app).let { identity ->
+        JSONObject().put("record", store.bindingFor(app) != null).put("owner", store.ownerOf(identity.profileName) != null)
+            .put("profile", harness.onUi { WebViewProfiles.exists(identity.profileName) })
+    }
+
+    protected fun refusal(app: String, portals: BridgedPortals = this.portals): JSONObject {
+        val before = state(app)
+        val answers = prepare(app, HOST, HostProviders(), portals)
+        settle()
+        val outcomes = answers.outcomes.map {
+            when (it) {
+                is Preparation.Refused -> it.refusal.name
+                is Preparation.Ready -> "READY".also { _ -> harness.onUi { it.portal.close() } }
+            }
+        }
+        return JSONObject().put("outcomes", JSONArray(outcomes)).put("asPromised", JSONArray(answers.asPromised))
+            .put("before", before).put("after", state(app))
+    }
+
+    /** The host of [description], as the shared vectors describe one, with [scopes] granted. */
+    protected fun configuration(description: JSONObject, scopes: JSONArray): HostConfiguration {
+        val hostInfo = description.getJSONObject("hostInfo")
+        val environment = description.getJSONObject("environment")
+        return HostConfiguration(
+            hostInfo.getString("name"), hostInfo.getString("version"), scopes.strings(),
+            environment.getString("locale"), ColorScheme.valueOf(environment.getString("colorScheme").uppercase()),
+        )
+    }
+
+    protected fun asset(name: String) = JSONObject(context.assets.open(name).use { it.readBytes() }.decodeToString())
+
+    protected companion object {
+        val HOST = HostConfiguration("Moonpool bridge", "0.4.0", listOf("profile", "storage"), "ko-KR", ColorScheme.LIGHT)
+    }
+}
+
+internal fun JSONArray.strings() = List(length()) { getString(it) }

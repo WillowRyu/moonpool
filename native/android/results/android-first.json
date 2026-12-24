@@ -531,10 +531,10 @@
   "run": "first",
   "complete": true,
   "buildMetadata": {
-    "apkSha256": "add4f7550a5fd0f6db353c68911e5cfb4ff6c3f733f7c54c22613275c5d1eaa5",
+    "apkSha256": "5e886e5369e48c4637fd2aa595d252a6493c12c7e27ddeb664f7cd87f666d9c1",
     "packaged": {
-      "assets/moonpool/host.js": "0d58d115acb53c3929f709c714aacd24137e3158ad01180f08f79ac12d2faa3b",
-      "assets/moonpool/host-adapter.js": "b1bc5a6d845f80fd0a98db533cd4df15a20d81bdf6dcc199b9707345c6871d96",
+      "assets/moonpool/host.js": "4436e46425ba6f9c879a4cd7f280e7bdeff4547626f15e3783fb2fde6ac0bb3e",
+      "assets/moonpool/host-adapter.js": "03512e2ccccc5856d021070188948220f8a08cd61132409d439d398b4e19d6e4",
       "assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
       "assets/t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b"
     },
@@ -553,15 +553,16 @@
       "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
       "host-runtime/build.gradle.kts": "3d5d488de3df23aeac6d8a091447d69cd4343e0da74d43b5072082ec02410fff",
       "host-runtime/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
-      "host-runtime/src/main/assets/moonpool/host-adapter.js": "b1bc5a6d845f80fd0a98db533cd4df15a20d81bdf6dcc199b9707345c6871d96",
+      "host-runtime/src/main/assets/moonpool/host-adapter.js": "03512e2ccccc5856d021070188948220f8a08cd61132409d439d398b4e19d6e4",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "f463dd14f81495ddaba7710275df1dc0d9c26fcb1866d32667ee1c0d8eb021bb",
       "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "64aa09db93091a1e7037849037643cf96863dc22ce23dde15c8d500045f5b20c",
       "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "cfd5923e0b8e979dd1c6faedb90ab1978ae1db3d20aee98ebed1d9b24a6001e0",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "c1be75012e5c1449019dcb1275a9ba5ed4ec370a03fec8edce09203866c8d9e0",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "0759ab8dcea31a1c84de7f77eb53c66004323a0db323653a5c46d0c4d6dbb488",
       "reference-app/build.gradle.kts": "320f064fd3feacc3f03d8979f125d9c0e14a4e8419cc357dafce7b90c6992cdb",
       "reference-app/src/main/AndroidManifest.xml": "26ed32dee0a6b82aa92a7917bf3880b4e258c480c4b17788d2b5b55c2814da8c",
       "reference-app/src/main/assets/t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
       "reference-app/src/main/assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
-      "reference-app/src/main/kotlin/org/moonpool/android/reference/HostRuntimeActivity.kt": "a3fdf60b0e17d63d207135d5ec496545e283be40b882022263d51a3c9251cfe3",
+      "reference-app/src/main/kotlin/org/moonpool/android/reference/HostRuntimeActivity.kt": "be5768a9b69d85561364cf4fe62fe5101401519d649239760338b8c74b550889",
       "run_t36.py": "37b3ce278b9f05320a33b67ee4389ed7807b47bdb9fda51ab7eb40175fce38d6",
       "settings.gradle.kts": "ee5ed12078ddfae8583cd918a4e593553fe7dfb5fe7a17626e32a66f7e6ce3b5",
       "verify_t36.py": "1ef3f895fe3c6f00395a1ff0caaae97ca1c68122874db11176c6e1363acbc1dc"

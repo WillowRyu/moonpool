@@ -83,13 +83,19 @@ def described(seen):
     return {name: seen[name] for name in document('')}
 
 
-def portal(texts, answers, generation='1', **channel):
-    """All that is observed of a real Portal which had to drop nothing. Without a generation it has ended."""
-    counts = {name: count for name, count in {'DELIVERED': texts, 'SENT': answers, **channel}.items() if count}
+def portal(texts, answers, generation='1', admitted=1, failures=0, **providers):
+    """
+    All that is observed of a real Portal which had to drop no text. Without a generation it has ended. The load
+    check leaves one diagnostic, and so does each failure. No provider is called unless `providers` counts it.
+    """
+    counts = {name: count for name, count in {'DELIVERED': texts, 'SENT': answers, 'ADMITTED': admitted}.items() if count}
     return {
         'phase': 'CONFIGURED' if generation else 'RETIRED',
-        'isolate': generation and {'phase': 'configured', 'document': generation, 'port': True, 'diagnostics': 1},
-        'runtime': {'staleGuestTexts': 0, 'staleHostTexts': 0, 'receiveEvaluations': texts, 'hostTexts': answers},
+        'isolate': generation and {'phase': 'configured', 'document': generation, 'port': True,
+                                   'diagnostics': 1 + failures},
+        'runtime': {'staleGuestTexts': 0, 'staleHostTexts': 0, 'receiveEvaluations': texts, 'hostTexts': answers,
+                    'providerCalls': 0, 'staleProviderCalls': 0, 'failedProviderCalls': 0, 'staleProviderAnswers': 0,
+                    **providers},
         'channel': counts,
     }
 
@@ -109,34 +115,35 @@ def accounted(seen, label):
             label + ': every such answer was sent or dropped as stale')
 
 
-def build(report, label):
-    require(report.get('complete') is True and 'error' not in report, f'{label} G01 every stage completed')
+def build(report, label, case='G01'):
+    at = f'{label} {case}'
+    require(report.get('complete') is True and 'error' not in report, at + ' every stage completed')
     meta = report['buildMetadata']
-    require(report['installedApkSha256'] == meta['apkSha256'], label + ' G01 the installed APK is the build')
+    require(report['installedApkSha256'] == meta['apkSha256'], at + ' the installed APK is the build')
     require(set(meta['sources']) == {str(path.relative_to(ROOT)) for path in source_files()},
-            label + ' G01 every source is recorded')
+            at + ' every source is recorded')
     for name, digest in meta['sources'].items():
-        require(sha256((ROOT / name).read_bytes()) == digest, f'{label} G01 source {name}')
+        require(sha256((ROOT / name).read_bytes()) == digest, f'{at} source {name}')
     require(meta['packaged'] == {name: sha256(path.read_bytes()) for name, path in packaged_sources().items()},
-            label + ' G01 the APK packages both bundles, both adapters and every fixture byte for byte')
+            at + ' the APK packages both bundles, both adapters and every fixture byte for byte')
     require(list(meta['libraryAssets']) == ['assets/PublicSuffixDatabase.list'],
-            label + ' G01 the only other asset is the one OkHttp packages')
-    require(set(meta['lint']) == {'guest-bridge', 'bridge-app'}, label + ' G01 both modules linted')
+            at + ' the only other asset is the one OkHttp packages')
+    require(set(meta['lint']) == {'host-runtime', 'guest-bridge', 'bridge-app'}, at + ' every module under test linted')
     for module, counts in meta['lint'].items():
-        require(counts.get('Error', 0) == 0 and counts.get('Fatal', 0) == 0, f'{label} G01 lint {module}')
+        require(counts.get('Error', 0) == 0 and counts.get('Fatal', 0) == 0, f'{at} lint {module}')
     require(report['features'] == {name: True for name in [
         'WEB_MESSAGE_LISTENER', 'DOCUMENT_START_SCRIPT', 'MULTI_PROFILE', 'CREATE_WEB_MESSAGE_CHANNEL',
-        'WEB_MESSAGE_ARRAY_BUFFER']}, label + ' G01 WebView features')
+        'WEB_MESSAGE_ARRAY_BUFFER']}, at + ' WebView features')
     require(report['avd'] == 'Moonpool_C10_Retirement_API37' and report['device'] == {
         'release': '17', 'sdk': 37, 'model': 'sdk_gphone16k_arm64', 'webView': '145.0.7632.218',
-    }, label + ' G01 the owned AVD in the claimed configuration')
+    }, at + ' the owned AVD in the claimed configuration')
 
 
 def refusals(report, label):
     expected = {
         'no WEB_MESSAGE_LISTENER': 'BRIDGE_UNSUPPORTED', 'no DOCUMENT_START_SCRIPT': 'BRIDGE_UNSUPPORTED',
         'legacy': 'PROTOCOL_UNSUPPORTED', 'unversioned': 'PROTOCOL_UNSUPPORTED',
-        'unusable': 'HOST_RUNTIME_FAILED',
+        'unusable': 'MANIFEST_INVALID',
     }
     seen = report['refusals'] | {'closedEngine': report['runtimeLoss']['closedEngine']}
     for name, refusal in (expected | {'closedEngine': 'HOST_RUNTIME_FAILED'}).items():
@@ -172,7 +179,7 @@ def surfaces(report, label):
             label + ' G03 the same page without a bridge has no API')
     require(page.get('value') == {'session': session(PAGE), 'ping': PONG, 'collected': True, 'later': PONG},
             label + ' G04 the page connected, initialized, pinged, and pinged again after a garbage collection')
-    require(observed(ordinary['observed']) == portal(3, 3, ADMITTED=1),
+    require(observed(ordinary['observed']) == portal(3, 3),
             label + ' G04 one document, three requests and three answers')
 
 
@@ -195,7 +202,7 @@ def exactness(report, label):
     answers = outputs + malformed + [last]
     require(len(malformed) == 2 and report['vectors']['log'] == [bootstrap(1)] + answers,
             label + ' G05 exact answers to the T36 and T34 vectors, and none to a request with two ids')
-    every = portal(len(VECTORS['a']) + len(TEXTS) + 2, len(answers), ADMITTED=1)
+    every = portal(len(VECTORS['a']) + len(TEXTS) + 2, len(answers))
     require(observed(report['vectors']['observed']) == every, label + ' G05 every text reached the kernel')
     order = report['order']['value']
     require(order['settled'] == list(range(500)) and order['answered'] == list(range(2, 503)),
@@ -333,11 +340,11 @@ def several(report, label):
         seen = section[name]
         require(seen['session'] == {'value': session(app)}, f'{label} G11 {name}: its own session')
         if name == 'A1':
-            require(seen['destroyed'] is True and observed(seen['observed']) == portal(2, 2, None, ADMITTED=1),
+            require(seen['destroyed'] is True and observed(seen['observed']) == portal(2, 2, None),
                     f'{label} G11 G13 {name}: closed, and its runtime with it')
             continue
         require(seen['afterA1'] == {'value': PONG} and seen['destroyed'] is False
-                and observed(seen['observed']) == portal(3, 3, ADMITTED=1), f'{label} G11 {name}: still answered')
+                and observed(seen['observed']) == portal(3, 3), f'{label} G11 {name}: still answered')
         answers = frames(seen['log'], 1, f'{label} G11 {name}')
         require([answer['id'] for answer in answers] == [1, 2, 3], f'{label} G12 {name}: its own answers and no control')
 
@@ -382,7 +389,7 @@ def ending(report, label):
     require(section['refusal'] == 'POLICY_LOST' and section['failure'] == 'IllegalStateException',
             label + ' G13 one Portal was refused, and opening one in a destroyed WebView failed')
     for name, admitted in {'unopened': 0, 'failed': 0, 'refused': 0, 'retired': 1}.items():
-        require(observed(section[name]) == portal(0, 0, None, ADMITTED=admitted),
+        require(observed(section[name]) == portal(0, 0, None, admitted),
                 f'{label} G13 the runtime ends with a Portal: {name}')
 
 

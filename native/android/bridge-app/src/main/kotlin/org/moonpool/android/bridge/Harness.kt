@@ -10,6 +10,7 @@ import androidx.webkit.ProfileStore
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import java.io.ByteArrayInputStream
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
@@ -125,6 +126,12 @@ internal class Page(private val harness: Harness, val webView: WebView) {
     fun describe(): JSONObject = read("__t40.describe()") as JSONObject
 
     fun read(expression: String): Any? = harness.evaluate(webView, "JSON.stringify($expression)")
+}
+
+/** SHA-256 over the UTF-16LE code units, like `__t40.digest`. */
+internal fun sha256(text: String): String {
+    val bytes = ByteArray(2 * text.length) { (text[it / 2].code shr 8 * (it % 2)).toByte() }
+    return MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 }
 
 /** Stands in for a breach: something changes the cookie policy of the app's store. UI thread. */

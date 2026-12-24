@@ -18,15 +18,14 @@ from build_t40 import APK, source_files
 
 ROOT = Path(__file__).resolve().parent
 PACKAGE = 'org.moonpool.android.bridge'
-REPORT = 'files/t40-report.json'
 
 
-def collect(adb, run):
-    """Runs the scenarios and returns the finished report."""
-    adb('shell', 'am', 'start', '-n', f'{PACKAGE}/.BridgeActivity', '--es', 'run', run)
+def collect(adb, task, run):
+    """Runs the scenarios of the task and returns the finished report."""
+    adb('shell', 'am', 'start', '-n', f'{PACKAGE}/.BridgeActivity', '--es', 'task', task, '--es', 'run', run)
     deadline = time.monotonic() + 420
     while time.monotonic() < deadline:
-        result = adb('exec-out', 'run-as', PACKAGE, 'cat', REPORT, check=False)
+        result = adb('exec-out', 'run-as', PACKAGE, 'cat', f'files/{task}-report.json', check=False)
         # Until the app renames its finished report into place, `cat` prints an error.
         try:
             report = json.loads(result.stdout)
@@ -35,11 +34,12 @@ def collect(adb, run):
         if report.get('complete') and report.get('run') == run:
             return report
         time.sleep(0.5)
-    raise SystemExit('no T40 report')
+    raise SystemExit(f'no {task} report')
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(task, name, description):
+    """Collects one run of the task and exports it as results/<name>-<run>.json."""
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--run', choices=['first', 'repeat'], required=True)
     parser.add_argument('--install', action='store_true', help='install the built APK first')
     args = parser.parse_args()
@@ -58,9 +58,9 @@ def main():
     metadata = json.loads((ROOT / 'local-results/t40-build-metadata.json').read_text(encoding='utf-8'))
     if {str(path.relative_to(ROOT)) for path in source_files()} != set(metadata['sources']):
         raise SystemExit('source files were added or removed after the build')
-    for name, digest in metadata['sources'].items():
-        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
-            raise SystemExit(f'{name} changed after the build')
+    for source, digest in metadata['sources'].items():
+        if hashlib.sha256((ROOT / source).read_bytes()).hexdigest() != digest:
+            raise SystemExit(f'{source} changed after the build')
     if args.install:
         adb('install', '-r', str(APK))
     paths = adb('shell', 'pm', 'path', PACKAGE).stdout.split()
@@ -75,24 +75,24 @@ def main():
         # Removes this app's registrations and WebView Profiles; nothing else.
         if adb('shell', 'pm', 'clear', PACKAGE).stdout.strip() != 'Success':
             raise SystemExit('could not clear the bridge app data')
-    adb('shell', 'run-as', PACKAGE, 'rm', '-f', REPORT)
+    adb('shell', 'run-as', PACKAGE, 'rm', '-f', f'files/{task}-report.json')
     try:
-        report = collect(adb, args.run)
+        report = collect(adb, task, args.run)
     finally:
         adb('shell', 'am', 'force-stop', PACKAGE)
 
     report['installedApkSha256'] = installed_sha
     report['avd'] = ownership['avd']
     report['buildMetadata'] = metadata
-    out = ROOT / 'results' / f'bridge-{args.run}.json'
+    out = ROOT / 'results' / f'{name}-{args.run}.json'
     # The app escapes non-ASCII units and so does this, so no reader can replace one.
     out.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     # Retained results follow the workspace formatter, so `pnpm run lint` stays clean.
     subprocess.run(['pnpm', 'exec', 'biome', 'format', '--write', str(out)], cwd=ROOT.parents[1],
                    capture_output=True, check=True)
     state = 'stopped at ' + report['error']['stage'] if 'error' in report else 'complete'
-    print(f'Bridge/{args.run}: {state}; exported {out.relative_to(ROOT)}')
+    print(f'{task}/{args.run}: {state}; exported {out.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':
-    main()
+    main('t40', 'bridge', __doc__)
