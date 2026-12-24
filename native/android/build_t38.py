@@ -1,7 +1,7 @@
 """Build the T38 loader reference app and record what it packages.
 
-Runs a Gradle debug build and lint of the portal-web library and the loader
-app, offline unless given --online. The app trusts the fixture CA that
+Runs a Gradle debug build and lint of the portal-web library with its client in
+native-http and the loader app, offline unless given --online. The app trusts the fixture CA that
 t38_fixture.py creates, and its host half owns the fixture's client certificate;
 both go into generated raw resources. Writes local-results/t38-build-metadata.json
 with the APK hash, the hash of every packaged fixture asset, the lint counts and
@@ -22,9 +22,9 @@ ROOT = Path(__file__).resolve().parent
 JAVA_HOME = '/Applications/Android Studio.app/Contents/jbr/Contents/Home'
 APK = ROOT / 'loader-app/build/outputs/apk/debug/loader-app-debug.apk'
 ASSETS = ROOT / 'loader-app/src/main/assets'
-# OkHttp packages its public suffix list as an asset, outside every package root.
-LIBRARY_ASSETS = ['assets/PublicSuffixDatabase.list']
-MODULES = ['portal-web', 'loader-app']
+# OkHttp and native-http package their public suffix lists as assets, outside every package root.
+LIBRARY_ASSETS = ['assets/PublicSuffixDatabase.list', 'assets/moonpool/public_suffix_list.dat']
+MODULES = ['native-http', 'portal-web', 'loader-app']
 
 
 def sha256(data):

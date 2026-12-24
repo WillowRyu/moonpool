@@ -68,7 +68,8 @@ def build(report, label):
     require(report['installedApkSha256'] == meta['apkSha256'], label + ' L01 installed APK is the build')
     for name, digest in meta['sources'].items():
         require(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, f'{label} L01 source {name}')
-    sources = {str(p.relative_to(ROOT)) for pattern in ['portal-web/src/main/kotlin/**/*.kt',
+    sources = {str(p.relative_to(ROOT)) for pattern in ['native-http/src/main/kotlin/**/*.kt',
+                                                        'portal-web/src/main/kotlin/**/*.kt',
                                                         'loader-app/src/main/kotlin/**/*.kt',
                                                         'loader-app/src/main/res/**/*',
                                                         'loader-app/src/main/assets/**/*']
@@ -77,8 +78,8 @@ def build(report, label):
     expected = {'assets/' + str(p.relative_to(ASSETS)): hashlib.sha256(p.read_bytes()).hexdigest()
                 for p in ASSETS.rglob('*') if p.is_file()}
     require(meta['packaged'] == expected, label + ' L01 every fixture is packaged byte for byte')
-    require(list(meta['libraryAssets']) == ['assets/PublicSuffixDatabase.list'],
-            label + ' L01 the only other asset is the one OkHttp packages')
+    require(set(meta['libraryAssets']) == {'assets/PublicSuffixDatabase.list', 'assets/moonpool/public_suffix_list.dat'},
+            label + ' L01 the only other assets are the public suffix lists of OkHttp and of native-http')
     for module, counts in meta['lint'].items():
         require(counts.get('Error', 0) == 0 and counts.get('Fatal', 0) == 0, f'{label} L01 lint {module}')
     device = report['device']

@@ -20,6 +20,6 @@ android {
 dependencies {
     // SPEC §8.2: the named WebView Profile API (MULTI_PROFILE).
     implementation("androidx.webkit:webkit:1.14.0")
-    // SPEC §8.5: the image client. Pinned by ADR 0027; it needs compileSdk 37.
-    implementation("com.squareup.okhttp3:okhttp:5.5.1")
+    // SPEC §8.5: the image client.
+    implementation(project(":native-http"))
 }

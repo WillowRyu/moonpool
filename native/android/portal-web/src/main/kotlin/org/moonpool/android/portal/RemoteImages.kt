@@ -2,26 +2,14 @@ package org.moonpool.android.portal
 
 import java.io.IOException
 import java.io.InputStream
-import java.net.Proxy
-import java.net.ProxySelector
-import java.net.SocketAddress
-import java.net.URI
-import java.security.KeyStore
 import java.util.concurrent.TimeUnit
-import javax.net.ssl.SSLContext
-import javax.net.ssl.TrustManagerFactory
-import javax.net.ssl.X509TrustManager
-import okhttp3.Authenticator
 import okhttp3.Call
-import okhttp3.ConnectionPool
-import okhttp3.ConnectionSpec
-import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
-import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
+import org.moonpool.android.http.credentialFreeClient
 
 /**
  * One remote image a mini app may load (SPEC §8.5).
@@ -222,57 +210,13 @@ internal class RemoteImages private constructor(
          * redirect, retry or cookie of its own.
          */
         private val CLIENT: OkHttpClient by lazy {
-            val trust = platformTrust()
-            // Without an explicit key manager list, the platform would answer a
-            // server's certificate request from the process-wide key store.
-            val tls = SSLContext.getInstance("TLS").apply { init(emptyArray(), arrayOf(trust), null) }
-            OkHttpClient.Builder()
-                .followRedirects(false)
-                .followSslRedirects(false)
-                .retryOnConnectionFailure(false)
+            credentialFreeClient()
                 // OkHttp repeats a 503 that carries `Retry-After: 0`.
                 .addNetworkInterceptor { it.proceed(it.request()).newBuilder().removeHeader("Retry-After").build() }
-                // Over HTTP/2 it also repeats a 421.
-                .protocols(listOf(Protocol.HTTP_1_1))
-                .cookieJar(CookieJar.NO_COOKIES)
-                .authenticator(Authenticator.NONE)
-                .proxyAuthenticator(Authenticator.NONE)
-                .proxySelector(WithoutSocks)
-                .cache(null)
-                .sslSocketFactory(tls.socketFactory, trust)
-                .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS))
-                // A connection the server has closed fails its next request, so
-                // drop idle ones before servers usually do.
-                .connectionPool(ConnectionPool(5, 2, TimeUnit.SECONDS))
                 .connectTimeout(STALL_SECONDS, TimeUnit.SECONDS)
                 .readTimeout(STALL_SECONDS, TimeUnit.SECONDS)
                 .writeTimeout(STALL_SECONDS, TimeUnit.SECONDS)
                 .build()
-        }
-
-        private fun platformTrust(): X509TrustManager =
-            TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).run {
-                init(null as KeyStore?)
-                trustManagers.single() as X509TrustManager
-            }
-
-        /**
-         * The device's proxies except SOCKS ones. Java answers a SOCKS proxy's
-         * password request from the process-wide `Authenticator`, and a socket
-         * cannot opt out. With only SOCKS proxies the image fails, because an
-         * empty list would tell OkHttp to go around them.
-         */
-        private object WithoutSocks : ProxySelector() {
-            override fun select(uri: URI): List<Proxy> {
-                val offered = getDefault()?.select(uri).orEmpty()
-                val usable = offered.filter { it.type() != Proxy.Type.SOCKS }
-                check(usable.isNotEmpty() || offered.isEmpty()) { "only SOCKS proxies" }
-                return usable
-            }
-
-            override fun connectFailed(uri: URI, address: SocketAddress, failure: IOException) {
-                getDefault()?.connectFailed(uri, address, failure)
-            }
         }
 
         /** The routes of [registration], or null if any entry is malformed or repeats a path. */
