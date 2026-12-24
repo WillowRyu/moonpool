@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T41 complete (18/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified on feat/t42-android-providers, ADR 0045, ADR 0046 and cookie profile c04-2 proposed, merge open: read the first checkpoint below; next T43, the same on iOS.
+> Current checkpoint: T22–T27, T29–T34 and T36–T42 complete (19/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; next T43, the same on iOS, under way on feat/t43-ios-providers. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -199,7 +199,7 @@
 > The jar parity item is closed: iOS now keeps the first response's cookie, as Android does, in all 63 cases.
 > Broker work is merged into master by fast-forward and pushed, through f964f76; the branch stays at that commit.
 > The 2026-11-05 broker results remain verifiable at c428179. Test keys went to the Trash.
-> C04 profile `c04-1` frozen on 2026-11-11: docs/native-cookie-c04-profile.md.
+> C04 profile `c04-1` frozen on 2026-11-11: docs/native-cookie-c04-profile.md. `c04-2`, accepted on 2026-12-24, changes rule D2.
 > Initial PSL: official published version 2026-11-10_11-23-57_UTC, commit 3db7776.
 > D1 accepted as A (ASCII-only lines).
 > Parser comparison (docs/native-cookie-parser-comparison.md): Android and iOS differ on 13 of 61; of 12 common shapes only the 400-day cap.
@@ -263,7 +263,7 @@ A mini app on Android can now sign in to its service and use it. It calls
 and Kotlin sends it with a client, connections and a cookie jar that belong to this one
 app (SPEC §6.5, §8.7). A host app writes no code for this. It lists the approved HTTPS
 origins in `MiniAppRegistration.services` and grants the scopes. **This carries out SPEC
-§9.1, §9.4 and §9.6.** It changes no SPEC rule. Design: ADR 0046 (proposed), with limits
+§9.1, §9.4 and §9.6.** It changes no SPEC rule. Design: ADR 0046 (accepted), with limits
 that hold until T53.
 
 Two collections on Android 17 / WebView 145 pass 2,694 checks of C01–C12 in
@@ -280,7 +280,7 @@ Two collections on Android 17 / WebView 145 pass 2,694 checks of C01–C12 in
 | T41 | 823 | iOS 26.4.1, Xcode 27.0 |
 
 Two agents reviewed parts 1 and 2 without knowing each other's work, one for defects in
-general and one for security. Their four findings are settled, one of them by a proposal.
+general and one for security. Their four findings are settled.
 The [verification document](docs/android-service-verification.md#defects-found-and-fixed)
 has all defects. Those that T43 has to know:
 
@@ -291,17 +291,16 @@ has all defects. Those that T43 has to know:
   without end.
 - The accepted cookie rule D2 let a service plant a cookie for the hosts of strangers.
 
+The maintainer accepted ADR 0045, ADR 0046 and cookie profile `c04-2` on 2026-12-24
+("master 에 합쳐"). Under `c04-2` a cookie is shared only below the public suffix of the
+host that sent it, as in Chromium and Firefox
+([rule D2](docs/native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)).
+`feat/t42-android-providers` was merged into master by fast-forward and pushed. The
+maintainer also said that every finished task is to be merged into master without a
+question ("task 끝날때마다 묻지 말고 master 에 합쳐").
+
 Open for the maintainer:
 
-- **Accept ADR 0045 and ADR 0046**, and merge `feat/t42-android-providers` into master.
-  On a yes, change the status lines of both ADRs and of the two verification documents,
-  the T42 row of the plan and its count (19 / 44), this file, and lessons 60 and 61 with
-  their cards.
-- **Accept cookie profile `c04-2`.** Rule D2 is accepted, so the change is only
-  proposed: a cookie is shared only below the public suffix of the host that sent it, as
-  in Chromium and Firefox. Code, corpus and documents carry it already. On a no, revert
-  8bcce9c and collect the Android reports again.
-  [Rule D2](docs/native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
 - **A mini app can lose its store for good (SPEC §8.2, T38).** WebView writes its list of
   Profiles after ten seconds, or when its last visible view goes to the background. If
   the host app dies before that during the first start of a mini app, the Profile is
@@ -375,7 +374,7 @@ goes on and its answer is dropped. The kernel's own parser now checks the whole
 manifest before a WebView is bound, and a manifest that breaks a rule gives
 `MANIFEST_INVALID`. The shared bundle got two functions for this,
 `parseNativeHostConfig` and `createNativeProviders`, which T43 can use too. Design:
-ADR 0045 (proposed). **It carries out SPEC §9.1, §9.3 and §9.6**, and §5.2, §6.3 and
+ADR 0045 (accepted). **It carries out SPEC §9.1, §9.3 and §9.6**, and §5.2, §6.3 and
 §7. It changes no SPEC rule.
 
 Two collections on Android 17 / WebView 145 pass 300 checks in `verify_t42.py`. T36
@@ -392,7 +391,6 @@ at first. The reviews of part 2 read this part too and found nothing in it.
 
 Open for the maintainer:
 
-- Accept ADR 0045 or not.
 - The library counts failed provider calls and does not tell the host why one failed.
   SPEC does not say what a host should learn.
 - SPEC §7 does not say whether `moonpool.json` may start with a BOM. Every reader
@@ -400,7 +398,7 @@ Open for the maintainer:
 - `portal.close` answers `-32001` until T44. Quotas and durability of `storage.*` are
   T48 and T49. The number of messages and their memory stay unlimited (T53).
 
-The work is on `feat/t42-android-providers` up to 68222d8, not merged. The
+The work ends with 68222d8 and came to master with part 2. The
 scripts that planted defects and altered the reports were temporary and are not in
 the repository.
 

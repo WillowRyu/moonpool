@@ -10,9 +10,9 @@ regression.
 [C04 tests](../experiments/native-cookie-profile/README.md),
 [C04 conformance plan](native-cookie-http-conformance-plan.md#c04--cookie-syntax-and-attributes)
 
-**Profile `c04-2` was proposed on 2026-12-24 and waits for the maintainer.** It changes
-one sentence of [D2](#d2--domain-attribute-and-public-suffixes-9) and adds row D16. The
-corpus, both reference parsers and the Android library carry it already. The T28 reports
+**Profile `c04-2` was accepted on 2026-12-24.** It changes how
+[D2](#d2--domain-attribute-and-public-suffixes-9) compares a `Domain` and adds row D16.
+The corpus, both reference parsers and the Android library carry it. The T28 reports
 keep the corpus and the parsers of `c04-1` in their source archives.
 
 **This concerns SPEC §9.** Domain, public-suffix, prefix and `HttpOnly` rules decide
@@ -96,10 +96,10 @@ For a matching `Domain`, store a domain cookie if its public suffix is shorter
 than the `Domain`. If the `Domain` is itself a public suffix, store the cookie
 as host-only when it equals the request host and reject the line otherwise.
 
-**Proposed on 2026-12-24 for `c04-2`.** Compare the `Domain` with the public suffix of
-the request host, not with its own. Store a domain cookie if the `Domain` is longer than
-that suffix. Otherwise store the cookie as host-only when the `Domain` equals the request
-host, and reject the line when it does not.
+**Accepted on 2026-12-24 for `c04-2`, in place of the last two sentences.** Compare the
+`Domain` with the public suffix of the request host, not with its own. Store a domain
+cookie if the `Domain` is longer than that suffix. Otherwise store the cookie as
+host-only when the `Domain` equals the request host, and reject the line when it does not.
 
 A name can lie above a public suffix without being one. The pinned list has the rule
 `*.run.app`, but none for `run.app`. So under `c04-1` a response from
@@ -112,7 +112,7 @@ deletes it. The shop's own cookies do not leak. Found in the security review of 
 Like `c04-1`, RFC 6265 and 6265bis-22 look only at the `Domain` itself. Browsers do more.
 Chromium takes a domain cookie only if the host and the `Domain` have the same registrable
 domain, and Firefox only if the `Domain` is not above the registrable domain of the host.
-The new sentence decides as they do. A third reading of the list, written for this
+The new rule decides as they do. A third reading of the list, written for this
 comparison, agrees on 123,358 pairs of a host and a `Domain` that cover every rule.
 `c04-1` accepted 11,131 of them that a browser rejects.
 [RFC 6265 §5.3](https://www.rfc-editor.org/rfc/rfc6265#section-5.3),
