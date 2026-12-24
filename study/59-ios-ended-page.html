@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — T45 전 점검: 닫은 앱이 왜 계속 돌까</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">59 · iOS 27 점검</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">무엇이 궁금했나</a>
+    <a href="#how">밖에서 재기</a>
+    <a href="#left">무엇이 남나</a>
+    <a href="#second">고친 뒤에도 남는 1초</a>
+    <a href="#why">왜 그런가</a>
+    <a href="#versions">어느 iOS가 그런가</a>
+    <a href="#controls">대조군이 막아 준 착각</a>
+    <a href="#host">호스트가 할 수 있는 일</a>
+    <a href="#evidence">확인한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.24 · T45 전 점검<br>시뮬레이터 부분 완료<br>실제 iPhone은 아직</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">Before T45 · iOS 27 check</div>
+    <h1>닫았는데,<br>아직 돌고 있습니다.</h1>
+    <p class="lead">Portal을 닫으면 그 안의 미니 앱도 끝나야 합니다. iOS 26.4.1에서는 그랬습니다. 그런데 iOS 27.0에서는 <strong>돌아올 줄 모르는 스크립트</strong>가 닫힌 뒤에도 계속 돌았습니다. 왜 그런지 찾아보고, 고쳐진 iOS 27.3에서도 직접 재 봤습니다.</p>
+    <div class="meta"><span class="pill">iOS 26.4.1 · 27.0 · 27.3 · 두 번씩 측정</span><span class="pill">버전마다 대조군 74개 확인</span><span class="pill warm">T45 전에 할 일 · 시뮬레이터 부분 완료</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 무엇이 궁금했나</h2>
+    <p>미니 앱의 페이지는 <strong>자기만의 프로세스</strong>에서 돕니다. 프로세스는 운영체제가 프로그램 하나에 내주는 작업실입니다. 보통은 Portal을 닫으면 작업실도 바로 비워집니다. 하지만 이런 코드가 있으면 어떨까요?</p>
+    <pre><code>// 미니 앱의 코드: 시작하면 절대 돌아오지 않음
+setTimeout(() =&gt; {
+  for (;;) localStorage.setItem('n', ++n);
+}, 0);</code></pre>
+    <pre><code>// 호스트 앱의 코드: WebView까지 놓아 버림
+portal.close()</code></pre>
+    <p>T39에서 이 경우를 iOS 27.0에서 한 번 봤고, T45를 시작하기 전에 네 가지를 알아보기로 했습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>질문</th><th>답</th></tr></thead><tbody>
+      <tr><td>가장 새 iOS 27도 그런가?</td><td><strong>아님.</strong> 27.3에서는 닫은 뒤 1초면 끝남</td></tr>
+      <tr><td>실제 iPhone도 그런가?</td><td>아직 모름. iPhone이 있어야 함</td></tr>
+      <tr><td>여러 번 여닫으면 쌓이는가?</td><td>27.0에서는 <strong>쌓임.</strong> 다섯 번이면 다섯 개. 27.3에서는 안 쌓임</td></tr>
+      <tr><td>닫힌 뒤에도 저장소에 쓰는가?</td><td>27.0에서는 <strong>계속 씀.</strong> 다음에 연 페이지가 쓴 것까지 덮어씀. 27.3에서는 그 1초 동안만</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="how">
+    <h2>2 · 밖에서 재기</h2>
+    <p>닫힌 페이지는 호스트 앱에 아무 말도 하지 않습니다. 그래서 앱 안에서는 알 수 없고, <strong>밖에서</strong> 봐야 합니다. 세 군데에서 봤습니다.</p>
+    <ol>
+      <li>Mac에서 <code>ps</code>로 그 페이지의 프로세스가 아직 있는지, 얼마나 바쁜지 봅니다.</li>
+      <li>같은 앱의 <em>다음</em> 페이지를 열어, 함께 쓰는 저장소에서 무엇이 보이는지 읽습니다.</li>
+      <li>페이지가 이미지를 달라고 부르는 작은 서버를 두고, 닫힌 뒤에도 요청이 오는지 셉니다.</li>
+    </ol>
+    <pre><code>host.open('A', 'stuck')          # 돌아오지 않는 페이지를 열고
+host.close('A')                  # Portal을 닫은 다음
+ended(host.processes['A'], 3)    # 3초 안에 프로세스가 사라지는지 봄
+host.read('B')                   # 다음 페이지에게 저장소를 읽게 함</code></pre>
+  </section>
+
+  <section class="section" id="left">
+    <h2>3 · 무엇이 남나</h2>
+    <div class="table-wrap"><table><thead><tr><th>페이지의 스크립트</th><th>iOS 26.4.1</th><th>iOS 27.0</th><th>iOS 27.3</th></tr></thead><tbody>
+      <tr><td>할 일을 하고 돌아옴 (보통의 페이지)</td><td>바로 끝남</td><td>바로 끝남</td><td>바로 끝남</td></tr>
+      <tr><td>5초 뒤에 돌아옴</td><td>바로 끝남</td><td>돌아오는 순간 끝남</td><td>1초 뒤 끝남</td></tr>
+      <tr><td>평소에는 멀쩡하다가 <em>닫힐 때</em> 멈춤</td><td>바로 끝남</td><td><strong>남음</strong></td><td>1초 뒤 끝남</td></tr>
+      <tr><td>절대 돌아오지 않음</td><td>바로 끝남</td><td><strong>남음.</strong> 호스트 앱이 끝날 때까지</td><td>1초 뒤 끝남</td></tr>
+    </tbody></table></div>
+    <p>셋째 줄이 중요합니다. 실수로만 생기는 일이 아니라는 뜻입니다. 미니 앱이 <strong>마음먹으면</strong> 이렇게 살아남을 수 있습니다.</p>
+    <pre><code>addEventListener('pagehide', () =&gt; {   // "이제 닫힙니다" 신호를 받으면
+  for (;;) save();                     // 그때부터 돌아오지 않음
+});</code></pre>
+    <p>27.0에서 남은 페이지는 자기 앱의 저장소를 계속 만집니다. 다음 페이지 B가 자기 이름을 적고 2초 뒤에 다시 읽으면 이렇습니다.</p>
+    <pre><code>B가 적음      last writer = "B"
+2초 뒤 읽음   last writer = "A 405"   ← 이미 닫힌 페이지</code></pre>
+    <ul>
+      <li>호스트가 데이터를 지워도(<code>removeData</code>) 1초 뒤에 다시 생깁니다.</li>
+      <li>저장소를 통째로 없애려고 하면 "사용 중"이라며 거절됩니다. 호스트 앱을 다시 켠 뒤에는 됩니다.</li>
+      <li>저장(IndexedDB)을 끝내지 않고 붙잡고 있으면 다음 페이지는 저장하지 못합니다.</li>
+    </ul>
+    <div class="callout"><strong>다행인 점:</strong> 닫힌 페이지의 말은 호스트 앱에 <em>하나도</em> 닿지 않았습니다. T41에서 만든 다리는 제대로 끊깁니다. 그리고 앱마다 저장소가 따로라서 다른 미니 앱의 데이터는 건드리지 못합니다.</div>
+  </section>
+
+  <section class="section" id="second">
+    <h2>4 · 고친 뒤에도 남는 1초</h2>
+    <p>iOS 27.3은 문제를 고쳤지만, 닫힌 페이지에게 <strong>1초</strong>를 줍니다. 1초가 지나면 깨끗합니다. 그런데 호스트가 닫자마자 다음 일을 하면 어떨까요? 세 번씩 해 봤습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>닫자마자 한 일</th><th>생긴 일</th></tr></thead><tbody>
+      <tr><td>같은 미니 앱을 다시 엶</td><td>새 페이지가 적은 값을 닫힌 페이지가 덮어씀</td></tr>
+      <tr><td>앱의 데이터를 지움</td><td>데이터가 다시 생기고, 페이지가 끝난 <strong>뒤에도 남음</strong></td></tr>
+      <tr><td>저장소를 통째로 없앰</td><td>"사용 중"이라며 거절됨. 1초 뒤에 다시 하면 됨</td></tr>
+    </tbody></table></div>
+    <pre><code>portal.close()
+await store.removeData(ofTypes: everything, modifiedSince: .distantPast)
+// "다 지웠다"고 생각하지만, 닫힌 페이지가 남은 1초 동안 또 적음</code></pre>
+    <p>보통의 페이지는 바로 끝나므로 이런 일이 없습니다. 하지만 "지웠다"고 말해야 하는 호스트라면 이 1초를 알아야 합니다. 이 1초 동안에는 이미지 요청도 서버까지 갔습니다.</p>
+    <div class="callout"><strong>배울 점:</strong> "고쳐졌다"는 말을 들어도 <em>무엇이 어떻게</em> 달라졌는지 직접 재 봅니다. 소스에서 "1초"라는 숫자는 읽었지만, 그 1초에 데이터가 되살아난다는 것은 재 보고서야 알았습니다.</div>
+  </section>
+
+  <section class="section" id="why">
+    <h2>5 · 왜 그런가</h2>
+    <p>건물 관리인이 불을 끄는 일과 비슷합니다.</p>
+    <ul>
+      <li><strong>예전:</strong> "문 닫습니다!" 하고 외친 뒤 바로 불을 껐습니다.</li>
+      <li><strong>iOS 27.0:</strong> "문 닫습니다!" 하고 <em>대답을 기다립니다</em>. 안에 있는 사람이 대답할 수 없으면 영원히 기다립니다.</li>
+      <li><strong>iOS 27.3:</strong> 대답을 기다리되 <strong>1초까지만</strong> 기다립니다.</li>
+    </ul>
+    <pre><code>// WebKit 코드를 아주 줄여 쓴 것
+process.send(Close);                              // 예전: 말하고 바로 놓음
+
+process.sendAndWait(Close, () =&gt; hold.release()); // 27.0: 답이 와야 놓음
+
+after(1.second, () =&gt; hold.release());            // 27.3: 1초가 지나도 놓음</code></pre>
+    <p>기다리게 바꾼 이유는 좋은 뜻이었습니다. 닫히는 페이지가 마지막 요청을 보낼 틈을 주려고 했습니다. 다만 <strong>대답하지 못하는 경우</strong>를 빠뜨렸습니다. WebKit도 이것을 버그로 적고 고쳤습니다.</p>
+    <div class="callout"><strong>배울 점:</strong> 남의 대답을 기다리는 코드에는 <em>시간 제한</em>을 같이 둡니다. 우리 저장소 관문(T39 2부)이 질문에 10초까지만 기다리는 것도 같은 이유입니다.</div>
+  </section>
+
+  <section class="section" id="versions">
+    <h2>6 · 어느 iOS가 그런가</h2>
+    <p>WebKit은 소스를 공개합니다. 그래서 가지고 있지 않은 버전도 <strong>그 함수가 어떻게 생겼는지</strong>는 읽어 볼 수 있습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>iOS</th><th>나온 날</th><th>대답을 기다리나</th><th>근거</th></tr></thead><tbody>
+      <tr><td>26.4 · 26.4.1</td><td>3월 · 4월</td><td>기다리지 않음</td><td>소스 + <strong>직접 잼</strong> (26.4.1)</td></tr>
+      <tr><td>26.5</td><td>5월</td><td>기다리지 않음</td><td>소스</td></tr>
+      <tr><td>26.5.2쯤부터 26.7까지</td><td>6월부터</td><td>끝없이 기다림</td><td>소스 (일부는 날짜로 짝지음)</td></tr>
+      <tr><td>27.0</td><td>9월</td><td>끝없이 기다림</td><td>소스 + <strong>직접 잼</strong></td></tr>
+      <tr><td>27.1 · 27.2</td><td>10월</td><td>끝없이 기다림</td><td>소스</td></tr>
+      <tr><td>27.3</td><td>12월 14일</td><td>1초까지만</td><td>소스 + <strong>직접 잼</strong></td></tr>
+    </tbody></table></div>
+    <p>처음에는 "iOS 27의 문제"라고 불렀는데, 소스를 읽어 보니 <strong>iOS 26의 뒤쪽 버전</strong>도 해당합니다. 다만 소스를 읽은 것과 직접 잰 것은 다릅니다. 표에 둘을 나눠 적은 이유입니다.</p>
+  </section>
+
+  <section class="section" id="controls">
+    <h2>7 · 대조군이 막아 준 착각</h2>
+    <p>대조군은 "원래는 어떤지"를 보여 주는 비교 대상입니다. 이번에 세 번 도움을 받았습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>이렇게 쓸 뻔했음</th><th>대조군을 넣어 보니</th></tr></thead><tbody>
+      <tr><td>앱이 백그라운드로 가도 닫힌 페이지는 계속 돈다</td><td><em>닫지 않은</em> 멈춘 페이지도 똑같이 계속 돎. 시뮬레이터가 원래 멈추지 않는 것. 이 질문은 실제 iPhone만 답할 수 있음</td></tr>
+      <tr><td>남은 페이지 하나가 메모리 181 MB를 쓴다</td><td><code>ps</code>의 숫자는 여러 프로세스가 <em>함께 쓰는</em> 부분까지 셈. iOS가 한도를 따질 때 쓰는 숫자는 16 MB</td></tr>
+      <tr><td>남은 페이지 때문에 저장소를 없앨 수 없다</td><td>iOS 27.0에서는 원래 안 되는 것일 수도 있음. 보통 페이지를 닫은 뒤에는 없어졌으므로, 이번에는 맞는 말</td></tr>
+    </tbody></table></div>
+    <pre><code>host.open('A', 'stuck')
+host.end('A')                    # 닫은 페이지
+host.open('open', 'stuck')       # 대조군: 닫지 않은 페이지
+host.leave()                     # 다른 앱을 앞으로 보냄
+load([닫은_페이지, 닫지_않은_페이지])   # 둘 다 바쁘면 "모름"이 정답</code></pre>
+  </section>
+
+  <section class="section" id="host">
+    <h2>8 · 호스트가 할 수 있는 일</h2>
+    <p>닫기 전에 여섯 가지를 해 봤습니다. 로딩 멈추기, 빈 문서 넣기, <code>data:</code> 주소, 다른 사이트, 다른 사이트인 척하는 문서, "안 보이면 쉬게 하기" 설정입니다. 27.0에서는 <strong>하나도 통하지 않았고</strong>, 27.3에서는 무엇을 하든 똑같이 1초가 걸렸습니다. 멈춘 페이지는 다른 곳으로 떠나지도 못합니다. Apple이 공개하지 않은 호출 하나만 통했는데, 앱스토어에 올릴 앱에는 쓸 수 없습니다.</p>
+    <p>데이터를 꼭 지워야 하는 호스트라면, 저장소를 없애고 <strong>대답을 확인</strong>해야 합니다.</p>
+    <pre><code>do {
+    try await WKWebsiteDataStore.remove(forIdentifier: storeID)
+} catch {
+    // 아직 누가 쓰고 있음. 1초 뒤에 다시 하고,
+    // 그래도 안 되면 다음에 앱을 켤 때 지움
+}</code></pre>
+    <p>그래서 T45에서 정할 것은 코드보다 <strong>약속</strong>입니다. "Portal이 끝나면 호스트에 닿지 못한다"는 재 본 세 버전에서 모두 지켜졌습니다. "스크립트도 멈춘다"는 WebKit이 끝내 주는 버전에서만, 27.3에서는 "1초 뒤에"를 붙여서 말할 수 있습니다.</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>9 · 확인한 것과 남은 것</h2>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>iOS 26.4.1, 27.0, 27.3에서 열 가지 경우를 두 번씩. 두 번의 결론이 모두 같음</li>
+        <li>대조군이 빠지면 검증 스크립트가 떨어짐. 결과를 21가지로 망가뜨려 보니 모두 알아챔</li>
+        <li>원인이 된 WebKit 변경과 그것을 고친 변경. 소스는 WebKit 버전 27개를 읽음</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li><strong>실제 iPhone.</strong> 앱이 앞에 있을 때와 뒤에 있을 때</li>
+        <li>iOS 27.3.1과 소스만 읽은 버전들. 27.3.1은 아직 시뮬레이터가 없음</li>
+        <li>T45: 끝난 Portal이 무엇을 약속하는지 정하기</li>
+        <li>T60: 문제가 있는 버전도 지원할지 정하기</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/ios-ended-page-verification.md">영문 검증 기록</a> · <a href="../experiments/native-ended-page-probe/README.md">측정 앱과 기준</a> · <a href="https://bugs.webkit.org/show_bug.cgi?id=325090">WebKit 버그 325090</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T42 · T43</div><h3>다리 위로 진짜 기능을 →</h3><p>이 점검은 T45 전까지만 끝나면 됩니다. 그동안 프로필과 저장소를 실제로 불러 보는 T42와 T43을 할 수 있습니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="58-ios-guest-bridge.html">이전 iOS 다리</a><br>근거: 2026.12.24 세 버전에서 두 번씩 잰 결과, WebKit 공개 소스, 시스템 로그.</footer>
+</main>
+</body>
+</html>
