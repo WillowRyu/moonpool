@@ -145,11 +145,14 @@ def build_app(app, plist, sources, archive, modules):
 
 
 def packaged(app, executable):
-    """The digest of every file in an app except its executable, property list and signature."""
-    files = (path for path in app.rglob('*') if path.is_file())
-    names = {str(path.relative_to(app)): path for path in files}
-    return {name: sha256(path.read_bytes()) for name, path in sorted(names.items())
-            if name not in (executable, 'Info.plist', 'PkgInfo') and not name.startswith('_CodeSignature/')}
+    """The digest of every file in an app except its executable and what the build tools add.
+
+    That is a property list and a signature: for the app, and since Xcode 27 for every resource bundle too.
+    """
+    added = re.compile(r'([^/]+\.bundle/)?(Info\.plist|PkgInfo|_CodeSignature/.*)')
+    names = (str(path.relative_to(app)) for path in app.rglob('*') if path.is_file())
+    return {name: sha256((app / name).read_bytes()) for name in sorted(names)
+            if name != executable and not added.fullmatch(name)}
 
 
 def digests(sources):
