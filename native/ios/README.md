@@ -730,6 +730,92 @@ Limits:
 - `portal.close` answers `-32001`, as on Android. T45 connects it, and hands over its
   answer before the Portal ends (SPEC §4.9).
 
+## T43 services
+
+```swift
+let registration = MiniAppRegistration(
+    id: "com.example.shop",
+    packageRoot: packages.appending(path: "com.example.shop"),
+    services: ["https://api.example.com"]
+)
+```
+
+A host app registers the services of a mini app and grants the scopes `http` and
+`cookies`. It implements nothing. What the
+[Android services](../android/README.md#t42-services) say about the session of an
+app, its cookies, registrations, turns and a reset holds here too. A service that is
+not an HTTPS origin in its canonical spelling is refused as
+`invalidServiceRegistration`.
+
+**Exchange.** The client is `URLSession`. Each request has one of its own, like each
+image (ADR 0042), without cookies, passwords, client certificates and a cache of the
+host app. A mini app gets the same answer as on Android. `URLSession` decides some
+things by itself, though, and the next section lists what is left of that.
+
+### What only iOS has in the services
+
+- **Two requests for one `401`.** If a `401` offers `Basic`, `Digest` or `NTLM`,
+  `URLSession` asks for a password. It gets none, and then sends the request once more,
+  also a `POST` (ADR 0027). The answer to the second request is the result, and the
+  cookies are those of the first. A mini app that sends its `Authorization` with the
+  first request avoids that.
+- **Repeats.** `URLSession` sends a `GET` or `HEAD` again when the connection breaks.
+  As for images, the client allows one connection for each request, and a second one
+  only after such a `401`.
+- **Packed bodies.** `URLSession` unpacks `gzip`, `deflate` and Brotli before anybody
+  can count the bytes, and some answers of a few hundred bytes take a gigabyte. So each
+  request asks for an unpacked answer, also if the mini app asks for something else.
+  Only `gzip` with a `Content-Length` of up to 2 MiB is taken nevertheless.
+- **Header.** It arrives with the first byte of the body, or with the end of an answer
+  that has none. A body without a type needs 512 bytes or its end. Cookies are stored
+  then, and not before.
+- **Repeated fields.** They arrive joined with commas. `Content-Type`, `Date`,
+  `Retry-After` and `Server` are left out if they have a comma that one value cannot
+  have, and a `Location` that is there twice fails.
+- **URL.** Foundation escapes `[ ] { } | ^` and a backtick, which OkHttp leaves as they
+  are in some places. A cookie's `Path` is compared with the escaped form.
+- **Own fields.** `URLSession` adds `Accept`, `Accept-Language` and a `User-Agent` with
+  the name and version of the host app, unless the mini app sends its own. To a `POST`
+  whose body has no type it would add that of a form, so the client sends an empty
+  `Content-Type`.
+
+### T43 service criteria
+
+The criteria were written before the implementation. The steps, the mini apps and
+the service are those of
+[C01–C12 on Android](../android/README.md#t42-service-criteria).
+[`t43-services.json`](BridgeApp/t43-services.json) replaces the steps that iOS answers
+in another way, each with its reason, and adds cases that only iOS has. The results of
+all other steps are the same.
+
+| Case | Required evidence on iOS |
+| --- | --- |
+| IP01 | The build record also covers these reports. Every stage completed. |
+| C01–C05 | As on Android. Fields with `only-if-cached` are not sent, and the request fails. The escaped characters arrive as the README says, and cookies follow the path that was sent. |
+| C06 | As on Android, except for a `407` and for packed bodies whose length the header does not say: these fail. A `401` with `Basic`, `Digest` or `NTLM` is one answer to two requests. Both carry the same fields, among them the page's own `Authorization`, and only the cookies of the first answer are stored. With `Bearer`, or after a connection that breaks, one request arrives. An answer in a coding that is not taken ends at the service as soon as its header is there. |
+| C07–C08 | As on Android. |
+| C09 | As on Android. T39 has the other paths (IL09–IL11). |
+| C10 | The host app has a cookie in `HTTPCookieStorage.shared`, a password for the service in `URLCredentialStorage.shared`, and a cookie in its own web view. `URLSession.shared` and that web view send them before and after all other cases. No request of a mini app carries any of them, also not after a `401`, and none of its cookies gets into the shared storage or the web view of a mini app. |
+| C11–C12 | As on Android. |
+
+Limits, besides those of Android:
+
+- A `401` that offers `Negotiate` and has a body fails on iOS 26, because its repeat
+  looks like that of a broken connection.
+- A chunked body that ends between two chunks counts as complete, and so does a damaged
+  `gzip` body as far as it could be unpacked. `URLSession` does not tell.
+- Of a `204` that promises chunks, and of a packed body without a type, the header may
+  never be shown. Such a request fails after 40 seconds. A Brotli body without a type is
+  unpacked before the client can refuse it (T53).
+- Over HTTP/2 a service can make `URLSession` repeat a request on the same connection by
+  resetting its stream. A `POST` is repeated only if the service says that it has not
+  processed it.
+- An answer with two different `Location` fields fails without its cookies.
+- While a body is sent, `URLSession` notices progress only after each megabyte.
+- What the image client says about header fields, chunks, proxies with a password and
+  other code in the host app holds here too. T39 has the evidence for client certificates,
+  proxies, added protocols and HTTP/3, with the same settings.
+
 ## Build, collect and verify T41 and T43
 
 ```sh
