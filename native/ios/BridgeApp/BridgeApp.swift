@@ -2,9 +2,10 @@ import MoonpoolGuestBridge
 import MoonpoolHostRuntime
 import UIKit
 
-/// The bridge app of T41 and T43. Their run scripts launch it with `--task t41|t43`
-/// and `--run first|repeat`. It opens Portals with and without a real kernel behind
-/// them and writes `Documents/<task>-report.json`. Nothing here reaches the network.
+/// The bridge app of T41 and T43. Their run scripts launch it with
+/// `--task t41|t43|t43-services` and `--run first|repeat`. It opens Portals with and
+/// without a real kernel behind them and writes `Documents/<task>-report.json`. Only the
+/// services reach a server, which is the fixture on the development machine.
 @main
 @MainActor
 final class BridgeApp: UIResponder, UIApplicationDelegate {}
@@ -22,7 +23,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let scene = scene as? UIWindowScene else { return }
         guard let run = argument("--run"), run == "first" || run == "repeat" else { preconditionFailure("unknown run") }
-        guard let task = argument("--task"), task == "t41" || task == "t43" else { preconditionFailure("unknown task") }
+        guard let task = argument("--task"), ["t41", "t43", "t43-services"].contains(task) else { preconditionFailure("unknown task") }
         let stage = StageController()
         window = stage.window(in: scene)
         Task { await execute(task, run, on: stage) }
@@ -56,12 +57,22 @@ private func write(_ report: Section, of task: String) {
     try! data.write(to: .documentsDirectory.appending(path: "\(task)-report.json"), options: .atomic)
 }
 
-/// The last stage of each task closes the engine.
 @MainActor
 private func stages(of task: String, on stage: StageController) -> [(String, @MainActor () async throws -> Section)] {
     guard case let .connected(engine) = MoonpoolHostEngine.connect(), let script = GuestScripts.load() else {
         preconditionFailure("no host engine, or the packaged guest script is not the build's")
     }
+    if task == "t43-services" {
+        // The run script has put the cases there, with the places of its service.
+        let given = try! Data(contentsOf: .documentsDirectory.appending(path: "t43-services.json"))
+        let file = try! JSONSerialization.jsonObject(with: given) as! Section
+        let services = ServiceScenarios(stage: stage, engine: engine, file: file)
+        return [
+            ("hostBefore", services.hostBefore), ("cookies", services.cookies), ("registrations", services.registrations),
+            ("shop", services.shop), ("cases", services.cases), ("hostAfter", services.hostAfter),
+        ]
+    }
+    // The last stage of the others closes the engine.
     if task == "t43" {
         let providers = ProviderScenarios(stage: stage, engine: engine)
         return [

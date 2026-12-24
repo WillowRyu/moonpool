@@ -20,10 +20,12 @@ GUEST_BUNDLE = 'MoonpoolGuestBridge_MoonpoolGuestBridge.bundle'
 HTTP_BUNDLE = 'MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle'
 CLIENT = WORKSPACE / 'native-runtime/dist/client/client.js'
 PACKAGES = ROOT / 'BridgeApp/Packages'
-# T43 uses the mini apps and the request vectors of T42.
+# T43 uses the mini apps, the request vectors, the service cases and the service of T42.
 ANDROID = ROOT.parent / 'android/bridge-app/src/main/assets'
+SHARED_SOURCES = [ANDROID / 't42-services.json', *(ROOT.parent / 'android' / name for name in [
+    't38_fixture.py', 't42_fixture.py', 'check_cookies.py', 'verify_t42_services.py'])]
 SHARED_PACKAGES = [path for path in (ANDROID / 'moonpool-apps').glob('com.example.*/*')
-                   if path.parent.name.split('.')[2] in ('provider', 'refused')]
+                   if path.parent.name.split('.')[2] in ('provider', 'refused', 'service')]
 LIBRARY_FILES = HOST_SCRIPTS | {
     f'{HTTP_BUNDLE}/moonpool/{SUFFIX_LIST.name}': SUFFIX_LIST,
     f'{GUEST_BUNDLE}/moonpool/client.js': CLIENT,
@@ -44,9 +46,9 @@ METADATA = ROOT / 'local-results/t41-build-metadata.json'
 
 def source_files():
     patterns = ['Package.swift', '*/Package.swift', 'Sources/MoonpoolHostRuntime/*.swift',
-                '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'Shared/*.swift', '*t41*.py', '*t43*.py',
-                'build.py', 'simulator.py']
-    return sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()})
+                '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'BridgeApp/t43-services.json', 'Shared/*.swift',
+                '*t41*.py', '*t43*.*', 'build.py', 'simulator.py']
+    return [*sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()}), *SHARED_SOURCES]
 
 
 def main():

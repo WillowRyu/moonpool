@@ -1,0 +1,669 @@
+{
+  "changes": [
+    {
+      "case": "C02-headers",
+      "request": "fields",
+      "why": "`URLSession` does not send a request with `only-if-cached`, see C02-cache.",
+      "with": {
+        "params": {
+          "headers": {
+            "X-Padded": " \ta\tb ~\t",
+            "X-Empty": "",
+            "Accept": "application/json",
+            "User-Agent": "guest",
+            "Cache-Control": "no-cache",
+            "If-None-Match": "\"1\""
+          }
+        }
+      }
+    },
+    {
+      "case": "C06-statuses",
+      "request": "s401",
+      "why": "`URLSession` asks for a password, gets none, and sends the request once more.",
+      "with": {
+        "times": 2
+      }
+    },
+    {
+      "case": "C06-statuses",
+      "request": "s407",
+      "why": "`URLSession` takes it for the answer of a proxy.",
+      "with": {
+        "error": "network"
+      }
+    },
+    {
+      "case": "C06-no-body",
+      "request": "s204chunked",
+      "why": "`URLSession` waits for the chunks until the time is over."
+    },
+    {
+      "case": "C06-text",
+      "request": "gzipChunked",
+      "why": "The header must say how long a packed body is.",
+      "with": {
+        "error": "network"
+      }
+    },
+    {
+      "case": "C06-text",
+      "request": "gzipLongName",
+      "why": "Without a type, `URLSession` shows the header only after 512 bytes of the body.",
+      "with": {
+        "serve": {
+          "headers": [["Content-Type", "application/json"], ["Content-Encoding", "gzip"]],
+          "hex": "1f8b0808010101010101",
+          "repeat": 500000,
+          "hold": "body"
+        }
+      }
+    },
+    {
+      "case": "C06-text",
+      "request": "notGzip",
+      "why": "`URLSession` needs more than nine bytes to see that a body is not packed.",
+      "with": {
+        "serve": {
+          "headers": [["Content-Encoding", "gzip"]],
+          "body": "not packed at all"
+        }
+      }
+    },
+    {
+      "case": "C06-proxies",
+      "why": "iOS uses the proxies of the host app, as for images (T39), but never for localhost."
+    },
+    {
+      "case": "C08-after-header",
+      "request": "old",
+      "why": "Without a type, `URLSession` shows the header only after 512 bytes of the body.",
+      "with": {
+        "serve": {
+          "headers": [["Content-Type", "application/json"]],
+          "hold": "body",
+          "cookies": ["sid=stale; Path=/; Secure"]
+        },
+        "result": {
+          "headers": {
+            "content-type": "application/json"
+          }
+        }
+      }
+    },
+    {
+      "case": "C10-host",
+      "request": "fetchBefore",
+      "why": "The host app gives its password before the others ask, and `URLSession` then adds it to every request of the host app.",
+      "with": {},
+      "then": [
+        {
+          "client": "host",
+          "request": "login",
+          "cookie": "host=1",
+          "received": 2,
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Basic realm=\"a\""]],
+            "next": {}
+          }
+        }
+      ]
+    },
+    {
+      "case": "C10-host",
+      "request": "challenge",
+      "why": "See `login`."
+    }
+  ],
+  "cases": [
+    {
+      "id": "C02-cache",
+      "about": "`only-if-cached` asks for an answer out of a cache. There is none, so nothing is sent.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "onlyCached",
+          "params": {
+            "headers": {
+              "Cache-Control": "max-age=0, only-if-cached"
+            }
+          },
+          "received": false,
+          "error": "network"
+        }
+      ]
+    },
+    {
+      "id": "C04-escapes",
+      "about": "Foundation escapes some characters of a URL. A cookie is compared with the path that was sent.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "login",
+          "url": "{main}/a[1]{b}|^`\"<>여%7e/s",
+          "target": "/a%5B1%5D%7Bb%7D%7C%5E%60%22%3C%3E%EC%97%AC%7e/s",
+          "serve": {
+            "cookies": ["sent=1; Secure", "written=1; Path=/a[1]{b}; Secure"]
+          }
+        },
+        {
+          "in": "A1",
+          "call": "cookies.get",
+          "url": "{main}/a[1]{b}|^`\"<>여%7e/s",
+          "result": {
+            "cookies": [
+              {
+                "name": "sent",
+                "value": "1",
+                "domain": "localhost",
+                "path": "/a%5B1%5D%7Bb%7D%7C%5E%60%22%3C%3E%EC%97%AC%7e",
+                "hostOnly": true
+              }
+            ]
+          }
+        },
+        {
+          "in": "A1",
+          "request": "same",
+          "url": "{main}/a%5B1%5D%7Bb%7D%7C%5E%60%22%3C%3E%EC%97%AC%7e/s",
+          "cookie": "sent=1"
+        },
+        {
+          "in": "A1",
+          "request": "capital",
+          "url": "{main}/a%5B1%5D%7Bb%7D%7C%5E%60%22%3C%3E%EC%97%AC%7E/s"
+        }
+      ]
+    },
+    {
+      "id": "C06-fields",
+      "about": "`URLSession` joins repeated fields with commas and reads a byte as a character. A body arrives as it was written.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "body",
+          "params": {
+            "method": "POST",
+            "headers": {
+              "Content-Type": "text/plain"
+            },
+            "body": "a﻿민아 🌙\u0000 \"\\\r\n"
+          }
+        },
+        {
+          "in": "A1",
+          "request": "commas",
+          "serve": {
+            "headers": [
+              ["Content-Type", "text/plain; a=\"b, c\""],
+              ["Server", "a/1 (b, c) d"],
+              ["Retry-After", "Thu, 24 Dec 2026 00:00:00 GMT"],
+              ["Date", "Thu, 24 Dec 2026 00:00:00 GMT"]
+            ]
+          },
+          "result": {
+            "headers": {
+              "content-type": "text/plain; a=\"b, c\"",
+              "server": "a/1 (b, c) d",
+              "retry-after": "Thu, 24 Dec 2026 00:00:00 GMT",
+              "date": "Thu, 24 Dec 2026 00:00:00 GMT"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "location",
+          "serve": {
+            "status": 302,
+            "headers": [["Location", "/a, b, /a?ì¬"]]
+          },
+          "result": {
+            "headers": {
+              "location": "/a, b, /a?여"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "differentLocations",
+          "serve": {
+            "status": 302,
+            "headers": [
+              ["Location", "/a"],
+              ["Set-Cookie", "a=1; Path=/; Secure"],
+              ["Location", "/b"]
+            ]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "after"
+        }
+      ]
+    },
+    {
+      "id": "C06-challenges",
+      "about": "If a 401 asks for a password, the request is sent once more, without one. The second answer counts, and the cookies of the first.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "basic",
+          "times": 2,
+          "params": {
+            "method": "POST",
+            "headers": {
+              "Authorization": "Basic Z3Vlc3Q6b2xk"
+            },
+            "body": "민아"
+          },
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Basic realm=\"a\""]],
+            "cookies": ["a=1; Path=/; Secure"],
+            "body": "first",
+            "next": {
+              "cookies": ["a=2; Path=/; Secure", "b=2; Path=/; Secure"],
+              "body": "second"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "digest",
+          "times": 2,
+          "cookie": "a=1",
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Digest realm=\"a\", nonce=\"1\", qop=\"auth\""]],
+            "body": ""
+          },
+          "result": {
+            "headers": {
+              "www-authenticate": "Digest realm=\"a\", nonce=\"1\", qop=\"auth\""
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "ntlm",
+          "times": 2,
+          "cookie": "a=1",
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "NTLM"]]
+          },
+          "result": {
+            "headers": {
+              "www-authenticate": "NTLM"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "several",
+          "times": 2,
+          "cookie": "a=1",
+          "serve": {
+            "status": 401,
+            "headers": [
+              ["WWW-Authenticate", "Bearer"],
+              ["WWW-Authenticate", "Digest realm=\"a\", nonce=\"1\""],
+              ["WWW-Authenticate", "Basic realm=\"b\""]
+            ]
+          },
+          "result": {
+            "headers": {
+              "www-authenticate": "Bearer, Digest realm=\"a\", nonce=\"1\", Basic realm=\"b\""
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "bearer",
+          "cookie": "a=1",
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Bearer realm=\"a\""]]
+          },
+          "result": {
+            "headers": {
+              "www-authenticate": "Bearer realm=\"a\""
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "silent",
+          "cookie": "a=1",
+          "serve": {
+            "status": 401
+          }
+        },
+        {
+          "in": "A1",
+          "request": "coded",
+          "cookie": "a=1",
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Basic realm=\"a\""], ["Content-Encoding", "br"]],
+            "cookies": ["a=3; Path=/; Secure"]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "after",
+          "cookie": "a=3"
+        }
+      ]
+    },
+    {
+      "id": "C06-codings",
+      "about": "Of all codings only gzip is taken, and only if the header says how short it is. Any other answer ends as soon as its header is there. Its cookies count.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "capitals",
+          "serve": {
+            "headers": [["Content-Type", "text/plain"], ["Content-Encoding", "GZIP"]],
+            "hex": "1f8b08000000000002137b3375ea9b6d53019d843ed106000000"
+          },
+          "result": {
+            "headers": {
+              "content-type": "text/plain"
+            },
+            "bodyText": "압축"
+          }
+        },
+        {
+          "in": "A1",
+          "request": "deflate",
+          "serve": {
+            "headers": [["Content-Encoding", "deflate"]],
+            "cookies": ["a=1; Path=/; Secure"]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "twice",
+          "cookie": "a=1",
+          "serve": {
+            "headers": [["Content-Encoding", "gzip, gzip"]]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "brotli",
+          "later": true,
+          "cookie": "a=1",
+          "serve": {
+            "headers": [["Content-Type", "application/json"], ["Content-Encoding", "br"]],
+            "hold": "body"
+          },
+          "error": "network"
+        },
+        {
+          "answered": "brotli"
+        },
+        {
+          "in": "A1",
+          "request": "redirect",
+          "cookie": "a=1",
+          "serve": {
+            "status": 302,
+            "headers": [["Location", "/a"], ["Content-Encoding", "br"]],
+            "cookies": ["a=2; Path=/; Secure"]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "gzipRedirect",
+          "cookie": "a=2",
+          "serve": {
+            "status": 302,
+            "gzip": true,
+            "headers": [["Location", "/a"]],
+            "body": "압축"
+          },
+          "result": {
+            "headers": {
+              "location": "/a"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "parts",
+          "cookie": "a=2",
+          "serve": {
+            "headers": [["Content-Type", "Multipart/X-Mixed-Replace; boundary=a"]],
+            "body": "--a\r\nSet-Cookie: a=3; Path=/; Secure\r\n\r\npart\r\n--a--\r\n"
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "after",
+          "cookie": "a=2"
+        }
+      ]
+    },
+    {
+      "id": "C06-http2",
+      "about": "Nearly every service speaks HTTP/2 with `URLSession`. The answers are the same.",
+      "steps": [
+        {
+          "open": "A wide"
+        },
+        {
+          "in": "A wide",
+          "request": "login",
+          "url": "{second}/s",
+          "params": {
+            "method": "POST",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"user\":\"민아\"}"
+          },
+          "serve": {
+            "headers": [["Content-Type", "application/json"]],
+            "cookies": ["sid=secret-1; Path=/; Secure; HttpOnly", "seen=1; Path=/; Secure"]
+          },
+          "result": {
+            "headers": {
+              "content-type": "application/json"
+            }
+          }
+        },
+        {
+          "in": "A wide",
+          "request": "head",
+          "url": "{second}/s",
+          "params": {
+            "method": "HEAD"
+          },
+          "cookie": "sid=secret-1; seen=1",
+          "result": {
+            "bodyText": ""
+          }
+        },
+        {
+          "in": "A wide",
+          "request": "delete",
+          "url": "{second}/s",
+          "params": {
+            "method": "DELETE"
+          },
+          "cookie": "sid=secret-1; seen=1",
+          "serve": {
+            "status": 204,
+            "framing": "none"
+          },
+          "result": {
+            "bodyText": ""
+          }
+        },
+        {
+          "in": "A wide",
+          "request": "moved",
+          "url": "{second}/s",
+          "cookie": "sid=secret-1; seen=1",
+          "serve": {
+            "status": 302,
+            "headers": [["Location", "/a"]],
+            "cookies": ["seen=2; Path=/; Secure"]
+          },
+          "result": {
+            "headers": {
+              "location": "/a"
+            }
+          }
+        },
+        {
+          "in": "A wide",
+          "request": "basic",
+          "times": 2,
+          "url": "{second}/s",
+          "params": {
+            "method": "POST",
+            "body": "a"
+          },
+          "cookie": "sid=secret-1; seen=2",
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Basic realm=\"a\""]],
+            "cookies": ["seen=3; Path=/; Secure"],
+            "next": {
+              "status": 403,
+              "cookies": ["seen=4; Path=/; Secure"],
+              "body": "second"
+            }
+          }
+        },
+        {
+          "in": "A wide",
+          "request": "longest",
+          "url": "{second}/s",
+          "cookie": "sid=secret-1; seen=3",
+          "serve": {
+            "body": "0123456789abcdef",
+            "repeat": 131072
+          }
+        },
+        {
+          "in": "A wide",
+          "request": "tooLong",
+          "later": true,
+          "url": "{second}/s",
+          "cookie": "sid=secret-1; seen=3",
+          "serve": {
+            "body": "a",
+            "repeat": 4194306,
+            "hold": "body"
+          },
+          "error": "network"
+        },
+        {
+          "answered": "tooLong"
+        },
+        {
+          "in": "A wide",
+          "request": "brotli",
+          "url": "{second}/s",
+          "cookie": "sid=secret-1; seen=3",
+          "serve": {
+            "headers": [["Content-Encoding", "br"]]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A wide",
+          "request": "reset",
+          "url": "{second}/s",
+          "params": {
+            "method": "POST",
+            "body": "once"
+          },
+          "cookie": "sid=secret-1; seen=3",
+          "serve": {
+            "headers": [["X-Reset", "2"]]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A wide",
+          "request": "after",
+          "url": "{second}/s",
+          "cookie": "sid=secret-1; seen=3"
+        },
+        {
+          "close": "A wide"
+        }
+      ]
+    },
+    {
+      "id": "C08-challenge",
+      "about": "The cookie of a 401 is stored although the request goes on. A reset takes it away and answers the request.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "old",
+          "times": 2,
+          "later": true,
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Basic realm=\"a\""]],
+            "cookies": ["sid=stale; Path=/; Secure"],
+            "next": {
+              "hold": "header",
+              "cookies": ["sid=staler; Path=/; Secure"]
+            }
+          },
+          "error": "sessionReset"
+        },
+        {
+          "held": "old"
+        },
+        {
+          "in": "A2",
+          "call": "cookies.get",
+          "result": {
+            "cookies": [
+              {
+                "name": "sid",
+                "value": "stale",
+                "domain": "localhost",
+                "path": "/",
+                "hostOnly": true
+              }
+            ]
+          }
+        },
+        {
+          "in": "A2",
+          "call": "http.resetSession",
+          "params": {}
+        },
+        {
+          "answered": "old"
+        },
+        {
+          "release": "old"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "in": "A1",
+          "request": "after"
+        }
+      ]
+    }
+  ]
+}

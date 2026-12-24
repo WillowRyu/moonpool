@@ -46,8 +46,12 @@ func file(_ name: String) throws -> String {
     try String(contentsOf: Bundle.main.bundleURL.appendingPathComponent(name), encoding: .utf8)
 }
 
-func registration(_ app: String) -> MiniAppRegistration {
-    MiniAppRegistration(id: app, packageRoot: Bundle.main.bundleURL.appendingPathComponent("Packages/\(app)"))
+func registration(
+    _ app: String, images: RemoteImageRegistration = RemoteImageRegistration(), services: [String] = []
+) -> MiniAppRegistration {
+    MiniAppRegistration(
+        id: app, packageRoot: Bundle.main.bundleURL.appendingPathComponent("Packages/\(app)"), images: images, services: services
+    )
 }
 
 /// Replaces a page with a main document that WebKit does not report, although it has a window of its own.

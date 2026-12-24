@@ -3,6 +3,13 @@ import MoonpoolGuestBridge
 import MoonpoolHostRuntime
 import MoonpoolPortalWeb
 
+/// Page code: the document's client, and a call whose error is a value too.
+let client = """
+    const client = await window.moonpool.connect();
+    const attempt = (method, params) => client.call(method, params).then((value) => ({ value }),
+      ({ name, code, message, data }) => ({ name, code, message, data }));
+    """
+
 /// Whole bridged Portals: the shared client in a real page, the channel, and a real
 /// private host runtime each. The scenarios that share them open them here and look
 /// into them.
@@ -47,7 +54,10 @@ class PortalScenarios {
         _ app: String, _ host: HostConfiguration? = nil, providers: HostProviders = HostProviders(),
         handler: (PackageLoader) -> PortalSchemeHandler = { hooked($0) }
     ) async throws -> Opened {
-        let bridged = try await portals.open(registration(app), host ?? self.host, providers: providers, handler: handler)
+        show(try await portals.open(registration(app), host ?? self.host, providers: providers, handler: handler))
+    }
+
+    func show(_ bridged: BridgedPortal) -> Opened {
         stage.add(bridged.portal)
         return Opened(bridged)
     }
@@ -115,6 +125,15 @@ class PortalScenarios {
             outcome = "\(error)"
         }
         return ["outcome": outcome, "handlers": handlers, "before": before, "after": try await state()]
+    }
+}
+
+extension HostConfiguration {
+    /// The host of T43.
+    static func bridge(granting scopes: [String]) -> HostConfiguration {
+        HostConfiguration(
+            hostName: "Moonpool bridge", hostVersion: "0.4.0", grantedScopes: scopes, locale: "ko-KR", colorScheme: .light
+        )
     }
 }
 

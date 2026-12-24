@@ -7,13 +7,6 @@ import os
 private let appA = "com.example.provider.a"
 private let appB = "com.example.provider.b"
 
-/// Page code: the document's client, and a call whose error is a value too.
-private let client = """
-    const client = await window.moonpool.connect();
-    const attempt = (method, params) => client.call(method, params).then((value) => ({ value }),
-      ({ name, code, message, data }) => ({ name, code, message, data }));
-    """
-
 /// One call as its provider got it.
 private struct ProviderCall: Sendable {
     let method: String
@@ -237,10 +230,7 @@ private struct SharedVectors: Decodable {
 @MainActor
 final class ProviderScenarios: PortalScenarios {
     init(stage: StageController, engine: MoonpoolHostEngine) {
-        super.init(stage: stage, engine: engine, host: HostConfiguration(
-            hostName: "Moonpool bridge", hostVersion: "0.4.0", grantedScopes: ["profile", "storage"],
-            locale: "ko-KR", colorScheme: .light
-        ))
+        super.init(stage: stage, engine: engine, host: .bridge(granting: ["profile", "storage"]))
     }
 
     /// What the host saw of a Portal's calls, and what the library counted. Closes the Portal.
