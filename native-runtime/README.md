@@ -31,10 +31,10 @@ malformed guest ingress are discarded at their respective boundaries.
 the shared manifest parser over the whole manifest in it (SPEC §7). It throws that
 parser's `ManifestError`. Call it before a guest loads.
 
-`createNativeProviders` makes the kernel's `profile` and `storage` providers for a
-host whose implementations are native code. It takes the names of the providers
-that the host has and one function that carries a call into native code. A call is
-a method name and strings, and so is its answer:
+`createNativeProviders` makes the kernel's `profile`, `storage` and `nativeService`
+providers for a host whose implementations are native code. It takes the names of
+the providers that the host has and one function that carries a call into native
+code. A call is a method name and strings, and so is its answer:
 
 | Method | Arguments | Answer |
 | --- | --- | --- |
@@ -42,6 +42,7 @@ a method name and strings, and so is its answer:
 | `storage.get` | key | JSON text of the value, or `null` if there is none |
 | `storage.set` | key, JSON text of the value | not read |
 | `storage.delete` | key | not read |
+| `http.*`, `cookies.*` | JSON text of the checked parameters | JSON text of the outcome, as below |
 
 The kernel has checked the grant and the parameters before a call leaves. A call
 names no app: the native side takes the app id from its trusted registration (§9.1)
@@ -58,10 +59,12 @@ provider must prepare the exact HTTPS target, verify the trusted service
 registration, and apply the request policy before platform I/O.
 
 Return a public JSON `result` or a fixed outcome tag (`invalidParams`, `denied`,
-`unavailable`, `network`, `sessionReset`). The kernel maps tags to SPEC §6.5
-errors, projects the allowed HTTP result fields, and validates the public
-cookie identity. The native provider selects script-visible cookies and keeps
-all protected values and native diagnostics in its own authority.
+`unavailable`, `network`, `sessionReset`). As text, a result is
+`{"kind":"result","result":{…}}`, and every other outcome is its tag alone, such as
+`{"kind":"denied"}`. The kernel maps tags to SPEC §6.5 errors, projects the allowed
+HTTP result fields, and validates the public cookie identity. The native provider
+selects script-visible cookies and keeps all protected values and native
+diagnostics in its own authority.
 [Native profile and errors](../SPEC.md#65-native-service-capability-contract)
 
 The local smoke test exercises trusted realm separation and the wire entry

@@ -1,6 +1,11 @@
 import { expect, it, vi } from 'vitest';
+import { flush } from '../../../test-support/memory-transport';
 import type { StorageProvider } from '../src/index';
-import { createNativeProviders, parseNativeHostConfig } from '../src/native-entry';
+import {
+  createNativeHostEndpoint,
+  createNativeProviders,
+  parseNativeHostConfig,
+} from '../src/native-entry';
 
 const manifest = {
   manifestVersion: 1,
@@ -20,15 +25,16 @@ const host = {
 /** A native side that records each call and answers with the given text. */
 function native(answer: string) {
   const calls: [string, readonly string[]][] = [];
-  const providers = createNativeProviders(['profile', 'storage'], async (method, args) => {
+  const call = async (method: string, args: readonly string[]) => {
     calls.push([method, args]);
     return answer;
-  });
-  const { profile, storage } = providers;
-  if (profile === undefined || storage === undefined) {
-    throw new Error('both providers were asked for');
+  };
+  const providers = createNativeProviders(['profile', 'storage', 'nativeService'], call);
+  const { profile, storage, nativeService } = providers;
+  if (profile === undefined || storage === undefined || nativeService === undefined) {
+    throw new Error('all three providers were asked for');
   }
-  return { calls, profile, storage };
+  return { calls, profile, storage, nativeService };
 }
 
 it('SPEC §7: the whole manifest is checked before the configuration can be used', () => {
@@ -60,7 +66,7 @@ it('SPEC §7: members the manifest does not define do not reach the kernel', () 
 
 it('SPEC §4.4: only the providers the native host has are there', () => {
   const call = async () => 'null';
-  for (const provided of [[], ['profile'], ['storage']]) {
+  for (const provided of [[], ['profile'], ['storage'], ['nativeService']]) {
     expect(Object.keys(createNativeProviders(provided, call))).toEqual(provided);
   }
   expect(() => createNativeProviders(['camera'], call)).toThrow(TypeError);
@@ -140,3 +146,62 @@ it.each([
     expect(done).toHaveBeenCalledWith(undefined);
   },
 );
+
+it('SPEC §6.5: a service call carries its checked parameters and never names an app', async () => {
+  const { calls, nativeService } = native('{"kind":"denied"}');
+  const url = 'https://api.example.com/s';
+  await nativeService.invoke('com.example.other', 'http.request', {
+    url,
+    method: 'POST',
+    credentials: 'omit',
+    body: '한\u0000',
+  });
+  await nativeService.invoke('com.example.other', 'cookies.set', {
+    url,
+    name: 'a',
+    path: '/',
+    value: '',
+    maxAge: -0,
+  });
+
+  expect(calls).toEqual([
+    ['http.request', [`{"url":"${url}","method":"POST","credentials":"omit","body":"한\\u0000"}`]],
+    ['cookies.set', [`{"url":"${url}","name":"a","path":"/","value":"","maxAge":-0}`]],
+  ]);
+});
+
+it.each([
+  ['{"kind":"result","result":{"private":1}}', { result: {} }],
+  ['{"kind":"invalidParams"}', { error: { code: -32602 } }],
+  ['{"kind":"denied"}', { error: { code: -32000 } }],
+  ['{"kind":"unavailable"}', { error: { code: -32001 } }],
+  ['{"kind":"network"}', { error: { code: -32007, data: { reason: 'network' } } }],
+  ['{"kind":"sessionReset"}', { error: { code: -32007, data: { reason: 'sessionReset' } } }],
+  // What is not an outcome is a fault of the native side.
+  ['', { error: { code: -32603 } }],
+  ['null', { error: { code: -32603 } }],
+  ['{"kind":"other"}', { error: { code: -32603 } }],
+  ['{"kind":"denied","kind":"network"}', { error: { code: -32603 } }],
+])('SPEC §6.5: when the native service answers %s, a mini app gets %o', async (answer, reply) => {
+  const diagnostics = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
+  const replies: string[] = [];
+  const endpoint = createNativeHostEndpoint(
+    {
+      ...host,
+      hostInfo: { ...host.hostInfo, platform: 'android' },
+      environment: { locale: 'en', colorScheme: 'light' },
+      grantedScopes: ['http'],
+      manifest: { ...manifest, manifestVersion: 1, permissions: ['http'] },
+      capabilities: createNativeProviders(['nativeService'], async () => answer),
+    },
+    { documentGeneration: '1', isActive: () => true, sendText: (text) => replies.push(text) },
+  );
+  const request = (id: number, method: string, params: object) =>
+    JSON.stringify({ jsonrpc: '2.0', id, documentGeneration: '1', method, params });
+  endpoint.receiveVerifiedText(request(1, 'portal.initialize', { protocolVersion: '0.2' }));
+  endpoint.receiveVerifiedText(request(2, 'http.resetSession', {}));
+  await flush();
+  diagnostics.mockRestore();
+
+  expect(JSON.parse(replies[1] ?? '')).toMatchObject({ id: 2, ...reply });
+});

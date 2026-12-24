@@ -9,6 +9,7 @@ import {
 } from '@moonpool/protocol';
 import type { HostCapabilities, HostConfig, ProfileProvider, StorageProvider } from './index';
 import { parseManifest } from './manifest';
+import type { NativeServiceOutcome, NativeServiceProvider } from './native-service';
 
 /**
  * One call of a provider that the native host implements. The arguments and the
@@ -43,6 +44,9 @@ export function createNativeProviders(
         break;
       case 'storage':
         capabilities.storage = nativeStorage(call);
+        break;
+      case 'nativeService':
+        capabilities.nativeService = nativeService(call);
         break;
       default:
         throw new TypeError('unknown native provider');
@@ -85,6 +89,18 @@ function nativeStorage(call: NativeProviderCall): StorageProvider {
     },
     async delete(_miniAppId, key) {
       await call(STORAGE_METHODS.DELETE, [key]);
+    },
+  };
+}
+
+/**
+ * SPEC §6.5 — the cookie and HTTP methods. The kernel has checked their
+ * parameters, and it reads and projects each outcome itself.
+ */
+function nativeService(call: NativeProviderCall): NativeServiceProvider {
+  return {
+    async invoke(_appId, method, params) {
+      return decodeAnswer(await call(method, [encodeNativeText(params)])) as NativeServiceOutcome;
     },
   };
 }
