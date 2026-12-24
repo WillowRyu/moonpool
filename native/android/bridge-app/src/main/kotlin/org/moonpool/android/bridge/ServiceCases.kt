@@ -1,5 +1,11 @@
 package org.moonpool.android.bridge
 
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
 import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.http.CookieJar
@@ -18,6 +24,15 @@ internal fun failingOnce(): (CookieJar) -> Unit {
         }
         jar.clear()
     }
+}
+
+/** The only proxy for a request is a SOCKS one, and nobody listens there. A plain socket gets none. */
+private object OnlySocks : ProxySelector() {
+    private val socks = Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", 9))
+
+    override fun select(uri: URI) = listOf(if (uri.scheme == "https") socks else Proxy.NO_PROXY)
+
+    override fun connectFailed(uri: URI, address: SocketAddress, failure: IOException) = Unit
 }
 
 /** Where the service cases run: in pages of this app, or on the development machine without any. */
@@ -43,6 +58,8 @@ internal interface ServiceBench {
  * Cases whose requests somebody else makes are left out.
  */
 internal class ServiceCases(private val file: JSONObject, private val places: Map<String, String>, private val bench: ServiceBench) {
+    private val device = ProxySelector.getDefault()
+
     fun run(): JSONObject {
         STANDING.forEach(::open)
         val outcomes = JSONObject()
@@ -69,6 +86,7 @@ internal class ServiceCases(private val file: JSONObject, private val places: Ma
             step.has("close") -> bench.close(step.getString("close"))
             step.has("reload") -> bench.reload(step.getString("reload"))
             step.has("wait") -> Thread.sleep(step.getLong("wait"))
+            step.has("proxies") -> ProxySelector.setDefault(if (step.getString("proxies") == "socks") OnlySocks else device)
             step.has("held") -> bench.control("/held?case=$case&step=${step.getString("held")}")
             step.has("release") -> bench.control("/release?case=$case&step=${step.getString("release")}")
             step.has("answered") -> return await(later.getValue(step.getString("answered")))

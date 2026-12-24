@@ -2,6 +2,7 @@ package org.moonpool.android.http
 
 import android.content.Context
 import java.io.IOException
+import java.io.UncheckedIOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.LinkedBlockingQueue
@@ -122,6 +123,8 @@ class NativeSession internal constructor(
                 Outcome.result(exchange.read(response))
             }
         } catch (_: IOException) {
+            Outcome.NETWORK
+        } catch (_: UncheckedIOException) {
             Outcome.NETWORK
         }
     }

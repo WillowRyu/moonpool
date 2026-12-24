@@ -96,7 +96,9 @@ M = [
  (C, '.followRedirects(false)\n        .followSslRedirects(false)\n', ''),
  (C, '.retryOnConnectionFailure(false)\n', ''),
  (C, '.protocols(listOf(Protocol.HTTP_1_1))\n', ''),
- (C, 'if (usable.isEmpty() && offered.isNotEmpty()) throw IOException("only SOCKS proxies")\n', ''),
+ (C, 'if (usable.isEmpty() && offered.isNotEmpty()) throw UncheckedIOException(IOException("only SOCKS proxies"))\n', ''),
+ (C, 'throw UncheckedIOException(IOException("only SOCKS proxies"))', 'throw IOException("only SOCKS proxies")'),
+ (S, '        } catch (_: UncheckedIOException) {\n            Outcome.NETWORK\n', ''),
 ]
 # This one was only an idea: the order of the queue. A stack in place of the queue.
 stack = '''LinkedBlockingQueue()'''

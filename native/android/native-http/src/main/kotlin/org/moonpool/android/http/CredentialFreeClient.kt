@@ -1,6 +1,7 @@
 package org.moonpool.android.http
 
 import java.io.IOException
+import java.io.UncheckedIOException
 import java.net.Proxy
 import java.net.ProxySelector
 import java.net.SocketAddress
@@ -21,7 +22,7 @@ import okhttp3.Protocol
  * process: no cookies, no client certificate and no password for a proxy. It follows no redirect and has no cache.
  *
  * It also sends each request once, if a network interceptor hides from OkHttp the `Retry-After: 0` of a 503.
- * The caller adds that and the time limits.
+ * The caller adds that and the time limits, and handles an [UncheckedIOException] like an [IOException].
  */
 fun credentialFreeClient(): OkHttpClient.Builder {
     val trust = platformTrust()
@@ -57,13 +58,13 @@ private fun platformTrust(): X509TrustManager =
  * The device's proxies except SOCKS ones. Java answers a SOCKS proxy's password
  * request from the process-wide `Authenticator`, and a socket cannot opt out.
  * With only SOCKS proxies the request fails, because an empty list would tell
- * OkHttp to go around them.
+ * OkHttp to go around them. After an IOException OkHttp would ask again, without end.
  */
 private object WithoutSocks : ProxySelector() {
     override fun select(uri: URI): List<Proxy> {
         val offered = getDefault()?.select(uri).orEmpty()
         val usable = offered.filter { it.type() != Proxy.Type.SOCKS }
-        if (usable.isEmpty() && offered.isNotEmpty()) throw IOException("only SOCKS proxies")
+        if (usable.isEmpty() && offered.isNotEmpty()) throw UncheckedIOException(IOException("only SOCKS proxies"))
         return usable
     }
 

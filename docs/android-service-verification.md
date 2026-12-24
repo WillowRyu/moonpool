@@ -125,6 +125,13 @@ not allow that here.
   the service is approved. OkHttp also compares each header field with all others:
   80,000 took six seconds. The shared kernel now has a limit for both, so the text does
   not even leave the sandbox.
+- **With only a SOCKS proxy a request had no end.** The client refuses it, because Java
+  would answer the proxy's question for a password with the one of the host app. Since the
+  image client and the service client share their settings, it did so with an
+  `IOException`. OkHttp takes that for a failed route and asks for the proxies again:
+  727,000 times in two seconds, until the memory was full. Another kind of exception ends
+  the call. Found in the security review, before T38 with its own case for such a proxy
+  was collected again.
 - **The tests had three races.** A run could end within the ten seconds in which
   WebView keeps a new Profile only in memory. One step did not wait for the one before it.
   And the test service let five connections wait, while six requests start at once: macOS
@@ -136,7 +143,7 @@ not allow that here.
   (T48).
 - Limits on the number of cookies and of waiting requests, on the line before a chunk and
   on memory as a whole (T53).
-- HTTP and SOCKS proxies, and services on the internet with public certificates.
+- Real HTTP and SOCKS proxies, and services on the internet with public certificates.
 - Navigation containment (T44), and a renderer or a sandbox that dies (T46).
 - Libraries that send requests by themselves.
 - Other WebView versions and physical devices.

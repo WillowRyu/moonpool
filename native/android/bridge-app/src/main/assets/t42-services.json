@@ -1114,6 +1114,16 @@
       ]
     },
     {
+      "id": "C06-proxies",
+      "about": "The host app has only a SOCKS proxy. A request fails at once and does not go around it.",
+      "steps": [
+        { "proxies": "socks" },
+        { "in": "A1", "request": "refused", "error": "network", "received": false },
+        { "proxies": "device" },
+        { "in": "A1", "request": "sent" }
+      ]
+    },
+    {
       "id": "C06-broken",
       "about": "A request whose answer does not come is not sent again, also on a connection that has worked before. If only the body breaks off, the cookies still count.",
       "steps": [

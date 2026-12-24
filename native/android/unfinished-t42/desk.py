@@ -41,14 +41,14 @@ def run(jarfile, file, store, name='out'):
     (S / f'{name}-in.json').write_text(json.dumps({'file': file, 'places': places}))
     out = S / f'{name}.json'; out.unlink(missing_ok=True)
     cp = ':'.join([str(jarfile), *LIBS])
-    r = subprocess.run(['nice', '-n', '15', 'java', f'-Djavax.net.ssl.trustStore={store}', '-Djavax.net.ssl.trustStorePassword=changeit', '-cp', cp,
+    r = subprocess.run(['nice', '-n', '15', 'java', '-Xmx256m', f'-Djavax.net.ssl.trustStore={store}', '-Djavax.net.ssl.trustStorePassword=changeit', '-cp', cp,
                         'org.moonpool.android.bridge.MainKt', str(S / f'{name}-in.json'), str(W / 'native/shared/assets/moonpool/public_suffix_list.dat'), str(out)],
                        capture_output=True, text=True, timeout=170)
     f.close()
     return r, places, json.loads(out.read_text()) if out.exists() else None, f.receipts
 def compared(outcomes):
     """In the shape a page sees: the kernel turns the kinds into errors."""
-    return {k: [V.error(o['kind'], o.pop('m', 'http.request')) if o and 'kind' in o else o for o in v] for k, v in outcomes.items()}
+    return {k: [V.error(o['kind'], 'http.request') if o and o.get('kind', 'failed') != 'failed' else o for o in v] for k, v in outcomes.items()}
 if __name__ == '__main__':
     args = sys.argv[1:]
     t = time.time()

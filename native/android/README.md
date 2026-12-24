@@ -512,7 +512,8 @@ registration, so no text of a mini app can choose a session.
 
 **Host credentials.** The client takes nothing from the host process: no cookie, no
 password and no client certificate. It uses the proxies of the device except
-SOCKS ones, because Java takes their password from the whole process.
+SOCKS ones, because Java takes their password from the whole process. If there are
+only such, the request fails.
 
 **Service.** `services` holds HTTPS origins in the spelling that is compared. Any
 other text is refused as `INVALID_SERVICE_REGISTRATION`. One parser reads a URL for
@@ -557,7 +558,7 @@ and what each of them must give.
 | C03 | A page can neither read, replace, delete nor expire an `HttpOnly` cookie, and its value appears in no result. A response shows its seven fields and no other. |
 | C04 | The library's jar gives the expected results of every case of the profile. In pages: paths as they are sent, IPv6 hosts, and expiry by the clock of the device. |
 | C05 | All kinds of `SameSite` are sent. Ports share cookies, but each needs its own registration. Of 33 registrations exactly the canonical ones are accepted. `cookies.delete` deletes the one cookie it names. |
-| C06 | Redirects and every status from 200 to 599 are answers to one request, and their cookies count. All seven methods work, with a body or without one. Text is strict UTF-8 of up to 2 MiB, before and after gzip, and a longer body ends the request at once. The longest URL and header fields arrive whole, and longer ones are refused. After a broken connection nothing is sent again. |
+| C06 | Redirects and every status from 200 to 599 are answers to one request, and their cookies count. All seven methods work, with a body or without one. Text is strict UTF-8 of up to 2 MiB, before and after gzip, and a longer body ends the request at once. The longest URL and header fields arrive whole, and longer ones are refused. After a broken connection nothing is sent again. With only a SOCKS proxy a request fails at once. |
 | C07 | What a script changed is there for the next request of any Portal. Cookies are stored in the order in which the headers come. The login of a Portal that has closed counts. Six requests are under way at a time, and the others follow in their order. |
 | C08 | A reset before the header, after it, and with waiting requests: no old cookie comes back, no waiting request is sent, and a new login stays. The other app goes on. |
 | C09 | In the web view of an ordinary app, `document.cookie`, its accessor on the prototype, `fetch`, XHR, `sendBeacon` and a worker change nothing and reach nobody. A registered image is loaded without a cookie. T38 has the other paths (L09–L11). |
