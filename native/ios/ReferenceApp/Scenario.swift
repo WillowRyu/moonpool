@@ -175,7 +175,10 @@ final class Vectors {
     /// A configuration for the browser's profile, which the native kernel refuses.
     var otherProfile: String { string("JSON.stringify(vectors.otherProfile)") }
 
-    func config(_ key: String) -> String { string("JSON.stringify(vectors.configs.\(key))") }
+    /// One app's configuration, and the id that the host registered the app under.
+    func config(_ key: String) -> (id: String, text: String) {
+        ("com.example.\(key)", string("JSON.stringify(vectors.configs.\(key))"))
+    }
 
     func inputs(_ key: String) -> [String] {
         context.evaluateScript("vectors.\(key).map((vector) => vector.input)")!.toArray() as! [String]
@@ -285,8 +288,10 @@ final class Scenario {
 
     /// Configures the runtime and admits its first document, whose generation it returns.
     @discardableResult
-    private func configure(_ runtime: PortalHostRuntime, _ recorder: Recorder, _ config: String) throws -> String? {
-        try runtime.configure(config: config)
+    private func configure(
+        _ runtime: PortalHostRuntime, _ recorder: Recorder, _ config: (id: String, text: String)
+    ) throws -> String? {
+        try runtime.configure(config: config.text, miniAppId: config.id)
         guard try recorder.configured.wait("configuration") else {
             throw ScenarioFailure(detail: "configuration failed: \(runtime.failure ?? "unknown")")
         }
@@ -396,7 +401,7 @@ final class Scenario {
         let recorder = Recorder()
         var runtime: PortalHostRuntime? = try start(engine, recorder)
         var entry: [String: Any] = [:]
-        try runtime!.configure(config: vectors.otherProfile)
+        try runtime!.configure(config: vectors.otherProfile, miniAppId: "com.example.a")
         entry["retireCause"] = try recorder.retired.wait("retirement").rawValue
         entry["terminated"] = runtime!.awaitTermination(timeout: .now() + waitSeconds)
         entry["configured"] = try recorder.configured.wait("configuration result")
@@ -417,7 +422,8 @@ final class Scenario {
         } catch {
             entry["beforeConfiguration"] = String(describing: error)
         }
-        try runtime!.configure(config: vectors.config("a"))
+        let config = vectors.config("a")
+        try runtime!.configure(config: config.text, miniAppId: config.id)
         entry["configured"] = try recorder.configured.wait("configuration")
         // Without a document nothing is sent, but the change would be in every later handshake.
         try runtime!.notifyEnvironment(changes: #"{"colorScheme":"blue"}"#)

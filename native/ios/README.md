@@ -11,8 +11,9 @@ T39 adds the [`MoonpoolPortalWeb` library](PortalWeb/) with its own reference
 app, described [below](#t39-local-loader-part-1). T41 connects the two: the
 [`MoonpoolGuestBridge` library](GuestBridge/) gives each admitted guest document
 an authenticated channel to its Portal's private runtime, and the
-[bridge app](BridgeApp/) drives the [T41 scenarios](#t41-guest-bridge). T43 adds
-the providers.
+[bridge app](BridgeApp/) drives the [T41 scenarios](#t41-guest-bridge). T43 lets
+the host app implement the [providers](#t43-providers), and the bridge app has
+sample ones.
 
 ## T37 criteria
 
@@ -40,7 +41,7 @@ retained reports against them and against the vectors shared with T36.
 | I14 | The environment can change only after configuration. A change that the kernel refuses retires the runtime, also when no document is there to hear of it. |
 
 Limits: these are reference-app observations on one simulator configuration.
-They do not establish guest transport security (T41), native providers (T43),
+They do not establish guest transport security (T41), providers in a real page (T43),
 navigation containment (T45), resource limits (T53) or physical-device
 behavior. JavaScriptCore has no public way to stop a running script, so a
 script that never returns is outside this task. The refusals for a tampered
@@ -188,10 +189,10 @@ Limits:
 
 - Navigation containment (T45) is still missing, so this is not a conforming
   admission yet.
-- Before loading, the host checks only `manifestVersion`, `id`, `entry` and, since
-  T41, `protocolVersion`. The other rules of SPEC §7, such as unknown permission
-  scopes, are checked by the kernel's manifest parser, which T43 must run before
-  the guest loads.
+- `PortalWeb` itself checks only `manifestVersion`, `id`, `entry` and
+  `protocolVersion`. A Portal that is opened through the guest bridge gets the other
+  rules of SPEC §7 checked by the kernel's manifest parser, also before the guest
+  loads ([T43](#t43-providers)).
 - The policy leaves other subresources, such as remote images and scripts, to
   the WebView. SPEC §8.6 names only the five connection APIs and forms.
 - An entry outside the media type table opens the Portal, but its document
@@ -548,8 +549,8 @@ origin is exactly the registered one, the frame is the main frame, and the messa
 is one string. The text must then begin with the key of the admitted document.
 What follows it goes to the runtime unread, with that document's generation. Text
 that the runtime already has when its document ends is dropped before it is
-evaluated, except for the one that is being evaluated. So from T43 on, a provider
-call has to compare its document again where it enters Swift (SPEC §5.2).
+evaluated, except for the one that is being evaluated. So a provider call compares
+its document again where it enters Swift (SPEC §5.2).
 
 **Documents.** WebKit reports a new main document (`didCommit`), also one that its
 page cache gives back. The previous generation ends right then. If the URL of the
@@ -609,7 +610,7 @@ WebView are the real ones.
 | Case | Required evidence |
 | --- | --- |
 | IG01 | The three libraries and the app build without warnings in the Swift 6 language mode, which the packages and `build.py` set. No source changed during the build. The app packages the shared client and host bundles and both adapters byte for byte. The installed app is the recorded build on the owned simulator, and every stage completed. |
-| IG02 | Refused before anything is bound, with no record, store or scheme handler: a manifest for `0.1` or without a version (`protocolUnsupported`), and a configuration that the kernel refuses or a closed engine (`hostRuntimeFailed`). |
+| IG02 | Refused before anything is bound, with no record, store or scheme handler: a manifest for `0.1` or without a version (`protocolUnsupported`), one the kernel refuses (`manifestInvalid` since T43), and a closed engine (`hostRuntimeFailed`). |
 | IG03 | The WebView's initial empty document and a main document of another scheme have no API, and what they send is dropped. In a package document the API is there before the page's first script and is the one global that the bridge adds; the client bundle is not there. The runtime was configured before the first guest request. |
 | IG04 | The page's own script connects, initializes and pings, and pings again after a garbage collection. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The answer to a document's start text is exactly its generation, `"1"` in the first, and a key that no other document has had. Every later text is a kernel frame of that generation. |
 | IG05 | From the page to the host the channel keeps each of the 65,536 UTF-16 code units, and from the host to the page every Unicode scalar. In both directions it keeps the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. One with two names that differ only in an unpaired surrogate gets one answer, because nothing on the way has made them equal. 500 requests are answered in order, and so is one of 4 MiB. |
@@ -651,7 +652,85 @@ The scenarios ran on one iOS 26.4.1 simulator. Limits of this bridge:
 - `bridgeUnsupported` refuses a packaged script whose digest is not the compiled
   one. No scenario alters a script.
 
-## Build, collect and verify T41
+## T43 providers
+
+```swift
+struct ShopProfile: ProfileProvider {
+    let accounts: Accounts
+
+    func get() -> Task<Profile, any Error> {
+        Task { Profile(displayName: try await accounts.current().nickname) }
+    }
+}
+
+let providers = HostProviders(profile: ShopProfile(accounts: accounts), storage: shopStorage)
+shop = try await portals.open(registration, configuration, providers: providers) // As above.
+```
+
+A host implements the capabilities it has. `HostConfiguration.grantedScopes` says
+which of them this mini app may use. What the
+[Android providers](../android/README.md#t42-providers) say about decisions,
+documents, failures and the manifest holds here too, because the same shared kernel
+decides. Swift knows the four provider methods of SPEC §6.3, starts the one that the
+kernel names, and takes the app from the trusted registration (§9.1).
+
+**Start.** A provider's method is not `async`: it returns a `Task`, so its work has
+begun when it returns. The calls of a document therefore reach the provider in the
+kernel's order. The check that this document is still the current one and the start
+of the provider run together under the runtime's fence, which a replacement on the
+main thread takes too. So no provider starts for a document that has ended (§5.2). An
+`async` method would begin later, when nobody holds the document any more.
+
+What a provider's tasks do afterwards has no order of its own. A storage that must
+not let a read overtake the write before it needs a queue, or does its work before it
+returns.
+
+**Key.** For Swift's `String`, `"\u{e9}"` equals `"e\u{301}"`, and half of a surrogate
+pair does not exist. For a mini app these are different keys. So a provider gets a
+`StorageKey`, which compares code units. A value is JSON text, in which the kernel has
+escaped such halves, so it is a `String`.
+
+### What only iOS has in the providers
+
+- JavaScriptCore passes texts of any size out of a runtime. So a request that is too
+  long for Android's engine is answered here (T53 limits both).
+- Swift cannot catch a trap. A provider that traps ends the host app, and one that
+  throws gives `-32603`.
+- A manifest that breaks a rule of SPEC §7 is thrown by `open` as `manifestInvalid`.
+
+### T43 provider criteria
+
+The criteria were written before the implementation of the scenarios. IP01–IP11
+follow [P01–P11](../android/README.md#t42-criteria), with the mini apps and the
+request vectors of Android. The bridge app plays the host: its providers write down
+every call as they get it.
+
+| Case | Required evidence |
+| --- | --- |
+| IP01 | The build record of IG01, with the same rules, also covers this report. Every stage completed. |
+| IP02 | A manifest with an empty name, a version that is not SemVer or an unknown scope is refused as `manifestInvalid`, with no record, store or scheme handler. The adapter test does the same for every invalid manifest of the shared vectors. |
+| IP03 | The own script of an ordinary mini app reads the profile, stores a value, reads it back and deletes it. A user without a picture gives a profile without `avatarUrl`. |
+| IP04 | One request after the other, the vectors of T42 lead to exactly their host texts and exactly their provider calls, in this order. Only the platform's name differs. Each storage call names the registered app, and each call comes on the Portal runtime's own queue. |
+| IP05 | The vectors contain every error the kernel produces: `-32700`, `-32600`, `-32601`, `-32602`, `-32000`, `-32001`, `-32004` and `-32005`. A scope is denied if the manifest does not declare it and if the host does not grant it. No provider hears of a refused request. |
+| IP06 | A provider whose task throws or is cancelled, and a stored text that is not JSON, names a member twice or is not finite, each give the fixed `-32603` for their method. Nothing of the failure reaches the page, and the next call is answered. |
+| IP07 | A document that is replaced, or a Portal or engine that closes, while a provider works: the answer reaches nobody, what the provider did stays done, and the next document starts from id 1 with only its own answers. A call that the kernel had already made for the replaced document starts no provider. A replacement on another thread waits until a provider that is just starting has returned. When busy documents leave, each of their calls is accounted for. |
+| IP08 | Keys and values with every UTF-16 code unit, 4 MiB of ASCII, a million wide characters and a text that is longer than the 20 MiB of Android's engine come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. Keys that are equal for a Swift string stay apart. |
+| IP09 | Two Portals of one app share their stored data. Another app with the same key has its own and cannot delete theirs. The data outlives the Portals. |
+| IP10 | The provider hears 500 calls in their order. Answered from the last to the first, each call gets its own answer. Until then the same Portal and another one are answered as usual. |
+| IP11 | A call that its provider does not answer ends in the page with `-32003` after 30 seconds. The late answer changes nothing, and the next call is answered. |
+
+Limits:
+
+- The sample providers keep their data in memory. T48 and T49 decide and add
+  persistent storage with its quotas.
+- A provider runs on its Portal's runtime queue until it returns its task. One that
+  blocks there holds up its own Portal, and the main thread as soon as a document
+  starts or ends.
+- Nothing limits the size and number of calls and stored values (T53).
+- `portal.close` answers `-32001`, as on Android. T45 connects it, and hands over its
+  answer before the Portal ends (SPEC §4.9).
+
+## Build, collect and verify T41 and T43
 
 ```sh
 python3 native/ios/build_t41.py
@@ -659,6 +738,9 @@ node --test native/ios/guest-adapter.test.mjs
 python3 native/ios/run_t41.py --run first
 python3 native/ios/run_t41.py --run repeat
 python3 native/ios/verify_t41.py
+python3 native/ios/run_t43.py --run first      # the app of build_t41.py
+python3 native/ios/run_t43.py --run repeat
+python3 native/ios/verify_t43.py
 ```
 
 `build_t41.py` builds the three packages and the bridge app like the other build
@@ -666,7 +748,9 @@ scripts and copies `client.js` into the guest bridge. `run_t41.py --run first`
 removes the bridge app with its data and installs the build, so its Portals create
 their stores; `--run repeat` finds them again. It uses the same
 `ios-ownership.json` as T37. The app drives its stages in WebViews and writes one
-report. Verifying the retained `results/bridge-*.json` needs no simulator.
+report. Verifying the retained `results/bridge-*.json` needs no simulator. T43 uses
+the same app, build record and simulator, and `run_t43.py` exports
+`results/providers-*.json`.
 
 Results: [T41 verification](../../docs/ios-guest-bridge-verification.md).
 Design: [ADR 0044](../../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md).

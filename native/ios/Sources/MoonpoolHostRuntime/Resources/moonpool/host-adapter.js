@@ -49,17 +49,35 @@
   let phase = 'loaded';
   /** What the kernel is told about the host. Every endpoint reads this one object. */
   let config = null;
+  /** The names of the providers that Swift has. */
+  let providers = null;
   /** An endpoint that is never active, for what the kernel has to check without a document. */
   let idle = null;
-  // The Swift block that receives host text. Only this closure holds it.
+  // The Swift blocks that receive host text and provider calls. Only this closure holds them.
   let sink = null;
-  /** The admitted guest document: its generation and its own kernel endpoint. */
+  let ask = null;
+  /** The admitted guest document: its generation, its own kernel endpoint and its unanswered calls. */
   let current = null;
+  /** Provider calls made so far. A call's number is its id and is never used again. */
+  let calls = 0;
 
-  const createEndpoint = (binding) =>
-    root.MoonpoolNativeHost.createNativeHostEndpoint(config, binding);
+  /** The environment changes while an endpoint lives, so it is read at each handshake. */
+  const createEndpoint = (binding, callNative) =>
+    root.MoonpoolNativeHost.createNativeHostEndpoint(
+      {
+        ...config,
+        get environment() {
+          return config.environment;
+        },
+        capabilities: root.MoonpoolNativeHost.createNativeProviders(providers, callNative),
+      },
+      binding,
+    );
 
-  /** SPEC §5.2: the generation ends before its endpoint is cleaned up. */
+  /**
+   * SPEC §5.2: the generation ends before its endpoint is cleaned up. Its
+   * unanswered calls go with it: what Swift has begun goes on, unheard.
+   */
   function endDocument() {
     const ending = current;
     current = null;
@@ -70,6 +88,7 @@
   function retire() {
     phase = 'retired';
     sink = null;
+    ask = null;
     config = null;
     idle = null;
     endDocument();
@@ -93,9 +112,12 @@
 
   /**
    * I06: no document, and so no guest authority, exists before one is admitted.
-   * Swift passes the sink block here; host text leaves only through it.
+   * Swift passes its two blocks here; host text and provider calls leave only
+   * through them.
+   * IP02: a manifest that breaks SPEC §7 is not an error of the host, so it has a
+   * result of its own. It ends the runtime all the same.
    */
-  function configure(text, nativeSink) {
+  function configure(text, providersText, nativeSink, nativeAsk) {
     if (phase === 'retired') {
       throw new Error('runtime is retired');
     }
@@ -103,18 +125,23 @@
       throw new Error('runtime is already configured');
     }
     try {
-      if (typeof nativeSink !== 'function') {
-        throw new TypeError('configure requires a native sink function');
+      if (typeof nativeSink !== 'function' || typeof nativeAsk !== 'function') {
+        throw new TypeError('configure requires two native functions');
       }
-      config = JSON.parse(text);
-      // I07: a configuration that the kernel refuses fails here, before the host
-      // loads any guest. The kernel does not parse the manifest yet (T43).
+      config = root.MoonpoolNativeHost.parseNativeHostConfig(text);
+      providers = JSON.parse(providersText);
+      // I07: a configuration that the kernel cannot use fails here, before the
+      // host loads any guest.
       idle = createEndpoint({ documentGeneration: '1', isActive: () => false, sendText() {} });
       sink = nativeSink;
+      ask = nativeAsk;
       phase = 'configured';
     } catch (error) {
       // A configuration failure is terminal for this runtime.
       retire();
+      if (error?.name === 'ManifestError') {
+        return 'invalid manifest';
+      }
       throw error;
     }
     return 'configured';
@@ -134,19 +161,29 @@
       return refusal(documentGeneration);
     }
     endDocument();
-    const admitted = { documentGeneration, endpoint: null };
+    const admitted = { documentGeneration, endpoint: null, calls: new Map() };
     const isActive = () => current === admitted;
     current = admitted;
-    try {
-      admitted.endpoint = createEndpoint({
-        documentGeneration,
-        isActive,
-        sendText(text) {
-          if (isActive()) {
-            send(documentGeneration, text);
-          }
-        },
+    const callNative = (method, args) =>
+      new Promise((resolve, reject) => {
+        calls += 1;
+        const call = String(calls);
+        ask(documentGeneration, call, method, args);
+        admitted.calls.set(call, { resolve, reject });
       });
+    try {
+      admitted.endpoint = createEndpoint(
+        {
+          documentGeneration,
+          isActive,
+          sendText(text) {
+            if (isActive()) {
+              send(documentGeneration, text);
+            }
+          },
+        },
+        callNative,
+      );
     } catch (error) {
       retire();
       throw error;
@@ -160,6 +197,28 @@
       current.endpoint.receiveVerifiedText(text);
     }
     return refused ?? 'delivered';
+  }
+
+  /**
+   * Swift's one answer to a provider call: its text, or none if the provider
+   * failed. The kernel replies to the guest from here on (SPEC §6.3).
+   */
+  function answerCall(documentGeneration, call, text) {
+    const refused = refusal(documentGeneration);
+    if (refused !== null) {
+      return refused;
+    }
+    const pending = current.calls.get(call);
+    if (pending === undefined) {
+      return 'unknown';
+    }
+    current.calls.delete(call);
+    if (text === undefined) {
+      pending.reject(new Error('the native provider failed'));
+    } else {
+      pending.resolve(text);
+    }
+    return 'answered';
   }
 
   /** SPEC §6.4: the kernel sends nothing until the document is initialized. */
@@ -225,6 +284,7 @@
       admitDocument,
       endDocument,
       receive,
+      answerCall,
       notifyLifecycle,
       notifyEnvironment,
       retire,

@@ -59,6 +59,9 @@ public actor PortalHostRuntime {
         case requested = "REQUESTED"
         case loadFailed = "LOAD_FAILED"
         case configureFailed = "CONFIGURE_FAILED"
+
+        /// SPEC §7: the app's manifest breaks a rule. Nothing is wrong with the host.
+        case manifestInvalid = "MANIFEST_INVALID"
         case admissionFailed = "ADMISSION_FAILED"
         case inboundFailed = "INBOUND_FAILED"
         case notificationFailed = "NOTIFICATION_FAILED"
@@ -74,7 +77,10 @@ public actor PortalHostRuntime {
         case notConfigured
     }
 
-    /// Observations for verification. They hold counts, never message text.
+    /// Observations for verification. They hold counts, never message text. A
+    /// provider call is stale if its document ended before it reached Swift: no
+    /// provider hears of it. An answer is stale if its document, or its runtime,
+    /// ended meanwhile.
     public struct Counters: Sendable, Equatable {
         public var refusedBeforeConfiguration = 0
         public var droppedAfterRetirement = 0
@@ -82,7 +88,11 @@ public actor PortalHostRuntime {
         public var receiveEvaluations = 0
         public var hostTexts = 0
         public var staleHostTexts = 0
-        /// Host texts that reached the native side after retirement began.
+        public var providerCalls = 0
+        public var staleProviderCalls = 0
+        public var failedProviderCalls = 0
+        public var staleProviderAnswers = 0
+        /// Host texts and provider calls that reached the native side after retirement began.
         public var lateTextsDropped = 0
     }
 
@@ -101,19 +111,37 @@ public actor PortalHostRuntime {
         init(_ text: NSString) { value = text.copy() as! NSString }
     }
 
-    /// One text the adapter sent, for the document it named. No text marks one
-    /// that the adapter refused to send.
-    private struct HostText: Sendable {
+    /// What the adapter sent, for the document it named.
+    private enum Outbound: Sendable {
+        /// No text marks one that the adapter refused to send.
+        case hostText(documentGeneration: String, text: String?)
+        case providerCall(ProviderCall)
+    }
+
+    /// The kernel asks a provider. `id` names the call in the answer.
+    private struct ProviderCall: @unchecked Sendable {
         let documentGeneration: String
-        let text: String?
+        let id: String
+        let method: String
+        /// Immutable strings that JavaScriptCore made for this call. A key can hold half
+        /// of a surrogate pair, which a Swift string would replace.
+        let arguments: [NSString]
+    }
+
+    /// What `configure` gives a runtime.
+    private struct Configuration: Sendable {
+        let config: String
+        let miniAppId: String
+        let providers: HostProviders
     }
 
     private enum Work: Sendable {
         case load
-        case configure(String)
+        case configure(Configuration)
         case admitDocument(String)
         case endDocument
         case receive(documentGeneration: String, text: GuestText)
+        case answer(ProviderCall, text: String?)
         case notifyLifecycle(documentGeneration: String, state: LifecycleState)
         case notifyEnvironment(String)
         case readState(@Sendable (String?) -> Void)
@@ -138,15 +166,15 @@ public actor PortalHostRuntime {
     private nonisolated let work: AsyncStream<Work>
     private nonisolated let inbox: AsyncStream<Work>.Continuation
     private nonisolated let status = OSAllocatedUnfairLock(initialState: Status())
-    /// Held while a check of the phase or document and the listener call it
-    /// guards run together, and while retirement or the end of a document takes
-    /// effect. Recursive, so a callback may retire its own runtime. After
+    /// Held while a check of the phase or document and the listener or provider
+    /// call it guards run together, and while retirement or the end of a document
+    /// takes effect. Recursive, so a callback may retire its own runtime. After
     /// `retire` returns, no callback other than `didRetire` starts, and after
     /// `admitDocument` or `endDocument` returns, none starts for the document
     /// that ended.
     private nonisolated let fence = NSRecursiveLock()
-    /// Host text the adapter sent during the current call.
-    private nonisolated let outbox = OSAllocatedUnfairLock<[HostText]>(initialState: [])
+    /// What the adapter sent during the current call.
+    private nonisolated let outbox = OSAllocatedUnfairLock<[Outbound]>(initialState: [])
     private nonisolated let running = DispatchGroup()
     private nonisolated let onRetired: @Sendable (PortalHostRuntime) -> Void
 
@@ -154,6 +182,8 @@ public actor PortalHostRuntime {
     private var virtualMachine: JSVirtualMachine?
     private var context: JSContext?
     private var adapter: JSValue?
+    private var miniAppId = ""
+    private var providers = HostProviders()
     /// The JavaScript error name of the last failed call, never its message.
     private var lastErrorName: String?
 
@@ -205,15 +235,18 @@ public actor PortalHostRuntime {
 
     /// Gives this runtime its host configuration: public JSON text from the
     /// trusted registration. Allowed once, after `didLoad`. A configuration the
-    /// kernel cannot use retires the runtime.
-    public nonisolated func configure(config: String) throws(ConfigureError) {
+    /// kernel cannot use retires the runtime, and so does a manifest that breaks
+    /// SPEC §7. `miniAppId` is the registered app, for which the providers act.
+    public nonisolated func configure(
+        config: String, miniAppId: String, providers: HostProviders = HostProviders()
+    ) throws(ConfigureError) {
         let moved = status.withLock { status -> Bool in
             guard status.phase == .loaded else { return false }
             status.phase = .configuring
             return true
         }
         guard moved else { throw .notLoaded }
-        inbox.yield(.configure(config))
+        inbox.yield(.configure(Configuration(config: config, miniAppId: miniAppId, providers: providers)))
     }
 
     /// SPEC §5.2: ends the previous document at once and admits a new one, which
@@ -350,8 +383,8 @@ public actor PortalHostRuntime {
         switch item {
         case .load:
             load()
-        case let .configure(config):
-            configureNow(config)
+        case let .configure(configuration):
+            configureNow(configuration)
         case let .admitDocument(generation):
             // A document that has already been replaced is never started.
             guard isServing(generation) else { return }
@@ -362,6 +395,8 @@ public actor PortalHostRuntime {
             perform("endDocument", [], expecting: "ended", or: .admissionFailed)
         case let .receive(generation, text):
             receiveNow(generation, text)
+        case let .answer(call, text):
+            answerNow(call, text)
         case let .notifyLifecycle(generation, state):
             guard isServing(generation) else { return }
             perform("notifyLifecycle", [generation, state.rawValue], expecting: "notified", or: .notificationFailed)
@@ -406,21 +441,36 @@ public actor PortalHostRuntime {
         advance(from: .loading, to: .loaded) { $0.portalHostRuntime(self, didLoad: report) }
     }
 
-    private func configureNow(_ config: String) {
+    private func configureNow(_ configuration: Configuration) {
         guard isPhase(.configuring), let context else { return }
+        miniAppId = configuration.miniAppId
+        providers = configuration.providers
         let outbox = self.outbox
-        let sink: @convention(block) (JSValue, JSValue) -> Void = { generation, text in
-            let sent = HostText(
+        let send: @convention(block) (JSValue, JSValue) -> Void = { generation, text in
+            let sent = Outbound.hostText(
                 documentGeneration: generation.toString(), text: text.isString ? text.toString() : nil
             )
             outbox.withLock { $0.append(sent) }
         }
-        let result = call("configure", [config, JSValue(object: sink, in: context) as Any])
-        guard result?.isString == true, result?.toString() == "configured" else {
-            retire(.configureFailed, failure: lastErrorName ?? "UnexpectedResult")
-            return
+        let ask: @convention(block) (JSValue, JSValue, JSValue, JSValue) -> Void = { generation, id, method, arguments in
+            let asked = ProviderCall(
+                documentGeneration: generation.toString(), id: id.toString(), method: method.toString(),
+                arguments: arguments.toArray().map { $0 as! NSString }
+            )
+            outbox.withLock { $0.append(.providerCall(asked)) }
         }
-        advance(from: .configuring, to: .configured) { $0.portalHostRuntimeDidConfigure(self) }
+        let names = "[" + providers.names.map { "\"\($0)\"" }.joined(separator: ",") + "]"
+        let result = call("configure", [
+            configuration.config, names, JSValue(object: send, in: context) as Any, JSValue(object: ask, in: context) as Any,
+        ])
+        switch result?.isString == true ? result?.toString() : nil {
+        case "configured":
+            advance(from: .configuring, to: .configured) { $0.portalHostRuntimeDidConfigure(self) }
+        case "invalid manifest":
+            retire(.manifestInvalid)
+        default:
+            retire(.configureFailed, failure: lastErrorName ?? "UnexpectedResult")
+        }
     }
 
     private func receiveNow(_ generation: String, _ text: GuestText) {
@@ -441,6 +491,18 @@ public actor PortalHostRuntime {
         }
     }
 
+    /// Hands the provider's answer to the kernel; no text is a failure. If the
+    /// document has ended nobody hears it, and what the provider did stays done.
+    private func answerNow(_ call: ProviderCall, _ text: String?) {
+        guard isServing(call.documentGeneration) else {
+            count { $0.staleProviderAnswers += 1 }
+            return
+        }
+        if text == nil { count { $0.failedProviderCalls += 1 } }
+        let arguments = [call.documentGeneration, call.id] + (text.map { [$0] } ?? [])
+        perform("answerCall", arguments, expecting: "answered", or: .inboundFailed)
+    }
+
     /// One call of the configured adapter, whose answer may be a Promise. Any
     /// other answer than the expected one retires the runtime.
     private func perform(_ method: String, _ arguments: [Any], expecting expected: String, or cause: RetireCause) {
@@ -449,37 +511,57 @@ public actor PortalHostRuntime {
         if answer != expected {
             retire(cause, failure: lastErrorName ?? "UnexpectedResult")
         }
-        handOverHostText()
+        handOver()
     }
 
-    /// Gives the listener each host text from the last call, in order, after
-    /// JavaScript has returned. No listener code runs inside JavaScript.
-    private func handOverHostText() {
+    /// Gives the listener each host text and starts each provider call of the last
+    /// call, in order, after JavaScript has returned. No code of the host app runs
+    /// inside JavaScript.
+    private func handOver() {
         let sent = outbox.withLock { outbox in
             defer { outbox.removeAll() }
             return outbox
         }
         for item in sent {
-            guard let text = item.text else {
+            switch item {
+            case .hostText(_, nil):
                 retire(.outboundFailed, failure: "NotWellFormedHostText")
-                continue
+            case let .hostText(generation, text?):
+                whileServing(generation, \.hostTexts, \.staleHostTexts) {
+                    listener?.portalHostRuntime(self, didEmit: text, to: generation)
+                }
+            case let .providerCall(call):
+                whileServing(call.documentGeneration, \.providerCalls, \.staleProviderCalls) { start(call) }
             }
-            fence.withLock {
-                let isCurrent = status.withLock { status -> Bool in
-                    guard status.phase == .configured else {
-                        status.counters.lateTextsDropped += 1
-                        return false
-                    }
-                    guard status.document == item.documentGeneration else {
-                        status.counters.staleHostTexts += 1
-                        return false
-                    }
-                    status.counters.hostTexts += 1
-                    return true
+        }
+    }
+
+    /// Runs `body` under the fence if this document is still the current one, and counts either way.
+    private func whileServing(
+        _ documentGeneration: String, _ served: WritableKeyPath<Counters, Int> & Sendable,
+        _ stale: WritableKeyPath<Counters, Int> & Sendable, _ body: () -> Void
+    ) {
+        fence.withLock {
+            let isCurrent = status.withLock { status -> Bool in
+                guard status.phase == .configured else {
+                    status.counters.lateTextsDropped += 1
+                    return false
                 }
-                if isCurrent {
-                    listener?.portalHostRuntime(self, didEmit: text, to: item.documentGeneration)
-                }
+                let isCurrent = status.document == documentGeneration
+                status.counters[keyPath: isCurrent ? served : stale] += 1
+                return isCurrent
+            }
+            if isCurrent { body() }
+        }
+    }
+
+    /// The provider begins before this returns. Its answer takes its turn like any other work.
+    private func start(_ call: ProviderCall) {
+        let answer = providers.start(miniAppId: miniAppId, method: call.method, arguments: call.arguments)
+        Task.detached { [inbox, status] in
+            let text = try? await answer()
+            if case .terminated = inbox.yield(.answer(call, text: text)) {
+                status.withLock { $0.counters.staleProviderAnswers += 1 }
             }
         }
     }

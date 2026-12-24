@@ -37,16 +37,21 @@ public final class BridgedPortals {
     }
 
     /// Inspects the package and starts the Portal's host runtime, so that a guest loads
-    /// only once its host is ready. Then it opens the app as `PortalWeb.open` does. A
-    /// refusal also ends the runtime.
+    /// only once its host is ready. The shared kernel checks the whole manifest on the
+    /// way (SPEC §7). Then it opens the app as `PortalWeb.open` does. A refusal also ends
+    /// the runtime.
+    ///
+    /// `providers` are the capabilities this Portal's host has. The scopes of
+    /// `configuration` say what the mini app may use of them.
     public func open(
         _ registration: MiniAppRegistration, _ configuration: HostConfiguration,
+        providers: HostProviders = HostProviders(),
         handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
     ) async throws(Refusal) -> BridgedPortal {
         guard let script = GuestScripts.load() else { throw .bridgeUnsupported }
         let app = try await web.inspect(registration)
-        let host = RuntimeHost(config: Self.kernelConfig(app, configuration))
-        guard await host.start(engine) else { throw .hostRuntimeFailed }
+        let host = RuntimeHost(app.identity.id, config: Self.kernelConfig(app, configuration), providers: providers)
+        if let refusal = await host.start(engine) { throw refusal }
         let channel = GuestChannel(host: host, startScript: script)
         host.channel = channel
         do throws(Refusal) {
@@ -135,8 +140,10 @@ public final class BridgedPortal {
 /// queue, so everything here is handed over to the main thread and nothing waits.
 @MainActor
 private final class RuntimeHost: GuestHost, PortalHostListener {
+    private let miniAppId: String
     private let config: String
-    private var starting: CheckedContinuation<Bool, Never>?
+    private let providers: HostProviders
+    private var starting: CheckedContinuation<Refusal?, Never>?
 
     /// Nil only until `start`.
     private(set) var runtime: PortalHostRuntime!
@@ -144,22 +151,26 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
     weak var channel: GuestChannel?
     weak var portal: Portal?
 
-    init(config: String) { self.config = config }
+    init(_ miniAppId: String, config: String, providers: HostProviders) {
+        self.miniAppId = miniAppId
+        self.config = config
+        self.providers = providers
+    }
 
-    /// Whether the runtime has taken its configuration. Called once.
-    func start(_ engine: MoonpoolHostEngine) async -> Bool {
+    /// Returns why the runtime did not take its configuration, or nil if it did. Called once.
+    func start(_ engine: MoonpoolHostEngine) async -> Refusal? {
         await withCheckedContinuation { continuation in
             starting = continuation
             do {
                 runtime = try engine.createPortalRuntime(listener: self)
             } catch {
-                answer(false)
+                answer(.hostRuntimeFailed)
             }
         }
     }
 
-    private func answer(_ isReady: Bool) {
-        starting?.resume(returning: isReady)
+    private func answer(_ refusal: Refusal?) {
+        starting?.resume(returning: refusal)
         starting = nil
     }
 
@@ -180,11 +191,11 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
 
     nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didLoad loadCheck: String) {
         // Throws only if the runtime has retired meanwhile, which `didRetire` reports.
-        try? runtime.configure(config: config)
+        try? runtime.configure(config: config, miniAppId: miniAppId, providers: providers)
     }
 
     nonisolated func portalHostRuntimeDidConfigure(_ runtime: PortalHostRuntime) {
-        onMain { $0.answer(true) }
+        onMain { $0.answer(nil) }
     }
 
     nonisolated func portalHostRuntime(
@@ -196,7 +207,7 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
     nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didRetire cause: PortalHostRuntime.RetireCause) {
         onMain {
             $0.hasEnded = true
-            $0.answer(false)
+            $0.answer(cause == .manifestInvalid ? .manifestInvalid : .hostRuntimeFailed)
             // Nothing happens if the Portal ended first and retired its runtime.
             $0.portal?.fail(.hostRuntimeFailed)
         }

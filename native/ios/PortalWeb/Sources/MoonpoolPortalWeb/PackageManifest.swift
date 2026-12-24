@@ -6,8 +6,8 @@ import JavaScriptCore
 ///
 /// JavaScriptCore's `JSON.parse` reads the text. The host runtime parses the
 /// manifest with the same function, so both see the same values, including the
-/// last of duplicate names. The kernel's manifest parser still has to validate the
-/// whole manifest before the guest loads (T43).
+/// last of duplicate names. The kernel's manifest parser checks the whole manifest
+/// while the host runtime is configured, which is before the guest loads.
 public struct PackageManifest: Sendable {
     public let id: String
     public let entry: String

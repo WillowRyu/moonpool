@@ -9,27 +9,51 @@ const vectors = JSON.parse(await read('../android/reference-app/src/main/assets/
 const documents = JSON.parse(
   await read('../android/reference-app/src/main/assets/t36-documents.json'),
 );
+// T43 answers the requests of T42, and refuses the manifests that T38 and T39 refuse.
+const providerVectors = JSON.parse(
+  await read('../android/bridge-app/src/main/assets/t42-vectors.json'),
+);
+const manifests = (
+  await Promise.all(
+    [
+      '../android/loader-app/src/main/assets/t38-vectors.json',
+      './LoaderApp/Fixtures/t39-vectors.json',
+    ].map(read),
+  )
+).flatMap((text) => JSON.parse(text).manifests);
 const adapterSource = await read(
   './Sources/MoonpoolHostRuntime/Resources/moonpool/host-adapter.js',
 );
 const hostSource = await read('../../native-runtime/dist/host/host.js');
 
-/** Stands in for the Swift block that configure receives as its sink. */
-function fakeSink() {
+/** Stands in for the two Swift blocks that configure receives. */
+function fakeSwift() {
   const calls = [];
   const generations = [];
+  const asked = [];
+  /** The ids of the answers and the methods of the provider calls, in the order Swift got them. */
+  const order = [];
   const waiting = new Set();
   const sink = (documentGeneration, text) => {
     generations.push(documentGeneration);
     calls.push(text);
+    order.push(text === undefined ? null : JSON.parse(text).id);
     for (const check of waiting) {
       check();
     }
   };
+  const ask = (documentGeneration, call, method, args) => {
+    // JavaScriptCore turns an array into one of Swift's own at once.
+    asked.push({ documentGeneration, call, method, arguments: [...args] });
+    order.push(method);
+  };
   return {
     sink,
+    ask,
     calls,
     generations,
+    asked,
+    order,
     until(count) {
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
@@ -58,17 +82,19 @@ function loadRuntime(host = hostSource) {
   const realm = vm.createContext({});
   vm.runInContext(adapterSource, realm);
   vm.runInContext(host, realm);
-  return { realm, adapter: realm.__moonpoolIosHost, out: fakeSink() };
+  return { realm, adapter: realm.__moonpoolIosHost, out: fakeSwift() };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 const state = (adapter) => JSON.parse(adapter.state());
 const expected = (list) => list.flatMap((vector) => vector.outputs);
-const configure = (runtime, key) =>
-  runtime.adapter.configure(JSON.stringify(vectors.configs[key]), runtime.out.sink);
+const configureWith = ({ adapter, out }, config, providers = []) =>
+  adapter.configure(config, JSON.stringify(providers), out.sink, out.ask);
+const configure = (runtime, key, providers) =>
+  configureWith(runtime, JSON.stringify(vectors.configs[key]), providers);
 /** Configures the runtime and admits its first document. */
-function start(runtime, key) {
-  assert.equal(configure(runtime, key), 'configured');
+function start(runtime, key, providers) {
+  assert.equal(configure(runtime, key, providers), 'configured');
   assert.equal(runtime.adapter.admitDocument('1'), 'admitted');
 }
 const frame = (generation, id, method, params) =>
@@ -151,16 +177,17 @@ test('I06: a configured runtime without a document serves no text', async () => 
 });
 
 test('I07: a configuration the kernel cannot use fails and retires the runtime', async () => {
-  const { adapter, out } = loadRuntime();
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
 
   assert.throws(
-    () => adapter.configure(JSON.stringify(documents.otherProfile), out.sink),
+    () => configureWith(runtime, JSON.stringify(documents.otherProfile)),
     named('TypeError', /document binding does not match/u),
   );
   assert.equal(state(adapter).phase, 'retired');
   assert.equal(adapter.admitDocument('1'), 'retired');
   assert.equal(adapter.receive('1', vectors.a[0].input), 'retired');
-  assert.throws(() => configure({ adapter, out }, 'a'), named('Error', /retired/u));
+  assert.throws(() => configure(runtime, 'a'), named('Error', /retired/u));
   await settle();
   assert.deepEqual(out.calls, []);
 });
@@ -179,14 +206,17 @@ test('an invalid document generation retires the runtime', () => {
   }
 });
 
-test('I07: configuration without a native sink function retires the runtime', () => {
-  const { adapter } = loadRuntime();
+test('I07: configuration without both native functions retires the runtime', () => {
+  const config = JSON.stringify(vectors.configs.a);
+  for (const functions of [['sink', () => {}], [() => {}, 'ask'], [() => {}]]) {
+    const { adapter } = loadRuntime();
 
-  assert.throws(
-    () => adapter.configure(JSON.stringify(vectors.configs.a), 'sink'),
-    named('TypeError', /native sink/u),
-  );
-  assert.equal(state(adapter).phase, 'retired');
+    assert.throws(
+      () => adapter.configure(config, '[]', ...functions),
+      named('TypeError', /two native functions/u),
+    );
+    assert.equal(state(adapter).phase, 'retired');
+  }
 });
 
 test('configuration is accepted once', () => {
@@ -297,6 +327,7 @@ test('I13: a document is no longer active when its endpoint closes, and then the
   const steps = [];
   const bindings = [];
   realm.MoonpoolNativeHost = {
+    ...host,
     createNativeHostEndpoint(config, binding) {
       const generation = binding.documentGeneration;
       const endpoint = host.createNativeHostEndpoint(config, binding);
@@ -436,6 +467,8 @@ test('host text that Swift cannot hold exactly retires the runtime instead', asy
   // A stand-in host bundle whose endpoint sends an unpaired surrogate.
   const host = `globalThis.MoonpoolNativeHost = {
     NATIVE_PROTOCOL_VERSION: '0.2',
+    parseNativeHostConfig: JSON.parse,
+    createNativeProviders: () => ({}),
     createNativeHostEndpoint(config, binding) {
       return {
         receiveVerifiedText() { binding.sendText('{"x":"\\ud800"}'); },
@@ -497,12 +530,210 @@ test('the adapter global cannot be replaced by later scripts', () => {
   assert.equal(Object.isFrozen(adapter), true);
 });
 
-test('the native sink is not reachable from the global object', () => {
+test('the native functions are not reachable from the global object', () => {
   const runtime = loadRuntime();
   configure(runtime, 'a');
 
   const globals = Object.getOwnPropertyNames(runtime.realm);
   for (const name of globals) {
     assert.notEqual(runtime.realm[name], runtime.out.sink, `global ${name} exposes the sink`);
+    assert.notEqual(runtime.realm[name], runtime.out.ask, `global ${name} exposes the providers`);
   }
+});
+
+test('IP02: a manifest that breaks any SPEC §7 rule is told apart and retires the runtime', () => {
+  const { manifest, ...host } = vectors.configs.a;
+  const broken = [
+    ...manifests.filter(({ valid, field }) => !valid && field !== 'json').map(({ text }) => text),
+    ...[
+      { name: '' },
+      { name: 'n'.repeat(41) },
+      { version: '1.0' },
+      { protocolVersion: 0.2 },
+      { permissions: 'storage' },
+      { permissions: ['storage', 'camera'] },
+      { permissions: ['portal'] },
+      { permissions: undefined },
+    ].map((change) => JSON.stringify({ ...manifest, ...change })),
+  ];
+  assert.ok(broken.length > 30);
+  for (const text of broken) {
+    const runtime = loadRuntime();
+    const config = `${JSON.stringify(host).slice(0, -1)},"manifest":${text}}`;
+
+    assert.equal(configureWith(runtime, config), 'invalid manifest', text);
+    assert.equal(state(runtime.adapter).phase, 'retired');
+    assert.equal(runtime.adapter.admitDocument('1'), 'retired');
+    assert.deepEqual(runtime.out.calls, []);
+  }
+});
+
+test('an unknown provider name retires the runtime before any document', () => {
+  const runtime = loadRuntime();
+
+  assert.throws(
+    () => configure(runtime, 'b', ['storage', 'camera']),
+    named('TypeError', /unknown native provider/u),
+  );
+  assert.equal(state(runtime.adapter).phase, 'retired');
+});
+
+test('IP04/IP05: requests lead to exactly the provider calls and host texts of the vectors', async () => {
+  const { host, profile, portals } = providerVectors;
+  for (const { about, app, grantedScopes, providers, exchanges } of portals) {
+    const runtime = loadRuntime();
+    const { adapter, out } = runtime;
+    const manifest = JSON.parse(
+      await read(`../android/bridge-app/src/main/assets/moonpool-apps/${app}/moonpool.json`),
+    );
+    const config = JSON.stringify({ ...host, manifest, grantedScopes });
+    assert.equal(configureWith(runtime, config, providers), 'configured');
+    assert.equal(adapter.admitDocument('1'), 'admitted');
+
+    // Like the sample host, this one keeps a value as the text it came in.
+    const stored = new Map();
+    const provide = {
+      'profile.get': () => JSON.stringify(profile),
+      'storage.get': (key) => stored.get(key) ?? 'null',
+      'storage.set': (key, value) => stored.set(key, value) && '',
+      'storage.delete': (key) => String(stored.delete(key)),
+    };
+    for (const { case: name, input, call, output } of exchanges) {
+      const texts = out.calls.length;
+      const calls = out.asked.length;
+      assert.equal(adapter.receive('1', input), 'delivered');
+      const made = out.asked.slice(calls);
+      for (const { documentGeneration, call: id, method, arguments: args } of made) {
+        adapter.answerCall(documentGeneration, id, provide[method](...args));
+      }
+      await settle();
+      const at = `${about}: ${name}`;
+      const heard = made.map(({ method, arguments: args }) => [method, ...args]);
+      assert.deepEqual(heard, call === undefined ? [] : [call], at);
+      assert.deepEqual(out.calls.slice(texts), output === undefined ? [] : [output], at);
+    }
+    assert.equal(state(adapter).diagnostics, 0);
+  }
+});
+
+test('IP04: a provider call names its document and its own id, and its answer becomes the reply', async () => {
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  start(runtime, 'b', ['storage']);
+  adapter.receive('1', initialize('1'));
+  // `JSON.stringify` would drop the sign of the zero.
+  adapter.receive(
+    '1',
+    frame('1', 2, 'storage.set', { key: 'k \ud800', value: { zero: 'Z', a: [null] } }).replace(
+      '"Z"',
+      '-0',
+    ),
+  );
+  adapter.receive('1', frame('1', 3, 'storage.get', { key: 'k' }));
+  adapter.receive('1', frame('1', 4, 'portal.ping'));
+  adapter.receive('1', frame('1', 5, 'storage.delete', { key: 'k' }));
+
+  assert.deepEqual(out.asked, [
+    {
+      documentGeneration: '1',
+      call: '1',
+      method: 'storage.set',
+      arguments: ['k \ud800', '{"zero":-0,"a":[null]}'],
+    },
+    { documentGeneration: '1', call: '2', method: 'storage.get', arguments: ['k'] },
+    { documentGeneration: '1', call: '3', method: 'storage.delete', arguments: ['k'] },
+  ]);
+  // Swift sees calls and host text in the kernel's order.
+  assert.deepEqual(out.order, [1, 'storage.set', 'storage.get', 4, 'storage.delete']);
+
+  // The answers may come in any order. The text of a write is not used.
+  assert.equal(adapter.answerCall('1', '2', '{"half":"\\ud800","zero":-0}'), 'answered');
+  assert.equal(adapter.answerCall('1', '3', ''), 'answered');
+  assert.equal(adapter.answerCall('1', '1', ''), 'answered');
+  assert.deepEqual((await out.until(5)).slice(2), [
+    '{"jsonrpc":"2.0","id":3,"result":{"value":{"half":"\\ud800","zero":-0}},"documentGeneration":"1"}',
+    '{"jsonrpc":"2.0","id":5,"result":{},"documentGeneration":"1"}',
+    '{"jsonrpc":"2.0","id":2,"result":{},"documentGeneration":"1"}',
+  ]);
+  assert.equal(state(adapter).diagnostics, 0);
+});
+
+test('IP06: a failed call and an unusable answer give one fixed error and one diagnostic each', async () => {
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  start(runtime, 'b', ['storage']);
+  adapter.receive('1', initialize('1'));
+  const failures = [
+    ['storage.get', { key: 'k' }],
+    ['storage.get', { key: 'k' }, '{private'],
+    ['storage.get', { key: 'k' }, '1e400'],
+    ['storage.set', { key: 'k', value: 1 }],
+    ['storage.delete', { key: 'k' }],
+  ];
+  for (const [index, [method, params, ...answer]] of failures.entries()) {
+    const id = index + 2;
+    adapter.receive('1', frame('1', id, method, params));
+    assert.equal(adapter.answerCall('1', String(index + 1), ...answer), 'answered');
+    const reply = (await out.until(id)).at(-1);
+    assert.deepEqual(JSON.parse(reply), {
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32603, message: `${method} failed inside the host` },
+      documentGeneration: '1',
+    });
+    await settle();
+    assert.equal(state(adapter).diagnostics, index + 1);
+  }
+});
+
+test('IP07: the end of a document forgets its calls, and an id is never used again', async () => {
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  start(runtime, 'b', ['storage']);
+  adapter.receive('1', initialize('1'));
+  adapter.receive('1', frame('1', 2, 'storage.get', { key: 'old' }));
+  adapter.admitDocument('2');
+  adapter.receive('2', initialize('2'));
+  adapter.receive('2', frame('2', 2, 'storage.get', { key: 'new' }));
+
+  assert.deepEqual(
+    out.asked.map(({ documentGeneration, call }) => [documentGeneration, call]),
+    [
+      ['1', '1'],
+      ['2', '2'],
+    ],
+  );
+  assert.equal(adapter.answerCall('1', '1', '"old"'), 'stale');
+  // The old call under the new document's name, and a second answer.
+  assert.equal(adapter.answerCall('2', '1', '"old"'), 'unknown');
+  assert.equal(adapter.answerCall('2', '2', '"new"'), 'answered');
+  assert.equal(adapter.answerCall('2', '2', '"again"'), 'unknown');
+  const replies = await out.until(3);
+  await settle();
+  assert.equal(out.calls.length, 3);
+  assert.deepEqual(JSON.parse(replies[2]).result, { value: 'new' });
+  assert.equal(state(adapter).diagnostics, 0);
+
+  adapter.receive('2', frame('2', 3, 'storage.get', { key: 'pending' }));
+  adapter.retire();
+  assert.equal(adapter.answerCall('2', '3', '1'), 'retired');
+  await settle();
+  assert.equal(out.calls.length, 3);
+});
+
+test('IP08: every UTF-16 code unit leaves unchanged in a call and comes back in its answer', async () => {
+  const everyUnit = Array.from({ length: 65536 }, (_, unit) => String.fromCharCode(unit)).join('');
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  start(runtime, 'b', ['storage']);
+  adapter.receive('1', initialize('1'));
+  adapter.receive('1', frame('1', 2, 'storage.set', { key: everyUnit, value: everyUnit }));
+  const [{ call, arguments: args }] = out.asked;
+  assert.deepEqual([args[0], JSON.parse(args[1])], [everyUnit, everyUnit]);
+  // Swift takes a value as a string of its own, which cannot hold half of a surrogate pair.
+  assert.equal(args[1].isWellFormed(), true);
+  adapter.answerCall('1', call, '');
+  adapter.receive('1', frame('1', 3, 'storage.get', { key: 'k' }));
+  adapter.answerCall('1', '2', args[1]);
+  assert.equal(JSON.parse((await out.until(3)).at(-1)).result.value, everyUnit);
 });
