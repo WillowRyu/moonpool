@@ -29,8 +29,8 @@ MIGRATION_ENGINES = {'android': 'JavaScriptSandbox', 'ios': 'JavaScriptCore'}
 OWNER_LIFETIME_CASE = 'c11-volatile-owner-lifetime'
 
 
-def cookie_profile():
-    vectors = profile_vectors()
+def cookie_profile(vectors=None):
+    vectors = vectors or profile_vectors()
     return {'id': vectors['profile'], 'psl': vectors['psl']}
 
 
@@ -303,11 +303,28 @@ def measurements(report, cases=CASES):
     return found
 
 
+def sources_of(metadata, platform):
+    """The scenarios and the cookie corpus that a report was collected with: the present ones or those of an archive."""
+    if metadata['sources'] == source_fingerprints(platform):
+        return CASES, profile_vectors()
+    for path in sorted((ROOT / 'results').glob('*-broker-sources.zip')):
+        with ZipFile(path) as archive:
+            try:
+                expected = source_fingerprints(platform, archive=archive)
+            except KeyError:
+                continue
+            if metadata['sources'] == expected:
+                return [json.loads(archive.read(source.relative_to(REPOSITORY).as_posix()))
+                        for source in (ROOT / 'cases.json', PROFILE_ROOT / 'vectors.json')]
+    raise AssertionError('source fingerprints differ')
+
+
 def integrity(report):
     metadata = report['build']
     platform = report['platform']
     assert platform in {'android', 'ios'}, 'unknown platform'
-    profile = cookie_profile()
+    scenarios, vectors = sources_of(metadata, platform)
+    profile = cookie_profile(vectors)
     assert metadata['cookieProfile'] == profile, 'different cookie profile'
     assert report['pslSha256'] == profile['psl']['sha256'], 'different PSL loaded by probe'
     assert report['installedArtifactSha256'] == metadata['artifactSha256']
@@ -316,17 +333,7 @@ def integrity(report):
         assert isinstance(script, str) and re.fullmatch('[0-9a-f]{64}', script) and report.get('migrationSha256') == script, (
             'missing or different migration script loaded by probe'
         )
-    if metadata['sources'] == source_fingerprints(platform):
-        return CASES
-    for path in sorted((ROOT / 'results').glob('*-broker-sources.zip')):
-        with ZipFile(path) as archive:
-            try:
-                expected = source_fingerprints(platform, archive=archive)
-            except KeyError:
-                continue
-            if metadata['sources'] == expected:
-                return json.loads(archive.read((ROOT / 'cases.json').relative_to(REPOSITORY).as_posix()))
-    raise AssertionError('source fingerprints differ')
+    return scenarios, vectors['cases']
 
 
 if __name__ == '__main__':
@@ -339,7 +346,6 @@ if __name__ == '__main__':
     loaded = {path.stem: json.loads(path.read_text()) for path in arguments.reports}
     if arguments.owner_restart and len(loaded) != 2:
         parser.error('--owner-restart expects two distinct reports')
-    cases = expand_repetitions(profile_vectors()['cases'])
     summary = {}
     scenario_sets = {}
     raw_receipts = None
@@ -351,9 +357,9 @@ if __name__ == '__main__':
             assert report['requests'] == [row for row in raw_receipts if row['run'] == report['run']], (
                 f'{name}: report rows differ from the independent receipt log'
             )
-        scenarios = integrity(report)
+        scenarios, corpus = integrity(report)
         scenario_sets[name] = scenarios
-        assert verify_corpus(cases, report['profileObservations']) == 0, f'{name}: C04 corpus failed'
+        assert verify_corpus(expand_repetitions(corpus), report['profileObservations']) == 0, f'{name}: C04 corpus failed'
         print(f'{name}: {verify(report, scenarios)} checks')
         states = classify(report, scenarios)
         summary[name] = {'failed': {key: item['problems'] for key, item in states.items() if item['state'] == 'fail'},

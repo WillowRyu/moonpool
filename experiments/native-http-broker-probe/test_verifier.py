@@ -220,7 +220,7 @@ class VerifierTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'migration script'):
             integrity(report)
         report['migrationSha256'] = report['build']['migrationSha256']
-        self.assertEqual(integrity(report), CASES)
+        self.assertEqual(integrity(report)[0], CASES)
 
     def test_volatile_owner_lifetime_requires_the_recorded_persistent_class(self):
         case = 'c11-volatile-owner-lifetime'
