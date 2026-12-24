@@ -1,4 +1,4 @@
-"""Check the c04-1 vectors against the reference parser, its Swift port or the retained Android broker.
+"""Check the c04-2 vectors against the reference parser, its Swift port or the retained Android broker.
 
 Several --subject options run each subject in turn. The Java reference and its Swift port must then also
 produce identical observations, including on seeded generated cases that have no expected values.
@@ -187,8 +187,10 @@ GENERATED_FAMILIES = (
     ('127.0.0.1',),
     ('[::1]',),
     ('a.github.io.', 'b.github.io.', 'co.uk.', 'shop.co.uk.'),
+    ('review.asia-northeast3.run.app', 'shop.asia-northeast3.run.app', 'asia-northeast3.run.app', 'run.app'),
+    ('www.city.kawasaki.jp', 'city.kawasaki.jp', 'shop.other.kawasaki.jp', 'kawasaki.jp'),
 )
-GENERATED_FAMILY_WEIGHTS = (6, 1, 1, 1, 1, 1, 1, 1)
+GENERATED_FAMILY_WEIGHTS = (6, 1, 1, 1, 1, 1, 1, 1, 1, 1)
 GENERATED_PATHS = ('/', '/x', '/x/y', '/x/y/z', '', '/x/', '/xq', '/a%2Fb/c', '/a/b/c')
 GENERATED_PATH_WEIGHTS = (6, 6, 6, 2, 1, 1, 1, 1, 1)
 GENERATED_NAMES = ('a', 'b', 'sid', 'A', ' a ', '__Secure-a', '__secure-a', '__Host-a', '__host-a', '__HOST-a', '')
@@ -199,6 +201,7 @@ GENERATED_ATTRIBUTES = (
     'Path=/', 'Path=/x', 'Path=/x/y', 'Path=x', 'Path=', ' path = /x ', 'Domain=example.com',
     'Domain=.example.com', 'Domain=EXAMPLE.com', 'Domain=api.example.com', 'Domain=co.uk', 'Domain=www.ck',
     'Domain=127.0.0.1', 'Domain=[::1]', 'Domain=', 'Domain=.', 'Domain=github.io.', 'Domain=co.uk.',
+    'Domain=run.app', 'Domain=asia-northeast3.run.app', 'Domain=kawasaki.jp', 'Domain=city.kawasaki.jp',
     'Domain=' + 'x' * 1025, 'Secure', 'HttpOnly', 'SameSite=None',
     'SameSite=lax', 'SameSite=Strict', 'SameSite=bogus', 'Max-Age=0', 'Max-Age=60', 'Max-Age=-1',
     'Max-Age=abc', 'Max-Age=+5', 'Max-Age=999999999999999999999', 'Expires=Wed, 11 Nov 2026 00:01:00 GMT',
@@ -346,11 +349,11 @@ def main():
     args = parser.parse_args()
     try:
         profile = json.loads((ROOT / 'vectors.json').read_text(encoding='utf-8'))
-        if profile['profile'] != 'c04-1':
-            raise ValueError('the baseline verifier expects profile c04-1')
+        if profile['profile'] != 'c04-2':
+            raise ValueError('the baseline verifier expects profile c04-2')
         psl = profile['psl']
         if hashlib.sha256(args.psl.read_bytes()).hexdigest() != psl['sha256']:
-            raise ValueError('PSL SHA-256 differs from the c04-1 snapshot')
+            raise ValueError('PSL SHA-256 differs from the c04-2 snapshot')
         cases = expand_repetitions(profile['cases'])
         ids = [case['id'] for case in cases]
         if len(ids) != len(set(ids)):

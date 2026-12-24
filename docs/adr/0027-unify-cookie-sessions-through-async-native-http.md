@@ -154,6 +154,15 @@ For an IP request host, a nonempty `Domain` must match the request IP exactly. S
 host-only. The IP scope and stored flag then agree whether the server omits `Domain` or supplies that IP.
 [C04 domain rules](../native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
 
+## Proposed comparison with the suffix of the request host — 2026-12-24
+
+Waits for the maintainer. The accepted rule asks whether the `Domain` is itself a public suffix. A name above
+one is not: `run.app` has no rule in the pinned list, but `*.run.app` has one, and so the hosts below
+`asia-northeast3.run.app` belong to different customers. One approved service could give another a session
+cookie of its choice. Profile `c04-2` compares the `Domain` with the public suffix of the request host, as
+Chromium and Firefox do. This concerns SPEC §9.
+[C04 domain rules](../native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
+
 ## Accepted canonical request hosts — 2026-11-13
 
 A review of the reference parsers found that hosts outside the canonical form reach the jar as DNS names.

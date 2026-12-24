@@ -176,7 +176,8 @@ Cancellation and pending-work behavior belong to T31.
 Use the frozen `c04-1` behavior and one conformance corpus for parsing,
 domain/public-suffix data, replacement, matching and expiry. The C04 profile
 defines the accepted rules and names the exact snapshot. RFC 6265 and
-6265bis-22 inform the design. [C04 profile](native-cookie-c04-profile.md)
+6265bis-22 inform the design. `c04-2` changes one rule about `Domain` and
+waits for the maintainer. [C04 profile](native-cookie-c04-profile.md)
 
 Under D2-A, both SDKs bundle the same verified PSL source, including ICANN
 and PRIVATE rules. New revisions ship through SDK releases on both platforms.

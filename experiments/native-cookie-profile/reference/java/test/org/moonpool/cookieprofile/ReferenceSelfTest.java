@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 /**
  * Checks the reference parser's building blocks against independent sources: RFC 3492 samples,
- * the JDK's IDN and java.time, and the retained brokers' split regex. The c04-1 corpus covers
+ * the JDK's IDN and java.time, and the retained brokers' split regex. The c04-2 corpus covers
  * the cookie rules themselves.
  */
 final class ReferenceSelfTest {
@@ -113,8 +113,8 @@ final class ReferenceSelfTest {
 
     private static void publicSuffixes(byte[] pinned) throws Exception {
         PublicSuffixList list = PublicSuffixList.parse(pinned);
-        expect(6951, list.icannRules(), "ICANN rule count in c04-1");
-        expect(3463, list.privateRules(), "PRIVATE rule count in c04-1");
+        expect(6951, list.icannRules(), "ICANN rule count in c04-2");
+        expect(3463, list.privateRules(), "PRIVATE rule count in c04-2");
 
         // The SDKs convert with their own encoder. Here the JDK's IDNA2003 conversion must agree on every Unicode
         // label. Its Unicode 3.2 tables reject newer scripts unless unassigned code points are allowed.
@@ -153,6 +153,8 @@ final class ReferenceSelfTest {
             {"foo.ck", "foo.ck"}, {"shop.foo.ck", "foo.ck"}, {"www.ck", "ck"}, {"shop.www.ck", "ck"},
             {"test", "test"}, {"shop.test", "test"}, {"github.io", "github.io"}, {"shop.github.io", "github.io"},
             {"xn--55qx5d.cn", "xn--55qx5d.cn"}, {"abyme.dev", "abyme.dev"},
+            {"run.app", "app"}, {"shop.asia-northeast3.run.app", "asia-northeast3.run.app"},
+            {"www.city.kawasaki.jp", "kawasaki.jp"},
             // The PSL format ignores one trailing dot, and the result keeps it. Other empty labels fail closed.
             {"github.io.", "github.io."}, {"a.github.io.", "github.io."}, {"co.uk.", "co.uk."},
             {"example.com.", "com."}, {"github.io..", "github.io.."}, {".github.io", ".github.io"},

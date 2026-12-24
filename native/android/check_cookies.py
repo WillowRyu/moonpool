@@ -2,11 +2,11 @@
 
 Compiles the jar of native-http with the Kotlin compiler of Android Studio and replays
 
-- the corpus of the accepted cookie profile c04-1 and a few deletions, with their expected results,
+- the corpus of the cookie profile c04-2 and a few deletions, with their expected results,
 - seeded generated cases, and
-- every name that the Public Suffix List has a rule for, with its parents and a child.
+- every name that the Public Suffix List has a rule for, with its parents and a child, as a host and as a Domain.
 
-The last two have no expected results: the frozen Java reference of experiments/native-cookie-profile
+The last two have no expected results: the Java reference of experiments/native-cookie-profile
 must do the same in every step. The bridge app replays the first group again on Android.
 """
 from datetime import datetime
@@ -130,7 +130,7 @@ def odd_cases(count, seed):
 
 
 def suffix_cases():
-    """One Domain attribute for each name that a rule could decide on, set by a host below it."""
+    """Each name that a rule could decide on, and a host below it, try to set a cookie for it and all names above."""
     names = set()
     for line in LIST.read_text(encoding='utf-8').splitlines():
         if not line.strip() or line.startswith('//'):
@@ -140,8 +140,13 @@ def suffix_cases():
         names |= {'.'.join(labels[index:]) for index in range(len(labels))} | {'.'.join(['c', *labels])}
     names = sorted(names)
     for start in range(0, len(names), 50):
-        steps = [{'op': 'receive', 'url': f'https://h.{name}/', 'fields': [f'a=1; Domain={name}']}
-                 for name in names[start:start + 50]]
+        steps = []
+        for name in names[start:start + 50]:
+            labels = name.split('.')
+            above = ['.'.join(labels[index:]) for index in range(len(labels))]
+            for host in (name, f'h.{name}'):
+                steps.append({'op': 'receive', 'url': f'https://{host}/',
+                              'fields': [f'a{len(steps)}-{index}=1; Domain={domain}' for index, domain in enumerate(above)]})
         yield {'id': f'S{start:05d}', 'steps': [*steps, {'op': 'jar'}]}
 
 
@@ -187,8 +192,8 @@ def main():
     reference, _ = check.run_reference(compared, LIST, profile['psl']['sha256'])
     differences = check.compare({'reference': reference, 'kotlin': results[len(cases):]})
     print('\n'.join(differences[:10]))
-    names = sum(len(case['steps']) - 1 for case in suffixes)
-    print(f'{len(generated)} generated cases and {names} names of the Public Suffix List compared with the '
+    domains = sum(len(step.get('fields', [])) for case in suffixes for step in case['steps'])
+    print(f'{len(generated)} generated cases and {domains} domains from the Public Suffix List compared with the '
           f'reference, {len(differences)} differences')
     return 1 if failed or differences else 0
 

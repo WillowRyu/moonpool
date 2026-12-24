@@ -4,7 +4,7 @@ import Foundation
 
 /// The Swift port's building blocks against sources independent of it: RFC 3492 samples, Foundation's Gregorian
 /// calendar and an NSRegularExpression with Java's ASCII whitespace class. check.py compares the PSL rules digest
-/// with the Java reference's, and the c04-1 corpus covers the cookie rules themselves.
+/// with the Java reference's, and the c04-2 corpus covers the cookie rules themselves.
 final class SelfTest {
     private var checks = 0
     private var failures: [String] = []
@@ -89,8 +89,8 @@ final class SelfTest {
 
     private func publicSuffixes(_ pinned: [UInt8]) throws {
         let list = try PublicSuffixList.parse(pinned)
-        expect(6951, list.icannRules, "ICANN rule count in c04-1")
-        expect(3463, list.privateRules, "PRIVATE rule count in c04-1")
+        expect(6951, list.icannRules, "ICANN rule count in c04-2")
+        expect(3463, list.privateRules, "PRIVATE rule count in c04-2")
 
         // Apple platforms have no IDNA API. The digest below must match the Java reference, which checks
         // every Unicode label against java.net.IDN.
@@ -105,6 +105,8 @@ final class SelfTest {
             ("foo.ck", "foo.ck"), ("shop.foo.ck", "foo.ck"), ("www.ck", "ck"), ("shop.www.ck", "ck"),
             ("test", "test"), ("shop.test", "test"), ("github.io", "github.io"), ("shop.github.io", "github.io"),
             ("xn--55qx5d.cn", "xn--55qx5d.cn"), ("abyme.dev", "abyme.dev"),
+            ("run.app", "app"), ("shop.asia-northeast3.run.app", "asia-northeast3.run.app"),
+            ("www.city.kawasaki.jp", "kawasaki.jp"),
             // The PSL format ignores one trailing dot, and the result keeps it. Other empty labels fail closed.
             ("github.io.", "github.io."), ("a.github.io.", "github.io."), ("co.uk.", "co.uk."),
             ("example.com.", "com."), ("github.io..", "github.io.."), (".github.io", ".github.io"),

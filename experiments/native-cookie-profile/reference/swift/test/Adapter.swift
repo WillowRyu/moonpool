@@ -3,7 +3,7 @@ import Foundation
 import CookieProfile
 #endif
 
-/// Feeds c04-1 fixture steps to the Swift port, as ReferenceAdapter does for Java. It reads the request URL,
+/// Feeds c04-2 fixture steps to the Swift port, as ReferenceAdapter does for Java. It reads the request URL,
 /// supplies the clock and translates results to JSON. Expected values stay in check.py.
 enum Adapter {
     private struct InvalidInput: Error, CustomStringConvertible {

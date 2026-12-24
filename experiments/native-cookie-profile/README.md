@@ -1,10 +1,11 @@
 # C04 cookie profile tests
 
-The `c04-1` JSON corpus covers all 74 profile rows as 109 independent cases.
-Seven cases came from the [2026-11-13 review](#review-fixes).
+The `c04-2` JSON corpus covers all 75 profile rows as 113 independent cases.
+Seven cases came from the [2026-11-13 review](#review-fixes), and four with
+[`c04-2`](#c04-2-the-suffix-of-the-request-host), which waits for the maintainer.
 Alternatives have letter suffixes and start with a fresh app jar. Expected
-results come from the frozen profile.
-[Profile and cases](../../docs/native-cookie-c04-profile.md#4-expected-vectors-for-c04-1),
+results come from the profile.
+[Profile and cases](../../docs/native-cookie-c04-profile.md#4-expected-vectors),
 [JSON corpus](vectors.json)
 
 ## Run the tests
@@ -33,8 +34,8 @@ Run this isolated experiment separately from `pnpm run check`.
 
 ## Reference parser
 
-`reference/java/src` is the c04-1 reference for the shared parser in ADR 0027. Android
-and iOS will port it and run this corpus. The [Swift port](#swift-port) is the first. It uses only the JDK. The runner
+`reference/java/src` is the reference for the shared parser in ADR 0027. Android
+and iOS port it and run this corpus. The [Swift port](#swift-port) is the first. It uses only the JDK. The runner
 compiles it with no classpath and `-Xlint:all -Werror`, so a dependency cannot
 slip in. Callers pass the request host, the percent-encoded path and the time
 in epoch seconds. The jar has no clock, I/O or platform cookie API. The broker
@@ -264,6 +265,31 @@ dot. The broker must apply the same check before approval. Both self-tests share
 one table of 7 accepted and 13 refused hosts. All 13 refusals failed on both
 ports before the check, and pass after it. The Java `URI` fixture already rejects
 these hosts, so the corpus cannot carry them, and the self-tests check them instead.
+
+## c04-2: the suffix of the request host
+
+Proposed on 2026-12-24, after the security review of T42. The jar asked only whether
+the `Domain` itself is a public suffix, so `review.asia-northeast3.run.app` could set a
+cookie for `run.app` and with it for the hosts of other owners. D16a to D16d came first.
+D16a to D16c failed on both ports and on the jar of the Android library. All three now
+compare the `Domain` with the suffix of the request host. This concerns SPEC §9.
+[Rule D2](../../docs/native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
+
+With JDK 17.0.15 and Swift 6.4, both ports pass 113 cases and 263 assertions. The
+self-tests pass 597 checks in Java and 105 in Swift, with three new hosts in their table
+of suffixes. The port comparison finds 0 differences over 20,000 generated cases, some of
+them now with hosts below `run.app` and `kawasaki.jp`.
+
+`native/android/check_cookies.py` compares the Kotlin jar with the Java reference. Each
+name that a rule of the list could decide on, and a host below it, try to set a cookie for
+that name and for all names above: 123,358 pairs, 0 differences. The same pairs were
+compared once with a third reading of the list and the wording of Chromium, which asks
+whether the host and the `Domain` have the same registrable domain. It decides all of them
+alike. `c04-1` accepted 11,131 that it rejects. Nine defects planted into the new rule of
+the Kotlin jar were all noticed.
+
+The baseline broker was not run again. The retained T28 reports are verified against the
+corpus in their own source archives.
 
 ## Dependencies
 

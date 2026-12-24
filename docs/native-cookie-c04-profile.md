@@ -10,6 +10,11 @@ regression.
 [C04 tests](../experiments/native-cookie-profile/README.md),
 [C04 conformance plan](native-cookie-http-conformance-plan.md#c04--cookie-syntax-and-attributes)
 
+**Profile `c04-2` was proposed on 2026-12-24 and waits for the maintainer.** It changes
+one sentence of [D2](#d2--domain-attribute-and-public-suffixes-9) and adds row D16. The
+corpus, both reference parsers and the Android library carry it already. The T28 reports
+keep the corpus and the parsers of `c04-1` in their source archives.
+
 **This concerns SPEC §9.** Domain, public-suffix, prefix and `HttpOnly` rules decide
 which service receives a session cookie and what a script can read or plant.
 
@@ -90,6 +95,29 @@ or be its dot-delimited suffix. A cookie with no effective `Domain` is host-only
 For a matching `Domain`, store a domain cookie if its public suffix is shorter
 than the `Domain`. If the `Domain` is itself a public suffix, store the cookie
 as host-only when it equals the request host and reject the line otherwise.
+
+**Proposed on 2026-12-24 for `c04-2`.** Compare the `Domain` with the public suffix of
+the request host, not with its own. Store a domain cookie if the `Domain` is longer than
+that suffix. Otherwise store the cookie as host-only when the `Domain` equals the request
+host, and reject the line when it does not.
+
+A name can lie above a public suffix without being one. The pinned list has the rule
+`*.run.app`, but none for `run.app`. So under `c04-1` a response from
+`review.asia-northeast3.run.app` could set `Domain=run.app`, and
+`shop.asia-northeast3.run.app` received the cookie, though it belongs to somebody else.
+That is the session-fixation path that this rule is to close. With a longer `Path` the
+planted cookie comes before the shop's own, and with `HttpOnly` no mini app sees or
+deletes it. The shop's own cookies do not leak. Found in the security review of T42.
+
+Like `c04-1`, RFC 6265 and 6265bis-22 look only at the `Domain` itself. Browsers do more.
+Chromium takes a domain cookie only if the host and the `Domain` have the same registrable
+domain, and Firefox only if the `Domain` is not above the registrable domain of the host.
+The new sentence decides as they do. A third reading of the list, written for this
+comparison, agrees on 123,358 pairs of a host and a `Domain` that cover every rule.
+`c04-1` accepted 11,131 of them that a browser rejects.
+[RFC 6265 §5.3](https://www.rfc-editor.org/rfc/rfc6265#section-5.3),
+[Chromium, `GetCookieDomainWithString`](https://github.com/chromium/chromium/blob/main/net/cookies/cookie_util.cc),
+[Firefox, `CheckDomain`](https://github.com/mozilla-firefox/firefox/blob/main/netwerk/cookie/CookieValidation.cpp)
 
 Select a host-only cookie only for its exact host. A domain cookie can also
 match subdomains at a dot boundary. The broker sends either kind only to
@@ -298,7 +326,7 @@ Use the same D3-B identity for a cookie carrying `Partitioned`. Within an app's
 jar, a later eligible response with that identity replaces or expires the same
 entry. T53 defines the eviction rules for the jar. [App ownership](native-cookie-http-contract.md#2-authority-ownership-and-request-context)
 
-## 4. Expected vectors for `c04-1`
+## 4. Expected vectors
 
 Unless stated, the response comes from `https://api.example.com/x/y` at
 controlled time `T0 = 2026-11-11T00:00:00Z`. Every named host in a request is an approved HTTPS
@@ -335,6 +363,7 @@ service of the same test app. Cases run against fixture inputs. "Sent" is the
 | D13 | From `shop.abyme.dev`: `a=1; Domain=abyme.dev` | Rejected by the PRIVATE rule added in the pinned commit |
 | D14 | From `a.github.io.`: `sid=1; Domain=github.io.; Path=/`. From `co.uk.`: `a=1; Domain=co.uk.`. From `a.example.com.`: `a=1; Domain=example.com.; Path=/` | First rejected, and nothing is sent to `b.github.io.`. Second host-only at `co.uk.`. Third a domain cookie sent to `b.example.com.` but not to `b.example.com` |
 | D15 | From `shop.xn--55qx5d.cn`: `a=1; Domain=shop.xn--55qx5d.cn; Path=/` | Domain cookie with the A-label domain. Sent to `sub.shop.xn--55qx5d.cn`, not to `other.xn--55qx5d.cn` |
+| D16 (`c04-2`) | From `review.asia-northeast3.run.app`: `sid=1; Domain=run.app; Path=/`. From `www.city.kawasaki.jp`: `a=1; Domain=kawasaki.jp; Path=/`. From `asia-northeast3.run.app`: `a=1; Domain=run.app; Path=/`. From `a.shop.asia-northeast3.run.app`: `a=1; Domain=shop.asia-northeast3.run.app; Path=/` | First three rejected, and nothing is sent to another host. Fourth a domain cookie sent to `b.shop.asia-northeast3.run.app`, not to `review.asia-northeast3.run.app` |
 | I01 | `a=1; Path=/` then `a=2; Domain=api.example.com; Path=/` | Store host-only `a=1` and domain `a=2`. Both are eligible at `api.example.com`. Only `a=2` is eligible at an approved subdomain |
 | I02 | `a=r; Path=/` then `a=p; Path=/x` | Store both. To `/x/q`, send `a=p; a=r` |
 | I03 | I02, then `cookies.get` for `/x/q` | Both, as an array, longer path first |
@@ -415,3 +444,7 @@ for rejected lines to T29.
    The regression checks one cookie through both spellings and refuses a
    different port. Both probes then passed the corpus and 71 broker scenarios.
    [IPv6 registration check](native-cookie-c04-broker-verification.md#ipv6-registration)
+5. For `c04-2` the D16 cases came first and failed in the Java reference, its Swift
+   port and the jar of the Android library. All three now pass 113 cases and agree on
+   the generated ones.
+   [Result](../experiments/native-cookie-profile/README.md#c04-2-the-suffix-of-the-request-host)

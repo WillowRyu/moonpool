@@ -36,7 +36,7 @@ data class Cookie(
 )
 
 /**
- * The cookies of one mini app under the accepted profile c04-1 (docs/native-cookie-c04-profile.md, whose rule
+ * The cookies of one mini app under the profile c04-2 (docs/native-cookie-c04-profile.md, whose rule
  * names appear below). It decides which service gets a session cookie and what a mini app can read or plant
  * (SPEC §9.4). It has no clock, no I/O and no lock: its owner makes one call after the other.
  */
@@ -143,8 +143,10 @@ class CookieJar(private val publicSuffixes: Lazy<PublicSuffixList>) {
         }
         if (prefix.startsWith("__host-") && (namesDomain || path != "/")) return null
 
+        // Rule D2: a name that is not below the public suffix of the host would reach the services of strangers.
         val shared = domain.removePrefix(".").lowercase()
-        val hostOnly = shared.isEmpty() || target.isAddress || publicSuffixes.value.isPublicSuffix(shared)
+        val hostOnly = shared.isEmpty() || target.isAddress ||
+            shared.length <= publicSuffixes.value.suffixOf(target.host).length
         if (shared.isNotEmpty() && shared != target.host && (hostOnly || !target.isBelow(shared))) return null
 
         return Cookie(

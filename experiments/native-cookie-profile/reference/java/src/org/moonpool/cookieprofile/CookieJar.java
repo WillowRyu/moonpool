@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * One mini app's cookie jar under profile c04-1. This is the reference for the shared parser (ADR 0027): Android and
+ * One mini app's cookie jar under profile c04-2. This is the reference for the shared parser (ADR 0027): Android and
  * iOS adapters fold received {@code Set-Cookie} fields, and this class splits, parses, stores and selects them.
  *
  * <p>Callers supply the request host, the percent-encoded request path and the current time in epoch seconds. The
@@ -263,7 +263,9 @@ public final class CookieJar {
                     if (!canonical.equals(request.host) && !request.host.endsWith("." + canonical)) {
                         return;
                     }
-                    if (!publicSuffixes.isPublicSuffix(canonical)) {
+                    // Only a name below the suffix of this host belongs to one owner. run.app is no suffix itself,
+                    // but the hosts below asia-northeast3.run.app have different owners.
+                    if (canonical.length() > publicSuffixes.publicSuffix(request.host).length()) {
                         domain = canonical;
                         hostOnly = false;
                     } else if (!canonical.equals(request.host)) {

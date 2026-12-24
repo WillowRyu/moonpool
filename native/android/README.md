@@ -527,9 +527,10 @@ answer or refuse some requests by itself. A response that breaks a rule of SPEC
 characters, or header fields of more than 64 KiB, are invalid parameters. Each field
 counts 32 octets besides its name and value (RFC 9113 §6.5.2).
 
-**Cookies.** The jar follows the accepted profile
-[`c04-1`](../../docs/native-cookie-c04-profile.md) and uses the Public Suffix List
-of [native/shared](../shared/README.md). It is in memory.
+**Cookies.** The jar follows the [cookie profile](../../docs/native-cookie-c04-profile.md)
+and uses the Public Suffix List of [native/shared](../shared/README.md). It is in
+memory. One rule is that of `c04-2`, which is proposed: a cookie is shared only below
+the public suffix of the host that sent it, as in Chromium and Firefox.
 
 **Turns.** Six requests of an app are under way at a time, and the others wait in
 their order. If the document of a waiting request ends, the request is not sent. One

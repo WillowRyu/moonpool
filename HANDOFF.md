@@ -2973,7 +2973,7 @@ Use an injected clock and isolated jars to assert exact identities,
 expiry, ordered headers and script-visible results. Run the tests and
 record the expected failures before writing the reference parser. The
 retained OS comparison uses its historical `c04-draft-1` corpus.
-[Expected vectors](docs/native-cookie-c04-profile.md#4-expected-vectors-for-c04-1)
+[Expected vectors](docs/native-cookie-c04-profile.md#4-expected-vectors)
 
 C04 and C09–C12 remain open. Paired device collection needs the separate
 explicit resume recorded in the conformance plan. T28 remains at 6/44.

@@ -3,19 +3,22 @@ package org.moonpool.android.http
 import java.security.MessageDigest
 
 /**
- * The Public Suffix List of the cookie profile c04-1 (rule D2): the domains under which strangers register names.
+ * The Public Suffix List of the cookie profile c04-2 (rule D2): the domains under which strangers register names.
  * A cookie for one of them would reach the services of others, so this data is a part of SPEC §9.4.
  */
 class PublicSuffixList private constructor(private val rules: Set<String>, private val exceptions: Set<String>) {
 
-    /** Whether nobody owns the whole of [domain], which is lowercase ASCII. */
-    fun isPublicSuffix(domain: String): Boolean {
-        // The rules have no dot at the end. A name with another empty label has no part that anybody could own.
-        val name = domain.removeSuffix(".")
-        if (name.split('.').any { it.isEmpty() }) return true
-        // The list has no rule below an exception, so no more than the name itself needs to be looked up.
-        if (name in exceptions) return false
-        return '.' !in name || name in rules || "*." + name.substringAfter('.') in rules
+    /** The part of [host] that nobody owns alone, such as `co.uk` of `shop.co.uk`. The host is in canonical form. */
+    fun suffixOf(host: String): String {
+        // The rules have no dot at the end.
+        var name = host.removeSuffix(".")
+        // The longest rule counts, and without any the last label.
+        while ('.' in name && name !in rules && "*." + name.substringAfter('.') !in rules) {
+            name = name.substringAfter('.')
+        }
+        // An exception takes one name out of a rule with `*`.
+        if (name in exceptions) name = name.substringAfter('.')
+        return if (host.endsWith('.')) "$name." else name
     }
 
     companion object {

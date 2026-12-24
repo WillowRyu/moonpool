@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The pinned Public Suffix List of profile c04-1 (D2-A), with ICANN and PRIVATE rules evaluated together.
+ * The pinned Public Suffix List of profile c04-2 (D2-A), with ICANN and PRIVATE rules evaluated together.
  *
  * <p>This data decides which services can share a domain cookie, so it is a SPEC section 9 boundary. Loading fails
  * instead of guessing: malformed UTF-8, a rule outside both sections, a missing section or an unexpected wildcard
@@ -132,10 +132,6 @@ public final class PublicSuffixList {
             }
         }
         return labels[labels.length - 1];
-    }
-
-    public boolean isPublicSuffix(String domain) {
-        return publicSuffix(domain).equals(domain);
     }
 
     /** Every rule after A-label conversion, exceptions with {@code !}, sorted so ports can compare digests. */

@@ -210,7 +210,8 @@ or response-body reflection behavior.
 
 ### C04 — Cookie syntax and attributes
 
-Use profile `c04-1`, frozen on 2026-11-11. The versioned corpus records
+Use profile `c04-1`, frozen on 2026-11-11. The corpus now carries `c04-2`, which
+is proposed and adds four cases. The versioned corpus records
 the exact inputs, cookie identities, ordered `Cookie` headers, script-visible
 results and expiry times. The retained broker fails 56 of 109 cases on the
 desktop JVM. The JDK-only reference parser and its Swift port pass all 109,

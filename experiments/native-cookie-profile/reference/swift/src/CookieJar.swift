@@ -1,4 +1,4 @@
-/// One mini app's cookie jar under profile c04-1, ported from CookieJar.java. Both SDKs must give a mini app the
+/// One mini app's cookie jar under profile c04-2, ported from CookieJar.java. Both SDKs must give a mini app the
 /// same result, so this file follows the Java reference step by step and works on UTF-8 bytes where Java works on
 /// chars. Callers supply the request host, the percent-encoded request path and the time in epoch seconds. Approval
 /// of service origins stays with the broker (contract section 2).
@@ -221,7 +221,8 @@ public final class CookieJar {
                     if !equal && !Ascii.hasSuffix(request.host, "." + canonical) {
                         return
                     }
-                    if !publicSuffixes.isPublicSuffix(canonical) {
+                    // Only a name below the suffix of this host belongs to one owner, as in the Java reference.
+                    if canonical.utf8.count > publicSuffixes.publicSuffix(request.host).utf8.count {
                         domain = canonical
                         hostOnly = false
                     } else if !equal {

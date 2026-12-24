@@ -13,7 +13,7 @@ still waits for T44, so only the reference app may use the bridge.
 ## What was built
 
 - `native-http` is the library that `portal-web` already used for images. It now
-  also has the cookie jar of the accepted profile `c04-1`, one session for each app
+  also has the cookie jar of the profile `c04-2` (proposed), one session for each app
   and the exchange of one request. Both clients are built from the same settings,
   which take no credentials from the host process.
 - `portal-web` takes the services of an app in its registration and refuses one that
@@ -132,6 +132,13 @@ not allow that here.
   727,000 times in two seconds, until the memory was full. Another kind of exception ends
   the call. Found in the security review, before T38 with its own case for such a proxy
   was collected again.
+- **A service could plant a cookie for the hosts of strangers.** The accepted cookie rule
+  asks whether the `Domain` is itself a public suffix. A name above one is not: the list
+  has `*.run.app`, but not `run.app`. So one approved Cloud Run service could give another
+  one a session cookie of its choice. Found in the security review and tried with the real
+  jar. The jar now compares the `Domain` with the suffix of the host that sent the cookie,
+  as Chromium and Firefox do. This is profile `c04-2`, which is proposed and waits for the
+  maintainer. [Rule D2](native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
 - **The tests had three races.** A run could end within the ten seconds in which
   WebView keeps a new Profile only in memory. One step did not wait for the one before it.
   And the test service let five connections wait, while six requests start at once: macOS

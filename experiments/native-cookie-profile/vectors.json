@@ -1,5 +1,5 @@
 {
-  "profile": "c04-1",
+  "profile": "c04-2",
   "psl": {
     "commit": "3db7776283b0874634fea8b01168f785360d64f2",
     "sha256": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc"
@@ -1076,6 +1076,74 @@
           "url": "https://other.xn--55qx5d.cn/x/y",
           "expect": ""
         }
+      ]
+    },
+    {
+      "id": "D16a",
+      "title": "A Domain above the public suffix of the request host cannot reach another owner",
+      "steps": [
+        {
+          "op": "receive",
+          "url": "https://review.asia-northeast3.run.app/x/y",
+          "fields": ["sid=1; Domain=run.app; Path=/"]
+        },
+        { "op": "jar", "expect": [] },
+        { "op": "header", "url": "https://shop.asia-northeast3.run.app/x/y", "expect": "" }
+      ]
+    },
+    {
+      "id": "D16b",
+      "title": "The suffix of a host under an exception rule is one label shorter",
+      "steps": [
+        {
+          "op": "receive",
+          "url": "https://www.city.kawasaki.jp/x/y",
+          "fields": ["a=1; Domain=kawasaki.jp; Path=/"]
+        },
+        { "op": "jar", "expect": [] },
+        { "op": "header", "url": "https://shop.other.kawasaki.jp/x/y", "expect": "" }
+      ]
+    },
+    {
+      "id": "D16c",
+      "title": "A host that is a public suffix sets no cookie for its parent",
+      "steps": [
+        {
+          "op": "receive",
+          "url": "https://asia-northeast3.run.app/x/y",
+          "fields": ["a=1; Domain=run.app; Path=/"]
+        },
+        { "op": "jar", "expect": [] },
+        { "op": "header", "url": "https://run.app/x/y", "expect": "" }
+      ]
+    },
+    {
+      "id": "D16d",
+      "title": "An owner below that suffix shares a cookie among its own hosts",
+      "steps": [
+        {
+          "op": "receive",
+          "url": "https://a.shop.asia-northeast3.run.app/x/y",
+          "fields": ["a=1; Domain=shop.asia-northeast3.run.app; Path=/"]
+        },
+        {
+          "op": "jar",
+          "expect": [
+            {
+              "name": "a",
+              "value": "1",
+              "domain": "shop.asia-northeast3.run.app",
+              "path": "/",
+              "hostOnly": false
+            }
+          ]
+        },
+        {
+          "op": "header",
+          "url": "https://b.shop.asia-northeast3.run.app/x/y",
+          "expect": "a=1"
+        },
+        { "op": "header", "url": "https://review.asia-northeast3.run.app/x/y", "expect": "" }
       ]
     },
     {
