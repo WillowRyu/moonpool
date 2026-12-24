@@ -1099,6 +1099,21 @@
       ]
     },
     {
+      "id": "C06-limits",
+      "about": "A URL of 8192 characters and header fields of 64 KiB arrive whole. What is longer is refused, and nothing is sent.",
+      "steps": [
+        { "in": "A1", "request": "longest", "size": { "url": 8192, "headers": 65536 } },
+        { "in": "A1", "request": "url", "size": { "url": 8193 }, "error": "invalidParams" },
+        {
+          "in": "A1",
+          "request": "headers",
+          "size": { "headers": 65537 },
+          "error": "invalidParams"
+        },
+        { "in": "A1", "call": "cookies.get", "size": { "url": 8193 }, "error": "invalidParams" }
+      ]
+    },
+    {
       "id": "C06-broken",
       "about": "A request whose answer does not come is not sent again, also on a connection that has worked before. If only the body breaks off, the cookies still count.",
       "steps": [

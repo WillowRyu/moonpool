@@ -238,11 +238,43 @@ it('SPEC §4.8: a body of 2 MiB passes on when its text is much longer', async (
   expect(calls).toEqual([params]);
 });
 
+/** Whether the call passes the kernel's check. The native service of these tests denies everything. */
+async function passes(method: string, params: unknown) {
+  const { calls, code } = await call(method, params);
+  expect(code).toBe(calls.length === 1 ? -32000 : -32602);
+  return calls.length === 1;
+}
+
+it.each([
+  ['http.request', {}],
+  ['cookies.get', {}],
+  ['cookies.set', { name: 'a', value: '1' }],
+  ['cookies.delete', identity],
+])(
+  'ADR 0046: %s takes a URL of 8192 characters and none that is longer',
+  async (method, others) => {
+    expect(await passes(method, { ...others, url: url.padEnd(8192, 'a') })).toBe(true);
+    expect(await passes(method, { ...others, url: url.padEnd(8193, 'a') })).toBe(false);
+  },
+);
+
+it('ADR 0046: header fields take up to 64 KiB, with 32 octets for each besides its text', async () => {
+  const request = (headers: Record<string, string>) => passes('http.request', { url, headers });
+  const longest = 65536 - ('Accept'.length + '*/*'.length + 32) - ('x'.length + 32);
+  expect(await request({ Accept: '*/*', x: 'v'.repeat(longest) })).toBe(true);
+  expect(await request({ Accept: '*/*', x: 'v'.repeat(longest + 1) })).toBe(false);
+  // Each of these counts 37 octets.
+  const empty = (count: number) =>
+    Object.fromEntries(Array.from({ length: count }, (_, index) => [`x${1000 + index}`, '']));
+  expect(await request(empty(1771))).toBe(true);
+  expect(await request(empty(1772))).toBe(false);
+});
+
 it('SPEC §6.5: a header value loses the white space at its ends in linear time', async () => {
-  const value = `a${' \t'.repeat(100_000)}b`;
+  const value = `a${' \t'.repeat(32_000)}b`;
   const request = { url, method: 'GET', credentials: 'omit' };
   expect(await call('http.request', { ...request, headers: { a: `\t ${value} \t` } })).toEqual({
     calls: [{ ...request, headers: { a: value } }],
     code: -32000,
   });
-});
+}, 1000);

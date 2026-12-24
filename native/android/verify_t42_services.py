@@ -75,7 +75,7 @@ class Expected:
         """The one request that the service gets because of the step, or None if there is none."""
         if not step.get('received', step.get('error') in (None, 'network', 'sessionReset')):
             return None
-        params = step.get('params', {})
+        params, size = step.get('params', {}), step.get('size', {})
         method, body = params.get('method', 'GET'), params.get('body', '')
         url = urlsplit(self.fill(step.get('url', '{main}/s')))
         own = {'Host': url.netloc, 'Connection': 'Keep-Alive', 'Accept-Encoding': 'gzip', 'User-Agent': 'okhttp/5.5.1'}
@@ -86,13 +86,17 @@ class Expected:
         if 'body' in params or method in ('POST', 'PUT', 'PATCH'):
             own['Content-Length'] = str(len(body.encode()))
         guest = {name.lower(): value.strip(' \t') for name, value in params.get('headers', {}).items()}
+        if 'headers' in size:
+            guest['x'] = 'a' * (size['headers'] - 33)
         # A coding of the body cannot be undone for a part of it.
         replaced = guest.keys() | ({'accept-encoding'} if 'range' in guest else set())
         headers = [[name, value] for name, value in own.items() if name.lower() not in replaced] + [*map(list, guest.items())]
         listener = 'second' if url.netloc == urlsplit(self.places['second']).netloc else 'main'
-        path = step.get('target') or url.path
+        target = f"{step.get('target') or url.path}?case={case['id']}&step={step['request']}"
+        if 'url' in size:
+            target = f'{target}&'.ljust(size['url'] - len(f'https://{url.netloc}'), 'a')
         return {'case': case['id'], 'step': step['request'], 'listener': listener, 'method': method,
-                'target': f"{path}?case={case['id']}&step={step['request']}", 'headers': sorted(headers), 'body': body}
+                'target': target, 'headers': sorted(headers), 'body': body}
 
 
 def outcomes(cases, expected, seen, label):

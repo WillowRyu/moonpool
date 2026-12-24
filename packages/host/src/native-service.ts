@@ -65,6 +65,12 @@ const responseFields = [
 const maxCookieOctets = 4096;
 const maxCookiePathOctets = 1024;
 
+/**
+ * Of all header fields of a request, each with 32 octets besides its name and value, as HTTP/2 counts them
+ * (RFC 9113 §6.5.2). Provisional like the limits of the native client (ADR 0046).
+ */
+const maxHeaderListOctets = 64 * 1024;
+
 function isToken(value: JsonValue | undefined): value is string {
   return (
     typeof value === 'string' && /^[!#$%&'*+.^_\x60|~0-9A-Za-z-]+$/u.exec(value)?.[0] === value
@@ -97,11 +103,16 @@ function normalizeHeaders(value: JsonValue | undefined): JsonRecord | undefined 
   }
 
   const headers: JsonRecord = Object.create(null);
+  let octets = 0;
   for (const [name, field] of Object.entries(value)) {
+    if (typeof field !== 'string') {
+      return undefined;
+    }
+    octets += name.length + field.length + 32;
     const lower = name.toLowerCase();
     if (
+      octets > maxHeaderListOctets ||
       !isToken(name) ||
-      typeof field !== 'string' ||
       /[^\t\x20-\x7e]/u.test(field) ||
       Object.hasOwn(headers, lower) ||
       forbiddenHeaders.has(lower) ||

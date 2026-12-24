@@ -93,7 +93,15 @@ internal class ServiceCases(private val file: JSONObject, private val places: Ma
             val url = places.fill(step.optString("url").ifEmpty { "{main}/s" })
             params.put("url", if (step.has("request")) "$url?case=$case&step=${step.getString("request")}" else url)
         }
+        step.optJSONObject("size")?.let { enlarge(params, it) }
         return bench.call(step.getString("in"), method, params)
+    }
+
+    /** Gives the URL its length and the header fields their size, for the cases that try the limits. */
+    private fun enlarge(params: JSONObject, size: JSONObject) {
+        if (size.has("url")) params.put("url", "${params.getString("url")}&".padEnd(size.getInt("url"), 'a'))
+        // One field counts 32 octets besides its text.
+        if (size.has("headers")) params.put("headers", JSONObject().put("x", "a".repeat(size.getInt("headers") - 33)))
     }
 
     private fun await(outcome: () -> JSONObject?) = poll("the end of a call", outcome)

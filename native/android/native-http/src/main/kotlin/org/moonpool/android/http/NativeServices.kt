@@ -42,8 +42,7 @@ class NativeServices(private val session: NativeSession, private val origins: Se
         val call = JSONObject(params)
         if (method == "http.resetSession") return answered(session.reset())
         // One parser reads the URL for the approval, the request and the cookies.
-        val url = call.getString("url").takeIf(::hasShortAuthority)?.toHttpUrlOrNull()
-            ?: return answered(Outcome.INVALID_PARAMS)
+        val url = call.getString("url").toHttpUrlOrNull() ?: return answered(Outcome.INVALID_PARAMS)
         if (url !in origins) return answered(Outcome.DENIED)
         val target = CookieTarget(url.host, url.encodedPath)
         return when (method) {
@@ -56,10 +55,6 @@ class NativeServices(private val session: NativeSession, private val origins: Se
     }
 
     private fun answered(outcome: String) = CompletableFuture.completedFuture(outcome)
-
-    /** OkHttp reads an international name of a million characters for many seconds, only to refuse it. */
-    private fun hasShortAuthority(url: String) =
-        url.drop("https://".length).substringBefore('/').substringBefore('?').length <= MAX_AUTHORITY
 
     private fun exchange(url: HttpUrl, call: JSONObject) = ServiceExchange(
         url,
@@ -93,10 +88,5 @@ class NativeServices(private val session: NativeSession, private val origins: Se
             jar.delete(identity, now) -> Outcome.DONE
             else -> Outcome.DENIED
         }
-    }
-
-    private companion object {
-        /** A name of 253 characters and a port. */
-        const val MAX_AUTHORITY = 259
     }
 }

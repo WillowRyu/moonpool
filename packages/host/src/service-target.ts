@@ -43,10 +43,17 @@ function isIpv6(address: string): boolean {
   );
 }
 
+/**
+ * Provisional like the limits of the native client (ADR 0046). OkHttp takes ten seconds to read some URLs of a
+ * million characters, and it has to read a URL before anybody can tell whether it is approved.
+ */
+const maxUrlLength = 8192;
+
 /** Lexical parameter check only. The native provider prepares and authorizes the target once. */
 export function isHttpsServiceTarget(url: unknown): url is string {
   if (
     typeof url !== 'string' ||
+    url.length > maxUrlLength ||
     url.slice(0, 8).toLowerCase() !== 'https://' ||
     // `Cs` is half of a surrogate pair: it has no UTF-8 form, so a client would send another URL.
     /[\s\p{Cc}\p{Cs}\\#]|%(?![0-9a-fA-F]{2})/u.test(url)
