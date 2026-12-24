@@ -140,7 +140,9 @@ page with that runtime on [Android](native/android/README.md#t40-guest-bridge)
 ([evidence](docs/ios-guest-bridge-verification.md)). The first part of T42 lets a
 mini app on Android read the profile and use storage through the host app's own
 [providers](native/android/README.md#t42-providers)
-([evidence](docs/android-provider-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
+([evidence](docs/android-provider-verification.md)). The second part sends its requests
+from a [native session](native/android/README.md#t42-services) of its own and keeps its
+cookies there ([evidence](docs/android-service-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
 records an actual emulator run and a custom-origin isolation failure. T24's
 [iOS probe](docs/ios-origin-probe-verification.md) records distinct custom origins,

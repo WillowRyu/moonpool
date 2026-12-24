@@ -1,7 +1,8 @@
 # T42 — Android service verification
 
 Date: 2026-12-24 (Asia/Seoul)
-Status: Open. The code is complete, and the final collections follow its review.
+Status: C01–C12 pass in two collections on one emulator configuration. ADR 0046 and the
+cookie profile `c04-2` wait for the maintainer, so T42 is not complete.
 Design: [ADR 0046](adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md) (proposed).
 Code and criteria: [native/android](../native/android/README.md#t42-services).
 Part 1, the manifest check and the providers of the host app, has
@@ -33,6 +34,43 @@ Android 17, API 37, arm64; WebView 145.0.7632.218; JavaScriptEngine 1.1.1. Reque
 go out through OkHttp 5.5.1. The service runs on the development machine. Its
 certificate is from an authority that only the test app trusts, and the emulator
 reaches it through `adb reverse`.
+
+## Results
+
+The first collection follows `pm clear` of the bridge app. The repeat collection keeps
+its data and runs in a new process. `verify_t42_services.py` passes 2,694 checks over
+both reports. 183 requests reached the service in each run, exactly those that
+the cases name.
+
+| Case | Result |
+| --- | --- |
+| P01 | The build record of T40 and part 1 covers these reports too: the offline build and lint pass with no lint error, both bundles, both adapters and every fixture are packaged byte for byte, and the installed APK is that build. |
+| C01 | Two Portals of an app used one session, another app its own. 32 calls without a grant, with wrong parameters, to an unregistered scheme, host or port, or without the service gave their fixed errors, in this order of checks. None of them reached the service or a cookie. |
+| C02 | The login's cookie went with the next requests of both Portals, and no page saw it. With `omit` none went out or came in. The page's own `Authorization` arrived in both modes. |
+| C03 | Reading, replacing, expiring and deleting an `HttpOnly` cookie all failed, and its value is in no result of any page. A response showed its seven fields and no other. |
+| C04 | The library's jar gave the expected result in every step of the 117 cases, on the device. In pages, paths were compared as they are sent, IPv6 hosts as numbers, and expiry by the clock of the device. |
+| C05 | Every kind of `SameSite` was sent. Two ports shared cookies, and each needed its registration. Of 33 registrations exactly the canonical ones were accepted. A deletion removed the one cookie it named. |
+| C06 | Redirects and eight statuses from 401 to 599, several of which OkHttp would repeat or answer by itself, were answers to one request each. The statuses 101 and 600 failed as `network`. All seven methods arrived, with a body and without one. Bodies of exactly 2 MiB came back whole, before and after gzip. With more, the request ended while the service still held the rest. A URL of 8192 characters and header fields of 64 KiB arrived whole. After three broken connections nothing was sent again. With only a SOCKS proxy a request failed at once. |
+| C07 | What a script changed was there for the next request of the other Portal. Two responses stored their cookies in the order of their headers. The login of a closed Portal counted. The seventh request was sent only when one of six had ended. |
+| C08 | A reset before the header, after it, twice, and with requests waiting: no old cookie came back, no waiting request was sent, and a new login stayed. The other app went on. |
+| C09 | In the web view of the shop, `document.cookie`, its accessor on the prototype, `fetch`, XHR, `sendBeacon` and a worker changed nothing, and the service heard of none of them. The registered image was loaded without a cookie. |
+| C10 | The host app had signed in to the same service with its own client and its own web view. Both were still signed in after all other cases. No request of a mini app had their cookies, the host's password was asked for only by the host itself, and the web view of no mini app had a cookie. |
+| C11 | The repeat run began without the cookies that the first one had left for a year. After a clear that failed once, the app had no session in any Portal, and the other app went on. |
+| C12 | The shop logged in, read its profile, got a 404, followed a redirect, kept a cookie of its own and signed out. |
+
+These collections used the final code of T42, also for everything that shares it:
+
+| Task | Checks | Configuration |
+| --- | --- | --- |
+| [T36](android-host-runtime-verification.md) | 320 | Android 17 / WebView 145 |
+| [T38](android-image-routes-verification.md) | 2,881 | Android 17 / WebView 145 |
+| [T40](android-guest-bridge-verification.md) | 602 | Android 17 / WebView 145 |
+| [T42 part 1](android-provider-verification.md) | 360 | Android 17 / WebView 145 |
+| [T37](ios-host-runtime-verification.md) | 331 | iOS 26.4.1, built with Xcode 27.0 |
+| [T39](ios-image-routes-verification.md) | 5,569 | iOS 26.4.1, built with Xcode 27.0 |
+| [T41](ios-guest-bridge-verification.md) | 823 | iOS 26.4.1, built with Xcode 27.0 |
+
+iOS packages the changed host bundle, but does not call the new functions yet (T43).
 
 ## What an app has to change
 
@@ -144,6 +182,30 @@ not allow that here.
   And the test service let five connections wait, while six requests start at once: macOS
   then resets the sixth now and then.
 
+## Reviews
+
+Two agents read both parts of T42 before the last collections, each without knowing the
+other's findings. The general review found the long URL and that these reports had still to
+be collected. The security review found the SOCKS proxy and the cookies for strangers. No
+person has reviewed the code yet.
+
+## Tests of the tests
+
+- 87 defects were planted in the Kotlin code of the services, one at a time. The cases ran
+  against each of them on the desktop, with the same fixture and the same verifier. 84 were
+  noticed. Two of the others change nothing that can be seen: a request after a failed clear
+  is then refused later instead of at once, and finished requests stay in memory. The third
+  lets OkHttp follow redirects, and OkHttp does not get to see any here. T38 tests this
+  setting with the image client.
+- Nine defects were planted in the new rule of the cookie jar. `check_cookies.py` noticed
+  all of them. Its comparison covers 117 cases, 30,000 generated ones and each pair of a
+  host and a `Domain` that a rule of the Public Suffix List can decide, 123,358 in all.
+- 3,084 single changes were made to a report: each value changed once and each member
+  removed once, with 12 samples from every long list. 2,978 were noticed. Of the other
+  106, 72 concern attributes of cookies that their case does not ask for. 34 concern the
+  fixture: ports that no request names, numbers of connections, releases that nothing
+  waits for, and fields of the host app's own request besides its cookie and password.
+
 ## Not established
 
 - Cookies that outlive the process, and how a session recovers after a failed clear
@@ -155,3 +217,19 @@ not allow that here.
 - Libraries that send requests by themselves.
 - Other WebView versions and physical devices.
 - iOS (T43).
+
+## Reproduce
+
+From the workspace root, with Node 22.19.0 and pnpm 11.1.3:
+
+```sh
+pnpm run test:native-bundle
+python3 native/android/build_t40.py
+python3 native/android/check_cookies.py
+python3 native/android/verify_t42_services.py
+```
+
+`run_t42_services.py --run first --install` and `--run repeat` collect new reports. They
+need the ownership record described in the
+[T36 verification](android-host-runtime-verification.md#reproduce). Verifying the
+retained reports needs no device.

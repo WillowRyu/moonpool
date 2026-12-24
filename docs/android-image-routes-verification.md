@@ -4,8 +4,10 @@ Date: 2026-12-22 (Asia/Seoul)
 Status: T38 part 3 criteria pass in two collections on one emulator
 configuration. With parts 1 and 2 this covers the T38 criteria on that
 configuration. T40 added one refusal, an image at the path of a missing entry, and
-collected the reports again ([T40 evidence](android-guest-bridge-verification.md)).
-The numbers below are those of T38.
+collected the reports again ([T40 evidence](android-guest-bridge-verification.md)). T42
+shares the client with the native services, and so did the same
+([T42 evidence](android-service-verification.md#results)). The numbers below are those of
+T38.
 Design: [ADR 0039](adr/0039-fetch-registered-android-images-through-a-checked-native-client.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t38-image-routes-part-3).
 Earlier parts: [local loader](android-loader-verification.md),

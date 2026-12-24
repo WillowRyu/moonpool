@@ -3,7 +3,7 @@
 Date: 2026-12-23 (Asia/Seoul)
 Status: T41 criteria pass in two collections on one simulator configuration.
 T42 changed the shared host bundle, so its reports and those of T37 were collected
-again ([T42 evidence](android-provider-verification.md)).
+again, with Xcode 27.0 ([T42 evidence](android-service-verification.md#results)).
 Design: [ADR 0044](adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t41-guest-bridge).
 

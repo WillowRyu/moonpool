@@ -3,7 +3,9 @@
 Date: 2026-12-24 (Asia/Seoul)
 Status: Part 1 passes in two collections on one emulator configuration: the
 manifest check, `profile` and `storage`. Part 2, the native cookie and HTTP
-services with C01–C12, is open, so T42 is not complete.
+services, has [its own document](android-service-verification.md). It collected these
+reports again, now with 360 checks, because they also cover the files that it added.
+The numbers below are those of part 1. ADR 0045 waits for the maintainer.
 Design: [ADR 0045](adr/0045-start-android-providers-from-the-kernels-calls.md) (proposed).
 Code and criteria: [native/android](../native/android/README.md#t42-providers).
 
@@ -95,11 +97,11 @@ package the changed host bundle too. Collected again on iOS 26.4.1, they pass
   runtimes, the number of lint warnings, the hash of the one asset that OkHttp
   packages, and the name of the run, which only the comparison of both runs reads.
 
-No second person or agent has reviewed this part.
+The [reviews of part 2](android-service-verification.md#reviews) read this part too and
+found nothing in it.
 
 ## Not established
 
-- Native cookie and HTTP services (SPEC §6.5, §8.7) and C01–C12: part 2 of T42.
 - Storage that outlives the process, its quotas and its failures (T48, T49). The
   sample keeps everything in memory.
 - Navigation containment and `portal.close`, which still answers `-32001` (T44).

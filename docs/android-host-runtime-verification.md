@@ -5,7 +5,7 @@ Status: T36 criteria pass in two collections on one emulator configuration.
 T40 changed this runtime so that it serves one guest document after another, T42
 connected providers, and both collected the reports again
 ([T40 evidence](android-guest-bridge-verification.md),
-[T42 evidence](android-provider-verification.md)).
+[T42 evidence](android-service-verification.md#results)).
 The numbers and cases below are those of T36.
 Design: [ADR 0035](adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md).
 Code: [native/android](../native/android/README.md).

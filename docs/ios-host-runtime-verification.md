@@ -3,7 +3,8 @@
 Date: 2026-12-16 (Asia/Seoul)
 Status: T37 criteria pass in two collections on one simulator configuration.
 T41 changed this runtime so that it serves one guest document after another, and
-collected the reports again ([T41 evidence](ios-guest-bridge-verification.md)).
+collected the reports again ([T41 evidence](ios-guest-bridge-verification.md)). So did T42,
+which changed the shared host bundle ([T42 evidence](android-service-verification.md#results)).
 The numbers and cases below are those of T37.
 Design: [ADR 0036](adr/0036-run-the-ios-host-runtime-in-an-actor-per-portal.md).
 Code: [native/ios](../native/ios/README.md).
