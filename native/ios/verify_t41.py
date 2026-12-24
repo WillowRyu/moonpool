@@ -11,7 +11,7 @@ import json
 import re
 import sys
 
-from build_t41 import FIXTURES, LIBRARY_SCRIPTS, PACKAGES, ROOT, source_files
+from build_t41 import FIXTURES, LIBRARY_FILES, PACKAGES, ROOT, source_files
 from simulator import evidence
 
 VECTORS = json.loads(FIXTURES['t36-vectors.json'].read_text(encoding='utf-8'))
@@ -132,7 +132,7 @@ def accounted(seen, label):
 
 
 def build(report, label, case='IG01'):
-    for name, passed in evidence(report, LIBRARY_SCRIPTS | FIXTURES, source_files()).items():
+    for name, passed in evidence(report, LIBRARY_FILES | FIXTURES, source_files()).items():
         require(passed, f'{label} {case} {name}')
 
 

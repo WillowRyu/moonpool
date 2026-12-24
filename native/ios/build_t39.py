@@ -1,15 +1,16 @@
 """Build the T39 loader app and record what it packages.
 
-Builds the MoonpoolPortalWeb package for the iOS simulator with SwiftPM from a
-clean state, so every warning is counted. It then links the loader app against
-that library, copies the fixtures byte for byte, signs the app ad hoc and writes
-local-results/t39-build-metadata.json with the hashes of what the app packages
-and of every source file.
+Builds the MoonpoolPortalWeb package, with the one that it depends on, for the iOS
+simulator with SwiftPM from a clean state, so every warning is counted. It then
+links the loader app against that library, copies the fixtures byte for byte, signs
+the app ad hoc and writes local-results/t39-build-metadata.json with the hashes of
+what the app packages and of every source file.
 """
 from pathlib import Path
 import shutil
 
-from build import ROOT, build_app, build_library, copy_files, digests, info_plist, jobs, write_metadata
+from build import (ROOT, build_app, build_library, copy_files, copy_suffix_list, digests, info_plist, jobs,
+                   write_metadata)
 
 PACKAGE = ROOT / 'PortalWeb'
 FIXTURES = ROOT / 'LoaderApp/Fixtures'
@@ -31,8 +32,9 @@ def packaged_files():
 
 def source_files():
     # The helpers of the other two scripts build and run this app. T38's fixture serves most of the images.
-    patterns = ['PortalWeb/Package.swift', 'PortalWeb/Sources/**/*.swift', 'LoaderApp/**/*', 'Shared/*.swift',
-                '*t39*.py', 'build.py', 'simulator.py']
+    patterns = ['PortalWeb/Package.swift', 'PortalWeb/Sources/**/*.swift', 'NativeHTTP/Package.swift',
+                'NativeHTTP/Sources/**/*.swift', 'LoaderApp/**/*', 'Shared/*.swift', '*t39*.py', 'build.py',
+                'simulator.py']
     own = {path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()}
     return [*sorted(own), ROOT.parent / 'android/t38_fixture.py']
 
@@ -40,6 +42,7 @@ def source_files():
 def main():
     limit = jobs(__doc__)
     sources = digests(source_files())
+    copy_suffix_list()
     archive, modules, library = build_library(PACKAGE, 'MoonpoolPortalWeb', limit)
     shutil.rmtree(APP, ignore_errors=True)
     copy_files(packaged_files(), APP)

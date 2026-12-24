@@ -29,6 +29,7 @@ HOST_SCRIPTS = {
 # T37 answers the same inputs as T36, so it packages the vectors that T36 packages.
 VECTORS = {name: ROOT.parent / 'android/reference-app/src/main/assets' / name
            for name in ['t36-vectors.json', 't36-documents.json']}
+SUFFIX_LIST = WORKSPACE / 'native/shared/assets/moonpool/public_suffix_list.dat'
 TRIPLE = 'arm64-apple-ios17.0-simulator'
 APP = ROOT / 'build/MoonpoolReference.app'
 EXECUTABLE = 'MoonpoolReference'
@@ -84,6 +85,13 @@ def prepare_host_runtime():
     """Builds both shared bundles. The host runtime package needs the host bundle and its digests."""
     subprocess.run(['pnpm', 'run', 'build:native'], cwd=WORKSPACE, check=True)
     copy_script(TARGET, 'host.js', HOST_BUNDLE, {'hostAdapter': 'host-adapter.js', 'hostBundle': 'host.js'})
+
+
+def copy_suffix_list():
+    """The package of the native services has the Public Suffix List as a resource."""
+    resources = ROOT / 'NativeHTTP/Sources/MoonpoolNativeHTTP/Resources/moonpool'
+    resources.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SUFFIX_LIST, resources / SUFFIX_LIST.name)
 
 
 def build_library(package, product, limit):

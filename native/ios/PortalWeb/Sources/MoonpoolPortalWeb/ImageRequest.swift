@@ -1,4 +1,5 @@
 import Foundation
+import MoonpoolNativeHTTP
 import os
 
 /// One request of the remote image client, in a `URLSession` of its own (ADR 0042).
@@ -38,7 +39,9 @@ final class ImageRequest: NSObject, URLSessionDataDelegate {
         let (heads, head) = AsyncThrowingStream.makeStream(of: HTTPURLResponse.self)
         let (chunks, body) = AsyncThrowingStream.makeStream(of: Data.self)
         let delegate = ImageRequest(head, body)
-        let session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
+        let session = URLSession(
+            configuration: .credentialFree(secondsWithoutProgress: secondsWithoutProgress), delegate: delegate, delegateQueue: nil
+        )
         let task = session.dataTask(with: request)
         // The session's own limit waits until it has read what came, which many small chunks can delay for minutes.
         let limit = Task {
@@ -66,23 +69,6 @@ final class ImageRequest: NSObject, URLSessionDataDelegate {
         body.finish(throwing: failure)
     }
 
-    private static var configuration: URLSessionConfiguration {
-        let configuration = URLSessionConfiguration.ephemeral
-        // Monitoring libraries in the host app add a protocol to every new configuration, and it could send the request.
-        configuration.protocolClasses = []
-        configuration.httpCookieStorage = nil
-        configuration.httpShouldSetCookies = false
-        configuration.httpCookieAcceptPolicy = .never
-        configuration.urlCredentialStorage = nil
-        configuration.urlCache = nil
-        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        configuration.tlsMinimumSupportedProtocolVersion = .TLSv12
-        configuration.timeoutIntervalForRequest = secondsWithoutProgress
-        // A server can crash the app through the other loader, with 65,536 header fields.
-        if #available(iOS 18.4, *) { configuration.usesClassicLoadingMode = true }
-        return configuration
-    }
-
     // MARK: URLSession's questions and answers
 
     func urlSession(
@@ -95,11 +81,7 @@ final class ImageRequest: NSObject, URLSessionDataDelegate {
                 defer { state.hasConnected = true }
                 return state.hasConnected
             }
-            // A certificate can name a URL for its missing issuer, and the system would request it.
-            guard !isRepeat, let trust = space.serverTrust, SecTrustSetNetworkFetchAllowed(trust, false) == errSecSuccess else {
-                return (.cancelAuthenticationChallenge, nil)
-            }
-            return (.performDefaultHandling, nil)
+            return isRepeat ? (.cancelAuthenticationChallenge, nil) : space.platformCheck
         case NSURLAuthenticationMethodClientCertificate:
             return (.rejectProtectionSpace, nil)
         default:

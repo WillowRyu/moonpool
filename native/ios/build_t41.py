@@ -1,28 +1,31 @@
 """Build the bridge app of T41 and T43 and record what it packages.
 
 Runs `pnpm run build:native` and copies the client bundle into the
-MoonpoolGuestBridge package and the host bundle into the host runtime. It
-generates the compiled script digests and builds the package, with the two that
-it depends on, for the iOS simulator from a clean state, so every warning is
-counted. It then links the bridge app against that library, signs it ad hoc and
-writes local-results/t41-build-metadata.json with the hashes of what the app
-packages and of every source file.
+MoonpoolGuestBridge package, the host bundle into the host runtime and the Public
+Suffix List into the native services. It generates the compiled script digests and
+builds the package, with the three that it depends on, for the iOS simulator from a
+clean state, so every warning is counted. It then links the bridge app against that
+library, signs it ad hoc and writes local-results/t41-build-metadata.json with the
+hashes of what the app packages and of every source file.
 """
 import shutil
 
-from build import (HOST_SCRIPTS, RESOURCE_BUNDLE, ROOT, VECTORS, WORKSPACE, build_app, build_library, copy_files,
-                   copy_script, digests, info_plist, jobs, prepare_host_runtime, write_metadata)
+from build import (HOST_SCRIPTS, RESOURCE_BUNDLE, ROOT, SUFFIX_LIST, VECTORS, WORKSPACE, build_app, build_library,
+                   copy_files, copy_script, copy_suffix_list, digests, info_plist, jobs, prepare_host_runtime,
+                   write_metadata)
 
 PACKAGE = ROOT / 'GuestBridge'
 TARGET = PACKAGE / 'Sources/MoonpoolGuestBridge'
 GUEST_BUNDLE = 'MoonpoolGuestBridge_MoonpoolGuestBridge.bundle'
+HTTP_BUNDLE = 'MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle'
 CLIENT = WORKSPACE / 'native-runtime/dist/client/client.js'
 PACKAGES = ROOT / 'BridgeApp/Packages'
 # T43 uses the mini apps and the request vectors of T42.
 ANDROID = ROOT.parent / 'android/bridge-app/src/main/assets'
 SHARED_PACKAGES = [path for path in (ANDROID / 'moonpool-apps').glob('com.example.*/*')
                    if path.parent.name.split('.')[2] in ('provider', 'refused')]
-LIBRARY_SCRIPTS = HOST_SCRIPTS | {
+LIBRARY_FILES = HOST_SCRIPTS | {
+    f'{HTTP_BUNDLE}/moonpool/{SUFFIX_LIST.name}': SUFFIX_LIST,
     f'{GUEST_BUNDLE}/moonpool/client.js': CLIENT,
     f'{GUEST_BUNDLE}/moonpool/guest-adapter.js': TARGET / 'Resources/moonpool/guest-adapter.js',
 }
@@ -50,10 +53,11 @@ def main():
     limit = jobs(__doc__)
     sources = digests(source_files())
     prepare_host_runtime()
+    copy_suffix_list()
     copy_script(TARGET, 'client.js', CLIENT, {'clientBundle': 'client.js', 'guestAdapter': 'guest-adapter.js'})
     archive, modules, library = build_library(PACKAGE, 'MoonpoolGuestBridge', limit)
     shutil.rmtree(APP, ignore_errors=True)
-    for bundle in [RESOURCE_BUNDLE, GUEST_BUNDLE]:
+    for bundle in [RESOURCE_BUNDLE, GUEST_BUNDLE, HTTP_BUNDLE]:
         shutil.copytree(archive.parent / bundle, APP / bundle)
     copy_files(FIXTURES, APP)
     app = build_app(APP, info_plist(EXECUTABLE, BUNDLE_ID, 'Moonpool bridge', 'MoonpoolBridgeSceneDelegate'),
