@@ -162,7 +162,7 @@ Two tests of the tests followed:
   the document that is in the frame by then. WebKit's source shows that iOS 26.4
   refuses a sender of another origin and that earlier versions do not, so the minimum
   version (T60) matters here. And an iOS 27.0 simulator let the script of a closed
-  WebView run on; that is to be checked before T45.
+  WebView run on ([cause and extent](ios-ended-page-verification.md)).
 
 ## Reproduce
 

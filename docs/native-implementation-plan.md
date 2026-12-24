@@ -250,16 +250,21 @@ simulator, a page whose script never returns kept its process and a processor co
 after its Portal had ended, until the host app ended. Criterion IL21 of T39 fails
 there, while it passes on iOS 26.4.1
 ([what was measured](ios-store-gate-verification.md#not-established)).
-Before T45 starts, find out:
+Before T45 starts, find out what the table lists. The simulator part was done on
+2026-12-24 ([evidence](ios-ended-page-verification.md)):
 
-- whether the newest iOS 27 release still does this;
-- whether an iPhone does, with the host app in the foreground and in the background;
-- whether such processes add up when Portals are opened and closed several times;
-- whether the script can still write to its app's store.
+| Question | Answer so far |
+| --- | --- |
+| Does the newest iOS 27 release still do this? | No, measured on iOS 27.3: such a page ends one second after its Portal. It was a bug in WebKit. By the source, about iOS 26.5.2 to 27.2 are affected. |
+| Does an iPhone, with the host app in the foreground and in the background? | Open. A simulator cannot answer for the background. |
+| Do such processes add up when Portals are opened and closed several times? | On iOS 27.0 yes, one for each Portal. On 27.3 no. |
+| Can the script still write to its app's store? | On iOS 27.0 yes, and the host can neither clear nor remove that store for good before its own process ends. On 27.3 for that one second. |
 
-If it still happens, T45 decides what ending a Portal can promise on iOS 27. T47
-takes it up for process handling and T53 for resource limits. The check needs Xcode
-27 and an iPhone that the maintainer provides for it. It does not hold up T40–T44.
+No public call ends such a page. T45 decides what ending a Portal can promise, on the
+affected versions and during that second. T47 takes it up for process handling, T48 for
+deleting an app's data, T53 for resource limits and T60 for the minimum version. The rest
+of the check needs an iPhone that the maintainer provides for it. It does not hold up
+T40–T44.
 
 ## D. Lifecycle, data and native safety — T46–T55
 
@@ -289,7 +294,7 @@ handling per affected instance and retain data in its independent owner.
 | T57 | Android | Integrate the selected app screen with the native SDK. | Useful mini-app flow runs in the actual host app; framework-specific bindings are limited to the selected host model; credentials stay host-side. | T54, T56 |
 | T58 | iOS | Matching real-app screen integration. | Equivalent function/data/lifetime behavior in the selected iOS host, with explicit platform differences documented. | T55, T56 |
 | T59 | Android | Verify the declared real-device/OS/WebView matrix. | Physical-device evidence covers lifecycle, process loss, storage, navigation, sender identity and unsupported-feature paths, with exact versions and reproducible traces. | T57 |
-| T60 | iOS | Verify the declared real-device/OS matrix. | Physical-device evidence covers the same contract, memory/termination conditions and current/minimum supported versions; simulator results are labeled separately. The minimum version considers that only WebKit 26.4 is known to refuse a sender whose origin is not that of the document in its frame ([ADR 0044](adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md)). | T58 |
+| T60 | iOS | Verify the declared real-device/OS matrix. | Physical-device evidence covers the same contract, memory/termination conditions and current/minimum supported versions; simulator results are labeled separately. The minimum version considers that only WebKit 26.4 is known to refuse a sender whose origin is not that of the document in its frame ([ADR 0044](adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md)), and that about iOS 26.5.2 to 27.2 let a hung page outlive its Portal ([evidence](ios-ended-page-verification.md)). | T58 |
 | T61 | Both/shared | Reconcile cross-platform conformance and run browser/native regressions. | Both device matrices, shared vectors (including approved C01–C12 cookie/HTTP cases) and existing browser tests agree with the approved versioned contract; differences and failures are resolved or explicitly exclude a configuration. | T34, T59, T60 |
 
 T56 can be prepared once its prerequisites are ready; it need not wait for
@@ -345,7 +350,7 @@ These references inform experiment design; they are not device verification.
 
 ## Current checkpoint
 
-T22–T27, T29–T34 and T36–T39 are complete (16 of 44 tasks). T35's local
+T22–T27, T29–T34 and T36–T41 are complete (18 of 44 tasks). T35's local
 bundle smoke passes. T36 runs the same host bundle in Android
 JavaScriptSandbox through the Kotlin reference library in `native/android/`,
 and T37 in iOS JavaScriptCore through the Swift package in `native/ios/`, with

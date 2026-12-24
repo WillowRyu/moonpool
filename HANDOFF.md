@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-23. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-24. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T41 complete (18/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; next T42, the first providers on Android, or T43, the same on iOS.
+> Current checkpoint: T22–T27, T29–T34 and T36–T41 complete (18/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; next T42, the first providers on Android, or T43, the same on iOS.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,48 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-24 checkpoint — iOS 27 check before T45, simulator part
+
+Asked whether to start the check, the maintainer answered "iOS 27 확인 시작", and later
+"내려받아 측정하자" to the download of the iOS 27.3 simulator (24C64, 9 GB). It ran on the Mac
+with Xcode 27.0. A new probe opens and closes real Portals of `PortalWeb` on iOS 26.4.1,
+27.0 and 27.3 and watches what stays of their pages. Two runs each, 74 controls held on
+every version. No library source, SPEC rule or acceptance criterion changed.
+
+- **It is a bug in WebKit, and iOS 27.3 fixes it.** Since May 2026 WebKit waits for a
+  closing page's answer before it lets go of the process, and a script that does not
+  return never answers. iOS 27.3 (14 December) limits the wait: such a page ended 1.00 to
+  1.03 seconds after its Portal. By the source about iOS 26.5.2 to 27.2 are affected, so
+  also the iOS 26 line.
+- **A page can stay on purpose.** One that hangs only in `pagehide` behaves normally until
+  its Portal ends, and then stays as well, on iOS 27.3 for that second.
+- **On iOS 27.0 such pages add up** (five Portals, five processes, more than three
+  processor cores) **and go on writing**: they overwrite what the app's next page writes,
+  bring data back that the host has cleared, and keep the host from removing the store. In
+  the next process of the host app the store can be removed.
+- **On iOS 27.3 the same can happen within the second.** A host that clears an app's data
+  right after `Portal.close()` can find some again, which then stays.
+- Nothing of an ended page reached the host app, so the end of the bridge (§9.2) holds.
+  Its image requests reached a server only on iOS 27.3, during the second.
+- No public call ends such a page. The simulator does not stop hung pages in the
+  background, not even those of an open Portal, so only an iPhone can answer that part.
+
+The runtime of iOS 27.3 and the simulator "Moonpool iOS 27.3" stay on that Mac for T45.
+
+Open for the maintainer:
+
+- Measure on an iPhone, in the foreground and in the background.
+- T45: what the end of a Portal promises, on the affected versions and during the second.
+  The report proposes to promise that the script has stopped only where WebKit ends the
+  process, and to state the second as a limit. T48: how a host deletes an app's data for
+  sure. T60: whether the affected versions are supported at all.
+- A comment in `Portal.swift` says that the page is gone "whatever its scripts do". That
+  is wrong on the affected versions, and early by a second on iOS 27.3. The retained
+  reports pin the file, so its next change corrects it.
+
+[Evidence](docs/ios-ended-page-verification.md) ·
+[Probe](experiments/native-ended-page-probe/README.md)
+
 ## 2026-12-23 checkpoint — T41 iOS guest bridge verified
 
 A mini app's page and the shared kernel now exchange real messages on iOS too, and
@@ -308,12 +350,13 @@ Open for the maintainer:
   versions do not. T45 and the minimum version (T60) have to consider it.
 - T43 has to hand over the answer to `portal.close` before it ends the Portal, and to
   compare the document again where a provider call enters Swift.
-- Before T45: the iOS 27 check of the plan stays open.
+- Before T45: the iOS 27 check of the plan stays open. Its simulator part is done (2026-12-24).
 - Nothing limits the size or the number of messages (T53).
 
 T37, T39 and T41 build with the same functions now, and these look for the product
 where T39's script found it under Xcode 27. That takes up the open point of T39 part 3
-about `native/ios/build.py`. This session had no Xcode 27 to try it.
+about `native/ios/build.py`. This session had no Xcode 27 to try it. On 2026-12-24
+all three apps built with Xcode 27.0 on the other Mac, without a warning.
 
 T41 was committed on `feat/t41-ios-guest-transport`, merged into master by
 fast-forward and pushed, at the maintainer's word.
@@ -444,7 +487,8 @@ Open for the maintainer:
   the host app ends. On iOS 26.4.1 the process ends with the WebView (IL21). No
   public call was found that stops it. Everything else of T39 behaved the same or
   more safely there. Asked on 2026-12-23, the maintainer made it a condition for T45
-  to check this on the newest iOS 27 and on an iPhone. The
+  to check this on the newest iOS 27 and on an iPhone. The cause was found on
+  2026-12-24, see the checkpoint of that day. The
   [plan](docs/native-implementation-plan.md#before-t45-the-ios-27-check) lists what
   to find out.
 - Under Xcode 27 `native/ios/build.py` (T37) does not find its product any more,

@@ -154,7 +154,9 @@ Two tests of the tests followed the corrections:
   until the app ended, although its WebView was released. On iOS 26.4.1 such a
   process ended within 22 ms. Loading a blank document, another site or a `data:`
   URL first changed nothing, and neither did an `inactiveSchedulingPolicy` that
-  suspends hidden pages. A device may treat such a process differently.
+  suspends hidden pages. A device may treat such a process differently. The
+  [check before T45](ios-ended-page-verification.md) found the cause since: a bug in
+  WebKit that iOS 27.3 fixes.
 
 ## Reproduce
 

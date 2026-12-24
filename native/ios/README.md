@@ -310,6 +310,8 @@ Limits:
 - As in part 1, the evidence is one iOS 26.4.1 simulator. **On an iOS 27.0
   simulator a script that never returns runs on after its Portal has ended**, and
   uses a processor core until the app ends. No public call was found that stops it.
+  It is a bug in WebKit. On iOS 27.3 the page ends one second after its Portal
+  ([check before T45](../../docs/ios-ended-page-verification.md)).
 
 ### What only iOS has in part 2
 
