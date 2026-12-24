@@ -10,8 +10,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import okio.BufferedSource
+import okio.Buffer
+import okio.ForwardingSource
 import okio.GzipSource
+import okio.Source
 import okio.buffer
 import org.json.JSONObject
 
@@ -66,20 +68,29 @@ internal class ServiceExchange(
     private fun text(response: Response): String {
         // OkHttp would wait for the body that a wrong header promises. It knows better only after a HEAD.
         if (status == 204 || status == 304) return ""
-        val source = response.body.source()
+        // The limit holds before the decoding too: the header of a gzip body could go on for ever.
+        val source = Limited(response.body.source()).buffer()
         if (source.exhausted()) return ""
         val codings = received.values("Content-Encoding").flatMap { it.split(',') }.map { it.trim().lowercase() }
-        return when (codings - setOf("", "identity")) {
+        val content = when (codings - setOf("", "identity")) {
             emptyList<String>() -> source
-            listOf("gzip") -> GzipSource(source).buffer()
+            listOf("gzip") -> Limited(GzipSource(source)).buffer()
             else -> throw IOException("the content coding is unknown")
-        }.readText()
+        }
+        // Strict UTF-8: a wrong byte fails, and a byte order mark stays.
+        return Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content.readByteArray())).toString()
     }
 
-    /** Strict UTF-8: a wrong byte fails, and a byte order mark stays. */
-    private fun BufferedSource.readText(): String {
-        if (request(MAX_BODY_BYTES + 1)) throw IOException("the body is too long")
-        return Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(readByteArray())).toString()
+    /** Fails as soon as there is more than a body may have. */
+    private class Limited(source: Source) : ForwardingSource(source) {
+        private var left = MAX_BODY_BYTES
+
+        override fun read(sink: Buffer, byteCount: Long): Long {
+            val count = super.read(sink, byteCount)
+            if (count > 0) left -= count
+            if (left < 0) throw IOException("the body is too long")
+            return count
+        }
     }
 
     /**

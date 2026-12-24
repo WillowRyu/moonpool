@@ -21,7 +21,8 @@ import time
 
 from t38_fixture import certificates
 
-HELD_SECONDS = 30
+# A page gives up after 30 seconds, so it notices an answer that waits for a held request.
+HELD_SECONDS = 45
 
 
 class Held:

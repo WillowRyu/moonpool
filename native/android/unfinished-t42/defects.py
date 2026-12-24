@@ -25,11 +25,13 @@ M = [
  (X, 'if (source.exhausted()) return ""\n', ''),
  (X, '.map { it.trim().lowercase() }', '.map { it.trim() }'),
  (X, 'setOf("", "identity")', 'setOf("")'),
- (X, 'listOf("gzip") -> GzipSource(source).buffer()', 'listOf("gzip") -> source'),
+ (X, 'listOf("gzip") -> Limited(GzipSource(source)).buffer()', 'listOf("gzip") -> source'),
  (X, 'else -> throw IOException("the content coding is unknown")', 'else -> source'),
- (X, 'MAX_BODY_BYTES + 1', 'MAX_BODY_BYTES'),
- (X, 'MAX_BODY_BYTES + 1', 'MAX_BODY_BYTES + 2'),
- (X, 'Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(readByteArray())).toString()', 'readUtf8()'),
+ (X, 'left < 0', 'left <= 0'),
+ (X, 'left < 0', 'left < -1'),
+ (X, 'Limited(response.body.source()).buffer()', 'response.body.source()'),
+ (X, 'Limited(GzipSource(source)).buffer()', 'GzipSource(source).buffer()'),
+ (X, 'Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content.readByteArray())).toString()', 'content.readUtf8()'),
  (X, 'response.newBuilder().code(200).headers(Headers.headersOf()).build()', 'response'),
  (X, '.code(200)', ''),
  (X, '.headers(Headers.headersOf())', ''),
@@ -149,7 +151,7 @@ if __name__ == '__main__':
     tags = [999, *numbers]
     batches = [tags[i:i + 22] for i in range(0, len(tags), 22)]
     missed = []
-    with cf.ThreadPoolExecutor(8) as pool:
+    with cf.ThreadPoolExecutor(10) as pool:
         runs = []
         for number, batch in enumerate(batches):
             subprocess.run(['nice', '-n', '15', desk.KOTLINC, '-nowarn', '-jvm-target', '17', '-cp', ':'.join([*desk.LIBS, desk.ANDROID]), '-include-runtime', '-d', str(W / f'{number}.jar'),

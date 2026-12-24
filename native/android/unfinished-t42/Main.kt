@@ -12,7 +12,7 @@ import org.moonpool.android.http.*
 internal fun JSONArray.strings() = List(length()) { getString(it) }
 
 internal fun <T : Any> poll(what: String, read: () -> T?): T {
-    val deadline = System.nanoTime() + (System.getProperty("limit") ?: "60").toLong() * 1_000_000_000
+    val deadline = System.nanoTime() + (System.getProperty("limit") ?: "30").toLong() * 1_000_000_000
     while (System.nanoTime() < deadline) {
         read()?.let { return it }
         Thread.sleep(2)

@@ -1013,7 +1013,7 @@
     },
     {
       "id": "C06-text",
-      "about": "A body is strict UTF-8, whatever its type says. Up to 2 MiB of it are read.",
+      "about": "A body is strict UTF-8, whatever its type says. Up to 2 MiB of it are read, and what makes it longer ends the request at once.",
       "steps": [
         {
           "in": "A1",
@@ -1064,9 +1064,11 @@
         {
           "in": "A1",
           "request": "tooLong",
-          "serve": { "body": "a", "repeat": 2097153 },
+          "later": true,
+          "serve": { "body": "a", "repeat": 4194306, "hold": "body" },
           "error": "network"
         },
+        { "answered": "tooLong" },
         {
           "in": "A1",
           "request": "gzipLongest",
@@ -1075,9 +1077,24 @@
         {
           "in": "A1",
           "request": "gzipTooLong",
-          "serve": { "gzip": true, "body": "a", "repeat": 2097153 },
+          "later": true,
+          "serve": { "gzip": true, "body": "a", "repeat": 8388608, "hold": "body" },
           "error": "network"
         },
+        { "answered": "gzipTooLong" },
+        {
+          "in": "A1",
+          "request": "gzipLongName",
+          "later": true,
+          "serve": {
+            "headers": [["Content-Encoding", "gzip"]],
+            "hex": "1f8b0808010101010101",
+            "repeat": 500000,
+            "hold": "body"
+          },
+          "error": "network"
+        },
+        { "answered": "gzipLongName" },
         { "in": "A1", "request": "after" }
       ]
     },
