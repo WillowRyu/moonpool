@@ -15,8 +15,8 @@ document an authenticated channel to its Portal's private runtime, and the
 `bridge-app` module drives the T40 scenarios.
 
 T42 adds the providers: `host-runtime` starts a provider of the host app when the
-shared kernel asks for one, and the `bridge-app` module also drives the T42
-scenarios.
+shared kernel asks for one. The `native-http` library sends the requests of a mini
+app and keeps its cookies. The `bridge-app` module also drives the T42 scenarios.
 
 ## T36 criteria
 
@@ -477,13 +477,105 @@ Limits:
 
 - The sample providers keep their data in memory. T48 and T49 decide and add
   persistent storage with its quotas.
-- Native cookie and HTTP services (SPEC §6.5) are part 2 of T42.
 - A provider runs on its Portal's runtime thread until it returns its stage. One
   that blocks there holds up its own Portal, and the UI thread as soon as a
   document starts or ends. A Kotlin `Error`, unlike an `Exception`, is not caught.
 - Only the size of a single text is limited. Many large texts can still use up the
   memory of the sandbox or the app (T53).
 - `portal.close` answers `-32001`: the reference host connects it in T44.
+
+## T42 services
+
+```kotlin
+val registration = MiniAppRegistration(
+    "com.example.shop",
+    "moonpool-apps/com.example.shop",
+    services = listOf("https://api.example.com"),
+)
+```
+
+A host app registers the services of a mini app and grants the scopes `http` and
+`cookies`. It implements nothing. The mini app then reaches its services through
+the host, and only there:
+
+```js
+const answer = await client.call('http.request', { url: 'https://api.example.com/profile' });
+const { status, headers, bodyText } = answer;
+```
+
+**Session.** All Portals of an app share one native session: its cookies, its
+connections and its waiting requests (SPEC §6.5, §8.7). A cookie is stored as
+soon as the header of its response is there, and goes with the next request. No
+page has to do anything for that, or sees it: `cookies.get` leaves out `HttpOnly`
+cookies, and a response shows seven fixed header fields. The app id comes from the
+registration, so no text of a mini app can choose a session.
+
+**Host credentials.** The client takes nothing from the host process: no cookie, no
+password and no client certificate. It uses the proxies of the device except
+SOCKS ones, because Java takes their password from the whole process.
+
+**Service.** `services` holds HTTPS origins in the spelling that is compared. Any
+other text is refused as `INVALID_SERVICE_REGISTRATION`. One parser reads a URL for
+the approval, the request and the cookies. A redirect is an answer. Its target
+takes another call, which is checked like the first one.
+
+**Exchange.** A request is sent once, over HTTP/1.1. OkHttp gets to see neither the
+mini app's header fields nor those of the response, because it would repeat,
+answer or refuse some requests by itself. A response that breaks a rule of SPEC
+§6.5, or never comes, gives `-32007` with the reason `network`.
+
+**Cookies.** The jar follows the accepted profile
+[`c04-1`](../../docs/native-cookie-c04-profile.md) and uses the Public Suffix List
+of [native/shared](../shared/README.md). It is in memory.
+
+**Turns.** Six requests of an app are under way at a time, and the others wait in
+their order. If the document of a waiting request ends, the request is not sent. One
+that is under way goes on. Its cookies count, and its answer is dropped (SPEC §5.2).
+
+**Reset.** `http.resetSession` closes the old session first and empties the jar
+then. Waiting requests are not sent. Those under way go on, but they change no
+cookie. All of them end with `-32007` and the reason `sessionReset`. If the jar
+cannot be emptied, the app has no session until the process ends.
+
+### T42 service criteria
+
+The cases are those of the
+[accepted plan](../../docs/native-cookie-http-conformance-plan.md#4-c01c12-procedures-and-expected-observations),
+through real pages, the shared kernel and the native client. A service on the
+development machine writes down every request before it answers, so a request
+that must not be sent is missing there.
+[`t42-services.json`](bridge-app/src/main/assets/t42-services.json) holds the steps
+and what each of them must give.
+
+| Case | Required evidence |
+| --- | --- |
+| P01 | The build record of G01, with the same rules, also covers these reports. Every stage completed. |
+| C01 | Two Portals of an app share its session, and another app has its own. A grant belongs to one Portal and is checked before the method and the parameters. A page cannot name an app, a cookie jar or a context. A scheme, host or port that is not registered gives `-32000`, and a host without the service `-32001`. No refused call reaches a service or a cookie. |
+| C02 | The cookie of a login goes with the next requests of both Portals, and no page sees it. With `omit` no cookie goes out or comes in. The page's own `Authorization` is sent in both modes. `Cookie` and the other reserved names are refused. |
+| C03 | A page can neither read, replace, delete nor expire an `HttpOnly` cookie, and its value appears in no result. A response shows its seven fields and no other. |
+| C04 | The library's jar gives the expected results of every case of the profile. In pages: paths as they are sent, IPv6 hosts, and expiry by the clock of the device. |
+| C05 | All kinds of `SameSite` are sent. Ports share cookies, but each needs its own registration. Of 33 registrations exactly the canonical ones are accepted. `cookies.delete` deletes the one cookie it names. |
+| C06 | Redirects and every status from 200 to 599 are answers to one request, and their cookies count. All seven methods work, with a body or without one. Text is strict UTF-8 of up to 2 MiB, before and after gzip, and a longer body ends the request at once. After a broken connection nothing is sent again. |
+| C07 | What a script changed is there for the next request of any Portal. Cookies are stored in the order in which the headers come. The login of a Portal that has closed counts. Six requests are under way at a time, and the others follow in their order. |
+| C08 | A reset before the header, after it, and with waiting requests: no old cookie comes back, no waiting request is sent, and a new login stays. The other app goes on. |
+| C09 | In the web view of an ordinary app, `document.cookie`, its accessor on the prototype, `fetch`, XHR, `sendBeacon` and a worker change nothing and reach nobody. A registered image is loaded without a cookie. T38 has the other paths (L09–L11). |
+| C10 | The host app signs in to the same service with its own client and its own web view. It is still signed in when all other cases are over. No request of a mini app carries its cookies, nobody asks for its password, and the web view of no mini app has a cookie. |
+| C11 | A new process starts without cookies. If a jar cannot be emptied, the app has no session in any Portal, and other apps go on. If only a body breaks off, its cookies count. |
+| C12 | An ordinary app logs in, reads its profile, gets a 404, follows a redirect, keeps a cookie of its own and signs out, after three marked changes of its script. |
+
+Limits:
+
+- Cookies are lost with the process (T48). A session that a failed reset closed
+  comes back only with a new process.
+- 2 MiB, six requests at a time, 40 seconds without progress and 120 seconds in all
+  are provisional, as is the missing limit on the number of cookies (T53). A gzip
+  body made without compression may fail some 200 bytes below the 2 MiB.
+- OkHttp reads the line before a chunk without a limit, so a service can fill the
+  memory of the host app until the time is over (T53).
+- The page's client gives up after 30 seconds (SPEC §4.5). The request goes on and
+  keeps its turn.
+- T38's image client has the evidence for redirects, client certificates and SOCKS
+  proxies, with the same settings. Real proxies are not tested.
 
 ## Build, collect and verify
 
@@ -508,6 +600,10 @@ python3 native/android/verify_t40.py
 python3 native/android/run_t42.py --run first --install  # the app of build_t40.py
 python3 native/android/run_t42.py --run repeat
 python3 native/android/verify_t42.py
+python3 native/android/check_cookies.py       # the cookie jar alone; no device
+python3 native/android/run_t42_services.py --run first --install  # the app of build_t40.py
+python3 native/android/run_t42_services.py --run repeat
+python3 native/android/verify_t42_services.py
 ```
 
 `build.py` rebuilds the native bundles, assembles and lints both modules and
@@ -522,17 +618,21 @@ part 3 fixture itself; `build_t38.py` creates its certificates in the ignored
 the same ones. `run_t40.py` also uses the record, and its first run clears only
 the bridge app's data. Verifying `results/bridge-*.json` needs no device. T42
 uses the same app, build record and device; `run_t42.py` exports
-`results/providers-*.json`.
+`results/providers-*.json` and `run_t42_services.py` `results/services-*.json`.
+The latter starts the service of `t42_fixture.py` itself. `check_cookies.py` needs
+the Kotlin compiler of Android Studio and a JDK.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T38 part 1](../../docs/android-loader-verification.md),
 [T38 part 2](../../docs/android-store-gate-verification.md),
 [T38 part 3](../../docs/android-image-routes-verification.md),
 [T40](../../docs/android-guest-bridge-verification.md),
-[T42](../../docs/android-provider-verification.md).
+[T42 providers](../../docs/android-provider-verification.md),
+[T42 services](../../docs/android-service-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
 [ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
 [ADR 0039](../../docs/adr/0039-fetch-registered-android-images-through-a-checked-native-client.md),
 [ADR 0043](../../docs/adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md),
-[ADR 0045](../../docs/adr/0045-start-android-providers-from-the-kernels-calls.md).
+[ADR 0045](../../docs/adr/0045-start-android-providers-from-the-kernels-calls.md),
+[ADR 0046](../../docs/adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md).
