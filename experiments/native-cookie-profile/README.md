@@ -2,7 +2,7 @@
 
 The `c04-2` JSON corpus covers all 75 profile rows as 113 independent cases.
 Seven cases came from the [2026-11-13 review](#review-fixes), and four with
-[`c04-2`](#c04-2-the-suffix-of-the-request-host), which waits for the maintainer.
+[`c04-2`](#c04-2-the-suffix-of-the-request-host).
 Alternatives have letter suffixes and start with a fresh app jar. Expected
 results come from the profile.
 [Profile and cases](../../docs/native-cookie-c04-profile.md#4-expected-vectors),
@@ -268,7 +268,7 @@ these hosts, so the corpus cannot carry them, and the self-tests check them inst
 
 ## c04-2: the suffix of the request host
 
-Proposed on 2026-12-24, after the security review of T42. The jar asked only whether
+Accepted on 2026-12-24, after the security review of T42. The jar asked only whether
 the `Domain` itself is a public suffix, so `review.asia-northeast3.run.app` could set a
 cookie for `run.app` and with it for the hosts of other owners. D16a to D16d came first.
 D16a to D16c failed on both ports and on the jar of the Android library. All three now

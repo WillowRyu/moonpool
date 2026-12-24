@@ -17,6 +17,7 @@ what its limit does to `HttpOnly` (§4), and committing the first response of an
 On 2026-11-11 the maintainer selected the D2-A public-suffix and exact-IP rules, the D3-B cookie identity, the D4-A path rule,
 the D5 expiry rules including the 400-day lifetime cap, the D6 prefix rules, D8 header ordering and D9 attribute handling (§4).
 On 2026-11-13 the maintainer accepted ASCII-only whitespace in the line split (§4) and canonical request hosts (§2).
+On 2026-12-24 the maintainer accepted comparing a `Domain` with the public suffix of the request host (§4, profile `c04-2`).
 The December 7 decision accepts the common interface with host-approved HTTPS
 services, one native jar per app, explicit omit, manual redirects and app-wide
 session reset. The exact API and integrated gates below define the follow-up work.
@@ -173,11 +174,11 @@ Cancellation and pending-work behavior belong to T31.
 
 ## 4. Cookie behavior shared by both adapters
 
-Use the frozen `c04-1` behavior and one conformance corpus for parsing,
+Use the behavior of profile `c04-2` and one conformance corpus for parsing,
 domain/public-suffix data, replacement, matching and expiry. The C04 profile
 defines the accepted rules and names the exact snapshot. RFC 6265 and
-6265bis-22 inform the design. `c04-2` changes one rule about `Domain` and
-waits for the maintainer. [C04 profile](native-cookie-c04-profile.md)
+6265bis-22 inform the design. `c04-2`, accepted on 2026-12-24, changes one rule
+about `Domain` in `c04-1`. [C04 profile](native-cookie-c04-profile.md)
 
 Under D2-A, both SDKs bundle the same verified PSL source, including ICANN
 and PRIVATE rules. New revisions ship through SDK releases on both platforms.

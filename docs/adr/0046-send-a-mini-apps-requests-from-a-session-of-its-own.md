@@ -1,9 +1,10 @@
 # 46. Send a mini app's requests from a session of its own
 
 Date: 2026-12-24
-Status: Proposed for T42, part 2. The choices below change no SPEC rule. They carry
-out §6.5, §8.6, §8.7, §9.1, §9.4 and §9.6 on Android, with the client that ADR 0027
-accepted. `MiniAppRegistration.services` is a new name that host apps will see.
+Status: Accepted by the maintainer on 2026-12-24 for T42, part 2. The choices below
+change no SPEC rule. They carry out §6.5, §8.6, §8.7, §9.1, §9.4 and §9.6 on Android,
+with the client that ADR 0027 accepted. `MiniAppRegistration.services` is a new name
+that host apps will see.
 
 ## Context
 

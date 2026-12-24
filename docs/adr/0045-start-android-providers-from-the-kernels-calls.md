@@ -1,9 +1,10 @@
 # 45. Start Android providers from the kernel's calls
 
 Date: 2026-12-24
-Status: Proposed for T42, part 1. The choices below change no SPEC rule. They carry
-out §5.2, §6.3, §7, §9.1, §9.3 and §9.6 on Android. `HostProviders`,
-`ProfileProvider` and `StorageProvider` are new names that host apps will see.
+Status: Accepted by the maintainer on 2026-12-24 for T42, part 1. The choices below
+change no SPEC rule. They carry out §5.2, §6.3, §7, §9.1, §9.3 and §9.6 on Android.
+`HostProviders`, `ProfileProvider` and `StorageProvider` are new names that host apps
+will see.
 
 ## Context
 

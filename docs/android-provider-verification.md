@@ -5,8 +5,8 @@ Status: Part 1 passes in two collections on one emulator configuration: the
 manifest check, `profile` and `storage`. Part 2, the native cookie and HTTP
 services, has [its own document](android-service-verification.md). It collected these
 reports again, now with 360 checks, because they also cover the files that it added.
-The numbers below are those of part 1. ADR 0045 waits for the maintainer.
-Design: [ADR 0045](adr/0045-start-android-providers-from-the-kernels-calls.md) (proposed).
+The numbers below are those of part 1.
+Design: [ADR 0045](adr/0045-start-android-providers-from-the-kernels-calls.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t42-providers).
 
 This is the first time a mini app on Android gets something done by its host. SPEC

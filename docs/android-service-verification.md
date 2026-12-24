@@ -1,9 +1,8 @@
 # T42 — Android service verification
 
 Date: 2026-12-24 (Asia/Seoul)
-Status: C01–C12 pass in two collections on one emulator configuration. ADR 0046 and the
-cookie profile `c04-2` wait for the maintainer, so T42 is not complete.
-Design: [ADR 0046](adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md) (proposed).
+Status: C01–C12 pass in two collections on one emulator configuration. This completes T42.
+Design: [ADR 0046](adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t42-services).
 Part 1, the manifest check and the providers of the host app, has
 [its own document](android-provider-verification.md).
@@ -14,7 +13,7 @@ still waits for T44, so only the reference app may use the bridge.
 ## What was built
 
 - `native-http` is the library that `portal-web` already used for images. It now
-  also has the cookie jar of the profile `c04-2` (proposed), one session for each app
+  also has the cookie jar of the profile `c04-2`, one session for each app
   and the exchange of one request. Both clients are built from the same settings,
   which take no credentials from the host process.
 - `portal-web` takes the services of an app in its registration and refuses one that
@@ -175,8 +174,8 @@ not allow that here.
   has `*.run.app`, but not `run.app`. So one approved Cloud Run service could give another
   one a session cookie of its choice. Found in the security review and tried with the real
   jar. The jar now compares the `Domain` with the suffix of the host that sent the cookie,
-  as Chromium and Firefox do. This is profile `c04-2`, which is proposed and waits for the
-  maintainer. [Rule D2](native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
+  as Chromium and Firefox do. The maintainer accepted this as profile `c04-2`.
+  [Rule D2](native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
 - **The tests had three races.** A run could end within the ten seconds in which
   WebView keeps a new Profile only in memory. One step did not wait for the one before it.
   And the test service let five connections wait, while six requests start at once: macOS

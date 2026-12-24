@@ -124,7 +124,7 @@ The actual consumer app/framework remains a later integration decision.
 
 The plan separates reference-app PoCs, actual-host/device verification and an
 evidence-based deployment decision. These are planned milestones, not shipped
-native support. Eighteen of the 44 follow-up tasks are complete, including the
+native support. Nineteen of the 44 follow-up tasks are complete, including the
 T28 host design baseline, T29 contract, T30 document-generation contract and
 shared T32–T34 implementation. The separate T35 host/client bundles pass in
 local VM realms. T36 runs the host bundle in Android JavaScriptSandbox through
@@ -137,10 +137,10 @@ and [iOS](native/ios/README.md#t39-local-loader-part-1). T40 and T41 connect its
 page with that runtime on [Android](native/android/README.md#t40-guest-bridge)
 ([evidence](docs/android-guest-bridge-verification.md)) and
 [iOS](native/ios/README.md#t41-guest-bridge)
-([evidence](docs/ios-guest-bridge-verification.md)). The first part of T42 lets a
-mini app on Android read the profile and use storage through the host app's own
+([evidence](docs/ios-guest-bridge-verification.md)). With T42 a
+mini app on Android reads the profile and uses storage through the host app's own
 [providers](native/android/README.md#t42-providers)
-([evidence](docs/android-provider-verification.md)). The second part sends its requests
+([evidence](docs/android-provider-verification.md)). The library sends its requests
 from a [native session](native/android/README.md#t42-services) of its own and keeps its
 cookies there ([evidence](docs/android-service-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
