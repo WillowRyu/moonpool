@@ -1,0 +1,181 @@
+package org.moonpool.android.http
+
+/** Where a request goes, as the client addresses it. Every service URL is HTTPS (SPEC §6.5). */
+class CookieTarget(host: String, private val encodedPath: String) {
+    internal val isAddress = ':' in host || host.all { it in '0'..'9' || it == '.' }
+
+    /** An IPv6 host has its brackets here, as in a URL. */
+    val host = if (':' in host) "[$host]" else host
+
+    /** Rule D4: the encoded path up to its last slash. */
+    internal val defaultPath get() = encodedPath.substringBeforeLast('/').ifEmpty { "/" }
+
+    /** An IP address is below no domain. */
+    internal fun isBelow(domain: String) = !isAddress && host.endsWith(".$domain")
+
+    /** Whether a request to this target carries [cookie]. */
+    fun matches(cookie: CookieIdentity) =
+        (host == cookie.domain || !cookie.hostOnly && isBelow(cookie.domain)) &&
+            encodedPath.startsWith(cookie.path) &&
+            (cookie.path.endsWith('/') || encodedPath.getOrElse(cookie.path.length) { '/' } == '/')
+}
+
+enum class SameSite { DEFAULT, STRICT, LAX, NONE }
+
+/** Rule D3: two cookies are the same one if these four agree. */
+data class CookieIdentity(val name: String, val domain: String, val path: String, val hostOnly: Boolean)
+
+/** @param expiresAt in epoch seconds, or null for a cookie that lasts as long as the session. */
+data class Cookie(
+    val identity: CookieIdentity,
+    val value: String,
+    val httpOnly: Boolean = false,
+    val secure: Boolean = false,
+    val sameSite: SameSite = SameSite.DEFAULT,
+    val expiresAt: Long? = null,
+)
+
+/**
+ * The cookies of one mini app under the accepted profile c04-1 (docs/native-cookie-c04-profile.md, whose rule
+ * names appear below). It decides which service gets a session cookie and what a mini app can read or plant
+ * (SPEC §9.4). It has no clock, no I/O and no lock: its owner makes one call after the other.
+ */
+class CookieJar(private val publicSuffixes: Lazy<PublicSuffixList>) {
+    /** In order of creation. Replacing a cookie keeps its place (rule D8). */
+    private val cookies = LinkedHashMap<CookieIdentity, Cookie>()
+
+    /** All of them, for tests: also those that have expired and that no call has removed yet. */
+    fun entries() = cookies.values.toList()
+
+    /** Takes the `Set-Cookie` fields of one response in their order. A line that breaks a rule is left out. */
+    fun receive(fields: List<String>, target: CookieTarget, now: Long) {
+        removeExpired(now)
+        // iOS gets the fields joined, so both platforms join them and split them again in the same way (ADR 0027).
+        for (line in fields.joinToString(", ").split(BEFORE_COOKIE)) {
+            parse(line, target, now)?.let { store(it, now) }
+        }
+    }
+
+    /** The `Cookie` field of a request to [target], or an empty text without one. */
+    fun header(target: CookieTarget, now: Long) =
+        matching(target, now).joinToString("; ") { "${it.identity.name}=${it.value}" }
+
+    /** What the mini app may read. */
+    fun readable(target: CookieTarget, now: Long) = matching(target, now).filterNot { it.httpOnly }
+
+    /**
+     * Stores a cookie of the mini app, whose fields the kernel has checked (SPEC §6.5). False if that would
+     * replace a protected one.
+     */
+    fun set(target: CookieTarget, name: String, value: String, path: String, maxAge: Long?, now: Long): Boolean {
+        removeExpired(now)
+        val identity = CookieIdentity(name, target.host, path, hostOnly = true)
+        if (cookies[identity]?.httpOnly == true) return false
+        store(Cookie(identity, value, expiresAt = maxAge?.let { now + it.coerceIn(0, LONGEST_SECONDS) }), now)
+        return true
+    }
+
+    /** Deletes a cookie for the mini app. False if it is protected, and true if there is none. */
+    fun delete(identity: CookieIdentity, now: Long): Boolean {
+        removeExpired(now)
+        if (cookies[identity]?.httpOnly == true) return false
+        cookies.remove(identity)
+        return true
+    }
+
+    fun clear() = cookies.clear()
+
+    /** Rule D8: the longer path first, then the older cookie. The sort keeps the order of equal paths. */
+    private fun matching(target: CookieTarget, now: Long): List<Cookie> {
+        removeExpired(now)
+        return cookies.values.filter { target.matches(it.identity) }.sortedByDescending { it.identity.path.length }
+    }
+
+    /** Rule D5: an expiry that is not in the future deletes. */
+    private fun store(cookie: Cookie, now: Long) {
+        if (cookie.isExpired(now)) cookies.remove(cookie.identity) else cookies[cookie.identity] = cookie
+    }
+
+    private fun removeExpired(now: Long) {
+        cookies.values.removeIf { it.isExpired(now) }
+    }
+
+    private fun Cookie.isExpired(now: Long) = expiresAt != null && expiresAt <= now
+
+    /** One line of a response (RFC 6265 §5.2 under rules D1, D2 and D5 to D7), or null if it stores nothing. */
+    private fun parse(line: String, target: CookieTarget, now: Long): Cookie? {
+        if (!line.all { it in ' '..'~' || it == '\t' }) return null
+        val pair = line.substringBefore(';')
+        if ('=' !in pair) return null
+        val name = pair.substringBefore('=').trimSpace()
+        val value = pair.substringAfter('=').trimSpace()
+        if (name.isEmpty() || name.length + value.length > MAX_OCTETS) return null
+
+        var domain = ""
+        var namesDomain = false
+        var path: String? = null
+        var expires: Long? = null
+        var maxAge: Long? = null
+        var secure = false
+        var httpOnly = false
+        var sameSite = SameSite.DEFAULT
+        // Of several equal attributes the last one counts, and for the expiry the last one that is valid.
+        for (attribute in line.split(';').drop(1)) {
+            val key = attribute.substringBefore('=').trimSpace().lowercase()
+            val content = attribute.substringAfter('=', "").trimSpace()
+            // Also a domain that is too long to be read counts as one that was named (rule D6).
+            if (key == "domain") namesDomain = true
+            if (content.length > MAX_ATTRIBUTE_OCTETS) continue
+            when (key) {
+                "domain" -> domain = content.ifEmpty { domain }
+                "path" -> path = content.takeIf { it.startsWith('/') }
+                "expires" -> expires = parseCookieDate(content) ?: expires
+                "max-age" -> maxAge = parseSeconds(content) ?: maxAge
+                "secure" -> secure = true
+                "httponly" -> httpOnly = true
+                "samesite" -> sameSite = SAME_SITE[content.lowercase()] ?: SameSite.DEFAULT
+            }
+        }
+
+        val prefix = name.lowercase()
+        if (!secure && (sameSite == SameSite.NONE || prefix.startsWith("__secure-") || prefix.startsWith("__host-"))) {
+            return null
+        }
+        if (prefix.startsWith("__host-") && (namesDomain || path != "/")) return null
+
+        val shared = domain.removePrefix(".").lowercase()
+        val hostOnly = shared.isEmpty() || target.isAddress || publicSuffixes.value.isPublicSuffix(shared)
+        if (shared.isNotEmpty() && shared != target.host && (hostOnly || !target.isBelow(shared))) return null
+
+        return Cookie(
+            CookieIdentity(name, if (hostOnly) target.host else shared, path ?: target.defaultPath, hostOnly),
+            value, httpOnly, secure, sameSite,
+            expiresAt = maxAge?.let { now + it } ?: expires?.coerceAtMost(now + LONGEST_SECONDS),
+        )
+    }
+
+    /** Rule D5: ASCII digits with an optional `-`, from 0 to the longest lifetime. */
+    private fun parseSeconds(text: String): Long? {
+        val digits = text.removePrefix("-")
+        if (digits.isEmpty() || !digits.all { it in '0'..'9' }) return null
+        if (digits != text) return 0
+        // More digits than a Long holds are more than the longest lifetime too.
+        return (digits.toLongOrNull() ?: LONGEST_SECONDS).coerceAtMost(LONGEST_SECONDS)
+    }
+
+    private fun String.trimSpace() = trim { it == ' ' || it == '\t' }
+
+    private companion object {
+        /** Rule D5: no cookie outlives 400 days. */
+        const val LONGEST_SECONDS = 400L * 24 * 60 * 60
+
+        /** Rule D1: for the name and the value together, and for the value of one attribute. */
+        const val MAX_OCTETS = 4096
+        const val MAX_ATTRIBUTE_OCTETS = 1024
+
+        /** ADR 0027: a comma that is followed by `name=`. ICU's `\s` knows more spaces than iOS or Java, so they are listed. */
+        val BEFORE_COOKIE = " \\t\\n\\u000b\\f\\r".let { Regex(",[$it]*(?=[^;,=$it]+=)") }
+
+        val SAME_SITE = mapOf("strict" to SameSite.STRICT, "lax" to SameSite.LAX, "none" to SameSite.NONE)
+    }
+}

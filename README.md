@@ -218,4 +218,4 @@ an existing requirement, observation or explicitly unresolved question.
 
 ## License
 
-MIT
+MIT, except the [Public Suffix List](native/shared/README.md), which is under MPL-2.0.
