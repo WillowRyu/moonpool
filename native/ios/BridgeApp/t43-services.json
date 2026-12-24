@@ -28,8 +28,13 @@
     {
       "case": "C06-statuses",
       "request": "s407",
-      "why": "`URLSession` takes it for the answer of a proxy.",
+      "why": "`URLSession` takes it for the answer of a proxy. So its cookies do not count.",
       "with": {
+        "serve": {
+          "status": 407,
+          "headers": [["Proxy-Authenticate", "Basic realm=\"a\""]],
+          "cookies": ["s=407; Path=/; Secure"]
+        },
         "error": "network"
       }
     },
@@ -49,12 +54,12 @@
     {
       "case": "C06-text",
       "request": "gzipLongName",
-      "why": "Without a type, `URLSession` shows the header only after 512 bytes of the body.",
+      "why": "Without a type, `URLSession` shows the header only after 512 bytes of the body. The body has 8 bytes too many.",
       "with": {
         "serve": {
           "headers": [["Content-Type", "application/json"], ["Content-Encoding", "gzip"]],
           "hex": "1f8b0808010101010101",
-          "repeat": 500000,
+          "repeat": 209716,
           "hold": "body"
         }
       }
@@ -116,11 +121,66 @@
       "why": "See `login`."
     }
   ],
+  "portals": {
+    "A names": {
+      "app": "com.example.service.a",
+      "scopes": ["http", "cookies"],
+      "services": ["https://a.localhost:{port}", "https://b.a.localhost:{port}"]
+    }
+  },
   "cases": [
     {
-      "id": "C02-cache",
-      "about": "`only-if-cached` asks for an answer out of a cache. There is none, so nothing is sent.",
+      "id": "C01-prefix",
+      "about": "Of the registered `https://localhost`, a longer host and another port have the beginning.",
       "steps": [
+        {
+          "open": "A wide"
+        },
+        {
+          "in": "A wide",
+          "request": "host",
+          "url": "https://localhost.example/s",
+          "error": "denied"
+        },
+        {
+          "in": "A wide",
+          "request": "port",
+          "url": "https://localhost:1/s",
+          "error": "denied"
+        },
+        {
+          "close": "A wide"
+        }
+      ]
+    },
+    {
+      "id": "C02-cache",
+      "about": "No answer is kept, also if it may be. `only-if-cached` asks for one that was, so nothing is sent.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "stored",
+          "serve": {
+            "headers": [["Cache-Control", "max-age=600"]]
+          },
+          "result": {
+            "headers": {
+              "cache-control": "max-age=600"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "stored",
+          "serve": {
+            "headers": [["Cache-Control", "max-age=600"]]
+          },
+          "result": {
+            "headers": {
+              "cache-control": "max-age=600"
+            }
+          }
+        },
         {
           "in": "A1",
           "request": "onlyCached",
@@ -131,6 +191,86 @@
           },
           "received": false,
           "error": "network"
+        }
+      ]
+    },
+    {
+      "id": "C04-domain",
+      "about": "A host and the one above it can share a cookie. The cookie that a host has for itself is another one.",
+      "steps": [
+        {
+          "open": "A names"
+        },
+        {
+          "in": "A names",
+          "request": "login",
+          "url": "https://b.a.localhost:{port}/s",
+          "serve": {
+            "cookies": ["d=1; Domain=a.localhost; Path=/; Secure", "h=1; Path=/; Secure"]
+          }
+        },
+        {
+          "in": "A names",
+          "request": "same",
+          "url": "https://b.a.localhost:{port}/s",
+          "cookie": "d=1; h=1"
+        },
+        {
+          "in": "A names",
+          "request": "above",
+          "url": "https://a.localhost:{port}/s",
+          "cookie": "d=1"
+        },
+        {
+          "in": "A1",
+          "request": "beside"
+        },
+        {
+          "in": "A names",
+          "call": "cookies.delete",
+          "url": "https://a.localhost:{port}/s",
+          "params": {
+            "name": "d",
+            "domain": "a.localhost",
+            "path": "/",
+            "hostOnly": true
+          }
+        },
+        {
+          "in": "A names",
+          "call": "cookies.get",
+          "url": "https://a.localhost:{port}/s",
+          "result": {
+            "cookies": [
+              {
+                "name": "d",
+                "value": "1",
+                "domain": "a.localhost",
+                "path": "/",
+                "hostOnly": false
+              }
+            ]
+          }
+        },
+        {
+          "in": "A names",
+          "call": "cookies.delete",
+          "url": "https://b.a.localhost:{port}/s",
+          "params": {
+            "name": "d",
+            "domain": "a.localhost",
+            "path": "/",
+            "hostOnly": false
+          }
+        },
+        {
+          "in": "A names",
+          "request": "after",
+          "url": "https://b.a.localhost:{port}/s",
+          "cookie": "h=1"
+        },
+        {
+          "close": "A names"
         }
       ]
     },
@@ -173,6 +313,22 @@
           "in": "A1",
           "request": "capital",
           "url": "{main}/a%5B1%5D%7Bb%7D%7C%5E%60%22%3C%3E%EC%97%AC%7E/s"
+        },
+        {
+          "in": "A1",
+          "request": "it's"
+        },
+        {
+          "in": "A1",
+          "request": "up",
+          "url": "{main}/deep/s/..",
+          "target": "/deep/"
+        },
+        {
+          "in": "A1",
+          "request": "here",
+          "url": "{main}/deep/.",
+          "target": "/deep/"
         }
       ]
     },
@@ -208,6 +364,19 @@
               "server": "a/1 (b, c) d",
               "retry-after": "Thu, 24 Dec 2026 00:00:00 GMT",
               "date": "Thu, 24 Dec 2026 00:00:00 GMT"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "commaLocation",
+          "serve": {
+            "status": 302,
+            "headers": [["Location", "/a, b, /a"]]
+          },
+          "result": {
+            "headers": {
+              "location": "/a, b, /a"
             }
           }
         },
@@ -365,6 +534,39 @@
       "steps": [
         {
           "in": "A1",
+          "request": "asked",
+          "params": {
+            "headers": {
+              "Accept-Encoding": "br, gzip"
+            }
+          }
+        },
+        {
+          "in": "A1",
+          "request": "s204",
+          "serve": {
+            "status": 204,
+            "framing": "none",
+            "headers": [["Content-Encoding", "br"]]
+          },
+          "result": {
+            "bodyText": ""
+          }
+        },
+        {
+          "in": "A1",
+          "request": "s304",
+          "serve": {
+            "status": 304,
+            "framing": "none",
+            "headers": [["Content-Encoding", "br"]]
+          },
+          "result": {
+            "bodyText": ""
+          }
+        },
+        {
+          "in": "A1",
           "request": "capitals",
           "serve": {
             "headers": [["Content-Type", "text/plain"], ["Content-Encoding", "GZIP"]],
@@ -379,9 +581,17 @@
         },
         {
           "in": "A1",
+          "request": "padded",
+          "serve": {
+            "headers": [["Content-Encoding", " Identity \t"]]
+          }
+        },
+        {
+          "in": "A1",
           "request": "deflate",
           "serve": {
             "headers": [["Content-Encoding", "deflate"]],
+            "hex": "78da7b3375ea9b6d53010f90044e",
             "cookies": ["a=1; Path=/; Secure"]
           },
           "error": "network"
@@ -394,6 +604,33 @@
             "headers": [["Content-Encoding", "gzip, gzip"]]
           },
           "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "twoLengths",
+          "cookie": "a=1",
+          "serve": {
+            "gzip": true,
+            "framing": "chunked",
+            "headers": [["Content-Length", "10"]]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "unfinished",
+          "cookie": "a=1",
+          "serve": {
+            "headers": [["Content-Type", "application/json"], ["Content-Encoding", "gzip"]],
+            "hex": "1f8b080801010101",
+            "repeat": 262144
+          },
+          "result": {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "bodyText": ""
+          }
         },
         {
           "in": "A1",
@@ -450,6 +687,76 @@
           "in": "A1",
           "request": "after",
           "cookie": "a=2"
+        }
+      ]
+    },
+    {
+      "id": "C06-cut",
+      "about": "With such a type, the header is there before the body breaks off.",
+      "steps": [
+        {
+          "in": "A1",
+          "request": "length",
+          "serve": {
+            "cut": "body",
+            "headers": [["Content-Type", "application/json"]],
+            "cookies": ["a=1; Path=/; Secure"]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "chunk",
+          "cookie": "a=1",
+          "serve": {
+            "framing": "chunked",
+            "cut": "body",
+            "headers": [["Content-Type", "application/json"]],
+            "body": "0123456789"
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
+          "request": "redirect",
+          "later": true,
+          "cookie": "a=1",
+          "serve": {
+            "status": 302,
+            "hold": "body",
+            "headers": [["Location", "/a"]],
+            "cookies": ["a=2; Path=/; Secure"]
+          },
+          "result": {
+            "headers": {
+              "location": "/a"
+            }
+          }
+        },
+        {
+          "held": "redirect"
+        },
+        {
+          "in": "A2",
+          "call": "cookies.get",
+          "until": "2",
+          "result": {
+            "cookies": [
+              {
+                "name": "a",
+                "value": "2",
+                "domain": "localhost",
+                "path": "/",
+                "hostOnly": true
+              }
+            ]
+          }
+        },
+        {
+          "release": "redirect"
+        },
+        {
+          "answered": "redirect"
         }
       ]
     },
@@ -655,6 +962,31 @@
         },
         {
           "release": "old"
+        },
+        {
+          "in": "A1",
+          "request": "ended",
+          "later": true,
+          "serve": {
+            "status": 401,
+            "headers": [["WWW-Authenticate", "Basic realm=\"a\""]],
+            "hold": "header"
+          },
+          "error": "sessionReset"
+        },
+        {
+          "held": "ended"
+        },
+        {
+          "in": "A2",
+          "call": "http.resetSession",
+          "params": {}
+        },
+        {
+          "answered": "ended"
+        },
+        {
+          "release": "ended"
         },
         {
           "wait": 400

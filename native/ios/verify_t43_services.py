@@ -67,7 +67,8 @@ class Expected(android.Expected):
             given.setdefault('content-type', '')
         if receipt['listener'] == 'second':
             given['priority'] = 'u=3, i'  # HTTP/2
-        return receipt | {'headers': given}
+        path, query = receipt['target'].split('?', 1)
+        return receipt | {'headers': given, 'target': f'{path}?{query}'.replace("'", '%27')}
 
 
 def receipts(expected, events, label):
@@ -135,6 +136,8 @@ def verify(report, label):
     expected = Expected(t42_fixture.places(report['fixture']['ports']), own)
     android.outcomes([case for case in OTHERS if 'by' not in case], expected, report['cases'], label)
     receipts(expected, [event for event in events if event['case'] != HOST['id']], label)
+    require(report['fixture']['left'] == [['C06-statuses', 's101']],
+            label + ' C08 no connection outlives its request, except after an answer 101')
     android.cookies({'cookies': report['cookies']['cases']}, label)
     registrations(report, label)
     android.shop(report, expected, label)

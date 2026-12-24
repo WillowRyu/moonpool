@@ -2,12 +2,13 @@
 
 iOS runs the cases of T42. `BridgeApp/t43-services.json` changes the steps that
 `URLSession` answers in another way, or leaves them out, each with its reason, and
-adds steps and cases that only iOS has.
+adds steps, cases and Portals that only iOS has.
 """
 from pathlib import Path
 import json
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / 'android'))
@@ -31,6 +32,7 @@ def service_cases():
         index = next(index for index, step in enumerate(case['steps']) if step.get('request') == change['request'])
         changed = [case['steps'][index] | change['with']] if 'with' in change else []
         case['steps'][index:index + 1] = changed + change.get('then', [])
+    file['portals'] |= own['portals']
     # The last two stay where they are: C11-left leaves cookies for the next process, and the host app comes after it.
     file['cases'][-2:-2] = own['cases']
     return file
@@ -53,16 +55,56 @@ class Answers(dict):
 class Fixture(t42_fixture.Fixture):
     """
     The service of T42, except that `second` speaks HTTP/2, as nearly every service does with `URLSession`. Python
-    cannot, so t43_http2.mjs stands before that listener.
+    cannot, so t43_http2.mjs stands before that listener. `left` lists the requests of mini apps that were answered
+    and whose connections were still open when all requests had ended.
     """
 
     def __init__(self, cases):
+        # The connections that could carry another request.
+        self.open = set()
+        self.left = None
         super().__init__(cases)
         self.serves = Answers(self.serves)
         self.http2 = subprocess.Popen(['node', str(ROOT / 't43_http2.mjs'), str(t38_fixture.TLS), str(self.ports['second'])],
                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.ports['second'] = int(self.http2.stdout.readline())
         self.places = t42_fixture.places(self.ports)
+
+    def _listen(self, listener, context):
+        if listener == 'main':
+            # A cookie for two hosts needs names with more than one part.
+            tls = t38_fixture.TLS
+            (tls / 'names.ext').write_text('subjectAltName=DNS:localhost,DNS:a.localhost,DNS:b.a.localhost,IP:127.0.0.1\n'
+                                           'extendedKeyUsage=serverAuth\n')
+            subprocess.run(['openssl', 'x509', '-req', '-in', tls / 'server.csr', '-CA', tls / 'ca.pem', '-CAkey', tls / 'ca.key',
+                            '-set_serial', '43', '-days', '2', '-extfile', tls / 'names.ext', '-out', tls / 'names.pem'],
+                           check=True, capture_output=True)
+            context = t42_fixture.server_context(tls / 'names.pem', tls / 'server.key')
+        return super()._listen(listener, context)
+
+    def exchange(self, received, sent, listener, connection):
+        goes_on = False
+        try:
+            goes_on = super().exchange(received, sent, listener, connection)
+        finally:
+            (self.open.add if goes_on else self.open.discard)(connection)
+        return goes_on
+
+    def answer(self, sent, method, case, step):
+        if (case, step) == ('C10-host', 'after'):
+            self.left = self.left_open()
+        return super().answer(sent, method, case, step)
+
+    def left_open(self):
+        """Waits a moment for the last ones. One stays: `URLSession` never closes the connection of an answer 101."""
+        deadline = time.monotonic() + 5
+        while True:
+            with self.lock:
+                left = [[event['case'], event['step']] for event in self.receipts
+                        if event.get('connection') in self.open and event['case'] != 'C10-host']
+            if len(left) <= 1 or time.monotonic() > deadline:
+                return left
+            time.sleep(0.1)
 
     def close(self):
         self.http2.communicate()
