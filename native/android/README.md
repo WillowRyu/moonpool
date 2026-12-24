@@ -28,7 +28,7 @@ the shared vectors.
 | Case | Required evidence |
 | --- | --- |
 | A01 | The APK packages the exact `native-runtime/dist/host/host.js` built by `pnpm run build:native`. The library refuses an asset whose SHA-256 differs from the compiled hash. Debug build and lint pass. |
-| A02 | `JavaScriptSandbox.isSupported()` is checked first. `JS_FEATURE_PROMISE_RETURN` and `JS_FEATURE_MESSAGE_PORTS` are required; other features are recorded. An unsupported runtime fails closed with no fallback realm. |
+| A02 | `JavaScriptSandbox.isSupported()` is checked first. `JS_FEATURE_PROMISE_RETURN`, `JS_FEATURE_MESSAGE_PORTS` and, for texts of more than about 1 MiB, `JS_FEATURE_EVALUATE_WITHOUT_TRANSACTION_LIMIT` are required; other features are recorded. An unsupported runtime fails closed with no fallback realm. |
 | A03 | One live engine per process. A second connection request while one is live is refused without creating another sandbox connection. |
 | A04 | Before the adapter installs anything, the isolate's own globals are recorded: `queueMicrotask`, timers, `console`, `TextEncoder`, `structuredClone`, `window` and `document`. |
 | A05 | The adapter and host bundle evaluate in the private isolate. The load check reports protocol `0.2`, the endpoint factory, microtask order and one captured host-only diagnostic. No document is admitted after loading. |

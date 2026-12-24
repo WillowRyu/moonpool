@@ -108,6 +108,8 @@ class MoonpoolHostEngine private constructor(
         private val REQUIRED_FEATURES = listOf(
             JavaScriptSandbox.JS_FEATURE_PROMISE_RETURN,
             JavaScriptSandbox.JS_FEATURE_MESSAGE_PORTS,
+            // Without it, a guest's text or a provider's answer of about 1 MiB ends its Portal.
+            JavaScriptSandbox.JS_FEATURE_EVALUATE_WITHOUT_TRANSACTION_LIMIT,
         )
         private val KNOWN_FEATURES = listOf(
             JavaScriptSandbox.JS_FEATURE_ISOLATE_TERMINATION,
