@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — T42 Android 쿠키와 HTTP</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">61 · T42 2부 쿠키와 HTTP</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">쇼핑몰 앱에서 바뀐 세 줄</a>
+    <a href="#trip">부탁 하나가 다녀오는 길</a>
+    <a href="#cookie">로그인 쿠키는 누가 갖고 있나</a>
+    <a href="#address">주소는 한 사람만 읽는다</a>
+    <a href="#blindfold">OkHttp에게 눈가리개를</a>
+    <a href="#reset">로그아웃은 순서가 중요하다</a>
+    <a href="#limits">주소 한 줄로 앱 멈추기</a>
+    <a href="#neighbor">이웃이 심은 쿠키</a>
+    <a href="#tests">시험과 리뷰가 찾은 것</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.24 · T42 2부<br>ADR 0046 (제안) · native-http<br>다음은 T43, iOS에서 같은 일</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T42 2부 · Android native services</div>
+    <h1>미니 앱 대신,<br>서버에 다녀옵니다.</h1>
+    <p class="lead">Portal 안의 페이지는 서버에 직접 갈 수 없습니다. 쿠키도 가질 수 없습니다. 그럼 로그인은 어떻게 할까요? 호스트가 <strong>대신 다녀오고, 쿠키도 맡아 둡니다.</strong> 이것으로 T42의 코드와 검증이 끝났고, 승인만 남았습니다.</p>
+    <div class="meta"><span class="pill">T42 2부 · 검증 완료, 승인 대기</span><span class="pill">에뮬레이터 두 번 · 검사 2,694개 통과</span><span class="pill warm">SPEC §6.5 · §8.7 · §9.4</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 쇼핑몰 앱에서 바뀐 세 줄</h2>
+    <p>브라우저에서 잘 돌던 작은 쇼핑몰 앱을 Portal로 옮겨 봤습니다. 고칠 곳은 세 군데였습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>하는 일</th><th>브라우저에서</th><th>Portal에서</th></tr></thead><tbody>
+      <tr><td>서버에 부탁</td><td><code>fetch(url, { credentials: 'include' })</code></td><td><code>client.call('http.request', { url })</code></td></tr>
+      <tr><td>내 쿠키</td><td><code>document.cookie = 'theme=dark'</code></td><td><code>client.call('cookies.set', { url, name, value })</code></td></tr>
+      <tr><td>로그아웃</td><td>쿠키를 지워 달라고 서버에 부탁</td><td>그 부탁을 하거나 <code>http.resetSession</code></td></tr>
+    </tbody></table></div>
+    <p>호스트 앱은 코드를 쓰지 않습니다. 이 미니 앱이 가도 되는 서버만 적습니다.</p>
+    <pre><code>MiniAppRegistration(
+    "com.example.shop",
+    "moonpool-apps/com.example.shop",
+    services = listOf("https://api.example.com"),   // 여기 없는 서버에는 못 감
+)</code></pre>
+  </section>
+
+  <section class="section" id="trip">
+    <h2>2 · 부탁 하나가 다녀오는 길</h2>
+    <div class="flow"><div class="node">① 페이지<br>"프로필 주세요"</div><span class="sep">→</span><div class="node">② 커널<br>권한·입력 검사</div><span class="sep">→</span><div class="node current">③ Kotlin<br><strong>허락한 서버인가</strong></div><span class="sep">→</span><div class="node">④ 서버<br>쿠키와 함께</div><span class="sep">→</span><div class="node">⑤ 커널<br>보여 줄 것만</div></div>
+    <p>돌아온 답에서 페이지가 보는 것은 셋뿐입니다.</p>
+    <pre><code>{ "status": 200,
+  "headers": { "content-type": "application/json" },   // 정해 둔 일곱 가지 이름만
+  "bodyText": "{\"name\":\"민아\"}" }</code></pre>
+    <p>서버가 보낸 다른 헤더는 넘기지 않습니다. 특히 <code>Set-Cookie</code>는 로그인 열쇠 그 자체입니다. 막을 것을 고르지 않고 <strong>보여 줄 것을 고릅니다.</strong> 그래야 처음 보는 헤더도 자동으로 막힙니다.</p>
+  </section>
+
+  <section class="section" id="cookie">
+    <h2>3 · 로그인 쿠키는 누가 갖고 있나</h2>
+    <p>호스트가 미니 앱마다 쿠키 상자를 하나씩 둡니다. 서버가 쿠키를 주면 상자에 넣고, 같은 서버에 갈 때 꺼내서 붙입니다. 페이지는 이 일을 모릅니다.</p>
+    <pre><code>await call('http.request', { url: api + '/login', method: 'POST', body });
+//  서버 → Set-Cookie: session=…; HttpOnly      상자에 들어감
+await call('http.request', { url: api + '/profile' });
+//  상자 → Cookie: session=…                    저절로 붙음
+await call('cookies.get', { url: api });
+//  → { cookies: [] }                           페이지에는 안 보임</code></pre>
+    <div class="table-wrap"><table><thead><tr><th><code>HttpOnly</code> 쿠키를 페이지가…</th><th>결과</th></tr></thead><tbody>
+      <tr><td>읽으려 함</td><td>목록에 없음</td></tr>
+      <tr><td>같은 이름으로 덮어쓰려 함</td><td>거절 (<code>-32000</code>)</td></tr>
+      <tr><td>지우거나 만료시키려 함</td><td>거절 (<code>-32000</code>)</td></tr>
+    </tbody></table></div>
+    <div class="callout"><strong>쿠키 상자는 앱마다 따로, Portal끼리는 함께.</strong> 같은 앱의 화면 두 개는 한 번만 로그인하면 됩니다. 다른 앱은 같은 서버에 가더라도 자기 상자만 씁니다. 상자 주인의 이름은 이번에도 호스트의 등록 정보에서 옵니다.</div>
+  </section>
+
+  <section class="section" id="address">
+    <h2>4 · 주소는 한 사람만 읽는다</h2>
+    <p>"허락한 서버인가"를 확인하는 코드와 실제로 보내는 코드가 주소를 <strong>다르게 읽으면</strong> 어떻게 될까요? 확인은 A로 읽고 통과시켰는데, 요청은 B로 갈 수 있습니다. 실제로 많은 보안 사고가 이렇게 났습니다.</p>
+    <pre><code>val url = call.getString("url").toHttpUrlOrNull()   // 한 번만 읽고
+    ?: return answered(Outcome.INVALID_PARAMS)
+if (url !in origins) return answered(Outcome.DENIED) // 그것으로 확인하고
+val target = CookieTarget(url.host, url.encodedPath) // 그것으로 쿠키를 고르고
+session.start(exchange(url, call), isCurrent)        // 그것으로 보냄</code></pre>
+    <p>서버가 "저쪽으로 가세요"(<code>302</code>)라고 해도 따라가지 않습니다. 그 답을 페이지에 돌려줍니다. 페이지가 새 주소로 다시 부탁하면 처음부터 똑같이 확인합니다. 그래서 허락한 서버가 허락하지 않은 서버로 보내 버릴 수 없습니다.</p>
+  </section>
+
+  <section class="section" id="blindfold">
+    <h2>5 · OkHttp에게 눈가리개를</h2>
+    <p>HTTP 도구 OkHttp는 친절합니다. 너무 친절해서 시키지 않은 일도 합니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>이런 것을 보면</th><th>OkHttp가 스스로 하는 일</th></tr></thead><tbody>
+      <tr><td><code>503</code>에 <code>Retry-After: 0</code></td><td>같은 요청을 <strong>한 번 더 보냄</strong></td></tr>
+      <tr><td>요청의 <code>only-if-cached</code></td><td>보내지 않고 직접 답을 만듦</td></tr>
+      <tr><td><code>407</code></td><td>답 대신 예외를 던짐</td></tr>
+    </tbody></table></div>
+    <p>주문 버튼을 한 번 눌렀는데 주문이 두 번 들어가면 큰일입니다. 옵션을 하나씩 끄는 대신, OkHttp가 <strong>아예 보지 못하게</strong> 했습니다.</p>
+    <pre><code>val response = chain.proceed(exchange.complete(request)) // 진짜 헤더는 여기서 붙이고
+exchange.status = response.code                          // 진짜 답은 따로 적어 두고
+exchange.received = response.headers
+return response.newBuilder().code(200)                   // OkHttp에게는 언제나
+    .headers(Headers.headersOf()).build()                // "200, 헤더 없음"</code></pre>
+    <div class="callout"><strong>배울 점:</strong> 도구가 무엇을 보고 움직이는지 알면, 끄는 옵션이 없어도 멈출 수 있습니다.</div>
+  </section>
+
+  <section class="section" id="reset">
+    <h2>6 · 로그아웃은 순서가 중요하다</h2>
+    <p>로그아웃하는 순간에 다른 요청이 서버에 가 있을 수 있습니다. 그 답이 늦게 오면서 새 쿠키를 들고 오면? 방금 비운 상자에 옛 로그인이 되살아납니다. 그래서 상자를 비우기 <em>전에</em> 문부터 잠급니다.</p>
+    <pre><code>val ended = generation ?: return Outcome.SESSION_RESET
+generation = null                                  // ① 문을 잠그고
+ended.unanswered.forEach { it.complete(Outcome.SESSION_RESET) } // ② 기다리던 부탁에 답하고
+try { clear(jar) } catch (_: Exception) {          // ③ 상자를 비움
+    return Outcome.SESSION_RESET                   //    실패하면 문은 잠긴 채로
+}
+generation = Generation()                          // ④ 새 문을 엶</code></pre>
+    <div class="table-wrap"><table><thead><tr><th>로그아웃할 때 부탁이…</th><th>일어나는 일</th></tr></thead><tbody>
+      <tr><td>줄에서 기다리는 중</td><td>보내지 않음</td></tr>
+      <tr><td>서버에 가 있음</td><td>끝까지 감. 서버에 "로그아웃"을 알리는 요청일 수도 있어서. 다만 <strong>쿠키는 못 바꿈</strong></td></tr>
+      <tr><td>상자를 비우다가 실패</td><td>옛 상자를 다시 쓰지 않음. 그 앱은 다음 실행까지 로그인할 수 없음</td></tr>
+    </tbody></table></div>
+    <p>마지막 줄이 불친절해 보이지만 반대가 더 나쁩니다. "로그아웃했습니다"라고 말해 놓고 옛 로그인이 남아 있는 것이니까요.</p>
+  </section>
+
+  <section class="section" id="limits">
+    <h2>7 · 주소 한 줄로 앱 멈추기</h2>
+    <p>코드를 다 쓰고 리뷰를 했더니 "아주 긴 주소는 메모리를 다 쓸 수 있다"는 지적이 나왔습니다. 재 보니 더 심했습니다. <code>?a&amp;a&amp;a&amp;…</code>처럼 <code>=</code>가 없는 주소를 읽을 때, OkHttp는 조각마다 <strong>남은 글 전체</strong>에서 <code>=</code>를 다시 찾습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>주소 길이</th><th>읽는 데 걸린 시간</th></tr></thead><tbody>
+      <tr><td>64 KiB</td><td>0.1초</td></tr>
+      <tr><td>256 KiB</td><td>0.8초</td></tr>
+      <tr><td>512 KiB</td><td>2.8초</td></tr>
+      <tr><td>1 MiB</td><td>9.9초</td></tr>
+    </tbody></table></div>
+    <p>길이가 두 배면 시간은 세 배에서 네 배입니다. 게다가 이 일은 "허락한 서버인가"를 확인하기 <em>전에</em> 일어나고, 그동안 화면 쪽 코드가 같은 자물쇠를 기다립니다. 미니 앱의 부탁 하나로 호스트 앱 전체가 10초 멈출 수 있었습니다.</p>
+    <p>고친 곳은 Kotlin이 아니라 <strong>두 플랫폼이 함께 쓰는 커널</strong>입니다. 긴 글은 안전 상자 밖으로 나오지도 않습니다.</p>
+    <pre><code>// 주소는 8,192자까지
+if (url.length &gt; maxUrlLength || …) return false;      // → -32602
+// 요청 헤더는 모두 합쳐 64 KiB까지. 하나마다 32를 더해서 셈 (HTTP/2가 세는 방법)
+size += name.length + value.length + 32;</code></pre>
+    <p>숫자는 어디서 왔을까요? HTTP 표준은 적어도 8,000은 받으라고 권하고, Apache와 nginx는 기본값으로 약 8 KiB까지 받습니다. 그보다 긴 주소는 어차피 서버가 거절할 때가 많습니다.</p>
+    <div class="callout warm"><strong>답에도 제한이 있습니다.</strong> 본문은 2 MiB, 40초 동안 아무것도 안 오면 끝, 다 합쳐 120초, 한 앱이 한 번에 여섯 개. 처음 코드는 압축을 <em>푼 뒤에</em> 길이를 쟀습니다. gzip 파일의 "이름" 칸을 끝없이 보내면 풀린 글은 0글자인데 계속 읽었습니다. 이제는 읽으면서 셉니다.</div>
+  </section>
+
+  <section class="section" id="neighbor">
+    <h2>8 · 이웃이 심은 쿠키</h2>
+    <p>서버는 쿠키를 이웃 주소와 나눠 쓸 수 있습니다. <code>login.example.com</code>이 쿠키에 <code>Domain=example.com</code>이라고 적으면 <code>shop.example.com</code>에도 갑니다. 둘은 주인이 같으니 편리합니다.</p>
+    <p>주인이 <strong>다른</strong> 이웃도 있습니다. Cloud Run처럼 주소를 빌려주는 곳에서는 <code>shop.asia-northeast3.run.app</code>과 <code>review.asia-northeast3.run.app</code>이 서로 모르는 사이입니다. 그래서 "여기까지는 남과 함께 쓰는 주소"를 모아 둔 공용 목록(Public Suffix List)을 봅니다. 보안 리뷰가 이 확인에서 틈을 찾았습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th><code>review…</code>가 적은 <code>Domain</code></th><th>목록에 있나</th><th>처음 규칙</th><th>고친 규칙</th></tr></thead><tbody>
+      <tr><td><code>asia-northeast3.run.app</code></td><td>있음 (<code>*.run.app</code>)</td><td>거절</td><td>거절</td></tr>
+      <tr><td><code>run.app</code></td><td><strong>없음</strong></td><td><strong>받아 줌</strong></td><td>거절</td></tr>
+    </tbody></table></div>
+    <p>처음 규칙은 "이 이름이 목록에 있나?"만 물었습니다. 한 칸 위의 <code>run.app</code>은 목록에 없으니 통과했고, 리뷰 서버가 가게 서버에 <strong>자기가 고른 로그인 쿠키를 심을 수</strong> 있었습니다. 고친 규칙은 "보낸 서버의 경계보다 아래인가?"를 묻습니다.</p>
+    <pre><code>// suffixOf("review.asia-northeast3.run.app") = "asia-northeast3.run.app"
+// Domain이 이 경계보다 길어야 나눠 쓰는 쿠키가 됨
+val hostOnly = shared.isEmpty() || target.isAddress ||
+    shared.length &lt;= publicSuffixes.value.suffixOf(target.host).length</code></pre>
+    <div class="callout"><strong>배울 점:</strong> 인터넷 표준(RFC 6265)에도 처음 규칙처럼 적혀 있습니다. 표준을 그대로 따랐는데도 틈이 있었고, Chrome과 Firefox는 이미 더 엄격하게 막고 있었습니다. 표준과 함께 실제로 쓰이는 코드도 봐야 합니다. 이 변경은 쿠키 규칙 <code>c04-2</code>로 <strong>제안</strong>해 둔 상태입니다.</div>
+  </section>
+
+  <section class="section" id="tests">
+    <h2>9 · 시험과 리뷰가 찾은 것</h2>
+    <h3>같은 코드, 두 엔진, 다른 실패</h3>
+    <p>JSON에 같은 이름이 두 번 나오면 거절해야 합니다. 그런데 아주 긴 글자가 앞에 있으면 검사하던 정규식이 고장 났습니다. Android의 V8은 예외를 던졌고, iOS의 JavaScriptCore는 "못 찾았다"고만 했습니다. 그래서 iOS에서는 검사가 <strong>조용히 끝나고 통과</strong>했습니다.</p>
+    <div class="callout"><strong>배울 점:</strong> 시끄러운 실패는 금방 고칩니다. 위험한 것은 조용한 실패입니다. 한쪽에서 이상한 것을 봤다면 다른 쪽에서는 무슨 일이 일어나는지도 꼭 봐야 합니다.</div>
+    <h3>거절했는데 다시 묻는다</h3>
+    <p>SOCKS라는 프록시는 쓰지 않기로 했습니다. 호스트 앱의 비밀번호가 새어 나갈 수 있어서입니다. 그런데 거절하면서 던진 예외가 하필 "이 길은 실패"라는 뜻이었습니다. OkHttp는 다른 길이 있는지 다시 물었고, 우리는 또 거절했습니다. 2초 동안 72만 번을 묻고 메모리가 다 찼습니다. 예외의 <strong>종류</strong>를 바꾸자 한 번 만에 끝났습니다.</p>
+    <h3>가끔 하나가 사라진다</h3>
+    <p>34번을 돌리면 9번쯤 요청 하나가 사라졌습니다. 우리 코드가 아니라 시험용 서버가 범인이었습니다. 연결을 다섯 개까지만 줄 세우는데, 우리는 여섯 개를 한꺼번에 보냅니다. 줄을 늘리자 20번 모두 통과했습니다. "가끔 실패하는 시험"을 그냥 다시 돌렸다면 끝까지 몰랐을 일입니다.</p>
+    <h3>일부러 망가뜨리기, 87번</h3>
+    <p>코드를 87가지로 망가뜨려 보고 시험이 알아채는지 확인했습니다. 84개를 잡았습니다. 나머지 세 개 중 두 개는 밖에서 볼 수 있는 차이가 없고, 하나는 T38의 시험이 맡고 있습니다.</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>10 · 검증한 것과 남은 것</h2>
+    <p>전용 에뮬레이터(Android 17 · WebView 145)에서 데이터를 지우고 한 번, 남긴 채 한 번 수집했습니다. 검사 2,694개가 모두 통과했습니다. 시험용 서버는 받은 요청을 모두 적어 둡니다. 그래서 "보내지 않았다"도 확인할 수 있습니다.</p>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>로그인, 프로필, 이동, 내 쿠키, 로그아웃까지 실제 페이지에서</li>
+        <li>쿠키 규칙 117가지가 기준과 같음. 만들어 낸 30,000가지에서도 기준 파서와 차이 0</li>
+        <li>호스트 앱이 같은 서버에 로그인해 있어도 그 쿠키는 미니 앱 요청에 붙지 않음</li>
+        <li>페이지의 <code>fetch</code>, XHR, <code>sendBeacon</code>, Worker는 여전히 아무 데도 못 감</li>
+        <li>로그아웃 도중에 온 답이 옛 쿠키를 되살리지 못함</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li>앱을 껐다 켜면 로그인이 풀림. 쿠키가 메모리에만 있음 (T48)</li>
+        <li>쿠키 개수와 기다리는 부탁 개수의 제한 (T53)</li>
+        <li>다른 주소로 이동하는 것 막기와 <code>portal.close</code> (T44)</li>
+        <li>실제 인터넷의 서버와 회사 프록시</li>
+        <li>iOS에서 같은 일 (T43)</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/android-service-verification.md">영문 검증 기록</a> · <a href="../native/android/README.md#t42-services">C01–C12 기준과 실행법</a> · <a href="../docs/adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md">ADR 0046 (제안)</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T43</div><h3>같은 약속을 iOS에서 →</h3><p>다음은 iOS입니다. 커널과 시험 문제지는 그대로 쓰고, Swift와 URLSession으로 같은 답이 나오게 합니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="60-android-providers.html">이전 Android 첫 기능 연결</a><br>근거: T42 두 번의 에뮬레이터 수집, 데스크톱 측정, 일부러 심은 결함 87개, 독립 리뷰.</footer>
+</main>
+</body>
+</html>
