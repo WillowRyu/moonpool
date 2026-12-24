@@ -1,0 +1,137 @@
+package org.moonpool.android.http
+
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.util.concurrent.TimeUnit
+import okhttp3.Headers
+import okhttp3.HttpUrl
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import okio.BufferedSource
+import okio.GzipSource
+import okio.buffer
+import org.json.JSONObject
+
+/**
+ * One HTTP request of a mini app and its response (SPEC §6.5). The shared kernel has checked the parameters, so
+ * only what the service sends is checked here.
+ *
+ * @param headers of the mini app, with lowercase names
+ * @param credentials whether the session's cookies are sent and the response's are kept
+ */
+internal class ServiceExchange(
+    private val url: HttpUrl,
+    private val method: String,
+    private val headers: Map<String, String>,
+    private val body: String?,
+    val credentials: Boolean,
+) {
+    val target = CookieTarget(url.host, url.encodedPath)
+    private var cookies = ""
+    private var status = 0
+    private var received = Headers.headersOf()
+
+    val receivedCookies get() = received.values("Set-Cookie")
+
+    /** Sends the request with a `Cookie` field of [cookies] and returns once the response's header is there. */
+    fun send(client: OkHttpClient, cookies: String): Response {
+        this.cookies = cookies
+        val content = (body ?: "").toRequestBody().takeIf { body != null || method in setOf("POST", "PUT", "PATCH") }
+        val request = Request.Builder().url(url).method(method, content).tag(ServiceExchange::class.java, this).build()
+        return client.newCall(request).execute()
+    }
+
+    /** The result for the mini app. Reads the body, and fails with an IOException if the response breaks a rule. */
+    fun read(response: Response): JSONObject {
+        if (status !in 200..599) throw IOException("the status is out of range")
+        return JSONObject().put("status", status).put("headers", projectedHeaders()).put("bodyText", text(response))
+    }
+
+    private fun projectedHeaders(): JSONObject {
+        val projected = JSONObject()
+        for (name in PROJECTED) {
+            val values = received.values(name)
+            if (name == "location" && values.size > 1) throw IOException("the location is ambiguous")
+            if (values.isEmpty() || values.size > 1 && name !in LISTS) continue
+            val value = values.joinToString(", ")
+            if (value.any { it in "\r\n\u0000" }) throw IOException("a header is malformed")
+            projected.put(name, value)
+        }
+        return projected
+    }
+
+    private fun text(response: Response): String {
+        // OkHttp would wait for the body that a wrong header promises. It knows better only after a HEAD.
+        if (status == 204 || status == 304) return ""
+        val source = response.body.source()
+        if (source.exhausted()) return ""
+        val codings = received.values("Content-Encoding").flatMap { it.split(',') }.map { it.trim().lowercase() }
+        return when (codings - setOf("", "identity")) {
+            emptyList<String>() -> source
+            listOf("gzip") -> GzipSource(source).buffer()
+            else -> throw IOException("the content coding is unknown")
+        }.readText()
+    }
+
+    /** Strict UTF-8: a wrong byte fails, and a byte order mark stays. */
+    private fun BufferedSource.readText(): String {
+        if (request(MAX_BODY_BYTES + 1)) throw IOException("the body is too long")
+        return Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(readByteArray())).toString()
+    }
+
+    /**
+     * Keeps the exchange from OkHttp, which would act on some of it: a request with `only-if-cached` is not sent, and
+     * the answer to some responses is another request or an exception. So OkHttp sees none of the mini app's headers,
+     * and of every response a `200` without headers.
+     */
+    private object Unseen : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val exchange = checkNotNull(chain.request().tag(ServiceExchange::class.java))
+            val response = chain.proceed(exchange.complete(chain.request()))
+            exchange.status = response.code
+            exchange.received = response.headers
+            return response.newBuilder().code(200).headers(Headers.headersOf()).build()
+        }
+    }
+
+    private fun complete(request: Request): Request {
+        val complete = request.newBuilder()
+        // OkHttp has asked for gzip, which `text` undoes. A part of a coded body could not be decoded.
+        if ("range" in headers) complete.removeHeader("Accept-Encoding")
+        headers.forEach { (name, value) -> complete.header(name, value) }
+        if (cookies.isNotEmpty()) complete.header("Cookie", cookies)
+        return complete.build()
+    }
+
+    companion object {
+        /**
+         * Seven characters stand for a byte at worst on the way to the page, and so every text of this length keeps
+         * to the 20 MiB that the host runtime can send at once. Like the times below it is provisional: T53 decides
+         * on the resources a mini app may use.
+         */
+        private const val MAX_BODY_BYTES = 2L * 1024 * 1024
+
+        /** Without progress, and for the whole exchange. */
+        private const val STALL_SECONDS = 40L
+        private const val TOTAL_SECONDS = 120L
+
+        /** SPEC §6.5: the fields a mini app gets to see, and those of them that may be repeated. */
+        private val PROJECTED =
+            listOf("cache-control", "content-type", "date", "location", "retry-after", "server", "www-authenticate")
+        private val LISTS = setOf("cache-control", "www-authenticate")
+
+        /** The client for exchanges. Each session has its own connections. */
+        val CLIENT: OkHttpClient by lazy {
+            credentialFreeClient()
+                .addNetworkInterceptor(Unseen)
+                .connectTimeout(STALL_SECONDS, TimeUnit.SECONDS)
+                .readTimeout(STALL_SECONDS, TimeUnit.SECONDS)
+                .writeTimeout(STALL_SECONDS, TimeUnit.SECONDS)
+                .callTimeout(TOTAL_SECONDS, TimeUnit.SECONDS)
+                .build()
+        }
+    }
+}
