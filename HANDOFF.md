@@ -301,14 +301,17 @@ question ("task 끝날때마다 묻지 말고 master 에 합쳐").
 
 Open for the maintainer:
 
-- **A mini app can lose its store for good (SPEC §8.2, T38).** WebView writes its list of
-  Profiles after ten seconds, or when its last visible view goes to the background. If
-  the host app dies before that during the first start of a mini app, the Profile is
-  gone and the record remains, so the app is refused with `STORE_MISSING` for ever. The
-  next new Profile, also one of another app, gets the same directory with the old files.
-  Reproduced on the emulator, see ADR 0037. Proposal, not built: a record counts as
-  settled once a later process has found the Profile, and until then a missing store may
-  be created again. It needs one sentence in §8.2 and does not block T42 or T43.
+- **Accepted, to do after T43 on a branch of its own: a mini app can lose its store for
+  good (SPEC §8.2, T38).** WebView writes its list of Profiles after ten seconds, or when
+  its last visible view goes to the background. If the host app dies before that during
+  the first start of a mini app, the Profile is gone and the record remains, so the app is
+  refused with `STORE_MISSING` for ever. Reproduced on the emulator, see ADR 0037. The
+  maintainer accepted the exception on 2026-12-24 ("그렇게 하자"): until a later process
+  has found the store, a missing one may be created again. A store that was found once
+  and is missing later stays refused. This is one sentence in §8.2 and a change of the
+  Android registry. To check with it, as the maintainer was told: the next new Profile,
+  also one of another mini app, gets the same directory with the old files. If that needs
+  more in SPEC than the one sentence, ask before changing it.
 - The client takes no client certificate and no SOCKS password of the host app. The
   maintainer has been told and can object.
 - SPEC §7 does not say whether `moonpool.json` may start with a BOM. Every reader

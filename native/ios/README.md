@@ -424,6 +424,10 @@ Limits:
   - A Brotli body is unpacked before the client sees it. 405 bytes took 1 GB of
     memory for a moment, 809 bytes 2 GB.
   - 200,000 chunks of one byte keep one processor core busy for more than 90 seconds.
+  - A `gzip` body can begin with a name that never ends. While that name comes, the
+    header of a GIF, JPEG or PNG is held back, and nothing public shows that it is
+    there. So the request ends only after the 10 seconds without progress. 200 MiB of
+    a name took 140 MB of memory on iOS 26.4.1. On macOS 27.0.1, 16 MiB took 1 GB.
 - **A page can fill the memory of the host app.** What it asked for stays there
   until it reads it, because WebKit does not tell the handler when that happens. A
   page that asked for 100 images of 4 MiB and then blocked its own thread kept 430
@@ -809,9 +813,9 @@ Limits, besides those of Android:
   whose body breaks off, and a damaged `gzip` body as far as it could be unpacked.
   `URLSession` does not tell.
 - The header of a packed body without a type is held back until 512 bytes are unpacked.
-  So a Brotli body has been unpacked before the client can refuse it, and `gzip` with a
-  name that never ends is refused only when the time is over. A service can fill the
-  memory of the host app in this way (T53).
+  So a Brotli body has been unpacked before the client can refuse it, and a service can
+  fill the memory of the host app in this way (T53). `gzip` with a name that never ends
+  is refused only after 40 seconds. T39 has what that takes.
 - The header of a `204` that promises chunks never comes. Such a request fails after 40
   seconds.
 - Over HTTP/2 a service can make `URLSession` repeat a request on the same connection by
