@@ -48,7 +48,8 @@ export function isHttpsServiceTarget(url: unknown): url is string {
   if (
     typeof url !== 'string' ||
     url.slice(0, 8).toLowerCase() !== 'https://' ||
-    /[\s\p{Cc}\\#]|%(?![0-9a-fA-F]{2})/u.test(url)
+    // `Cs` is half of a surrogate pair: it has no UTF-8 form, so a client would send another URL.
+    /[\s\p{Cc}\p{Cs}\\#]|%(?![0-9a-fA-F]{2})/u.test(url)
   ) {
     return false;
   }

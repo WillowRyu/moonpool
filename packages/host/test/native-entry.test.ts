@@ -269,6 +269,10 @@ it('checks HTTPS URL syntax before reporting an unavailable provider', () => {
     'https://:',
     'https://[invalid',
     'https://fixture.invalid:9443/read',
+    // Half of a surrogate pair has no UTF-8 form. A client would send another path in its place.
+    'https://fixture.invalid/\ud800',
+    'https://fixture.invalid/\udc00?q=\ud83d\ude00',
+    'https://fixture.invalid/\ud83d\ude00',
   ].entries()) {
     host.receiveVerifiedText(
       JSON.stringify({
@@ -285,5 +289,8 @@ it('checks HTTPS URL syntax before reporting an unavailable provider', () => {
     { kind: 'value', value: { id: 2, error: { code: -32602 } } },
     { kind: 'value', value: { id: 3, error: { code: -32602 } } },
     { kind: 'value', value: { id: 4, error: { code: -32001 } } },
+    { kind: 'value', value: { id: 5, error: { code: -32602 } } },
+    { kind: 'value', value: { id: 6, error: { code: -32602 } } },
+    { kind: 'value', value: { id: 7, error: { code: -32001 } } },
   ]);
 });
