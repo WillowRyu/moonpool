@@ -137,10 +137,14 @@ Limits:
 - In the part 1 and 2 stages a test sink answers every request the loader
   leaves to the network, so they observe no network behavior. L08 and L10 rest
   on the interception record and the policy reports of WebView 145.
-- If the process dies after a binding is recorded but before its Profile
-  exists, the app is refused as `STORE_MISSING`; nothing repairs it
-  automatically. The same happens if backup restores the registration
-  preferences without the Profiles, so a host must exclude them from backup.
+- If the process dies within about ten seconds of an app's first start, WebView
+  may forget the new Profile while its binding is recorded. The app is then
+  refused as `STORE_MISSING`, and nothing repairs it automatically. What it had
+  stored is lost, and its files stay in a directory that WebView gives to the next
+  new Profile
+  ([ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md)).
+  The app is also refused if backup restores the registration preferences without
+  the Profiles, so a host must exclude them from backup.
 
 ## T38 store gate, part 2
 

@@ -61,6 +61,17 @@ and headers a refused request gets.
   is lost, but recovery needs an explicit host procedure, which v0 omits. A
   backup that restores the registration preferences without the Profiles has
   the same effect, so hosts must exclude those preferences from backup.
+
+  *Correction, 2026-12-24 (T42):* the window is longer, and data can be lost.
+  WebView keeps a new Profile in memory. It writes its list of Profiles after ten
+  seconds, or once the last visible WebView of the app goes to the background. If
+  the host app dies before that, the record remains and WebView forgets the
+  Profile. The pages have run by then, so what they stored is gone, and the app
+  stays refused. The next new Profile, which may belong to another mini app, gets
+  the same directory with the old files in it. Only their origins (§8) then keep
+  the two apart. Seen on WebView 145.0.7632.218 after a kill at three seconds and
+  not after one at twelve; Chromium's source for that version agrees. A repair
+  needs a rule in SPEC §8.2 for when a first registration is complete.
 - Remote subresources other than the five connection APIs and forms, such as
   images and scripts, are left to the WebView. SPEC §8.6 does not cover them,
   so restricting them is a SPEC question, not a loader choice.
