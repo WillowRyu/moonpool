@@ -71,6 +71,105 @@
   },
   "cases": [
     {
+      "id": "C12-shop",
+      "by": "shop.js",
+      "about": "An app that kept its session in the browser before. Its script now sends its requests through the host, and what it could do in a browser has no effect.",
+      "steps": [
+        {
+          "in": "Shop",
+          "request": "login",
+          "url": "{main}/login",
+          "params": {
+            "method": "POST",
+            "headers": { "content-type": "application/json" },
+            "body": "{\"user\":\"민아\"}"
+          },
+          "serve": {
+            "headers": [["Content-Type", "application/json"]],
+            "cookies": ["sid=secret-shop; Path=/; Secure; HttpOnly; SameSite=Lax"],
+            "body": "{\"ok\":true}"
+          },
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        {
+          "in": "Shop",
+          "request": "profile",
+          "url": "{main}/profile",
+          "serve": {
+            "headers": [["Content-Type", "application/json"]],
+            "body": "{\"name\":\"민아\"}"
+          },
+          "cookie": "sid=secret-shop",
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        {
+          "in": "Shop",
+          "request": "missing",
+          "url": "{main}/orders/7",
+          "serve": {
+            "status": 404,
+            "headers": [["Content-Type", "application/json"]],
+            "body": "{\"error\":\"no such order\"}"
+          },
+          "cookie": "sid=secret-shop",
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        {
+          "in": "Shop",
+          "request": "moved",
+          "url": "{main}/cart",
+          "serve": { "status": 302, "headers": [["Location", "/basket"]], "body": "" },
+          "cookie": "sid=secret-shop",
+          "result": { "headers": { "location": "/basket" } }
+        },
+        {
+          "in": "Shop",
+          "request": "basket",
+          "url": "{main}/basket",
+          "serve": { "headers": [["Content-Type", "application/json"]], "body": "[]" },
+          "cookie": "sid=secret-shop",
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        { "in": "Shop", "request": "fetch", "received": false, "client": "page" },
+        { "in": "Shop", "request": "xhr", "received": false, "client": "page" },
+        { "in": "Shop", "request": "beacon", "received": false, "client": "page" },
+        { "in": "Shop", "request": "worker", "received": false, "client": "page" },
+        {
+          "in": "Shop",
+          "client": "image",
+          "request": "picture",
+          "url": "{main}/picture.gif",
+          "serve": {
+            "headers": [["Content-Type", "image/gif"]],
+            "cookies": ["picture=1; Path=/; Secure"],
+            "hex": "47494638396101000100800000000000ffffff21f90401000000002c000000000100010000020144003b"
+          }
+        },
+        {
+          "in": "Shop",
+          "request": "themed",
+          "url": "{main}/profile",
+          "serve": {
+            "headers": [["Content-Type", "application/json"]],
+            "body": "{\"name\":\"민아\"}"
+          },
+          "cookie": "sid=secret-shop; theme=dark",
+          "result": { "headers": { "content-type": "application/json" } }
+        },
+        {
+          "in": "Shop",
+          "request": "signedOut",
+          "url": "{main}/profile",
+          "serve": {
+            "status": 401,
+            "headers": [["Content-Type", "application/json"]],
+            "body": "{\"error\":\"no session\"}"
+          },
+          "result": { "headers": { "content-type": "application/json" } }
+        }
+      ]
+    },
+    {
       "id": "C11-cold-start",
       "about": "Native cookies last as long as the process. The one before this ended with the cookies of C11-left.",
       "steps": [
@@ -1111,6 +1210,7 @@
         { "held": "q5" },
         { "held": "q6" },
         { "in": "A2", "request": "q7", "later": true, "cookie": "late=1", "after": "q3" },
+        { "in": "A2", "call": "cookies.get", "result": { "cookies": [] } },
         { "in": "A1", "request": "q8", "later": true, "cookie": "late=1", "after": "q7" },
         { "in": "A1", "call": "cookies.set", "params": { "name": "late", "value": "1" } },
         { "in": "B", "request": "other" },
@@ -1485,105 +1585,6 @@
           "serve": { "status": 401, "headers": [["WWW-Authenticate", "Basic realm=\"a\""]] },
           "cookie": "host=1",
           "received": 2
-        }
-      ]
-    },
-    {
-      "id": "C12-shop",
-      "by": "shop.js",
-      "about": "An app that kept its session in the browser before. Its script now sends its requests through the host, and what it could do in a browser has no effect.",
-      "steps": [
-        {
-          "in": "Shop",
-          "request": "login",
-          "url": "{main}/login",
-          "params": {
-            "method": "POST",
-            "headers": { "content-type": "application/json" },
-            "body": "{\"user\":\"민아\"}"
-          },
-          "serve": {
-            "headers": [["Content-Type", "application/json"]],
-            "cookies": ["sid=secret-shop; Path=/; Secure; HttpOnly; SameSite=Lax"],
-            "body": "{\"ok\":true}"
-          },
-          "result": { "headers": { "content-type": "application/json" } }
-        },
-        {
-          "in": "Shop",
-          "request": "profile",
-          "url": "{main}/profile",
-          "serve": {
-            "headers": [["Content-Type", "application/json"]],
-            "body": "{\"name\":\"민아\"}"
-          },
-          "cookie": "sid=secret-shop",
-          "result": { "headers": { "content-type": "application/json" } }
-        },
-        {
-          "in": "Shop",
-          "request": "missing",
-          "url": "{main}/orders/7",
-          "serve": {
-            "status": 404,
-            "headers": [["Content-Type", "application/json"]],
-            "body": "{\"error\":\"no such order\"}"
-          },
-          "cookie": "sid=secret-shop",
-          "result": { "headers": { "content-type": "application/json" } }
-        },
-        {
-          "in": "Shop",
-          "request": "moved",
-          "url": "{main}/cart",
-          "serve": { "status": 302, "headers": [["Location", "/basket"]], "body": "" },
-          "cookie": "sid=secret-shop",
-          "result": { "headers": { "location": "/basket" } }
-        },
-        {
-          "in": "Shop",
-          "request": "basket",
-          "url": "{main}/basket",
-          "serve": { "headers": [["Content-Type", "application/json"]], "body": "[]" },
-          "cookie": "sid=secret-shop",
-          "result": { "headers": { "content-type": "application/json" } }
-        },
-        { "in": "Shop", "request": "fetch", "received": false, "client": "page" },
-        { "in": "Shop", "request": "xhr", "received": false, "client": "page" },
-        { "in": "Shop", "request": "beacon", "received": false, "client": "page" },
-        { "in": "Shop", "request": "worker", "received": false, "client": "page" },
-        {
-          "in": "Shop",
-          "client": "image",
-          "request": "picture",
-          "url": "{main}/picture.gif",
-          "serve": {
-            "headers": [["Content-Type", "image/gif"]],
-            "cookies": ["picture=1; Path=/; Secure"],
-            "hex": "47494638396101000100800000000000ffffff21f90401000000002c000000000100010000020144003b"
-          }
-        },
-        {
-          "in": "Shop",
-          "request": "themed",
-          "url": "{main}/profile",
-          "serve": {
-            "headers": [["Content-Type", "application/json"]],
-            "body": "{\"name\":\"민아\"}"
-          },
-          "cookie": "sid=secret-shop; theme=dark",
-          "result": { "headers": { "content-type": "application/json" } }
-        },
-        {
-          "in": "Shop",
-          "request": "signedOut",
-          "url": "{main}/profile",
-          "serve": {
-            "status": 401,
-            "headers": [["Content-Type", "application/json"]],
-            "body": "{\"error\":\"no session\"}"
-          },
-          "result": { "headers": { "content-type": "application/json" } }
         }
       ]
     }

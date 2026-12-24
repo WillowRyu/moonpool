@@ -102,6 +102,8 @@ class Fixture:
 
         class Server(socketserver.ThreadingTCPServer):
             daemon_threads = True
+            # Six requests start at once. With the usual 5, macOS now and then resets one of their connections.
+            request_queue_size = 64
 
             def finish_request(self, request, client_address):
                 try:

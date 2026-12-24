@@ -176,8 +176,9 @@ class BridgeActivity : Activity() {
         section("hostBefore") { services.hostBefore() }
         section("registrations") { services.registrations() }
         section("cookies") { services.cookies() }
-        section("cases") { services.cases() }
+        // Not at the end: WebView writes down a new Profile after ten seconds, and the run ends with a kill.
         section("shop") { services.shop() }
+        section("cases") { services.cases() }
         section("hostAfter") { services.hostAfter() }
     }
 
