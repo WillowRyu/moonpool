@@ -13,7 +13,8 @@ app, described [below](#t39-local-loader-part-1). T41 connects the two: the
 an authenticated channel to its Portal's private runtime, and the
 [bridge app](BridgeApp/) drives the [T41 scenarios](#t41-guest-bridge). T43 lets
 the host app implement the [providers](#t43-providers), and the bridge app has
-sample ones.
+sample ones. The [`MoonpoolNativeHTTP` library](NativeHTTP/) sends the requests of a
+mini app to its [services](#t43-services).
 
 ## T37 criteria
 
@@ -766,6 +767,8 @@ things by itself, though, and the next section lists what is left of that.
   can count the bytes, and some answers of a few hundred bytes take a gigabyte. So each
   request asks for an unpacked answer, also if the mini app asks for something else.
   Only `gzip` with a `Content-Length` of up to 2 MiB is taken nevertheless.
+- **Bodies of parts.** `URLSession` takes a body of the type `multipart/x-mixed-replace`
+  apart and hands over several answers. Such a body is refused as well.
 - **Header.** It arrives with the first byte of the body, or with the end of an answer
   that has none. A body without a type needs 512 bytes or its end. Cookies are stored
   then, and not before.
@@ -781,8 +784,8 @@ things by itself, though, and the next section lists what is left of that.
 
 ### T43 service criteria
 
-The criteria were written before the implementation. The steps, the mini apps and
-the service are those of
+The criteria were written before the implementation. C06 got bodies of parts and
+HTTP/2 later, and lost the proxy. The steps, the mini apps and the service are those of
 [C01–C12 on Android](../android/README.md#t42-service-criteria).
 [`t43-services.json`](BridgeApp/t43-services.json) replaces the steps that iOS answers
 in another way, each with its reason, and adds cases that only iOS has. The results of
@@ -792,7 +795,7 @@ all other steps are the same.
 | --- | --- |
 | IP01 | The build record also covers these reports. Every stage completed. |
 | C01–C05 | As on Android. Fields with `only-if-cached` are not sent, and the request fails. The escaped characters arrive as the README says, and cookies follow the path that was sent. |
-| C06 | As on Android, except for a `407` and for packed bodies whose length the header does not say: these fail. A `401` with `Basic`, `Digest` or `NTLM` is one answer to two requests. Both carry the same fields, among them the page's own `Authorization`, and only the cookies of the first answer are stored. With `Bearer`, or after a connection that breaks, one request arrives. An answer in a coding that is not taken ends at the service as soon as its header is there. |
+| C06 | As on Android, except for a `407`, a body of parts and packed bodies whose length the header does not say: these fail. No proxy is tried, because iOS uses none for localhost. A `401` with `Basic`, `Digest` or `NTLM` is one answer to two requests. Both carry the same fields, among them the page's own `Authorization`, and only the cookies of the first answer are stored. With `Bearer`, or after a connection that breaks, one request arrives. An answer in a coding that is not taken ends at the service as soon as its header is there. Over HTTP/2 the answers are the same, and a request whose stream is reset arrives once. |
 | C07–C08 | As on Android. |
 | C09 | As on Android. T39 has the other paths (IL09–IL11). |
 | C10 | The host app has a cookie in `HTTPCookieStorage.shared`, a password for the service in `URLCredentialStorage.shared`, and a cookie in its own web view. `URLSession.shared` and that web view send them before and after all other cases. No request of a mini app carries any of them, also not after a `401`, and none of its cookies gets into the shared storage or the web view of a mini app. |
@@ -802,11 +805,15 @@ Limits, besides those of Android:
 
 - A `401` that offers `Negotiate` and has a body fails on iOS 26, because its repeat
   looks like that of a broken connection.
-- A chunked body that ends between two chunks counts as complete, and so does a damaged
-  `gzip` body as far as it could be unpacked. `URLSession` does not tell.
-- Of a `204` that promises chunks, and of a packed body without a type, the header may
-  never be shown. Such a request fails after 40 seconds. A Brotli body without a type is
-  unpacked before the client can refuse it (T53).
+- A chunked body that ends between two chunks counts as complete. So does a redirect
+  whose body breaks off, and a damaged `gzip` body as far as it could be unpacked.
+  `URLSession` does not tell.
+- The header of a packed body without a type is held back until 512 bytes are unpacked.
+  So a Brotli body has been unpacked before the client can refuse it, and `gzip` with a
+  name that never ends is refused only when the time is over. A service can fill the
+  memory of the host app in this way (T53).
+- The header of a `204` that promises chunks never comes. Such a request fails after 40
+  seconds.
 - Over HTTP/2 a service can make `URLSession` repeat a request on the same connection by
   resetting its stream. A `POST` is repeated only if the service says that it has not
   processed it.
@@ -827,16 +834,23 @@ python3 native/ios/verify_t41.py
 python3 native/ios/run_t43.py --run first      # the app of build_t41.py
 python3 native/ios/run_t43.py --run repeat
 python3 native/ios/verify_t43.py
+python3 native/ios/check_t43_cookies.py        # the cookie jar alone; no simulator
+python3 native/ios/run_t43_services.py --run first
+python3 native/ios/run_t43_services.py --run repeat
+python3 native/ios/verify_t43_services.py
 ```
 
-`build_t41.py` builds the three packages and the bridge app like the other build
+`build_t41.py` builds the four packages and the bridge app like the other build
 scripts and copies `client.js` into the guest bridge. `run_t41.py --run first`
 removes the bridge app with its data and installs the build, so its Portals create
 their stores; `--run repeat` finds them again. It uses the same
 `ios-ownership.json` as T37. The app drives its stages in WebViews and writes one
 report. Verifying the retained `results/bridge-*.json` needs no simulator. T43 uses
-the same app, build record and simulator, and `run_t43.py` exports
-`results/providers-*.json`.
+the same app, build record and simulator. `run_t43.py` exports
+`results/providers-*.json` and `run_t43_services.py` `results/services-*.json`. The
+latter starts the service of `t43_services.py` itself, which needs `node`, and lets the
+owned simulator trust its certificate authority. The certificates are in the ignored
+`local-results/t43-tls`.
 
 Results: [T41 verification](../../docs/ios-guest-bridge-verification.md).
 Design: [ADR 0044](../../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md).
