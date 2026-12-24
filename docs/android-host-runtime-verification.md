@@ -2,8 +2,10 @@
 
 Date: 2026-12-16 (Asia/Seoul)
 Status: T36 criteria pass in two collections on one emulator configuration.
-T40 changed this runtime so that it serves one guest document after another, and
-collected the reports again ([T40 evidence](android-guest-bridge-verification.md)).
+T40 changed this runtime so that it serves one guest document after another, T42
+connected providers, and both collected the reports again
+([T40 evidence](android-guest-bridge-verification.md),
+[T42 evidence](android-provider-verification.md)).
 The numbers and cases below are those of T36.
 Design: [ADR 0035](adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md).
 Code: [native/android](../native/android/README.md).
@@ -103,11 +105,13 @@ An independent review then found these, all fixed before the retained runs:
   feature. Both are implemented, but this device cannot produce them without
   a separate build or another WebView.
 - Native retirement does not interrupt an evaluation already submitted to the
-  isolate. Today that only produces host text, which is dropped. T42 must check
-  the native phase before any provider call (SPEC §5.2, ADR 0035).
+  isolate. Host text that it still produces is dropped, and since
+  [T42](android-provider-verification.md) a provider call is compared with the
+  phase and the document again before it starts anything (SPEC §5.2, ADR 0035).
 
 - Guest transport and sender checks (T40), loader and origins (T38),
-  providers (T42) and navigation containment (T44).
+  [providers](android-provider-verification.md) (T42) and navigation containment
+  (T44).
 - Sandbox-process loss and isolate termination callbacks (T46). Intentional
   crash controls were not run.
 - Timing, memory and pool limits (T53), and devices other than this emulator.

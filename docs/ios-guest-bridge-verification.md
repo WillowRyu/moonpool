@@ -2,6 +2,8 @@
 
 Date: 2026-12-23 (Asia/Seoul)
 Status: T41 criteria pass in two collections on one simulator configuration.
+T42 changed the shared host bundle, so its reports and those of T37 were collected
+again ([T42 evidence](android-provider-verification.md)).
 Design: [ADR 0044](adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t41-guest-bridge).
 
@@ -145,10 +147,10 @@ Two tests of the tests followed:
 
 ## Not established
 
-- Validation of the whole manifest (§7) before the guest loads, on either platform.
-  The hosts check `manifestVersion`, `id`, `entry` and `protocolVersion`. An unknown
-  permission scope, for example, is not refused yet. T42 and T43 have to run the
-  kernel's parser, which the packaged host bundle does not contain.
+- Validation of the whole manifest (§7) before the guest loads. The host checks
+  `manifestVersion`, `id`, `entry` and `protocolVersion`. An unknown permission scope,
+  for example, is not refused yet. T43 has to run the kernel's parser, which the
+  shared host bundle contains since [T42](android-provider-verification.md).
 - Navigation containment (§9.2, T45). A forbidden navigation is not stopped. So a
   `blob:` document that took a package URL, as described above, can get a generation.
 - Provider calls (T43). Text that the runtime already has when its document ends is

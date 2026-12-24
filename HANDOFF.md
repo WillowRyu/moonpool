@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T41 complete (18/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; next T42, the first providers on Android, or T43, the same on iOS.
+> Current checkpoint: T22–T27, T29–T34 and T36–T41 complete (18/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 part 1 (Android profile and storage providers, full manifest check) verified on feat/t42-android-providers, ADR 0045 proposed; next T42 part 2, the native cookie and HTTP services.
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,55 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-24 checkpoint — T42 part 1 Android providers verified
+
+A mini app on Android can now ask its host for something: it reads the profile and
+uses storage. The shared kernel still decides everything, and Kotlin starts the one
+method that the kernel names. A host app implements `ProfileProvider` and
+`StorageProvider` and passes them to `BridgedPortals.prepare`. A call names no app.
+Kotlin takes the app id from the trusted registration and compares the document that
+asked again, under the lock that replacing a document takes. Work that has begun
+goes on and its answer is dropped. The kernel's own parser now checks the whole
+manifest before a WebView is bound, and a manifest that breaks a rule gives
+`MANIFEST_INVALID`. The shared bundle got two functions for this,
+`parseNativeHostConfig` and `createNativeProviders`, which T43 can use too. Design:
+ADR 0045 (proposed). **It carries out SPEC §9.1, §9.3 and §9.6**, and §5.2, §6.3 and
+§7. It changes no SPEC rule.
+
+Two collections on Android 17 / WebView 145 pass 300 checks in `verify_t42.py`. T36
+and T40 changed too and were collected again: 318 and 542 checks. The new bundle
+is also part of T37 and T41, which were collected again on iOS 26.4.1: 331 and 823
+checks.
+
+Found and fixed: one long text could have ended every Portal. The engine takes at
+most 20 MiB of text out of an isolate, and by its sources a longer one ends the
+sandbox process that all Portals share. The adapter now measures each text and fails
+only the request it belongs to. No test provokes the crash. 16 defects planted in the
+Kotlin code and 42 in the scripts all fail a check now; seven of the scripts' did not
+at first. No second person or agent has reviewed this part.
+
+**T42 is not complete.** Part 2 connects the native cookie and HTTP services of SPEC
+§6.5 and §8.7 and runs C01–C12.
+
+Open for the maintainer:
+
+- Accept ADR 0045 or not.
+- The library counts failed provider calls and does not tell the host why one failed.
+  SPEC does not say what a host should learn.
+- Before part 2: ADR 0027 leaves OkHttp's client certificate and SOCKS password on
+  for the native service client. The suggestion stays to switch both off by default.
+- SPEC §7 does not say whether `moonpool.json` may start with a BOM. Every reader
+  refuses one today. One sentence in SPEC would settle it.
+- `portal.close` answers `-32001` until T44. Quotas and durability of `storage.*` are
+  T48 and T49. The number of messages and their memory stay unlimited (T53).
+
+The work is on `feat/t42-android-providers`, which is not pushed. The scripts that
+planted defects and altered the reports were temporary and are not in the
+repository. Next: T42 part 2.
+
+[Evidence](docs/android-provider-verification.md) ·
+[Criteria and commands](native/android/README.md#t42-providers)
 
 ## 2026-12-24 checkpoint — iOS 27 check before T45, simulator part
 

@@ -2,6 +2,9 @@
 
 Date: 2026-12-23 (Asia/Seoul)
 Status: T40 criteria pass in two collections on one emulator configuration.
+T42 connected providers to this bridge and collected the reports again
+([T42 evidence](android-provider-verification.md)). The numbers below are those of
+T40.
 Design: [ADR 0043](adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t40-guest-bridge).
 
@@ -127,9 +130,9 @@ Two tests of the tests followed:
 
 - Navigation containment (§9.2, T44). A forbidden navigation is not stopped, and
   a `javascript:` document gets a generation.
-- Provider calls (T42). Text that the isolate already has when its document ends is
-  still evaluated. Today that starts nothing. T42 has to compare the document again
-  where a call enters Kotlin.
+- Provider calls: [T42](android-provider-verification.md). Text that the isolate
+  already has when its document ends is still evaluated. In T40 that started nothing.
+  T42 compares the document again where a call enters Kotlin.
 - A renderer that dies or is replaced, a sandbox process that dies, and a Portal in
   the background (T46). Here a runtime ended because the test retired it or closed
   the engine.
