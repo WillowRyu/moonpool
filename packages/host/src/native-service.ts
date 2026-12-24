@@ -110,7 +110,8 @@ function normalizeHeaders(value: JsonValue | undefined): JsonRecord | undefined 
     ) {
       return undefined;
     }
-    headers[lower] = field.replace(/^[ \t]+|[ \t]+$/g, '');
+    // Spaces and tabs are the only white space that is left.
+    headers[lower] = field.trim();
   }
   return headers;
 }

@@ -237,3 +237,12 @@ it('SPEC §4.8: a body of 2 MiB passes on when its text is much longer', async (
   expect(code).toBe(-32000);
   expect(calls).toEqual([params]);
 });
+
+it('SPEC §6.5: a header value loses the white space at its ends in linear time', async () => {
+  const value = `a${' \t'.repeat(100_000)}b`;
+  const request = { url, method: 'GET', credentials: 'omit' };
+  expect(await call('http.request', { ...request, headers: { a: `\t ${value} \t` } })).toEqual({
+    calls: [{ ...request, headers: { a: value } }],
+    code: -32000,
+  });
+});
