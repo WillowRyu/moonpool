@@ -118,6 +118,7 @@ class PortalHostRuntime internal constructor(
     /** Set on the executor by [configure]. */
     private var miniAppId = ""
     private var providers = HostProviders()
+    private var service: HostService? = null
 
     /**
      * Held while a check of the phase or document and the listener or provider
@@ -208,12 +209,17 @@ class PortalHostRuntime internal constructor(
      * trusted registration. Allowed once, after [PortalHostListener.onLoaded].
      * A configuration the kernel cannot use retires the runtime, and so does a
      * manifest that breaks SPEC §7. [miniAppId] is the registered app, for which
-     * the [providers] act.
+     * the [providers] act. So does [service], which knows it already.
      */
     // MoonpoolHostEngine.connect refuses a sandbox without JS_FEATURE_MESSAGE_PORTS,
     // and only a connected engine creates runtimes, so the feature is present here.
     @SuppressLint("RequiresFeature")
-    fun configure(config: String, miniAppId: String, providers: HostProviders = HostProviders()) {
+    fun configure(
+        config: String,
+        miniAppId: String,
+        providers: HostProviders = HostProviders(),
+        service: HostService? = null,
+    ) {
         check(phaseRef.compareAndSet(Phase.LOADED, Phase.CONFIGURING)) {
             "configure is allowed once, after loading"
         }
@@ -221,6 +227,7 @@ class PortalHostRuntime internal constructor(
             if (phaseRef.get() != Phase.CONFIGURING) return@execute
             this.miniAppId = miniAppId
             this.providers = providers
+            this.service = service
             // Besides IllegalStateException, a failed binder call surfaces as
             // another RuntimeException after the engine closes the sandbox.
             port = try {
@@ -229,7 +236,7 @@ class PortalHostRuntime internal constructor(
                 retire(RetireCause.CONFIGURE_FAILED, error)
                 return@execute
             }
-            val names = JSONArray(providers.names).toString()
+            val names = JSONArray(providers.names + listOfNotNull("nativeService".takeIf { service != null })).toString()
             evaluate(call("configure", config, PORT_NAME, names, LONGEST_TEXT), RetireCause.CONFIGURE_FAILED) { result ->
                 when (result) {
                     "configured" -> advance(Phase.CONFIGURING, Phase.CONFIGURED) { listener.onConfigured(this) }
@@ -523,7 +530,11 @@ class PortalHostRuntime internal constructor(
     /** An exception of the provider, now or through its stage, is a failed call. This runtime goes on. */
     private fun callProvider(asked: Outbound.ProviderCall) {
         val stage = try {
-            providers.start(miniAppId, asked.method, asked.arguments)
+            when (asked.method.substringBefore('.')) {
+                "http", "cookies" ->
+                    checkNotNull(service).start(asked.method, asked.arguments.single()) { isCurrent(asked.generation) }
+                else -> providers.start(miniAppId, asked.method, asked.arguments)
+            }
         } catch (failure: Exception) {
             CompletableFuture.failedFuture(failure)
         }

@@ -8,10 +8,14 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.host.HostProviders
+import org.moonpool.android.host.HostService
 import org.moonpool.android.host.LifecycleState
 import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.PortalHostListener
 import org.moonpool.android.host.PortalHostRuntime
+import org.moonpool.android.http.NativeServices
+import org.moonpool.android.http.NativeSessions
+import org.moonpool.android.http.ServiceOrigins
 import org.moonpool.android.portal.InspectedPackage
 import org.moonpool.android.portal.Inspection
 import org.moonpool.android.portal.MiniAppRegistration
@@ -46,14 +50,18 @@ sealed interface Preparation {
 
 /**
  * Makes Portals whose guests can reach the host: each has its own private host
- * runtime and authenticated guest channel.
+ * runtime and authenticated guest channel. An app that is granted `http` or
+ * `cookies` has one native session with its registered services, whichever
+ * Portal asks, until the process ends or the app resets it (SPEC §6.5).
  *
+ * @param service what answers an app's `http.*` and `cookies.*`; a test may give another.
  * @param features whether WebView supports a feature; a test may deny one.
  */
 class BridgedPortals(
     context: Context,
     private val engine: MoonpoolHostEngine,
     private val web: PortalWeb,
+    private val service: (Context, InspectedPackage) -> HostService? = ::nativeService,
     private val features: (String) -> Boolean = WebViewFeature::isFeatureSupported,
 ) {
     private val context = context.applicationContext
@@ -83,7 +91,9 @@ class BridgedPortals(
             is Inspection.Refused -> return refuse(inspection.refusal)
             is Inspection.Accepted -> inspection.app
         }
-        val portal = BridgedPortal(web, app, script, kernelConfig(app, configuration), providers, main, result)
+        val portal = BridgedPortal(
+            web, app, script, kernelConfig(app, configuration), providers, service(context, app), main, result,
+        )
         try {
             engine.createPortalRuntime(portal.events)
         } catch (failure: RuntimeException) {
@@ -101,6 +111,12 @@ class BridgedPortals(
     }
 }
 
+/** The one session that the app has in this process, with the services that its registration approves. */
+private fun nativeService(context: Context, app: InspectedPackage): HostService {
+    val origins = checkNotNull(ServiceOrigins.of(app.services))
+    return HostService(NativeServices(NativeSessions.shared(context).of(app.identity.id), origins)::start)
+}
+
 /**
  * One Portal with its private host runtime and its guest channel (ADR 0025).
  * It is one Portal from [open] to its end; showing the app again takes a new
@@ -112,6 +128,7 @@ class BridgedPortal internal constructor(
     script: String,
     private val config: String,
     private val providers: HostProviders,
+    private val service: HostService?,
     private val main: Handler,
     private val result: (Preparation) -> Unit,
 ) {
@@ -149,7 +166,7 @@ class BridgedPortal internal constructor(
     /** Runs on the runtime's executor, so everything here is handed over and nothing waits. */
     internal val events = object : PortalHostListener {
         override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) =
-            runtime.configure(config, app.identity.id, providers)
+            runtime.configure(config, app.identity.id, providers, service)
 
         override fun onConfigured(runtime: PortalHostRuntime) {
             main.post {

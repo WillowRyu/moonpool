@@ -73,6 +73,8 @@ dependencies {
     // A host uses the three libraries together.
     api(project(":host-runtime"))
     api(project(":portal-web"))
+    // SPEC §6.5: the native service. The bridge offers it to mini apps, and the host app has no part in it.
+    implementation(project(":native-http"))
     // SPEC §3.1: WebMessageListener, and the start script that takes its object off the page.
     implementation("androidx.webkit:webkit:1.14.0")
 }

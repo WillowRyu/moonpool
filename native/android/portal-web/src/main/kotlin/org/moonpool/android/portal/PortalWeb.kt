@@ -15,12 +15,19 @@ import java.nio.ByteBuffer
 import java.nio.CharBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
+import org.moonpool.android.http.ServiceOrigins
 
-/** Trusted host registration: an exact app id, the asset directory holding its package, and its remote images. */
+/**
+ * Trusted host registration: an exact app id, the asset directory holding its package, and its remote images.
+ *
+ * @param services the HTTPS origins the app may reach with `http.request` (SPEC §8.6 and §8.7), such as
+ *   `https://api.example.com`, in their canonical spelling. Portals of one app share one session with them.
+ */
 class MiniAppRegistration(
     val id: String,
     val packageRoot: String,
     val images: RemoteImageRegistration = RemoteImageRegistration(),
+    val services: List<String> = emptyList(),
 )
 
 /**
@@ -31,6 +38,8 @@ class InspectedPackage internal constructor(
     val identity: MiniAppIdentity,
     /** The exact text of the package's `moonpool.json`. */
     val manifest: String,
+    /** The service origins of the registration, all of them valid. */
+    val services: List<String>,
     internal val entryUrl: String,
     internal val registration: MiniAppRegistration,
 )
@@ -99,7 +108,7 @@ class PortalWeb(
 ) {
     /**
      * The checks that need no store: the registration, the package's manifest
-     * and its entry (SPEC §5.2, §7, §8.3 and §8.5). They change nothing.
+     * and its entry (SPEC §5.2, §7, §8.3, §8.5 and §8.6). They change nothing.
      */
     fun inspect(context: Context, registration: MiniAppRegistration): Inspection {
         if (!MiniAppIdentity.isValidId(registration.id)) return Inspection.Refused(Refusal.INVALID_ID)
@@ -109,6 +118,9 @@ class PortalWeb(
         val identity = MiniAppIdentity.of(registration.id)
         if (RemoteImages.of(registration.images) == null) {
             return Inspection.Refused(Refusal.INVALID_IMAGE_REGISTRATION)
+        }
+        if (ServiceOrigins.of(registration.services) == null) {
+            return Inspection.Refused(Refusal.INVALID_SERVICE_REGISTRATION)
         }
         val loader = try {
             loader(context, identity, registration)
@@ -131,7 +143,7 @@ class PortalWeb(
         if (loader.isRemoteImage(manifest.entrySegments.joinToString("/"))) {
             return Inspection.Refused(Refusal.IMAGE_ROUTE_CONFLICT)
         }
-        return Inspection.Accepted(InspectedPackage(identity, text, entryUrl, registration))
+        return Inspection.Accepted(InspectedPackage(identity, text, registration.services.toList(), entryUrl, registration))
     }
 
     /** [inspect]s the registered package and opens it without a bridge. */

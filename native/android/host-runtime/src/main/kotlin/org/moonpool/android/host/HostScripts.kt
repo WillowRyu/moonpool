@@ -60,11 +60,13 @@ internal fun sha256Hex(bytes: ByteArray): String = buildString(64) {
 internal fun jsStringLiteral(text: String): String = buildString(text.length + 2) {
     append('"')
     for (unit in text) {
-        if (unit in ' '..'~' && unit != '"' && unit != '\\') {
-            append(unit)
-        } else {
-            append("\\u")
-            appendHex(unit.code, 4)
+        when (unit) {
+            '"', '\\' -> append('\\').append(unit)
+            in ' '..'~' -> append(unit)
+            else -> {
+                append("\\u")
+                appendHex(unit.code, 4)
+            }
         }
     }
     append('"')
