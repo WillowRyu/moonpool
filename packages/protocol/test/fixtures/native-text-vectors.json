@@ -11,6 +11,26 @@
       "kind": "duplicate-member"
     },
     {
+      "name": "a quote after a backslash does not end a string",
+      "input": "{\"title\":\"\\\",\\\"title\\\":\"}",
+      "kind": "value"
+    },
+    {
+      "name": "a quote after an escaped backslash ends a string",
+      "input": "{\"title\":\"\\\\\",\"title\":0}",
+      "kind": "duplicate-member"
+    },
+    {
+      "name": "white space can stand between a member name and its colon",
+      "input": "{\"title\" \t\r\n:0,\"title\" :1}",
+      "kind": "duplicate-member"
+    },
+    {
+      "name": "a text value is no member name",
+      "input": "{\"title\":\"title\",\"list\":[\"title\",\"title\"],\"\":\"\"}",
+      "kind": "value"
+    },
+    {
       "name": "incomplete JSON is malformed even after a repeated name",
       "input": "{\"title\":\"notes\",\"title\":",
       "kind": "malformed"

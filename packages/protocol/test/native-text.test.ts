@@ -28,6 +28,20 @@ it.each(vectors.bytes)('$name', ({ input, kind }) => {
   expect(decodeNativeText(text).kind).toBe(kind);
 });
 
+it.each([
+  ['letters', 'a'],
+  ['wide letters', '\uac00'],
+  ['escaped controls', '\\u0001'],
+  ['escaped quotes', '\\"'],
+  ['escaped backslashes', '\\\\'],
+])('SPEC §4.8: 20 MiB of %s hide no duplicate member name', (_name, unit) => {
+  const long = `"${unit.repeat((20 * 1024 * 1024) / unit.length)}"`;
+
+  expect(decodeNativeText(`{"text":${long},"id":1}`).kind).toBe('value');
+  expect(decodeNativeText(`{"text":${long},"id":1,"id":2}`).kind).toBe('duplicate-member');
+  expect(decodeNativeText(`{${long}:1,${long}:2}`).kind).toBe('duplicate-member');
+});
+
 it('encodes signed zero and escaped code units without normalization', () => {
   const text = encodeNativeText({ number: -0, words: ['\ud800', 'draft'] });
 

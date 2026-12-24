@@ -20,7 +20,7 @@ export function decodeNativeText(text: unknown): NativeTextDecodeResult {
 
 /** Scan already validated syntax, decoding member names before comparing them. */
 function hasDuplicateMemberNames(text: string): boolean {
-  const tokens = /"(?:[^"\\]|\\[\s\S])*"|[{}]|\[|\]/gu;
+  const tokens = /["{}[\]]/gu;
   const memberSeparator = /[ \t\r\n]*:/y;
   const scopes: (Set<string> | undefined)[] = [];
 
@@ -34,18 +34,41 @@ function hasDuplicateMemberNames(text: string): boolean {
       scopes.pop();
       continue;
     }
+    const end = endOfString(text, match.index);
+    tokens.lastIndex = end;
     const names = scopes.at(-1);
-    memberSeparator.lastIndex = match.index + token.length;
+    memberSeparator.lastIndex = end;
     if (names === undefined || !memberSeparator.test(text)) {
       continue;
     }
-    const name: string = JSON.parse(token);
+    const name: string = JSON.parse(text.slice(match.index, end));
     if (names.has(name)) {
       return true;
     }
     names.add(name);
   }
   return false;
+}
+
+/**
+ * The index after the string that starts at the given quote. One pattern for a whole string would
+ * not do: on a long one V8 throws, and JavaScriptCore reports no match, which would end the scan.
+ */
+function endOfString(text: string, start: number): number {
+  let quote = text.indexOf('"', start + 1);
+  while (isEscaped(text, quote)) {
+    quote = text.indexOf('"', quote + 1);
+  }
+  return quote + 1;
+}
+
+/** An odd number of backslashes before a character escapes it. */
+function isEscaped(text: string, index: number): boolean {
+  let first = index;
+  while (text[first - 1] === '\\') {
+    first -= 1;
+  }
+  return (index - first) % 2 === 1;
 }
 
 import { type JsonValue, snapshotJson } from './json-value';

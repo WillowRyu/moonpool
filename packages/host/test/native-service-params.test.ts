@@ -225,3 +225,15 @@ it('C04 D1: a script cookie has the size limits of a received one', async () => 
   expect(await call('cookies.set', cookie(4094, 1))).toEqual({ calls: [], code: -32602 });
   expect(await call('cookies.set', cookie(1, 1025))).toEqual({ calls: [], code: -32602 });
 });
+
+it('SPEC §4.8: a body of 2 MiB passes on when its text is much longer', async () => {
+  const params = {
+    url,
+    method: 'POST',
+    credentials: 'omit',
+    body: '\u0001'.repeat(2 * 1024 * 1024),
+  };
+  const { calls, code } = await call('http.request', params);
+  expect(code).toBe(-32000);
+  expect(calls).toEqual([params]);
+});
