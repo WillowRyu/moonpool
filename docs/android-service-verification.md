@@ -49,6 +49,7 @@ What else is different:
 
 - A redirect is an answer with a `location`. The app asks for the target itself.
 - Bodies are text in both directions, up to 2 MiB for a response. No binary data.
+- A URL has up to 8192 characters, and the header fields of a request have 64 KiB.
 - A response shows `cache-control`, `content-type`, `date`, `location`,
   `retry-after`, `server` and `www-authenticate`, and no other field.
 - Images of a service are loaded by the page, but only registered ones and without
@@ -116,8 +117,14 @@ not allow that here.
   only with a feature that the library did not ask for.
 - **`cookies.set` had no size limits**, and a URL with half of a surrogate pair was
   passed on, where OkHttp would have replaced it.
-- **A host name of a million characters kept OkHttp busy** for many seconds, only to be
-  refused. A name that is too long is refused before.
+- **One long URL could stop the host app.** The review found that OkHttp keeps a string
+  for every part of a path: 4 MiB of short parts filled a heap of 256 MiB on the desktop,
+  and an `OutOfMemoryError` ends the process. Trying it showed a second case. In a query
+  of parts without `=`, OkHttp searches the rest again for every part. 1 MiB took ten
+  seconds, and closing the Portal has to wait for it. Both came before the check whether
+  the service is approved. OkHttp also compares each header field with all others:
+  80,000 took six seconds. The shared kernel now has a limit for both, so the text does
+  not even leave the sandbox.
 - **The tests had three races.** A run could end within the ten seconds in which
   WebView keeps a new Profile only in memory. One step did not wait for the one before it.
   And the test service let five connections wait, while six requests start at once: macOS
@@ -127,8 +134,8 @@ not allow that here.
 
 - Cookies that outlive the process, and how a session recovers after a failed clear
   (T48).
-- Limits on the number of cookies, on the line before a chunk and on memory as a whole
-  (T53).
+- Limits on the number of cookies and of waiting requests, on the line before a chunk and
+  on memory as a whole (T53).
 - HTTP and SOCKS proxies, and services on the internet with public certificates.
 - Navigation containment (T44), and a renderer or a sandbox that dies (T46).
 - Libraries that send requests by themselves.

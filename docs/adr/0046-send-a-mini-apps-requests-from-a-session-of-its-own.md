@@ -15,7 +15,8 @@ OkHttp 5.5.1 and one cookie parser for both platforms. Three things were left op
   reads the headers of both sides for that. A mini app would see the difference.
 - **Java keeps credentials for the whole process.** A client certificate and the
   password of a SOCKS proxy would go out with a mini app's request.
-- **SPEC sets no limits.** A service can answer without end or not at all.
+- **SPEC sets no limits.** A service can answer without end or not at all, and a mini
+  app can ask with a URL of many megabytes.
 
 ## Decision
 
@@ -37,7 +38,9 @@ OkHttp 5.5.1 and one cookie parser for both platforms. Three things were left op
   strict UTF-8. Everything else is `network`, without a reason.
 - **Limits, until T53 decides:** 2 MiB for a response body, before and after gzip,
   40 seconds without progress, 120 seconds in all and six requests at a time for
-  each app.
+  each app. A URL has up to 8192 characters, and the header fields of a request have
+  64 KiB, counted as in HTTP/2 (RFC 9113 §6.5.2). The shared kernel refuses more of
+  them with `-32602`, on both platforms and before the text leaves the sandbox.
 
 ## Why these limits
 
@@ -48,6 +51,12 @@ None of them states a limit for a body
 Moonpool needs one because the body becomes a string in the page: a byte takes up to
 seven characters on its way there, and the engine takes 20 MiB at once (ADR 0045). The
 40 seconds are those that T28 chose for both platforms.
+
+The limits for a request protect the host app from a single call. OkHttp takes ten
+seconds to read some URLs of 1 MiB, and closing the Portal waits for it. It needs
+hundreds of megabytes for others. RFC 9110 §4.1 asks for at least 8000 octets, and
+servers usually refuse more: Apache takes a line of 8190 octets and nginx one of 8 KiB
+unless they are told otherwise.
 
 ## Consequences
 

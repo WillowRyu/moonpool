@@ -522,7 +522,9 @@ takes another call, which is checked like the first one.
 **Exchange.** A request is sent once, over HTTP/1.1. OkHttp gets to see neither the
 mini app's header fields nor those of the response, because it would repeat,
 answer or refuse some requests by itself. A response that breaks a rule of SPEC
-§6.5, or never comes, gives `-32007` with the reason `network`.
+§6.5, or never comes, gives `-32007` with the reason `network`. A URL of more than 8192
+characters, or header fields of more than 64 KiB, are invalid parameters. Each field
+counts 32 octets besides its name and value (RFC 9113 §6.5.2).
 
 **Cookies.** The jar follows the accepted profile
 [`c04-1`](../../docs/native-cookie-c04-profile.md) and uses the Public Suffix List
@@ -555,7 +557,7 @@ and what each of them must give.
 | C03 | A page can neither read, replace, delete nor expire an `HttpOnly` cookie, and its value appears in no result. A response shows its seven fields and no other. |
 | C04 | The library's jar gives the expected results of every case of the profile. In pages: paths as they are sent, IPv6 hosts, and expiry by the clock of the device. |
 | C05 | All kinds of `SameSite` are sent. Ports share cookies, but each needs its own registration. Of 33 registrations exactly the canonical ones are accepted. `cookies.delete` deletes the one cookie it names. |
-| C06 | Redirects and every status from 200 to 599 are answers to one request, and their cookies count. All seven methods work, with a body or without one. Text is strict UTF-8 of up to 2 MiB, before and after gzip, and a longer body ends the request at once. After a broken connection nothing is sent again. |
+| C06 | Redirects and every status from 200 to 599 are answers to one request, and their cookies count. All seven methods work, with a body or without one. Text is strict UTF-8 of up to 2 MiB, before and after gzip, and a longer body ends the request at once. The longest URL and header fields arrive whole, and longer ones are refused. After a broken connection nothing is sent again. |
 | C07 | What a script changed is there for the next request of any Portal. Cookies are stored in the order in which the headers come. The login of a Portal that has closed counts. Six requests are under way at a time, and the others follow in their order. |
 | C08 | A reset before the header, after it, and with waiting requests: no old cookie comes back, no waiting request is sent, and a new login stays. The other app goes on. |
 | C09 | In the web view of an ordinary app, `document.cookie`, its accessor on the prototype, `fetch`, XHR, `sendBeacon` and a worker change nothing and reach nobody. A registered image is loaded without a cookie. T38 has the other paths (L09–L11). |
@@ -567,9 +569,10 @@ Limits:
 
 - Cookies are lost with the process (T48). A session that a failed reset closed
   comes back only with a new process.
-- 2 MiB, six requests at a time, 40 seconds without progress and 120 seconds in all
-  are provisional, as is the missing limit on the number of cookies (T53). A gzip
-  body made without compression may fail some 200 bytes below the 2 MiB.
+- The limits for bodies, URLs and header fields, six requests at a time, 40 seconds
+  without progress and 120 seconds in all are provisional. So is the missing limit on
+  the number of cookies and of waiting requests (T53). A gzip body made without
+  compression may fail some 200 bytes below the 2 MiB.
 - OkHttp reads the line before a chunk without a limit, so a service can fill the
   memory of the host app until the time is over (T53).
 - The page's client gives up after 30 seconds (SPEC §4.5). The request goes on and
