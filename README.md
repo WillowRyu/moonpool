@@ -153,7 +153,10 @@ end the Portal of a mini app that tries to leave its package, and let one ask to
 ([evidence](docs/ios-navigation-verification.md)). T46 keeps the host app alive when the process of
 a mini app's pages or of the private runtimes ends, on
 [Android](native/android/README.md#t46-lost-processes-and-hidden-portals)
-([evidence](docs/android-process-loss-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
+([evidence](docs/android-process-loss-verification.md)). T47 ends an iOS Portal whose page's process is lost, where
+WebKit would silently load the page again, on
+[iOS](native/ios/README.md#t47-lost-processes-and-hidden-portals)
+([evidence](docs/ios-process-loss-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
 records an actual emulator run and a custom-origin isolation failure. T24's
 [iOS probe](docs/ios-origin-probe-verification.md) records distinct custom origins,

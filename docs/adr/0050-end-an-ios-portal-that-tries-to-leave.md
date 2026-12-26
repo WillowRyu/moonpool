@@ -72,4 +72,4 @@ other. No public call ends such a page, and waiting for it would slow down every
   camera therefore get WebKit's answers for a host without a delegate.
 - If a later WebKit asks no question where it asks one today, the policy still stops frames and forms, and a document
   of another origin that commits ends the Portal then. The device tests notice it.
-- T47 handles a web process that ends.
+- T47 handles a web process that ends (ADR 0052).

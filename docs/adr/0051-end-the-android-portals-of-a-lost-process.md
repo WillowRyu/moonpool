@@ -61,4 +61,4 @@ WebView 145:
 - WebView can run its pages in the host's process on some old devices. Nothing here helps there. T59 has to check
   `isMultiProcessEnabled` on the devices that it declares.
 - How important the system takes a hidden page's process to be is left at WebView's default. T53 measures it.
-- T47 does the same on iOS.
+- T47 does the same on iOS (ADR 0052).

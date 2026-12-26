@@ -89,6 +89,6 @@ generation ends with `didCommit`, before the new document can say anything.
   compare the document again where a provider call enters Swift (§5.2).
   *Since T43:* `portal.close` moved to T45 (ADR 0047), which does this (ADR 0050).
 - Neither the number and size of messages nor the texts that wait for a request are
-  limited (T53). The end of a web process is T47.
+  limited (T53). The end of a web process is T47 (ADR 0052).
 
 Evidence: [T41 verification](../ios-guest-bridge-verification.md).

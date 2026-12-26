@@ -80,7 +80,7 @@ The [reviews](ios-service-verification.md#reviews) read this part too.
   Swift cannot catch a trap, so it ends the host app.
 - Limits on the size and number of messages and stored values (T53). Unlike Android's
   engine, JavaScriptCore passes texts of any size.
-- A web process that ends (T47).
+- A web process that ends. [T47](ios-process-loss-verification.md) did that later.
 - Other iOS versions and physical devices.
 
 ## Reproduce

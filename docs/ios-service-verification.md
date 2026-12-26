@@ -186,7 +186,7 @@ Every defect was planted alone in a copy of the code.
   leaves open, and on memory as a whole (T53).
 - A proxy that the device's settings name, and services on the internet with public
   certificates. The test gives the proxy to the session itself.
-- A web process that ends (T47). Navigation containment came with [T45](ios-navigation-verification.md).
+- A web process that ends. [T47](ios-process-loss-verification.md) did that later. Navigation containment came with [T45](ios-navigation-verification.md).
 - Libraries that send requests by themselves.
 - Other iOS versions and physical devices.
 

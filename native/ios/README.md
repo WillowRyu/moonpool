@@ -911,17 +911,23 @@ shop.portal.removeFromSuperview()                     // UIKit does this when an
 shop.notifyLifecycle(.paused)
 ```
 
-The system can end the process that runs a page when it needs the memory, and a page can use up its own. The Portal then ends
-like any other: inactive first, then its bridge and runtime, then the view, and its host is told once
-([ADR 0052](../../docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md)).
+The system can end the process that runs a page when it needs the memory, and a page can end its own whenever it likes, for
+example by using up its memory. The Portal then ends like any other: inactive first, then its bridge and runtime, then the
+view, and its host is told once ([ADR 0052](../../docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md)).
 
-- **`rendererGone`** ends one Portal. On iOS every page has had a process of its own here, also those of one app, but WebKit does not
-  promise that. Nothing opens again by itself. The host may open the app again at once, even in `onRetire`. It gets a
-  new Portal that starts from the first page; what was stored is there. Count the attempts: an app that uses up its
-  memory will do it again.
-- **Nothing is told to the page.** It is gone, with its last calls. Some of them may have been carried out.
+- **`rendererGone`** usually ends one Portal. Every page has had a process of its own here, also those of one app, but WebKit
+  does not promise that. Nothing opens again by itself. The host may begin to open the app again at once, even in
+  `onRetire`. It gets a new Portal that starts from the first page; what was stored is there. Limit the attempts for
+  each app, or ask the user: an app that does this once can do it every time.
+- **All Portals can end together.** All pages of the host app share WebKit's GPU process. If it ends three times within half a
+  minute, WebKit ends every page, whichever was to blame. Each Portal ends as `rendererGone`. So do not count it
+  against every app if Portals of several apps end within a moment, and open them again one after the other.
+- **The host's own WebViews** lose their pages then too. They need their own `webViewWebContentProcessDidTerminate`.
+- **Nothing is told to the page.** It is gone, with its last calls. Some of them may have been carried out, and requests to
+  services that are under way go on. A request to close that the host has not heard of yet is dropped.
 - **A Portal that is out of the window** is hidden for its page, whose timers slow down. Its calls go on and the document
-  stays. WebKit sees to that by itself, also when the whole app goes to the background. A Portal that
+  stays. WebKit sees to that by itself, also when the whole app goes to the background. This is what the simulator
+  shows. An iPhone may suspend such a page until it is seen again (T60). A Portal that
   stays in its window counts as seen, also with `isHidden` or under another view.
 - **`notifyLifecycle`** tells the page what the host knows, and nothing else. On Android it also hides the page.
 - **A page that hangs** is not noticed. Give the user a native way to close the Portal. Other Portals go on, and the app can
@@ -931,21 +937,23 @@ like any other: inactive first, then its bridge and runtime, then the view, and 
 
 ### T47 criteria
 
-IQ01–IQ08 follow [Q01–Q08](../android/README.md#t46-criteria). Q09 and Q10 have no counterpart: the private runtimes have no
-process of their own, and IG14 covers a runtime that ends alone. The test ends WebKit's processes with a signal, as the system
-does. Nothing crashes.
+IQ01–IQ04 and IQ06–IQ08 follow [Q01–Q08](../android/README.md#t46-criteria). Q05 has no counterpart, because no step of an end can
+throw here. Nor have Q09 and Q10: the private runtimes have no process of their own, and IG14 covers a runtime that ends
+alone. The test ends WebKit's processes with a signal, as the system does. Nothing crashes.
 
 | Case | Required evidence |
 | --- | --- |
 | IQ01 | The build record, the packaged files and the device, as in IG01. |
-| IQ02 | The process of a page ends while calls, answers and requests are under way. Its Portal ends once as `rendererGone`: inactive, empty and its runtime retired when the host is told. No provider starts afterwards, nothing is sent any more, and nothing keeps the WebView. Another Portal of the same app, with a call under way, one of another app and a WebView of the host go on. A WebView that something else still holds is empty, and no new process starts for it. |
-| IQ03 | A host that opens the app again while it is told gets a new Portal with a new runtime. It starts from generation 1 without a session and finds the data stored by the app and by the page. |
+| IQ02 | The process of a page ends while calls, answers and requests are under way. Its Portal ends once as `rendererGone`: inactive, empty and its runtime retired when the host is told. Calls were still waiting then, but no provider starts afterwards, nothing is sent any more, and nothing keeps the WebView. Another Portal of the same app, with a call under way, one of another app and a WebView of the host go on. A WebView that something else still holds, and shows, is empty, and no new process starts for it. |
+| IQ03 | A host that begins to open the app again while it is told gets a new Portal with a new runtime. A page of its own that it opens right there loads too. It starts from generation 1 without a session and finds the data stored by the app and by the page. |
 | IQ04 | The same for a Portal whose first document has not been served yet, and for one without a bridge. |
-| IQ05 | A Portal that the host has closed, or let go of, before its process ends tells nobody. A host that closes the lost Portal again and another one while it is told hears of one end. When two processes end at once and the host closes both Portals at the first news, it hears of one. Five losses in a row give five new sessions. |
-| IQ06 | A page hangs. The other pages of its app and those of another go on. After its Portal is closed the app opens again. |
+| IQ05 | The host hears nothing of a Portal that it closes before WebKit reports the end, that had closed before the process ended, or that it had let go of. The WebView of such a Portal gets no new process, even if something holds and shows it. A host that closes the lost Portal again and another one while it is told hears of one end. When two processes end at once and the host closes both Portals at the first news, it hears of one. Five losses in a row give five new sessions. |
+| IQ06 | A page hangs. The other pages of its app and those of another go on. After its Portal is closed the app opens again, and the process ends. |
 | IQ07 | A Portal that is taken out of the window is hidden for its page, also for its next document, and its timers slow down. A pending call gets its answer, and the document keeps its session. Back in the window it is visible again. The page hears both notifications. Another Portal of the same app hears nothing. One that is only hidden in its window counts as seen. |
-| IQ08 | The whole app goes to the background and comes back: the document and its pending call go on. A process that ends meanwhile ends its Portal there, and the app can be opened again there. |
+| IQ08 | The whole app goes to the background and comes back: the document and its pending call go on. A process that ends meanwhile ends its Portal there, and the app can be opened again there. If the process ends while the system has suspended the host app, the host is told once it runs again. |
 | IQ09 | WebKit's network process ends, which all Portals share. No Portal ends. A pending call gets its answer, the page loads again, the app opens again, and what the page had stored a second before is there. |
+| IQ10 | The process ends while the host still owes something: its answer about a link, the end that the page has asked for, or a second Portal of the app whose opening has reached the last question. The Portal ends once, a late answer and the request do nothing to the app's next Portal, and the opening succeeds. |
+| IQ11 | WebKit's GPU process ends twice, and every Portal goes on. When it ends for the third time within half a minute, the Portals of all apps end, each once as `rendererGone`. All can be opened again. |
 
 ## Build, collect and verify T41, T43, T45 and T47
 

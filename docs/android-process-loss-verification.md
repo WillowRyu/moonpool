@@ -116,7 +116,7 @@ and catching only unchecked exceptions.
 - What a host app without this code suffers. That is known from WebView's documentation and was not tried.
 - A page that hangs is not noticed. The host's user has to close it.
 - How many Portals a device carries, and which hidden ones the system ends first (T53).
-- The same on iOS (T47).
+- The same on iOS. [T47](ios-process-loss-verification.md) did that later.
 - Other WebView versions and physical devices (T59).
 
 ## Reproduce

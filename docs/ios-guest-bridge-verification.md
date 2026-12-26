@@ -157,7 +157,7 @@ Two tests of the tests followed:
 - Provider calls (T43). Text that the runtime already has when its document ends is
   dropped before it is evaluated, but the one that is being evaluated is not. T43 has
   to compare the document again where a call enters Swift.
-- A web process that ends, and a Portal in the background (T47).
+- A web process that ends, and a Portal in the background. [T47](ios-process-loss-verification.md) did that later.
 - Limits on the size, the number and the rate of messages (T53).
 - A package script that was altered or is missing. The refusal is implemented but
   needs a build of its own.

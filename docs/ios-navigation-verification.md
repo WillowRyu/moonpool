@@ -130,7 +130,7 @@ because the package's policy stops both before WebKit asks.
 - What WebKit can show without any navigation: the prompts for the camera, the microphone and the motion sensors, video
   in full screen or in a window of its own, and native screens for files, sharing and the location. SPEC leaves the consent for
   these open. The host app's own usage descriptions decide what can be asked for.
-- A web process that ends, and a Portal in the background (T47).
+- A web process that ends, and a Portal in the background. [T47](ios-process-loss-verification.md) did that later.
 - iOS versions other than the two, and a label's click on 26.5 and later.
 
 ## Reproduce
