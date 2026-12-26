@@ -1,4 +1,4 @@
-"""Build the bridge app of T41, T43 and T45 and record what it packages.
+"""Build the bridge app of T41, T43, T45 and T47 and record what it packages.
 
 Runs `pnpm run build:native` and copies the client bundle into the
 MoonpoolGuestBridge package, the host bundle into the host runtime and the Public
@@ -47,7 +47,7 @@ METADATA = ROOT / 'local-results/t41-build-metadata.json'
 def source_files():
     patterns = ['Package.swift', '*/Package.swift', 'Sources/MoonpoolHostRuntime/*.swift',
                 '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'BridgeApp/t43-services.json', 'Shared/*.swift',
-                '*t41*.py', '*t43*.*', '*t45*.py', 'build.py', 'simulator.py']
+                '*t41*.py', '*t43*.*', '*t45*.py', '*t47*.py', 'build.py', 'simulator.py']
     return [*sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()}), *SHARED_SOURCES]
 
 

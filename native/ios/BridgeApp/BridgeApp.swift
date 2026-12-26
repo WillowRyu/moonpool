@@ -2,8 +2,8 @@ import MoonpoolGuestBridge
 import MoonpoolHostRuntime
 import UIKit
 
-/// The bridge app of T41, T43 and T45. Their run scripts launch it with
-/// `--task t41|t43|t43-services|t45` and `--run first|repeat`. It opens Portals with and
+/// The bridge app of T41, T43, T45 and T47. Their run scripts launch it with
+/// `--task t41|t43|t43-services|t45|t47` and `--run first|repeat`. It opens Portals with and
 /// without a real kernel behind them and writes `Documents/<task>-report.json`. Only the
 /// services reach a server, which is the fixture on the development machine.
 @main
@@ -23,7 +23,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let scene = scene as? UIWindowScene else { return }
         guard let run = argument("--run"), run == "first" || run == "repeat" else { preconditionFailure("unknown run") }
-        guard let task = argument("--task"), ["t41", "t43", "t43-services", "t45"].contains(task) else { preconditionFailure("unknown task") }
+        guard let task = argument("--task"), ["t41", "t43", "t43-services", "t45", "t47"].contains(task) else { preconditionFailure("unknown task") }
         let stage = StageController()
         window = stage.window(in: scene)
         Task { await execute(task, run, on: stage) }
@@ -91,6 +91,13 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
             ("links", navigation.links), ("taps", navigation.taps), ("afterwards", navigation.afterwards), ("scripted", navigation.scripted),
             ("unserved", navigation.unserved), ("byHost", navigation.byHost), ("closing", navigation.closing),
             ("stores", navigation.stores),
+        ]
+    }
+    if task == "t47" {
+        let processes = ProcessScenarios(stage: stage, engine: engine)
+        return [
+            ("lost", processes.lost), ("moments", processes.moments), ("closing", processes.closing), ("hung", processes.hung),
+            ("hidden", processes.hidden), ("network", processes.network), ("background", processes.background),
         ]
     }
     let channel = ChannelScenarios(stage: stage, startScript: script)
