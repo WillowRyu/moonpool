@@ -98,8 +98,9 @@ func set(…) -&gt; Task&lt;Void, any Error&gt; {
     <div class="table-wrap"><table><thead><tr><th>서버의 답</th><th>Android</th><th>iOS</th></tr></thead><tbody>
       <tr><td><code>401</code>, 비밀번호를 묻지 않음</td><td>요청 1개</td><td>요청 1개</td></tr>
       <tr><td><code>401</code>, <code>Basic</code>으로 물음</td><td>요청 1개</td><td><strong>요청 2개</strong></td></tr>
-      <tr><td>연결이 끊김</td><td>요청 1개, <code>network</code></td><td>요청 1개, <code>network</code></td></tr>
+      <tr><td>연결이 끊김</td><td>요청 1개, <code>network</code></td><td>요청 1개, <code>network</code> *</td></tr>
     </tbody></table></div>
+    <p class="small">* 읽기만 하는 <code>GET</code>과 <code>HEAD</code>는 예외가 있습니다. 예전 방식인 TLS 1.2에서는 새 연결이 먼저 연결을 이어받으면서 묻지 않을 때가 있어 한 번 더 갈 수 있습니다. 주문 같은 <code>POST</code>는 그렇지 않습니다.</p>
     <p>첫 요청을 거절한 서버가 두 번째도 받는 것이니 주문이 두 번 들어가지는 않습니다. 미니 앱이 처음부터 <code>Authorization</code>을 붙이면 두 번째 요청도 없습니다. 이 차이는 숨기지 않고 <a href="../native/ios/README.md#what-only-ios-has-in-the-services">README</a>에 적었습니다.</p>
   </section>
 
@@ -140,7 +141,24 @@ Content-Type: application/json
 
   <section class="section" id="tests">
     <h2>9 · 시험과 리뷰가 찾은 것</h2>
-    @@lessons@@
+    <h3>기다리는 척만 하던 시험</h3>
+    <p>시험 하나가 60번에 한 번쯤 실패했습니다. "쿠키가 도착할 때까지 기다린다"는 단계였습니다. 코드는 멀쩡해 보입니다.</p>
+    <pre><code>func perform(…) async throws -&gt; Section? {        // 답이 없을 수도 있는 함수
+    return try await wait(for: "late") {
+        let outcome = try await ask()
+        return "\(outcome)".contains("late") ? outcome : nil   // nil = "아직"
+    }
+}</code></pre>
+    <p><code>wait</code>는 <code>nil</code>이면 다시 물어봐야 합니다. 그런데 바깥 함수도 <code>nil</code>을 돌려줄 수 있어서, Swift는 "아직"이라는 <code>nil</code>을 <strong>"답은 nil입니다"</strong>로 읽었습니다. 그래서 한 번만 묻고 끝났고, 쿠키가 늦으면 실패했습니다. 고친 것은 타입 한 줄입니다: <code>{ () -&gt; Section? in … }</code></p>
+    <div class="callout"><strong>배울 점:</strong> 가끔 실패하는 시험을 "다시 돌리면 돼요"로 넘기지 마세요. 이 시험은 실패할 때만 이상했던 것이 아니라 <em>통과할 때도</em> 기다리지 않았습니다. 원인을 고친 뒤 120번 돌려서 모두 통과했습니다.</div>
+    <h3>첫 손님만 오래 기다린다</h3>
+    <p>독립 리뷰 두 개가 따로 같은 것을 찾았습니다. 요청을 보내기 전에 두 가지를 합니다. 화면이 아직 있는지 확인하기, 그리고 쿠키 규칙에 쓰는 큰 목록 읽기. 목록은 처음 한 번만 읽는데 약 0.04초가 걸립니다.</p>
+    <pre><code>guard call.isCurrent() else { … }                    // 화면 있음 ✓
+guard let list = PublicSuffixList.packaged else { … }   // 0.04초… 그사이 화면이 닫힘
+await send(request)                                  // 주인 없는 요청이 나감</code></pre>
+    <p>두 줄의 순서를 바꾸면 끝입니다. <strong>확인은 행동 바로 앞에서.</strong> 확인과 행동 사이에 무언가가 끼어들면 그 확인은 옛날이야기가 됩니다. Android에도 같은 순서가 있어서 다음 작업에서 고칩니다.</p>
+    <h3>HTTP가 아닌 답</h3>
+    <p>서버가 <code>HTTP/1.1 99999</code>처럼 말도 안 되는 첫 줄을 보내면 어떻게 될까요? OkHttp는 "이건 HTTP가 아니야" 하고 실패합니다. <code>URLSession</code>은 아주 옛날 방식(HTTP/0.9)이라고 생각하고 <strong>성공, 200</strong>이라고 합니다. 받은 글자를 전부 본문으로 주는데, 거기에는 페이지가 보면 안 되는 <code>Set-Cookie</code> 줄도 들어 있습니다. 이제 iOS도 이런 답을 <code>network</code> 오류로 끝냅니다.</p>
   </section>
 
   <section class="section" id="evidence">
