@@ -277,11 +277,13 @@ Two collections on Android 17 / WebView 145 pass: T38 with 3,089 checks, T40 wit
 ([what they found](docs/android-first-registration-verification.md#defects-found-and-fixed)).
 `fix/first-store-registration` was merged into master by fast-forward and pushed.
 
-Open for the maintainer, each a possible sentence in SPEC and not needed for this code:
+The one point that was open for the maintainer:
 
-- §8.2 permits making a missing store again, but does not say that it must be empty. The
-  Android library does empty it. Proposed: "Before loading a guest in a store it has created,
-  the host MUST ensure that the store holds no data of an earlier store."
+- §8.2 permitted making a missing store again, but did not say that it must be empty. Settled:
+  asked on 2026-12-26, the maintainer answered "추가하자", and §8.2 has the sentence. The
+  Android library empties a new store already. The iOS library makes a store only while WebKit
+  lists none under its UUID, which it derives from the app id. No test shows yet that such a
+  store is empty on iOS; T45 has to.
 
 T46 has a further reason now: until it handles a lost renderer, a mini app can end the host app
 and so cost another app its store of the first seconds. T42 still has no case of a cookie that

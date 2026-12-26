@@ -2,7 +2,8 @@
 
 Date: 2026-12-26
 Status: In force. The maintainer approved the rule on 2026-12-24, with one new sentence in
-SPEC §8.2: a store may be made again until a later process has found it once.
+SPEC §8.2: a store may be made again until a later process has found it once. A second one
+followed on 2026-12-26: a store that the host has made holds no data of an earlier store.
 The rest carries out §8.2, §8.2.2 and §8.4 on Android and is open to objection.
 
 ## Context

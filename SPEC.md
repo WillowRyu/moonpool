@@ -875,7 +875,9 @@ before loading guest content. A first registration MAY establish a store only
 when the host can verify that the app has no prior binding and that its chosen
 store is unassigned. Until the host has found that store again in a later
 process, the registration is incomplete, and the host MAY create a missing
-store again under the same binding. If an existing binding is missing,
+store again under the same binding. Before loading a guest in a store it has
+created, the host MUST ensure that the store holds no data of an earlier
+store. If an existing binding is missing,
 conflicting, or cannot be verified, or if the required store is unavailable,
 the host MUST reject guest loading and preserve existing data. The host MUST
 NOT substitute a default, shared, or nonpersistent store or silently create a
