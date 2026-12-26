@@ -480,7 +480,11 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
             val portals = listOf(Living(A, next), Living(B, next))
             seen.put("next", JSONArray(portals.map { it.alive() }))
                 .put("keptByPage", portals[0].page.read("localStorage.getItem('kept')")).put("nextClosed", next.isClosed)
-            portals.forEach { it.close() }
+            portals.forEach {
+                it.close()
+                // The next round must not find a runtime that has not closed yet.
+                check(runtimeOf(it.bridged).awaitTermination(30, TimeUnit.SECONDS)) { "a runtime has not stopped" }
+            }
             result.put(name, seen)
             next
         }
