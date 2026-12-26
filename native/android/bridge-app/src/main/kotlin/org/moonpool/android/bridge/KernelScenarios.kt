@@ -25,6 +25,7 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
     PortalScenarios(harness, engine, hook) {
     /** G02: nothing is bound for an app the bridge cannot serve, or made for one that has lost its store. */
     fun refusals() = JSONObject().apply {
+        val before = liveRuntimes()
         for (feature in listOf(WebViewFeature.WEB_MESSAGE_LISTENER, WebViewFeature.DOCUMENT_START_SCRIPT)) {
             val without = BridgedPortals(context, engine, web) { it != feature && WebViewFeature.isFeatureSupported(it) }
             put("no $feature", refusal(REFUSED, without))
@@ -35,7 +36,13 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
             StoredBinding(lost.id, lost.origin, lost.profileName, PackageLoader.STORE_RULE, StoreStage.CONFIRMED),
         )
         put("lost", refusal(lost.id))
+        // Nobody holds the runtime of a refused preparation, so nobody else could end it.
+        put("runtimesLeft", liveRuntimes() - before)
     }
+
+    /** The engine has no such count for host apps. */
+    private fun liveRuntimes() = MoonpoolHostEngine::class.java.getDeclaredField("runtimes")
+        .apply { isAccessible = true }.let { (it.get(engine) as Collection<*>).size }
 
     /** G03, G04: a mini app's own script uses the bridge. The same package without a bridge is the control. */
     fun page(): JSONObject {

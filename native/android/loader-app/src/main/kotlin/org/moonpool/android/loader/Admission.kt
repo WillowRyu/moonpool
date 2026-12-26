@@ -162,9 +162,11 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
         val other = Session()
         val result = JSONObject()
         val a1 = session.open("A1", "a")
+        // This waits for A1's page, which writes the marker that A2's page has to find.
+        result.put("A1", session.record(a1))
         val a2 = other.open("A2", "a")
         val b1 = session.open("B1", "b")
-        result.put("A1", session.record(a1)).put("A2", other.record(a2)).put("B1", session.record(b1))
+        result.put("A2", other.record(a2)).put("B1", session.record(b1))
         val before = pageState(b1)
         result.put("breach", writeCookie("a", origin("a"), "t38-breach=1; Secure; HttpOnly; Max-Age=600"))
         val third = Session()

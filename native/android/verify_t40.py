@@ -147,6 +147,7 @@ def refusals(report, label):
         'unusable': 'MANIFEST_INVALID',
     }
     seen = report['refusals'] | {'closedEngine': report['runtimeLoss']['closedEngine']}
+    require(seen.pop('runtimesLeft') == 0, label + ' G02 a refused preparation leaves no runtime behind')
     lost = {'record': True, 'owner': True, 'profile': False}
     require(seen.pop('lost') == {'outcomes': ['STORE_MISSING'], 'asPromised': [True], 'before': lost, 'after': lost},
             label + ' G02 a store that is gone is neither used nor made again')
