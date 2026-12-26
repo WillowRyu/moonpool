@@ -114,6 +114,18 @@
           }
         }
       ]
+    },
+    {
+      "case": "C10-host",
+      "request": "challenge",
+      "why": "`URLSession` would send a third request if the password were refused.",
+      "with": {
+        "serve": {
+          "status": 401,
+          "headers": [["WWW-Authenticate", "Basic realm=\"a\""]],
+          "next": {}
+        }
+      }
     }
   ],
   "portals": {
@@ -423,10 +435,7 @@
           "request": "fileLocation",
           "serve": {
             "status": 302,
-            "headers": [
-              ["Location", "file:///a"],
-              ["Set-Cookie", "a=1; Path=/; Secure"]
-            ]
+            "headers": [["Location", "file:///a"], ["Set-Cookie", "a=1; Path=/; Secure"]]
           },
           "error": "network"
         },
