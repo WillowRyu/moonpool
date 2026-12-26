@@ -144,5 +144,5 @@ python3 native/ios/verify_t45.py
 ```
 
 The runs need the simulator of `local-results/ios-ownership.json`, as
-[described for T41](../native/ios/README.md#build-collect-and-verify-t41-t43-and-t45). Verifying the retained reports
+[described for T41](../native/ios/README.md#build-collect-and-verify-t41-t43-t45-and-t47). Verifying the retained reports
 needs no device.

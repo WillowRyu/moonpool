@@ -633,7 +633,7 @@ WebView are the real ones.
 
 The scenarios ran on one iOS 26.4.1 simulator. Limits of this bridge:
 
-- The end of a web process is not handled (T47).
+- The end of a web process is handled since [T47](#t47-lost-processes-and-hidden-portals).
 - Nothing limits the size and number of messages, or of the texts that wait for
   a request (T53).
 - A page that comes back from the page cache is told `visibilitychange` before
@@ -855,7 +855,7 @@ ends alone, as `navigationForbidden`
 - **`links`** may take its time. The mini app goes on meanwhile, and `false` ends its Portal. Show the address in an
   `SFSafariViewController`. `UIApplication.open` can start any app that has claimed it, also the host itself with a
   link that the mini app wrote. A page can wait up to five seconds after a tap, so look whether the Portal is still on
-  screen. While `links` has not returned, only `close()` ends the Portal: letting go of it does not.
+  screen. Letting go of the Portal does not end it before `links` returns, so call `close()`.
 - **The close handler** runs once the page has taken the answer, or after one second if the page is too busy.
   The host then calls `portal.close()`, at once or later.
 - **A document that a script made** (`javascript:`) and the empty page for a missing file have no bridge.
@@ -898,7 +898,56 @@ touch events.
 | IN11 | The build record, the packaged files and the device, as in IG01. |
 | IN12 | A new store holds nothing: neither one for an app that was never opened, nor one that is made again after its removal. The store in between keeps its data. |
 
-## Build, collect and verify T41, T43 and T45
+## T47 lost processes and hidden Portals
+
+```swift
+let web = PortalWeb(onRetire: { portal, refusal in
+    switch refusal {
+    case .rendererGone: offerToOpenAgain(portal)      // the process of this Portal's page has ended
+    default: showUnavailable(portal)
+    }
+})
+shop.portal.removeFromSuperview()                     // UIKit does this when another screen covers the whole window
+shop.notifyLifecycle(.paused)
+```
+
+The system can end the process that runs a page when it needs the memory, and a page can use up its own. The Portal then ends
+like any other: inactive first, then its bridge and runtime, then the view, and its host is told once
+([ADR 0052](../../docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md)).
+
+- **`rendererGone`** ends one Portal. On iOS every page has had a process of its own here, also those of one app, but WebKit does not
+  promise that. Nothing opens again by itself. The host may open the app again at once, even in `onRetire`. It gets a
+  new Portal that starts from the first page; what was stored is there. Count the attempts: an app that uses up its
+  memory will do it again.
+- **Nothing is told to the page.** It is gone, with its last calls. Some of them may have been carried out.
+- **A Portal that is out of the window** is hidden for its page, whose timers slow down. Its calls go on and the document
+  stays. WebKit sees to that by itself, also when the whole app goes to the background. A Portal that
+  stays in its window counts as seen, also with `isHidden` or under another view.
+- **`notifyLifecycle`** tells the page what the host knows, and nothing else. On Android it also hides the page.
+- **A page that hangs** is not noticed. Give the user a native way to close the Portal. Other Portals go on, and the app can
+  be opened again at once.
+- **The host app's own memory** is not covered. The private runtimes run in the host app, so by the code a mini
+  app that uses up the memory of its runtime ends the host app, until T53 sets limits. This was not tried.
+
+### T47 criteria
+
+IQ01–IQ08 follow [Q01–Q08](../android/README.md#t46-criteria). Q09 and Q10 have no counterpart: the private runtimes have no
+process of their own, and IG14 covers a runtime that ends alone. The test ends WebKit's processes with a signal, as the system
+does. Nothing crashes.
+
+| Case | Required evidence |
+| --- | --- |
+| IQ01 | The build record, the packaged files and the device, as in IG01. |
+| IQ02 | The process of a page ends while calls, answers and requests are under way. Its Portal ends once as `rendererGone`: inactive, empty and its runtime retired when the host is told. No provider starts afterwards, nothing is sent any more, and nothing keeps the WebView. Another Portal of the same app, with a call under way, one of another app and a WebView of the host go on. A WebView that something else still holds is empty, and no new process starts for it. |
+| IQ03 | A host that opens the app again while it is told gets a new Portal with a new runtime. It starts from generation 1 without a session and finds the data stored by the app and by the page. |
+| IQ04 | The same for a Portal whose first document has not been served yet, and for one without a bridge. |
+| IQ05 | A Portal that the host has closed, or let go of, before its process ends tells nobody. A host that closes the lost Portal again and another one while it is told hears of one end. When two processes end at once and the host closes both Portals at the first news, it hears of one. Five losses in a row give five new sessions. |
+| IQ06 | A page hangs. The other pages of its app and those of another go on. After its Portal is closed the app opens again. |
+| IQ07 | A Portal that is taken out of the window is hidden for its page, also for its next document, and its timers slow down. A pending call gets its answer, and the document keeps its session. Back in the window it is visible again. The page hears both notifications. Another Portal of the same app hears nothing. One that is only hidden in its window counts as seen. |
+| IQ08 | The whole app goes to the background and comes back: the document and its pending call go on. A process that ends meanwhile ends its Portal there, and the app can be opened again there. |
+| IQ09 | WebKit's network process ends, which all Portals share. No Portal ends. A pending call gets its answer, the page loads again, the app opens again, and what the page had stored a second before is there. |
+
+## Build, collect and verify T41, T43, T45 and T47
 
 ```sh
 python3 native/ios/build_t41.py
@@ -916,6 +965,9 @@ python3 native/ios/verify_t43_services.py
 python3 native/ios/run_t45.py --run first      # the app of build_t41.py
 python3 native/ios/run_t45.py --run repeat
 python3 native/ios/verify_t45.py
+python3 native/ios/run_t47.py --run first      # the app of build_t41.py
+python3 native/ios/run_t47.py --run repeat
+python3 native/ios/verify_t47.py
 ```
 
 `build_t41.py` builds the four packages and the bridge app like the other build
@@ -928,12 +980,16 @@ the same app, build record and simulator. `run_t43.py` exports
 `results/providers-*.json` and `run_t43_services.py` `results/services-*.json`. The
 latter starts the service of `t43_services.py` itself, which needs `node`, and lets the
 owned simulator trust its certificate authority. The certificates are in the ignored
-`local-results/t43-tls`. `run_t45.py` exports `results/navigation-*.json`.
+`local-results/t43-tls`. `run_t45.py` exports `results/navigation-*.json` and `run_t47.py`
+`results/processes-*.json`. The latter opens Settings and then the app again, because an app cannot leave the screen
+or come back by itself.
 
 Results: [T41](../../docs/ios-guest-bridge-verification.md),
 [T43 providers](../../docs/ios-provider-verification.md),
 [T43 services](../../docs/ios-service-verification.md),
-[T45](../../docs/ios-navigation-verification.md).
+[T45](../../docs/ios-navigation-verification.md),
+[T47](../../docs/ios-process-loss-verification.md).
 Design: [ADR 0044](../../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md),
 [ADR 0047](../../docs/adr/0047-give-ios-mini-apps-the-providers-and-sessions-of-android.md),
-[ADR 0050](../../docs/adr/0050-end-an-ios-portal-that-tries-to-leave.md).
+[ADR 0050](../../docs/adr/0050-end-an-ios-portal-that-tries-to-leave.md),
+[ADR 0052](../../docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md).

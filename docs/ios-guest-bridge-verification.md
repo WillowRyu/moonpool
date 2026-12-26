@@ -179,4 +179,4 @@ python3 native/ios/verify_t41.py
 
 `verify_t41.py` compares the retained reports with the current sources, so it fails
 after any of them changed. To collect new reports, see the
-[README](../native/ios/README.md#build-collect-and-verify-t41-t43-and-t45).
+[README](../native/ios/README.md#build-collect-and-verify-t41-t43-t45-and-t47).
