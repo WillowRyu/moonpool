@@ -3,8 +3,11 @@
 Date: 2026-12-23 (Asia/Seoul)
 Status: T40 criteria pass in two collections on one emulator configuration.
 T42 connected providers and native services to this bridge and collected the reports
-again ([T42 evidence](android-service-verification.md#results)). The numbers below are
-those of T40.
+again ([T42 evidence](android-service-verification.md#results)).
+[ADR 0048](adr/0048-complete-an-android-store-in-a-later-process.md) later changed the first
+registration, and the reports were collected again
+([evidence](android-first-registration-verification.md)). The numbers below are those
+of T40.
 Design: [ADR 0043](adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t40-guest-bridge).
 

@@ -4,6 +4,10 @@ Date: 2026-12-17 (Asia/Seoul)
 Status: T38 part 2 criteria pass in two collections on one emulator
 configuration. [Part 3](android-image-routes-verification.md) adds the
 registered image routes of SPEC §8.5.
+[ADR 0048](adr/0048-complete-an-android-store-in-a-later-process.md) later changed the first
+registration, and the reports were collected again
+([evidence](android-first-registration-verification.md)). The store rule is
+`worker-src-none/2` since then. The numbers below are those of part 2.
 Design: [ADR 0038](adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t38-store-gate-part-2).
 Part 1: [Android local loader](android-loader-verification.md).

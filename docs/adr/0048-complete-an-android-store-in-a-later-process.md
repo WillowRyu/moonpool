@@ -2,7 +2,7 @@
 
 Date: 2026-12-26
 Status: In force. The maintainer approved the rule on 2026-12-24, with one new sentence in
-SPEC §8.2: a store may be made again until the next run of the host app has found it once.
+SPEC §8.2: a store may be made again until a later process has found it once.
 The rest carries out §8.2, §8.2.2 and §8.4 on Android and is open to objection.
 
 ## Context
@@ -30,16 +30,22 @@ two things go wrong ([ADR 0037](0037-serve-android-packages-through-an-exact-ori
 - **Every new Profile is emptied before a guest can use it,** with
   `WebStorageCompat.deleteBrowsingData`. If the process dies meanwhile, the stage is still
   `NEW` and the next one empties it again. No guest has used it, so nothing is lost.
+- **The store rule has a new name,** `worker-src-none/2` (ADR 0038). Rule 1 did not empty the
+  store, so its claim may be untrue, and §8.4 asks for a refusal then. Apps that a build
+  from before this change has registered are refused as `STORE_INELIGIBLE`. There was no release.
 - **Emptying needs an answer from WebView, so it is a step of its own.**
   `PortalWeb.prepareStore` comes before `open`, and `BridgedPortals.prepare` includes it.
   `open` stays one call from the cookie check to the load (§8.2.2), and refuses an app without a
   prepared store as `STORE_NOT_PREPARED`.
 - **Two preparations of one app share one emptying.** A second one could otherwise end
   after the first guest has stored something.
-- **Without an answer in ten seconds** the app is refused as `STORE_UNAVAILABLE`.
+- **Without an answer in ten seconds,** or if WebView throws, the app is refused as
+  `STORE_UNAVAILABLE`.
 - **A WebView that cannot empty a Profile is not supported** (`DELETE_BROWSING_DATA`), like
   one without named Profiles. Nobody could tell what a new store holds.
 - **A record without a stage counts as confirmed.** That permits the least.
+- **A store is confirmed when its app is next prepared or opened,** not when the host app next
+  runs. A store that nobody has asked for since can still be made again.
 - **iOS stays as it is.** WebKit keeps a new store at once, and the sentence permits a second
   attempt but does not ask for it. What remains there is a death between the record
   and the store, a moment without guest code (ADR 0040).
@@ -48,8 +54,14 @@ two things go wrong ([ADR 0037](0037-serve-android-packages-through-an-exact-ori
 
 - What a guest stores in the first seconds of its first start can still be lost with the
   process. WebView offers no way to make it write its list earlier.
+- A guest can bring that death about. By WebView's sources, a mini app that exhausts its
+  renderer's memory ends the host app until T46 handles a lost renderer. Another app in its
+  first seconds then loses its new store. The first one gets nothing of it.
+- WebView says that it has finished, not that it has deleted everything. If a part fails, the
+  store is used all the same. The cookie check finds only cookies (§8.2.2).
 - The first start of an app takes longer, by 30 to 330 ms on the emulator.
-- `Portal.created` now says that this process made the store, also for a second Portal.
+- `Portal.created` now says that this process made the store, also for a second Portal. It does
+  not say that the store is empty.
 - `BridgedPortals.prepare` makes the store. An app that is prepared and never opened has an
   empty one. An app whose manifest is refused still has none.
 - Emptying deletes the files of a Profile that WebView has forgotten, but never those of one

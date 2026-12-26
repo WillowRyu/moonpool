@@ -6,6 +6,10 @@ Design: [ADR 0046](adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.
 Code and criteria: [native/android](../native/android/README.md#t42-services).
 Part 1, the manifest check and the providers of the host app, has
 [its own document](android-provider-verification.md).
+[ADR 0048](adr/0048-complete-an-android-store-in-a-later-process.md) later changed the first
+registration, and the reports were collected again
+([evidence](android-first-registration-verification.md)). The numbers below are those
+of T42.
 
 With part 2 a mini app on Android can sign in to its service and use it. SPEC §9.2
 still waits for T44, so only the reference app may use the bridge.

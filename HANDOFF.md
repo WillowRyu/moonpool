@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T43 complete (20/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; next the accepted exception for a lost first store (SPEC §8.2), then T44. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T43 complete (20/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; next T44, navigation containment and `portal.close` on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,39 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-26 checkpoint — a lost first store on Android
+
+A mini app whose first start ended with the host app was refused for ever, because WebView
+forgets a Profile of its first seconds. Now the app starts again with an empty store. SPEC §8.2
+has the one sentence that the maintainer approved on 2026-12-24 ("그렇게 하자"), and nothing else
+changed in it. Design: [ADR 0048](docs/adr/0048-complete-an-android-store-in-a-later-process.md).
+**This touches the store rules of SPEC §8.2, §8.2.2 and §8.4, not §9.**
+
+- The next app that got the directory of a forgotten Profile found the old files in it, with a
+  cookie and a living service worker. Every new store is now emptied before its first guest.
+- The record has a stage, and the store rule is `worker-src-none/2`. Stores that an earlier build
+  has registered are refused as `STORE_INELIGIBLE`: clear the data of a development app.
+- A host that calls `PortalWeb.open` itself calls `prepareStore` first.
+  `BridgedPortals.prepare` includes it, so hosts with the bridge change nothing.
+- `NativeSession` asks for the document only after its slow first steps (SPEC §5.2), as on iOS.
+
+Two collections on Android 17 / WebView 145 pass: T38 with 3,089 checks, T40 with 616, T42 with
+374 and 2,702. 33 planted defects are all noticed. Two agents reviewed the change
+([what they found](docs/android-first-registration-verification.md#defects-found-and-fixed)).
+`fix/first-store-registration` was merged into master by fast-forward and pushed.
+
+Open for the maintainer, each a possible sentence in SPEC and not needed for this code:
+
+- §8.2 permits making a missing store again, but does not say that it must be empty. The
+  Android library does empty it. Proposed: "Before loading a guest in a store it has created,
+  the host MUST ensure that the store holds no data of an earlier store."
+
+T46 has a further reason now: until it handles a lost renderer, a mini app can end the host app
+and so cost another app its store of the first seconds. T42 still has no case of a cookie that
+two hosts share through its `Domain`. T43 has one, and the replay of C04 covers the rule on Android.
+
+Next: T44, navigation containment and `portal.close` on Android.
+
 ## 2026-12-26 checkpoint — T43 iOS providers and services verified
 
 A mini app on iOS now reads the profile, uses storage, signs in to its service and uses it,
@@ -281,15 +314,7 @@ Decisions that the maintainer can still object to (ADR 0047): `portal.close` on 
 T45; each request asks for an unpacked answer; a `401` that asks for a password leads to two
 requests; a provider's method returns a `Task`.
 
-Next:
-
-1. **The accepted exception for a lost first store** (SPEC §8.2, see the next checkpoint), on
-   a branch of its own. It changes Android code that T38, T40 and T42 cover, so these are
-   collected again. Take along what waits for such a collection:
-   - `NativeSession.kt` asks for the document before it reads the Public Suffix List. It has
-     to ask after that, as on iOS (SPEC §5.2).
-   - T42 has no case of a cookie that two hosts share through its `Domain`. T43 has one.
-2. T44, navigation containment and `portal.close` on Android.
+Next was the accepted exception for a lost first store, see the checkpoint above.
 
 Small open points:
 
@@ -344,17 +369,8 @@ question ("task 끝날때마다 묻지 말고 master 에 합쳐").
 
 Open for the maintainer:
 
-- **Accepted, to do after T43 on a branch of its own: a mini app can lose its store for
-  good (SPEC §8.2, T38).** WebView writes its list of Profiles after ten seconds, or when
-  its last visible view goes to the background. If the host app dies before that during
-  the first start of a mini app, the Profile is gone and the record remains, so the app is
-  refused with `STORE_MISSING` for ever. Reproduced on the emulator, see ADR 0037. The
-  maintainer accepted the exception on 2026-12-24 ("그렇게 하자"): until a later process
-  has found the store, a missing one may be created again. A store that was found once
-  and is missing later stays refused. This is one sentence in §8.2 and a change of the
-  Android registry. To check with it, as the maintainer was told: the next new Profile,
-  also one of another mini app, gets the same directory with the old files. If that needs
-  more in SPEC than the one sentence, ask before changing it.
+- *Settled, 2026-12-26:* a mini app could lose its store for good (SPEC §8.2, T38). See the
+  checkpoint of 2026-12-26 about a lost first store.
 - The client takes no client certificate and no SOCKS password of the host app. The
   maintainer has been told and can object.
 - SPEC §7 does not say whether `moonpool.json` may start with a BOM. Every reader

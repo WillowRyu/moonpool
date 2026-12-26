@@ -751,34 +751,397 @@
   ],
   "registryModel": {
     "unsupported": {
-      "outcomes": ["UNSUPPORTED"],
-      "bindings": 0,
-      "created": [],
-      "recordedBeforeCreate": true
+      "log": ["process", "open: UNSUPPORTED", "prepare: UNSUPPORTED"],
+      "record": null,
+      "profile": false
     },
-    "unrecorded": {
-      "outcomes": ["NOT_RECORDED"],
-      "bindings": 0,
-      "created": [],
-      "recordedBeforeCreate": true
+    "first": {
+      "log": [
+        "process",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED",
+        "open: CREATED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
     },
-    "createThenVerify": {
-      "outcomes": ["CREATED", "VERIFIED"],
-      "bindings": 1,
-      "created": ["moonpool-v1-hzo26okquqosqib22auhu76mpmn3dvvomnvojqhjg3eb3kwnw6yq"],
-      "recordedBeforeCreate": true
+    "found": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED",
+        "process",
+        "record CONFIRMED",
+        "open: VERIFIED",
+        "open: VERIFIED",
+        "process",
+        "open: STORE_MISSING",
+        "prepare: STORE_MISSING"
+      ],
+      "record": "CONFIRMED worker-src-none/2",
+      "profile": false
     },
-    "otherRule": {
-      "outcomes": ["STORE_INELIGIBLE"],
-      "bindings": 1,
-      "created": ["moonpool-v1-hzo26okquqosqib22auhu76mpmn3dvvomnvojqhjg3eb3kwnw6yq"],
-      "recordedBeforeCreate": true
+    "lost": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED",
+        "process",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED",
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED",
+        "process",
+        "record CONFIRMED",
+        "prepare: VERIFIED"
+      ],
+      "record": "CONFIRMED worker-src-none/2",
+      "profile": true
+    },
+    "interrupted": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "process",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "empty",
+        "record UNCONFIRMED",
+        "record CONFIRMED",
+        "prepare: VERIFIED",
+        "open: VERIFIED"
+      ],
+      "record": "CONFIRMED worker-src-none/2",
+      "profile": true
+    },
+    "interruptedAndLost": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "process",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "notRecorded": {
+      "log": [
+        "process",
+        "record NEW: failed",
+        "prepare: NOT_RECORDED",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "notFinished": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED: failed",
+        "prepare: NOT_RECORDED",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "notConfirmed": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED",
+        "process",
+        "record CONFIRMED: failed",
+        "open: NOT_RECORDED",
+        "record CONFIRMED",
+        "open: VERIFIED"
+      ],
+      "record": "CONFIRMED worker-src-none/2",
+      "profile": true
+    },
+    "together": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "silent": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "prepare: STORE_UNAVAILABLE",
+        "prepare: STORE_UNAVAILABLE",
+        "open: STORE_NOT_PREPARED",
+        "record UNCONFIRMED",
+        "open: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "joinedLate": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "prepare: STORE_UNAVAILABLE",
+        "record UNCONFIRMED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "notMade": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "prepare: STORE_UNAVAILABLE",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "notEmptied": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "prepare: STORE_UNAVAILABLE",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "forgotten": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED",
+        "forgotten"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "forgottenLate": {
+      "log": [
+        "process",
+        "record NEW",
+        "create",
+        "empty",
+        "prepare: STORE_UNAVAILABLE",
+        "forgotten",
+        "record UNCONFIRMED",
+        "open: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
     },
     "currentRule": {
-      "outcomes": ["VERIFIED"],
-      "bindings": 1,
-      "created": ["moonpool-v1-hzo26okquqosqib22auhu76mpmn3dvvomnvojqhjg3eb3kwnw6yq"],
-      "recordedBeforeCreate": true
+      "log": ["process", "open: VERIFIED", "prepare: VERIFIED"],
+      "record": "CONFIRMED worker-src-none/2",
+      "profile": true
+    },
+    "otherRule": {
+      "log": ["process", "open: STORE_INELIGIBLE", "prepare: STORE_INELIGIBLE"],
+      "record": "CONFIRMED worker-src-none/1",
+      "profile": true
+    },
+    "otherRuleUnconfirmed": {
+      "log": ["process", "open: STORE_INELIGIBLE", "prepare: STORE_INELIGIBLE"],
+      "record": "UNCONFIRMED worker-src-none/1",
+      "profile": true
+    },
+    "otherRuleLost": {
+      "log": [
+        "process",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "create",
+        "empty",
+        "record UNCONFIRMED",
+        "prepare: CREATED"
+      ],
+      "record": "UNCONFIRMED worker-src-none/2",
+      "profile": false
+    },
+    "otherRuleNew": {
+      "log": [
+        "process",
+        "open: STORE_NOT_PREPARED",
+        "record NEW",
+        "empty",
+        "record UNCONFIRMED",
+        "record CONFIRMED",
+        "prepare: VERIFIED"
+      ],
+      "record": "CONFIRMED worker-src-none/2",
+      "profile": true
+    },
+    "orphan": {
+      "log": ["process", "open: UNVERIFIED_STORE", "prepare: UNVERIFIED_STORE"],
+      "record": null,
+      "profile": true
+    },
+    "claimed": {
+      "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+      "record": null,
+      "profile": false
+    },
+    "conflicts": {
+      "origin NEW kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "NEW worker-src-none/2",
+        "profile": true
+      },
+      "Profile NEW kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "NEW worker-src-none/2",
+        "profile": true
+      },
+      "owner NEW kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "NEW worker-src-none/2",
+        "profile": true
+      },
+      "origin NEW lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "NEW worker-src-none/2",
+        "profile": false
+      },
+      "Profile NEW lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "NEW worker-src-none/2",
+        "profile": false
+      },
+      "owner NEW lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "NEW worker-src-none/2",
+        "profile": false
+      },
+      "origin UNCONFIRMED kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "UNCONFIRMED worker-src-none/2",
+        "profile": true
+      },
+      "Profile UNCONFIRMED kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "UNCONFIRMED worker-src-none/2",
+        "profile": true
+      },
+      "owner UNCONFIRMED kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "UNCONFIRMED worker-src-none/2",
+        "profile": true
+      },
+      "origin UNCONFIRMED lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "UNCONFIRMED worker-src-none/2",
+        "profile": false
+      },
+      "Profile UNCONFIRMED lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "UNCONFIRMED worker-src-none/2",
+        "profile": false
+      },
+      "owner UNCONFIRMED lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "UNCONFIRMED worker-src-none/2",
+        "profile": false
+      },
+      "origin CONFIRMED kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "CONFIRMED worker-src-none/2",
+        "profile": true
+      },
+      "Profile CONFIRMED kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "CONFIRMED worker-src-none/2",
+        "profile": true
+      },
+      "owner CONFIRMED kept": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "CONFIRMED worker-src-none/2",
+        "profile": true
+      },
+      "origin CONFIRMED lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "CONFIRMED worker-src-none/2",
+        "profile": false
+      },
+      "Profile CONFIRMED lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "CONFIRMED worker-src-none/2",
+        "profile": false
+      },
+      "owner CONFIRMED lost": {
+        "log": ["process", "open: BINDING_CONFLICT", "prepare: BINDING_CONFLICT"],
+        "record": "CONFIRMED worker-src-none/2",
+        "profile": false
+      }
     }
   },
   "registry": {
@@ -798,12 +1161,12 @@
     "missingProfile": {
       "outcome": "STORE_MISSING",
       "before": {
-        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q|worker-src-none/1",
+        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q|worker-src-none/2|CONFIRMED",
         "owner": "com.example.loader.lost",
         "profile": false
       },
       "after": {
-        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q|worker-src-none/1",
+        "binding": "https://mp-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q.invalid|moonpool-v1-x6dnnphquvpesnualllvrmwnho32xpi7d6dylx5yscip3cmnrf3q|worker-src-none/2|CONFIRMED",
         "owner": "com.example.loader.lost",
         "profile": false
       }
@@ -811,12 +1174,12 @@
     "conflictingBinding": {
       "outcome": "BINDING_CONFLICT",
       "before": {
-        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong|worker-src-none/1",
+        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong|worker-src-none/2|CONFIRMED",
         "owner": null,
         "profile": false
       },
       "after": {
-        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong|worker-src-none/1",
+        "binding": "https://mp-wrong.invalid|moonpool-v1-wrong|worker-src-none/2|CONFIRMED",
         "owner": null,
         "profile": false
       }
@@ -824,12 +1187,12 @@
     "foreignOwner": {
       "outcome": "BINDING_CONFLICT",
       "before": {
-        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq|worker-src-none/1",
+        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq|worker-src-none/2|CONFIRMED",
         "owner": "com.example.loader.usurper",
         "profile": true
       },
       "after": {
-        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq|worker-src-none/1",
+        "binding": "https://mp-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq.invalid|moonpool-v1-ah53hbqe6dhurmt7ziq6dbwyf732hribxqpjr7bvdpgw3kzh3wzq|worker-src-none/2|CONFIRMED",
         "owner": "com.example.loader.usurper",
         "profile": true
       }
@@ -850,16 +1213,31 @@
     "ineligibleRecord": {
       "outcome": "STORE_INELIGIBLE",
       "before": {
-        "binding": "https://mp-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq.invalid|moonpool-v1-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq|",
+        "binding": "https://mp-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq.invalid|moonpool-v1-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq||CONFIRMED",
         "owner": "com.example.loader.ruleless",
         "profile": true
       },
       "after": {
-        "binding": "https://mp-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq.invalid|moonpool-v1-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq|",
+        "binding": "https://mp-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq.invalid|moonpool-v1-mnbkze5jlrh4fqzarwmxttxbao4htnxr2vnyjnrbwndw34xklpyq||CONFIRMED",
         "owner": "com.example.loader.ruleless",
         "profile": true
       }
     }
+  },
+  "records": {
+    "written": [true, true, true],
+    "failed": [false, false],
+    "stages": ["NEW", null, null],
+    "owned": [true, false, false],
+    "onDisk": {
+      "NEW": true,
+      "UNCONFIRMED": true,
+      "CONFIRMED": false,
+      "second": false
+    },
+    "noStage": "StoredBinding(id=com.example.records.second, origin=o, profileName=p, eligibility=e, stage=CONFIRMED)",
+    "strangeStage": "StoredBinding(id=com.example.records.second, origin=o, profileName=p, eligibility=e, stage=CONFIRMED)",
+    "unreadable": "StoredBinding(id=com.example.records.second, origin=, profileName=, eligibility=, stage=CONFIRMED)"
   },
   "refusals": {
     "invalidId": {
@@ -1561,14 +1939,14 @@
           "status": 200
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/deep/style.css",
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/probe.js",
           "method": "GET",
           "mainFrame": false,
           "handled": true,
           "status": 200
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/probe.js",
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/deep/style.css",
           "method": "GET",
           "mainFrame": false,
           "handled": true,
@@ -1582,18 +1960,18 @@
           "status": 200
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
-          "method": "HEAD",
-          "mainFrame": false,
-          "handled": true,
-          "status": 200
-        },
-        {
           "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/favicon.ico",
           "method": "GET",
           "mainFrame": false,
           "handled": true,
           "status": 404
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
+          "method": "HEAD",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
         },
         {
           "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json",
@@ -1749,7 +2127,7 @@
           "mainFrame": false
         },
         {
-          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/673f0b71-f9bb-4898-b1cf-54c1908e0407",
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/0924f9c5-3452-44a9-a9bc-c714803a1292",
           "code": -1,
           "description": "net::ERR_BLOCKED_BY_CSP",
           "mainFrame": false
@@ -1867,18 +2245,19 @@
         "cached": true
       },
       "before": {
-        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja|",
+        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja||CONFIRMED",
         "owner": "com.example.admission.legacy",
         "profile": true
       },
       "L1": {
+        "prepared": "STORE_INELIGIBLE",
         "outcome": "STORE_INELIGIBLE",
         "events": [],
         "url": null,
         "requests": []
       },
       "after": {
-        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja|",
+        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja||CONFIRMED",
         "owner": "com.example.admission.legacy",
         "profile": true
       },
@@ -1894,6 +2273,7 @@
     },
     "shared": {
       "A1": {
+        "prepared": null,
         "outcome": "CREATED",
         "events": [
           "deny",
@@ -1904,10 +2284,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "b171b6b6-14e5-45ed-804b-4a9b6e053e03",
+          "marker": "b0e8e0c4-a3f3-4613-97e6-6fd881e36b40",
           "fresh": true,
           "cookie": "",
-          "token": "b5bcfa2f-42b3-4d62-8356-2e8290faed3e"
+          "token": "827f73e6-3481-4711-bd0c-dc4f3c39a979"
         },
         "requests": [
           {
@@ -1927,7 +2307,8 @@
         ]
       },
       "A2": {
-        "outcome": "VERIFIED",
+        "prepared": null,
+        "outcome": "CREATED",
         "events": [
           "accepts=false",
           "deny",
@@ -1938,10 +2319,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "b171b6b6-14e5-45ed-804b-4a9b6e053e03",
+          "marker": "b0e8e0c4-a3f3-4613-97e6-6fd881e36b40",
           "fresh": false,
           "cookie": "",
-          "token": "56d7793a-3028-4cbc-9534-094de8a0beb7"
+          "token": "ef5bedf3-cea7-4d41-b9dc-a57b25072b61"
         },
         "requests": [
           {
@@ -1961,6 +2342,7 @@
         ]
       },
       "B1": {
+        "prepared": null,
         "outcome": "CREATED",
         "events": [
           "deny",
@@ -1971,10 +2353,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "c055c637-4e31-491d-a85f-096b935f01f4",
+          "marker": "0090b442-675b-4812-811c-313edf818ef3",
           "fresh": true,
           "cookie": "",
-          "token": "31bdc6ea-3111-4628-ab6e-3dcf1e8473f0"
+          "token": "218cec3e-fc32-46fd-b318-afac0f44d73e"
         },
         "requests": [
           {
@@ -1999,6 +2381,7 @@
         "readback": "t38-breach=1"
       },
       "A3": {
+        "prepared": null,
         "outcome": "COOKIES_PRESENT",
         "events": [
           "accepts=false",
@@ -2032,6 +2415,7 @@
         }
       },
       "A4": {
+        "prepared": null,
         "outcome": "COOKIES_PRESENT",
         "events": [
           "accepts=false",
@@ -2046,13 +2430,13 @@
       },
       "continuity": {
         "before": {
-          "token": "31bdc6ea-3111-4628-ab6e-3dcf1e8473f0",
+          "token": "218cec3e-fc32-46fd-b318-afac0f44d73e",
           "count": 2,
           "cookie": ""
         },
         "after": {
-          "token": "31bdc6ea-3111-4628-ab6e-3dcf1e8473f0",
-          "count": 42,
+          "token": "218cec3e-fc32-46fd-b318-afac0f44d73e",
+          "count": 43,
           "cookie": ""
         }
       },
@@ -2094,7 +2478,7 @@
       ],
       "thirdRetirements": [],
       "read": {
-        "marker": "b171b6b6-14e5-45ed-804b-4a9b6e053e03",
+        "marker": "b0e8e0c4-a3f3-4613-97e6-6fd881e36b40",
         "cookie": ""
       },
       "cookie": "t38-breach=1",
@@ -2109,7 +2493,8 @@
         "destroyed": true
       },
       "B2": {
-        "outcome": "VERIFIED",
+        "prepared": null,
+        "outcome": "CREATED",
         "events": [
           "accepts=false",
           "deny",
@@ -2120,10 +2505,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "c055c637-4e31-491d-a85f-096b935f01f4",
+          "marker": "0090b442-675b-4812-811c-313edf818ef3",
           "fresh": false,
           "cookie": "",
-          "token": "58202e24-b62f-4410-95b2-745f53d6c9ee"
+          "token": "765b03a3-023d-4ef8-a021-ff78850af148"
         },
         "requests": [
           {
@@ -2145,6 +2530,7 @@
     },
     "policy": {
       "P1": {
+        "prepared": null,
         "outcome": "CREATED",
         "events": [
           "deny",
@@ -2155,10 +2541,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "7b3c9e8b-a547-4df2-96c7-55dcba4a7a15",
+          "marker": "355b983a-e07c-4dbd-a0b4-9e60533e4399",
           "fresh": true,
           "cookie": "",
-          "token": "2b9fcd59-8346-4a67-b4bd-8de5bb78df08"
+          "token": "b765be4b-def8-42f6-8456-1d4cb301b989"
         },
         "requests": [
           {
@@ -2179,6 +2565,7 @@
       },
       "flip": true,
       "P2": {
+        "prepared": null,
         "outcome": "POLICY_LOST",
         "events": ["accepts=true"],
         "url": null,
@@ -2191,7 +2578,8 @@
         "destroyed": true
       },
       "P3": {
-        "outcome": "VERIFIED",
+        "prepared": null,
+        "outcome": "CREATED",
         "events": [
           "deny",
           "accepts=false",
@@ -2201,10 +2589,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "7b3c9e8b-a547-4df2-96c7-55dcba4a7a15",
+          "marker": "355b983a-e07c-4dbd-a0b4-9e60533e4399",
           "fresh": false,
           "cookie": "",
-          "token": "368f668d-c63b-4c65-94ab-57710b835248"
+          "token": "df07f214-8990-4e5f-8a54-010f401ace2d"
         },
         "requests": [
           {
@@ -2248,6 +2636,7 @@
     "present": {
       "httponly": {
         "X1": {
+          "prepared": null,
           "outcome": "CREATED",
           "events": [
             "deny",
@@ -2258,10 +2647,10 @@
           ],
           "page": {
             "origin": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid",
-            "marker": "0a59db59-ff25-4be2-846d-6248bf04ddce",
+            "marker": "56e3d22f-0f5b-4a12-bc48-cfe82cef91d5",
             "fresh": true,
             "cookie": "",
-            "token": "840a280f-842d-443e-82d0-98766aa9feac"
+            "token": "de659cc2-9eda-49aa-9cc7-ddcb3827b354"
           },
           "requests": [
             {
@@ -2292,6 +2681,7 @@
           "readback": "t38-hidden=1"
         },
         "X2": {
+          "prepared": null,
           "outcome": "COOKIES_PRESENT",
           "events": [
             "accepts=false",
@@ -2306,13 +2696,14 @@
         },
         "retirements": [],
         "read": {
-          "marker": "0a59db59-ff25-4be2-846d-6248bf04ddce",
+          "marker": "56e3d22f-0f5b-4a12-bc48-cfe82cef91d5",
           "cookie": ""
         },
         "cookie": "t38-hidden=1"
       },
       "foreign": {
         "X1": {
+          "prepared": null,
           "outcome": "CREATED",
           "events": [
             "deny",
@@ -2323,10 +2714,10 @@
           ],
           "page": {
             "origin": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid",
-            "marker": "3eb90c3a-d476-4125-b959-33493757aace",
+            "marker": "f2e7f80e-8684-4cc1-a970-95dbc332596a",
             "fresh": true,
             "cookie": "",
-            "token": "0a3c092f-a2dd-48d0-a68e-55ddacd4cc15"
+            "token": "36bb03ea-93fc-44d7-a056-a122c5317e6f"
           },
           "requests": [
             {
@@ -2357,6 +2748,7 @@
           "readback": "t38-foreign=1"
         },
         "X2": {
+          "prepared": null,
           "outcome": "COOKIES_PRESENT",
           "events": [
             "accepts=false",
@@ -2371,7 +2763,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "3eb90c3a-d476-4125-b959-33493757aace",
+          "marker": "f2e7f80e-8684-4cc1-a970-95dbc332596a",
           "cookie": ""
         },
         "cookie": "t38-foreign=1"
@@ -2379,6 +2771,7 @@
     },
     "partitioned": {
       "X1": {
+        "prepared": null,
         "outcome": "CREATED",
         "events": [
           "deny",
@@ -2389,10 +2782,10 @@
         ],
         "page": {
           "origin": "https://mp-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la.invalid",
-          "marker": "e4883e10-08a5-4bb7-abbb-1d62edd80169",
+          "marker": "1abc6a23-62d5-477d-9567-9aabc2ee1f13",
           "fresh": true,
           "cookie": "",
-          "token": "ba521151-291e-4f7b-bbce-606be78ab499"
+          "token": "dc2735a1-309e-4d8c-b25f-37e8875a744e"
         },
         "requests": [
           {
@@ -2416,6 +2809,7 @@
         "script": ""
       },
       "X2": {
+        "prepared": null,
         "outcome": "COOKIES_PRESENT",
         "events": [
           "accepts=false",
@@ -2429,16 +2823,17 @@
         "requests": []
       },
       "read": {
-        "marker": "e4883e10-08a5-4bb7-abbb-1d62edd80169",
+        "marker": "1abc6a23-62d5-477d-9567-9aabc2ee1f13",
         "cookie": ""
       },
       "present": true,
       "info": [
-        "t38-partitioned=1; domain=localhost; path=/; expires=Fri, 25 Dec 2026 07:28:52 GMT; secure; httponly; partitioned; samesite=none"
+        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 27 Dec 2026 05:17:16 GMT; secure; httponly; partitioned; samesite=none"
       ]
     },
     "simulated": {
       "unknown": {
+        "prepared": null,
         "outcome": "COOKIE_CHECK_FAILED",
         "events": [
           "deny",
@@ -2451,6 +2846,7 @@
         "requests": []
       },
       "unverified": {
+        "prepared": null,
         "outcome": "POLICY_UNVERIFIED",
         "events": ["deny-ignored", "accepts=true"],
         "url": null,
@@ -2472,47 +2868,47 @@
     },
     "bindings": {
       "a": {
-        "binding": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid|moonpool-v1-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q|worker-src-none/1",
+        "binding": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid|moonpool-v1-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q|worker-src-none/2|UNCONFIRMED",
         "owner": "com.example.admission.a",
         "profile": true
       },
       "b": {
-        "binding": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid|moonpool-v1-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq|worker-src-none/1",
+        "binding": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid|moonpool-v1-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq|worker-src-none/2|UNCONFIRMED",
         "owner": "com.example.admission.b",
         "profile": true
       },
       "p": {
-        "binding": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid|moonpool-v1-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka|worker-src-none/1",
+        "binding": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid|moonpool-v1-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka|worker-src-none/2|UNCONFIRMED",
         "owner": "com.example.admission.p",
         "profile": true
       },
       "httponly": {
-        "binding": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid|moonpool-v1-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a|worker-src-none/1",
+        "binding": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid|moonpool-v1-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a|worker-src-none/2|UNCONFIRMED",
         "owner": "com.example.admission.httponly",
         "profile": true
       },
       "foreign": {
-        "binding": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid|moonpool-v1-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq|worker-src-none/1",
+        "binding": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid|moonpool-v1-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq|worker-src-none/2|UNCONFIRMED",
         "owner": "com.example.admission.foreign",
         "profile": true
       },
       "partitioned": {
-        "binding": "https://mp-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la.invalid|moonpool-v1-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la|worker-src-none/1",
+        "binding": "https://mp-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la.invalid|moonpool-v1-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la|worker-src-none/2|UNCONFIRMED",
         "owner": "com.example.admission.partitioned",
         "profile": true
       },
       "unknown": {
-        "binding": "https://mp-ozsg4etztu2el353uguflx3uooyd2r6aa2jetmvpvsu4uzjtez2a.invalid|moonpool-v1-ozsg4etztu2el353uguflx3uooyd2r6aa2jetmvpvsu4uzjtez2a|worker-src-none/1",
+        "binding": "https://mp-ozsg4etztu2el353uguflx3uooyd2r6aa2jetmvpvsu4uzjtez2a.invalid|moonpool-v1-ozsg4etztu2el353uguflx3uooyd2r6aa2jetmvpvsu4uzjtez2a|worker-src-none/2|UNCONFIRMED",
         "owner": "com.example.admission.unknown",
         "profile": true
       },
       "unverified": {
-        "binding": "https://mp-zrmv5ftdsnnq5t4lhl6p7eucl2oejvycqpxg6zqmhvo52anmswdq.invalid|moonpool-v1-zrmv5ftdsnnq5t4lhl6p7eucl2oejvycqpxg6zqmhvo52anmswdq|worker-src-none/1",
+        "binding": "https://mp-zrmv5ftdsnnq5t4lhl6p7eucl2oejvycqpxg6zqmhvo52anmswdq.invalid|moonpool-v1-zrmv5ftdsnnq5t4lhl6p7eucl2oejvycqpxg6zqmhvo52anmswdq|worker-src-none/2|UNCONFIRMED",
         "owner": "com.example.admission.unverified",
         "profile": true
       },
       "legacy": {
-        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja|",
+        "binding": "https://mp-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja.invalid|moonpool-v1-z72fpr4gek3xibz36bekcrhv4pzo5uba6nafggeooxwlzcuhroja||CONFIRMED",
         "owner": "com.example.admission.legacy",
         "profile": true
       }
@@ -3671,41 +4067,45 @@
     "race": {
       "1": {
         "file": 200,
-        "fileMs": 207,
+        "fileMs": 209,
         "images": [
           {
             "event": "load",
-            "ms": 3013
+            "ms": 3019
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 2416,
+        "fileMs": 2411,
         "images": [
           {
             "event": "load",
-            "ms": 3027
+            "ms": 3068
           },
           {
             "event": "load",
-            "ms": 3071
+            "ms": 3068
           },
           {
             "event": "load",
-            "ms": 3013
+            "ms": 3016
           },
           {
             "event": "load",
-            "ms": 3064
+            "ms": 3068
           },
           {
             "event": "load",
-            "ms": 3071
+            "ms": 3068
           },
           {
             "event": "load",
-            "ms": 3026
+            "ms": 3025
+          },
+          {
+            "event": "load",
+            "ms": 4283
           },
           {
             "event": "load",
@@ -3713,11 +4113,11 @@
           },
           {
             "event": "load",
-            "ms": 4243
+            "ms": 4282
           },
           {
             "event": "load",
-            "ms": 4243
+            "ms": 4279
           },
           {
             "event": "load",
@@ -3725,11 +4125,7 @@
           },
           {
             "event": "load",
-            "ms": 4243
-          },
-          {
-            "event": "load",
-            "ms": 4243
+            "ms": 4284
           }
         ]
       }
@@ -3741,61 +4137,61 @@
         "images": [
           {
             "event": "load",
-            "ms": 3011
+            "ms": 3020
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 6015,
+        "fileMs": 6050,
         "images": [
           {
             "event": "load",
-            "ms": 6015
+            "ms": 6050
           },
           {
             "event": "load",
-            "ms": 3034
+            "ms": 6050
           },
           {
             "event": "load",
-            "ms": 6015
+            "ms": 6050
           },
           {
             "event": "load",
-            "ms": 3034
+            "ms": 6050
           },
           {
             "event": "load",
-            "ms": 6015
+            "ms": 6050
           },
           {
             "event": "load",
-            "ms": 6015
+            "ms": 6050
           },
           {
             "event": "load",
-            "ms": 6015
+            "ms": 6050
           },
           {
             "event": "load",
-            "ms": 6028
+            "ms": 6050
           },
           {
             "event": "load",
-            "ms": 6111
+            "ms": 6133
           },
           {
             "event": "load",
-            "ms": 6111
+            "ms": 6092
           },
           {
             "event": "load",
-            "ms": 6111
+            "ms": 6133
           },
           {
             "event": "load",
-            "ms": 6111
+            "ms": 6090
           }
         ]
       }
@@ -3803,28 +4199,20 @@
     "raceAcross": {
       "b": {
         "file": 200,
-        "fileMs": 2659,
+        "fileMs": 2668,
         "images": []
       },
       "a": {
         "file": 200,
-        "fileMs": 2661,
+        "fileMs": 2671,
         "images": [
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3008
           },
           {
             "event": "load",
-            "ms": 3014
-          },
-          {
-            "event": "load",
-            "ms": 3014
-          },
-          {
-            "event": "load",
-            "ms": 3014
+            "ms": 3013
           },
           {
             "event": "load",
@@ -3832,31 +4220,39 @@
           },
           {
             "event": "load",
+            "ms": 3008
+          },
+          {
+            "event": "load",
             "ms": 3014
           },
           {
             "event": "load",
-            "ms": 4516
+            "ms": 3020
           },
           {
             "event": "load",
-            "ms": 4515
+            "ms": 4480
           },
           {
             "event": "load",
-            "ms": 4515
+            "ms": 4526
           },
           {
             "event": "load",
-            "ms": 4515
+            "ms": 4527
           },
           {
             "event": "load",
-            "ms": 4516
+            "ms": 4528
           },
           {
             "event": "load",
-            "ms": 4473
+            "ms": 4527
+          },
+          {
+            "event": "load",
+            "ms": 4527
           }
         ]
       }
@@ -3905,7 +4301,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 10028
+        "ms": 10008
       },
       "drip": {
         "status": 200,
@@ -3917,7 +4313,7 @@
         "failure": null,
         "broken": "NETWORK",
         "breaksAgain": true,
-        "ms": 30001
+        "ms": 30006
       },
       "crawl": {
         "status": 502,
@@ -3929,7 +4325,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 30000
+        "ms": 30004
       }
     },
     "calls": {
@@ -3943,10 +4339,10 @@
       "b": false
     },
     "origins": {
-      "main": "https://localhost:61314",
-      "alias": "https://127.0.0.1:61314",
-      "port": "https://localhost:61315",
-      "plain": "http://localhost:61316"
+      "main": "https://localhost:54200",
+      "alias": "https://127.0.0.1:54200",
+      "port": "https://localhost:54201",
+      "plain": "http://localhost:54202"
     }
   },
   "complete": true,
@@ -4135,6 +4531,27 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
+        "path": "/held",
+        "query": "stage=limits&case=held",
+        "stage": "limits",
+        "case": "held",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 10001
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
         "path": "/hop/crawl",
         "query": "stage=limits&case=crawl",
         "stage": "limits",
@@ -4169,7 +4586,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 29978
+        "heldMs": 29994
       },
       {
         "listener": "main",
@@ -4189,27 +4606,6 @@
         "protocol": null,
         "cookie": null,
         "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=limits&case=held",
-        "stage": "limits",
-        "case": "held",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 10002
       },
       {
         "listener": "main",
@@ -6495,124 +6891,124 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
         "path": "/hop/crawl",
         "query": "stage=limits&case=crawl",
         "stage": "limits",
         "case": "crawl",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -7137,7 +7533,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2005
+        "heldMs": 2004
       },
       {
         "listener": "main",
@@ -7158,28 +7554,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2001
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=retired&case=held",
-        "stage": "retired",
-        "case": "held",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 2001
+        "heldMs": 2003
       },
       {
         "listener": "main",
@@ -7200,7 +7575,28 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2000
+        "heldMs": 2009
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=retired&case=held",
+        "stage": "retired",
+        "case": "held",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 2008
       }
     ],
     "connections": {
@@ -7210,10 +7606,10 @@
     },
     "socks": ["host:secret"]
   },
-  "installedApkSha256": "db8f982223ee4e8c6f90fbed00f5708c7ada271220469d9ad77627e7686e7fb5",
+  "installedApkSha256": "a50f2336a6d1073506d7079466a8f43d16fae46d6a0d9d754949aa8dc712736e",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "db8f982223ee4e8c6f90fbed00f5708c7ada271220469d9ad77627e7686e7fb5",
+    "apkSha256": "a50f2336a6d1073506d7079466a8f43d16fae46d6a0d9d754949aa8dc712736e",
     "fixtureCaSha256": "5e0b66f2d34ac1f24920c0c7bf568245a33e46cd8ddd76665d1ee8a73584c90c",
     "packaged": {
       "assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
@@ -7267,7 +7663,16 @@
       "assets/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
       "assets/t38-android-images.json": "ac76d950f9dc929a3838c6fc0b3d5f4e6345c424dddc178c15d3c389d5ebce82",
       "assets/t38-images.json": "2d0ef86c6cbd550402fdaedb0f48399d005084078ebd4ab53bf51e746e8f6fd2",
-      "assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903"
+      "assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
+      "assets/moonpool-apps/com.example.store.first/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "assets/moonpool-apps/com.example.store.first/moonpool.json": "429bc245c10fa48ef26d39f05890bd3421e3159fcb2f49e6d9b96a18fa21942a",
+      "assets/moonpool-apps/com.example.store.halted/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "assets/moonpool-apps/com.example.store.halted/moonpool.json": "7b892ec19696ae1905b17b643a80835c3a7551c9833781bc52cb3ebd0358a8e4",
+      "assets/moonpool-apps/com.example.store.second/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "assets/moonpool-apps/com.example.store.second/moonpool.json": "7314cde8e3051e1ca5518ed950fe17df68c8c98d7c11b16c816ee7c3c671633f",
+      "assets/moonpool-apps/com.example.store.first/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
+      "assets/moonpool-apps/com.example.store.halted/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
+      "assets/moonpool-apps/com.example.store.second/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e"
     },
     "libraryAssets": {
       "assets/PublicSuffixDatabase.list": "c75ab827afd7ffff59a51b14729c25dbfc3b45237eb40ccf02bec7b7d44304a4",
@@ -7277,16 +7682,16 @@
       "native-http": {},
       "portal-web": {},
       "loader-app": {
-        "Warning": 3
+        "Warning": 4
       }
     },
     "sources": {
       "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
-      "build_t38.py": "398c3af72f2180376dcc8f7d657f177c02753dce5cd29c6f1b1452ca5dd8e13d",
+      "build_t38.py": "43a4128c598fe5bab225218b072fffec1efc81d7af9f75c92179c03e63277c83",
       "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
       "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
       "loader-app/build.gradle.kts": "2f983cee4212844605c646fa2b23f9585d2e5d613bf82684d16f63bbcece7f76",
-      "loader-app/src/main/AndroidManifest.xml": "69ac8036fc2665c524fbf5f4d8d6eade6a1375f86c166fa661201da58ab87485",
+      "loader-app/src/main/AndroidManifest.xml": "d16a02e712a3d9a2b1d20e5adf9e85e3428e10989b46746ed0d5d9f1869344b8",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.a/moonpool.json": "c78a2398308e13f932be5b55a3c6881ad1f8f27d20edeef434f40eb4df665e76",
       "loader-app/src/main/assets/moonpool-apps/com.example.admission.b/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
@@ -7335,14 +7740,27 @@
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.b/index.html": "dda4b48ae9ec7f466be7e737ecb77163df0c2fb1843526510b78ed482838734d",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.b/moonpool.json": "18b5459ed7a74d192cba048841e3c769087ead1869bbffd0f559b30c5d384717",
       "loader-app/src/main/assets/moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.first/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.first/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.first/moonpool.json": "429bc245c10fa48ef26d39f05890bd3421e3159fcb2f49e6d9b96a18fa21942a",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.halted/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.halted/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.halted/moonpool.json": "7b892ec19696ae1905b17b643a80835c3a7551c9833781bc52cb3ebd0358a8e4",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.second/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.second/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
+      "loader-app/src/main/assets/moonpool-apps/com.example.store.second/moonpool.json": "7314cde8e3051e1ca5518ed950fe17df68c8c98d7c11b16c816ee7c3c671633f",
       "loader-app/src/main/assets/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
       "loader-app/src/main/assets/t38-android-images.json": "ac76d950f9dc929a3838c6fc0b3d5f4e6345c424dddc178c15d3c389d5ebce82",
       "loader-app/src/main/assets/t38-images.json": "2d0ef86c6cbd550402fdaedb0f48399d005084078ebd4ab53bf51e746e8f6fd2",
       "loader-app/src/main/assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/Admission.kt": "c7cd6a3d689f1af7e39eef1594853578dde636ce9e037dc1e858b017c0f12f19",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/Images.kt": "c6ab1e743e6b17d510c0929b944b43308b04e2d10bf720c53a20cf6e58770d9e",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "44b9ed64752dde77123586391802a381b88dc00483a5a7772429ec3a5735e6e6",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Admission.kt": "05bb8646a98f78b23a33ac98487ffddc8a7954468e0a84526197b2563a16b11c",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/HostViews.kt": "b51beac6f4009020b3913d437479a5d63ae1a49461f0ce7dc368eb0e5bfc7ddc",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Images.kt": "cc71308151c169278d5b559592538502fe4c842cbd5a822430389795506b645c",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "a1b30c5dff4e2edf9b17e724cd828a2254b68fbbf1e262b80dd9ba93d73e086e",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/Recording.kt": "3ee60afca1737548cd384740280d88d520ba3a6396be131e9535beba15b30fa9",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/RegistryModel.kt": "29cb40ef2d304a833133b5450d136d106a8d7b62c59ef7b8b30c631a8f6de861",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/ScenarioActivity.kt": "86416680f428968bdd277aa8d57faa4c63fd0f7bf924feb418cf53b106190f49",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/StoreActivity.kt": "b13b8b707a866590362ef446764d607d38d1897ed9c754b09ca229cdc6153452",
       "loader-app/src/main/res/xml/network_security_config.xml": "3a844064dc967cb1db68dc9e5ac457a765fd43c65e30e3acc989cd8400a108ec",
       "native-http/build.gradle.kts": "411ab638f39d41f655a9bad2a36340035c746443b978ba9edfad6a0abc9f103f",
       "native-http/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
@@ -7350,22 +7768,23 @@
       "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "38613ac5638ac392679a727ec3d6cee7203c566fbf7a480ebd5f4a746e86b00a",
       "native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "f81bb49aa2a3b7109326489398c574928daeba5b6c71c58a22758350469798c1",
       "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "cdf4b3abd2f4f3df0af285c5c47da18222bcda7414bace00d8327716d7ce0331",
-      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "f8b9b8f0edccb594dee910d886e055503463e19422864cdde171bb0bd3eb2f2f",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "e6cc720088e03fcec1d848224de861d1a8be0c2fecddf9de2d00a3629cb9431a",
       "native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "39b8f4004b172cd5c109ff43750fde2bb20c74a376c5746ecec4a772256dd964",
       "native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "49c450062fc60f923bd9fe9208b0d8daf8970560a10536d4ab82918068633338",
       "portal-web/build.gradle.kts": "0def890f3b05efc6588e94fcacdf0973648908d499e86c1b6041f26996110fcc",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "dfc525c5267f51f03c9fb6cd6a66a9b87c535ecb7937fd6d59531ace40091ee5",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "0b6e99d49b59b4ef4135bb86b77bc86907117389dc69c94037370f0e8bd7517c",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "67542b51beaa637ac7e3df900688823ad96fa4d3b96e9f0bf3d897b9acd457ab",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "10dbb29697d00bad12b3687838ccc6cad8593162992bcf47f88479068f9e3263",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "bc0c9c27cd3a17444284de8b2421418ae53f596ec57f7417a0e4c26c29aa26af",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "896b941be654dfef4d715c95aab7a46aa482fcbaab02183aa5d8066599916b4e",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "b6319b7d69e11644550b99388afe795cffc0444f7d01a6297621eaa2a39b03e1",
-      "run_t38.py": "a7e19c4de05d74e1f4307b00f5521dcc737752a75e3beeb3d3ddb046ea890bbe",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "9479d4eaa6a0108f958acc420211958058d7d20ca840a03b3f473fc59fa0a85a",
+      "run_t38.py": "81bcfd3aef040258a892deeb1f6d402aedadb67f12a6132611851c320fb920eb",
+      "run_t38_stores.py": "f76e5de34ca2994e8b8674c4ef7de6cbd33bf02673932766af2cf72e8727ec2f",
       "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",
       "t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
-      "verify_t38.py": "840e8086e13049e8eff4995a88789386f113f3f155db74eb8da08ccff27f864a"
+      "verify_t38.py": "b703793dc646b57d506777e3d8f338894720f4a716a8044e8121d7454fc5d0a8"
     }
   }
 }

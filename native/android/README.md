@@ -71,16 +71,20 @@ messages are not kept, because a provider error could contain private data.
 
 ## T38 local loader, part 1
 
-`PortalWeb.open` runs these steps in order on a fresh WebView, and only the
-last one loads guest content, so any refusal leaves the WebView empty:
+`PortalWeb.inspect` runs steps 1 and 2. `PortalWeb.prepareStore` runs step 3 and is a
+call of its own, because emptying a new store takes a moment. `PortalWeb.open` then
+verifies that store, on a fresh WebView, and runs step 4. Only the last step loads
+guest content, so any refusal leaves the WebView empty:
 
 1. Check the registered id and package root, and derive
    `https://mp-<key>.invalid` and the Profile `moonpool-v1-<key>` (SPEC §8).
 2. Read `moonpool.json` from the registered asset directory as strict UTF-8
    JSON. Its `id` must equal the registered id; its `entry` passes SPEC §7.
-3. Bind the id to its Profile in trusted registration data (SPEC §8.2). A first
-   registration records the binding durably before it creates the Profile;
-   later opens must find the same record, owner and Profile.
+3. Bind the id to its Profile in trusted registration data (SPEC §8.2). For the
+   first registration, `prepareStore` records the binding durably, creates the
+   Profile, empties it and records that guests may use it. `open` makes nothing: it
+   must find the same record, owner and Profile. How far a store has come is
+   [part of its record](#first-registrations).
 4. Select the Profile, confirm it, disable file and content access, install the
    loader client and load the normalized entry.
 
@@ -112,7 +116,7 @@ sources and checks the retained first and repeat reports against these cases.
 | L01 | Offline debug build and lint of `portal-web` and `loader-app` with no lint error. Every fixture asset is packaged byte for byte. The installed APK is the recorded build, on the owned AVD with `MULTI_PROFILE`, and every stage completed. |
 | L02 | For each vector id, SPEC §7 validity. The key is the unpadded lowercase base32 SHA-256 of the ASCII id, 52 characters. The origin and Profile names follow from it, and `android.net.Uri` reads the origin back as `https`, that host, the default port and path `/`. L06 checks the origin Chromium gives the page. |
 | L03 | The native reading of all shared manifest vectors matches the spec-derived results, including last-wins duplicate names, numeric forms of 1 and the entry rules. An invalid manifest is refused for the same field as the TS `parseManifest`, which passes the same vectors in `packages/host/test/native-manifest-vectors.test.ts`. |
-| L04 | A Profile with no binding, a binding with no Profile, a different stored binding, or a Profile owned by another id (with or without a matching record) is refused, leaving the record and the Profile unchanged. No `MULTI_PROFILE` and a failed durable write create nothing. An invalid id or package root, or a missing, invalid or foreign manifest, is refused before binding. A and B are created in the first run and verified in the repeat, each in its own Profile. |
+| L04 | A Profile with no binding, a confirmed binding with no Profile, a different stored binding, or a Profile owned by another id (with or without a matching record) is refused, leaving the record and the Profile unchanged. No `MULTI_PROFILE` and a failed durable write create nothing. An invalid id or package root, or a missing, invalid or foreign manifest, is refused before binding. A and B are created in the first run and verified in the repeat, each in its own Profile. |
 | L05 | All direct loader vectors: methods, exact origin (scheme, host, port, user info), strict decoding, traversal, directories, media types, `HEAD` without a body, policy headers on every response, and bodies equal to the packaged files. Other hosts are left to the request policy. |
 | L06 | The entry `pages/../index.html` loads as `/index.html` through exactly one main-frame request, answered by the loader, at the exact origin Chromium reports to the page. B loads likewise. |
 | L07 | `fetch` from the page reaches the same loader with the same statuses, media types, headers and bodies. Encoded dot segments and backslashes are removed by the URL parser before the request and stay inside the origin. |
@@ -137,14 +141,46 @@ Limits:
 - In the part 1 and 2 stages a test sink answers every request the loader
   leaves to the network, so they observe no network behavior. L08 and L10 rest
   on the interception record and the policy reports of WebView 145.
-- If the process dies within about ten seconds of an app's first start, WebView
-  may forget the new Profile while its binding is recorded. The app is then
-  refused as `STORE_MISSING`, and nothing repairs it automatically. What it had
-  stored is lost, and its files stay in a directory that WebView gives to the next
-  new Profile
-  ([ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md)).
-  The app is also refused if backup restores the registration preferences without
-  the Profiles, so a host must exclude them from backup.
+- What an app stored within about ten seconds of its first start can be lost if the
+  process dies, because WebView may forget the new Profile. The app then starts
+  again with an empty store.
+- A confirmed store that disappears is refused as `STORE_MISSING`, and nothing
+  repairs it automatically. That also happens if backup restores the registration
+  preferences without the Profiles, so a host must exclude them from backup.
+
+### First registrations
+
+WebView keeps a new Profile in memory for up to ten seconds. If the process dies
+before WebView has written its list, the Profile is forgotten, and its files stay in
+a directory that the next new Profile gets. So each record says how far its store has
+come ([ADR 0048](../../docs/adr/0048-complete-an-android-store-in-a-later-process.md)):
+
+| Stage | Meaning | If the Profile is missing |
+| --- | --- | --- |
+| `NEW` | It is being made and emptied. No guest has used it. | It is made again. |
+| `UNCONFIRMED` | Guests may use it, but WebView may still forget it. | It is made again. |
+| `CONFIRMED` | A later process has found it. A record without a stage counts as this. | `STORE_MISSING` |
+
+`prepareStore` finds a store that is ready, or makes one. It never makes a second one
+for an app whose record is confirmed, conflicting or unreadable. A new Profile is
+emptied before any guest runs in it (`WebStorageCompat.deleteBrowsingData`, which
+needs the WebView feature `DELETE_BROWSING_DATA`). If WebView has not finished after ten
+seconds, the app is refused as `STORE_UNAVAILABLE`. Later attempts wait for the same
+answer, and a new process empties the store again. If WebView throws, the app is refused
+in the same way and the next attempt starts over. `BridgedPortals.prepare` includes all
+this. A host that calls `PortalWeb.open` itself calls `prepareStore` first, or `open`
+refuses with `STORE_NOT_PREPARED`.
+
+WebView says when it has finished, but not whether it could delete everything. The
+library cannot find that out.
+
+A host app that makes Profiles of its own should empty them too: they can get the
+files of a mini app whose store was forgotten.
+
+| Case | Required evidence |
+| --- | --- |
+| L26 | With records and Profiles that a test controls, for every stage, with and without a Profile, in the process that made the store and in a later one: what `bind` and `prepare` answer, and what they record, make and empty, in that order. Two preparations at once share one emptying. An emptying without an answer, a WebView that throws and a record that cannot be written refuse once, and a later attempt goes on from there. Nothing keeps the callback of a caller that has its answer. In the real records, a failed write leaves the earlier record, also on the disk, and a record without a readable stage counts as confirmed. |
+| L27 | In real WebViews, over four processes. The first is killed before WebView has written its list, after a page has left local storage, a database, a cache, a file, a cookie and a service worker. The second starts the app again and gives another app the directory of the lost store: neither has anything of these. A Profile that the test does not empty has all of them, and its worker answers. The third finds every store, confirms it and keeps its data. The fourth refuses an app whose confirmed Profile is gone, makes nothing, and opens the other one. |
 
 ## T38 store gate, part 2
 
@@ -153,13 +189,13 @@ runs these steps after step 3 above, still on the UI thread and without
 returning to it before the load:
 
 3a. **Eligibility (SPEC §8.4).** The binding record must carry the loader's
-    store rule `worker-src-none/1`. Only a first registration writes it, before
-    the Profile exists, so every document the loader has given the store
-    carried `worker-src 'none'`, and no service worker for the app's origin
-    can have been registered through it. That holds while host code never
+    store rule `worker-src-none/2`. Only a first registration writes it, before
+    the Profile exists, and no guest runs before the Profile has been emptied. So
+    every document that the store has seen since carried `worker-src 'none'`,
+    and no service worker for the app's origin can be in it. That holds while host code never
     loads the Profile outside `PortalWeb` and client subclasses keep the
-    loader's answers. A record without the rule is refused as
-    `STORE_INELIGIBLE`. Android cannot list a Profile's service workers, and
+    loader's answers. A record without the rule, or with rule 1 from before stores
+    were emptied, is refused as `STORE_INELIGIBLE`. Android cannot list a Profile's service workers, and
     removing them would mean clearing the Profile's whole web storage, which a
     refusal must not do.
 3b. **Cookie policy (SPEC §8.2.2).** If this process already installed deny on
@@ -197,7 +233,7 @@ for a breach.
 
 | Case | Required evidence |
 | --- | --- |
-| L12 | Every created binding records `worker-src-none/1`. A record without it, with its Profile present, is refused as `STORE_INELIGIBLE` and left unchanged. A legacy Profile seeded without the policy keeps a service worker that controls and serves its cached page while every native answer is a 404 and the worker's own loads are blocked; at most the cold navigation reaches the client. The gate refuses that store with no request and no document, in both runs. |
+| L12 | Every created binding records `worker-src-none/2`. A record without it or with an earlier rule, with its Profile present, is refused as `STORE_INELIGIBLE` and left unchanged. A legacy Profile seeded without the policy keeps a service worker that controls and serves its cached page while every native answer is a 404 and the worker's own loads are blocked; at most the cold navigation reaches the client. The gate refuses that store with no request and no document, in both runs. |
 | L13 | Each admission reads the policy before reinstalling it once this process has installed it, installs and reads back deny for the Profile and for third-party cookies, and only then checks presence and loads. A new process finds the guest Profiles accepting again before its first admission. Pages that try to set cookies read none back, and after they run neither Profile nor the default store holds a cookie for A or B. The deny stays local: after every admission the default Profile still accepts, a host page in it stores and reads a cookie, and setting the default policy leaves the guests refusing. |
 | L14 | An `HttpOnly` cookie at the app's origin and a cookie for an unrelated domain, each written natively into an admitted app's store, refuse the next admission as `COOKIES_PRESENT` with no request. In the repeat run, a new process refuses the first admission. The cookie and the page's stored marker survive refusal. |
 | L15 | A presence check that fails refuses as `COOKIE_CHECK_FAILED`, and a deny that does not take refuses as `POLICY_UNVERIFIED`, each with no request. |
@@ -325,10 +361,11 @@ const client = await window.moonpool.connect();
 const session = await client.initialize();
 ```
 
-**Opening.** `prepare` checks what needs no store: the WebView's features, the
+**Opening.** `prepare` first checks what needs no store: the WebView's features, the
 registration and the package, whose manifest must target protocol `0.2`
 (SPEC §5.2). It then starts the Portal's private runtime and configures it with
-that manifest. `open` binds the store, passes the T38 gate, installs the bridge
+that manifest. Once the kernel has accepted it, `prepare` makes the app's store or
+verifies it. `open` verifies the store again, passes the T38 gate, installs the bridge
 and loads the entry in one call on the UI thread. So no guest code runs before
 its host side is ready, and nothing comes between the gate and the load.
 
@@ -392,7 +429,7 @@ the real ones.
 | Case | Required evidence |
 | --- | --- |
 | G01 | Offline debug build and lint of `host-runtime`, `guest-bridge` and `bridge-app` with no lint error. The APK packages the shared client and host bundles and both adapters byte for byte. The installed APK is the recorded build, on the owned AVD with `WEB_MESSAGE_LISTENER`, `DOCUMENT_START_SCRIPT` and `MULTI_PROFILE`, and every stage completed. |
-| G02 | Refused before anything is bound, with no record, Profile or document: each missing WebView feature (`BRIDGE_UNSUPPORTED`), a manifest for `0.1` or without a version (`PROTOCOL_UNSUPPORTED`), one the kernel refuses (`MANIFEST_INVALID` since T42), and a closed engine (`HOST_RUNTIME_FAILED`). |
+| G02 | Refused before anything is bound, with no record, Profile or document: each missing WebView feature (`BRIDGE_UNSUPPORTED`), a manifest for `0.1` or without a version (`PROTOCOL_UNSUPPORTED`), one the kernel refuses (`MANIFEST_INVALID` since T42), and a closed engine (`HOST_RUNTIME_FAILED`). An app whose confirmed store is gone is refused as `STORE_MISSING`, and none is made. A runtime that ends while the store is being emptied is reported once, and nothing follows when the store is empty. |
 | G03 | The WebView's initial empty document and a foreign main document have neither the channel nor the API. In a package document the API is there before the page's first script, and the channel and the client bundle are not. The runtime was configured before the first guest request. |
 | G04 | The page's own script connects, initializes and pings, and pings again after a garbage collection that took an object as old as its channel. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The first text of each document is exactly its generation, `"1"` in the first. Every later text is a kernel frame of that generation or the closed text. |
 | G05 | In both directions the channel keeps each of the 65,536 UTF-16 code units, the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. 500 requests are answered in order, and so is one of 4 MiB. |
@@ -472,6 +509,7 @@ every call as they get it.
 | P09 | Two Portals of one app share their stored data. Another app with the same key has its own and cannot delete theirs. The data outlives the Portals. |
 | P10 | The provider hears 500 calls in their order. Answered from the last to the first, each call gets its own answer. Until then the same Portal and another one are answered as usual. |
 | P11 | A call that its provider does not answer ends in the page with `-32003` after 30 seconds. The late answer changes nothing, and the next call is answered. |
+| P12 | The first request of a process waits until the list of public suffixes has been read. If its Portal closes meanwhile, nobody is asked. The next Portal's request reaches the service. |
 
 Limits:
 
@@ -596,6 +634,8 @@ python3 native/android/verify_t36.py
 python3 native/android/build_t38.py           # offline; --online resolves new dependencies
 python3 native/android/run_t38.py --run first --install
 python3 native/android/run_t38.py --run repeat
+python3 native/android/run_t38_stores.py --run first   # clears the app's data, so after run_t38.py
+python3 native/android/run_t38_stores.py --run repeat
 python3 native/android/verify_t38.py
 node --test native/android/guest-adapter.test.mjs
 python3 native/android/build_t40.py           # offline; --online resolves new dependencies
@@ -617,7 +657,9 @@ an ignored `local-results/android-ownership.json` that names an emulator this
 task booted; it refuses any other device. Verifying the retained
 `results/android-*.json` needs no device. `run_t38.py` uses the same record;
 its first run clears only the loader app's data, and its repeat run keeps it.
-Verifying `results/loader-*.json` also needs no device. `run_t38.py` starts the
+`run_t38_stores.py` runs the four processes of L27 with cleared data each time, and stops the
+app as the system would. Verifying `results/loader-*.json` and `results/stores-*.json` also
+needs no device. `run_t38.py` starts the
 part 3 fixture itself; `build_t38.py` creates its certificates in the ignored
 `local-results/t38-tls`, valid for 30 days, so a build and its runs must use
 the same ones. `run_t40.py` also uses the record, and its first run clears only
@@ -631,6 +673,7 @@ Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T38 part 1](../../docs/android-loader-verification.md),
 [T38 part 2](../../docs/android-store-gate-verification.md),
 [T38 part 3](../../docs/android-image-routes-verification.md),
+[first registrations](../../docs/android-first-registration-verification.md),
 [T40](../../docs/android-guest-bridge-verification.md),
 [T42 providers](../../docs/android-provider-verification.md),
 [T42 services](../../docs/android-service-verification.md).
@@ -640,4 +683,5 @@ Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-ha
 [ADR 0039](../../docs/adr/0039-fetch-registered-android-images-through-a-checked-native-client.md),
 [ADR 0043](../../docs/adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md),
 [ADR 0045](../../docs/adr/0045-start-android-providers-from-the-kernels-calls.md),
-[ADR 0046](../../docs/adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md).
+[ADR 0046](../../docs/adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md),
+[ADR 0048](../../docs/adr/0048-complete-an-android-store-in-a-later-process.md).

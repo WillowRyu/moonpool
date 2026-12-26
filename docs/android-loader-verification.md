@@ -5,6 +5,10 @@ Status: T38 part 1 criteria pass in two collections on one emulator
 configuration. [Part 2](android-store-gate-verification.md) adds cookie
 admission, store eligibility and writer exclusion, and
 [part 3](android-image-routes-verification.md) the image routes.
+[ADR 0048](adr/0048-complete-an-android-store-in-a-later-process.md) later changed the first
+registration, and the reports were collected again
+([evidence](android-first-registration-verification.md)). The numbers below are those
+of part 1.
 Design: [ADR 0037](adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t38-local-loader-part-1).
 

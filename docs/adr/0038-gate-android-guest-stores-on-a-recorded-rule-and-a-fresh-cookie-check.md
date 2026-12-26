@@ -4,6 +4,8 @@ Date: 2026-12-17
 Status: Accepted by the maintainer on 2026-12-17 for T38 part 2. The
 maintainer also chose to move the registered image routes (SPEC §8.5) to a
 part 3, and to give the library no native cookie writer. The choices below change no SPEC rule.
+Since 2026-12-26 a new store is also emptied, and the rule is `worker-src-none/2`
+([ADR 0048](0048-complete-an-android-store-in-a-later-process.md)).
 
 ## Context
 
