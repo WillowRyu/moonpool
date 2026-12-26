@@ -873,11 +873,14 @@ and stores used by host-authenticated WebViews.
 The host MUST persist the binding in trusted registration data and verify it
 before loading guest content. A first registration MAY establish a store only
 when the host can verify that the app has no prior binding and that its chosen
-store is unassigned. If an existing binding is missing, conflicting, or cannot
-be verified, or if the required store is unavailable, the host MUST reject
-guest loading and preserve existing data. The host MUST NOT substitute a
-default, shared, or nonpersistent store or silently create a replacement for
-a missing existing binding. Portal teardown MUST preserve the app's store.
+store is unassigned. Until the host has found that store again in a later
+process, the registration is incomplete, and the host MAY create a missing
+store again under the same binding. If an existing binding is missing,
+conflicting, or cannot be verified, or if the required store is unavailable,
+the host MUST reject guest loading and preserve existing data. The host MUST
+NOT substitute a default, shared, or nonpersistent store or silently create a
+replacement for a missing existing binding. Portal teardown MUST preserve the
+app's store.
 
 #### 8.2.1 iOS identified-store startup
 

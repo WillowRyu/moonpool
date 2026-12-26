@@ -72,6 +72,10 @@ and headers a refused request gets.
   the two apart. Seen on WebView 145.0.7632.218 after a kill at three seconds and
   not after one at twelve; Chromium's source for that version agrees. A repair
   needs a rule in SPEC §8.2 for when a first registration is complete.
+
+  *Settled, 2026-12-26:* SPEC §8.2 has that rule now, and
+  [ADR 0048](0048-complete-an-android-store-in-a-later-process.md) carries it out. The
+  app starts again with an empty store, and no other app gets its files.
 - Remote subresources other than the five connection APIs and forms, such as
   images and scripts, are left to the WebView. SPEC §8.6 does not cover them,
   so restricting them is a SPEC question, not a loader choice.
