@@ -1,0 +1,1810 @@
+{
+  "background": {
+    "answer": {
+      "value": {
+        "value": null
+      }
+    },
+    "away": "hidden",
+    "back": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "F7506B58-DB04-4FEB-BD19-25249BDB64A4"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "lost": {
+      "active": false,
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "calls": 0,
+          "refusal": "rendererGone",
+          "runtime": "RETIRED",
+          "same": true,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "next": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.b",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "165BC1BA-6E37-40D6-9440-4A13A2DFAD3D"]],
+        "url": "moonpool://com.example.provider.b/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.b",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "nextAway": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.b",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "165BC1BA-6E37-40D6-9440-4A13A2DFAD3D"]],
+        "url": "moonpool://com.example.provider.b/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.b",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "nextShown": "visible",
+    "seen": ["visible", "hidden", "visible"]
+  },
+  "closing": {
+    "again and again": {
+      "last": {
+        "active": true,
+        "documents": 1,
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.provider.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "638A840D-6F01-4754-B560-BB1A953D9323"]],
+          "url": "moonpool://com.example.provider.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile", "storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.provider.a",
+              "version": "1.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "rounds": [
+        {
+          "newRuntime": true,
+          "report": {
+            "active": false,
+            "runtime": "RETIRED",
+            "shown": 0,
+            "told": [
+              {
+                "active": false,
+                "calls": 0,
+                "refusal": "rendererGone",
+                "runtime": "RETIRED",
+                "same": true,
+                "shown": 0
+              }
+            ],
+            "webView": false
+          },
+          "round": 0,
+          "session": {
+            "value": {
+              "environment": {
+                "colorScheme": "light",
+                "locale": "ko-KR"
+              },
+              "grantedScopes": ["profile", "storage"],
+              "host": {
+                "name": "Moonpool bridge",
+                "platform": "ios",
+                "version": "0.4.0"
+              },
+              "miniApp": {
+                "id": "com.example.provider.a",
+                "version": "1.0.0"
+              },
+              "protocolVersion": "0.2"
+            }
+          }
+        },
+        {
+          "newRuntime": true,
+          "report": {
+            "active": false,
+            "runtime": "RETIRED",
+            "shown": 0,
+            "told": [
+              {
+                "active": false,
+                "calls": 0,
+                "refusal": "rendererGone",
+                "runtime": "RETIRED",
+                "same": true,
+                "shown": 0
+              }
+            ],
+            "webView": false
+          },
+          "round": 1,
+          "session": {
+            "value": {
+              "environment": {
+                "colorScheme": "light",
+                "locale": "ko-KR"
+              },
+              "grantedScopes": ["profile", "storage"],
+              "host": {
+                "name": "Moonpool bridge",
+                "platform": "ios",
+                "version": "0.4.0"
+              },
+              "miniApp": {
+                "id": "com.example.provider.a",
+                "version": "1.0.0"
+              },
+              "protocolVersion": "0.2"
+            }
+          }
+        },
+        {
+          "newRuntime": true,
+          "report": {
+            "active": false,
+            "runtime": "RETIRED",
+            "shown": 0,
+            "told": [
+              {
+                "active": false,
+                "calls": 0,
+                "refusal": "rendererGone",
+                "runtime": "RETIRED",
+                "same": true,
+                "shown": 0
+              }
+            ],
+            "webView": false
+          },
+          "round": 2,
+          "session": {
+            "value": {
+              "environment": {
+                "colorScheme": "light",
+                "locale": "ko-KR"
+              },
+              "grantedScopes": ["profile", "storage"],
+              "host": {
+                "name": "Moonpool bridge",
+                "platform": "ios",
+                "version": "0.4.0"
+              },
+              "miniApp": {
+                "id": "com.example.provider.a",
+                "version": "1.0.0"
+              },
+              "protocolVersion": "0.2"
+            }
+          }
+        },
+        {
+          "newRuntime": true,
+          "report": {
+            "active": false,
+            "runtime": "RETIRED",
+            "shown": 0,
+            "told": [
+              {
+                "active": false,
+                "calls": 0,
+                "refusal": "rendererGone",
+                "runtime": "RETIRED",
+                "same": true,
+                "shown": 0
+              }
+            ],
+            "webView": false
+          },
+          "round": 3,
+          "session": {
+            "value": {
+              "environment": {
+                "colorScheme": "light",
+                "locale": "ko-KR"
+              },
+              "grantedScopes": ["profile", "storage"],
+              "host": {
+                "name": "Moonpool bridge",
+                "platform": "ios",
+                "version": "0.4.0"
+              },
+              "miniApp": {
+                "id": "com.example.provider.a",
+                "version": "1.0.0"
+              },
+              "protocolVersion": "0.2"
+            }
+          }
+        },
+        {
+          "newRuntime": true,
+          "report": {
+            "active": false,
+            "runtime": "RETIRED",
+            "shown": 0,
+            "told": [
+              {
+                "active": false,
+                "calls": 0,
+                "refusal": "rendererGone",
+                "runtime": "RETIRED",
+                "same": true,
+                "shown": 0
+              }
+            ],
+            "webView": false
+          },
+          "round": 4,
+          "session": {
+            "value": {
+              "environment": {
+                "colorScheme": "light",
+                "locale": "ko-KR"
+              },
+              "grantedScopes": ["profile", "storage"],
+              "host": {
+                "name": "Moonpool bridge",
+                "platform": "ios",
+                "version": "0.4.0"
+              },
+              "miniApp": {
+                "id": "com.example.provider.a",
+                "version": "1.0.0"
+              },
+              "protocolVersion": "0.2"
+            }
+          }
+        }
+      ]
+    },
+    "both at once": [
+      {
+        "active": false,
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "calls": 0,
+            "refusal": "rendererGone",
+            "runtime": "RETIRED",
+            "same": true,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      {
+        "active": false,
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [],
+        "webView": false
+      }
+    ],
+    "closed before": {
+      "active": false,
+      "hadProcess": true,
+      "held": {
+        "process": false,
+        "shown": false,
+        "url": "none"
+      },
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": []
+    },
+    "closed first": {
+      "active": false,
+      "hadProcess": true,
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [],
+      "webView": false
+    },
+    "closes all": [
+      {
+        "active": false,
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "calls": 0,
+            "refusal": "rendererGone",
+            "runtime": "RETIRED",
+            "same": true,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      {
+        "active": false,
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [],
+        "webView": false
+      }
+    ],
+    "released": {
+      "hadProcess": true,
+      "held": {
+        "process": false,
+        "shown": false,
+        "url": "none"
+      },
+      "runtime": "RETIRED",
+      "told": false
+    }
+  },
+  "complete": true,
+  "device": {
+    "model": "iPhone18,1",
+    "name": "Moonpool C10 Retirement",
+    "os": "26.4.1"
+  },
+  "graphics": {
+    "first": {
+      "active": false,
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "calls": 0,
+          "refusal": "rendererGone",
+          "runtime": "RETIRED",
+          "same": true,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "next": {
+      "first": {
+        "active": true,
+        "documents": 1,
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.provider.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "4AEA6B01-E301-4C37-9C3F-C66B07F52588"]],
+          "url": "moonpool://com.example.provider.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile", "storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.provider.a",
+              "version": "1.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "other": {
+        "active": true,
+        "documents": 1,
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.provider.b",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "4B3FCC01-856E-4B01-B464-0BC7DE16E4A1"]],
+          "url": "moonpool://com.example.provider.b/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.provider.b",
+              "version": "1.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "paints": true
+    },
+    "other": {
+      "active": false,
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "calls": 0,
+          "refusal": "rendererGone",
+          "runtime": "RETIRED",
+          "same": true,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "rounds": [
+      {
+        "active": [true, true],
+        "ended": true,
+        "paints": true
+      },
+      {
+        "active": [true, true],
+        "ended": true,
+        "paints": true
+      },
+      {
+        "active": [true, true],
+        "ended": true,
+        "paints": true
+      }
+    ]
+  },
+  "hidden": {
+    "answer": {
+      "value": {
+        "value": null
+      }
+    },
+    "beats": 3,
+    "hidden": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "5A4443E7-122C-4606-86C9-49D3CE64F695"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "neighbour": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "2AD244E2-C168-4043-AFF0-A29464FBA70A"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "seen": ["visible"],
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "onlyHidden": "visible",
+    "pending": null,
+    "reloaded": "hidden",
+    "seen": ["hidden", "visible", "portal.lifecycle resumed"],
+    "shown": {
+      "active": true,
+      "documents": 2,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["2", "08348882-8B79-4024-ADE2-FA7B86DC3E05"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "told": ["visible", "portal.lifecycle paused", "hidden"]
+  },
+  "hung": {
+    "answers": false,
+    "closed": {
+      "active": false,
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [],
+      "webView": false
+    },
+    "next": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "74E374DA-BBFF-4B3F-B171-D8B7260D59F4"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "open": {
+      "active": true,
+      "runtime": "CONFIGURED",
+      "shown": 1
+    },
+    "other": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.b",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "F1BA1F46-CA00-4A85-9145-5EBC9FB7CEA4"]],
+        "url": "moonpool://com.example.provider.b/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.b",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "processEnded": true,
+    "sibling": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "212A97C8-4355-4D40-9240-EAEE2F24E4B9"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    }
+  },
+  "lost": {
+    "answer": {
+      "value": {
+        "value": null
+      }
+    },
+    "calls": [4, 4],
+    "context": null,
+    "delivered": 203,
+    "first": {
+      "active": false,
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "calls": 4,
+          "refusal": "rendererGone",
+          "runtime": "RETIRED",
+          "same": true,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "held": {
+      "process": false,
+      "shown": false,
+      "url": "none"
+    },
+    "host": ["Host", "Meanwhile"],
+    "kept": {
+      "value": {}
+    },
+    "next": {
+      "alive": {
+        "active": true,
+        "documents": 1,
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.provider.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "A77B9287-84FA-4FF3-8795-9B006F03949A"]],
+          "url": "moonpool://com.example.provider.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile", "storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.provider.a",
+              "version": "1.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "early": {
+        "error": {
+          "code": -32005,
+          "name": "MoonpoolError"
+        }
+      },
+      "kept": {
+        "value": {
+          "value": 1
+        }
+      },
+      "keptByPage": "by the page",
+      "log": [],
+      "newRuntime": true
+    },
+    "other": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.b",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "3037399A-AB13-49CC-A2DB-5B3D7165435A"]],
+        "url": "moonpool://com.example.provider.b/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.b",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "processes": 4,
+    "second": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "CB0B4FC7-79E4-43D6-8C20-15B65AFF6AB6"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "sentLater": false,
+    "takenBack": 170
+  },
+  "moments": {
+    "bare": {
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "rendererGone",
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "next": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "494ED989-32AF-4E8A-BA0B-A4EFF031671D"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "starting": {
+      "active": false,
+      "documents": 0,
+      "ended": true,
+      "requests": [1, 1],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "calls": 0,
+          "refusal": "rendererGone",
+          "runtime": "RETIRED",
+          "same": true,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    }
+  },
+  "network": {
+    "answer": {
+      "value": {
+        "value": null
+      }
+    },
+    "ended": true,
+    "kept": "before",
+    "next": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "98EE8949-111B-4F2E-B24A-2D94BC319303"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "other": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.b",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "6CCB1821-6DB4-4E2E-94DB-6F21EB064A4F"]],
+        "url": "moonpool://com.example.provider.b/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.b",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "portal": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "8993D3FC-2B05-41B7-9C76-723257382A5D"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "reloaded": {
+      "active": true,
+      "documents": 2,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["2", "55D364C7-51DC-4320-97A4-8ABEB30BA2FC"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    }
+  },
+  "owed": {
+    "close": {
+      "heard": 0,
+      "late": 1,
+      "next": {
+        "active": true,
+        "documents": 1,
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.provider.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "BF99FBD6-D9F1-479E-AF77-B825D8F471A6"]],
+          "url": "moonpool://com.example.provider.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile", "storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.provider.a",
+              "version": "1.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "report": {
+        "active": false,
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "calls": 0,
+            "refusal": "rendererGone",
+            "runtime": "RETIRED",
+            "same": true,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      }
+    },
+    "link": {
+      "asked": 1,
+      "next": {
+        "active": true,
+        "documents": 1,
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.provider.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "B765BE5E-C082-4134-9E6B-FD94523528D9"]],
+          "url": "moonpool://com.example.provider.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile", "storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.provider.a",
+              "version": "1.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "report": {
+        "active": false,
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "calls": 0,
+            "refusal": "rendererGone",
+            "runtime": "RETIRED",
+            "same": true,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      }
+    },
+    "opening": {
+      "next": {
+        "active": true,
+        "documents": 1,
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.provider.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "C12F825F-8F4B-45BD-84AD-4999241C32EF"]],
+          "url": "moonpool://com.example.provider.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile", "storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.provider.a",
+              "version": "1.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "report": {
+        "active": false,
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "calls": 0,
+            "refusal": "rendererGone",
+            "runtime": "RETIRED",
+            "same": true,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      }
+    }
+  },
+  "run": "first",
+  "suspended": {
+    "lost": {
+      "active": false,
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "calls": 0,
+          "refusal": "rendererGone",
+          "runtime": "RETIRED",
+          "same": true,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "next": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.b",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "7C71C5F1-6A4A-4574-843B-3D30D48B1E90"]],
+        "url": "moonpool://com.example.provider.b/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.b",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "portal": {
+      "active": true,
+      "documents": 1,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "79040775-B2D2-4095-BD4A-AF466E2DF595"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "secondsWithoutRunning": 5.056227167
+  },
+  "simulator": "Moonpool C10 Retirement",
+  "buildMetadata": {
+    "executableSha256": "e8c2471c0b81ed58a75f7229e11e4dfd6d8d08dc22fffb8ff5f00de68f8acb9a",
+    "packaged": {
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
+      "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
+      "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
+      "Packages/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
+      "Packages/com.example.bridge.a/child.js": "b84d309353e23664e4bdcf49af8953a609d09e873edab4561e41234dafefaa9b",
+      "Packages/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
+      "Packages/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
+      "Packages/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "Packages/com.example.bridge.a/named.html": "2f66301136550d35c9ebb827126ca0c1c6b336e58e7f60d0fcd42f1e5adbb082",
+      "Packages/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
+      "Packages/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "Packages/com.example.bridge.fresh/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.fresh/moonpool.json": "e11ab1f0156cd2ab1eb843427c86fb7eb3f05ab9c6c8fd8620abfb0f48a5bddd",
+      "Packages/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
+      "Packages/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
+      "Packages/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
+      "Packages/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "Packages/com.example.bridge.page/page.js": "e5ab2fe9d38b1487b2b0130dd4ac5d3d1506711a20bcd89cce70381e799aad3f",
+      "Packages/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
+      "Packages/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
+      "Packages/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
+      "Packages/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
+      "Packages/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.b/moonpool.json": "7c46b8899692cc15be8cebefdb9b557d7bd0801814ae38f91fbb6fc12123779e",
+      "Packages/com.example.provider.notes/index.html": "6bf70f81c41a786b98350558de59908c173180df63dd64ea085662d44cb0f52b",
+      "Packages/com.example.provider.notes/moonpool.json": "e9a8ef7f078bf576c0e3dec381109fa6f0bbeab174d9f6041b71e48609c5c881",
+      "Packages/com.example.provider.notes/notes.js": "6e4d7023b24181d7a5d6df1bb4ac8792d36a173398c5a1ede42f5852339267d7",
+      "Packages/com.example.refused.name/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.name/moonpool.json": "84da55d7a456454d66e7b78bd66a934274c63abcc5fc160147e01e7863cca16f",
+      "Packages/com.example.refused.scope/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
+      "Packages/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "Packages/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "Packages/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "Packages/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "Packages/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "Packages/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "Packages/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
+      "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "t41-hook.js": "c573aa9377e3d42cad1fa596be8358186ff55acf92720fc2e6c5b3b1cb7673c3",
+      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "t45-page.js": "719a250e453681820d72767d72811f438309780b6017aae5295897233c319bc7",
+      "t45-ways.json": "f13885b1539507527d3e5d9a55dd41a54073be818b875f12955dea6056f7e51e"
+    },
+    "sources": {
+      "BridgeApp/BridgeApp.swift": "4b63f693ab872f927707c597cacb383acad270512b83015cb59ae858da7b4808",
+      "BridgeApp/ChannelScenarios.swift": "2e6ed54964bfb76a3a47fc28e7914d55c4e9881270a371e8cdfca9c1c55d9e8b",
+      "BridgeApp/CookieReplay.swift": "c43da488567d8013694748dcc5efc78e2d3bc54f1a8635bb23b9638a787b7d6f",
+      "BridgeApp/Finger.swift": "e38ddc0532100377419740920b5bab8f152eb9102d2134e81ec39c530bb7fd55",
+      "BridgeApp/Harness.swift": "53fb552e3079a3c6e3ab100fdb262558fbe54f801bac6d10c12ee066f1821c16",
+      "BridgeApp/HostClients.swift": "1f4c706c98537c23f82d259021ecfb5a2a2467bca6f5e39ac3836dacb45b7b4b",
+      "BridgeApp/KernelScenarios.swift": "5489de30a4015a66dc86896244cf4d1b2830a97d7a681e2ed5e0270065e18269",
+      "BridgeApp/NavigationScenarios.swift": "a295b07299bb9dbee059654500bad30dd852c8487d9319922403127f8a625e4f",
+      "BridgeApp/PortalScenarios.swift": "1b1354bc0ef764669412618c31502ca3a10fe9e801d2766ec2dfe3ec1a8893bb",
+      "BridgeApp/ProcessScenarios.swift": "4c08c88df9f6616b3ea8832e444a91740b8440beeb3d72fb4b293ba0800f40e0",
+      "BridgeApp/ProviderScenarios.swift": "95759ff08df8845f953521b9c75ee0a0d637aa8ae74244e72929c6cac9daf4e0",
+      "BridgeApp/SampleProviders.swift": "36713fd35366ffdca65aee47fc8887706d2c89807d8f4d362de9ce4a9a304c6e",
+      "BridgeApp/ServiceCases.swift": "bf45b5729b8916212ba837b009adfb5f259d44b30c5d3c3694fb606303294aac",
+      "BridgeApp/ServiceScenarios.swift": "f71aefec101511c3b52d756684c160d7a0f05a14a9f083c6bc88423d26038518",
+      "BridgeApp/t43-services.json": "414334d9801c1b697ebcda30ea8ff3e6fa9e79bd4be0bf6479072def692e8ba2",
+      "GuestBridge/Package.swift": "96a121bdc20b23acc03141b27a43a8094c8990ff299e0dddf49369e39a2634be",
+      "GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift": "41c06a1ecd52b28722976a9fc90e704d252c6419646d8e628b243328e7b9404b",
+      "GuestBridge/Sources/MoonpoolGuestBridge/GuestChannel.swift": "349a919304830c2c10f8d7ccc28f549f0a9db3286f98dd72f25c7d8889ad4bcd",
+      "GuestBridge/Sources/MoonpoolGuestBridge/GuestScripts.swift": "d66a00aab978df6afc319bbc38c5e39a2afd751369264cbb5841f8d2e3690224",
+      "NativeHTTP/Package.swift": "4aba6ba429ab345802816fb487a2342db85fcaa363f3b06a1d2861cb62f7094f",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieDate.swift": "d3dccb69f37397bd8bfecebda37ec326819eac27614d7895919b855ec199ec89",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieJar.swift": "6067e14bfe73e090c32c09be0c6ba84415774d3f50693d238cc199432640dc66",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CredentialFreeClient.swift": "70c24c85ecf32033bd63ce70d0fa39152cf50ce52e650015bcb1ad5885d4beff",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeServices.swift": "243ad32ff2eebabc62d09b194fe14c4bc4995228b3304e4366bdaaf590f4ab42",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeSession.swift": "a057ff9643c08cd9fa5a57a00f16d130bdca8addc5af83ca2f33983bb1a09b17",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/PublicSuffixList.swift": "4115bf977206ade6f19d10ee18f4be4fc66de3f1f55672d601b2a4c0b1653324",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceExchange.swift": "10ce526dd0b6e43658b650e8461fd58a4ced01b3e8a0b83a4f13b803bdf93c42",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceURL.swift": "260845bcb8291b227159f5d8c95a0c03be3318c8f869379ac65ba8b15255ac8a",
+      "Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
+      "PortalWeb/Package.swift": "f9834264ef921c08f3c1689ef0fe5a7eb4158999c39d5eee6dc482c4597f0242",
+      "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "84ac31afa687f08095868161dafedee3c7757ef9df4c23e221d232740f966c33",
+      "PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "fcdbf2a39918afbf91617d603b97b4fac67d6a2e8d17a5973387b5f0a5c4c666",
+      "PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "548cc2949ed903181a2b6df2a280d42f96081e5a919b213bda9beff58e3e4cff",
+      "PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "3c9050edcdec0a9ee319fbefa93a69be04a38c32f58d754c14c39e07db7fd44d",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "ddc748a2ff6e811358b2476c1e50af3dd01c858447417abf93c88b29d8277ef2",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "b89c76b5f0d764c6097e19dcf3c79439e4a1089c71a07d0fd9306cd7fbe0ccbc",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "d76c950e0eba23d0db6082b0ab69341c212db3a70b8941ed4869d14e1fd3909f",
+      "PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "61e7c24793abeb111f3441dc517dbb34824c295bd0bc37f6d41587a19649cf06",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "03c0540f7f1c1bf121767f8041d54831c0354b571fb7a754b321b4883fe00bed",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "84f130315f5f9859673380bcd2f7d192c4b454eddd95b8712ff29572968bf575",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "b8d253751408da019520b1e07a350fef77c582e221be73b8c3eb70b9fdb70ce9",
+      "PortalWeb/Sources/MoonpoolPortalWeb/RemoteImages.swift": "32690d3099b81a6085cebce71ff80ba5bcc35e9824d1b090ccf30abafe0f599b",
+      "PortalWeb/Sources/MoonpoolPortalWeb/StoreGate.swift": "c5b612056456e499773c22ece8ffe1682a7f711f2cd13bb37469412d8146e682",
+      "PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "4fdbd89ebe3c521ad33109384bdc46685fb6d76d7e8cff8750e4646170852cc7",
+      "Shared/Stage.swift": "b8d28e35ccd509b851032565da091064a59ee88f9a0b60c7bf42515ee6f5ce9d",
+      "Sources/MoonpoolHostRuntime/HostProviders.swift": "ec43b955c540f5d9d26ff94989b9f60af996c200e76ce694d62fc9ee2c0daa91",
+      "Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
+      "Sources/MoonpoolHostRuntime/HostService.swift": "2199140b97fe202145ac0da57f8b946582778d4a9113debc29ac8b5255c4d8de",
+      "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
+      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "492d3a55a2c04088b7c2932d5bec565b31913e8e98bc40f121cc42839ce68199",
+      "build.py": "e087f6aa4adc33f616c35602bdc0ae9aa17b9add04bab766c3c5147c31353199",
+      "build_t41.py": "d35111d34dcb93d47a4d5323e769515df04b8889fe8591e10a1e6bd32e300c2e",
+      "check_t43_cookies.py": "239c4dac30be906d70942d86657d89b6c1f0a932f369ff7ba0d8a34288a19b61",
+      "check_t43_cookies.swift": "4b533da75283a42f1fa6878e8941c03e2335f6c87eebdde3196fb3e7fa8d2ce8",
+      "run_t41.py": "3f07623aa721cc223c645f0f6877d46c4ce14c30438ed560e60cb94a48e3dc78",
+      "run_t43.py": "680481a32ec85eb7d917af08c42d3656d6fedec0bafa3648acef767bc5aa96e0",
+      "run_t43_services.py": "08718a03a1630b39267ca43fef1e23672a3e981d0fd214547143ebbb16414bcb",
+      "run_t45.py": "6363afc3e7e91b56b85d75bd89dad39a8fb242bd0ab7c3fa89b45db9ae6bb32c",
+      "run_t47.py": "312b0e5537a340cb9d85a7e2e450dd24362fd7d1100a05413beedead203fdd35",
+      "simulator.py": "18d95f1def23718f067bfec5b12f2b7e5b76b91b8e6a2ab0e2182c81d049b157",
+      "t43_http2.mjs": "0c2852efb7ef82f09232d87da68de9f7168feb4d6d46a585d06205273a53cd14",
+      "t43_services.py": "7bef1243193e04038b6c5999a2dc063c49e6d3edc65ffd8eabc80a05638157b1",
+      "verify_t41.py": "bba9768101faa91847b6e2b1d5c1501fcbd0d9773d7d241cf14d41f292f56f0e",
+      "verify_t43.py": "c97280b5f993e6a4a8081302902d8ef41db9ecc111a4fe2e58c1927a5abc0a70",
+      "verify_t43_services.py": "fbc40fb95c422d12ec88ebc65537133434489d61900a5c185c93e245c43cb08b",
+      "verify_t45.py": "637154d6dd50edc0a21e5cbadd02fce5a243f9ae790e4500ba7da102f7d45c2d",
+      "verify_t47.py": "df6682eb982d57183ce5e470451f0576ca17b73aae0858047ac10410655e37a2",
+      "../android/bridge-app/src/main/assets/t42-services.json": "ee982c17747308d2055b9abb7938756522f7ddb55e908e2380c54bdf78aab833",
+      "../android/t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
+      "../android/t42_fixture.py": "2c173655ec7fd6b0a4a67243af28a75b36b0cf5a5af37a0765f748c89b494f36",
+      "../android/check_cookies.py": "68925665378b2ccaf031a879b05a81e5d94592cbd5b4c0fc4791d16793f07829",
+      "../android/verify_t42_services.py": "08ef5ff95c464e915bd996fc1128b2ce7418ef69f5cf989cafd49aae3a303304"
+    },
+    "warnings": {
+      "library": [],
+      "app": []
+    },
+    "toolchain": {
+      "xcode": "Xcode 27.0 / Build version 27A266a",
+      "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)",
+      "simulatorSdk": "27.0",
+      "target": "arm64-apple-ios17.0-simulator"
+    }
+  },
+  "installed": {
+    "executable": "e8c2471c0b81ed58a75f7229e11e4dfd6d8d08dc22fffb8ff5f00de68f8acb9a",
+    "packaged": {
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
+      "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
+      "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
+      "Packages/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
+      "Packages/com.example.bridge.a/child.js": "b84d309353e23664e4bdcf49af8953a609d09e873edab4561e41234dafefaa9b",
+      "Packages/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
+      "Packages/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
+      "Packages/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "Packages/com.example.bridge.a/named.html": "2f66301136550d35c9ebb827126ca0c1c6b336e58e7f60d0fcd42f1e5adbb082",
+      "Packages/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
+      "Packages/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "Packages/com.example.bridge.fresh/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.fresh/moonpool.json": "e11ab1f0156cd2ab1eb843427c86fb7eb3f05ab9c6c8fd8620abfb0f48a5bddd",
+      "Packages/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
+      "Packages/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
+      "Packages/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
+      "Packages/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "Packages/com.example.bridge.page/page.js": "e5ab2fe9d38b1487b2b0130dd4ac5d3d1506711a20bcd89cce70381e799aad3f",
+      "Packages/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
+      "Packages/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
+      "Packages/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
+      "Packages/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
+      "Packages/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.b/moonpool.json": "7c46b8899692cc15be8cebefdb9b557d7bd0801814ae38f91fbb6fc12123779e",
+      "Packages/com.example.provider.notes/index.html": "6bf70f81c41a786b98350558de59908c173180df63dd64ea085662d44cb0f52b",
+      "Packages/com.example.provider.notes/moonpool.json": "e9a8ef7f078bf576c0e3dec381109fa6f0bbeab174d9f6041b71e48609c5c881",
+      "Packages/com.example.provider.notes/notes.js": "6e4d7023b24181d7a5d6df1bb4ac8792d36a173398c5a1ede42f5852339267d7",
+      "Packages/com.example.refused.name/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.name/moonpool.json": "84da55d7a456454d66e7b78bd66a934274c63abcc5fc160147e01e7863cca16f",
+      "Packages/com.example.refused.scope/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
+      "Packages/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "Packages/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "Packages/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "Packages/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "Packages/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "Packages/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "Packages/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
+      "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "t41-hook.js": "c573aa9377e3d42cad1fa596be8358186ff55acf92720fc2e6c5b3b1cb7673c3",
+      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "t45-page.js": "719a250e453681820d72767d72811f438309780b6017aae5295897233c319bc7",
+      "t45-ways.json": "f13885b1539507527d3e5d9a55dd41a54073be818b875f12955dea6056f7e51e"
+    }
+  }
+}
