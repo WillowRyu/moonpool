@@ -14,7 +14,8 @@ an authenticated channel to its Portal's private runtime, and the
 [bridge app](BridgeApp/) drives the [T41 scenarios](#t41-guest-bridge). T43 lets
 the host app implement the [providers](#t43-providers), and the bridge app has
 sample ones. The [`MoonpoolNativeHTTP` library](NativeHTTP/) sends the requests of a
-mini app to its [services](#t43-services).
+mini app to its [services](#t43-services). T45 keeps a mini app
+[inside its package](#t45-navigation-and-closing) and lets it ask to be closed.
 
 ## T37 criteria
 
@@ -154,11 +155,12 @@ and `HEAD` at the exact origin are served. The checks run in this order:
 | The path names a regular file and passes no symbolic link | 404 |
 | The file's extension is in the media type table | 415 |
 
-Every response carries `X-Content-Type-Options: nosniff` and the same enforcing
-policy as on Android:
+Every response carries `X-Content-Type-Options: nosniff` and the same two enforcing
+policies as on Android (ADR 0049). WebKit reports what the first one refuses:
 
 ```
-frame-src <origin>; worker-src 'none'; object-src 'none'; connect-src <origin>; form-action <origin>
+frame-src <origin>; object-src <origin>; form-action <origin>; report-uri <origin>/.moonpool/navigation,
+worker-src 'none'; object-src 'none'; connect-src <origin>
 ```
 
 ### T39 part 1 criteria
@@ -188,8 +190,6 @@ sources and checks the retained first and repeat reports.
 
 Limits:
 
-- Navigation containment (T45) is still missing, so this is not a conforming
-  admission yet.
 - `PortalWeb` itself checks only `manifestVersion`, `id`, `entry` and
   `protocolVersion`. A Portal that is opened through the guest bridge gets the other
   rules of SPEC §7 checked by the kernel's manifest parser, also before the guest
@@ -558,9 +558,10 @@ evaluated, except for the one that is being evaluated. So a provider call compar
 its document again where it enters Swift (SPEC §5.2).
 
 **Documents.** WebKit reports a new main document (`didCommit`), also one that its
-page cache gives back. The previous generation ends right then. If the URL of the
-new one is below the app's origin, which only the package loader serves, its start
-text admits it. Any other start text is refused. It also ends the admitted
+page cache gives back. The previous generation ends right then. If the package
+loader has served the new one, its start text admits it. The page cache can give back
+only such documents, unless a script has made one in this Portal; from then on none
+of them is admitted (T45). Any other start text is refused. It also ends the admitted
 generation, because it can come from a document that WebKit does not report, like
 that of a `javascript:` URL.
 
@@ -577,9 +578,6 @@ ends: its runtime retires, the document's open request is refused, and the scrip
 and the handler are removed. The WebViews are cleaned up last. If a runtime ends on
 its own, its Portal ends as `hostRuntimeFailed`. A Portal that its owner just
 releases ends in the same order, but nobody is told.
-
-T41 does not contain navigation. Until T45 adds the guards, this bridge does not
-meet SPEC §9.2 and only the reference app may use it.
 
 ### What only iOS has in the bridge
 
@@ -622,7 +620,7 @@ WebView are the real ones.
 | IG06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type or the key is another one. This holds for a text, for a request for host text and for the start of a document. A start text that comes without a new document is refused too, and it ends the admitted document: its open request is refused and its key opens nothing more. |
 | IG07 | WebKit gives the handler to every frame. Whatever a same-origin subframe (a package document, `srcdoc`, a loaded `about:blank` and an initial empty document) or a sandboxed one posts is dropped, also the start text, and none of them has an API. |
 | IG08 | A reload, a link, `location.replace`, a form, history and a load by the host each give the new document the next generation, uninitialized, with id 1 free and the same grants. Malformed text is answered in that generation. The previous one has ended by then, although each time the host still had calls of its document. The new document gets none of their answers. `pushState`, a fragment and `document.open` keep the generation, the client and a pending call. |
-| IG09 | A main document whose URL is not below the app's origin (`blob:`, `about:blank` and one of another origin) gets no generation. That is also so while WebKit already loads the next package document, and while the replaced page goes on saying the start text from another process, which the report shows. The previous generation ends, and the kernel has no document. The next package document gets the next generation. WebKit does not report the document of a `javascript:` URL as a new one. It gets no generation either, and its start text ends that of the document it replaced. |
+| IG09 | A main document that the loader has not served gets no generation. T45 ends a Portal before it shows one of another address, so a test double without that guard shows `blob:`, `about:blank` and one of another origin. That is also so while WebKit already loads the next package document, and while the replaced page goes on saying the start text from another process, which the report shows. The previous generation ends, and the kernel has no document. The next package document gets the next generation. WebKit does not report the document of a `javascript:` URL as a new one. It gets no generation either, and its start text ends that of the document it replaced. |
 | IG10 | Host text for an ended generation is dropped on the main thread even if it was sent while that generation was current, and so is text that its document had not asked for yet. |
 | IG11 | With two Portals of one app and one of another live, each has its own runtime, configuration, key, generation and answers. The key of one opens nothing in another, also of the same app. Closing one leaves the others answering. |
 | IG12 | When a bridge ends while its document lives, that document's pending call and every later one reject with `-32008`. This holds for a document that waits for host text and for one that has just been given some, which it still receives. No other Portal's document is told, and neither is a document that replaced another one. A later document in the same WebView has neither the handler nor the API. |
@@ -635,10 +633,7 @@ WebView are the real ones.
 
 The scenarios ran on one iOS 26.4.1 simulator. Limits of this bridge:
 
-- Navigation is not contained (T45), and the end of a web process is not handled
-  (T47). Until T45, code of the app can also give a `blob:` document a package URL,
-  through a frame that opens that document. If it then comes back from the page
-  cache, the bridge takes it for a package document.
+- The end of a web process is not handled (T47).
 - Nothing limits the size and number of messages, or of the texts that wait for
   a request (T53).
 - A page that comes back from the page cache is told `visibilitychange` before
@@ -732,8 +727,7 @@ Limits:
   blocks there holds up its own Portal, and the main thread as soon as a document
   starts or ends.
 - Nothing limits the size and number of calls and stored values (T53).
-- `portal.close` answers `-32001`, as on Android. T45 connects it, and hands over its
-  answer before the Portal ends (SPEC §4.9).
+- `portal.close` answers `-32001` without a [close handler](#t45-navigation-and-closing).
 
 ## T43 services
 
@@ -840,7 +834,68 @@ Limits, besides those of Android:
   device, which might answer `Negotiate` with a ticket. T39 has the evidence for client
   certificates, proxies, added protocols and HTTP/3, with the same settings.
 
-## Build, collect and verify T41 and T43
+## T45 navigation and closing
+
+```swift
+let web = PortalWeb(
+    links: { portal, url in await openInBrowser(url) },          // optional; true once it is handed over
+    onRetire: { portal, refusal in showUnavailable(portal) }     // .navigationForbidden, among others
+)
+let portals = BridgedPortals(engine: engine, web: web)
+shop = try await portals.open(registration, configuration, providers: providers, onCloseRequested: { portal, reason in
+    dismiss(portal)
+})
+```
+
+What the [Android library](../android/README.md#t44-navigation-and-closing) says about leaving, about
+`links` and about the close handler holds here too. A Portal whose mini app tries to leave its package
+ends alone, as `navigationForbidden`
+([ADR 0050](../../docs/adr/0050-end-an-ios-portal-that-tries-to-leave.md)).
+
+- **`links`** may take its time. The mini app goes on meanwhile, and `false` ends its Portal. Show the address in an
+  `SFSafariViewController`. `UIApplication.open` can start any app that has claimed it, also the host itself with a
+  link that the mini app wrote.
+- **The close handler** runs once the page has taken the answer, or after one second if the page is too busy.
+  The host then calls `portal.close()`, at once or later.
+- **A document that a script made** (`javascript:`) and the empty page for a missing file have no bridge.
+  The Portal stays in both cases.
+- **The delegates of the WebView are the library's.** The Portal keeps its WebView to itself.
+
+### What only iOS has here
+
+- **Forms.** WebKit tells a form from a link. One that leads out ends the Portal, also after a tap and with `GET`.
+- **Taps.** WebKit does not say whether a navigation follows a tap. With `links` the library listens for
+  taps in a script world of its own. A page can neither reach it nor make up a tap.
+- **Long press.** WebKit would show the page behind a link in a Safari view of the host app. Link previews are off.
+- **Page cache.** It can give back a document that a script made, and WebKit does not say so. After such a
+  document no page from the cache has a bridge in this Portal. One that is loaded again has.
+- **The end of a page.** When a Portal has ended, its page is off the screen and cannot reach the host. A script that
+  does not return can go on for a second on iOS 27.3, and on 26.5.2 to 27.2 until the host app ends
+  ([measurements](../../docs/ios-ended-page-verification.md)).
+
+### T45 criteria
+
+IN01–IN11 follow [N01–N11](../android/README.md#t44-criteria). `BridgeApp/t45-ways.json` lists the ways that a
+page tries in IN01 to IN04. Each has a Portal of its own, next to one of the same app and one of another. The other site is
+a server inside the test app that writes down each request, so its silence is evidence. Taps are made with UIKit's own
+touch events.
+
+| Case | Required evidence |
+| --- | --- |
+| IN01 | Links, `location`, the Navigation API, forms, a refresh, history, `_blank` and `window.open` after a tap, and a frame that moves the page replace the document with another page of the package. It is the second document and starts from nothing. |
+| IN02 | The main document tries to leave: by the same means, with another scheme, port, host or user, to another mini app, to `blob:`, `data:`, `about:` or an app, out of a frame, or with a form. Each ends its Portal once: inactive before its WebView goes, and nothing was asked for elsewhere. |
+| IN03 | A frame, an embedded page and a form in or out of a frame do the same, also in a sandboxed frame without scripts. |
+| IN04 | A fragment, `pushState`, frames of the package, empty and `srcdoc` frames, a remote image, one of another mini app (403), a refused `fetch` or worker, and what WebKit itself refuses change nothing. The page did each of them, its document is the same one and has its host. The remote image is the control: the other site hears of it. |
+| IN05 | With `links`, a tapped link, a new window and a move out of a frame are handed over once, after WebKit has its answer. The document and its pending call go on. If the host refuses, at once or later, the Portal ends. A second address after the same tap ends it too. Without a tap, with one that is too old, was in an earlier document or was made up by the page, for another scheme or one with user info, for a frame or a form, the host is not asked and the Portal ends. A Portal that has closed meanwhile hands nothing over. A long press shows nothing; with WebKit's link previews it would. |
+| IN06 | When a Portal ends with calls under way and others still waiting, no provider is called and no answer is sent afterwards. A new Portal of the app has a new runtime, starts from its first document and finds the stored data. |
+| IN07 | A `javascript:` document gets no generation, although it has the URL of the page. The next page does. When the page cache gives the made document back it gets none either. Without such a document a page from the cache has its host. |
+| IN08 | A missing page and a `POST` to the app show an empty page without a bridge. The Portal stays, and the host can load the app again. |
+| IN09 | `portal.close` is refused before the handshake (`-32005`), with bad parameters (`-32602`) and without a handler (`-32001`). Otherwise the host gets it once, with its reason, after the page has taken the answer. A page that is too busy to take it delays the host by about a second, and each request waits for its own answer. A host that closes at once hears nothing of the page's other requests. A late dismissal closes the Portal that asked and not a newer one of the same app. A request whose document or Portal has ended is dropped. |
+| IN10 | A foreign page that the host itself loads, from an address, a text or data, ends the Portal and is not asked for elsewhere. So does one that has passed the first question. A Portal without a bridge is guarded in the same way. Scripts cannot open windows. |
+| IN11 | The build record, the packaged files and the device, as in IG01. |
+| IN12 | A new store holds nothing: neither one for an app that was never opened, nor one that is made again after its removal. The store in between keeps its data. |
+
+## Build, collect and verify T41, T43 and T45
 
 ```sh
 python3 native/ios/build_t41.py
@@ -855,6 +910,9 @@ python3 native/ios/check_t43_cookies.py        # the cookie jar alone; no simula
 python3 native/ios/run_t43_services.py --run first
 python3 native/ios/run_t43_services.py --run repeat
 python3 native/ios/verify_t43_services.py
+python3 native/ios/run_t45.py --run first      # the app of build_t41.py
+python3 native/ios/run_t45.py --run repeat
+python3 native/ios/verify_t45.py
 ```
 
 `build_t41.py` builds the four packages and the bridge app like the other build
@@ -867,7 +925,12 @@ the same app, build record and simulator. `run_t43.py` exports
 `results/providers-*.json` and `run_t43_services.py` `results/services-*.json`. The
 latter starts the service of `t43_services.py` itself, which needs `node`, and lets the
 owned simulator trust its certificate authority. The certificates are in the ignored
-`local-results/t43-tls`.
+`local-results/t43-tls`. `run_t45.py` exports `results/navigation-*.json`.
 
-Results: [T41 verification](../../docs/ios-guest-bridge-verification.md).
-Design: [ADR 0044](../../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md).
+Results: [T41](../../docs/ios-guest-bridge-verification.md),
+[T43 providers](../../docs/ios-provider-verification.md),
+[T43 services](../../docs/ios-service-verification.md),
+[T45](../../docs/ios-navigation-verification.md).
+Design: [ADR 0044](../../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md),
+[ADR 0047](../../docs/adr/0047-give-ios-mini-apps-the-providers-and-sessions-of-android.md),
+[ADR 0050](../../docs/adr/0050-end-an-ios-portal-that-tries-to-leave.md).
