@@ -186,7 +186,7 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
     private inline fun attempt(step: () -> Unit) {
         try {
             step()
-        } catch (ignored: RuntimeException) {
+        } catch (ignored: Exception) {
             // The channel has already ended; the remaining steps still run.
         }
     }

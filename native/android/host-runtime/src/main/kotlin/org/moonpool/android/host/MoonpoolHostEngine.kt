@@ -49,14 +49,13 @@ class MoonpoolHostEngine private constructor(
      * Starts loading a new Portal runtime. [listener] receives every event on
      * that runtime's own executor. Throws [IllegalStateException] after [close].
      */
-    fun createPortalRuntime(listener: PortalHostListener): PortalHostRuntime {
-        val runtime = synchronized(lock) {
-            check(!closed) { "the host engine is closed" }
-            PortalHostRuntime(nextRuntimeId++, sandbox.createIsolate(), scripts, listener, ::forget, ::lost)
-                .also { runtimes += it }
+    fun createPortalRuntime(listener: PortalHostListener): PortalHostRuntime = synchronized(lock) {
+        check(!closed) { "the host engine is closed" }
+        PortalHostRuntime(nextRuntimeId++, sandbox.createIsolate(), scripts, listener, ::forget, ::lost).also {
+            runtimes += it
+            // Before another thread can close the engine, and with it the isolate. This only queues work.
+            it.start()
         }
-        runtime.start()
-        return runtime
     }
 
     /** Called by each runtime as the last step of its retirement. */
@@ -68,16 +67,19 @@ class MoonpoolHostEngine private constructor(
         if (last) finishClose()
     }
 
-    /** The sandbox process has ended. The other runtimes hear of it here, or by themselves. */
+    /**
+     * The sandbox process has ended. Closing the connection tells every isolate, so each runtime
+     * retires on its own thread and none waits for another. A new engine need not wait for them.
+     */
     private fun lost() {
-        val live = synchronized(lock) {
-            // Again after the last runtime, without effect. Until then the owner would stay.
+        val last = synchronized(lock) {
             sandbox.close()
             release(this)
             closed = true
-            runtimes.toList()
+            runtimes.isEmpty()
         }
-        live.forEach { it.retire(PortalHostRuntime.RetireCause.ENGINE_LOST) }
+        // Otherwise the last runtime does it. It may have gone before the news came.
+        if (last) finishClose()
     }
 
     override fun close() = close(null)

@@ -44,6 +44,13 @@ enum class Refusal(val retiresStore: Boolean = false) {
     /** The Portal's private host runtime did not start, or it ended while the Portal was live. */
     HOST_RUNTIME_FAILED,
 
+    /**
+     * This Portal's private host runtime used too much memory, for what its own mini app sent or asked
+     * for. The engine has ended with every Portal, and the others end as [HOST_RUNTIME_FAILED]. The
+     * app can do it again, so do not open it again without asking the user.
+     */
+    HOST_MEMORY_EXCEEDED,
+
     /** SPEC §9.2: the mini app tried to leave its own origin, or to show something else in a frame or by a form. */
     NAVIGATION_FORBIDDEN,
 

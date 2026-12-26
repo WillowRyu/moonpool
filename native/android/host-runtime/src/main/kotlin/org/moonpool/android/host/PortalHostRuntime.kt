@@ -98,6 +98,9 @@ class PortalHostRuntime internal constructor(
 
         /** The process of the engine has ended, and with it every runtime. */
         ENGINE_LOST,
+
+        /** This runtime used too much memory. The engine then ends its whole process, so the others are lost too. */
+        MEMORY_EXCEEDED,
     }
 
     /**
@@ -218,9 +221,13 @@ class PortalHostRuntime internal constructor(
     internal fun start() {
         // Otherwise a runtime with nothing to do would not notice.
         isolate.addOnTerminatedCallback(executor) { info ->
-            // The engine ends its whole process when one isolate has used too much memory.
-            if (info.status in PROCESS_ENDS) onSandboxDead()
-            retire(RetireCause.ISOLATE_TERMINATED)
+            retire(
+                when (info.status) {
+                    TerminationInfo.STATUS_SANDBOX_DEAD -> RetireCause.ENGINE_LOST
+                    TerminationInfo.STATUS_MEMORY_LIMIT_EXCEEDED -> RetireCause.MEMORY_EXCEEDED
+                    else -> RetireCause.ISOLATE_TERMINATED
+                },
+            )
         }
         executor.execute(::load)
     }
@@ -426,10 +433,15 @@ class PortalHostRuntime internal constructor(
     /** A10: terminal. Fences new work immediately, then closes on the executor. */
     fun retire() = retire(RetireCause.REQUESTED)
 
-    internal fun retire(cause: RetireCause, error: Throwable? = null) {
-        // The engine closes first, so that whoever hears of this end can connect a new one. A failed
-        // evaluation can bring the news before the isolate's own callback does.
-        if (error is SandboxDeadException || error is MemoryLimitExceededException) onSandboxDead()
+    internal fun retire(asked: RetireCause, error: Throwable? = null) {
+        // A failed evaluation can bring this news before the isolate's own callback does.
+        val cause = when (error) {
+            is SandboxDeadException -> RetireCause.ENGINE_LOST
+            is MemoryLimitExceededException -> RetireCause.MEMORY_EXCEEDED
+            else -> asked
+        }
+        // The engine closes first, so that whoever hears of this end can connect a new one.
+        if (cause == RetireCause.ENGINE_LOST || cause == RetireCause.MEMORY_EXCEEDED) onSandboxDead()
         synchronized(fence) {
             if (phaseRef.getAndSet(Phase.RETIRED) == Phase.RETIRED) return
             document = null
@@ -472,7 +484,7 @@ class PortalHostRuntime internal constructor(
     private fun notify(callback: () -> Unit) {
         try {
             callback()
-        } catch (error: RuntimeException) {
+        } catch (error: Exception) {
             listenerFailures.incrementAndGet()
             retire(RetireCause.LISTENER_FAILED, error)
         }
@@ -637,7 +649,6 @@ class PortalHostRuntime internal constructor(
     }
 
     private companion object {
-        val PROCESS_ENDS = setOf(TerminationInfo.STATUS_SANDBOX_DEAD, TerminationInfo.STATUS_MEMORY_LIMIT_EXCEEDED)
         const val PORT_NAME = "moonpool.host.outbound"
         const val PROTOCOL_VERSION = "0.2"
 

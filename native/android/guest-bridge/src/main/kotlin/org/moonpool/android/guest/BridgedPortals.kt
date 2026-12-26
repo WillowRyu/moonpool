@@ -218,13 +218,17 @@ class BridgedPortal internal constructor(
 
         override fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause) {
             main.post {
+                val refusal = when (cause) {
+                    PortalHostRuntime.RetireCause.MANIFEST_INVALID -> Refusal.MANIFEST_INVALID
+                    PortalHostRuntime.RetireCause.MEMORY_EXCEEDED -> Refusal.HOST_MEMORY_EXCEEDED
+                    else -> Refusal.HOST_RUNTIME_FAILED
+                }
                 if (answered) {
                     // Nothing happens if the Portal ended first and retired its runtime.
-                    portal?.fail(Refusal.HOST_RUNTIME_FAILED)
+                    portal?.fail(refusal)
                 } else {
                     answered = true
-                    val invalid = cause == PortalHostRuntime.RetireCause.MANIFEST_INVALID
-                    result(Preparation.Refused(if (invalid) Refusal.MANIFEST_INVALID else Refusal.HOST_RUNTIME_FAILED))
+                    result(Preparation.Refused(refusal))
                 }
             }
         }

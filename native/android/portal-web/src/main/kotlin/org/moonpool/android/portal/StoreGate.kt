@@ -2,6 +2,7 @@ package org.moonpool.android.portal
 
 import android.annotation.SuppressLint
 import android.os.Looper
+import android.util.Log
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.webkit.Profile
@@ -120,7 +121,7 @@ class Portal internal constructor(
     internal fun connect(): Boolean = try {
         bridge?.install(this)
         true
-    } catch (failure: RuntimeException) {
+    } catch (failure: Exception) {
         isActive = false
         endReach()
         false
@@ -197,7 +198,11 @@ internal class StoreGate private constructor() {
         portals.forEach { it.endReach() }
         for (portal in portals) {
             // Each Portal's own host hears of it, whichever PortalWeb was refused.
-            attempt { portal.listener?.retiring(portal, refusal) }
+            try {
+                portal.listener?.retiring(portal, refusal)
+            } catch (failure: Exception) {
+                Log.e("Moonpool", "the host's listener failed", failure)
+            }
             portal.cleanUp()
         }
     }
