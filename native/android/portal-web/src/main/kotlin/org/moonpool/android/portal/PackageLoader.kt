@@ -178,12 +178,13 @@ class PackageLoader(
 
     companion object {
         /**
-         * SPEC §8.4: the guarantee a store binding records at creation. Every
-         * response this loader gives carries `worker-src 'none'`, so a store that
-         * has only ever received its documents holds no service worker. Change
-         * this name whenever that guarantee changes.
+         * SPEC §8.4: the guarantee a store binding records at creation. The store
+         * was emptied before its first guest, and every response this loader gives
+         * carries `worker-src 'none'`, so a store that has only ever received its
+         * documents holds no service worker. Change this name whenever that
+         * guarantee changes. Rule 1 did not empty the store.
          */
-        const val STORE_RULE = "worker-src-none/1"
+        const val STORE_RULE = "worker-src-none/2"
 
         private fun empty(): InputStream = ByteArrayInputStream(ByteArray(0))
 

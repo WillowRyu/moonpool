@@ -2,6 +2,7 @@ package org.moonpool.android.loader
 
 import android.os.Handler
 import android.os.Looper
+import java.lang.ref.WeakReference
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
@@ -19,7 +20,7 @@ import org.moonpool.android.portal.StoredBinding
  * a list of steps over several processes, and its report is what happened, in
  * order: every record written, Profile made and store emptied, and every answer.
  * Here a process can end at any point, a write can fail and WebView can stay
- * silent, which the device does not do on demand.
+ * silent or throw, which the device does not do on demand.
  */
 internal class RegistryModel(private val harness: Harness) {
     private val identity = MiniAppIdentity.of("com.example.loader.model")
@@ -70,6 +71,16 @@ internal class RegistryModel(private val harness: Harness) {
         )
         .put("together", case { process(silent = true).apply { begin(); begin(); answer(); awaitAll() } })
         .put("silent", case { process(silent = true).prepare(SHORT_MS).prepare(SHORT_MS).open().answer().open() })
+        // The second caller comes after the first has given up, and hears of the end of the same emptying.
+        .put("joinedLate", case { process(silent = true).prepare(SHORT_MS).begin().answer().awaitAll() })
+        .put("notMade", case { process(throwing = "create").prepare().open().prepare() })
+        .put(
+            "notEmptied",
+            case { process(silent = true, throwing = "empty").prepare().answer().open().begin().answer().awaitAll() },
+        )
+        // A caller keeps a whole screen alive as long as something here holds its callback.
+        .put("forgotten", case { process().forgets(LONG_MS) })
+        .put("forgottenLate", case { process(silent = true).forgets(SHORT_MS).answer().open() })
         .put("currentRule", case { stored(StoreStage.CONFIRMED); process().open().prepare() })
         .put("otherRule", case { stored(StoreStage.CONFIRMED, rule = OLD_RULE); process().open().prepare() })
         .put("otherRuleUnconfirmed", case { stored(StoreStage.UNCONFIRMED, rule = OLD_RULE); process().open().prepare() })
@@ -117,9 +128,14 @@ internal class RegistryModel(private val harness: Harness) {
         val profiles = HashSet<String>()
         val log = ArrayList<String>()
 
-        fun process(supported: Boolean = true, silent: Boolean = false, failing: StoreStage? = null): Process {
+        fun process(
+            supported: Boolean = true,
+            silent: Boolean = false,
+            failing: StoreStage? = null,
+            throwing: String? = null,
+        ): Process {
             log += "process"
-            return Process(this, supported, silent, failing)
+            return Process(this, supported, silent, failing, throwing)
         }
 
         /** A registration of an earlier process, with its Profile. */
@@ -133,12 +149,15 @@ internal class RegistryModel(private val harness: Harness) {
     /**
      * One process of the host app. A [silent] WebView says that a store is empty
      * only when told to [answer]. The first record of the stage [failing] fails.
+     * The first call of the method [throwing] throws once it has done its work,
+     * which leaves the most behind.
      */
     private inner class Process(
         private val disk: Disk,
         private val supported: Boolean,
         private val silent: Boolean,
         private var failing: StoreStage?,
+        private var throwing: String?,
     ) : ProfileDirectory(), RegistrationStore {
         private val profiles = HashSet(disk.profiles)
         private val emptied = ArrayList<() -> Unit>()
@@ -159,9 +178,15 @@ internal class RegistryModel(private val harness: Harness) {
             pending += answer
             harness.onUi {
                 var returned = false
-                PortalRegistry(this, this, limitMs).prepare(identity) {
-                    if (!returned) disk.log += "answered too early"
-                    if (!answer.complete(it)) disk.log += "answered twice"
+                try {
+                    PortalRegistry(this, this, limitMs).prepare(identity) {
+                        if (!returned) disk.log += "answered too early"
+                        if (!answer.complete(it)) disk.log += "answered twice"
+                    }
+                } catch (_: IllegalStateException) {
+                    // A host app that is not in a call of its own would end here.
+                    disk.log += "threw"
+                    pending -= answer
                 }
                 returned = true
             }
@@ -174,6 +199,29 @@ internal class RegistryModel(private val harness: Harness) {
 
         fun answer(): Process = apply {
             harness.onUi(::release)
+        }
+
+        /** Prepares, and reports whether the callback can be collected once it has run. */
+        fun forgets(limitMs: Long): Process = apply {
+            val answered = CompletableFuture<PortalRegistry.Outcome>()
+            val callback = prepareWeakly(limitMs, answered)
+            disk.log += "prepare: " + describe(answered.get(LONG_MS, TimeUnit.MILLISECONDS))
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while (callback.get() != null && System.nanoTime() < deadline) {
+                Runtime.getRuntime().gc()
+                Thread.sleep(50)
+            }
+            disk.log += if (callback.get() == null) "forgotten" else "kept"
+        }
+
+        private fun prepareWeakly(limitMs: Long, answered: CompletableFuture<PortalRegistry.Outcome>) = harness.onUi {
+            val callback = object : (PortalRegistry.Outcome) -> Unit {
+                override fun invoke(outcome: PortalRegistry.Outcome) {
+                    answered.complete(outcome)
+                }
+            }
+            PortalRegistry(this, this, limitMs).prepare(identity, callback)
+            WeakReference(callback)
         }
 
         private fun release() = emptied.toList().also { emptied.clear() }.forEach { it() }
@@ -206,17 +254,25 @@ internal class RegistryModel(private val harness: Harness) {
         override fun create(name: String) {
             disk.log += "create"
             profiles += name
+            throwAfter("create")
         }
 
         override fun empty(name: String, done: () -> Unit) {
             disk.log += "empty"
             emptied += done
             if (!silent) Handler(Looper.getMainLooper()).post(::release)
+            throwAfter("empty")
+        }
+
+        private fun throwAfter(method: String) {
+            if (method != throwing) return
+            throwing = null
+            error("WebView failed")
         }
     }
 
     private companion object {
-        const val OLD_RULE = "worker-src-none/0"
+        const val OLD_RULE = "worker-src-none/1"
         const val OTHER = "com.example.loader.other"
         const val LONG_MS = 20_000L
         const val SHORT_MS = 200L

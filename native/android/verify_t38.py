@@ -25,7 +25,7 @@ IMAGES['registrations'] += json.loads((ASSETS / 't38-android-images.json').read_
 ID = re.compile(r'[a-z0-9]+(\.[a-z0-9-]+)+')
 REMOTE = 'https://moonpool-t38.example'
 EMPTY = hashlib.sha256(b'').hexdigest()
-RULE = 'worker-src-none/1'
+RULE = 'worker-src-none/2'
 checks = 0
 
 
@@ -158,6 +158,17 @@ MODEL = {
     'together': (['process', *CREATED, 'prepare: CREATED'], 'UNCONFIRMED', False),
     'silent': (['process', 'record NEW', 'create', 'empty', 'prepare: STORE_UNAVAILABLE', 'prepare: STORE_UNAVAILABLE',
                 'open: STORE_NOT_PREPARED', 'record UNCONFIRMED', 'open: CREATED'], 'UNCONFIRMED', False),
+    'joinedLate': (['process', 'record NEW', 'create', 'empty', 'prepare: STORE_UNAVAILABLE', 'record UNCONFIRMED',
+                    'prepare: CREATED'], 'UNCONFIRMED', False),
+    # WebView throws: one answer, the next attempt starts over, and what the first one left does not count.
+    # A Profile that this process may have made is not confirmed by it.
+    'notMade': (['process', 'record NEW', 'create', 'prepare: STORE_UNAVAILABLE', 'open: STORE_NOT_PREPARED', 'record NEW',
+                 'empty', 'record UNCONFIRMED', 'prepare: CREATED'], 'UNCONFIRMED', False),
+    'notEmptied': (['process', 'record NEW', 'create', 'empty', 'prepare: STORE_UNAVAILABLE', 'open: STORE_NOT_PREPARED',
+                    'record NEW', 'empty', 'record UNCONFIRMED', 'prepare: CREATED'], 'UNCONFIRMED', False),
+    'forgotten': (['process', *CREATED, 'forgotten'], 'UNCONFIRMED', False),
+    'forgottenLate': (['process', 'record NEW', 'create', 'empty', 'prepare: STORE_UNAVAILABLE', 'forgotten',
+                       'record UNCONFIRMED', 'open: CREATED'], 'UNCONFIRMED', False),
     'currentRule': (both('VERIFIED'), 'CONFIRMED', True),
     'otherRule': (both('STORE_INELIGIBLE'), 'CONFIRMED other', True),
     'otherRuleUnconfirmed': (both('STORE_INELIGIBLE'), 'UNCONFIRMED other', True),
@@ -173,7 +184,7 @@ MODEL = {
 def registry_model(report, label):
     """L04, L12, L26: the registry over several processes in memory."""
     def record(text):
-        return text and f"{text.removesuffix(' other')} worker-src-none/{0 if text.endswith(' other') else 1}"
+        return text and f"{text.removesuffix(' other')} worker-src-none/{1 if text.endswith(' other') else 2}"
 
     model = dict(report['registryModel'])
     conflicts = model.pop('conflicts')

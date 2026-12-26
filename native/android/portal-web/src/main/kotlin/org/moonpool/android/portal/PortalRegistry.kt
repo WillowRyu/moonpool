@@ -53,7 +53,7 @@ enum class Refusal(val retiresStore: Boolean = false) {
     /** The app has no store that a guest may use yet. [PortalWeb.prepareStore] makes one. */
     STORE_NOT_PREPARED(retiresStore = true),
 
-    /** WebView did not say in time that the new store is empty. A later attempt may find it so. */
+    /** WebView failed to make or empty the new store, or did not finish in time. A later attempt may succeed. */
     STORE_UNAVAILABLE(retiresStore = true),
 
     /** A store that a later process had found is gone. It is never made again. */
@@ -103,7 +103,12 @@ data class StoredBinding(
     val stage: StoreStage,
 )
 
-/** Trusted registration data. Implementations must write durably before returning. */
+/**
+ * Trusted registration data. Implementations must write durably before
+ * returning. The records belong to one WebView data directory: a process with
+ * another one (`setDataDirectorySuffix`) needs records of its own, because it
+ * finds none of these Profiles.
+ */
 interface RegistrationStore {
     fun bindingFor(id: String): StoredBinding?
 
@@ -160,8 +165,8 @@ abstract class ProfileDirectory {
     /** The Profiles this process made. If it dies soon, the next one may not find them. */
     internal val made = HashSet<String>()
 
-    /** What waits for each Profile that is being emptied. The value says whether that was recorded. */
-    internal val emptying = HashMap<String, ArrayList<(Boolean) -> Unit>>()
+    /** Who waits for each Profile that is being emptied. They hear why it cannot be used, or null. */
+    internal val emptying = HashMap<String, ArrayList<(Refusal?) -> Unit>>()
 
     abstract fun supported(): Boolean
 
@@ -169,7 +174,10 @@ abstract class ProfileDirectory {
 
     abstract fun create(name: String)
 
-    /** Deletes everything that websites have stored in an existing Profile, then runs [done] on the UI thread. */
+    /**
+     * Deletes everything that websites have stored in an existing Profile, then
+     * runs [done] on the UI thread. WebView does not say whether a part failed.
+     */
     abstract fun empty(name: String, done: () -> Unit)
 }
 
@@ -217,7 +225,7 @@ class PortalRegistry(
     private val emptyingLimitMs: Long = 10_000,
 ) {
     sealed interface Outcome {
-        /** [created] is true if this process made the store, so it held nothing before. */
+        /** [created] is true if this process made the store. Guests of this process may have used it since. */
         class Bound(val identity: MiniAppIdentity, val created: Boolean) : Outcome
 
         class Refused(val refusal: Refusal) : Outcome
@@ -266,33 +274,57 @@ class PortalRegistry(
             main.post { result(outcome) }
             return
         }
-        var answered = false
-        fun answer(outcome: Outcome) {
-            if (!answered) result(outcome.also { answered = true })
-        }
         val name = identity.profileName
-        val emptied = { recorded: Boolean ->
-            answer(if (recorded) bind(identity) else Outcome.Refused(Refusal.NOT_RECORDED))
-        }
-        main.postDelayed({ answer(Outcome.Refused(Refusal.STORE_UNAVAILABLE)) }, emptyingLimitMs)
+        val waiter = Waiter(identity, result)
+        main.postDelayed(waiter, emptyingLimitMs)
         // A second emptying could end after a guest of the first one has stored something.
         profiles.emptying[name]?.let {
-            it += emptied
+            it += waiter
             return
+        }
+        val waiters = arrayListOf<(Refusal?) -> Unit>(waiter)
+        profiles.emptying[name] = waiters
+        fun finish(refusal: () -> Refusal?) {
+            // Only the end of this emptying counts, and only once.
+            if (profiles.emptying[name] !== waiters) return
+            val reason = refusal()
+            profiles.emptying -= name
+            waiters.forEach { it(reason) }
         }
         // The record comes first, so that no Profile exists that nothing accounts for.
         if (!store.record(binding(identity, StoreStage.NEW))) {
-            main.post { emptied(false) }
+            main.post { finish { Refusal.NOT_RECORDED } }
             return
         }
-        if (!profiles.exists(name)) {
-            profiles.create(name)
-            profiles.made += name
+        try {
+            if (!profiles.exists(name)) {
+                // Also if this fails half-way: such a Profile is not one that a later process has found.
+                profiles.made += name
+                profiles.create(name)
+            }
+            profiles.empty(name) {
+                finish { if (store.record(binding(identity, StoreStage.UNCONFIRMED))) null else Refusal.NOT_RECORDED }
+            }
+        } catch (_: RuntimeException) {
+            // The record still says NEW, so the next attempt starts over.
+            main.post { finish { Refusal.STORE_UNAVAILABLE } }
         }
-        profiles.emptying[name] = arrayListOf(emptied)
-        profiles.empty(name) {
-            val recorded = store.record(binding(identity, StoreStage.UNCONFIRMED))
-            profiles.emptying.remove(name)?.forEach { it(recorded) }
+    }
+
+    /**
+     * One caller of [prepare]. It is answered once, by the end of the emptying or
+     * as a [Runnable] when its time is up, and nothing keeps its [result] after that.
+     */
+    private inner class Waiter(private val identity: MiniAppIdentity, private val result: (Outcome) -> Unit) :
+        (Refusal?) -> Unit, Runnable {
+        override fun invoke(refusal: Refusal?) {
+            main.removeCallbacks(this)
+            result(if (refusal == null) bind(identity) else Outcome.Refused(refusal))
+        }
+
+        override fun run() {
+            profiles.emptying[identity.profileName]?.remove(this)
+            result(Outcome.Refused(Refusal.STORE_UNAVAILABLE))
         }
     }
 

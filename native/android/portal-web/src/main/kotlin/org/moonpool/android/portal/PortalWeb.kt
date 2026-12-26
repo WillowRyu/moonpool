@@ -162,7 +162,10 @@ class PortalWeb(
         }
     }
 
-    /** [inspect]s the registered package and opens it without a bridge. */
+    /**
+     * [inspect]s the registered package and opens it without a bridge. An app
+     * whose store has not been through [prepareStore] is refused here too.
+     */
     fun open(
         webView: WebView,
         registration: MiniAppRegistration,

@@ -59,7 +59,10 @@ class Portal internal constructor(
     val webView: WebView,
     val entryUrl: String,
     val loader: PackageLoader,
-    /** True if this process made the app's store, so it held nothing before. */
+    /**
+     * True if this process made the app's store. It does not say that the store
+     * is empty now: an earlier Portal of this process may have used it.
+     */
     val created: Boolean,
     private val gate: StoreGate,
     /** The listener of the [PortalWeb] that admitted this Portal. */
