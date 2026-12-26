@@ -21,7 +21,21 @@ public protocol PortalHostListener: AnyObject, Sendable {
     /// which is still the current one (SPEC §5.2).
     func portalHostRuntime(_ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String)
 
+    /// SPEC §6.2: the document admitted as `documentGeneration`, which is the current one,
+    /// asks for its Portal to be dismissed. Its answer has been through `didEmit`. A Swift
+    /// string cannot hold half of a surrogate pair, so one in `reason` arrives replaced.
+    /// Only for a runtime that was configured so.
+    func portalHostRuntime(
+        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String
+    )
+
     func portalHostRuntime(_ runtime: PortalHostRuntime, didRetire cause: PortalHostRuntime.RetireCause)
+}
+
+extension PortalHostListener {
+    public func portalHostRuntime(
+        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String
+    ) {}
 }
 
 /// SPEC §6.4: what `portal.lifecycle` can say of a Portal.
@@ -80,7 +94,8 @@ public actor PortalHostRuntime {
     /// Observations for verification. They hold counts, never message text. A
     /// provider call is stale if its document ended before it reached Swift: no
     /// provider hears of it. An answer is stale if its document, or its runtime,
-    /// ended meanwhile.
+    /// ended meanwhile. A request to close is stale like a call: the listener does not
+    /// hear of it.
     public struct Counters: Sendable, Equatable {
         public var refusedBeforeConfiguration = 0
         public var droppedAfterRetirement = 0
@@ -92,7 +107,9 @@ public actor PortalHostRuntime {
         public var staleProviderCalls = 0
         public var failedProviderCalls = 0
         public var staleProviderAnswers = 0
-        /// Host texts and provider calls that reached the native side after retirement began.
+        public var closeRequests = 0
+        public var staleCloseRequests = 0
+        /// Host texts, provider calls and requests to close that reached the native side after retirement began.
         public var lateTextsDropped = 0
     }
 
@@ -116,6 +133,9 @@ public actor PortalHostRuntime {
         /// No text marks one that the adapter refused to send.
         case hostText(documentGeneration: String, text: String?)
         case providerCall(ProviderCall)
+
+        /// The kernel has accepted `portal.close`, and its answer came before this.
+        case closeRequest(documentGeneration: String, reason: String?)
     }
 
     /// The kernel asks a provider. `id` names the call in the answer.
@@ -134,6 +154,7 @@ public actor PortalHostRuntime {
         let miniAppId: String
         let providers: HostProviders
         let service: HostService?
+        let dismisses: Bool
     }
 
     private enum Work: Sendable {
@@ -239,9 +260,12 @@ public actor PortalHostRuntime {
     /// trusted registration. Allowed once, after `didLoad`. A configuration the
     /// kernel cannot use retires the runtime, and so does a manifest that breaks
     /// SPEC §7. `miniAppId` is the registered app, for which the providers act. So does
-    /// `service`, which knows it already.
+    /// `service`, which knows it already. If the host `dismisses` this Portal when the
+    /// mini app asks, the listener hears of it; otherwise the kernel answers
+    /// `portal.close` with -32001 (SPEC §6.2).
     public nonisolated func configure(
-        config: String, miniAppId: String, providers: HostProviders = HostProviders(), service: HostService? = nil
+        config: String, miniAppId: String, providers: HostProviders = HostProviders(), service: HostService? = nil,
+        dismisses: Bool = false
     ) throws(ConfigureError) {
         let moved = status.withLock { status -> Bool in
             guard status.phase == .loaded else { return false }
@@ -249,9 +273,9 @@ public actor PortalHostRuntime {
             return true
         }
         guard moved else { throw .notLoaded }
-        inbox.yield(.configure(
-            Configuration(config: config, miniAppId: miniAppId, providers: providers, service: service)
-        ))
+        inbox.yield(.configure(Configuration(
+            config: config, miniAppId: miniAppId, providers: providers, service: service, dismisses: dismisses
+        )))
     }
 
     /// SPEC §5.2: ends the previous document at once and admits a new one, which
@@ -465,11 +489,19 @@ public actor PortalHostRuntime {
             )
             outbox.withLock { $0.append(.providerCall(asked)) }
         }
+        let dismiss: @convention(block) (JSValue, JSValue) -> Void = { generation, reason in
+            let request = Outbound.closeRequest(
+                documentGeneration: generation.toString(), reason: reason.isString ? reason.toString() : nil
+            )
+            outbox.withLock { $0.append(request) }
+        }
         let has = providers.names + (service == nil ? [] : ["nativeService"])
         let names = "[" + has.map { "\"\($0)\"" }.joined(separator: ",") + "]"
-        let result = call("configure", [
+        var arguments: [Any] = [
             configuration.config, names, JSValue(object: send, in: context) as Any, JSValue(object: ask, in: context) as Any,
-        ])
+        ]
+        if configuration.dismisses { arguments.append(JSValue(object: dismiss, in: context) as Any) }
+        let result = call("configure", arguments)
         switch result?.isString == true ? result?.toString() : nil {
         case "configured":
             advance(from: .configuring, to: .configured) { $0.portalHostRuntimeDidConfigure(self) }
@@ -521,9 +553,9 @@ public actor PortalHostRuntime {
         handOver()
     }
 
-    /// Gives the listener each host text and starts each provider call of the last
-    /// call, in order, after JavaScript has returned. No code of the host app runs
-    /// inside JavaScript.
+    /// Gives the listener each host text and each request to close and starts each provider
+    /// call of the last call, in order, after JavaScript has returned. No code of the host
+    /// app runs inside JavaScript.
     private func handOver() {
         let sent = outbox.withLock { outbox in
             defer { outbox.removeAll() }
@@ -539,6 +571,10 @@ public actor PortalHostRuntime {
                 }
             case let .providerCall(call):
                 whileServing(call.documentGeneration, \.providerCalls, \.staleProviderCalls) { start(call) }
+            case let .closeRequest(generation, reason):
+                whileServing(generation, \.closeRequests, \.staleCloseRequests) {
+                    listener?.portalHostRuntime(self, didRequestClose: reason, from: generation)
+                }
             }
         }
     }

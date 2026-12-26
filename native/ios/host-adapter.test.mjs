@@ -26,12 +26,13 @@ const adapterSource = await read(
 );
 const hostSource = await read('../../native-runtime/dist/host/host.js');
 
-/** Stands in for the two Swift blocks that configure receives. */
+/** Stands in for the three Swift blocks that configure receives. */
 function fakeSwift() {
   const calls = [];
   const generations = [];
   const asked = [];
-  /** The ids of the answers and the methods of the provider calls, in the order Swift got them. */
+  const closes = [];
+  /** The ids of the answers, the methods of the provider calls, and each `close`, in the order Swift got them. */
   const order = [];
   const waiting = new Set();
   const sink = (documentGeneration, text) => {
@@ -47,12 +48,18 @@ function fakeSwift() {
     asked.push({ documentGeneration, call, method, arguments: [...args] });
     order.push(method);
   };
+  const close = (documentGeneration, reason) => {
+    closes.push({ documentGeneration, reason });
+    order.push('close');
+  };
   return {
     sink,
     ask,
+    close,
     calls,
     generations,
     asked,
+    closes,
     order,
     until(count) {
       return new Promise((resolve, reject) => {
@@ -88,13 +95,19 @@ function loadRuntime(host = hostSource) {
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 const state = (adapter) => JSON.parse(adapter.state());
 const expected = (list) => list.flatMap((vector) => vector.outputs);
-const configureWith = ({ adapter, out }, config, providers = []) =>
-  adapter.configure(config, JSON.stringify(providers), out.sink, out.ask);
-const configure = (runtime, key, providers) =>
-  configureWith(runtime, JSON.stringify(vectors.configs[key]), providers);
+const configureWith = ({ adapter, out }, config, providers = [], dismisses = false) =>
+  adapter.configure(
+    config,
+    JSON.stringify(providers),
+    out.sink,
+    out.ask,
+    dismisses ? out.close : undefined,
+  );
+const configure = (runtime, key, providers, dismisses) =>
+  configureWith(runtime, JSON.stringify(vectors.configs[key]), providers, dismisses);
 /** Configures the runtime and admits its first document. */
-function start(runtime, key, providers) {
-  assert.equal(configure(runtime, key, providers), 'configured');
+function start(runtime, key, providers, dismisses) {
+  assert.equal(configure(runtime, key, providers, dismisses), 'configured');
   assert.equal(runtime.adapter.admitDocument('1'), 'admitted');
 }
 const frame = (generation, id, method, params) =>
@@ -745,4 +758,76 @@ test('IP08: every UTF-16 code unit leaves unchanged in a call and comes back in 
   adapter.receive('1', frame('1', 3, 'storage.get', { key: 'k' }));
   adapter.answerCall('1', '2', args[1]);
   assert.equal(JSON.parse((await out.until(3)).at(-1)).result.value, everyUnit);
+});
+
+test('IN09: an accepted portal.close is answered first and then reaches Swift with its reason', async () => {
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  start(runtime, 'a', [], true);
+  adapter.receive('1', initialize('1'));
+
+  const reasons = [undefined, '', ' done ', '\ud800"\u2028한'];
+  for (const [index, reason] of reasons.entries()) {
+    adapter.receive('1', frame('1', index + 2, 'portal.close', { reason }));
+  }
+  adapter.receive('1', frame('1', 6, 'portal.close'));
+  const replies = (await out.until(6)).slice(1).map((text) => JSON.parse(text));
+  await settle();
+
+  assert.deepEqual(
+    replies.map(({ id, result }) => ({ id, result })),
+    [2, 3, 4, 5, 6].map((id) => ({ id, result: {} })),
+  );
+  assert.deepEqual(
+    out.closes,
+    [...reasons, undefined].map((reason) => ({ documentGeneration: '1', reason })),
+  );
+  assert.equal(out.order[2], 'close', 'the first request follows its own answer');
+  for (const id of [2, 3, 4, 5, 6]) {
+    assert.ok(out.order.indexOf(id) < out.order.indexOf('close', out.order.indexOf(id)));
+  }
+  assert.equal(state(adapter).diagnostics, 0);
+});
+
+test('IN09: a portal.close that is not accepted never reaches Swift', async () => {
+  const without = loadRuntime();
+  start(without, 'a');
+  without.adapter.receive('1', initialize('1'));
+  without.adapter.receive('1', frame('1', 2, 'portal.close'));
+  assert.equal(JSON.parse((await without.out.until(2))[1]).error.code, -32001);
+
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  start(runtime, 'a', [], true);
+  adapter.receive('1', frame('1', 1, 'portal.close'));
+  adapter.receive('1', initialize('1', 2));
+  adapter.receive('1', frame('1', 3, 'portal.close', { reason: 1 }));
+  adapter.receive('1', frame('1', 4, 'portal.close', { other: 'x' }));
+  adapter.receive('1', frame('1', 4, 'portal.close'));
+  const codes = (await out.until(5)).map((text) => JSON.parse(text).error?.code);
+  await settle();
+  // The last request is well formed, but its id has been used.
+  assert.deepEqual(codes, [-32005, undefined, -32602, -32602, -32600]);
+  assert.deepEqual([...without.out.closes, ...out.closes], []);
+});
+
+test('IN09: a request to close names the document that made it', async () => {
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  start(runtime, 'a', [], true);
+  adapter.receive('1', initialize('1'));
+  adapter.receive('1', frame('1', 2, 'portal.close'));
+  await out.until(2);
+  await settle();
+  adapter.admitDocument('2');
+  adapter.receive('2', initialize('2'));
+  adapter.receive('2', frame('2', 2, 'portal.close', { reason: 'second' }));
+  await out.until(4);
+  await settle();
+
+  assert.deepEqual(out.order, [1, 2, 'close', 1, 2, 'close']);
+  assert.deepEqual(out.closes, [
+    { documentGeneration: '1', reason: undefined },
+    { documentGeneration: '2', reason: 'second' },
+  ]);
 });

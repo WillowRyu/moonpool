@@ -53,16 +53,21 @@
   let providers = null;
   /** An endpoint that is never active, for what the kernel has to check without a document. */
   let idle = null;
-  // The Swift blocks that receive host text and provider calls. Only this closure holds them.
+  // The Swift blocks that receive host text, provider calls and requests to close, the
+  // last only if the host closes its Portal when the mini app asks. Only this closure holds them.
   let sink = null;
   let ask = null;
+  let dismiss = null;
   /** The admitted guest document: its generation, its own kernel endpoint and its unanswered calls. */
   let current = null;
   /** Provider calls made so far. A call's number is its id and is never used again. */
   let calls = 0;
 
-  /** The environment changes while an endpoint lives, so it is read at each handshake. */
-  const createEndpoint = (binding, callNative) =>
+  /**
+   * The environment changes while an endpoint lives, so it is read at each handshake.
+   * Without `requestClose` the kernel answers `portal.close` with -32001 (SPEC §6.2).
+   */
+  const createEndpoint = (binding, callNative, requestClose) =>
     root.MoonpoolNativeHost.createNativeHostEndpoint(
       {
         ...config,
@@ -72,6 +77,7 @@
         capabilities: root.MoonpoolNativeHost.createNativeProviders(providers, callNative),
       },
       binding,
+      requestClose,
     );
 
   /**
@@ -89,6 +95,7 @@
     phase = 'retired';
     sink = null;
     ask = null;
+    dismiss = null;
     config = null;
     idle = null;
     endDocument();
@@ -112,12 +119,12 @@
 
   /**
    * I06: no document, and so no guest authority, exists before one is admitted.
-   * Swift passes its two blocks here; host text and provider calls leave only
-   * through them.
+   * Swift passes its blocks here; host text, provider calls and requests to close
+   * leave only through them.
    * IP02: a manifest that breaks SPEC §7 is not an error of the host, so it has a
    * result of its own. It ends the runtime all the same.
    */
-  function configure(text, providersText, nativeSink, nativeAsk) {
+  function configure(text, providersText, nativeSink, nativeAsk, nativeDismiss) {
     if (phase === 'retired') {
       throw new Error('runtime is retired');
     }
@@ -135,6 +142,7 @@
       idle = createEndpoint({ documentGeneration: '1', isActive: () => false, sendText() {} });
       sink = nativeSink;
       ask = nativeAsk;
+      dismiss = nativeDismiss ?? null;
       phase = 'configured';
     } catch (error) {
       // A configuration failure is terminal for this runtime.
@@ -171,6 +179,8 @@
         ask(documentGeneration, call, method, args);
         admitted.calls.set(call, { resolve, reject });
       });
+    /** SPEC §6.2: the kernel has sent its answer, and Swift takes both in this order. */
+    const requestClose = async (reason) => dismiss(documentGeneration, reason);
     try {
       admitted.endpoint = createEndpoint(
         {
@@ -183,6 +193,7 @@
           },
         },
         callNative,
+        dismiss === null ? undefined : requestClose,
       );
     } catch (error) {
       retire();
