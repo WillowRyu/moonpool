@@ -69,7 +69,7 @@ isolated fixture. T33 checks first settlement across reply, timeout and local
 close. T40/T41 and T46/T47 must prove the local terminal signal is confined to
 the original live endpoint and renderer loss retires exactly the affected
 owners. T42/T43 repeat the session tests through the real bridge.
-[ADR 0018](0018-define-terminal-client-closure-and-local-send-failures.md),
+[ADR 0018](0018-define-client-local-failures.md),
 [ADR 0019](0019-acknowledge-portal-dismissal-before-ui-teardown.md),
 [ADR 0033](0033-bind-native-frames-to-negotiated-document-generations.md),
 [SPEC §4.9](../../SPEC.md#49-native-pending-calls-and-terminal-loss),
