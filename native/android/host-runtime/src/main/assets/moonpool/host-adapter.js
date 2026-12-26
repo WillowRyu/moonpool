@@ -61,6 +61,8 @@
   let config = null;
   /** The names of the providers that Kotlin has. */
   let providers = null;
+  /** Whether the host closes its Portal when the mini app asks. */
+  let closes = false;
   /** An endpoint that is never active, for what the kernel has to check without a document. */
   let idle = null;
   let port = null;
@@ -72,8 +74,8 @@
   let calls = 0;
 
   /**
-   * P04: host text and provider calls take this one port, so Kotlin sees both in
-   * the kernel's order.
+   * P04, N09: host text, provider calls and requests to close take this one port, so
+   * Kotlin sees them in the kernel's order: the answer to `portal.close` comes first.
    * P08: on a longer text the app would throw back into the sandbox, and that ends
    * the runtimes of all Portals. So it is not sent, and the kernel fails the one
    * request it belongs to.
@@ -86,8 +88,11 @@
     port.postMessage(text);
   }
 
-  /** The environment changes while an endpoint lives, so it is read at each handshake. */
-  const createEndpoint = (binding, callNative) =>
+  /**
+   * The environment changes while an endpoint lives, so it is read at each handshake.
+   * Without `requestClose` the kernel answers `portal.close` with -32001 (SPEC §6.2).
+   */
+  const createEndpoint = (binding, callNative, requestClose) =>
     root.MoonpoolNativeHost.createNativeHostEndpoint(
       {
         ...config,
@@ -97,6 +102,7 @@
         capabilities: root.MoonpoolNativeHost.createNativeProviders(providers, callNative),
       },
       binding,
+      requestClose,
     );
 
   /**
@@ -124,7 +130,7 @@
    * P02: a manifest that breaks SPEC §7 is not an error of the host, so it has a
    * result of its own. It ends the runtime all the same.
    */
-  async function configure(text, portName, providersText, longestText) {
+  async function configure(text, portName, providersText, longestText, closesText) {
     if (phase === 'retired') {
       throw new Error('runtime is retired');
     }
@@ -139,6 +145,7 @@
       config = root.MoonpoolNativeHost.parseNativeHostConfig(text);
       providers = JSON.parse(providersText);
       longest = Number(longestText);
+      closes = closesText === 'true';
       // A07: a configuration the kernel cannot use fails here, before the host
       // loads any guest.
       idle = createEndpoint({ documentGeneration: '1', isActive: () => false, sendText() {} });
@@ -183,6 +190,11 @@
         post({ documentGeneration, call, method, arguments: args });
         admitted.calls.set(call, { resolve, reject });
       });
+    /**
+     * SPEC §6.2: the kernel has answered. Without a reason JSON leaves it out. A request
+     * whose reason is too long for the port (P08) is lost.
+     */
+    const requestClose = async (reason) => post({ documentGeneration, close: { reason } });
     try {
       admitted.endpoint = createEndpoint(
         {
@@ -195,6 +207,7 @@
           },
         },
         callNative,
+        closes ? requestClose : undefined,
       );
     } catch (error) {
       retire();

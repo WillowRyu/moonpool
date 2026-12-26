@@ -3,6 +3,7 @@ package org.moonpool.android.guest
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.webkit.WebView
 import androidx.webkit.WebViewFeature
 import org.json.JSONArray
@@ -40,6 +41,21 @@ class HostConfiguration(
     val colorScheme: ColorScheme,
 )
 
+/**
+ * SPEC §6.2: a mini app asks for the Portal that shows it to be dismissed.
+ */
+fun interface CloseRequestHandler {
+    /**
+     * Takes the mini app off the screen, now or after an animation, and calls [BridgedPortal.close] on
+     * [portal], which ends that Portal and no other however late it comes. The mini app has its
+     * answer already, so an exception changes nothing for it and is only logged. [reason] is the mini
+     * app's own text, exactly as it gave it, or null: it can be very long and say anything, so
+     * shorten it before it is shown or passed on. Runs on the UI thread, once for each
+     * request, and a page can ask again until its Portal ends.
+     */
+    fun requested(portal: BridgedPortal, reason: String?)
+}
+
 /** The result of [BridgedPortals.prepare]. */
 sealed interface Preparation {
     /** Open it or close it: until then it holds a host runtime. */
@@ -73,13 +89,15 @@ class BridgedPortals(
      * store. The shared kernel checks the whole manifest before that (SPEC §7),
      * so an app that it refuses gets no store. [providers] are the
      * capabilities this Portal's host has; the scopes of [configuration] say what
-     * the mini app may use of them. Call on the UI thread. [result] runs there
-     * exactly once, after this call has returned.
+     * the mini app may use of them. [onCloseRequested] dismisses the Portal when
+     * the mini app asks, and without it `portal.close` is unavailable. Call on the UI
+     * thread. [result] runs there exactly once, after this call has returned.
      */
     fun prepare(
         registration: MiniAppRegistration,
         configuration: HostConfiguration,
         providers: HostProviders = HostProviders(),
+        onCloseRequested: CloseRequestHandler? = null,
         result: (Preparation) -> Unit,
     ) {
         check(Looper.myLooper() == Looper.getMainLooper()) { "BridgedPortals.prepare runs on the UI thread" }
@@ -93,7 +111,8 @@ class BridgedPortals(
             is Inspection.Accepted -> inspection.app
         }
         val portal = BridgedPortal(
-            web, app, script, kernelConfig(app, configuration), providers, service(context, app), main, result,
+            web, app, script, kernelConfig(app, configuration), providers, service(context, app), onCloseRequested, main,
+            result,
         )
         try {
             engine.createPortalRuntime(portal.events)
@@ -130,6 +149,7 @@ class BridgedPortal internal constructor(
     private val config: String,
     private val providers: HostProviders,
     private val service: HostService?,
+    private val onCloseRequested: CloseRequestHandler?,
     private val main: Handler,
     private val result: (Preparation) -> Unit,
 ) {
@@ -139,11 +159,16 @@ class BridgedPortal internal constructor(
         val phase: PortalHostRuntime.Phase,
         val runtime: PortalHostRuntime.Counters,
         val channel: Map<GuestChannel.Outcome, Int>,
+        /** Requests to close whose document had ended before the UI thread got to them, and those whose handler threw. */
+        val lateCloseRequests: Int,
+        val failedCloseRequests: Int,
     )
 
     private lateinit var runtime: PortalHostRuntime
     private var answered = false
     private var opened = false
+    private var lateCloseRequests = 0
+    private var failedCloseRequests = 0
 
     /** The Portal that [open] admitted. */
     var portal: Portal? = null
@@ -167,7 +192,7 @@ class BridgedPortal internal constructor(
     /** Runs on the runtime's executor, so everything here is handed over and nothing waits. */
     internal val events = object : PortalHostListener {
         override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) =
-            runtime.configure(config, app.identity.id, providers, service)
+            runtime.configure(config, app.identity.id, providers, service, dismisses = onCloseRequested != null)
 
         override fun onConfigured(runtime: PortalHostRuntime) {
             main.post {
@@ -185,6 +210,11 @@ class BridgedPortal internal constructor(
 
         override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String) =
             channel.send(documentGeneration, text)
+
+        /** The answer is on its way to the UI thread already, so it goes to the guest first. */
+        override fun onCloseRequested(runtime: PortalHostRuntime, documentGeneration: String, reason: String?) {
+            main.post { closeRequested(documentGeneration, reason) }
+        }
 
         override fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause) {
             main.post {
@@ -219,6 +249,21 @@ class BridgedPortal internal constructor(
         }
     }
 
+    /** SPEC §5.2: a document that has ended starts nothing. Its Portal, or the next document, goes on. */
+    private fun closeRequested(documentGeneration: String, reason: String?) {
+        if (channel.generation != documentGeneration) {
+            lateCloseRequests += 1
+            return
+        }
+        try {
+            onCloseRequested?.requested(this, reason)
+        } catch (failure: Exception) {
+            // SPEC §6.2: reported on the host only.
+            Log.e("Moonpool", "the host's close handler failed", failure)
+            failedCloseRequests += 1
+        }
+    }
+
     /** SPEC §6.4: tells the current document that its Portal is shown or hidden, if it has initialized. */
     fun notifyLifecycle(state: LifecycleState) {
         channel.generation?.let { runtime.notifyLifecycle(it, state) }
@@ -234,7 +279,9 @@ class BridgedPortal internal constructor(
         runtime.notifyEnvironment(changes.toString())
     }
 
-    fun observations() = Observations(runtime.runtimeId, runtime.phase, runtime.counters(), channel.counts())
+    fun observations() = Observations(
+        runtime.runtimeId, runtime.phase, runtime.counters(), channel.counts(), lateCloseRequests, failedCloseRequests,
+    )
 
     /** Ends the Portal, or gives up a prepared one that was never opened. */
     fun close() {

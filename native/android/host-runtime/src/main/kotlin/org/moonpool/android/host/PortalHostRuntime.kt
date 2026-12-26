@@ -34,6 +34,13 @@ interface PortalHostListener {
     /** Exact host JSON-RPC text for the document admitted as [documentGeneration], while it is the current one. */
     fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String)
 
+    /**
+     * SPEC §6.2: the document admitted as [documentGeneration], which is the current one, asks
+     * for its Portal to be dismissed, with the exact [reason] if it gave one. The answer has
+     * been through [onHostText]. Only for a runtime whose host [PortalHostRuntime.configure]d it so.
+     */
+    fun onCloseRequested(runtime: PortalHostRuntime, documentGeneration: String, reason: String?) = Unit
+
     fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause)
 }
 
@@ -87,7 +94,8 @@ class PortalHostRuntime internal constructor(
      * [lateCompletionsDropped] also counts work of either kind that reaches
      * the executor after it stopped, including port messages. A provider call is
      * stale if its document ended before it reached Kotlin: no provider hears of
-     * it. An answer is stale if its document ended meanwhile.
+     * it. An answer is stale if its document ended meanwhile. A request to close is
+     * stale like a call: the listener does not hear of it.
      */
     data class Counters(
         val refusedBeforeConfiguration: Int,
@@ -100,6 +108,8 @@ class PortalHostRuntime internal constructor(
         val staleProviderCalls: Int,
         val failedProviderCalls: Int,
         val staleProviderAnswers: Int,
+        val closeRequests: Int,
+        val staleCloseRequests: Int,
         val lateMessagesDropped: Int,
         val lateCompletionsDropped: Int,
         val closeFailures: Int,
@@ -155,6 +165,8 @@ class PortalHostRuntime internal constructor(
     private val staleProviderCalls = AtomicInteger()
     private val failedProviderCalls = AtomicInteger()
     private val staleProviderAnswers = AtomicInteger()
+    private val closeRequests = AtomicInteger()
+    private val staleCloseRequests = AtomicInteger()
     private val lateMessagesDropped = AtomicInteger()
     private val lateCompletionsDropped = AtomicInteger()
     private val closeFailures = AtomicInteger()
@@ -183,6 +195,8 @@ class PortalHostRuntime internal constructor(
         staleProviderCalls.get(),
         failedProviderCalls.get(),
         staleProviderAnswers.get(),
+        closeRequests.get(),
+        staleCloseRequests.get(),
         lateMessagesDropped.get(),
         lateCompletionsDropped.get(),
         closeFailures.get(),
@@ -209,7 +223,9 @@ class PortalHostRuntime internal constructor(
      * trusted registration. Allowed once, after [PortalHostListener.onLoaded].
      * A configuration the kernel cannot use retires the runtime, and so does a
      * manifest that breaks SPEC §7. [miniAppId] is the registered app, for which
-     * the [providers] act. So does [service], which knows it already.
+     * the [providers] act. So does [service], which knows it already. If the host
+     * [dismisses] this Portal when the mini app asks, the listener hears of it;
+     * otherwise the kernel answers `portal.close` with -32001 (SPEC §6.2).
      */
     // MoonpoolHostEngine.connect refuses a sandbox without JS_FEATURE_MESSAGE_PORTS,
     // and only a connected engine creates runtimes, so the feature is present here.
@@ -219,6 +235,7 @@ class PortalHostRuntime internal constructor(
         miniAppId: String,
         providers: HostProviders = HostProviders(),
         service: HostService? = null,
+        dismisses: Boolean = false,
     ) {
         check(phaseRef.compareAndSet(Phase.LOADED, Phase.CONFIGURING)) {
             "configure is allowed once, after loading"
@@ -237,7 +254,8 @@ class PortalHostRuntime internal constructor(
                 return@execute
             }
             val names = JSONArray(providers.names + listOfNotNull("nativeService".takeIf { service != null })).toString()
-            evaluate(call("configure", config, PORT_NAME, names, LONGEST_TEXT), RetireCause.CONFIGURE_FAILED) { result ->
+            val script = call("configure", config, PORT_NAME, names, LONGEST_TEXT, "$dismisses")
+            evaluate(script, RetireCause.CONFIGURE_FAILED) { result ->
                 when (result) {
                     "configured" -> advance(Phase.CONFIGURING, Phase.CONFIGURED) { listener.onConfigured(this) }
                     "invalid manifest" -> retire(RetireCause.MANIFEST_INVALID)
@@ -475,6 +493,9 @@ class PortalHostRuntime internal constructor(
             val method: String,
             val arguments: List<String>,
         ) : Outbound
+
+        /** The kernel has accepted `portal.close`, and its answer came before this. */
+        class CloseRequest(override val generation: String, val reason: String?) : Outbound
     }
 
     /** Throws [JSONException] or a [RuntimeException] for anything the adapter does not send. */
@@ -482,6 +503,10 @@ class PortalHostRuntime internal constructor(
         check(message.type == Message.TYPE_STRING) { "the adapter sends string messages" }
         val sent = JSONObject(message.string)
         val generation = sent.getString("documentGeneration")
+        if (sent.has("close")) {
+            val close = sent.getJSONObject("close")
+            return Outbound.CloseRequest(generation, if (close.has("reason")) close.getString("reason") else null)
+        }
         if (!sent.has("call")) return Outbound.HostText(generation, sent.getString("text"))
         val arguments = sent.getJSONArray("arguments")
         return Outbound.ProviderCall(
@@ -522,6 +547,12 @@ class PortalHostRuntime internal constructor(
                     callProvider(sent)
                 } else {
                     staleProviderCalls.incrementAndGet()
+                }
+                is Outbound.CloseRequest -> if (current) {
+                    closeRequests.incrementAndGet()
+                    notify { listener.onCloseRequested(this, sent.generation, sent.reason) }
+                } else {
+                    staleCloseRequests.incrementAndGet()
                 }
             }
         }

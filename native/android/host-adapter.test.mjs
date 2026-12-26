@@ -19,8 +19,9 @@ const LONGEST = String(20 * 1024 * 1024);
 function fakeEngine() {
   const messages = [];
   const generations = [];
-  /** Provider calls, and everything the port carried in its order. */
+  /** Provider calls, requests to close, and everything the port carried in its order. */
   const calls = [];
+  const closes = [];
   const sent = [];
   let longest = 0;
   const waiting = new Set();
@@ -30,7 +31,11 @@ function fakeEngine() {
       assert.match(message, /^[\x20-\x7e]*$/u, 'port messages are ASCII-only');
       longest = Math.max(longest, message.length);
       const { documentGeneration, text, ...call } = JSON.parse(message);
-      if (text === undefined) {
+      if (call.close !== undefined) {
+        assert.equal(text, undefined);
+        closes.push({ documentGeneration, ...call.close });
+        sent.push('close');
+      } else if (text === undefined) {
         calls.push({ documentGeneration, ...call });
         sent.push(call.method);
       } else {
@@ -48,6 +53,7 @@ function fakeEngine() {
     messages,
     generations,
     calls,
+    closes,
     sent,
     get longest() {
       return longest;
@@ -91,8 +97,18 @@ function loadRuntime() {
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 const state = (adapter) => JSON.parse(adapter.state());
 const expected = (list) => list.flatMap((vector) => vector.outputs);
-const configure = (adapter, key, { port = PORT, providers = [], longest = LONGEST } = {}) =>
-  adapter.configure(JSON.stringify(vectors.configs[key]), port, JSON.stringify(providers), longest);
+const configure = (
+  adapter,
+  key,
+  { port = PORT, providers = [], longest = LONGEST, closes = false } = {},
+) =>
+  adapter.configure(
+    JSON.stringify(vectors.configs[key]),
+    port,
+    JSON.stringify(providers),
+    longest,
+    String(closes),
+  );
 /** Configures the runtime and admits its first document. */
 async function start(adapter, key, options) {
   assert.equal(await configure(adapter, key, options), 'configured');
@@ -748,4 +764,73 @@ test('P08: a text that is too long for the port is not sent, and only its call f
     () => adapter.receive('1', frame('1', 7, `storage.${'m'.repeat(longest)}`)),
     named('RangeError', /too long/u),
   );
+});
+
+test('N09: an accepted portal.close is answered first and then reaches Kotlin with its reason', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'a', { closes: true });
+  adapter.receive('1', initialize('1'));
+
+  const reasons = [undefined, '', ' done ', '\ud800"\u2028한'];
+  for (const [index, reason] of reasons.entries()) {
+    adapter.receive('1', frame('1', index + 2, 'portal.close', { reason }));
+  }
+  adapter.receive('1', frame('1', 6, 'portal.close'));
+  const replies = (await engine.until(6)).slice(1).map((text) => JSON.parse(text));
+  await settle();
+
+  assert.deepEqual(
+    replies.map(({ id, result }) => ({ id, result })),
+    [2, 3, 4, 5, 6].map((id) => ({ id, result: {} })),
+  );
+  assert.deepEqual(
+    engine.closes,
+    [...reasons, undefined].map((reason) => ({
+      documentGeneration: '1',
+      ...(reason === undefined ? {} : { reason }),
+    })),
+  );
+  for (const id of [2, 3, 4, 5, 6]) {
+    assert.ok(engine.sent.indexOf(id) < engine.sent.indexOf('close', engine.sent.indexOf(id)));
+  }
+  assert.equal(engine.sent[2], 'close', 'the first request follows its own answer');
+});
+
+test('N09: a portal.close that is not accepted never reaches Kotlin', async () => {
+  const without = loadRuntime();
+  await start(without.adapter, 'a');
+  without.adapter.receive('1', initialize('1'));
+  without.adapter.receive('1', frame('1', 2, 'portal.close'));
+  assert.equal(JSON.parse((await without.engine.until(2))[1]).error.code, -32001);
+
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'a', { closes: true });
+  adapter.receive('1', frame('1', 1, 'portal.close'));
+  adapter.receive('1', initialize('1', 2));
+  adapter.receive('1', frame('1', 3, 'portal.close', { reason: 1 }));
+  adapter.receive('1', frame('1', 4, 'portal.close', { other: 'x' }));
+  adapter.receive('1', frame('1', 4, 'portal.close'));
+  const codes = (await engine.until(5)).map((text) => JSON.parse(text).error?.code);
+  await settle();
+  // The last request is well formed, but its id has been used.
+  assert.deepEqual(codes, [-32005, undefined, -32602, -32602, -32600]);
+  assert.deepEqual([...without.engine.closes, ...engine.closes], []);
+});
+
+test('N09: a request to close names the document that made it', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'a', { closes: true });
+  adapter.receive('1', initialize('1'));
+  adapter.receive('1', frame('1', 2, 'portal.close'));
+  adapter.admitDocument('2');
+  adapter.receive('2', initialize('2'));
+  adapter.receive('2', frame('2', 2, 'portal.close', { reason: 'second' }));
+  await engine.until(4);
+  await settle();
+
+  assert.deepEqual(engine.sent, [1, 2, 'close', 1, 2, 'close']);
+  assert.deepEqual(engine.closes, [
+    { documentGeneration: '1' },
+    { documentGeneration: '2', reason: 'second' },
+  ]);
 });
