@@ -88,7 +88,7 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
         var stages: [(String, @MainActor () async throws -> Section)] = []
         for group in navigation.groups { stages.append((group, { try await navigation.each(group) })) }
         return stages + [
-            ("links", navigation.links), ("afterwards", navigation.afterwards), ("scripted", navigation.scripted),
+            ("links", navigation.links), ("taps", navigation.taps), ("afterwards", navigation.afterwards), ("scripted", navigation.scripted),
             ("unserved", navigation.unserved), ("byHost", navigation.byHost), ("closing", navigation.closing),
             ("stores", navigation.stores),
         ]

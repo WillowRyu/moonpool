@@ -94,7 +94,7 @@ def stays(report, label):
 
 
 def links(report, label):
-    section = dict(report['links'])
+    section = report['links'] | report['taps']
 
     def call(seen, url=None):
         return [{'url': url or seen['away'], 'same': True, 'active': True, 'asked': False}]
@@ -107,7 +107,10 @@ def links(report, label):
         alive(seen, at)
         if name != 'tap in a frame':
             require(seen['same'] is True and seen['pinged'] == {'value': PONG}, at + ': the document and its pending call go on')
-    for name in ['refused', 'refused later', 'twice']:
+    seen, at = section.pop('two taps'), label + ' IN05 two taps'
+    require(seen['calls'] == call(seen) + call(seen, seen['away'] + '?again'), at + ': each is good for one address')
+    alive(seen, at)
+    for name in ['refused', 'refused later', 'twice', 'made up after a tap']:
         seen, at = section.pop(name), f'{label} IN05 {name}'
         require(seen['calls'] == call(seen), at + ': the host was asked once')
         ended(seen, at)
@@ -116,10 +119,12 @@ def links(report, label):
     seen = section.pop('closed by the host')
     require(seen['calls'] == call(seen) and state(seen) == CLOSED, label + ' IN05 a host that closes it and refuses hears nothing more')
     seen, at = section.pop('long press'), label + ' IN05 long press'
-    require(seen['off'] is True and seen['menu'] == [] and seen['calls'] == [], at + ': WebKit shows nothing')
+    # What is left is what any text has: a selection, and a piece to drag.
+    opened = [view for view in seen['views'] if re.search('Safari|ContextMenu|Alert', view)]
+    require(seen['off'] is True and opened == [] and seen['calls'] == [], at + ': WebKit opens nothing')
     alive(seen, at)
-    require('SFSafariView' in section.pop('long press with a preview')['menu'], at + ': with link previews it would')
-    never = {'too late', 'without a tap', 'clicked by a script', 'made up', 'other app', 'user info', 'app store', 'mailto', 'blob',
+    require('SFSafariView' in section.pop('long press with a preview')['views'], at + ': with link previews it would')
+    never = {'too late', 'without a tap', 'clicked by a script', 'made up', 'made up by a label', 'other app', 'user info', 'app store', 'mailto', 'blob',
              'empty window.open', 'frame', 'form', 'tap in an earlier document'}
     require(set(section) == never, label + ' IN05 every other way tried')
     for name, seen in section.items():
@@ -140,6 +145,9 @@ def afterwards(report, label):
     require(after['session'] == {'value': session(PROVIDER)} and after['kept'] == {'value': {'value': 1}}
             and after['newRuntime'] is True and state(after['state']) == OPEN,
             label + ' IN06 a new Portal starts from its first document and finds what the app has stored')
+    held = section['held']
+    require(held['url'] in ['about:blank', INDEX], label + ' IN06 a WebView that something still holds goes nowhere')
+    require(state(held['state']) == CLOSED | {'webView': True}, label + ' IN06 and asks nobody for anything')
 
 
 def scripted(report, label):
@@ -164,6 +172,23 @@ def scripted(report, label):
     require(seen['page']['refused'] in (['start'], ['start', 'request'], ['request', 'start']), at + 'nor any other from the cache')
     bridge.page(seen['page'], [2], at + 'the served page', origin(A) + '/second.html', refused=seen['page']['refused'], persisted=True)
     alive(section['served'], at + 'a page that the loader serves has', origin(A) + '/form.html', [3], UNEXPECTED_START=3)
+    # The second page had no host itself, or left its start to the made one.
+    for name, starts in {'mistaken': 2, 'named': 1}.items():
+        seen = section[name]
+        for when, admitted, refused in [('made', 1, starts), ('back', 2, starts + 1)]:
+            require(seen[when]['ADMITTED'] == admitted and seen[when]['UNEXPECTED_START'] == refused, f'{at}{name}, {when}: nor then')
+        require(seen['state'] == LIVE, f'{at}{name}: the Portal stays')
+    seen = section['rewritten']
+    require(seen['channel']['ADMITTED'] == 2 and seen['channel']['UNEXPECTED_START'] == 1 and seen['refused'] == ['start']
+            and seen['state'] == LIVE, at + 'nor if the page cache gives back a page that makes one')
+    seen = section['said again']
+    alive(seen['frame'], at + 'a frame that says it is new')
+    bridge.page(seen['page'], [1], at + 'a page that says so has no host any more', refused=['request'])
+    require(seen['state'] == LIVE, at + 'and its Portal stays')
+    alive(seen['next'], at + 'the page after it has', origin(A) + '/second.html', [2])
+    require(set(section['leaving']) == {'location', 'frame', 'form'}, at + 'a made document tries to leave')
+    for name, seen in section['leaving'].items():
+        ended(seen, f'{at}a made document, {name}')
     seen = section['control']
     require(seen['page']['refused'] in ([], ['request']), at + 'the control')
     alive(seen, at + 'without such a document the page cache gives a page its host again', generations=[1, 3], persisted=True,
@@ -213,7 +238,8 @@ def closing(report, label):
     alive(section['without']['alive'], at + ' and nothing ends')
 
     seen = section['closed']
-    require(seen['requests'] == requests(['first'], [2]), at + ' the host closes the Portal after the answer was sent')
+    require(seen['requests'] == requests(['first'], [2]) and seen['answer'] == {'value': '{"value":{}}'},
+            at + ' the host closes the Portal after the page has its answer')
     require(state(seen['state']) == CLOSED, at + ' the Portal is gone, and closing it is no refusal')
     rest = seen['closing']
     require(rest['asked'] + rest['stale'] <= 3 and rest['late'] == rest['asked'] - 1, at + ' its other requests close nothing')
@@ -221,8 +247,10 @@ def closing(report, label):
         alive(seen['others'][name], f'{at} the {name} Portal goes on', origin(app) + '/index.html', app=app)
 
     seen = section['busy']
-    require(seen['requests'] == requests(['busy'], [2]) and seen['closing'] == closes(1) and seen['sentAtRequest'] == 2,
-            at + ' a page that is too busy to take the answer is not waited for')
+    require(seen['requests'] == requests(['busy', 'still busy'], [2, 2]) and seen['closing'] == closes(2) and seen['sentAtRequest'] == 2,
+            at + ' a page that is too busy to take the answers is not waited for')
+    require(len(seen['waited']) == 2 and all(0.9 < seconds < 1.6 for seconds in seen['waited']),
+            f"{at} each request waits for a second: {seen['waited']}")
     alive(seen['alive'], at + ' and goes on')
     seen = section['busy twice']
     require(seen['requests'] == requests(['first', 'second'], [3, 5]) and seen['closing'] == closes(2),

@@ -225,9 +225,9 @@ final class ChannelScenarios {
         result["replaced"] = ["text": portal.offer(text), "request": portal.offer(request)]
         let next = ((starts["unchanged"] as? Section)?["answers"] as? [[String]])?.first?.last ?? "no key"
         result["admitted"] = portal.offer(with("\(next)probe"))
-        // SPEC §9.2: only a document that the loader has served. A script has made one of this Portal before.
+        // SPEC §9.2: only a document that the loader has served.
         var documents: Section = [:]
-        for (name, document) in [("failure", MainDocument.failure), ("restored", .restored)] {
+        for (name, document) in [("failure", MainDocument.failure), ("made", .made)] {
             portal.channel.documentDidCommit(document)
             documents[name] = portal.offer(start)
         }

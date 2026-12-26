@@ -48,7 +48,6 @@ private final class LoggedHandler: PortalSchemeHandler {
 @MainActor
 private final class OtherSite {
     private let listener = try! NWListener(using: .tcp)
-    private(set) var connections = 0
     private(set) var requests: [String] = []
     private var visitors = 0
 
@@ -69,7 +68,6 @@ private final class OtherSite {
     }
 
     private func answer(_ connection: NWConnection) {
-        connections += 1
         connection.start(queue: .main)
         connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 16) { [weak self] data, _, _, _ in
             let line = String(decoding: data ?? Data(), as: UTF8.self).prefix { $0 != "\r\n" }
@@ -80,6 +78,25 @@ private final class OtherSite {
     }
 }
 
+/// A request for a page of the package that the loader refuses, as a page could make it with `fetch`.
+@MainActor
+private final class RefusedRequest: NSObject, @MainActor WKURLSchemeTask {
+    let request: URLRequest
+    private(set) var isAnswered = false
+
+    init(_ url: URL) {
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.mainDocumentURL = url
+        self.request = request
+    }
+
+    func didReceive(_ response: URLResponse) { isAnswered = true }
+    func didReceive(_ data: Data) {}
+    func didFinish() {}
+    func didFailWithError(_ error: any Error) {}
+}
+
 /// Passes WebKit's questions on to the library's guard, and does something right after one, or
 /// answers it itself.
 @MainActor
@@ -87,10 +104,15 @@ private final class Between: NSObject, WKNavigationDelegate {
     private let guardian: any WKNavigationDelegate
     private let after: () -> Void
     private let allowsAll: Bool
+    private let beforeResponse: () async throws -> Void
 
-    init(_ webView: WKWebView, allowsAll: Bool = false, after: @escaping () -> Void = {}) {
+    init(
+        _ webView: WKWebView, allowsAll: Bool = false, beforeResponse: @escaping () async throws -> Void = {},
+        after: @escaping () -> Void = {}
+    ) {
         guardian = webView.navigationDelegate!
         self.allowsAll = allowsAll
+        self.beforeResponse = beforeResponse
         self.after = after
         super.init()
         webView.navigationDelegate = self
@@ -103,6 +125,20 @@ private final class Between: NSObject, WKNavigationDelegate {
         guard !allowsAll else { return decisionHandler(.allow) }
         guardian.webView?(webView, decidePolicyFor: action, decisionHandler: decisionHandler)
         after()
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guardian.webView?(webView, didStartProvisionalNavigation: navigation)
+    }
+
+    func webView(
+        _ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
+        decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void
+    ) {
+        Task {
+            try? await beforeResponse()
+            guardian.webView?(webView, decidePolicyFor: response, decisionHandler: decisionHandler)
+        }
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
@@ -147,8 +183,9 @@ final class NavigationScenarios: PortalScenarios {
     @MainActor
     private final class Asked {
         private let then: (Portal) -> Void
-        private let begun = ContinuousClock.now
         private(set) var requests: [Section] = []
+
+        /// When each came, as `Date.now()` has it in a page.
         private(set) var times: [Double] = []
         weak var watched: Watched?
 
@@ -161,7 +198,7 @@ final class NavigationScenarios: PortalScenarios {
                 "reason": reason.map { $0.count > 1000 ? "\($0.count) letters" : $0 } ?? NSNull(),
                 "same": portal === watched?.bridged.portal, "sent": watched?.bridged.observations().channel[.sent] ?? 0,
             ])
-            times.append((ContinuousClock.now - begun) / .seconds(1))
+            times.append(Date.now.timeIntervalSince1970 * 1000)
             then(portal)
         }
     }
@@ -396,6 +433,16 @@ final class NavigationScenarios: PortalScenarios {
             webkit.messageHandlers.tapped?.postMessage(null);
             await new Promise((next) => setTimeout(next, 100)); location.href = '{away}'
             """, tap: false, stays: false)
+        // A label passes a script's click on, and WebKit before iOS 26.5 marks what arrives as trusted.
+        let label = """
+            document.body.insertAdjacentHTML('beforeend', '<label><input type=checkbox></label>');
+            document.querySelector('label').click(); await new Promise((next) => setTimeout(next, 100));
+            """
+        try await attempt("made up by a label", "\(label) location.href = '{away}'", tap: false, stays: false)
+        try await attempt("made up after a tap", """
+            location.href = '{away}'; \(label) document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+            await new Promise((next) => setTimeout(next, 100)); location.href = '{away}?again'
+            """, stays: false)
         for (name, url) in [
             "other app": "moonpool://{other}/index.html", "user info": "https://bank.example@other.example/away",
             "app store": "itms-apps://itunes.apple.com/app/id1", "mailto": "mailto:someone@other.example", "blob": "' + page('x') + '",
@@ -405,6 +452,24 @@ final class NavigationScenarios: PortalScenarios {
         try await attempt("empty window.open", "window.open('')", stays: false)
         try await attempt("frame", "frame({ src: '{away}' })", stays: false)
         try await attempt("form", "form({ action: '{away}' })", stays: false)
+        return result
+    }
+
+    /// IN05: whose tap it is, a Portal that ends meanwhile, and long presses.
+    func taps() async throws -> Section {
+        var result: Section = [:]
+        let link = "link({ href: '{away}' })"
+
+        // Each tap is one of its own, also soon after another.
+        let again = Policy()
+        let tapped = try await watched(links: again)
+        for (number, address) in ["{away}", "{away}?again"].enumerated() {
+            try await tapped.take("location.href = '\(address)'", tap: true)
+            _ = try await wait(for: "link \(number)") { again.calls.count > number ? true : nil }
+        }
+        try await settle()
+        result["two taps"] = try await tapped.alive().merging(["calls": again.calls]) { $1 }
+        tapped.close()
 
         // A tap in a frame counts for the page.
         let policy = Policy()
@@ -436,7 +501,7 @@ final class NavigationScenarios: PortalScenarios {
         // The Portal ends between the cancelled navigation and the hand-over.
         let late = Policy()
         let closed = try await watched(links: late)
-        let between = Between(closed.page.webView) { [bridged = closed.bridged] in bridged.close() }
+        let between = Between(closed.page.webView, after: { [bridged = closed.bridged] in bridged.close() })
         try await closed.take(link, tap: true)
         try await closed.ended("closed meanwhile")
         try await settle()
@@ -458,7 +523,7 @@ final class NavigationScenarios: PortalScenarios {
         result["closed by the host"] = dismissed.report().merging(["calls": slow.calls]) { $1 }
         dismissed.close()
 
-        // A long press must not show the address in a view of WebKit's own. With the preview it does.
+        // A long press must not open the address in a view of WebKit's own. With the preview it does.
         for preview in [false, true] {
             let asked = Policy()
             let pressed = try await watched(links: asked)
@@ -470,9 +535,9 @@ final class NavigationScenarios: PortalScenarios {
             let views = Self.views()
             Finger.tap(pressed.page.webView, for: 1)
             try await Task.sleep(for: .milliseconds(1500))
-            let menu = Self.views().subtracting(views).filter { $0.contains("ContextMenu") || $0.contains("Safari") }
+            let shown = Self.views().subtracting(views)
             result[preview ? "long press with a preview" : "long press"] = try await pressed.alive().merging([
-                "calls": asked.calls, "menu": menu.sorted(), "off": off,
+                "calls": asked.calls, "views": shown.sorted(), "off": off,
             ]) { $1 }
             pressed.close()
         }
@@ -527,6 +592,19 @@ final class NavigationScenarios: PortalScenarios {
         ]
         next.close()
         portal.close()
+
+        // Something still holds the WebView of an ended Portal, and its page does not let itself be replaced.
+        let left = try await watched()
+        let webView = left.page.webView
+        try await left.take("window.stopping = setInterval(() => window.stop())")
+        try await settle()
+        left.bridged.close()
+        for _ in 0..<5 {
+            _ = try? await webView.evaluateJavaScript("clearInterval(window.stopping); location.href = '\(left.away)'")
+            try await settle()
+        }
+        result["held"] = ["url": webView.url?.absoluteString ?? "none", "state": left.report()]
+        left.close()
         return result
     }
 
@@ -559,6 +637,93 @@ final class NavigationScenarios: PortalScenarios {
         try await portal.page.next()
         result["served"] = try await portal.alive()
         portal.close()
+
+        /// A script of this page makes the next document, and the page cache gives that one back later.
+        func madeAndBack(_ portal: Watched, _ make: String = toMade) async throws -> Section {
+            func isMade() async throws {
+                _ = try await wait(for: "the made document") {
+                    try await portal.page.read("document.title") as? String == "Made by script" ? true : nil
+                }
+                try await portal.page.next()
+                try await settle()
+            }
+            try await portal.take(make)
+            try await isMade()
+            let counts = portal.counts()
+            try await portal.page.leave("location.href = 'second.html'")
+            try await portal.take("history.back()")
+            try await isMade()
+            return ["made": counts, "back": portal.counts(), "state": portal.state()]
+        }
+
+        // The page has no host itself, because the guard was made to take it for a missing one.
+        let mistaken = try await watched()
+        var refused: RefusedRequest?
+        let between = Between(mistaken.page.webView, beforeResponse: { [handler = mistaken.handler, webView = mistaken.page.webView] in
+            guard refused == nil else { return }
+            let request = RefusedRequest(webView.url!)
+            refused = request
+            handler.webView(webView, start: request)
+            _ = try await wait(for: "the refused request") { request.isAnswered ? true : nil }
+        })
+        try await mistaken.page.leave("location.reload()")
+        result["mistaken"] = try await madeAndBack(mistaken)
+        withExtendedLifetime(between) {}
+        mistaken.close()
+
+        // The page leaves its own start to the next document: the bridge's script sees a window that has a
+        // `moonpool` already, or its listener is gone when the page cache gives the page back.
+        let named = try await watched()
+        try await named.page.leave("location.href = 'named.html'")
+        result["named"] = try await madeAndBack(named)
+        named.close()
+        let rewritten = try await watched()
+        let script = "<script>addEventListener('pageshow', ({ persisted }) => { if (persisted) { \(toMade) } })</script>"
+        let literal = String(decoding: try JSONEncoder().encode(script), as: UTF8.self)
+        try await rewritten.take("document.open(); document.write(\(literal)); document.close()")
+        try await settle()
+        try await rewritten.page.leave("location.href = 'second.html'")
+        try await rewritten.take("history.back()")
+        _ = try await wait(for: "the made document") {
+            try await rewritten.page.read("document.title") as? String == "Made by script" ? true : nil
+        }
+        try await settle()
+        result["rewritten"] = ["channel": rewritten.counts(), "state": rewritten.state(), "refused": try await rewritten.page.describe()["refused"] ?? []]
+        rewritten.close()
+
+        // A page can say again what only a new document says, and then it has no host any more. Its frames cannot.
+        let again = try await watched()
+        let sayAgain = "webkit.messageHandlers.moonpoolShown.postMessage(null)"
+        try await again.take("frame({ srcdoc: '<script>\(sayAgain); parent.isSaid = true</script>' })")
+        _ = try await wait(for: "the frame") { try await again.page.read("window.isSaid === true") as? Bool == true ? true : nil }
+        try await settle()
+        let said = try await again.alive()
+        try await again.take(sayAgain)
+        try await settle()
+        result["said again"] = ["frame": said, "page": try await again.page.describe(), "state": again.state(), "next": try await {
+            try await again.page.leave("location.href = 'second.html'")
+            return try await again.alive()
+        }()]
+        again.close()
+
+        // A made document cannot leave either.
+        var leaving: Section = [:]
+        for (name, code) in [
+            "location": "location.href = '{away}'", "frame": "frame({ src: '{away}' })",
+            "form": "form({ action: '{away}', method: 'post' })",
+        ] {
+            let leaver = try await watched()
+            try await leaver.take(toMade)
+            _ = try await wait(for: "the made document") {
+                try await leaver.page.read("document.title") as? String == "Made by script" ? true : nil
+            }
+            try await leaver.take(code)
+            try await leaver.ended("a made document: \(name)")
+            try await settle()
+            leaving[name] = leaver.report()
+            leaver.close()
+        }
+        result["leaving"] = leaving
 
         // The control: without such a document, the way back gives the first one its host again.
         let control = try await watched()
@@ -689,7 +854,12 @@ final class NavigationScenarios: PortalScenarios {
         let sameApp = try await watched(), otherApp = try await watched(appB)
         let prompt = Asked { $0.close() }, closed = try await watched(asked: prompt)
         _ = try await closed.page.run(initialize)
-        _ = try await closed.page.start("\(call) return Promise.all([attempt({ reason: 'first' }), attempt({ reason: 'second' }), attempt()])")
+        _ = try await closed.page.start("""
+            \(call)
+            localStorage.removeItem('answer');
+            attempt({ reason: 'first' }).then((answer) => localStorage.setItem('answer', JSON.stringify(answer)));
+            return Promise.all([attempt({ reason: 'second' }), attempt()]);
+            """)
         try await closed.ended("closed by its host")
         try await settle()
         var others: Section = [:]
@@ -697,21 +867,30 @@ final class NavigationScenarios: PortalScenarios {
             others[name] = try await other.alive()
             other.close()
         }
-        result["closed"] = requests(closed, prompt).merging(["others": others]) { $1 }
         closed.close()
+        // The page wrote down what it got, for the app's next one.
+        let next = try await watched()
+        let answer = try await next.page.run("return localStorage.getItem('answer')")
+        next.close()
+        result["closed"] = requests(closed, prompt).merging(["others": others, "answer": answer]) { $1 }
 
-        // The page is too busy to take its answer.
+        // The page is too busy to take its answers, and says when it asked.
         let waiting = Asked(), busy = try await watched(asked: waiting)
         _ = try await busy.page.run(initialize)
         try await busy.take("""
-            const client = await window.moonpool.connect();
-            client.call('portal.ping'); client.call('portal.close', { reason: 'busy' });
-            const end = performance.now() + 2500; while (performance.now() < end);
+            const client = await window.moonpool.connect(), start = performance.now();
+            const busy = (until) => { while (performance.now() < start + until); };
+            const close = (reason) => { client.call('portal.close', { reason }); asked.push(Date.now()); };
+            window.asked = []; client.call('portal.ping'); close('busy'); busy(700); close('still busy'); busy(3000);
             """)
-        _ = try await wait(for: "the busy page's request") { waiting.requests.isEmpty ? nil : true }
+        _ = try await wait(for: "the busy page's requests") { waiting.requests.count == 2 ? true : nil }
         let sentAtRequest = busy.counts()["SENT"] ?? 0
         try await settle()
-        result["busy"] = requests(busy, waiting).merging(["sentAtRequest": sentAtRequest, "alive": try await busy.alive()]) { $1 }
+        let asked = try await busy.page.read("asked") as! [Double]
+        result["busy"] = requests(busy, waiting).merging([
+            "sentAtRequest": sentAtRequest, "waited": zip(waiting.times, asked).map { ($0 - $1) / 1000 },
+            "alive": try await busy.alive(),
+        ]) { $1 }
         busy.close()
 
         // How long one request has waited says nothing about the next one.

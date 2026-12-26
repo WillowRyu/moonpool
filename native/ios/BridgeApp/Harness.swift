@@ -134,6 +134,7 @@ final class Unguarded: NSObject, WKNavigationDelegate {
         origin = portal.identity.origin
         super.init()
         portal.webView.navigationDelegate = self
+        portal.webView.configuration.userContentController.removeScriptMessageHandler(forName: "moonpoolShown", contentWorld: .page)
     }
 
     func webView(

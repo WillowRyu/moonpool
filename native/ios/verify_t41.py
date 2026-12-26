@@ -239,7 +239,7 @@ def sender(report, label):
             label + ' IG06 a start without a new document ends the admitted one, and nobody is admitted')
     require(section['replaced'] == {'text': unknown, 'request': unknown}, label + ' IG06 IG08 nothing from the replaced document')
     require(section['admitted'] == accepted['text'] | {'texts': ['probe from 2']}, label + ' IG06 the new key opens its generation')
-    require(section['documents'] == dict.fromkeys(['failure', 'restored'], unexpected),
+    require(section['documents'] == dict.fromkeys(['failure', 'made'], unexpected),
             label + ' IG06 IG09 a document that the loader did not serve does not start, and one from the page cache may be such')
     key = admission(section['again'], label + ' IG06 IG09')[1]
     require(section['again'] == accepted['start'] | {'answers': [['3', key]], 'calls': ['admit 3']},
