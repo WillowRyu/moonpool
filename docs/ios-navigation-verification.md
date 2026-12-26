@@ -1,7 +1,8 @@
 # T45 — iOS navigation and closing verification
 
 Date: 2026-12-26 (Asia/Seoul)
-Status: verified on the simulator. Two collections pass 1,486 checks on iOS 26.4.1. The check on an iPhone is open.
+Status: verified on the simulator. Two collections pass 1,486 checks on iOS 26.4.1. The maintainer put the check on
+an iPhone off, because none is at hand. It is open until T60 at the latest.
 Design: [ADR 0050](adr/0050-end-an-ios-portal-that-tries-to-leave.md) (proposed). It touches SPEC §9 and changes no
 rule of it.
 Code and criteria: [native/ios](../native/ios/README.md#t45-navigation-and-closing).
@@ -119,7 +120,9 @@ because the package's policy stops both before WebKit asks.
 
 ## Not established
 
-- An iPhone. The app for this check is [written](../experiments/native-ended-page-probe/README.md#on-an-iphone) and has run on the simulator only.
+- **An iPhone, in the foreground and in the background.** The app for this check is
+  [written](../experiments/native-ended-page-probe/README.md#on-an-iphone) and has run on the simulator only. On
+  2026-12-26 the maintainer had no iPhone at hand and put the check off. T60 needs iPhones and cannot end without it.
 - A link that is opened with a keyboard or VoiceOver. The library counts a click for this, and no such click was made.
 - What the system browser does with a link. The tests stand in for the host's answer.
 - `mailto:` and `tel:` links, which end the Portal like any other way out. A host may want to open them, and SPEC §9.2

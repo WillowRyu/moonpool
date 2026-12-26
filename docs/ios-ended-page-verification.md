@@ -119,7 +119,7 @@ that others embed.
 
 ## What this means for T45
 
-These are proposals. The maintainer decides in T45.
+These were proposals for T45. [ADR 0050](adr/0050-end-an-ios-portal-that-tries-to-leave.md) (proposed) takes up the first.
 
 - **Promise less where WebKit does.** On all three versions the page of an ended Portal is
   off the screen and cannot reach the host app any more. That its script has stopped is

@@ -111,7 +111,7 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T42 | Complete | Part 1: [Android providers](android-provider-verification.md) in the Kotlin [reference library](../native/android/README.md#t42-providers) ([ADR 0045](adr/0045-start-android-providers-from-the-kernels-calls.md), accepted): the full manifest check, `profile` and `storage`; two collections pass 384 checks on Android 17 / WebView 145. Part 2: [Android services](android-service-verification.md) ([ADR 0046](adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md), accepted): native cookies and HTTP with C01–C12; two collections pass 2,712 checks |
 | T43 | Complete | First part: [iOS providers](ios-provider-verification.md) in the Swift [reference library](../native/ios/README.md#t43-providers) ([ADR 0047](adr/0047-give-ios-mini-apps-the-providers-and-sessions-of-android.md)): the full manifest check, `profile` and `storage`; two collections pass 207 checks on iOS 26.4.1. Second part: [iOS services](ios-service-verification.md): native cookies and HTTP with C01–C12; two collections pass 3,329 checks. |
 | T44 | Complete | [Android navigation containment](android-navigation-verification.md) in the Kotlin [reference library](../native/android/README.md#t44-navigation-and-closing) ([ADR 0049](adr/0049-end-an-android-portal-that-tries-to-leave.md)): a mini app that tries to leave its package ends its own Portal, tapped links can go to the system browser, only documents that the loader served get a bridge, and `portal.close`; two collections pass 1,140 checks on Android 17 / WebView 145 |
-| T45 | In progress | [iOS navigation containment](ios-navigation-verification.md) in the Swift [reference library](../native/ios/README.md#t45-navigation-and-closing) ([ADR 0050](adr/0050-end-an-ios-portal-that-tries-to-leave.md)): the rules of T44 with the means of WebKit, documents that a script made get no bridge, `portal.close`, and what the end of a Portal promises; two collections pass 1,486 checks on iOS 26.4.1. Open: the check on an iPhone, which the maintainer moved to the end of T45 on 2026-12-26 |
+| T45 | Complete | [iOS navigation containment](ios-navigation-verification.md) in the Swift [reference library](../native/ios/README.md#t45-navigation-and-closing) ([ADR 0050](adr/0050-end-an-ios-portal-that-tries-to-leave.md)): the rules of T44 with the means of WebKit, documents that a script made get no bridge, `portal.close`, and what the end of a Portal promises; two collections pass 1,486 checks on iOS 26.4.1. Verified on the simulator only: the maintainer put the check on an iPhone off on 2026-12-26, [until T60 at the latest](#before-t45-the-ios-27-check) |
 | T46–T65 | Planned | Platform integration and production SDK verification remain scheduled |
 
 ## Decisions that precede implementation
@@ -254,22 +254,22 @@ simulator, a page whose script never returns kept its process and a processor co
 after its Portal had ended, until the host app ended. Criterion IL21 of T39 fails
 there, while it passes on iOS 26.4.1
 ([what was measured](ios-store-gate-verification.md#not-established)).
-Before T45 starts, find out what the table lists. On 2026-12-26 the maintainer let T45 begin on the simulator, so the
-iPhone part now comes before T45 is finished. The simulator part was done on
+The table lists what had to be found out. On 2026-12-26 the maintainer first let T45 begin on the simulator and then,
+without an iPhone at hand, put the iPhone part off so that the work can go on. **It is still open and has to be done
+in T60 at the latest**, or as soon as there is an iPhone. The simulator part was done on
 2026-12-24 ([evidence](ios-ended-page-verification.md)):
 
 | Question | Answer so far |
 | --- | --- |
 | Does the newest iOS 27 release still do this? | No, measured on iOS 27.3: such a page ends one second after its Portal. It was a bug in WebKit. By the source, about iOS 26.5.2 to 27.2 are affected. |
-| Does an iPhone, with the host app in the foreground and in the background? | Open. A simulator cannot answer for the background. |
+| Does an iPhone, with the host app in the foreground and in the background? | Open, put off on 2026-12-26. A simulator cannot answer for the background. |
 | Do such processes add up when Portals are opened and closed several times? | On iOS 27.0 yes, one for each Portal. On 27.3 no. |
 | Can the script still write to its app's store? | On iOS 27.0 yes, and the host can neither clear nor remove that store for good before its own process ends. On 27.3 for that one second. |
 
-No public call ends such a page. T45 decides what ending a Portal can promise, on the
+No public call ends such a page. ADR 0050 says what ending a Portal can promise, on the
 affected versions and during that second. T47 takes it up for process handling, T48 for
 deleting an app's data, T53 for resource limits and T60 for the minimum version. The rest
-of the check needs an iPhone that the maintainer provides for it. It does not hold up
-T40–T44.
+of the check needs an iPhone that the maintainer provides for it.
 
 ## D. Lifecycle, data and native safety — T46–T55
 
@@ -299,7 +299,7 @@ handling per affected instance and retain data in its independent owner.
 | T57 | Android | Integrate the selected app screen with the native SDK. | Useful mini-app flow runs in the actual host app; framework-specific bindings are limited to the selected host model; credentials stay host-side. | T54, T56 |
 | T58 | iOS | Matching real-app screen integration. | Equivalent function/data/lifetime behavior in the selected iOS host, with explicit platform differences documented. | T55, T56 |
 | T59 | Android | Verify the declared real-device/OS/WebView matrix. | Physical-device evidence covers lifecycle, process loss, storage, navigation, sender identity and unsupported-feature paths, with exact versions and reproducible traces. | T57 |
-| T60 | iOS | Verify the declared real-device/OS matrix. | Physical-device evidence covers the same contract, memory/termination conditions and current/minimum supported versions; simulator results are labeled separately. The minimum version considers that only WebKit 26.4 is known to refuse a sender whose origin is not that of the document in its frame ([ADR 0044](adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md)), and that about iOS 26.5.2 to 27.2 let a hung page outlive its Portal ([evidence](ios-ended-page-verification.md)). | T58 |
+| T60 | iOS | Verify the declared real-device/OS matrix. | Physical-device evidence covers the same contract, memory/termination conditions and current/minimum supported versions; simulator results are labeled separately. It includes the [iPhone check that was put off in T45](#before-t45-the-ios-27-check). The minimum version considers that only WebKit 26.4 is known to refuse a sender whose origin is not that of the document in its frame ([ADR 0044](adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md)), and that about iOS 26.5.2 to 27.2 let a hung page outlive its Portal ([evidence](ios-ended-page-verification.md)). | T58 |
 | T61 | Both/shared | Reconcile cross-platform conformance and run browser/native regressions. | Both device matrices, shared vectors (including approved C01–C12 cookie/HTTP cases) and existing browser tests agree with the approved versioned contract; differences and failures are resolved or explicitly exclude a configuration. | T34, T59, T60 |
 
 T56 can be prepared once its prerequisites are ready; it need not wait for

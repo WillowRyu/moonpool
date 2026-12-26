@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T44 complete (21/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator on `feat/t45-ios-navigation`, not merged: the check on an iPhone is open, ADR 0050 proposed; next T46, a lost renderer and the background on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T45 complete (22/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; next T46, a lost renderer and the background on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -277,11 +277,12 @@ Two collections on iOS 26.4.1 pass 1,486 checks. Everything that shares the code
 5,569, T41 with 823, T43 with 207 and 3,329. Two agents reviewed it
 ([what they found](docs/ios-navigation-verification.md#defects-found-and-fixed)).
 
-**Not finished:** the iOS 27 check on an iPhone, in the foreground and in the background. Asked on 2026-12-26 whether to
-begin on the simulator and to do this before T45 ends, the maintainer answered "시뮬레이터에서 먼저 시작하자". The app and its
+**Put off:** the iOS 27 check on an iPhone, in the foreground and in the background. It was a condition for T45. On
+2026-12-26 the maintainer wrote "실제 iphone 이 지금 없는데 일단 보류하고 진행 할수 없나?", so T45 is complete with the results of
+the simulator, and the check stays open until T60 at the latest. Do not ask for an iPhone before that. The app and its
 script are in [the probe](experiments/native-ended-page-probe/README.md#on-an-iphone). They need a connected iPhone and the
-maintainer's yes to the signing, which can register the app's id and the iPhone in the developer account. The branch
-`feat/t45-ios-navigation` is pushed and is merged after that.
+maintainer's yes to the signing, which can register the app's id and the iPhone in the developer account.
+`feat/t45-ios-navigation` was merged into master by fast-forward and pushed.
 
 What the maintainer can still decide:
 
