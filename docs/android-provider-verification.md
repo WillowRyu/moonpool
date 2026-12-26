@@ -112,8 +112,8 @@ found nothing in it.
 - Limits on the number of messages and on memory (T53). A value that is within about
   30 characters of the limit can be stored but not read back, because the answer is
   a little longer than the call.
-- What the sandbox does with a text over the limit, and a sandbox process that dies
-  (T46).
+- What the sandbox does with a text over the limit. For a sandbox process that dies see
+  [T46](android-process-loss-verification.md).
 - Other WebView versions and physical devices.
 - iOS, which has [its own evidence](ios-provider-verification.md) (T43).
 

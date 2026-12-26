@@ -216,7 +216,8 @@ person has reviewed the code yet.
 - Limits on the number of cookies and of waiting requests, on the line before a chunk and
   on memory as a whole (T53).
 - Real HTTP and SOCKS proxies, and services on the internet with public certificates.
-- Navigation containment ([T44](android-navigation-verification.md)), and a renderer or a sandbox that dies (T46).
+- Navigation containment ([T44](android-navigation-verification.md)), and a renderer or a
+  sandbox that dies ([T46](android-process-loss-verification.md)).
 - Libraries that send requests by themselves.
 - Other WebView versions and physical devices.
 - iOS, which has [its own evidence](ios-service-verification.md) (T43).

@@ -57,7 +57,8 @@ two things go wrong ([ADR 0037](0037-serve-android-packages-through-an-exact-ori
   process. WebView offers no way to make it write its list earlier.
 - A guest can bring that death about. By WebView's sources, a mini app that exhausts its
   renderer's memory ends the host app until T46 handles a lost renderer. Another app in its
-  first seconds then loses its new store. The first one gets nothing of it.
+  first seconds then loses its new store. The first one gets nothing of it. Since T46 the host
+  app goes on ([ADR 0051](0051-end-the-android-portals-of-a-lost-process.md)).
 - WebView says that it has finished, not that it has deleted everything. If a part fails, the
   store is used all the same. The cookie check finds only cookies (§8.2.2).
 - The first start of an app takes longer, by 30 to 330 ms on the emulator.

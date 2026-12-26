@@ -112,7 +112,7 @@ An independent review then found these, all fixed before the retained runs:
 - Guest transport and sender checks (T40), loader and origins (T38),
   [providers](android-provider-verification.md) (T42) and navigation containment
   ([T44](android-navigation-verification.md)).
-- Sandbox-process loss and isolate termination callbacks (T46). Intentional
+- Sandbox-process loss and isolate termination callbacks ([T46](android-process-loss-verification.md)). Intentional
   crash controls were not run.
 - Timing, memory and pool limits (T53), and devices other than this emulator.
 - Whether iOS JavaScriptCore needs the same adapter. T37 measures that.

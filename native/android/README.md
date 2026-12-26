@@ -686,6 +686,7 @@ val web = PortalWeb(registry) { portal, refusal ->
         Refusal.RENDERER_GONE -> offerToOpenAgain(portal)      // the process of the app's pages has ended
         Refusal.HOST_RUNTIME_FAILED ->
             if (engine.isClosed) connectNewEngine() else offerToOpenAgain(portal)
+        Refusal.HOST_MEMORY_EXCEEDED -> { connectNewEngine(); showUnavailable(portal) }  // this app ended them all
         else -> showUnavailable(portal)
     }
 }
@@ -693,27 +694,33 @@ override fun onStop() { portal.notifyLifecycle(LifecycleState.PAUSED); super.onS
 override fun onStart() { super.onStart(); portal.notifyLifecycle(LifecycleState.RESUMED) }
 ```
 
-The system can end the process that runs an app's pages, or the one that runs the private runtimes. The host
-app goes on. The Portals concerned end like any other: inactive first, then the bridge and the runtime, then the
+The system can end the process that runs an app's pages, or the one that runs the private runtimes. A mini
+app can end both by using up their memory. The host app goes on. The Portals concerned end like any other: inactive first, then the bridge and the runtime, then the
 host is told once, then the WebView is destroyed ([ADR 0051](../../docs/adr/0051-end-the-android-portals-of-a-lost-process.md)).
 
 - **`RENDERER_GONE`** ends every Portal of one mini app, because its pages share a process. Nothing opens again by
   itself. The host may prepare the app again at once, even in the listener. It gets a new Portal that
   starts from the first page; what was stored is there. Count the attempts: an app that uses up its memory
   will do it again.
-- **`HOST_RUNTIME_FAILED` with `engine.isClosed`** means that the engine has gone and every Portal of it ends. Each
-  listener is called. The first may connect a new engine; make sure that only one does. If the engine is
-  not closed, only this Portal has ended. A preparation that is refused as `HOST_RUNTIME_FAILED` means the
-  same: nobody hears that an engine without a Portal has gone until the next one is prepared.
+- **`HOST_MEMORY_EXCEEDED`** means that this mini app has used up the memory of its private runtime, and that the
+  engine and **the Portals of all apps** have ended with it. An app needs no scope for that. Nothing prevents it before
+  T53 sets limits. So do not open the app again by itself, or it closes every other one again.
+- **`HOST_RUNTIME_FAILED` with `engine.isClosed`** means that the engine has gone and every Portal of it ends,
+  unless the host has closed the engine itself. Each listener is called. The first may connect a new
+  engine; make sure that only one does, and give it a new `BridgedPortals`. If the engine is not closed, only this
+  Portal has ended. A preparation that is refused as `HOST_RUNTIME_FAILED` means the same: nobody hears that an
+  engine without a Portal has gone until the next one is prepared.
 - **`notifyLifecycle`** is for a Portal that is covered or left, and for one that is seen again. The page hears it,
   becomes hidden, and does less. Its calls go on. WebView notices by itself only when the whole app is in the
-  background.
+  background or the view is detached. Before `open` there is nothing to tell: a Portal starts as shown.
 - **A page that hangs** is not noticed. Give the user a native way to close the Portal. To open the app again,
   close all of its Portals first and create the new WebView in a later UI task, as `prepare` followed by
   `open` does. A WebView made in the same task as the last `close` can join the process that hangs.
+- **The host's own memory** is not covered. A page can still send so much that the host app runs out of it, until
+  T53 sets limits.
 - **The host's own WebViews** must answer `onRenderProcessGone` themselves. Otherwise WebView ends the
-  app when one of them loses its process. Create a Portal's WebView right before `open`, which
-  gives it that answer.
+  app when one of them loses its process. That includes a WebView without a Portal: create it right
+  before `open`, and destroy it at once if `open` refuses.
 
 ### T46 criteria
 
@@ -722,16 +729,16 @@ engine's own code ends its connection, as both do after a loss.
 
 | Case | Required evidence |
 | --- | --- |
-| L01 | The build record, the packaged files and the device, as in G01. |
-| L02 | The process of an app with two Portals ends while calls are under way. Each Portal ends once as `RENDERER_GONE`: inactive and its runtime retired when the host is told, its WebView destroyed after that. No provider starts afterwards. A Portal of another app and a WebView of the host go on. |
-| L03 | A host that prepares the app again while it is told gets a new Portal with a new runtime. It starts from generation 1 without a session and finds the data stored by the app and by the page. |
-| L04 | The same for a Portal that is just starting. A WebView that got no Portal, because its bridge or its store was refused, loses its process and the host app goes on. |
-| L05 | A bridge and a listener that throw, also a checked exception, stop no step of the end, neither of their own Portal nor of the next one. |
-| L06 | A page hangs, and with it the other pages of its app, but not those of another app. After its Portals are closed the app opens again. |
-| L07 | `PAUSED` makes one page hidden, also the next document of its Portal, and slows its timers. A pending call gets its answer, and the document keeps its session. `RESUMED` shows it again. Another Portal of the same app hears nothing. |
-| L08 | The whole app goes to the background and comes back: the document and its pending call go on. A process that ends meanwhile ends its Portals there, and the app can be opened again there. |
-| L09 | One isolate ends for a reason of its own, under an idle Portal: only that Portal ends, as `HOST_RUNTIME_FAILED`. The engine starts others. |
-| L10 | The engine's process ends: under a busy, an idle and a prepared Portal, because its only runtime used too much memory, and while nobody uses it. The Portals end, and the prepared one does not open. `isClosed` is true when the first host is told, and the host can connect a new engine from there, also while an old runtime is still busy. It opens the apps with their stored data. An engine that nobody used refuses the next preparation, and then says that it is closed. |
+| Q01 | The build record, the packaged files and the device, as in G01. |
+| Q02 | The process of an app with two Portals ends while calls are under way. Each Portal ends once as `RENDERER_GONE`: inactive and its runtime retired when the host is told, its WebView destroyed after that. No provider starts afterwards. A Portal of another app and a WebView of the host go on. |
+| Q03 | A host that prepares the app again while it is told gets a new Portal with a new runtime. It starts from generation 1 without a session and finds the data stored by the app and by the page. A Portal that was prepared before opens while the host is told. |
+| Q04 | The same for a Portal whose first document has not been served yet. A WebView that got no Portal, because its bridge or its store was refused, loses its process and the host app goes on. |
+| Q05 | A bridge and a listener that throw a checked exception stop no step of the end, neither of their own Portal nor of the next one. A runtime whose listener throws one retires. |
+| Q06 | A page hangs, and with it the other pages of its app, but not those of another app. After its Portals are closed the app opens again. |
+| Q07 | `PAUSED` makes one page hidden, also the next document of its Portal, and slows its timers. A pending call gets its answer, and the document keeps its session. `RESUMED` shows it again. Another Portal of the same app hears nothing. |
+| Q08 | The whole app goes to the background and comes back: the document and its pending call go on. A process that ends meanwhile ends its Portals there, and the app can be opened again there. |
+| Q09 | One isolate ends for a reason of its own, under an idle Portal: only that Portal ends, as `HOST_RUNTIME_FAILED`. The engine starts others. |
+| Q10 | The engine's process ends under Portals with calls under way and a prepared one, while the last Portal is closing, and while nobody uses it. The Portals end as `HOST_RUNTIME_FAILED`, also while the provider of an older one blocks its own runtime, and the prepared one does not open. After one runtime has used too much memory, its Portal ends as `HOST_MEMORY_EXCEEDED` and the others as before, whether the runtime learns it from the engine or first from a failed evaluation. `isClosed` is true when the first host is told, and the new engine that it connects there opens the apps with their stored data. The old one refuses every preparation and answers `close`. |
 
 ## Build, collect and verify
 

@@ -138,7 +138,7 @@ Two tests of the tests followed:
   already has when its document ends is still evaluated. In T40 that started nothing.
   T42 compares the document again where a call enters Kotlin.
 - A renderer that dies or is replaced, a sandbox process that dies, and a Portal in
-  the background (T46). Here a runtime ended because the test retired it or closed
+  the background ([T46](android-process-loss-verification.md)). Here a runtime ended because the test retired it or closed
   the engine.
 - Limits on the size, the number and the rate of messages (T53).
 - A WebView that really lacks a feature, and a package script that was altered or is

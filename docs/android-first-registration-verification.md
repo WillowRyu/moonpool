@@ -131,8 +131,8 @@ reached the disk before the kill. It now also answers without that page.
 - If WebView fails to delete something, nothing tells the library. The cookie check would
   still find cookies, but not other leftovers. They belong to another origin.
 - A Profile that the host app makes itself is not emptied by the library.
-- By WebView's sources, a mini app that exhausts its renderer's memory ends the host app until
-  T46, and so can cost another app its new store. This was not tried.
+- By WebView's sources, a mini app that exhausted its renderer's memory ended the host app, and so could cost
+  another app its new store. This was not tried. Since [T46](android-process-loss-verification.md) the host app goes on.
 - The kill is that of `am force-stop`. A crash or a kill by the system ends the process in
   the same way, but was not tried here.
 - A failed write is produced by making the directory of the records read-only. An

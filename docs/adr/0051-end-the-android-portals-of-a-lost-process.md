@@ -20,7 +20,7 @@ WebView 145:
   that (`onRenderProcessUnresponsive`) did not come in 13 seconds. The process ends once its last view is
   destroyed, but not at once: a view made in the same UI task joins it and never loads.
 - WebView tells a page that it is hidden when the whole app is, and not when only its view is.
-- If one runtime uses too much memory, the engine ends the process of all runtimes.
+- By the engine's code, one runtime that uses too much memory ends the process of all runtimes.
 
 ## Decision
 
@@ -31,25 +31,34 @@ WebView 145:
   bound to a store has a client with the same answer before it gets a Portal, and keeps it if it gets none.
 - **A lost engine ends every Portal, as `HOST_RUNTIME_FAILED`.** Each runtime listens for the end of its isolate, so
   an idle Portal ends too. The engine closes before anyone hears of it: `isClosed` is true for the first
-  listener, and a new engine can connect from there. Too much memory in one runtime counts as the loss of
-  the engine. Any other end of one isolate ends one Portal.
+  listener, and a new engine can connect from there. Any other end of one isolate ends one Portal.
+- **A mini app that used up its runtime's memory is named.** Its Portal ends as `HOST_MEMORY_EXCEEDED` and the others as
+  `HOST_RUNTIME_FAILED`. Without that the host would open the app again with all others and lose them all again.
 - **Nothing starts again by itself.** The library says what has ended. Whether to open the app again, how often, and what to
   show meanwhile is the host's decision (ADR 0002). A new Portal has a new runtime and starts from
   its first document. Only stored data is still there.
 - **`notifyLifecycle` also pauses the view.** The page hears `portal.lifecycle`, becomes `hidden`, and its timers slow
-  down to one per second. The document, its client and its pending calls go on, and answers still
+  down, at first to one per second. The document, its client and its pending calls go on, and answers still
   arrive (§4.9). Without this the page would believe that it is seen.
-- **Every step of the end is attempted, whatever is thrown.** This now covers checked exceptions too, which
+- **Every step of the end is attempted, whatever exception is thrown.** This now covers checked exceptions too, which
   Kotlin code of the host can throw without saying so.
 
 ## Consequences
 
-- The Portals next to a lost one end with it if they show the same app. Others go on.
+- The end of a page's process concerns one app. **The end of the engine concerns all, and any mini app can
+  bring it about**, without a scope and before the handshake, with texts that are large enough. This follows from the
+  code and was not tried on a device. It was so before, and nothing prevents it until T53 limits the texts and the
+  calls that wait. A limit for each isolate does not
+  help, because the engine then ends the process too. A runtime in a process of its own would, at the
+  price of ADR 0025's decision for one connection.
+- A page can also send so much that the host app itself runs out of memory. That is open until T53 as well.
 - The last calls of a lost page may or may not have been carried out. The page is not there to hear.
 - A host that wants to reopen a page that hangs must close all Portals of that app and open the new
   one in a later UI task. The library does not find out that a page hangs. A host can offer its
   user a way to close the Portal at any time, and needs one.
 - An app that fails again and again does so as often as the host opens it.
 - The host's own WebViews need their own answer to `onRenderProcessGone`. Moonpool sees only its own.
+- WebView can run its pages in the host's process on some old devices. Nothing here helps there. T59 has to check
+  `isMultiProcessEnabled` on the devices that it declares.
 - How important the system takes a hidden page's process to be is left at WebView's default. T53 measures it.
 - T47 does the same on iOS.

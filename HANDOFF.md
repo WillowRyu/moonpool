@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T45 complete (22/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; next T46, a lost renderer and the background on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T46 complete (23/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; next T47, the same on iOS. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,34 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-26 checkpoint — T46 lost processes and hidden Portals on Android verified
+
+The host app survives when the process of a mini app's pages or of the private runtimes ends. The Portals concerned end
+like any other, and the host can open the apps again at once. **This carries out SPEC §4.9 and §6.4 and touches §9.2**: a
+Portal whose process has ended is never used again. No SPEC rule changed. Design:
+[ADR 0051](docs/adr/0051-end-the-android-portals-of-a-lost-process.md).
+
+- `RENDERER_GONE` ends every Portal of one app, because its pages share a process. A WebView that is bound to a store
+  answers `onRenderProcessGone` also before it has a Portal.
+- When the engine's process ends, `MoonpoolHostEngine` closes first and then every Portal ends as `HOST_RUNTIME_FAILED`. The
+  one whose runtime used up its memory ends as `HOST_MEMORY_EXCEEDED`.
+- `notifyLifecycle` also pauses the WebView. A page that hangs is not noticed: the host needs a native way to close.
+
+Two collections on Android 17 / WebView 145 pass 412 checks. Everything that shares the code was collected again:
+T36 with 320, T38 with 3,139, T40 with 626, T42 with 390 and 2,718, T44 with 1,146. Two agents reviewed it
+([what they found](docs/android-process-loss-verification.md#defects-found-and-fixed)). No process was killed or made to
+crash for it: the maintainer had reported repeated crash dialogs. `WebViewRenderProcess.terminate()` and the engine's own
+code for a lost connection stand in for that. `feat/t46-android-process-loss` was merged into master by fast-forward and pushed.
+
+Open for the maintainer:
+
+- **Any mini app can end the Portals of all apps** by using up its runtime's memory, by the code even without a scope. It
+  was so before; now the host learns which app it was. T53 has to limit the size and the number of messages. The same
+  limits protect the host app's own memory. If untrusted mini apps are to run before T53, this has to come earlier.
+- ADR 0049, ADR 0050 and ADR 0051 are proposed.
+
+Next: T47, the same on iOS.
+
 ## 2026-12-26 checkpoint — T45 iOS navigation and closing, verified on the simulator
 
 A mini app on iOS can no longer leave its package either, and can ask to be closed. **This carries out SPEC §9.2 and
@@ -290,7 +318,7 @@ What the maintainer can still decide:
 - On iOS a guest can make WebKit ask the user for the camera, the microphone or the motion sensors without a
   scope, if the host app has the usage descriptions. Android's WebView refuses by itself. SPEC leaves runtime consent open.
 
-Next: T46. It needs care: the maintainer reported repeated crash dialogs, so crash controls are not run without a request.
+Next was T46, see the checkpoint above.
 
 ## 2026-12-26 checkpoint — T44 Android navigation and closing verified
 
@@ -346,7 +374,7 @@ The one point that was open for the maintainer:
   lists none under its UUID, which it derives from the app id. No test shows yet that such a
   store is empty on iOS; T45 has shown it.
 
-T46 has a further reason now: until it handles a lost renderer, a mini app can end the host app
+T46 had a further reason: until it handled a lost renderer, a mini app could end the host app
 and so cost another app its store of the first seconds. T42 still has no case of a cookie that
 two hosts share through its `Domain`. T43 has one, and the replay of C04 covers the rule on Android.
 

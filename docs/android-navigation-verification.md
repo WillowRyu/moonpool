@@ -116,7 +116,7 @@ with user info, a ticket for every response, or a shared client. The reports sho
   setting is checked, but no managed device was tried.
 - A `portal.close` with a reason that is too long for the port to Kotlin: 20 MiB, in which a Korean character
   takes six bytes. The page has its answer by then, and the host does not hear of the request.
-- A renderer that dies, and a Portal in the background (T46).
+- A renderer that dies, and a Portal in the background ([T46](android-process-loss-verification.md)).
 - Other WebView versions and physical devices. If one stops giving the header to the document, no
   document gets a bridge.
 
