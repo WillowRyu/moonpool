@@ -26,8 +26,9 @@ things are different there.
 
 - **What Android does, unless iOS forces a difference.** The kernel decides, and Swift
   starts the one method that it names. A call names no app. The check of the document and
-  the start of a provider or a request are one step under the fence that a replacement
-  takes too. The session of an app, its registered origins, the reset, the limits and the
+  the start of a provider are one step under the fence that a replacement takes too. A
+  request may have to wait for its turn, so it asks for its document once more just before
+  it is sent. The session of an app, its registered origins, the reset, the limits and the
   answers to every error are those of ADR 0046.
 - **A provider method returns a `Task` and is not `async`.** So its work has begun when it
   returns. A completion handler could be called twice or never, and a `Task` cannot.
@@ -38,7 +39,8 @@ things are different there.
 - **One connection for a request.** `URLSession` repeats nearly always on another one, and
   then it asks again whether to trust the server. The client says yes once, and once more
   only after a `401` whose question for a password it has answered with none. So no
-  `POST` is sent twice unless a service has refused the first one (ADR 0027).
+  `POST` is sent twice unless a service has refused the first one (ADR 0027). A service
+  that drops connections can still get a `GET` or `HEAD` more than once.
 - **Every request asks for an unpacked answer,** also if the mini app asks for something
   else. Nobody can count bytes before `URLSession` has unpacked them, and 421 bytes of
   Brotli become a gigabyte. Only `gzip` with a `Content-Length` of up to 2 MiB is taken

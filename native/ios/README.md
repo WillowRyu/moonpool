@@ -713,7 +713,7 @@ every call as they get it.
 | Case | Required evidence |
 | --- | --- |
 | IP01 | The build record of IG01, with the same rules, also covers this report. Every stage completed. |
-| IP02 | A manifest with an empty name, a version that is not SemVer or an unknown scope is refused as `manifestInvalid`, with no record, store or scheme handler. The adapter test does the same for every invalid manifest of the shared vectors. |
+| IP02 | A manifest with an empty name, a version that is not SemVer or an unknown scope is refused as `manifestInvalid`, with no record, store or scheme handler. The adapter test does the same for every invalid manifest of the shared vectors that is JSON. |
 | IP03 | The own script of an ordinary mini app reads the profile, stores a value, reads it back and deletes it. A user without a picture gives a profile without `avatarUrl`. |
 | IP04 | One request after the other, the vectors of T42 lead to exactly their host texts and exactly their provider calls, in this order. Only the platform's name differs. Each storage call names the registered app, and each call comes on the Portal runtime's own queue. |
 | IP05 | The vectors contain every error the kernel produces: `-32700`, `-32600`, `-32601`, `-32602`, `-32000`, `-32001`, `-32004` and `-32005`. A scope is denied if the manifest does not declare it and if the host does not grant it. No provider hears of a refused request. |
@@ -768,7 +768,10 @@ things by itself, though, and the next section lists what is left of that.
   fails, and the cookies of that answer do not count.
 - **Repeats.** `URLSession` sends a `GET` or `HEAD` again when the connection breaks.
   As for images, the client allows one connection for each request, and a second one
-  only after such a `401`.
+  only after such a `401`. Two repeats are left, both of a `GET` or `HEAD` whose service
+  drops the connection: over TLS 1.2, where the next connection resumes the first without
+  a question, and one more after a `401` whose connection stayed open. A request of
+  another method is sent twice only after a `401`, and never more often.
 - **Packed bodies.** `URLSession` unpacks `gzip`, `deflate` and Brotli before anybody
   can count the bytes, and some answers of a few hundred bytes take a gigabyte. So each
   request asks for an unpacked answer, also if the mini app asks for something else.
@@ -781,6 +784,8 @@ things by itself, though, and the next section lists what is left of that.
 - **Repeated fields.** They arrive joined with commas. `Content-Type`, `Date`,
   `Retry-After` and `Server` are left out if they have a comma that one value cannot
   have, and a `Location` that is there twice fails.
+- **No status line.** `URLSession` takes an answer without a valid one for the body of a
+  `200`, with all its fields, also `Set-Cookie`. It fails here, as on Android.
 - **URL.** Foundation escapes `[ ] { } | ^` and a backtick, which OkHttp leaves as they
   are in some places. A cookie's `Path` is compared with the escaped form.
 - **Own fields.** `URLSession` adds `Accept`, `Accept-Language` and a `User-Agent` with
@@ -790,9 +795,9 @@ things by itself, though, and the next section lists what is left of that.
 
 ### T43 service criteria
 
-The criteria were written before the implementation. Later C04 got a cookie for two
-hosts, C06 bodies of parts, bodies that break off, HTTP/2 and another proxy, and C08 the
-connections that are left. The steps, the mini apps and the service are those of
+The criteria were written before the implementation. Later C01 got the first request of a
+process, C04 a cookie for two hosts, C06 bodies of parts, bodies that break off, HTTP/2,
+another proxy and a redirect to a `file:` URL, and C08 the connections that are left. The steps, the mini apps and the service are those of
 [C01–C12 on Android](../android/README.md#t42-service-criteria).
 [`t43-services.json`](BridgeApp/t43-services.json) replaces the steps that iOS answers
 in another way, each with its reason, and adds cases that only iOS has. The results of
@@ -801,8 +806,8 @@ all other steps are the same.
 | Case | Required evidence on iOS |
 | --- | --- |
 | IP01 | The build record also covers these reports. Every stage completed. |
-| C01–C05 | As on Android. Fields with `only-if-cached` are not sent, and the request fails. The escaped characters arrive as the README says, and cookies follow the path that was sent. A cookie with a `Domain` reaches both hosts that share it, and no other. |
-| C06 | As on Android, except for a `407`, a body of parts and packed bodies whose length the header does not say: these fail. A body that breaks off after the header fails, and the cookies of that header count. The proxies of Android are left out, because iOS uses none for localhost. Another one asks for a password, as if the settings of the device named it: it gets none, and it cannot leave a cookie for the service. A `401` with `Basic`, `Digest` or `NTLM` is one answer to two requests. Both carry the same fields, among them the page's own `Authorization`, and only the cookies of the first answer are stored. With `Bearer`, or after a connection that breaks, one request arrives. An answer in a coding that is not taken ends at the service as soon as its header is there. Over HTTP/2 the answers are the same, and a request whose stream is reset arrives once. |
+| C01–C05 | As on Android. The first request of a process has to wait for the Public Suffix List, and if its document ends meanwhile, it is not sent. Fields with `only-if-cached` are not sent, and the request fails. The escaped characters arrive as the README says, and cookies follow the path that was sent. A cookie with a `Domain` reaches both hosts that share it, and no other. |
+| C06 | As on Android, except for a `407`, a redirect to a `file:` URL, a body of parts and packed bodies whose length the header does not say: these fail. A body that breaks off after the header fails, and the cookies of that header count. The proxies of Android are left out, because iOS uses none for localhost. Another one asks for a password, as if the settings of the device named it: it gets none, and it cannot leave a cookie for the service. A `401` with `Basic`, `Digest` or `NTLM` is one answer to two requests. Both carry the same fields, among them the page's own `Authorization`, and only the cookies of the first answer are stored. With `Bearer`, or after a connection that breaks, one request arrives. An answer in a coding that is not taken ends at the service as soon as its header is there. Over HTTP/2 the answers are the same, and a request whose stream is reset arrives once. |
 | C07–C08 | As on Android. A request that a reset has ended is not sent again after its `401`. When all requests have ended, no connection is left except that of a `101`. |
 | C09 | As on Android. T39 has the other paths (IL09–IL11). |
 | C10 | The host app has a cookie in `HTTPCookieStorage.shared`, a password for the service in `URLCredentialStorage.shared`, and a cookie in its own web view. `URLSession.shared` and that web view send them before and after all other cases. No request of a mini app carries any of them, also not after a `401`, and none of its cookies gets into the shared storage or the web view of a mini app. |
@@ -824,13 +829,16 @@ Limits, besides those of Android:
 - Over HTTP/2 a service can make `URLSession` repeat a request on the same connection by
   resetting its stream. A `POST` is repeated only if the service says that it has not
   processed it.
-- An answer with two different `Location` fields fails without its cookies.
+- An answer with two different `Location` fields and a redirect to a `file:` URL fail
+  without their cookies. `URLSession` ends such a request by itself and does not show the
+  header.
 - After a `101`, the request fails, but `URLSession` keeps the connection until the app
   ends. A service can open more of them with each request.
 - While a body is sent, `URLSession` notices progress only after each megabyte.
 - What the image client says about header fields, chunks, proxies with a password and
-  other code in the host app holds here too. T39 has the evidence for client certificates,
-  proxies, added protocols and HTTP/3, with the same settings.
+  other code in the host app holds here too, and so does what ADR 0042 says about a managed
+  device, which might answer `Negotiate` with a ticket. T39 has the evidence for client
+  certificates, proxies, added protocols and HTTP/3, with the same settings.
 
 ## Build, collect and verify T41 and T43
 
