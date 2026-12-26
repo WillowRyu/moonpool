@@ -69,6 +69,9 @@ class Portal internal constructor(
     internal val listener: PortalRetirementListener?,
     private val bridge: PortalBridge?,
 ) {
+    /** Set before the Portal loads anything. */
+    internal var guard: NavigationGuard? = null
+
     var isActive = true
         private set
 
@@ -94,6 +97,12 @@ class Portal internal constructor(
         check(Looper.myLooper() == Looper.getMainLooper()) { "Portal.fail runs on the UI thread" }
         if (isActive) gate.retire(listOf(this), refusal)
     }
+
+    /**
+     * SPEC §9.2: whether [ticket] is that of a main document which this Portal's loader has
+     * served. Each is good once: a [PortalBridge] admits no document without it.
+     */
+    fun redeem(ticket: String): Boolean = isActive && guard?.redeem(ticket) == true
 
     /** Installs the bridge. If that fails, this Portal ends before it has loaded anything. */
     internal fun connect(): Boolean = try {

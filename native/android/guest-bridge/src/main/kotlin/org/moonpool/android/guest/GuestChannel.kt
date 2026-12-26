@@ -69,7 +69,7 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
         /** Not from the admitted document, and not the start of a new one. */
         UNKNOWN_SENDER,
 
-        /** A new main document that the package loader did not serve. */
+        /** A new main document that the package loader did not serve: it has no ticket. */
         UNPACKAGED_DOCUMENT,
         HOST_ENDED,
 
@@ -131,17 +131,18 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
                 return Outcome.DELIVERED
             }
         }
-        if (text != STARTED || !started.add(sender)) return Outcome.UNKNOWN_SENDER
-        return admit(portal, sender)
+        if (!text.startsWith(STARTED) || !started.add(sender)) return Outcome.UNKNOWN_SENDER
+        return admit(portal, text.removePrefix(STARTED), sender)
     }
 
-    /** SPEC §5.2: whatever the new document is, the previous one has been replaced and ends first. */
-    private fun admit(portal: Portal, sender: JavaScriptReplyProxy): Outcome {
+    /**
+     * SPEC §5.2: whatever the new document is, the previous one has been replaced and ends first.
+     * SPEC §9.2: only one that the loader served gets a bridge. A document that a script made,
+     * with `javascript:` for example, has the app's origin too and can even have its URL.
+     */
+    private fun admit(portal: Portal, ticket: String, sender: JavaScriptReplyProxy): Outcome {
         document = null
-        // A `blob:` or `about:blank` document has the app's origin too, but not its URL.
-        // `WebView.getUrl` would already give the URL of a load that is still pending.
-        val committed = portal.webView.copyBackForwardList().currentItem?.url
-        if (committed?.startsWith(portal.identity.origin + "/") != true) {
+        if (!portal.redeem(ticket)) {
             host.endDocument()
             return Outcome.UNPACKAGED_DOCUMENT
         }
@@ -195,7 +196,7 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
 
         // Agreed with guest-adapter.js.
         private const val CHANNEL = "__moonpoolAndroidGuest"
-        private const val STARTED = "moonpool:document-started"
+        private const val STARTED = "moonpool:document-started:"
         private const val CLOSED = "moonpool:portal-closed"
     }
 }

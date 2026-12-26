@@ -34,8 +34,14 @@ internal class RecordingClient(loader: PackageLoader) : PortalWebViewClient(load
     val requests = JSONArray()
     val errors = JSONArray()
 
-    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
-        val answer = super.shouldInterceptRequest(view, request)
+    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse =
+        record(request, super.shouldInterceptRequest(view, request))
+
+    /** Without the library's guard, only the loader's own answer. */
+    fun unguarded(request: WebResourceRequest): WebResourceResponse =
+        record(request, loader.respond(request.method, request.url)?.toWebResourceResponse())
+
+    private fun record(request: WebResourceRequest, answer: WebResourceResponse?): WebResourceResponse {
         synchronized(requests) {
             requests.put(
                 JSONObject()
@@ -59,6 +65,22 @@ internal class RecordingClient(loader: PackageLoader) : PortalWebViewClient(load
                     .put("mainFrame", request.isForMainFrame),
             )
         }
+    }
+}
+
+/**
+ * For L06 to L11, where one page tries everything that the loader's policy forbids. In a Portal
+ * the first frame or form that leaves the app ends it (T44), so this view asks the loader itself.
+ */
+internal class UnguardedWebView(context: Context) : WebView(context) {
+    override fun setWebViewClient(client: WebViewClient) {
+        val recorder = client as? RecordingClient ?: return super.setWebViewClient(client)
+        super.setWebViewClient(object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = recorder.unguarded(request)
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) =
+                recorder.onReceivedError(view, request, error)
+        })
     }
 }
 

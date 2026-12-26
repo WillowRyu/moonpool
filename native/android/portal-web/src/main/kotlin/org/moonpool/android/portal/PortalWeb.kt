@@ -9,7 +9,9 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.Profile
+import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.CharBuffer
@@ -80,12 +82,20 @@ interface PortalBridge {
 
 /**
  * Answers every request for a Moonpool origin from the Portal's [loader]
- * (SPEC §8.3 and §8.5). Hosts may subclass it to observe requests; an override must
- * keep the loader's answer for every request the loader handles.
+ * (SPEC §8.3 and §8.5) and keeps the WebView on the app's own documents (§9.2). Each
+ * Portal has a client of its own, for as long as its WebView lives. Hosts may subclass it
+ * to observe requests; an override must ask this method and keep every answer it gives.
  */
 open class PortalWebViewClient(val loader: PackageLoader) : WebViewClient() {
+    /** Set before the client gets its WebView. */
+    @Volatile
+    internal var guard: NavigationGuard? = null
+
+    final override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+        guard?.cancels(request) ?: true
+
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-        loader.respond(request.method, request.url)?.toWebResourceResponse()
+        checkNotNull(guard) { "PortalWeb.open installs this client" }.answer(request)
 }
 
 /**
@@ -99,12 +109,15 @@ open class PortalWebViewClient(val loader: PackageLoader) : WebViewClient() {
  *
  * @param cookies may wrap the store's cookie operations, for tests; it never
  *   sees the Profile or its cookie manager.
+ * @param links opens the links that the user taps and that lead out of a mini app.
+ *   Without it they end the Portal.
  * @param listener hears of each Portal admitted here that ends without
  *   [Portal.close], also when another instance's admission was refused.
  */
 class PortalWeb(
     private val registry: PortalRegistry,
     private val cookies: (StoreCookies) -> StoreCookies = { it },
+    private val links: ExternalLinks? = null,
     private val listener: PortalRetirementListener? = null,
 ) {
     /**
@@ -184,7 +197,8 @@ class PortalWeb(
      */
     // The registry refuses UNSUPPORTED without MULTI_PROFILE before the Profile calls.
     // JavaScript is the mini app's runtime; the policy and loader bound what it reaches.
-    @SuppressLint("RequiresFeature", "SetJavaScriptEnabled")
+    // The switch of the back/forward cache is experimental in androidx.webkit 1.14.
+    @SuppressLint("RequiresFeature", "SetJavaScriptEnabled", "UnsafeOptInUsageError")
     fun open(
         webView: WebView,
         app: InspectedPackage,
@@ -211,9 +225,26 @@ class PortalWeb(
             domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = false
+            // SPEC §9.2: a new window would be a navigation of this one, and the guard is asked.
+            setSupportMultipleWindows(false)
+            javaScriptCanOpenWindowsAutomatically = false
+            // Otherwise WebView opens the addresses that a device's administrator lists in other apps,
+            // without a tap and without asking the guard.
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.ENTERPRISE_AUTHENTICATION_APP_LINK_POLICY)) {
+                WebSettingsCompat.setEnterpriseAuthenticationAppLinkPolicyEnabled(this, false)
+            }
+            // SPEC §5.2: a document from this cache comes back without a start that could be admitted.
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
+                WebSettingsCompat.setBackForwardCacheEnabled(this, false)
+            }
         }
-        webView.webViewClient = client(loader)
         val portal = Portal(identity, webView, app.entryUrl, loader, created, gate, listener, bridge)
+        val guard = NavigationGuard(portal, links)
+        portal.guard = guard
+        webView.webViewClient = client(loader).also {
+            check(it.guard == null) { "a client serves one Portal" }
+            it.guard = guard
+        }
         if (!portal.connect()) return PortalOpening.Refused(Refusal.BRIDGE_UNSUPPORTED)
         webView.loadUrl(app.entryUrl)
         gate.live.add(portal)

@@ -293,7 +293,7 @@ internal class LoaderActivity : ScenarioActivity() {
             return result
         }
 
-        /** L06–L11, L13: Portals A and B in real WebViews bound to their own Profiles. */
+        /** L06–L11, L13: A and B in real WebViews bound to their own Profiles, under the loader's policy alone. */
         @SuppressLint("RequiresFeature") // Read only after PortalWeb.open has bound a Profile.
         private fun portals(): JSONObject {
             val result = JSONObject()
@@ -305,7 +305,7 @@ internal class LoaderActivity : ScenarioActivity() {
             for ((name, root) in apps) prepare(web, MiniAppRegistration("com.example.loader.$name", root))
             val opened = onUi {
                 apps.entries.associate { (name, root) ->
-                    val webView = WebView(this@LoaderActivity)
+                    val webView = UnguardedWebView(this@LoaderActivity)
                     attach(webView)
                     var recorder: RecordingClient? = null
                     cookies = null

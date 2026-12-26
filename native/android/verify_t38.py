@@ -51,7 +51,8 @@ def profile(app_id):
 
 def policy(app_id):
     o = origin(app_id)
-    return f"frame-src {o}; worker-src 'none'; object-src 'none'; connect-src {o}; form-action {o}"
+    return (f"frame-src {o}; object-src {o}; form-action {o}; report-uri {o}/.moonpool/navigation, "
+            f"worker-src 'none'; object-src 'none'; connect-src {o}")
 
 
 def file_sha(path):
@@ -451,7 +452,11 @@ def page(report, label, run):
     for kind in ['objectData', 'objectBlob', 'embedData', 'embedBlob']:
         require(frames[kind] is None, f'{label} L09 {kind} document never ran')
     objects = sorted(v['blocked'] for v in violations if v['directive'] == 'object-src' and v['disposition'] == 'enforce')
-    require(objects == ['blob', 'blob', 'data', 'data'], label + ' L09 object-src refused all four embedded documents')
+    require(objects == ['blob'] * 4 + ['data'] * 4, label + ' L09 both policies refused all four embedded documents')
+    # What a Portal does with these is T44's: here nothing guards the page.
+    reports = [r for r in a['requests'] if r['url'] == f'{oa}/.moonpool/navigation']
+    require(reports and all((r['method'], r['status'], r['mainFrame']) == ('POST', 405, False) for r in reports),
+            label + ' L09 WebView reports what the first policy refused to the loader')
     require(any(u.startswith('data:text/html,') for u in blocked_loads)
             and any(u.startswith(f'blob:{oa}/') for u in blocked_loads), label + ' L09 data: and blob: blocked')
     for url in [f'{REMOTE}/frame.html', f'{ob}/index.html']:

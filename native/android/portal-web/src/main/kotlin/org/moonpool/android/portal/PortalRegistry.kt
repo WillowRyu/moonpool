@@ -44,6 +44,9 @@ enum class Refusal(val retiresStore: Boolean = false) {
     /** The Portal's private host runtime did not start, or it ended while the Portal was live. */
     HOST_RUNTIME_FAILED,
 
+    /** SPEC §9.2: the mini app tried to leave its own origin, or to show something else in a frame or by a form. */
+    NAVIGATION_FORBIDDEN,
+
     /** This WebView has no named Profiles, or cannot empty one (SPEC §8.2). */
     UNSUPPORTED,
 

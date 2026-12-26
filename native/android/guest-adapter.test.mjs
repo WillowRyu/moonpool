@@ -10,16 +10,22 @@ const clientSource = await read('../../native-runtime/dist/client/client.js');
 const startScript = `(() => {\n${clientSource}\n${adapterSource}\n})();`;
 
 const CHANNEL = '__moonpoolAndroidGuest';
-const HELLO = 'moonpool:document-started';
+const TICKET = '3f2a';
+const HELLO = `moonpool:document-started:${TICKET}`;
 const CLOSED = 'moonpool:portal-closed';
+const SERVED = [{ name: 'moonpool', description: TICKET }];
 
 /**
  * One document at the app's origin. WebView injects the channel object before
  * any script runs. `host` plays the native side: what the document posted, and
- * a post to its reply object.
+ * a post to its reply object. `timings` are the server timings of its response.
  */
-function openDocument({ subframe = false, injected = true } = {}) {
-  const window = vm.createContext({ setTimeout, clearTimeout, queueMicrotask });
+function openDocument({ subframe = false, injected = true, timings = SERVED } = {}) {
+  const performance = {
+    getEntriesByType: (type) =>
+      type === 'navigation' && timings !== null ? [{ serverTiming: timings }] : [],
+  };
+  const window = vm.createContext({ setTimeout, clearTimeout, queueMicrotask, performance });
   window.window = window;
   window.top = subframe ? {} : window;
   const channel = {
@@ -74,11 +80,19 @@ test('G03: page code finds the API and neither the channel nor the bundle', () =
   assert.equal(CHANNEL in window, false);
   assert.equal('MoonpoolNativeClient' in window, false);
   const added = Object.getOwnPropertyNames(window).filter((name) => !before.includes(name));
-  assert.deepEqual(added.sort(), ['clearTimeout', 'moonpool', 'queueMicrotask']);
+  assert.deepEqual(added.sort(), ['clearTimeout', 'moonpool', 'performance', 'queueMicrotask']);
   assert.deepEqual(Object.keys(window.moonpool), ['connect']);
   assert.equal(Object.isFrozen(window.moonpool), true);
   // Before the host answers, the document has said only that it started.
   assert.deepEqual(posted, [HELLO]);
+});
+
+test('N07: a document says which response it was made from, or that it has none', () => {
+  const other = { name: 'other', description: 'x' };
+  assert.deepEqual(openDocument({ timings: [other, ...SERVED] }).posted, [HELLO]);
+  for (const timings of [[], [other], null]) {
+    assert.deepEqual(openDocument({ timings }).posted, ['moonpool:document-started:']);
+  }
 });
 
 test('G07: a subframe loses the channel and gets no API', () => {

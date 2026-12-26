@@ -30,9 +30,11 @@ class LoaderResponse internal constructor(
 ) {
     val reasonPhrase: String get() = REASONS.getValue(status)
 
-    fun toWebResourceResponse(): WebResourceResponse {
+    fun toWebResourceResponse(): WebResourceResponse = toWebResourceResponse(emptyMap())
+
+    internal fun toWebResourceResponse(more: Map<String, String>): WebResourceResponse {
         val encoding = if (mimeType in TEXT_TYPES) "utf-8" else null
-        return WebResourceResponse(mimeType, encoding, status, reasonPhrase, headers, body)
+        return WebResourceResponse(mimeType, encoding, status, reasonPhrase, headers + more, body)
     }
 
     private companion object {
@@ -81,12 +83,22 @@ class PackageLoader(
     }
 
     /**
-     * SPEC §8.4 and §8.6: the enforcing policy sent with every local response.
-     * Frames, connections and form targets are limited to the app's exact origin,
-     * and no worker may start.
+     * Where WebView reports a frame, embedded page or form that [policy] stopped because it
+     * leads out of the app (SPEC §9.2). A Portal ends when a report arrives. A page
+     * that posts here itself only ends its own Portal.
      */
-    val policy: String = "frame-src ${identity.origin}; worker-src 'none'; object-src 'none'; " +
-        "connect-src ${identity.origin}; form-action ${identity.origin}"
+    internal val violationUrl = "${identity.origin}/.moonpool/navigation"
+
+    /**
+     * SPEC §8.4 and §8.6: the two enforcing policies sent with every local response.
+     * A document must meet both. The first limits frames, embedded pages and form
+     * targets to the app's exact origin and has breaches reported. The second refuses
+     * every worker, every embedded page and connections to other origins, and
+     * reports nothing: none of these would leave the app.
+     */
+    val policy: String = "frame-src ${identity.origin}; object-src ${identity.origin}; " +
+        "form-action ${identity.origin}; report-uri $violationUrl, " +
+        "worker-src 'none'; object-src 'none'; connect-src ${identity.origin}"
 
     private val headers = mapOf(
         "Content-Security-Policy" to policy,
@@ -100,11 +112,8 @@ class PackageLoader(
      */
     fun respond(method: String, url: Uri): LoaderResponse? {
         val host = url.host?.lowercase(Locale.ROOT) ?: return null
-        // A trailing dot names the same DNS name, so it never escapes to the network either.
-        if (!host.trimEnd('.').endsWith(".invalid")) return null
-        val exactOrigin = url.scheme?.lowercase(Locale.ROOT) == "https" && host == identity.host &&
-            (url.port == -1 || url.port == 443) && url.encodedUserInfo == null
-        if (!exactOrigin) return failure(403)
+        if (!isReserved(host)) return null
+        if (!serves(url)) return failure(403)
         images.route(url.encodedPath)?.let { route ->
             if (method != "GET") return failure(405)
             return try {
@@ -140,6 +149,11 @@ class PackageLoader(
         return LoaderResponse(200, mimeType, headers, stream)
     }
 
+    /** Whether [url] is at the app's exact origin (SPEC §9.2). It may still name nothing. */
+    internal fun serves(url: Uri): Boolean = url.scheme?.lowercase(Locale.ROOT) == "https" &&
+        url.host?.lowercase(Locale.ROOT) == identity.host &&
+        (url.port == -1 || url.port == 443) && url.encodedUserInfo == null
+
     /** Whether [path], relative to the package root and unencoded, is a registered remote image. */
     internal fun isRemoteImage(path: String): Boolean = path in images.paths
 
@@ -174,7 +188,7 @@ class PackageLoader(
         return Resolution.File(root + "/" + segments.joinToString("/"))
     }
 
-    private fun failure(status: Int) = LoaderResponse(status, "text/plain", headers, empty())
+    internal fun failure(status: Int) = LoaderResponse(status, "text/plain", headers, empty())
 
     companion object {
         /**
@@ -185,6 +199,12 @@ class PackageLoader(
          * guarantee changes. Rule 1 did not empty the store.
          */
         const val STORE_RULE = "worker-src-none/2"
+
+        /**
+         * Whether [host], in lower case, can only name an app of Moonpool. A trailing dot
+         * names the same DNS name, so it never escapes to the network either.
+         */
+        internal fun isReserved(host: String): Boolean = host.trimEnd('.').endsWith(".invalid")
 
         private fun empty(): InputStream = ByteArrayInputStream(ByteArray(0))
 

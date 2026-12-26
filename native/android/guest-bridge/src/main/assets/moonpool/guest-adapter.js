@@ -5,8 +5,9 @@
 (() => {
   const CHANNEL = '__moonpoolAndroidGuest';
   // Fixed texts agreed with GuestChannel.kt. Neither is JSON, so neither can be
-  // taken for an RPC frame. They are compared, never parsed.
-  const HELLO = 'moonpool:document-started';
+  // taken for an RPC frame. They are compared, never parsed. The first one is
+  // followed by the document's ticket.
+  const HELLO = 'moonpool:document-started:';
   const CLOSED = 'moonpool:portal-closed';
 
   // WebView also injects the channel into same-origin subframes. The host drops
@@ -49,5 +50,9 @@
     /** Resolves to this document's one client, after the host has admitted the document. */
     connect: () => bridge.client,
   });
-  channel.postMessage(HELLO);
+  // SPEC §9.2: the loader gives each document that it serves a ticket, in a header of
+  // the response. A document that a script made has none, and the host does not admit it.
+  const [navigation] = performance.getEntriesByType('navigation');
+  const served = navigation?.serverTiming.find(({ name }) => name === 'moonpool');
+  channel.postMessage(HELLO + (served?.description ?? ''));
 })();
