@@ -22,6 +22,9 @@ final class ChannelScenarios {
         let portal: Portal
         let page: Page
 
+        /// Nil where the library's own guard is in place.
+        var unguarded: Unguarded?
+
         init(_ host: RecordingHost, _ channel: GuestChannel, _ relay: Relay?, _ handler: WatchingHandler, _ portal: Portal) {
             self.host = host
             self.channel = channel
@@ -64,9 +67,10 @@ final class ChannelScenarios {
     }
 
     /// Opens `app` and waits for its first document. `wrap` may stand around the bridge.
-    /// WebKit calls the channel directly unless the Portal is `relayed`.
+    /// WebKit calls the channel directly unless the Portal is `relayed`. Only an `unguarded`
+    /// page can leave its package.
     private func open(
-        _ app: String, relayed: Bool = false, wrap: (any PortalBridge) -> any PortalBridge = { $0 }
+        _ app: String, relayed: Bool = false, unguarded: Bool = false, wrap: (any PortalBridge) -> any PortalBridge = { $0 }
     ) async throws -> Recorded {
         let host = RecordingHost()
         let channel = GuestChannel(host: host, startScript: startScript)
@@ -79,6 +83,7 @@ final class ChannelScenarios {
         stage.add(portal)
         let recorded = Recorded(host, channel, relay, handler, portal)
         try await recorded.page.next()
+        if unguarded { recorded.unguarded = Unguarded(portal, relay ?? channel) }
         return recorded
     }
 
@@ -98,7 +103,7 @@ final class ChannelScenarios {
             """
         var result: Section = [:]
         // The bridge is installed; nothing has been loaded yet.
-        let portal = try await open(appA) { bridge in
+        let portal = try await open(appA, unguarded: true) { bridge in
             Observed(bridge, onInstall: { webView in
                 webView.callAsyncJavaScript("\(look) return seen;", in: nil, in: .page) { outcome in
                     result["initial"] = (try? outcome.get()) ?? "no answer"
@@ -213,23 +218,21 @@ final class ChannelScenarios {
         _ = portal.offer(request, open)
         result["unexpected"] = ["start": portal.offer(start), "then": offerEach(), "open request": open.values]
         // Now it has reported one. A refused message changes nothing about that.
-        let entry = portal.portal.entryURL
-        portal.channel.documentDidCommit(entry)
+        portal.channel.documentDidCommit(.served)
         var starts = offers(start)
         starts["unchanged"] = portal.offer(start)
         result["start"] = starts
         result["replaced"] = ["text": portal.offer(text), "request": portal.offer(request)]
         let next = ((starts["unchanged"] as? Section)?["answers"] as? [[String]])?.first?.last ?? "no key"
         result["admitted"] = portal.offer(with("\(next)probe"))
-        // SPEC §8.3: only the loader serves a URL below the app's origin.
-        let origin = portal.portal.identity.origin
-        var urls: Section = [:]
-        for url in ["blob:\(origin)/0", "about:blank", origin, "\(origin)x/index.html", "moonpool://\(appB)/index.html", "https://\(host)/", "none"] {
-            portal.channel.documentDidCommit(url == "none" ? nil : URL(string: url))
-            urls[url] = portal.offer(start)
+        // SPEC §9.2: only a document that the loader has served. A script has made one of this Portal before.
+        var documents: Section = [:]
+        for (name, document) in [("failure", MainDocument.failure), ("restored", .restored)] {
+            portal.channel.documentDidCommit(document)
+            documents[name] = portal.offer(start)
         }
-        result["urls"] = urls
-        portal.channel.documentDidCommit(URL(string: "\(origin)/second.html?a#b"))
+        result["documents"] = documents
+        portal.channel.documentDidCommit(.served)
         result["again"] = portal.offer(start)
         portal.close()
         result["ended"] = offerEach()
@@ -283,7 +286,7 @@ final class ChannelScenarios {
     /// IG09: main documents that the loader did not serve.
     func unpackaged() async throws -> Section {
         var result: Section = [:]
-        let portal = try await open(appA)
+        let portal = try await open(appA, unguarded: true)
         let page = portal.page, entry = portal.portal.entryURL
         let toEntry = "location.href = '\(entry.absoluteString)'"
         for (url, code) in [("blob:", toBlob), ("about:blank", "location.href = 'about:blank'")] {
@@ -329,7 +332,7 @@ final class ChannelScenarios {
         _ = try await wait(for: "the next request") { portal.channel.counts[.asked] == 2 ? true : nil }
         portal.channel.send("with the request", to: "1")
         portal.channel.send("not asked for", to: "1")
-        portal.channel.documentDidCommit(portal.portal.entryURL)
+        portal.channel.documentDidCommit(.served)
         portal.channel.send("late", to: "1")
         let result: Section = [
             "log": try await portal.page.log(2), "page": try await portal.page.refused(), "calls": portal.host.calls, "counts": portal.channel.report,
@@ -470,7 +473,7 @@ final class ChannelScenarios {
 
     /// Goes to `path` and leaves it with `code`, until messages of the document there come late.
     private func swapped(_ path: String, _ code: String) async throws -> Section {
-        let portal = try await open(appA, relayed: true)
+        let portal = try await open(appA, relayed: true, unguarded: true)
         guard let relay = portal.relay else { throw ScenarioFailure(detail: "no relay") }
         var rounds: [Section] = []
         var firsts: [Int] = []

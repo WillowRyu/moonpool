@@ -32,6 +32,7 @@ open class PortalSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     private let loader: PackageLoader
+    private var onViolation: (() -> Void)?
     private var waiting: [Request] = []
     private var running: [ObjectIdentifier: Request] = [:]
 
@@ -39,15 +40,31 @@ open class PortalSchemeHandler: NSObject, WKURLSchemeHandler {
     private var busy: [Kind: Int] = [:]
     private var isEnded = false
 
+    /// The last main document that the loader had no file for. A frame or a request with the
+    /// main document's own URL counts as well, so a page can mislead this about its next
+    /// document. It gains nothing: a document without a file holds no code.
+    private var failure: URL?
+
     public init(loader: PackageLoader) {
         self.loader = loader
         super.init()
     }
 
+    /// SPEC §9.2: `onViolation` ends the Portal that this handler serves from now on.
+    func serve(onViolation: @escaping () -> Void) {
+        precondition(self.onViolation == nil, "a handler serves one Portal")
+        self.onViolation = onViolation
+    }
+
+    /// Whether the loader had a file for the main document that WebKit asks about. WebKit
+    /// itself keeps the status of an answer only for HTTP.
+    func hasServed(_ response: URLResponse) -> Bool { response.url != failure }
+
     open func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
-        guard !isEnded else { return urlSchemeTask.didFailWithError(URLError(.cancelled)) }
         // Text that cannot be read is no registered origin, so the loader refuses it.
         let url = urlSchemeTask.request.url.flatMap(PackageLoader.text(of:)) ?? ""
+        if url == loader.violationURL, urlSchemeTask.request.httpMethod == "POST" { onViolation?() }
+        guard !isEnded else { return urlSchemeTask.didFailWithError(URLError(.cancelled)) }
         let kind = loader.isRemoteImage(url) ? Kind.image : .file
         guard kind == .file || waiting.count(where: { $0.kind == .image }) < Self.waitingImages else {
             return urlSchemeTask.didFailWithError(URLError(.resourceUnavailable))
@@ -87,6 +104,7 @@ open class PortalSchemeHandler: NSObject, WKURLSchemeHandler {
             url: url, statusCode: response.status, httpVersion: "HTTP/1.1", headerFields: response.headers
         ) else { return URLError(.badURL) }
         guard !Task.isCancelled else { return nil }
+        if url == task.request.mainDocumentURL { failure = response.status == 200 ? nil : url }
         task.didReceive(head)
         guard let body = response.body else { return nil }
         do {

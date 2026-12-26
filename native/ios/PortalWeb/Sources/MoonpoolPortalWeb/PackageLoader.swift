@@ -32,9 +32,17 @@ public final class PackageLoader: Sendable {
 
     public let identity: MiniAppIdentity
 
-    /// SPEC §8.4 and §8.6: the enforcing policy sent with every response. Frames,
-    /// connections and form targets are limited to the app's exact origin, and no
-    /// worker may start.
+    /// Where WebKit reports a frame, embedded page or form that `policy` stopped because it
+    /// leads out of the app (SPEC §9.2). A Portal ends when a report arrives. A page that
+    /// posts here itself only ends its own Portal. A frame with a `srcdoc` document reports
+    /// nothing to a relative address.
+    let violationURL: String
+
+    /// SPEC §8.4 and §8.6: the two enforcing policies sent with every response. A document
+    /// must meet both. The first limits frames, embedded pages and form targets to the
+    /// app's exact origin and has breaches reported. The second refuses every worker,
+    /// every embedded page and connections to other origins, and reports nothing: none of
+    /// these would leave the app.
     public let policy: String
 
     private let root: PackageRoot
@@ -51,7 +59,9 @@ public final class PackageLoader: Sendable {
         self.identity = identity
         self.root = root
         let own = identity.origin
-        policy = "frame-src \(own); worker-src 'none'; object-src 'none'; connect-src \(own); form-action \(own)"
+        violationURL = "\(own)/.moonpool/navigation"
+        policy = "frame-src \(own); object-src \(own); form-action \(own); report-uri \(violationURL), "
+            + "worker-src 'none'; object-src 'none'; connect-src \(own)"
     }
 
     /// Why a request gets no file.
@@ -82,6 +92,9 @@ public final class PackageLoader: Sendable {
             return failure(502, error)
         }
     }
+
+    /// Whether `url` is at the app's exact origin (SPEC §9.2). It may still name nothing.
+    func serves(_ url: String) -> Bool { (try? path(of: url)) != nil }
 
     /// Whether `url` is the exact URL of a registered remote image, whatever its query.
     func isRemoteImage(_ url: String) -> Bool {

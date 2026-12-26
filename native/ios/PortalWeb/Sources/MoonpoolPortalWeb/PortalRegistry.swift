@@ -31,6 +31,9 @@ public enum Refusal: Error {
     /// The Portal's private host runtime did not start, or it ended while the Portal was live.
     case hostRuntimeFailed
 
+    /// SPEC §9.2: the mini app tried to open a document outside its package.
+    case navigationForbidden
+
     /// The app's store exists, but no record says how it came to be.
     case unverifiedStore
 

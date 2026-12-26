@@ -58,6 +58,7 @@ func registration(
 let toMade = "location.href = \"javascript:'<!doctype html><title>Made by script</title>'\""
 
 /// Replaces a page with a main document that has the app's origin and that the loader did not serve.
+/// The library's guard ends the Portal for it (T45), so this needs an `Unguarded` one.
 let toBlob = "location.href = URL.createObjectURL(new Blob(['<!doctype html><title>blob</title>'], { type: 'text/html' }))"
 
 extension Portal {
@@ -101,16 +102,52 @@ final class WatchingHandler: PortalSchemeHandler {
 /// The library's handler, except that it puts the test script in front of the library's own.
 @MainActor
 func hooked(_ loader: PackageLoader) -> WatchingHandler {
-    WatchingHandler(loader: loader) { webView in
-        let controller = webView.configuration.userContentController
-        // WebKit's list changes with every script that is added, so the loop needs its own.
-        let scripts = controller.userScripts.map { $0 }
-        controller.removeAllUserScripts()
-        let hook = try! file("t41-hook.js")
+    WatchingHandler(loader: loader) { hook($0, "t41-hook.js") }
+}
+
+/// Puts these test scripts in front of the library's own.
+@MainActor
+func hook(_ webView: WKWebView, _ names: String...) {
+    let controller = webView.configuration.userContentController
+    // WebKit's list changes with every script that is added, so the loop needs its own.
+    let scripts = controller.userScripts.map { $0 }
+    controller.removeAllUserScripts()
+    for name in names {
         controller.addUserScript(
-            WKUserScript(source: hook, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page)
+            WKUserScript(source: try! file(name), injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page)
         )
-        scripts.forEach(controller.addUserScript)
+    }
+    scripts.forEach(controller.addUserScript)
+}
+
+/// Stands in for the library's guard and lets a page go anywhere. So the bridge meets documents that
+/// the loader did not serve, as if the guard had missed them.
+@MainActor
+final class Unguarded: NSObject, WKNavigationDelegate {
+    private let bridge: any PortalBridge
+    private let origin: String
+    private var isLoaded = false
+
+    /// The caller keeps the result, because the WebView does not.
+    init(_ portal: Portal, _ bridge: any PortalBridge) {
+        self.bridge = bridge
+        origin = portal.identity.origin
+        super.init()
+        portal.webView.navigationDelegate = self
+    }
+
+    func webView(
+        _ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
+        decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void
+    ) {
+        if response.isForMainFrame { isLoaded = true }
+        decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        let isOwn = webView.url?.absoluteString.hasPrefix("\(origin)/") == true
+        bridge.documentDidCommit(isOwn ? isLoaded ? .served : .restored : .failure)
+        isLoaded = false
     }
 }
 
@@ -274,8 +311,8 @@ final class Relay: NSObject, PortalBridge, WKScriptMessageHandlerWithReply {
         controller.addScriptMessageHandler(self, contentWorld: .page, name: Self.name)
     }
 
-    func documentDidCommit(_ url: URL?) {
-        channel.documentDidCommit(url)
+    func documentDidCommit(_ document: MainDocument) {
+        channel.documentDidCommit(document)
         phases.append(Phase(event: "commit", generation: channel.generation))
     }
 
@@ -320,7 +357,7 @@ final class Observed: PortalBridge {
         onInstall(webView)
     }
 
-    func documentDidCommit(_ url: URL?) { bridge.documentDidCommit(url) }
+    func documentDidCommit(_ document: MainDocument) { bridge.documentDidCommit(document) }
 
     func retire() {
         onRetire()

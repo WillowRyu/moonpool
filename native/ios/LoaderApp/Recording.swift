@@ -120,6 +120,10 @@ final class RecordingTask: NSObject, @MainActor WKURLSchemeTask {
 
 /// The library's scheme handler with every task recorded. With `removesPolicy`
 /// it is the control of IL09 and IL10: the same answers without the policy.
+///
+/// One page of IL06 to IL11 tries everything that the policy forbids, but in a Portal
+/// the first frame or form that leaves the app ends it (T45). So the Portal does not
+/// hear of WebKit's reports here, and `PageWatcher` takes the place of its guard.
 @MainActor
 final class RecordingHandler: PortalSchemeHandler {
     private let log: RequestLog
@@ -135,6 +139,9 @@ final class RecordingHandler: PortalSchemeHandler {
 
     override func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
         let task = RecordingTask(urlSchemeTask, log: log, removesPolicy: removesPolicy)
+        guard task.request.url?.path() != "/.moonpool/navigation" else {
+            return task.didFailWithError(URLError(.cancelled))
+        }
         tasks.setObject(task, forKey: urlSchemeTask)
         super.webView(webView, start: task)
     }

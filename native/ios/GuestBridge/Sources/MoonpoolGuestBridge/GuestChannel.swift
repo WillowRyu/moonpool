@@ -114,8 +114,12 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
     private weak var webView: WKWebView?
     private var document: Document?
 
-    /// Whether WebKit has reported a package document that has not said it started.
+    /// The main document that WebKit reported last, and whether it may still say that it started.
+    private var shown = MainDocument.failure
     private var isExpectingDocument = false
+
+    /// A script made a main document. If the page cache gives one back, it can be that one.
+    private var hasMadeDocument = false
 
     public private(set) var counts: [Outcome: Int] = [:]
 
@@ -139,16 +143,10 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
     }
 
     /// SPEC §5.2: whatever the new document is, the previous one has been replaced and ends.
-    public func documentDidCommit(_ url: URL?) {
+    public func documentDidCommit(_ document: MainDocument) {
         endDocument()
-        isExpectingDocument = isPackaged(url)
-    }
-
-    /// SPEC §8.3: only the package loader serves a URL below the app's origin. A `blob:`
-    /// document has that origin too, but another URL unless the app's code gave it one (T45).
-    private func isPackaged(_ url: URL?) -> Bool {
-        guard let portal, let text = url.flatMap(PackageLoader.text(of:)) else { return false }
-        return text.utf8.starts(with: "\(portal.identity.origin)/".utf8)
+        shown = document
+        isExpectingDocument = document == .served || document == .restored && !hasMadeDocument
     }
 
     private func endDocument() {
@@ -196,12 +194,13 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         return .delivered
     }
 
-    /// Admits one document for each that WebKit has reported. It does not report all of
-    /// them, for example not that of a `javascript:` URL. So after any other start text
-    /// the admitted document may be gone, and it ends as well.
+    /// SPEC §9.2: admits one document for each that the loader has served. WebKit does not
+    /// report the result of a `javascript:` URL. So after any other start text the admitted
+    /// document may be gone, and it ends as well.
     private func start(_ answer: Answer) -> Outcome {
         guard isExpectingDocument else {
             endDocument()
+            if shown != .failure { hasMadeDocument = true }
             return .unexpectedStart
         }
         isExpectingDocument = false

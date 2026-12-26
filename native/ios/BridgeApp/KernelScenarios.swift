@@ -185,6 +185,8 @@ final class KernelScenarios: PortalScenarios {
     /// IG09: the kernel has no document while the WebView shows one that the loader did not serve.
     func outside() async throws -> Section {
         let portal = try await connected(appA)
+        let unguarded = Unguarded(portal.bridged.portal, channel(of: portal.bridged.portal))
+        defer { withExtendedLifetime(unguarded) {} }
         var result: Section = ["before": try await portal.page.run(initialize)]
         _ = try await portal.page.run(callWhenLeaving)
         try await portal.page.leave(toBlob)
@@ -212,7 +214,7 @@ final class KernelScenarios: PortalScenarios {
             portal.bridged.notifyLifecycle(.paused)
             let deadline = ContinuousClock.now + .seconds(5)
             while runtime.counters.hostTexts == count, ContinuousClock.now < deadline { usleep(1000) }
-            channel.documentDidCommit(portal.bridged.portal.entryURL)
+            channel.documentDidCommit(.served)
             return runtime.counters.hostTexts == count + 1
         }
         let result: Section = [

@@ -65,7 +65,8 @@ def store_id(app_id):
 
 def policy(app_id):
     o = origin(app_id)
-    return f"frame-src {o}; worker-src 'none'; object-src 'none'; connect-src {o}; form-action {o}"
+    return (f"frame-src {o}; object-src {o}; form-action {o}; report-uri {o}/.moonpool/navigation, "
+            f"worker-src 'none'; object-src 'none'; connect-src {o}")
 
 
 def headers(app_id, media_type):
@@ -267,7 +268,10 @@ def pages(report, label, run):
         + [('GET', f'{oa}/{path}', 200) for path in ['control.png', 'frame.html'] + 4 * ['child.html']])
     unguarded = expected + Counter([('GET', f'{oa}/worker.js', 200), ('GET', f'{oa}/shared.js', 200),
                                     ('GET', f'{ob}/index.html', 403)])
-    for name, portal, requests in [('A', a, expected), ('B', b, Counter([('GET', f'{ob}/index.html', 200)])),
+    # WebKit reports the four frames, the four embedded pages and the form of every path (IL09, IL10).
+    # What a Portal does with a report is T45's: this page has to go on.
+    reports = Counter({('POST', f'{oa}/.moonpool/navigation', None): 4 + 4 + len(PATHS)})
+    for name, portal, requests in [('A', a, expected + reports), ('B', b, Counter([('GET', f'{ob}/index.html', 200)])),
                                    ('second A', again, opening), ('control', control, unguarded)]:
         require(Counter((r['method'], r['url'], r['status']) for r in portal['requests']) == requests,
                 f'{label} IL08 {name} exact requests and answers')
@@ -313,8 +317,8 @@ def pages(report, label, run):
 
     own_socket = ('connect-src', f'ws://{A}/socket')
     require(reported(page['violations']) == Counter(
-        [('frame-src', blocked) for blocked in ['data', 'blob', remote, ob]] + 2 * [('object-src', 'data')]
-        + 2 * [('object-src', 'blob')] + [('worker-src', f'{oa}/worker.js'), ('worker-src', f'{oa}/shared.js')]
+        [('frame-src', blocked) for blocked in ['data', 'blob', remote, ob]] + 4 * [('object-src', 'data')]
+        + 4 * [('object-src', 'blob')] + [('worker-src', f'{oa}/worker.js'), ('worker-src', f'{oa}/shared.js')]
         + [('connect-src', 'file'), own_socket] + refusals('main')), label + ' IL09 IL10 exact refusals of the main document')
     require(open_page['violations'] == [] and open_page['ownWebSocket'] == 'created',
             label + ' IL10 the control has no policy')

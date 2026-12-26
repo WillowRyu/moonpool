@@ -45,21 +45,28 @@ public struct InspectedPackage: Sendable {
 public final class PortalWeb {
     private let registry: PortalRegistry
     private let cookies: (any StoreCookies) -> any StoreCookies
+    private let links: ExternalLinks?
     private let onRetire: (Portal, Refusal) -> Void
 
     /// - Parameters:
     ///   - cookies: may wrap the gate's operations on a store, for tests.
-    ///   - onRetire: hears of each Portal opened here that ended because an opening
-    ///     of the same app, here or elsewhere, found its store unsafe, or because its
-    ///     own host side failed. Each Portal keeps this closure, so it must not hold a
-    ///     Portal or what owns one: a Portal that the host lets go of would live on.
+    ///   - links: opens the links that the user taps and that lead out of a mini app.
+    ///     Without it they end the Portal.
+    ///   - onRetire: hears of each Portal opened here that ended because its mini app
+    ///     tried to leave its package, because an opening of the same app, here or
+    ///     elsewhere, found its store unsafe, or because its own host side failed.
+    ///
+    /// Each Portal keeps `links` and `onRetire`, so they must not hold a Portal or what
+    /// owns one: a Portal that the host lets go of would live on.
     public init(
         registry: PortalRegistry = PortalRegistry(),
         cookies: @escaping (any StoreCookies) -> any StoreCookies = { $0 },
+        links: ExternalLinks? = nil,
         onRetire: @escaping (Portal, Refusal) -> Void = { _, _ in }
     ) {
         self.registry = registry
         self.cookies = cookies
+        self.links = links
         self.onRetire = onRetire
     }
 
@@ -97,8 +104,9 @@ public final class PortalWeb {
     ///
     /// - Parameters:
     ///   - bridge: connects the guest with its host. It serves this Portal only.
-    ///   - handler: may make a subclass, to observe requests. It must neither
-    ///     keep the WebView that it is given nor use it to reach the app's store.
+    ///   - handler: may make a subclass, to observe requests. It serves this Portal only,
+    ///     and must neither keep the WebView that it is given nor use it to reach the
+    ///     app's store.
     public func open(
         _ app: InspectedPackage,
         bridge: (any PortalBridge)? = nil,
@@ -122,7 +130,9 @@ public final class PortalWeb {
 
             if let refusal = await gate.refusal(cookies(WebKitCookies(store: store))) { throw refusal }
             guard !Task.isCancelled else { throw .cancelled }
-            return Portal(app, created: created, webView: webView, handler: handler, bridge: bridge, onRetire: onRetire)
+            return Portal(
+                app, created: created, webView: webView, handler: handler, bridge: bridge, links: links, onRetire: onRetire
+            )
         }
     }
 

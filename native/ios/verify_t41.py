@@ -239,12 +239,11 @@ def sender(report, label):
             label + ' IG06 a start without a new document ends the admitted one, and nobody is admitted')
     require(section['replaced'] == {'text': unknown, 'request': unknown}, label + ' IG06 IG08 nothing from the replaced document')
     require(section['admitted'] == accepted['text'] | {'texts': ['probe from 2']}, label + ' IG06 the new key opens its generation')
-    urls = [f'blob:{origin(A)}/0', 'about:blank', origin(A), f'{origin(A)}x/index.html', f'{origin(B)}/index.html', f'https://{A}/', 'none']
-    require(section['urls'] == dict.fromkeys(urls, unexpected),
-            label + ' IG06 IG09 a document whose URL is not below the origin does not start')
+    require(section['documents'] == dict.fromkeys(['failure', 'restored'], unexpected),
+            label + ' IG06 IG09 a document that the loader did not serve does not start, and one from the page cache may be such')
     key = admission(section['again'], label + ' IG06 IG09')[1]
     require(section['again'] == accepted['start'] | {'answers': [['3', key]], 'calls': ['admit 3']},
-            label + ' IG06 IG09 one with any other file, query and fragment of the package does')
+            label + ' IG06 IG09 one that the loader has served does')
     require(section['ended'] == dict.fromkeys(['text', 'request', 'start'], dropped('PORTAL_ENDED')),
             label + ' IG06 IG13 nothing after the end of the Portal')
     for name in ['other', 'twin']:
