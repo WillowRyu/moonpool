@@ -68,6 +68,8 @@ generation ends with `didCommit`, before the new document can say anything.
   keep telling the bridge of every commit. It must also stop `javascript:` URLs,
   which WebKit runs without asking the delegate, and `blob:` documents. Such a
   document can take a package URL and come back with it from the page cache.
+  *Since T45:* it is met (ADR 0050). `javascript:` still runs, and the guard, not the URL, says
+  which document may have a bridge.
 - **The origin check leans on WebKit.** WebKit reports the origin of the document
   that is in the sender's frame by then. According to its source, WebKit in iOS 26.4
   refuses a sender whose own origin differs, and earlier versions do not. T45 keeps
@@ -85,7 +87,7 @@ generation ends with `didCommit`, before the new document can say anything.
 - An ending Portal drops the host texts that its document has not asked for. T43
   must hand over the answer to `portal.close` before it ends the Portal (§4.9), and
   compare the document again where a provider call enters Swift (§5.2).
-  *Since T43:* `portal.close` moved to T45 (ADR 0047).
+  *Since T43:* `portal.close` moved to T45 (ADR 0047), which does this (ADR 0050).
 - Neither the number and size of messages nor the texts that wait for a request are
   limited (T53). The end of a web process is T47.
 

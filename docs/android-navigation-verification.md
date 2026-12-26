@@ -106,7 +106,7 @@ with user info, a ticket for every response, or a shared client. The reports sho
 
 ## Not established
 
-- The same on iOS (T45).
+- The same on iOS, which is [T45](ios-navigation-verification.md).
 - `mailto:` and `tel:` links, which end the Portal like any other way out. A host may want to open
   them, and SPEC §9.2 speaks only of the system browser.
 - What the system browser does with a link. The tests stand in for the host's answer.

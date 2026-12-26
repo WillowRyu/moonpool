@@ -9,7 +9,7 @@ Code and criteria: [native/ios](../native/ios/README.md#t43-providers).
 
 A mini app on iOS now gets the same things done by its host as on
 [Android](android-provider-verification.md), with the same requests and the same answers.
-SPEC §9.2 still waits for T45, so only the reference app may use the bridge.
+[T45](ios-navigation-verification.md) added the guards of SPEC §9.2 later.
 
 ## What was built
 
@@ -75,7 +75,7 @@ The [reviews](ios-service-verification.md#reviews) read this part too.
 
 - Storage that outlives the process, its quotas and its failures (T48, T49). The sample
   keeps everything in memory.
-- Navigation containment and `portal.close`, which still answers `-32001` (T45).
+- Navigation containment and `portal.close`, which came with [T45](ios-navigation-verification.md).
 - A provider that blocks or traps. The interface forbids both, and nothing enforces that.
   Swift cannot catch a trap, so it ends the host app.
 - Limits on the size and number of messages and stored values (T53). Unlike Android's

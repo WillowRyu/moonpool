@@ -28,23 +28,29 @@ gives a host other means than WebView. 154 ways to leave or to stay were measure
 - **One guard is both delegates of the WebView**, and the package's policy reports to it, in the two parts of ADR
   0049. A forbidden navigation is cancelled first. Then the Portal ends alone, as `navigationForbidden`: inactive
   first, then its bridge and its WebView (ADR 0041). A new window of the package is a navigation of this WebView.
-- **The guard says where a document comes from.** The loader has just served it, the page cache gave it back, or the
-  loader had no file for it. The bridge admits the first kind. It admits the second only until a script has made a
-  main document in this Portal, because the page cache could give back that one. Nothing in the document has to prove
-  anything, so there is no ticket as on Android. This replaces the look at the URL (ADR 0044).
-- **The library notices taps itself.** With `ExternalLinks` it listens in a script world of its own, which page code
-  cannot reach, for events that WebKit marks as trusted. A tap is good for one navigation within five
-  seconds and for its own document. The rest is as on Android: `http` and `https`, from the main frame, without
+- **The guard says where a document comes from.** The loader has just served it, the page cache gave it back, the
+  loader had no file for it, or a script made it. The bridge admits the first two kinds. WebKit says nothing of the
+  last, so a script of the library's own runs first in every main document and announces it. One announcement
+  belongs to each document that WebKit has loaded. Any other is that of a made document, and from then on the page
+  cache could give back that one, so its documents have no bridge any more in this Portal. The script runs in the page's
+  script world, because WebKit runs the worlds in any order and it has to come before the bridge's script. A page can
+  announce itself again and only loses its bridge. It cannot keep back an announcement. This replaces the look at the
+  URL (ADR 0044).
+- **The library notices taps itself.** With `ExternalLinks` it listens in a script world that page code cannot reach.
+  Before iOS 26.5 a page can make up a click that WebKit marks as trusted. So an event counts only while WebKit takes the user to be active, and a
+  click soon after another event is no tap of its own. A tap is good for one navigation within five
+  seconds and for its own document. The rest is as on Android: `http` and `https`, for the main frame, without
   user info, and the host is called after WebKit has its answer.
 - **A form is no link.** WebKit tells the two apart, so the sentence of §9.2 about forms is not needed here. After a
   tap, a `GET` form that leads out ends the Portal.
-- **Link previews are off.** A long press on a link selects nothing and shows nothing, as in Android's WebView.
+- **Link previews are off.** A long press on a link then selects its text, as anywhere in a page, and opens nothing.
 - **`portal.close` waits for its answer to be taken.** Host texts wait until the document asks for them (ADR 0044), and
   the end of the Portal drops those that wait. So the host's handler runs once the document has taken every text up to the
   answer, or after one second if the page is too busy. The Portal that asked is passed to it. If its document has
   ended by then, nobody is called (§5.2).
 - **A new store is empty** (§8.2). The library makes a store only for an identifier that WebKit does not list, and WebKit
   lists each one whose folder exists. So there is no folder that could hold earlier data. No second look is needed.
+- **The guard outlives the Portal.** It stays with the WebView, in case something else still holds that.
 
 ## What the end of a Portal promises
 
@@ -60,7 +66,8 @@ other. No public call ends such a page, and waiting for it would slow down every
 - The handler of `portal.close` can come up to a second after the answer was given, if the page does not take it.
 - A Portal in which a script has made a main document gives no bridge to pages from the page cache any more. A page that
   the loader serves again gets one. Mini apps have no reason to do this.
-- A host that keeps `ExternalLinks` waiting keeps the Portal's object, not its page.
+- While a host's `ExternalLinks` has not returned, its Portal lives on until it is closed. Letting go of it is not enough.
+- With a keyboard or VoiceOver, a second link within ten seconds in the same document ends the Portal.
 - The host cannot put a navigation or UI delegate of its own on the WebView. A guest's `alert()` and its requests for the
   camera therefore get WebKit's answers for a host without a delegate.
 - If a later WebKit asks no question where it asks one today, the policy still stops frames and forms, and a document

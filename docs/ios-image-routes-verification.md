@@ -170,7 +170,7 @@ Two tests of the tests followed the corrections:
   them. 20,000 requests for a package file of 64 KiB took 1.1 GB in two seconds.
   `WKURLSchemeTask` does not say when WebKit has passed on what it got.
 - The guest bridge (T41), the providers (T43) and navigation containment (§9.2,
-  T45).
+  [T45](ios-navigation-verification.md)).
 - Physical devices and other iOS versions. Two collections on an iOS 27.0
   simulator, which are not retained, passed every check of part 3. Those of part 2
   differed in [two points](ios-store-gate-verification.md#not-established).

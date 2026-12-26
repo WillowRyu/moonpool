@@ -9,8 +9,7 @@ The manifest check and the providers of the host app have
 
 A mini app on iOS can now sign in to its service and use it, with the calls that it uses
 on [Android](android-service-verification.md). A host app only registers the approved
-origins and grants the scopes. SPEC §9.2 still waits for T45, so only the reference app may
-use the bridge.
+origins and grants the scopes. [T45](ios-navigation-verification.md) added the guards of SPEC §9.2 later.
 
 ## What was built
 
@@ -187,7 +186,7 @@ Every defect was planted alone in a copy of the code.
   leaves open, and on memory as a whole (T53).
 - A proxy that the device's settings name, and services on the internet with public
   certificates. The test gives the proxy to the session itself.
-- Navigation containment (T45), and a web process that ends (T47).
+- A web process that ends (T47). Navigation containment came with [T45](ios-navigation-verification.md).
 - Libraries that send requests by themselves.
 - Other iOS versions and physical devices.
 

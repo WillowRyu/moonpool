@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T44 complete (21/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; next T45, the same on iOS, whose iOS 27 check needs an iPhone. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T44 complete (21/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator on `feat/t45-ios-navigation`, not merged: the check on an iPhone is open, ADR 0050 proposed; next T46, a lost renderer and the background on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,41 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-26 checkpoint — T45 iOS navigation and closing, verified on the simulator
+
+A mini app on iOS can no longer leave its package either, and can ask to be closed. **This carries out SPEC §9.2 and
+§6.2 and touches §9.** No SPEC rule changed. Design:
+[ADR 0050](docs/adr/0050-end-an-ios-portal-that-tries-to-leave.md). With it the iOS library has the guards that §9.1
+and §9.2 ask for before a guest loads, and both reference apps have what the M2 gate asks for.
+
+- `NavigationGuard` is both delegates of the WebView. WebKit asks it before every navigation of the main frame, and the
+  package's policy reports frames and forms to it, as on Android.
+- WebKit does not say that a script made a document. So each main document announces itself, and one that WebKit
+  did not report gets no bridge. Nor does any page from the page cache after it.
+- WebKit does not say whether the user tapped. With `links` the library listens for taps itself, in a script world of
+  its own.
+- The host hears of `portal.close` once the page has taken its answer, or after a second.
+- ADR 0050 says what the end of a Portal promises: no screen, no bridge, no provider. It does not promise that the
+  page's script has stopped, because iOS 26.5.2 to 27.2 have a bug there.
+
+Two collections on iOS 26.4.1 pass 1,486 checks. Everything that shares the code was collected again: T37 with 331, T39 with
+5,569, T41 with 823, T43 with 207 and 3,329. Two agents reviewed it
+([what they found](docs/ios-navigation-verification.md#defects-found-and-fixed)).
+
+**Not finished:** the iOS 27 check on an iPhone, in the foreground and in the background. Asked on 2026-12-26 whether to
+begin on the simulator and to do this before T45 ends, the maintainer answered "시뮬레이터에서 먼저 시작하자". The app and its
+script are in [the probe](experiments/native-ended-page-probe/README.md#on-an-iphone). They need a connected iPhone and the
+maintainer's yes to the signing, which can register the app's id and the iPhone in the developer account. The branch
+`feat/t45-ios-navigation` is pushed and is merged after that.
+
+What the maintainer can still decide:
+
+- ADR 0049 and ADR 0050 are proposed. `mailto:` and `tel:` links end the Portal on both platforms.
+- On iOS a guest can make WebKit ask the user for the camera, the microphone or the motion sensors without a
+  scope, if the host app has the usage descriptions. Android's WebView refuses by itself. SPEC leaves runtime consent open.
+
+Next: T46. It needs care: the maintainer reported repeated crash dialogs, so crash controls are not run without a request.
+
 ## 2026-12-26 checkpoint — T44 Android navigation and closing verified
 
 A mini app on Android can no longer leave its package: the Portal that tries is ended, alone. It can ask to be
@@ -279,8 +314,7 @@ again: T36 with 320, T38 with 3,139, T40 with 620, T42 with 384 and 2,712. Two a
 What the maintainer can still decide (ADR 0049): `mailto:` and `tel:` links end the Portal, because §9.2 speaks only of
 the system browser.
 
-Next: T45, the same on iOS. It has to refuse a `blob:` document, show that a new store is empty, and finish
-the iOS 27 check, for which the maintainer provides an iPhone.
+Next was T45, see the checkpoint above.
 
 ## 2026-12-26 checkpoint — a lost first store on Android
 
@@ -309,7 +343,7 @@ The one point that was open for the maintainer:
   asked on 2026-12-26, the maintainer answered "추가하자", and §8.2 has the sentence. The
   Android library empties a new store already. The iOS library makes a store only while WebKit
   lists none under its UUID, which it derives from the app id. No test shows yet that such a
-  store is empty on iOS; T45 has to.
+  store is empty on iOS; T45 has shown it.
 
 T46 has a further reason now: until it handles a lost renderer, a mini app can end the host app
 and so cost another app its store of the first seconds. T42 still has no case of a cookie that
@@ -526,7 +560,7 @@ The runtime of iOS 27.3 and the simulator "Moonpool iOS 27.3" stay on that Mac f
 Open for the maintainer:
 
 - Measure on an iPhone, in the foreground and in the background.
-- T45: what the end of a Portal promises, on the affected versions and during the second.
+- T45: what the end of a Portal promises, on the affected versions and during the second (ADR 0050 proposes it).
   The report proposes to promise that the script has stopped only where WebKit ends the
   process, and to state the second as a limit. T48: how a host deletes an app's data for
   sure. T60: whether the affected versions are supported at all.
@@ -567,7 +601,7 @@ in the adapters fail one.
 
 Open for the maintainer:
 
-- **SPEC §9.2 is not met before T45.** Nothing stops a forbidden navigation yet, so
+- **SPEC §9.2 is not met before T45** (it is since then). Nothing stops a forbidden navigation yet, so
   only the reference app may use the bridge. T45 takes over the navigation delegate
   and must keep reporting every commit to the bridge.
 - **Nothing validates the whole manifest yet, on either platform.** Before the guest
@@ -586,7 +620,7 @@ Open for the maintainer:
   versions do not. T45 and the minimum version (T60) have to consider it.
 - T43 has to hand over the answer to `portal.close` before it ends the Portal, and to
   compare the document again where a provider call enters Swift.
-- Before T45: the iOS 27 check of the plan stays open. Its simulator part is done (2026-12-24).
+- Before T45: the iOS 27 check of the plan stays open. Its simulator part is done (2026-12-24), for the rest see T45.
 - Nothing limits the size or the number of messages (T53).
 
 T37, T39 and T41 build with the same functions now, and these look for the product

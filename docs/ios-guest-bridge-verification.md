@@ -11,8 +11,7 @@ Code and criteria: [native/ios](../native/ios/README.md#t41-guest-bridge).
 
 A mini app's page and the shared kernel now exchange real messages on iOS too, and
 the page finds the same `window.moonpool` as on Android. The bridge does not
-contain navigation yet, so it does not meet SPEC §9.2 before T45, and only the
-reference app may use it.
+contain navigation by itself. SPEC §9.2 is met since [T45](ios-navigation-verification.md).
 
 ## What was built
 
@@ -153,8 +152,8 @@ Two tests of the tests followed:
   `manifestVersion`, `id`, `entry` and `protocolVersion`. An unknown permission scope,
   for example, is not refused yet. T43 has to run the kernel's parser, which the
   shared host bundle contains since [T42](android-provider-verification.md).
-- Navigation containment (§9.2, T45). A forbidden navigation is not stopped. So a
-  `blob:` document that took a package URL, as described above, can get a generation.
+- Navigation containment (§9.2). Since [T45](ios-navigation-verification.md) a forbidden navigation ends
+  the Portal, so no `blob:` document can take the place of a page any more.
 - Provider calls (T43). Text that the runtime already has when its document ends is
   dropped before it is evaluated, but the one that is being evaluated is not. T43 has
   to compare the document again where a call enters Swift.

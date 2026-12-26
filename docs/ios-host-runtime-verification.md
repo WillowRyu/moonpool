@@ -117,7 +117,7 @@ becomes a Swift string (SPEC §4.8).
   T43 must check the native phase before any provider call (SPEC §5.2, ADR
   0036).
 - Guest transport and sender checks (T41), loader and scheme handler (T39),
-  providers (T43) and navigation containment (T45).
+  providers (T43) and navigation containment ([T45](ios-navigation-verification.md)).
 - Physical devices, other iOS versions, memory pressure and resource limits
   (T53).
 

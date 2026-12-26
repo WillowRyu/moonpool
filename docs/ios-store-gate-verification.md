@@ -145,7 +145,7 @@ Two tests of the tests followed the corrections:
 - The end of a page that calls `window.stop()` all the time while something other
   than its Portal holds the WebView. Only the release of the WebView ends it.
 - The guest bridge (T41), the providers (T43) and navigation containment (§9.2,
-  T45).
+  [T45](ios-navigation-verification.md)).
 - Physical devices and other iOS versions. Part 3 ran the same app on an iOS 27.0
   simulator, without retained reports. Two things differed. When the network
   process died during the check, WebKit still named the cookie, so the app was

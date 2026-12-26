@@ -854,7 +854,8 @@ ends alone, as `navigationForbidden`
 
 - **`links`** may take its time. The mini app goes on meanwhile, and `false` ends its Portal. Show the address in an
   `SFSafariViewController`. `UIApplication.open` can start any app that has claimed it, also the host itself with a
-  link that the mini app wrote.
+  link that the mini app wrote. A page can wait up to five seconds after a tap, so look whether the Portal is still on
+  screen. While `links` has not returned, only `close()` ends the Portal: letting go of it does not.
 - **The close handler** runs once the page has taken the answer, or after one second if the page is too busy.
   The host then calls `portal.close()`, at once or later.
 - **A document that a script made** (`javascript:`) and the empty page for a missing file have no bridge.
@@ -865,10 +866,12 @@ ends alone, as `navigationForbidden`
 
 - **Forms.** WebKit tells a form from a link. One that leads out ends the Portal, also after a tap and with `GET`.
 - **Taps.** WebKit does not say whether a navigation follows a tap. With `links` the library listens for
-  taps in a script world of its own. A page can neither reach it nor make up a tap.
+  taps in a script world of its own, which a page cannot reach. Before iOS 26.5 a page can make up a click that WebKit
+  marks as trusted, so WebKit must also take the user to be active.
 - **Long press.** WebKit would show the page behind a link in a Safari view of the host app. Link previews are off.
-- **Page cache.** It can give back a document that a script made, and WebKit does not say so. After such a
-  document no page from the cache has a bridge in this Portal. One that is loaded again has.
+- **Documents made by scripts.** WebKit does not report them, so each main document announces itself before any page code
+  runs. A page that does this once more loses its bridge. The page cache can give back a made one. After such a document no page from the cache has a bridge in this
+  Portal. One that is loaded again has.
 - **The end of a page.** When a Portal has ended, its page is off the screen and cannot reach the host. A script that
   does not return can go on for a second on iOS 27.3, and on 26.5.2 to 27.2 until the host app ends
   ([measurements](../../docs/ios-ended-page-verification.md)).
@@ -886,11 +889,11 @@ touch events.
 | IN02 | The main document tries to leave: by the same means, with another scheme, port, host or user, to another mini app, to `blob:`, `data:`, `about:` or an app, out of a frame, or with a form. Each ends its Portal once: inactive before its WebView goes, and nothing was asked for elsewhere. |
 | IN03 | A frame, an embedded page and a form in or out of a frame do the same, also in a sandboxed frame without scripts. |
 | IN04 | A fragment, `pushState`, frames of the package, empty and `srcdoc` frames, a remote image, one of another mini app (403), a refused `fetch` or worker, and what WebKit itself refuses change nothing. The page did each of them, its document is the same one and has its host. The remote image is the control: the other site hears of it. |
-| IN05 | With `links`, a tapped link, a new window and a move out of a frame are handed over once, after WebKit has its answer. The document and its pending call go on. If the host refuses, at once or later, the Portal ends. A second address after the same tap ends it too. Without a tap, with one that is too old, was in an earlier document or was made up by the page, for another scheme or one with user info, for a frame or a form, the host is not asked and the Portal ends. A Portal that has closed meanwhile hands nothing over. A long press shows nothing; with WebKit's link previews it would. |
-| IN06 | When a Portal ends with calls under way and others still waiting, no provider is called and no answer is sent afterwards. A new Portal of the app has a new runtime, starts from its first document and finds the stored data. |
-| IN07 | A `javascript:` document gets no generation, although it has the URL of the page. The next page does. When the page cache gives the made document back it gets none either. Without such a document a page from the cache has its host. |
+| IN05 | With `links`, a tapped link, a new window and a move out of a frame are handed over once, after WebKit has its answer. The document and its pending call go on. If the host refuses, at once or later, the Portal ends. A second address after the same tap ends it too. Each of two taps is good for one address. Without a tap, with one that is too old, was in an earlier document or was made up by the page, also with a label, for another scheme or one with user info, for a frame or a form, the host is not asked and the Portal ends. A Portal that has closed meanwhile hands nothing over. A long press opens nothing; with WebKit's link previews it would. |
+| IN06 | When a Portal ends with calls under way and others still waiting, no provider is called and no answer is sent afterwards. A new Portal of the app has a new runtime, starts from its first document and finds the stored data. If something still holds the WebView, it goes nowhere. |
+| IN07 | A `javascript:` document gets no generation, although it has the URL of the page. The next page does. When the page cache gives the made document back it gets none either. Nor does one that a page made which had no host itself, which has a `moonpool` of its own, or which the page cache had given back without its listeners. A page that says it is new has no host any more, and its frames cannot say so. A made document that tries to leave ends its Portal. Without such a document a page from the cache has its host. |
 | IN08 | A missing page and a `POST` to the app show an empty page without a bridge. The Portal stays, and the host can load the app again. |
-| IN09 | `portal.close` is refused before the handshake (`-32005`), with bad parameters (`-32602`) and without a handler (`-32001`). Otherwise the host gets it once, with its reason, after the page has taken the answer. A page that is too busy to take it delays the host by about a second, and each request waits for its own answer. A host that closes at once hears nothing of the page's other requests. A late dismissal closes the Portal that asked and not a newer one of the same app. A request whose document or Portal has ended is dropped. |
+| IN09 | `portal.close` is refused before the handshake (`-32005`), with bad parameters (`-32602`) and without a handler (`-32001`). Otherwise the host gets it once, with its reason, after the page has taken the answer. A page that is too busy to take it delays the host by about a second, for each request anew. A host that closes at once hears nothing of the page's other requests, and the page has its answer. A late dismissal closes the Portal that asked and not a newer one of the same app. A request whose document or Portal has ended is dropped. |
 | IN10 | A foreign page that the host itself loads, from an address, a text or data, ends the Portal and is not asked for elsewhere. So does one that has passed the first question. A Portal without a bridge is guarded in the same way. Scripts cannot open windows. |
 | IN11 | The build record, the packaged files and the device, as in IG01. |
 | IN12 | A new store holds nothing: neither one for an app that was never opened, nor one that is made again after its removal. The store in between keeps its data. |

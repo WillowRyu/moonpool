@@ -126,7 +126,8 @@ went unnoticed until a check was added.
 - Cookie admission (§8.2.2) and the eligibility of a reopened store (§8.4):
   [part 2](ios-store-gate-verification.md). Registered image routes (§8.5):
   [part 3](ios-image-routes-verification.md).
-- The guest bridge (T41), navigation containment (§9.2, T45) and the providers
+- The guest bridge (T41), navigation containment (§9.2,
+  [T45](ios-navigation-verification.md)) and the providers
   (T43). Full manifest validation before the load is a T43 requirement.
 - Remote images, scripts and other subresources load through the WebView,
   because SPEC §8.6 names only the five connection APIs and forms.
