@@ -75,6 +75,9 @@ internal class NavigationGuard(private val portal: Portal, private val links: Ex
         if (!opened) portal.fail(Refusal.NAVIGATION_FORBIDDEN)
     }
 
+    /** UI thread. The process that ran the page has ended. */
+    fun rendererGone() = portal.fail(Refusal.RENDERER_GONE)
+
     /** Any thread but the UI thread. Null leaves the request to the network, which no document may come from. */
     fun answer(request: WebResourceRequest): WebResourceResponse? {
         val own = loader.serves(request.url)

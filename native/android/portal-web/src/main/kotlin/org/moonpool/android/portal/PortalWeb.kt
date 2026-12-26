@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.os.Looper
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -96,6 +97,20 @@ open class PortalWebViewClient(val loader: PackageLoader) : WebViewClient() {
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
         checkNotNull(guard) { "PortalWeb.open installs this client" }.answer(request)
+
+    /**
+     * Ends the Portal, whose page is gone. WebView asks each view that the lost process
+     * served, and ends the host app unless all of them answer true.
+     */
+    final override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        guard?.rendererGone()
+        return true
+    }
+}
+
+/** Until a Portal has the WebView, or its owner has destroyed it: a lost process must not end the host app. */
+private object UnopenedClient : WebViewClient() {
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail) = true
 }
 
 /**
@@ -216,6 +231,7 @@ class PortalWeb(
 
         // SPEC §8.2: select the app's Profile before the WebView is used.
         WebViewCompat.setProfile(webView, identity.profileName)
+        webView.webViewClient = UnopenedClient
         val profile = WebViewCompat.getProfile(webView)
         if (profile.name != identity.profileName) return PortalOpening.Refused(Refusal.PROFILE_NOT_APPLIED)
         gate.admit({ cookies(ProfileCookies(profile)) }, webView)?.let { return refuse(gate, it) }

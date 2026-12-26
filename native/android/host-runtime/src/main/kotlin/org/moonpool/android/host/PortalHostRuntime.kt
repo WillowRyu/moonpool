@@ -3,8 +3,11 @@ package org.moonpool.android.host
 import android.annotation.SuppressLint
 import androidx.javascriptengine.IsolateStartupParameters
 import androidx.javascriptengine.JavaScriptIsolate
+import androidx.javascriptengine.MemoryLimitExceededException
 import androidx.javascriptengine.Message
 import androidx.javascriptengine.MessagePort
+import androidx.javascriptengine.SandboxDeadException
+import androidx.javascriptengine.TerminationInfo
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executor
@@ -62,6 +65,8 @@ class PortalHostRuntime internal constructor(
     private val scripts: HostScripts,
     private val listener: PortalHostListener,
     private val onRetired: (PortalHostRuntime) -> Unit,
+    /** The process of all runtimes has ended. May be called more than once. */
+    private val onSandboxDead: () -> Unit,
 ) {
     enum class Phase { LOADING, LOADED, CONFIGURING, CONFIGURED, RETIRED }
 
@@ -87,6 +92,12 @@ class PortalHostRuntime internal constructor(
         OUTBOUND_FAILED,
         LISTENER_FAILED,
         ENGINE_CLOSED,
+
+        /** The engine ended this isolate and gave no reason that concerns the others. */
+        ISOLATE_TERMINATED,
+
+        /** The process of the engine has ended, and with it every runtime. */
+        ENGINE_LOST,
     }
 
     /**
@@ -204,7 +215,17 @@ class PortalHostRuntime internal constructor(
     )
 
     /** A05: evaluate the adapter, then the bundle, then the load check. */
-    internal fun start() = executor.execute {
+    internal fun start() {
+        // Otherwise a runtime with nothing to do would not notice.
+        isolate.addOnTerminatedCallback(executor) { info ->
+            // The engine ends its whole process when one isolate has used too much memory.
+            if (info.status in PROCESS_ENDS) onSandboxDead()
+            retire(RetireCause.ISOLATE_TERMINATED)
+        }
+        executor.execute(::load)
+    }
+
+    private fun load() {
         evaluate(scripts.adapter, RetireCause.LOAD_FAILED) {
             evaluate(scripts.bundle, RetireCause.LOAD_FAILED) {
                 evaluate(call("loadCheck"), RetireCause.LOAD_FAILED) { report ->
@@ -406,6 +427,9 @@ class PortalHostRuntime internal constructor(
     fun retire() = retire(RetireCause.REQUESTED)
 
     internal fun retire(cause: RetireCause, error: Throwable? = null) {
+        // The engine closes first, so that whoever hears of this end can connect a new one. A failed
+        // evaluation can bring the news before the isolate's own callback does.
+        if (error is SandboxDeadException || error is MemoryLimitExceededException) onSandboxDead()
         synchronized(fence) {
             if (phaseRef.getAndSet(Phase.RETIRED) == Phase.RETIRED) return
             document = null
@@ -613,6 +637,7 @@ class PortalHostRuntime internal constructor(
     }
 
     private companion object {
+        val PROCESS_ENDS = setOf(TerminationInfo.STATUS_SANDBOX_DEAD, TerminationInfo.STATUS_MEMORY_LIMIT_EXCEEDED)
         const val PORT_NAME = "moonpool.host.outbound"
         const val PROTOCOL_VERSION = "0.2"
 

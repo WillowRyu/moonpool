@@ -99,6 +99,18 @@ class Portal internal constructor(
     }
 
     /**
+     * Whether anybody can see this Portal. A hidden page goes on and keeps its calls, but it knows
+     * that it is hidden, and WebView slows its timers and stops its animations. WebView finds out by
+     * itself only when the whole app is hidden, or the view is detached. Call on the UI thread;
+     * after the end it does nothing.
+     */
+    fun setShown(shown: Boolean) {
+        check(Looper.myLooper() == Looper.getMainLooper()) { "Portal.setShown runs on the UI thread" }
+        if (!isActive) return
+        if (shown) webView.onResume() else webView.onPause()
+    }
+
+    /**
      * SPEC §9.2: whether [ticket] is that of a main document which this Portal's loader has
      * served. Each is good once: a [PortalBridge] admits no document without it.
      */
@@ -200,7 +212,7 @@ internal class StoreGate private constructor() {
 private inline fun attempt(step: () -> Unit) {
     try {
         step()
-    } catch (ignored: RuntimeException) {
-        // Cleanup continues; the Portal is already inactive.
+    } catch (ignored: Exception) {
+        // Also a checked one of the host's Kotlin code. Cleanup continues; the Portal is already inactive.
     }
 }

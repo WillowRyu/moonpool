@@ -47,6 +47,12 @@ enum class Refusal(val retiresStore: Boolean = false) {
     /** SPEC §9.2: the mini app tried to leave its own origin, or to show something else in a frame or by a form. */
     NAVIGATION_FORBIDDEN,
 
+    /**
+     * The process that ran the app's pages has ended: they failed, or the system needed the
+     * memory. It ends every Portal of the app, and the app can be opened again at once.
+     */
+    RENDERER_GONE,
+
     /** This WebView has no named Profiles, or cannot empty one (SPEC §8.2). */
     UNSUPPORTED,
 

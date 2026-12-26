@@ -264,9 +264,13 @@ class BridgedPortal internal constructor(
         }
     }
 
-    /** SPEC §6.4: tells the current document that its Portal is shown or hidden, if it has initialized. */
+    /**
+     * SPEC §6.4: the Portal is shown or hidden. Tells the current document, if it has initialized,
+     * and WebView, which then does less for a hidden page ([Portal.setShown]). The document and its calls go on.
+     */
     fun notifyLifecycle(state: LifecycleState) {
         channel.generation?.let { runtime.notifyLifecycle(it, state) }
+        portal?.setShown(state == LifecycleState.RESUMED)
     }
 
     /**

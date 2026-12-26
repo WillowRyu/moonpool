@@ -39,13 +39,20 @@ class MoonpoolHostEngine private constructor(
     private var finished = false
 
     /**
+     * True once this engine starts no more runtimes. If nobody has called [close], its process has
+     * ended: the system needed the memory, or one runtime used too much of it. Every runtime ends then, and a new
+     * engine may [connect] at once. A listener that hears of such an end finds true here.
+     */
+    val isClosed: Boolean get() = synchronized(lock) { closed }
+
+    /**
      * Starts loading a new Portal runtime. [listener] receives every event on
      * that runtime's own executor. Throws [IllegalStateException] after [close].
      */
     fun createPortalRuntime(listener: PortalHostListener): PortalHostRuntime {
         val runtime = synchronized(lock) {
             check(!closed) { "the host engine is closed" }
-            PortalHostRuntime(nextRuntimeId++, sandbox.createIsolate(), scripts, listener, ::forget)
+            PortalHostRuntime(nextRuntimeId++, sandbox.createIsolate(), scripts, listener, ::forget, ::lost)
                 .also { runtimes += it }
         }
         runtime.start()
@@ -59,6 +66,18 @@ class MoonpoolHostEngine private constructor(
             closed && runtimes.isEmpty()
         }
         if (last) finishClose()
+    }
+
+    /** The sandbox process has ended. The other runtimes hear of it here, or by themselves. */
+    private fun lost() {
+        val live = synchronized(lock) {
+            // Again after the last runtime, without effect. Until then the owner would stay.
+            sandbox.close()
+            release(this)
+            closed = true
+            runtimes.toList()
+        }
+        live.forEach { it.retire(PortalHostRuntime.RetireCause.ENGINE_LOST) }
     }
 
     override fun close() = close(null)
