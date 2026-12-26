@@ -113,7 +113,8 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T44 | Complete | [Android navigation containment](android-navigation-verification.md) in the Kotlin [reference library](../native/android/README.md#t44-navigation-and-closing) ([ADR 0049](adr/0049-end-an-android-portal-that-tries-to-leave.md)): a mini app that tries to leave its package ends its own Portal, tapped links can go to the system browser, only documents that the loader served get a bridge, and `portal.close`; two collections pass 1,146 checks on Android 17 / WebView 145 |
 | T45 | Complete | [iOS navigation containment](ios-navigation-verification.md) in the Swift [reference library](../native/ios/README.md#t45-navigation-and-closing) ([ADR 0050](adr/0050-end-an-ios-portal-that-tries-to-leave.md)): the rules of T44 with the means of WebKit, documents that a script made get no bridge, `portal.close`, and what the end of a Portal promises; two collections pass 1,486 checks on iOS 26.4.1. Verified on the simulator only: the maintainer put the check on an iPhone off on 2026-12-26, [until T60 at the latest](#before-t45-the-ios-27-check) |
 | T46 | Complete | [Lost processes and hidden Portals on Android](android-process-loss-verification.md) in the Kotlin [reference library](../native/android/README.md#t46-lost-processes-and-hidden-portals) ([ADR 0051](adr/0051-end-the-android-portals-of-a-lost-process.md)): the end of the process of the pages or of the runtimes ends the Portals concerned and not the host app, which can open the apps again; a hidden Portal rests; two collections pass 412 checks on Android 17 / WebView 145 |
-| T47–T65 | Planned | Platform integration and production SDK verification remain scheduled |
+| T47 | Complete | [Lost processes and hidden Portals on iOS](ios-process-loss-verification.md) in the Swift [reference library](../native/ios/README.md#t47-lost-processes-and-hidden-portals) ([ADR 0052](adr/0052-end-an-ios-portal-whose-page-is-lost.md)): the end of a page's process ends its Portal, where WebKit loaded the page again without a word, and the host can open the app again; two collections pass 342 checks on iOS 26.4.1; the check on an iPhone is put off until T60 |
+| T48–T65 | Planned | Platform integration and production SDK verification remain scheduled |
 
 ## Decisions that precede implementation
 
@@ -268,7 +269,7 @@ in T60 at the latest**, or as soon as there is an iPhone. The simulator part was
 | Can the script still write to its app's store? | On iOS 27.0 yes, and the host can neither clear nor remove that store for good before its own process ends. On 27.3 for that one second. |
 
 No public call ends such a page. ADR 0050 says what ending a Portal can promise, on the
-affected versions and during that second. T47 takes it up for process handling, T48 for
+affected versions and during that second. T47 does not notice such a page. T48 takes it up for
 deleting an app's data, T53 for resource limits and T60 for the minimum version. The rest
 of the check needs an iPhone that the maintainer provides for it.
 

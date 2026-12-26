@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T46 complete (23/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; next T47, the same on iOS. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T47 complete (24/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; next T48, the storage contract, which needs an ADR and the maintainer. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,35 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-26 checkpoint — T47 lost processes and hidden Portals on iOS, verified on the simulator
+
+When the process of a page ends, its Portal ends like any other, and the host can open the app again at once. Before, WebKit
+loaded the page again without a word, and left the view empty when it happened again. **This carries out SPEC §4.9 and §6.4 and
+touches §9.2**: a Portal whose page has been lost is never used again. No SPEC rule changed. Design:
+[ADR 0052](docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md).
+
+- `Refusal.rendererGone` ends one Portal, because every page has a process of its own. A page can cause it whenever it likes, so the
+  host has to limit how often it opens the app again.
+- WebKit hides a page by itself when its view leaves the window. `isHidden` is not enough.
+- A page that hangs is not noticed: the host needs a native way to close.
+
+Two collections on iOS 26.4.1 pass 342 checks, and one run on iOS 27.3 passes too. Everything that shares the code was
+collected again: T39 with 5,569, T41 with 823, T43 with 207 and 3,329, T45 with 1,486. Two agents reviewed it
+([what they found](docs/ios-process-loss-verification.md#defects-found-and-fixed)). `feat/t47-ios-process-loss` was
+merged into master by fast-forward and pushed.
+
+Open for the maintainer:
+
+- **All Portals of a host app can end together on iOS too.** When WebKit's GPU process ends three times within half a minute, WebKit
+  ends every page and names no reason. Whether a mini app can bring that about was not tried (T53).
+- By the code, a mini app that uses up its runtime's memory ends the host app on iOS, because the runtimes run inside it (T53).
+- ADR 0049 to ADR 0052 are proposed.
+- The check on an iPhone is put off until T60 at the latest. Now it also has to show what happens to hidden pages.
+
+For T48: values that a page wrote to `localStorage` about 0.3 seconds before WebKit's network process ended were lost.
+
+Next: T48, the contract of the persistent storage.
+
 ## 2026-12-26 checkpoint — T46 lost processes and hidden Portals on Android verified
 
 The host app survives when the process of a mini app's pages or of the private runtimes ends. The Portals concerned end
@@ -282,7 +311,7 @@ Open for the maintainer:
   limits protect the host app's own memory. If untrusted mini apps are to run before T53, this has to come earlier.
 - ADR 0049, ADR 0050 and ADR 0051 are proposed.
 
-Next: T47, the same on iOS.
+Next was T47, see the checkpoint above.
 
 ## 2026-12-26 checkpoint — T45 iOS navigation and closing, verified on the simulator
 
