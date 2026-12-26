@@ -21,12 +21,12 @@
             "workers": 0,
             "cookie": ""
           },
-          "mark": "c42515b9-c0b0-464e-82db-65d03d3c4c75",
+          "mark": "d99dea31-ef94-4996-a8eb-78a8ff16f33c",
           "after": {
-            "localStorage": "c42515b9-c0b0-464e-82db-65d03d3c4c75",
-            "indexedDB": "c42515b9-c0b0-464e-82db-65d03d3c4c75",
-            "cache": "c42515b9-c0b0-464e-82db-65d03d3c4c75",
-            "file": "c42515b9-c0b0-464e-82db-65d03d3c4c75",
+            "localStorage": "d99dea31-ef94-4996-a8eb-78a8ff16f33c",
+            "indexedDB": "d99dea31-ef94-4996-a8eb-78a8ff16f33c",
+            "cache": "d99dea31-ef94-4996-a8eb-78a8ff16f33c",
+            "file": "d99dea31-ef94-4996-a8eb-78a8ff16f33c",
             "workers": 0,
             "cookie": ""
           }
@@ -106,12 +106,12 @@
             "workers": 0,
             "cookie": ""
           },
-          "mark": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
+          "mark": "fba0bede-b08d-4dea-9c26-6e5494d82956",
           "after": {
-            "localStorage": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
-            "indexedDB": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
-            "cache": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
-            "file": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
+            "localStorage": "fba0bede-b08d-4dea-9c26-6e5494d82956",
+            "indexedDB": "fba0bede-b08d-4dea-9c26-6e5494d82956",
+            "cache": "fba0bede-b08d-4dea-9c26-6e5494d82956",
+            "file": "fba0bede-b08d-4dea-9c26-6e5494d82956",
             "workers": 0,
             "cookie": ""
           }
@@ -201,12 +201,12 @@
             "workers": 0,
             "cookie": ""
           },
-          "mark": "76659db2-09a3-4fdd-a0da-5101b7b88328",
+          "mark": "0766c23f-032b-4682-85cb-31e7752844a5",
           "after": {
-            "localStorage": "76659db2-09a3-4fdd-a0da-5101b7b88328",
-            "indexedDB": "76659db2-09a3-4fdd-a0da-5101b7b88328",
-            "cache": "76659db2-09a3-4fdd-a0da-5101b7b88328",
-            "file": "76659db2-09a3-4fdd-a0da-5101b7b88328",
+            "localStorage": "0766c23f-032b-4682-85cb-31e7752844a5",
+            "indexedDB": "0766c23f-032b-4682-85cb-31e7752844a5",
+            "cache": "0766c23f-032b-4682-85cb-31e7752844a5",
+            "file": "0766c23f-032b-4682-85cb-31e7752844a5",
             "workers": 0,
             "cookie": ""
           }
@@ -251,7 +251,7 @@
         "halted": "NEW"
       },
       "complete": true,
-      "seconds": 3.4,
+      "seconds": 3.2,
       "directories": ["Profile 1", "Profile 2", "Profile 3", "Profile 4"],
       "written": [
         "Default",
@@ -285,19 +285,19 @@
         "page": {
           "origin": "https://mp-yfg6o4nuafhqkp6y2rjd5mfp42yhnkzg4v2rgeblyjliz2lmpuma.invalid",
           "before": {
-            "localStorage": "76659db2-09a3-4fdd-a0da-5101b7b88328",
-            "indexedDB": "76659db2-09a3-4fdd-a0da-5101b7b88328",
-            "cache": "76659db2-09a3-4fdd-a0da-5101b7b88328",
-            "file": "76659db2-09a3-4fdd-a0da-5101b7b88328",
+            "localStorage": "0766c23f-032b-4682-85cb-31e7752844a5",
+            "indexedDB": "0766c23f-032b-4682-85cb-31e7752844a5",
+            "cache": "0766c23f-032b-4682-85cb-31e7752844a5",
+            "file": "0766c23f-032b-4682-85cb-31e7752844a5",
             "workers": 0,
             "cookie": ""
           },
-          "mark": "f3888662-f0e4-414c-a66b-14d56702f722",
+          "mark": "9418cba0-0e53-40ef-9f96-c3b2298e524b",
           "after": {
-            "localStorage": "f3888662-f0e4-414c-a66b-14d56702f722",
-            "indexedDB": "f3888662-f0e4-414c-a66b-14d56702f722",
-            "cache": "f3888662-f0e4-414c-a66b-14d56702f722",
-            "file": "f3888662-f0e4-414c-a66b-14d56702f722",
+            "localStorage": "9418cba0-0e53-40ef-9f96-c3b2298e524b",
+            "indexedDB": "9418cba0-0e53-40ef-9f96-c3b2298e524b",
+            "cache": "9418cba0-0e53-40ef-9f96-c3b2298e524b",
+            "file": "9418cba0-0e53-40ef-9f96-c3b2298e524b",
             "workers": 0,
             "cookie": ""
           }
@@ -308,19 +308,19 @@
         "page": {
           "origin": "https://mp-wephbihwjyrefid4p5j2divk2dempfcuskvph6wuepjpu2ugdbga.invalid",
           "before": {
-            "localStorage": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
-            "indexedDB": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
-            "cache": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
-            "file": "6de202ab-dfc4-40bd-8a4c-8fbc2d2c1fce",
+            "localStorage": "fba0bede-b08d-4dea-9c26-6e5494d82956",
+            "indexedDB": "fba0bede-b08d-4dea-9c26-6e5494d82956",
+            "cache": "fba0bede-b08d-4dea-9c26-6e5494d82956",
+            "file": "fba0bede-b08d-4dea-9c26-6e5494d82956",
             "workers": 0,
             "cookie": ""
           },
-          "mark": "8532a71f-2bc6-4356-b255-50438c6bf42d",
+          "mark": "40f535e6-03d7-4a8f-b940-34543f5d3686",
           "after": {
-            "localStorage": "8532a71f-2bc6-4356-b255-50438c6bf42d",
-            "indexedDB": "8532a71f-2bc6-4356-b255-50438c6bf42d",
-            "cache": "8532a71f-2bc6-4356-b255-50438c6bf42d",
-            "file": "8532a71f-2bc6-4356-b255-50438c6bf42d",
+            "localStorage": "40f535e6-03d7-4a8f-b940-34543f5d3686",
+            "indexedDB": "40f535e6-03d7-4a8f-b940-34543f5d3686",
+            "cache": "40f535e6-03d7-4a8f-b940-34543f5d3686",
+            "file": "40f535e6-03d7-4a8f-b940-34543f5d3686",
             "workers": 0,
             "cookie": ""
           }
@@ -343,12 +343,12 @@
             "workers": 0,
             "cookie": ""
           },
-          "mark": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
+          "mark": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
           "after": {
-            "localStorage": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "indexedDB": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "cache": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "file": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
+            "localStorage": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "indexedDB": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "cache": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "file": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
             "workers": 0,
             "cookie": ""
           }
@@ -359,19 +359,19 @@
         "marks": {
           "origin": "https://mp-2tqkpuspx3pux5semguswcrqasb57uqdarntybqi6avmt5v6j6rq.invalid",
           "before": {
-            "localStorage": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "indexedDB": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "cache": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "file": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
+            "localStorage": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "indexedDB": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "cache": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "file": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
             "workers": 0,
             "cookie": ""
           },
           "mark": null,
           "after": {
-            "localStorage": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "indexedDB": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "cache": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
-            "file": "eb7557f4-3106-4f06-92d8-f6f155ed3c66",
+            "localStorage": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "indexedDB": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "cache": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
+            "file": "8b293412-fa6e-4592-82c2-5e4cd0c49bf7",
             "workers": 0,
             "cookie": ""
           }
@@ -391,7 +391,7 @@
         "halted": "CONFIRMED"
       },
       "complete": true,
-      "seconds": 2.3,
+      "seconds": 2.2,
       "directories": ["Profile 1", "Profile 2", "Profile 3", "Profile 4"],
       "written": [
         "Default",
@@ -431,19 +431,19 @@
         "page": {
           "origin": "https://mp-wephbihwjyrefid4p5j2divk2dempfcuskvph6wuepjpu2ugdbga.invalid",
           "before": {
-            "localStorage": "8532a71f-2bc6-4356-b255-50438c6bf42d",
-            "indexedDB": "8532a71f-2bc6-4356-b255-50438c6bf42d",
-            "cache": "8532a71f-2bc6-4356-b255-50438c6bf42d",
-            "file": "8532a71f-2bc6-4356-b255-50438c6bf42d",
+            "localStorage": "40f535e6-03d7-4a8f-b940-34543f5d3686",
+            "indexedDB": "40f535e6-03d7-4a8f-b940-34543f5d3686",
+            "cache": "40f535e6-03d7-4a8f-b940-34543f5d3686",
+            "file": "40f535e6-03d7-4a8f-b940-34543f5d3686",
             "workers": 0,
             "cookie": ""
           },
-          "mark": "7b8c13d6-cb85-4dd3-b335-f1c45995fc3f",
+          "mark": "f974e144-08fd-40a8-9544-b359dfa30c43",
           "after": {
-            "localStorage": "7b8c13d6-cb85-4dd3-b335-f1c45995fc3f",
-            "indexedDB": "7b8c13d6-cb85-4dd3-b335-f1c45995fc3f",
-            "cache": "7b8c13d6-cb85-4dd3-b335-f1c45995fc3f",
-            "file": "7b8c13d6-cb85-4dd3-b335-f1c45995fc3f",
+            "localStorage": "f974e144-08fd-40a8-9544-b359dfa30c43",
+            "indexedDB": "f974e144-08fd-40a8-9544-b359dfa30c43",
+            "cache": "f974e144-08fd-40a8-9544-b359dfa30c43",
+            "file": "f974e144-08fd-40a8-9544-b359dfa30c43",
             "workers": 0,
             "cookie": ""
           }
@@ -462,7 +462,7 @@
         "halted": "CONFIRMED"
       },
       "complete": true,
-      "seconds": 1.4,
+      "seconds": 1.1,
       "directories": ["Profile 1", "Profile 2", "Profile 4"],
       "written": [
         "Default",
@@ -477,10 +477,10 @@
       }
     }
   ],
-  "installedApkSha256": "05413a7f631271ff301ce01bae9819494159bce5cfa616915bf83932ee962617",
+  "installedApkSha256": "2bf5054bc13b3e02bc3ae6d2bbf52641ab6692ef6631b95f2ac46e209c05fecd",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "05413a7f631271ff301ce01bae9819494159bce5cfa616915bf83932ee962617",
+    "apkSha256": "2bf5054bc13b3e02bc3ae6d2bbf52641ab6692ef6631b95f2ac46e209c05fecd",
     "fixtureCaSha256": "5e0b66f2d34ac1f24920c0c7bf568245a33e46cd8ddd76665d1ee8a73584c90c",
     "packaged": {
       "assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
@@ -645,13 +645,13 @@
       "portal-web/build.gradle.kts": "0def890f3b05efc6588e94fcacdf0973648908d499e86c1b6041f26996110fcc",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "7c4254250befde87c3c5836d5c40f444fcc892b394f298413df9b23623f202e9",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "63c1bbc2786af60f1562a57be9d690afe654d7c64199e59e021ffb86dd5d617c",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "db083749d051313040b5492ba29f8f8739a797f7a735cd3ffecaa0fecde6c79b",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "f24fac78ea0401c1c9498d5ab99c0bc3357ce3a1efc0345d69bb4b24917cffae",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "15119e3029e6229b545f2203ddd7bc860f338efaf320ffae240354510cbfc5e2",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "7063d4024c1030680feb71b9433754caf599088cacb23d92216c9217e954aaf6",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "7a6250af13cce16e38bb1560e10c7398fc6c5adbc3137efe7cb807158648a7bd",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "6bb52a2af32001a00d980c751e2f1688303dcc5f57424164676ff5b592668afa",
       "run_t38.py": "81bcfd3aef040258a892deeb1f6d402aedadb67f12a6132611851c320fb920eb",
       "run_t38_stores.py": "f76e5de34ca2994e8b8674c4ef7de6cbd33bf02673932766af2cf72e8727ec2f",
       "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",

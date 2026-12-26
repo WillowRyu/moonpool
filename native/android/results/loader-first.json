@@ -2308,7 +2308,7 @@
           "mainFrame": false
         },
         {
-          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/1e913d80-2234-449a-8172-b6e5b19c46d2",
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/7579eda1-00ad-4c6f-af07-cb4e45c151cf",
           "code": -1,
           "description": "net::ERR_BLOCKED_BY_CSP",
           "mainFrame": false
@@ -2465,10 +2465,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "ba0cd2cb-770f-4a20-877b-d255e6566180",
+          "marker": "6df23d6c-615e-447b-ba19-d803fdcc43f1",
           "fresh": true,
           "cookie": "",
-          "token": "a88583ad-65bd-4da0-af5f-844da525cd54"
+          "token": "e41776e6-f39d-42f2-82e9-bfedb02e5118"
         },
         "requests": [
           {
@@ -2500,10 +2500,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "ba0cd2cb-770f-4a20-877b-d255e6566180",
+          "marker": "6df23d6c-615e-447b-ba19-d803fdcc43f1",
           "fresh": false,
           "cookie": "",
-          "token": "b7b8faf1-d5b5-4282-9406-9f2e2f0a263d"
+          "token": "fbd3161c-863a-44e0-9827-65a07a095f42"
         },
         "requests": [
           {
@@ -2534,10 +2534,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "c428378b-da17-4f2d-8df0-d42de0b1c3d0",
+          "marker": "b4caf197-fb50-4a95-a4d0-913a46ff4cc9",
           "fresh": true,
           "cookie": "",
-          "token": "e68cb109-1614-4646-9bc7-2451104bb668"
+          "token": "79eefacd-7568-4ccc-97ed-cc1b9f1b68ae"
         },
         "requests": [
           {
@@ -2611,13 +2611,13 @@
       },
       "continuity": {
         "before": {
-          "token": "e68cb109-1614-4646-9bc7-2451104bb668",
+          "token": "79eefacd-7568-4ccc-97ed-cc1b9f1b68ae",
           "count": 2,
           "cookie": ""
         },
         "after": {
-          "token": "e68cb109-1614-4646-9bc7-2451104bb668",
-          "count": 44,
+          "token": "79eefacd-7568-4ccc-97ed-cc1b9f1b68ae",
+          "count": 43,
           "cookie": ""
         }
       },
@@ -2659,7 +2659,7 @@
       ],
       "thirdRetirements": [],
       "read": {
-        "marker": "ba0cd2cb-770f-4a20-877b-d255e6566180",
+        "marker": "6df23d6c-615e-447b-ba19-d803fdcc43f1",
         "cookie": ""
       },
       "cookie": "t38-breach=1",
@@ -2686,10 +2686,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "c428378b-da17-4f2d-8df0-d42de0b1c3d0",
+          "marker": "b4caf197-fb50-4a95-a4d0-913a46ff4cc9",
           "fresh": false,
           "cookie": "",
-          "token": "dbfa403f-ce03-41da-9fe1-1d24587e56ac"
+          "token": "ad838f03-d09a-4268-8f0d-4b287392236d"
         },
         "requests": [
           {
@@ -2722,10 +2722,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "21c8278e-182d-4e78-bb9c-1fb7ef3977da",
+          "marker": "28f27299-39f0-4658-bf99-f4372feb36df",
           "fresh": true,
           "cookie": "",
-          "token": "e96385ee-02cb-4085-b3dd-ad4922995176"
+          "token": "37608280-c23e-46b5-a3b4-7d903d9788cd"
         },
         "requests": [
           {
@@ -2770,10 +2770,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "21c8278e-182d-4e78-bb9c-1fb7ef3977da",
+          "marker": "28f27299-39f0-4658-bf99-f4372feb36df",
           "fresh": false,
           "cookie": "",
-          "token": "2a1a2c9a-a896-4df4-9cd6-17e095d7da05"
+          "token": "4d0666b0-b803-4d07-ab3c-7500ef389195"
         },
         "requests": [
           {
@@ -2828,10 +2828,10 @@
           ],
           "page": {
             "origin": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid",
-            "marker": "02346288-683f-4031-b5c4-4411d1d34f6c",
+            "marker": "1f0d3961-e05c-4e73-a12a-57bbf34ab34b",
             "fresh": true,
             "cookie": "",
-            "token": "74b4af56-70e6-45b8-af5b-f7a6bee1aeed"
+            "token": "f627f153-4d08-4d4f-860b-4a3ca8a433c2"
           },
           "requests": [
             {
@@ -2877,7 +2877,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "02346288-683f-4031-b5c4-4411d1d34f6c",
+          "marker": "1f0d3961-e05c-4e73-a12a-57bbf34ab34b",
           "cookie": ""
         },
         "cookie": "t38-hidden=1"
@@ -2895,10 +2895,10 @@
           ],
           "page": {
             "origin": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid",
-            "marker": "dac28851-0bdb-46e3-a778-5cd3f3ba316c",
+            "marker": "9efff3c3-01a9-499f-8666-d51824e6f418",
             "fresh": true,
             "cookie": "",
-            "token": "3506b64a-6095-4839-a8aa-2b2298b5d28d"
+            "token": "8563b441-f599-40fb-a954-921687569fd3"
           },
           "requests": [
             {
@@ -2944,7 +2944,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "dac28851-0bdb-46e3-a778-5cd3f3ba316c",
+          "marker": "9efff3c3-01a9-499f-8666-d51824e6f418",
           "cookie": ""
         },
         "cookie": "t38-foreign=1"
@@ -2963,10 +2963,10 @@
         ],
         "page": {
           "origin": "https://mp-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la.invalid",
-          "marker": "f5bbeff9-293f-4b45-905f-afb918b509fd",
+          "marker": "e86012b7-f085-46dd-b820-5603485f4cae",
           "fresh": true,
           "cookie": "",
-          "token": "8e44f7e7-5238-4603-9497-9b5afcdc00c6"
+          "token": "2f4e5672-1970-40d6-8ed8-622b75ba2aff"
         },
         "requests": [
           {
@@ -3004,12 +3004,12 @@
         "requests": []
       },
       "read": {
-        "marker": "f5bbeff9-293f-4b45-905f-afb918b509fd",
+        "marker": "e86012b7-f085-46dd-b820-5603485f4cae",
         "cookie": ""
       },
       "present": true,
       "info": [
-        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 27 Dec 2026 06:57:27 GMT; secure; httponly; partitioned; samesite=none"
+        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 27 Dec 2026 11:15:48 GMT; secure; httponly; partitioned; samesite=none"
       ]
     },
     "simulated": {
@@ -4248,65 +4248,65 @@
     "race": {
       "1": {
         "file": 200,
-        "fileMs": 216,
+        "fileMs": 206,
         "images": [
           {
             "event": "load",
-            "ms": 3054
+            "ms": 3020
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 2415,
+        "fileMs": 2417,
         "images": [
           {
             "event": "load",
-            "ms": 3019
+            "ms": 3009
           },
           {
             "event": "load",
-            "ms": 3082
+            "ms": 3027
           },
           {
             "event": "load",
-            "ms": 3042
+            "ms": 3069
           },
           {
             "event": "load",
-            "ms": 3082
+            "ms": 3069
           },
           {
             "event": "load",
-            "ms": 3038
+            "ms": 3026
           },
           {
             "event": "load",
-            "ms": 3051
+            "ms": 3025
           },
           {
             "event": "load",
-            "ms": 4238
+            "ms": 4243
           },
           {
             "event": "load",
-            "ms": 4281
+            "ms": 4285
           },
           {
             "event": "load",
-            "ms": 4231
+            "ms": 4242
           },
           {
             "event": "load",
-            "ms": 4281
+            "ms": 4285
           },
           {
             "event": "load",
-            "ms": 4240
+            "ms": 4285
           },
           {
             "event": "load",
-            "ms": 4236
+            "ms": 4285
           }
         ]
       }
@@ -4314,65 +4314,65 @@
     "deferredRace": {
       "1": {
         "file": 200,
-        "fileMs": 215,
+        "fileMs": 205,
         "images": [
           {
             "event": "load",
-            "ms": 3012
+            "ms": 3025
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 6020,
+        "fileMs": 6024,
         "images": [
           {
             "event": "load",
-            "ms": 3069
+            "ms": 6070
           },
           {
             "event": "load",
-            "ms": 3069
+            "ms": 6117
           },
           {
             "event": "load",
-            "ms": 3069
+            "ms": 6021
           },
           {
             "event": "load",
-            "ms": 3069
+            "ms": 6021
           },
           {
             "event": "load",
-            "ms": 3069
+            "ms": 6021
           },
           {
             "event": "load",
-            "ms": 3069
+            "ms": 6021
           },
           {
             "event": "load",
-            "ms": 6020
+            "ms": 6021
           },
           {
             "event": "load",
-            "ms": 6020
+            "ms": 6021
           },
           {
             "event": "load",
-            "ms": 6078
+            "ms": 6021
           },
           {
             "event": "load",
-            "ms": 6078
+            "ms": 6117
           },
           {
             "event": "load",
-            "ms": 6078
+            "ms": 6117
           },
           {
             "event": "load",
-            "ms": 6078
+            "ms": 6117
           }
         ]
       }
@@ -4380,12 +4380,12 @@
     "raceAcross": {
       "b": {
         "file": 200,
-        "fileMs": 2652,
+        "fileMs": 2630,
         "images": []
       },
       "a": {
         "file": 200,
-        "fileMs": 2655,
+        "fileMs": 2634,
         "images": [
           {
             "event": "load",
@@ -4393,47 +4393,47 @@
           },
           {
             "event": "load",
-            "ms": 3015
+            "ms": 3022
           },
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3022
           },
           {
             "event": "load",
-            "ms": 3016
+            "ms": 3065
           },
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3022
           },
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3022
           },
           {
             "event": "load",
-            "ms": 4484
+            "ms": 4445
           },
           {
             "event": "load",
-            "ms": 4486
+            "ms": 4496
           },
           {
             "event": "load",
-            "ms": 4486
+            "ms": 4496
           },
           {
             "event": "load",
-            "ms": 4528
+            "ms": 4453
           },
           {
             "event": "load",
-            "ms": 4494
+            "ms": 4444
           },
           {
             "event": "load",
-            "ms": 4494
+            "ms": 4488
           }
         ]
       }
@@ -4482,7 +4482,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 10050
+        "ms": 10018
       },
       "drip": {
         "status": 200,
@@ -4494,7 +4494,7 @@
         "failure": null,
         "broken": "NETWORK",
         "breaksAgain": true,
-        "ms": 30000
+        "ms": 30002
       },
       "crawl": {
         "status": 502,
@@ -4520,10 +4520,10 @@
       "b": false
     },
     "origins": {
-      "main": "https://localhost:50126",
-      "alias": "https://127.0.0.1:50126",
-      "port": "https://localhost:50127",
-      "plain": "http://localhost:50128"
+      "main": "https://localhost:54928",
+      "alias": "https://127.0.0.1:54928",
+      "port": "https://localhost:54929",
+      "plain": "http://localhost:54930"
     }
   },
   "complete": true,
@@ -4712,10 +4712,10 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/drip",
-        "query": "stage=limits&case=drip",
+        "path": "/held",
+        "query": "stage=limits&case=held",
         "stage": "limits",
-        "case": "drip",
+        "case": "held",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -4727,7 +4727,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 29969
+        "heldMs": 10002
       },
       {
         "listener": "main",
@@ -4752,10 +4752,10 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held",
-        "query": "stage=limits&case=held",
+        "path": "/drip",
+        "query": "stage=limits&case=drip",
         "stage": "limits",
-        "case": "held",
+        "case": "drip",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -4767,7 +4767,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 10012
+        "heldMs": 29990
       },
       {
         "listener": "main",
@@ -7699,27 +7699,6 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held/body",
-        "query": "stage=closed&case=held-body",
-        "stage": "closed",
-        "case": "held-body",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 2000
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
         "path": "/held",
         "query": "stage=closed&case=held",
         "stage": "closed",
@@ -7735,16 +7714,16 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2001
+        "heldMs": 2005
       },
       {
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held",
-        "query": "stage=retired&case=held",
-        "stage": "retired",
-        "case": "held",
+        "path": "/held/body",
+        "query": "stage=closed&case=held-body",
+        "stage": "closed",
+        "case": "held-body",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -7777,7 +7756,28 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2003
+        "heldMs": 1998
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=retired&case=held",
+        "stage": "retired",
+        "case": "held",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1997
       }
     ],
     "connections": {
@@ -7787,10 +7787,10 @@
     },
     "socks": ["host:secret"]
   },
-  "installedApkSha256": "05413a7f631271ff301ce01bae9819494159bce5cfa616915bf83932ee962617",
+  "installedApkSha256": "2bf5054bc13b3e02bc3ae6d2bbf52641ab6692ef6631b95f2ac46e209c05fecd",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "05413a7f631271ff301ce01bae9819494159bce5cfa616915bf83932ee962617",
+    "apkSha256": "2bf5054bc13b3e02bc3ae6d2bbf52641ab6692ef6631b95f2ac46e209c05fecd",
     "fixtureCaSha256": "5e0b66f2d34ac1f24920c0c7bf568245a33e46cd8ddd76665d1ee8a73584c90c",
     "packaged": {
       "assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
@@ -7955,13 +7955,13 @@
       "portal-web/build.gradle.kts": "0def890f3b05efc6588e94fcacdf0973648908d499e86c1b6041f26996110fcc",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "7c4254250befde87c3c5836d5c40f444fcc892b394f298413df9b23623f202e9",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "63c1bbc2786af60f1562a57be9d690afe654d7c64199e59e021ffb86dd5d617c",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "db083749d051313040b5492ba29f8f8739a797f7a735cd3ffecaa0fecde6c79b",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "f24fac78ea0401c1c9498d5ab99c0bc3357ce3a1efc0345d69bb4b24917cffae",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "15119e3029e6229b545f2203ddd7bc860f338efaf320ffae240354510cbfc5e2",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "7063d4024c1030680feb71b9433754caf599088cacb23d92216c9217e954aaf6",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "7a6250af13cce16e38bb1560e10c7398fc6c5adbc3137efe7cb807158648a7bd",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "6bb52a2af32001a00d980c751e2f1688303dcc5f57424164676ff5b592668afa",
       "run_t38.py": "81bcfd3aef040258a892deeb1f6d402aedadb67f12a6132611851c320fb920eb",
       "run_t38_stores.py": "f76e5de34ca2994e8b8674c4ef7de6cbd33bf02673932766af2cf72e8727ec2f",
       "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",
