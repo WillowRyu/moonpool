@@ -139,12 +139,8 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
     private weak var webView: WKWebView?
     private var document: Document?
 
-    /// The main document that WebKit reported last, and whether it may still say that it started.
-    private var shown = MainDocument.failure
+    /// Whether the main document may still say that it started.
     private var isExpectingDocument = false
-
-    /// A script made a main document. If the page cache gives one back, it can be that one.
-    private var hasMadeDocument = false
 
     public private(set) var counts: [Outcome: Int] = [:]
 
@@ -170,8 +166,7 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
     /// SPEC §5.2: whatever the new document is, the previous one has been replaced and ends.
     public func documentDidCommit(_ document: MainDocument) {
         endDocument()
-        shown = document
-        isExpectingDocument = document == .served || document == .restored && !hasMadeDocument
+        isExpectingDocument = document == .served || document == .restored
     }
 
     private func endDocument() {
@@ -219,13 +214,11 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         return .delivered
     }
 
-    /// SPEC §9.2: admits one document for each that the loader has served. WebKit does not
-    /// report the result of a `javascript:` URL. So after any other start text the admitted
-    /// document may be gone, and it ends as well.
+    /// SPEC §9.2: admits one document for each that the loader has served. After any other start
+    /// text the admitted document may be gone, and it ends as well.
     private func start(_ answer: Answer) -> Outcome {
         guard isExpectingDocument else {
             endDocument()
-            if shown != .failure { hasMadeDocument = true }
             return .unexpectedStart
         }
         isExpectingDocument = false

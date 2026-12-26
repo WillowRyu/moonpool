@@ -41,8 +41,8 @@ open class PortalSchemeHandler: NSObject, WKURLSchemeHandler {
     private var isEnded = false
 
     /// The last main document that the loader had no file for. A frame or a request with the
-    /// main document's own URL counts as well, so a page can mislead this about its next
-    /// document. It gains nothing: a document without a file holds no code.
+    /// main document's own URL counts as well, so a page can make this deny it a file that
+    /// it has. The other way round it cannot.
     private var failure: URL?
 
     public init(loader: PackageLoader) {

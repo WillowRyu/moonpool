@@ -7,7 +7,9 @@ import WebKit
 /// The user tapped something in the Portal that leads to the URL, an `http` or `https`
 /// address that a mini app chose. WebKit has already cancelled the navigation, and the Portal
 /// still shows its document. Returns true once the address has been handed to the system
-/// browser; false ends the Portal.
+/// browser; false ends the Portal. The page can wait up to five seconds after the tap, so
+/// look whether the Portal is still on screen. Until this returns, only `close()` ends the
+/// Portal: letting go of it does not.
 ///
 /// Hand it to a browser and to nothing else. `UIApplication.open` alone can open any app that
 /// has claimed the address, and the mini app chooses what such a link says. Never load the URL
@@ -21,27 +23,50 @@ public typealias ExternalLinks = @MainActor (Portal, URL) async -> Bool
 /// host starts, whatever the scheme and the method, and before every new window. The
 /// package's policy stops frames, embedded pages and forms that lead out of the app, and the
 /// scheme handler hears of it (`PackageLoader.violationURL`). WebKit runs a `javascript:`
-/// address without asking: `PortalBridge` has to know a document that no commit announced.
+/// address without asking and without a word of the document that it makes. So each document
+/// announces itself, before any page code runs in it.
 @MainActor
 final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
-    /// Page code can neither reach this world nor take its listeners away.
-    private static let world = WKContentWorld.world(name: "moonpool.guard")
-    private static let tapped = "tapped"
+    private struct Message {
+        let name: String
+        let world: WKContentWorld
+    }
 
-    /// Tells of whatever lets a page open something: a finger or a button that was lifted, and a
-    /// click without either, as from a keyboard or VoiceOver. A page cannot make up a trusted event.
-    private static let watchTaps = """
-        for (const name of ['pointerup', 'click']) {
-          addEventListener(name, (event) => {
-            if (event.isTrusted && (name === 'pointerup' || event.detail === 0)) {
-              webkit.messageHandlers.\(tapped).postMessage(null);
-            }
-          }, true);
-        }
+    /// WebKit runs the scripts of one world in the order in which they were added, but the worlds
+    /// in any order. So this one has to share the world of the bridge's script, which is the
+    /// page's. A page that says it again only loses its own bridge, and none can take it back.
+    private static let shown = Message(name: "moonpoolShown", world: .page)
+
+    /// Page code cannot reach what is in this world.
+    private static let tapped = Message(name: "tapped", world: .world(name: "moonpool.guard"))
+
+    /// Runs first in every main document. `document.open` keeps the window, and WebKit then
+    /// runs its scripts again. An element's `id` can look like a property of the window, but
+    /// never like a symbol.
+    private static let announce = """
+        (() => {
+          const isAnnounced = Symbol.for('moonpool.isAnnounced');
+          if (window[isAnnounced]) return;
+          Object.defineProperty(window, isAnnounced, { value: true });
+          webkit.messageHandlers.\(shown.name).postMessage(null);
+        })();
         """
 
-    /// How long a tap is good for, as in WebKit itself.
+    /// Tells of whatever lets a page open something: a finger or a button that was lifted, and a
+    /// click, which also a keyboard or VoiceOver can cause. A page can make up a trusted click before
+    /// iOS 26.5, because a label passes on the click of a script, but not that the user is active.
+    private static let watchTaps = """
+        const tell = ({ isTrusted, type }) => {
+          if (isTrusted && navigator.userActivation.isActive) webkit.messageHandlers.\(tapped.name).postMessage(type);
+        };
+        addEventListener('pointerup', tell, true);
+        addEventListener('click', tell, true);
+        """
+
+    /// How long a tap is good for, and how long WebKit takes the user to be active after one.
     private static let tapLasts = Duration.seconds(5)
+
+    private static var key = 0
 
     private weak var portal: Portal?
     private let loader: PackageLoader
@@ -52,8 +77,17 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
     /// The user's last tap in the document that is there, unless it has been used.
     private var tap: ContinuousClock.Instant?
 
+    /// The last event in this document that told of one.
+    private var lastEvent: ContinuousClock.Instant?
+
     /// What the loader answered for the main document that WebKit is loading. Nil if it was not asked.
     private var answer: MainDocument?
+
+    /// The document that WebKit has loaded last has not announced itself yet.
+    private var awaitsDocument = false
+
+    /// The page cache may hold a document that a script made.
+    private var hasMadeDocument = false
 
     init(
         _ portal: Portal, loader: PackageLoader, handler: PortalSchemeHandler, bridge: (any PortalBridge)?,
@@ -66,23 +100,60 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
         self.links = links
     }
 
-    /// Before `webView` loads anything. It keeps neither of its delegates.
+    /// Before `webView` loads anything. It does not keep its delegates by itself, and this one has
+    /// to stay for as long as there is a page.
     func install(in webView: WKWebView) {
+        objc_setAssociatedObject(webView, &Self.key, self, .OBJC_ASSOCIATION_RETAIN)
         webView.navigationDelegate = self
         webView.uiDelegate = self
         // A long press on a link would show its page in a Safari view of the host app, and offer
         // to open it or to copy and share its address.
         webView.allowsLinkPreview = false
-        guard links != nil else { return }
         let controller = webView.configuration.userContentController
-        controller.add(self, contentWorld: Self.world, name: Self.tapped)
-        controller.addUserScript(
-            WKUserScript(source: Self.watchTaps, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: Self.world)
-        )
+        func run(_ script: String, _ message: Message, mainFrameOnly: Bool) {
+            controller.add(self, contentWorld: message.world, name: message.name)
+            controller.addUserScript(WKUserScript(
+                source: script, injectionTime: .atDocumentStart, forMainFrameOnly: mainFrameOnly, in: message.world
+            ))
+        }
+        run(Self.announce, Self.shown, mainFrameOnly: true)
+        if links != nil { run(Self.watchTaps, Self.tapped, mainFrameOnly: false) }
+    }
+
+    /// WebKit can keep its message handlers for longer than the WebView.
+    func end(in webView: WKWebView) {
+        for message in [Self.shown, Self.tapped] {
+            webView.configuration.userContentController.removeScriptMessageHandler(
+                forName: message.name, contentWorld: message.world
+            )
+        }
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        tap = .now
+        if message.name == Self.tapped.name {
+            userDid(message.body as? String)
+        } else if !message.frameInfo.isMainFrame {
+            // Frames have the handler too, and none of them is a main document.
+        } else if awaitsDocument {
+            awaitsDocument = false
+        } else {
+            hasMadeDocument = true
+            show(.made)
+        }
+    }
+
+    /// The click after a finger was lifted is no second tap. Nor is one that a page made up
+    /// while the user was still active because of a tap. Twice the time covers late messages.
+    private func userDid(_ event: String?) {
+        let isNew = lastEvent.map { $0.duration(to: .now) > Self.tapLasts * 2 } ?? true
+        lastEvent = .now
+        if event == "pointerup" || isNew { tap = .now }
+    }
+
+    private func show(_ document: MainDocument) {
+        tap = nil
+        lastEvent = nil
+        bridge?.documentDidCommit(document)
     }
 
     private func serves(_ url: URL?) -> Bool { url.flatMap(PackageLoader.text(of:)).map(loader.serves) ?? false }
@@ -92,10 +163,9 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
         decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
     ) {
         let isInFrame = action.targetFrame.map { !$0.isMainFrame } ?? false
-        if serves(action.request.url) || isInFrame && isInherited(action.request.url) {
-            if !isInFrame { answer = nil }
-            return decisionHandler(.allow)
-        }
+        // An ended Portal replaces its page with an empty document.
+        let mayBeEmpty = isInFrame || portal?.isActive != true
+        if serves(action.request.url) || mayBeEmpty && isInherited(action.request.url) { return decisionHandler(.allow) }
         // WebKit has its answer before the Portal lets go of the WebView.
         decisionHandler(.cancel)
         leaves(by: action)
@@ -142,6 +212,11 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
         return tap.map { $0.duration(to: .now) < Self.tapLasts } ?? false
     }
 
+    /// From here on the load before this one cannot get an answer any more.
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        answer = nil
+    }
+
     func webView(
         _ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
         decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void
@@ -158,9 +233,10 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
             portal?.fail(.navigationForbidden)
             return
         }
-        tap = nil
-        // The page cache gives a document back without a question to the loader.
-        bridge?.documentDidCommit(answer ?? .restored)
+        // The page cache gives a document back without a question to the loader, and its scripts
+        // do not start again.
+        awaitsDocument = answer != nil
+        show(answer ?? (hasMadeDocument ? .made : .restored))
         answer = nil
     }
 }

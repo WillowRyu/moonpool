@@ -9,8 +9,12 @@ public enum MainDocument: Sendable {
     /// The page cache gave it back, with its window and its scripts.
     case restored
 
-    /// The loader had nothing to serve. This document says so and holds no code.
+    /// The loader had nothing to serve.
     case failure
+
+    /// A script made it from a `javascript:` address, or the page cache may have given back
+    /// one like that. WebKit does not tell the two kinds of restored documents apart.
+    case made
 }
 
 /// The channel between one Portal's guest and its host (SPEC §3.1 and §9.1).
@@ -20,9 +24,8 @@ public protocol PortalBridge: AnyObject, Sendable {
     /// The bridge must keep neither of the two alive.
     func install(_ portal: Portal, in webView: WKWebView)
 
-    /// The main document is another one now. A document that starts in the same process is
-    /// heard only after this. WebKit does not tell of the result of a `javascript:` address,
-    /// which the loader never served (SPEC §9.2).
+    /// The main document is another one now. It is heard only after this. Only one that
+    /// the loader served, now or before, may have a bridge (SPEC §9.2).
     func documentDidCommit(_ document: MainDocument)
 
     /// Ends the bridge for good. The Portal is already inactive and still has its WebView.
@@ -60,20 +63,16 @@ public final class Portal: UIView, Sendable {
         let webView: WKWebView
         let handler: PortalSchemeHandler
         let bridge: (any PortalBridge)?
-
-        /// WebKit does not keep its delegates.
         let navigationGuard: NavigationGuard
 
         /// Fails the page's unfinished requests and refuses later ones. In case
         /// something else still holds the WebView, a blank document replaces the
         /// page. A page that calls `window.stop()` all the time can prevent that,
-        /// but not its release.
+        /// but not its release. Until then its guard stays.
         @MainActor
         func cleanUp() {
             handler.end()
-            // The guard would refuse the blank document, too.
-            webView.navigationDelegate = nil
-            webView.uiDelegate = nil
+            navigationGuard.end(in: webView)
             webView.loadHTMLString("", baseURL: nil)
             webView.removeFromSuperview()
         }
@@ -96,9 +95,10 @@ public final class Portal: UIView, Sendable {
         page = Page(webView: webView, handler: handler, bridge: bridge, navigationGuard: navigationGuard)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(webView)
-        bridge?.install(self, in: webView)
         handler.serve { [weak self] in self?.fail(.navigationForbidden) }
+        // Its script runs before the bridge's.
         navigationGuard.install(in: webView)
+        bridge?.install(self, in: webView)
         webView.load(URLRequest(url: entryURL))
     }
 
