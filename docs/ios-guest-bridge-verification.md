@@ -3,7 +3,9 @@
 Date: 2026-12-23 (Asia/Seoul)
 Status: T41 criteria pass in two collections on one simulator configuration.
 T42 changed the shared host bundle, so its reports and those of T37 were collected
-again, with Xcode 27.0 ([T42 evidence](android-service-verification.md#results)).
+again, with Xcode 27.0 ([T42 evidence](android-service-verification.md#results)). T43
+connected providers and native services to this bridge and collected them once more
+([T43 evidence](ios-service-verification.md#results)). The numbers below are those of T41.
 Design: [ADR 0044](adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t41-guest-bridge).
 
@@ -178,4 +180,4 @@ python3 native/ios/verify_t41.py
 
 `verify_t41.py` compares the retained reports with the current sources, so it fails
 after any of them changed. To collect new reports, see the
-[README](../native/ios/README.md#build-collect-and-verify-t41).
+[README](../native/ios/README.md#build-collect-and-verify-t41-and-t43).

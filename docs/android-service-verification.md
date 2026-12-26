@@ -215,7 +215,7 @@ person has reviewed the code yet.
 - Navigation containment (T44), and a renderer or a sandbox that dies (T46).
 - Libraries that send requests by themselves.
 - Other WebView versions and physical devices.
-- iOS (T43).
+- iOS, which has [its own evidence](ios-service-verification.md) (T43).
 
 ## Reproduce
 

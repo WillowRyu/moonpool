@@ -32,12 +32,12 @@ The shared TypeScript packages did not change.
 | --- | --- |
 | Device | Dedicated `Moonpool C10 Retirement` simulator (iPhone18,1), booted only for the runs |
 | OS | iOS 26.4.1, arm64 simulator |
-| Build | @@build@@, target `arm64-apple-ios17.0-simulator`, Swift 6 language mode |
+| Build | Xcode 27.0 (27A266a), Swift 6.4, simulator SDK 27.0, target `arm64-apple-ios17.0-simulator`, Swift 6 language mode |
 
 ## Results
 
 The first collection installs the app anew. The repeat collection keeps its data and runs
-in a new process. `verify_t43.py` passes @@providers@@ checks over both reports.
+in a new process. `verify_t43.py` passes 207 checks over both reports.
 
 | Case | Result |
 | --- | --- |
@@ -47,7 +47,7 @@ in a new process. `verify_t43.py` passes @@providers@@ checks over both reports.
 | IP04 | 48 requests in four Portals gave exactly the host texts and the provider calls that they give on Android, in order. Only the name of the platform differs. |
 | IP05 | All eight codes that the kernel produces appeared, and no provider heard of a refused request. |
 | IP06 | Nine failures each gave the fixed `-32603` of their method. The page saw nothing else of them, and its next call was answered. |
-| IP07 | Both late answers for a replaced document were dropped, its write stayed, and the next document read it with its own id 1. A call that the kernel had already made for a replaced document started no provider. A replacement on another thread had to wait for the provider that was starting. Five busy documents made 250 calls as they left: @@busy@@. What had started is exactly what was stored. A provider that finished after its Portal or the whole engine had closed did its work and disturbed nobody. |
+| IP07 | Both late answers for a replaced document were dropped, its write stayed, and the next document read it with its own id 1. A call that the kernel had already made for a replaced document started no provider. A replacement on another thread had to wait for the provider that was starting. Five busy documents made 250 calls as they left: in the first run 95 started, 153 never reached the kernel and 2 were refused just before their provider; in the repeat 91, 159 and none. What had started is exactly what was stored. A provider that finished after its Portal or the whole engine had closed did its work and disturbed nobody. |
 | IP08 | All 65,536 code units, as a key and as a value, 4 MiB of ASCII, 1,048,576 wide characters, 20 MiB of ASCII and twelve small JSON values came back unchanged, and the provider got their exact text. `"\u00e9"`, `"e\u0301"`, each half of a surrogate pair and `"\ufffd"` were five keys with a value each. |
 | IP09 | Two Portals of one app shared a value. The other app had its own under the same key, and deleting it changed nothing for the first. A write under way when its Portal closed took effect, and a new Portal of the app read it. |
 | IP10 | 500 calls reached the provider in order. Answered from the last to the first, each got its own answer. In between, a ping of the same Portal and a read of another one were answered. |
@@ -64,7 +64,10 @@ T37, T39 and T41 share the changed code and were collected again:
   noticed only after steps had been added to the tests.
 - 16 were planted in the Swift code that starts providers and hands their answers over, each
   run in the app on the simulator. The verifier noticed all.
-- @@alter@@
+- 1,946 single changes were made to a report: each value changed once and each member
+  removed once, with 12 samples from every long list. 1,915 were noticed. Of the other 31,
+  26 concern the number of a runtime, which nothing depends on, and five how often a
+  document asked for its next text or a message came from an unknown sender.
 
 The [reviews](ios-service-verification.md#reviews) read this part too.
 

@@ -85,6 +85,7 @@ generation ends with `didCommit`, before the new document can say anything.
 - An ending Portal drops the host texts that its document has not asked for. T43
   must hand over the answer to `portal.close` before it ends the Portal (§4.9), and
   compare the document again where a provider call enters Swift (§5.2).
+  *Since T43:* `portal.close` moved to T45 (ADR 0047).
 - Neither the number and size of messages nor the texts that wait for a request are
   limited (T53). The end of a web process is T47.
 

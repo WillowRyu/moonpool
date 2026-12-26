@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T42 complete (19/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; next T43, the same on iOS, in progress on feat/t43-ios-providers (paused on 2026-12-24, resumed on 2026-12-26). The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T43 complete (20/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; next the accepted exception for a lost first store (SPEC §8.2), then T44. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,42 +256,48 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
-## 2026-12-26 checkpoint — T43 iOS providers and services, in progress
+## 2026-12-26 checkpoint — T43 iOS providers and services verified
 
-The maintainer paused the work on 2026-12-24 and resumed it on 2026-12-26 ("다시
-시작하자"). Everything is on `feat/t43-ios-providers`. It is **not finished and not merged
-into master**.
+A mini app on iOS now reads the profile, uses storage, signs in to its service and uses it,
+as on Android and with the same calls. The shared kernel decides (SPEC §6.3, §6.5), Swift
+starts the one thing it names, and each request has a `URLSession` of its own. **This
+carries out SPEC §9.1, §9.3, §9.4 and §9.6.** It changes no SPEC rule. Design:
+[ADR 0047](docs/adr/0047-give-ios-mini-apps-the-providers-and-sessions-of-android.md).
+What `URLSession` does in its own way, and what a mini app can notice of it, is in
+[the README](native/ios/README.md#what-only-ios-has-in-the-services).
 
-What is there:
+Two collections on iOS 26.4.1 pass 207 checks of the
+[providers](docs/ios-provider-verification.md) and 3,329 of the
+[services](docs/ios-service-verification.md). Everything that shares the changed code was
+collected again: T37 with 331 checks, T39 with 5,569 and T41 with 823. T43 changed
+nothing that a report of Android covers.
 
-- The code of both parts: profile and storage providers, and the HTTP and cookie services
-  with one `URLSession` for each request. The design is in
-  [ADR 0047](docs/adr/0047-give-ios-mini-apps-the-providers-and-sessions-of-android.md).
-- The scenarios, the test service, the verifiers and the criteria in
-  [the README](native/ios/README.md#t43-providers).
-- Drafts of [both](docs/ios-provider-verification.md)
-  [documents](docs/ios-service-verification.md) and of lesson 62. What waits for the final
-  collections is marked with `@@`.
-- No report of T43 is retained. The retained reports of T37, T39 and T41 do not fit this
-  branch, because it changes the shared code. Their verifiers fail here until step 4.
+Two agents reviewed T43 without knowing each other's work and found nothing serious. What
+they and the planted defects found is
+[in the document](docs/ios-service-verification.md#defects-found-and-fixed).
+`feat/t43-ios-providers` was merged into master by fast-forward and pushed.
 
-Next, in this order. The commands and what is measured already are in
-[`unfinished-t43`](native/ios/unfinished-t43/README.md).
+Decisions that the maintainer can still object to (ADR 0047): `portal.close` on iOS moved to
+T45; each request asks for an unpacked answer; a `401` that asks for a password leads to two
+requests; a provider's method returns a `Task`.
 
-1. Planted defects: `defects.py` and `adapter_defects.py` have run. Then
-   `cookie_defects.py`, and `sim_defects.py` on the simulator. Add a step for what is
-   missed, or explain it.
-2. Trial runs on the simulator of T43 (`run_t43.py`, `run_t43_services.py`) with the new
-   steps, and of T37, T39 and T41 with the changed library.
-3. Two independent reviews as for T42, one in general and one for security.
-4. Collect T37, T39, T41 and both parts of T43, twice each, and run the verifiers. Change
-   the reports with `alter.py`.
-5. Finish the two documents and lesson 62. Update the plan (`portal.close` moves from T43
-   to T45), the README counts (20 of 44), the study index and this file. Delete
-   `native/ios/unfinished-t43`.
-6. `pnpm run check`, merge into master without asking, and push.
+Next:
 
-After T43: the accepted exception for a lost first store (below), and then T44.
+1. **The accepted exception for a lost first store** (SPEC §8.2, see the next checkpoint), on
+   a branch of its own. It changes Android code that T38, T40 and T42 cover, so these are
+   collected again. Take along what waits for such a collection:
+   - `NativeSession.kt` asks for the document before it reads the Public Suffix List. It has
+     to ask after that, as on iOS (SPEC §5.2).
+   - T42 has no case of a cookie that two hosts share through its `Domain`. T43 has one.
+2. T44, navigation containment and `portal.close` on Android.
+
+Small open points:
+
+- The kernel and `ServiceURL` take the host name `0x` for a name, and browsers read it as
+  `0.0.0.0`. It matters only if a host app registers `https://0x`. A change of the shared
+  bundle makes every native report old, so it waits for one that is needed anyway.
+- ADR 0042 says that a managed device might answer `Negotiate` with a ticket. That holds for
+  services too and could not be tested.
 
 ## 2026-12-24 checkpoint — T42 part 2 Android services verified
 

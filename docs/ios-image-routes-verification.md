@@ -6,8 +6,9 @@ configuration. With parts 1 and 2 this covers the T39 criteria on that
 configuration. T41 changed how a Portal ends and what a package must target, and
 collected the reports again, with Xcode 26.4.1
 ([T41 evidence](ios-guest-bridge-verification.md)). T42 did so with Xcode 27.0
-([T42 evidence](android-service-verification.md#results)). The numbers below are those of
-T39.
+([T42 evidence](android-service-verification.md#results)), and T43 again, because the image
+client now shares its settings with the native services
+([T43 evidence](ios-service-verification.md#results)). The numbers below are those of T39.
 Design: [ADR 0042](adr/0042-fetch-each-ios-image-hop-in-its-own-urlsession.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t39-image-routes-part-3).
 Earlier parts: [local loader](ios-loader-verification.md),

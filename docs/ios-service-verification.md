@@ -35,7 +35,7 @@ The shared TypeScript packages did not change.
 | --- | --- |
 | Device | Dedicated `Moonpool C10 Retirement` simulator (iPhone18,1), booted only for the runs |
 | OS | iOS 26.4.1, arm64 simulator |
-| Build | @@build@@, target `arm64-apple-ios17.0-simulator`, Swift 6 language mode |
+| Build | Xcode 27.0 (27A266a), Swift 6.4, simulator SDK 27.0, target `arm64-apple-ios17.0-simulator`, Swift 6 language mode |
 | Service | On the development machine, which the simulator reaches on loopback. Only this simulator trusts its certificate authority. |
 
 ## What `URLSession` does
@@ -59,8 +59,8 @@ which only a probe showed.
 ## Results
 
 The first collection installs the app anew. The repeat collection keeps its data and runs
-in a new process. `verify_t43_services.py` passes @@services@@ checks over both reports.
-@@requests@@ requests of mini apps reached the service in each run, exactly those that the
+in a new process. `verify_t43_services.py` passes 3,329 checks over both reports.
+239 requests of mini apps reached the service in each run, exactly those that the
 cases name.
 
 | Case | Result |
@@ -70,7 +70,7 @@ cases name.
 | C02 | The login's cookie went with the next requests of both Portals, and no page saw it. With `omit` none went out or came in. The page's own `Authorization` arrived in both modes. An answer that may be kept was asked for again. |
 | C03 | Reading, replacing, expiring and deleting an `HttpOnly` cookie all failed, and its value is in no result of any page. A response showed its seven fields and no other. |
 | C04 | The library's jar gave the expected result in every step of the 117 cases, on the simulator. In pages, paths were compared as they are sent. A cookie with a `Domain` reached both hosts that share it. |
-| C05 | Every kind of `SameSite` was sent. Two ports shared cookies, and each needed its registration. Of @@registrations@@ registrations exactly the canonical ones were accepted. |
+| C05 | Every kind of `SameSite` was sent. Two ports shared cookies, and each needed its registration. Of 33 registrations exactly the canonical ones were accepted. |
 | C06 | Redirects and statuses from 401 to 599 were answers to one request each, except a `401` that asks for a password: two requests arrived, with the same fields, and the cookies of the first answer counted. The statuses 101, 407 and 600, a status that is no number of three digits and a redirect to a `file:` URL failed as `network`. Bodies of exactly 2 MiB came back whole. With more, or in a coding that cannot be counted, the request ended while the service still held the rest. A body that broke off after the header failed, and the cookies of that header counted. After a broken connection nothing was sent again, also over HTTP/2. A proxy that asked for a password got none, and the cookie in its answer was not stored. |
 | C07 | What a script changed was there for the next request of the other Portal. Two responses stored their cookies in the order of their headers. The login of a closed Portal counted. The seventh request was sent only when one of six had ended. |
 | C08 | A reset before the header, after it, after a `401`, twice, and with requests waiting: no old cookie came back, no waiting request was sent, none was repeated, and a new login stayed. The other app went on. When all requests had ended, one connection was left, that of the `101`. |
@@ -80,16 +80,16 @@ cases name.
 | C12 | The shop logged in, read its profile, got a 404, followed a redirect, kept a cookie of its own and signed out. Its script is the one of Android, byte for byte. |
 
 The cookie jar was also compared with the reference of the cookie profile on the
-development machine: `check_t43_cookies.py` found no difference in @@cookies@@ cases.
+development machine: `check_t43_cookies.py` found no difference in 30,432 cases.
 
 These collections used the final code of T43, also for everything that shares it:
 
 | Task | Checks | Configuration |
 | --- | --- | --- |
-| [T37](ios-host-runtime-verification.md) | @@t37@@ | iOS 26.4.1, built with Xcode 27.0 |
-| [T39](ios-image-routes-verification.md) | @@t39@@ | iOS 26.4.1, built with Xcode 27.0 |
-| [T41](ios-guest-bridge-verification.md) | @@t41@@ | iOS 26.4.1, built with Xcode 27.0 |
-| [T43, first part](ios-provider-verification.md) | @@providers@@ | iOS 26.4.1, built with Xcode 27.0 |
+| [T37](ios-host-runtime-verification.md) | 331 | iOS 26.4.1, built with Xcode 27.0 |
+| [T39](ios-image-routes-verification.md) | 5,569 | iOS 26.4.1, built with Xcode 27.0 |
+| [T41](ios-guest-bridge-verification.md) | 823 | iOS 26.4.1, built with Xcode 27.0 |
+| [T43, first part](ios-provider-verification.md) | 207 | iOS 26.4.1, built with Xcode 27.0 |
 
 T43 changed nothing that a report of Android covers.
 
@@ -174,7 +174,11 @@ Every defect was planted alone in a copy of the code.
   Five were noticed. Without the line for stored passwords, the image client still answers
   the question for one with none, and here C10 notices. Without the line for TLS 1.2, iOS 26
   refuses TLS 1.1 by itself. The line stays, so that this does not depend on the version.
-- @@alter@@
+- 3,676 single changes were made to a report in the same way as for
+  [the providers](ios-provider-verification.md#tests-of-the-tests). 3,613 were noticed. Of
+  the other 63, 48 concern attributes of cookies that their case does not ask for. 15 concern
+  the service on the development machine: ports that no request names, and three releases
+  that nothing waits for.
 
 ## Not established
 

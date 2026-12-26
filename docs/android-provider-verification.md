@@ -112,7 +112,7 @@ found nothing in it.
 - What the sandbox does with a text over the limit, and a sandbox process that dies
   (T46).
 - Other WebView versions and physical devices.
-- iOS (T43).
+- iOS, which has [its own evidence](ios-provider-verification.md) (T43).
 
 ## Reproduce
 
