@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — 같은 약속, 다른 문</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">65 · 같은 약속, 다른 문</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">약속은 같고 문은 다르다</a>
+    <a href="#measure">154가지를 다시 재기</a>
+    <a href="#guard">문지기 하나, 자리 둘</a>
+    <a href="#kinds">문서의 출신 네 가지</a>
+    <a href="#tap">누른 줄 어떻게 아나</a>
+    <a href="#close">답을 받아 간 다음에 닫기</a>
+    <a href="#bugs">시험이 찾은 버그, 리뷰가 찾은 버그</a>
+    <a href="#promise">"끝났다"는 무엇을 약속하나</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.26 · T45<br>SPEC §9.2 · §6.2 · ADR 0050<br>앞 수업: 64, 같은 일을 Android에서</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T45 · iOS navigation containment</div>
+    <h1>같은 약속,<br>다른 문.</h1>
+    <p class="lead">미니 앱이 꾸러미 밖으로 나가려 하면 그 Portal만 끝난다. T44에서 Android가 지킨 약속입니다. T45는 같은 약속을 iOS에서 지킵니다. 그런데 WebKit은 <strong>묻는 순간도, 빠뜨리는 것도</strong> 다릅니다. 그래서 코드를 옮기지 않고, 약속만 옮기고 방법은 다시 쟀습니다.</p>
+    <div class="meta"><span class="pill">T45 · iOS</span><span class="pill">방법 99가지 시험</span><span class="pill">iOS 26.4.1 · 27.3</span><span class="pill warm">SPEC §9.2 (보안)</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 약속은 같고 문은 다르다</h2>
+    <p>미니 앱을 만드는 사람은 휴대전화의 종류를 모릅니다. 그러니 같은 행동에는 같은 결과가 나와야 합니다. 하지만 "나갈 때 앱에 묻는" 방식은 두 엔진이 다릅니다.</p>
+    <div class="table-wrap"><table><thead><tr><th></th><th>Android WebView</th><th>iOS WebKit</th></tr></thead><tbody>
+      <tr><td><code>POST</code> 폼, 뒤로 가기</td><td>안 묻는다</td><td><strong>묻는다</strong></td></tr>
+      <tr><td><code>javascript:</code> 주소</td><td>안 묻는다</td><td>안 묻는다</td></tr>
+      <tr><td>막힌 틀(<code>iframe</code>)</td><td>신고서로만 안다</td><td>신고서로만 안다</td></tr>
+      <tr><td>사용자가 눌렀나?</td><td><code>hasGesture</code>가 알려 준다</td><td><strong>안 알려 준다</strong></td></tr>
+      <tr><td>링크를 길게 누르면</td><td>아무 일 없다</td><td><strong>호스트 앱 안에 남의 페이지가 뜬다</strong></td></tr>
+      <tr><td>페이지 캐시가 돌려준 문서</td><td>꺼 둠</td><td>끌 수 없고, 따로 알려 주지도 않는다</td></tr>
+    </tbody></table></div>
+    <p>굵은 줄이 이번에 새로 생각할 것들입니다.</p>
+  </section>
+
+  <section class="section" id="measure">
+    <h2>2 · 154가지를 다시 재기</h2>
+    <p>T44의 목록에 iOS에만 있는 것을 더해 154가지를 두 버전에서 하나씩 해 봤습니다. 좋은 소식은 <strong>주 화면의 이동은 <code>javascript:</code>만 빼고 모두 묻는다</strong>는 것입니다. Android보다 문이 적습니다.</p>
+    <p>나쁜 소식은 길게 누르기였습니다. 링크를 길게 누르면 WebKit은 미리보기를 띄웁니다. 그 미리보기는 <em>진짜로 그 주소를 연</em> 작은 Safari 화면입니다. 아무 질문도 없습니다. 설정 한 줄로 껐습니다.</p>
+    <pre><code>webView.allowsLinkPreview = false</code></pre>
+    <div class="callout"><strong>배울 점:</strong> "페이지가 하는 일"의 목록만 만들었다면 놓쳤을 것입니다. 사용자의 손가락이 하는 일도 목록에 넣으세요.</div>
+  </section>
+
+  <section class="section" id="guard">
+    <h2>3 · 문지기 하나, 자리 둘</h2>
+    <p>WebKit은 질문을 <em>delegate</em>라는 담당자에게 합니다. "이동해도 돼?"와 "새 창 열어도 돼?"는 담당 자리가 다릅니다. <code>NavigationGuard</code> 하나가 두 자리에 다 앉습니다.</p>
+    <pre><code>webView.navigationDelegate = guard   // 이동해도 돼? 어떤 문서가 왔어?
+webView.uiDelegate = guard           // 새 창 열어도 돼?</code></pre>
+    <p>대답하는 순서가 중요합니다. <strong>먼저 취소하고, 그다음에 끝냅니다.</strong> WebKit은 대답을 꼭 한 번 들어야 합니다. 대답하지 않으면 앱을 멈춰 버립니다.</p>
+  </section>
+
+  <section class="section" id="kinds">
+    <h2>4 · 문서의 출신 네 가지</h2>
+    <p>Android에서는 문서마다 한 번 쓰는 표를 주었습니다. iOS에는 표가 없습니다. 대신 WebKit이 응답을 받을 때마다 알려 주므로, 문지기가 문서의 <strong>출신</strong>을 압니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>출신</th><th>뜻</th><th>다리</th></tr></thead><tbody>
+      <tr><td><code>served</code></td><td>로더가 방금 파일을 내줬다</td><td>준다</td></tr>
+      <tr><td><code>restored</code></td><td>페이지 캐시가 돌려줬다</td><td>준다</td></tr>
+      <tr><td><code>failure</code></td><td>로더에 그 파일이 없다</td><td>안 준다</td></tr>
+      <tr><td><code>made</code></td><td>스크립트가 만들었다. 또는 그럴 수도 있다</td><td>안 준다</td></tr>
+    </tbody></table></div>
+    <p>마지막 줄이 까다롭습니다. 페이지가 <code>javascript:</code>로 문서를 만들어도 WebKit은 <strong>아무 말도 하지 않습니다.</strong> 그래서 라이브러리의 짧은 스크립트가 모든 문서에서 <em>가장 먼저</em> 실행되어 "새 문서예요" 하고 알립니다.</p>
+    <pre><code>WebKit: "문서를 불러왔어"  →  "새 문서예요"      짝이 맞음
+                               "새 문서예요"  ←  짝이 없음! 스크립트가 만든 문서다</code></pre>
+    <p>여기에 한 겹이 더 있습니다. 만든 문서를 떠났다가 뒤로 돌아오면 캐시가 <em>만든 문서</em>를 돌려줍니다. 주소도 출처도 진짜와 같고 WebKit은 구별해 주지 않습니다. 구별할 수 없으면 <strong>의심스러운 쪽을 모두 막습니다.</strong> 만든 문서가 한 번이라도 있었던 Portal에서는 캐시가 돌려준 문서를 모두 <code>made</code>로 봅니다. 새로 연 문서는 여전히 다리를 받고, 평범한 미니 앱은 이런 일을 하지 않으니 손해 보는 사람은 없습니다.</p>
+  </section>
+
+  <section class="section" id="tap">
+    <h2>5 · 누른 줄 어떻게 아나</h2>
+    <p>바깥 링크는 <em>사용자가 눌렀을 때만</em> 브라우저로 넘길 수 있습니다. 그런데 WebKit은 눌렀는지 말해 주지 않습니다. 페이지에 물어볼 수도 없습니다. 페이지는 거짓말을 할 수 있으니까요.</p>
+    <p>WebKit에는 <strong>스크립트 세계</strong>가 여러 개 있습니다. 같은 화면을 보지만 서로의 변수와 함수는 못 봅니다. 라이브러리는 자기만의 세계에서 손가락을 지켜봅니다.</p>
+    <pre><code>const tell = ({ isTrusted, type }) =&gt; {
+  if (isTrusted &amp;&amp; navigator.userActivation.isActive) post(type);
+};
+addEventListener('pointerup', tell, true);   // 손가락을 뗌
+addEventListener('click', tell, true);       // 키보드나 VoiceOver로 누름</code></pre>
+    <p>누름 한 번은 이동 한 번에만, 5초 안에만, 그리고 <em>그 문서에서만</em> 쓸 수 있습니다. 극장표에 날짜와 좌석이 적혀 있는 것과 같습니다.</p>
+  </section>
+
+  <section class="section" id="close">
+    <h2>6 · 답을 받아 간 다음에 닫기</h2>
+    <p><code>portal.close</code>는 "답을 먼저, 닫기는 나중에"가 규칙입니다. Android에서는 같은 줄에 세우면 끝이었습니다. iOS의 다리는 다릅니다. 답은 우편함에 들어가고, <strong>페이지가 찾으러 와야</strong> 전달됩니다(T41). 우편함에 넣자마자 집을 허물면 편지도 사라집니다.</p>
+    <div class="flow"><div class="node">답을 우편함에</div><span class="sep">→</span><div class="node">페이지가 가져감<br><small>또는 1초가 지남</small></div><span class="sep">→</span><div class="node current">호스트의<br><code>onCloseRequested</code></div></div>
+    <p>1초는 왜 있을까요? 페이지가 바빠서 영영 안 찾으러 올 수도 있기 때문입니다. 그렇다고 사용자를 닫히지 않는 화면 앞에 세워 둘 수는 없습니다.</p>
+  </section>
+
+  <section class="section" id="bugs">
+    <h2>7 · 시험이 찾은 버그, 리뷰가 찾은 버그</h2>
+    <h3>시험: 멀쩡한 문서가 모두 거절됐다</h3>
+    <p>처음에는 응답의 상태 번호가 200인지 봤습니다. 그런데 <code>moonpool:</code> 같은 우리만의 주소에서는 WebKit이 <strong>번호를 지워 버립니다.</strong> 그래서 WebKit에 묻지 않고, 파일을 내준 로더에게 "네가 내줬니?"라고 묻게 바꿨습니다.</p>
+    <h3>시험: 글자 반쪽이 앱을 죽였다</h3>
+    <p>JavaScript의 이모지는 두 조각으로 되어 있습니다. 미니 앱은 <code>reason</code>에 <em>한 조각만</em> 넣을 수 있습니다. 그 글자를 받은 호스트가 JSON으로 바꾸려는 순간 앱이 꺼졌습니다. 미니 앱이 호스트를 죽일 수 있었던 셈입니다. 이제 런타임 밖으로 내보내기 전에 온전한 글자로 고쳐 복사합니다.</p>
+    <h3>리뷰: 사용자가 누르지 않았는데 눌렀다고 믿었다</h3>
+    <p>처음 코드는 <code>event.isTrusted</code>만 봤습니다. "엔진이 만든 이벤트는 페이지가 꾸며 낼 수 없다"고 믿었기 때문입니다. 리뷰어가 WebKit의 소스에서 예외를 찾았습니다.</p>
+    <pre><code>&lt;label&gt;&lt;input type="checkbox"&gt;&lt;/label&gt;
+
+label.click();   // 스크립트가 누름 → 가짜
+                 // label이 checkbox로 전달한 클릭 → iOS 26.4까지는 isTrusted가 true!</code></pre>
+    <p>시험을 먼저 썼더니 정말로 iOS 26.4.1에서 아무도 누르지 않은 링크가 호스트에 넘어갔습니다. 이제는 WebKit이 "사용자가 지금 쓰고 있다"고 볼 때만 믿습니다. 그리고 한 번 센 누름 바로 뒤의 클릭은 새 누름으로 치지 않습니다. 그 판단은 페이지가 아니라 앱이 합니다.</p>
+    <h3>리뷰: 문서가 자기 차례를 남에게 넘겼다</h3>
+    <p>전에는 "시작했어요"라는 <em>다리의</em> 인사로 문서를 셌습니다. 그런데 페이지가 <code>&lt;html id="moonpool"&gt;</code>이라고 쓰면 다리는 "이미 있네" 하고 인사를 건너뜁니다. 남은 차례는 다음에 만든 문서가 가져갔습니다. 그래서 다리와 상관없이 문서를 세는 스크립트를 따로 두었습니다.</p>
+    <h3>반복 시험: 고친 코드가 절반만 맞았다</h3>
+    <p>세는 스크립트를 처음에는 라이브러리만의 세계에 두었습니다. 시험은 통과했습니다. 그런데 한 번 더 돌리니 틀렸습니다. 그 부분만 여덟 번 돌려 보니 <strong>다섯 번</strong> 틀렸습니다.</p>
+    <pre><code>한 세계 안의 스크립트:   넣은 순서대로 실행
+서로 다른 세계:          순서가 앱을 켤 때마다 다름  ← 동전 던지기!</code></pre>
+    <p>세는 스크립트는 다리의 스크립트보다 <em>먼저</em> 나와야 합니다. 그래서 둘을 같은 세계에 넣었습니다. 페이지가 "새 문서예요"를 흉내 낼 수는 있지만, 그러면 자기 다리만 잃습니다. 고친 뒤에는 열두 번 모두 맞았습니다. <strong>한 번 통과했다고 맞는 것은 아닙니다.</strong> 순서나 시간이 걸린 코드는 여러 번, 앱을 새로 켜서 돌려 보세요.</p>
+    <h3>리뷰: 두 부탁이 알람 하나를 나눠 썼다</h3>
+    <pre><code>0.0초  닫아 줘 (첫 번째) → 1초 알람
+0.7초  닫아 줘 (두 번째)
+1.0초  알람이 울림 → 두 번째까지 "기다릴 만큼 기다렸다"고 처리 ✗  (0.3초만 기다림)</code></pre>
+    <p>이제 부탁마다 자기 알람이 있습니다. 시간과 관련된 코드는 <strong>두 번 연달아</strong> 해 보세요. 한 번만 해 보면 늘 맞아 보입니다.</p>
+    <div class="callout"><strong>배울 점:</strong> 시험은 <em>내가 떠올린 것</em>만 봅니다. 리뷰가 찾은 세 가지는 시험 690개가 모두 통과한 뒤에 나왔습니다. 다른 사람이 "정말 그런가?"라고 물어 주는 일이 그래서 필요합니다.</div>
+  </section>
+
+  <section class="section" id="promise">
+    <h2>8 · "끝났다"는 무엇을 약속하나</h2>
+    <p>Portal을 끝내면 화면에서 사라지고, 다리가 끊기고, 어떤 기능도 새로 시작하지 않습니다. 여기까지는 약속합니다.</p>
+    <p><strong>약속하지 않는 것도 적었습니다.</strong> 끝없이 도는 스크립트(<code>while (true)</code>)가 그 자리에서 멈춘다는 약속입니다. iOS 26.5.2부터 27.2까지는 WebKit의 버그 때문에 호스트 앱이 꺼질 때까지 돌 수 있습니다. 그동안 자기 저장소에는 쓸 수 있지만, 다른 미니 앱이나 호스트에는 닿지 못합니다.</p>
+    <div class="callout"><strong>배울 점:</strong> 못 지킬 약속은 하지 않고, 어디까지인지 적는 것도 보안 작업입니다. 다음 사람이 "끝났으니 안전하겠지" 하고 잘못 기대지 않게 됩니다.</div>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>9 · 검증한 것과 남은 것</h2>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>꾸러미 안의 이동은 그대로 됨</li>
+        <li>나가려는 시도는 그 Portal만, 한 번만 끝냄. 시험용 바깥 사이트에는 아무 요청도 오지 않음</li>
+        <li>누른 링크는 취소된 다음 한 번만 넘어감. 가짜 누름과 오래된 누름은 Portal을 끝냄</li>
+        <li>스크립트가 만든 문서에는, 캐시에서 돌아와도 다리가 없음</li>
+        <li><code>portal.close</code>는 페이지가 답을 가져간 뒤에 부탁한 Portal에만 전해짐</li>
+        <li>처음 만든 저장소는 비어 있음</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li><!-- PHONE -->실제 iPhone에서 같은 확인. T45를 끝내기 전에 합니다</li>
+        <li>화면을 그리는 프로세스가 죽는 경우 (T47)</li>
+        <li><code>mailto:</code>와 <code>tel:</code> 링크도 Portal을 끝냄. 열어 줄지는 정하지 않음</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/ios-navigation-verification.md">영문 검증 기록</a> · <a href="../native/ios/README.md#t45-navigation-and-closing">IN01–IN12 기준과 사용법</a> · <a href="../docs/adr/0050-end-an-ios-portal-that-tries-to-leave.md">ADR 0050</a> · <a href="../SPEC.md">SPEC §9.2</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T46</div><h3>화면을 그리는 프로세스가 죽으면 →</h3><p>웹 화면은 호스트 앱과 다른 프로세스에서 그려집니다. 그 프로세스가 갑자기 사라졌을 때를 준비합니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="64-android-navigation.html">이전 길을 벗어나지 않게</a><br>근거: 시뮬레이터 측정과 수집, 일부러 심은 결함, 독립 리뷰.</footer>
+</main>
+</body>
+</html>
