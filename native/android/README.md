@@ -16,7 +16,8 @@ document an authenticated channel to its Portal's private runtime, and the
 
 T42 adds the providers: `host-runtime` starts a provider of the host app when the
 shared kernel asks for one. The `native-http` library sends the requests of a mini
-app and keeps its cookies. The `bridge-app` module also drives the T42 scenarios.
+app and keeps its cookies. The `bridge-app` module also drives the T42 scenarios, those of T44 (navigation) and those
+of T46 (lost processes).
 
 ## T36 criteria
 
@@ -44,7 +45,7 @@ the shared vectors.
 
 Limits: these are reference-app observations on one emulator configuration.
 They do not establish guest transport security (T40), native providers (T42),
-navigation containment (T44), sandbox-process loss handling (T46) or resource
+navigation containment (T44), the loss of the sandbox process (T46) or resource
 limits (T53). Intentional crash controls are excluded. The refusals for a
 tampered packaged script and for a missing required feature are implemented
 but not exercised: neither can be produced on this device without a separate
@@ -677,6 +678,61 @@ to one of the same app and one of another.
 | N10 | A foreign page that the host itself loads ends the Portal and is not asked for on the network. New windows, links that an administrator sends to other apps and the back/forward cache are switched off. |
 | N11 | The build record, the packaged files and the device, as in G01. |
 
+## T46 lost processes and hidden Portals
+
+```kotlin
+val web = PortalWeb(registry) { portal, refusal ->
+    when (refusal) {
+        Refusal.RENDERER_GONE -> offerToOpenAgain(portal)      // the process of the app's pages has ended
+        Refusal.HOST_RUNTIME_FAILED ->
+            if (engine.isClosed) connectNewEngine() else offerToOpenAgain(portal)
+        else -> showUnavailable(portal)
+    }
+}
+override fun onStop() { portal.notifyLifecycle(LifecycleState.PAUSED); super.onStop() }
+override fun onStart() { super.onStart(); portal.notifyLifecycle(LifecycleState.RESUMED) }
+```
+
+The system can end the process that runs an app's pages, or the one that runs the private runtimes. The host
+app goes on. The Portals concerned end like any other: inactive first, then the bridge and the runtime, then the
+host is told once, then the WebView is destroyed ([ADR 0051](../../docs/adr/0051-end-the-android-portals-of-a-lost-process.md)).
+
+- **`RENDERER_GONE`** ends every Portal of one mini app, because its pages share a process. Nothing opens again by
+  itself. The host may prepare the app again at once, even in the listener. It gets a new Portal that
+  starts from the first page; what was stored is there. Count the attempts: an app that uses up its memory
+  will do it again.
+- **`HOST_RUNTIME_FAILED` with `engine.isClosed`** means that the engine has gone and every Portal of it ends. Each
+  listener is called. The first may connect a new engine; make sure that only one does. If the engine is
+  not closed, only this Portal has ended. A preparation that is refused as `HOST_RUNTIME_FAILED` means the
+  same: nobody hears that an engine without a Portal has gone until the next one is prepared.
+- **`notifyLifecycle`** is for a Portal that is covered or left, and for one that is seen again. The page hears it,
+  becomes hidden, and does less. Its calls go on. WebView notices by itself only when the whole app is in the
+  background.
+- **A page that hangs** is not noticed. Give the user a native way to close the Portal. To open the app again,
+  close all of its Portals first and create the new WebView in a later UI task, as `prepare` followed by
+  `open` does. A WebView made in the same task as the last `close` can join the process that hangs.
+- **The host's own WebViews** must answer `onRenderProcessGone` themselves. Otherwise WebView ends the
+  app when one of them loses its process. Create a Portal's WebView right before `open`, which
+  gives it that answer.
+
+### T46 criteria
+
+No process crashes in these cases. WebView's `WebViewRenderProcess.terminate()` ends the process of the pages, and the
+engine's own code ends its connection, as both do after a loss.
+
+| Case | Required evidence |
+| --- | --- |
+| L01 | The build record, the packaged files and the device, as in G01. |
+| L02 | The process of an app with two Portals ends while calls are under way. Each Portal ends once as `RENDERER_GONE`: inactive and its runtime retired when the host is told, its WebView destroyed after that. No provider starts afterwards. A Portal of another app and a WebView of the host go on. |
+| L03 | A host that prepares the app again while it is told gets a new Portal with a new runtime. It starts from generation 1 without a session and finds the data stored by the app and by the page. |
+| L04 | The same for a Portal that is just starting. A WebView that got no Portal, because its bridge or its store was refused, loses its process and the host app goes on. |
+| L05 | A bridge and a listener that throw, also a checked exception, stop no step of the end, neither of their own Portal nor of the next one. |
+| L06 | A page hangs, and with it the other pages of its app, but not those of another app. After its Portals are closed the app opens again. |
+| L07 | `PAUSED` makes one page hidden, also the next document of its Portal, and slows its timers. A pending call gets its answer, and the document keeps its session. `RESUMED` shows it again. Another Portal of the same app hears nothing. |
+| L08 | The whole app goes to the background and comes back: the document and its pending call go on. A process that ends meanwhile ends its Portals there, and the app can be opened again there. |
+| L09 | One isolate ends for a reason of its own, under an idle Portal: only that Portal ends, as `HOST_RUNTIME_FAILED`. The engine starts others. |
+| L10 | The engine's process ends: under a busy, an idle and a prepared Portal, because its only runtime used too much memory, and while nobody uses it. The Portals end, and the prepared one does not open. `isClosed` is true when the first host is told, and the host can connect a new engine from there, also while an old runtime is still busy. It opens the apps with their stored data. An engine that nobody used refuses the next preparation, and then says that it is closed. |
+
 ## Build, collect and verify
 
 Run from the workspace root with Node 22.19.0 and pnpm 11.1.3. The build uses
@@ -709,6 +765,9 @@ python3 native/android/verify_t42_services.py
 python3 native/android/run_t44.py --run first --install  # the app of build_t40.py
 python3 native/android/run_t44.py --run repeat
 python3 native/android/verify_t44.py
+python3 native/android/run_t46.py --run first --install  # the app of build_t40.py
+python3 native/android/run_t46.py --run repeat
+python3 native/android/verify_t46.py
 ```
 
 `build.py` rebuilds the native bundles, assembles and lints both modules and
@@ -726,8 +785,8 @@ the same ones. `run_t40.py` also uses the record, and its first run clears only
 the bridge app's data. Verifying `results/bridge-*.json` needs no device. T42
 uses the same app, build record and device; `run_t42.py` exports
 `results/providers-*.json` and `run_t42_services.py` `results/services-*.json`. So does T44, with
-`run_t44.py` and `results/navigation-*.json`.
-The latter starts the service of `t42_fixture.py` itself. `check_cookies.py` needs
+`run_t44.py` and `results/navigation-*.json`, and T46, with `run_t46.py` and `results/processes-*.json`.
+`run_t42_services.py` starts the service of `t42_fixture.py` itself. `check_cookies.py` needs
 the Kotlin compiler of Android Studio and a JDK.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md),
@@ -738,7 +797,8 @@ Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T40](../../docs/android-guest-bridge-verification.md),
 [T42 providers](../../docs/android-provider-verification.md),
 [T42 services](../../docs/android-service-verification.md),
-[T44](../../docs/android-navigation-verification.md).
+[T44](../../docs/android-navigation-verification.md),
+[T46](../../docs/android-process-loss-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
 [ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
@@ -747,4 +807,5 @@ Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-ha
 [ADR 0045](../../docs/adr/0045-start-android-providers-from-the-kernels-calls.md),
 [ADR 0046](../../docs/adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md),
 [ADR 0048](../../docs/adr/0048-complete-an-android-store-in-a-later-process.md),
-[ADR 0049](../../docs/adr/0049-end-an-android-portal-that-tries-to-leave.md).
+[ADR 0049](../../docs/adr/0049-end-an-android-portal-that-tries-to-leave.md),
+[ADR 0051](../../docs/adr/0051-end-the-android-portals-of-a-lost-process.md).
