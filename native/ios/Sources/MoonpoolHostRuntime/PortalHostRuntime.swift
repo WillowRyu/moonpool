@@ -490,9 +490,11 @@ public actor PortalHostRuntime {
             outbox.withLock { $0.append(.providerCall(asked)) }
         }
         let dismiss: @convention(block) (JSValue, JSValue) -> Void = { generation, reason in
-            let request = Outbound.closeRequest(
-                documentGeneration: generation.toString(), reason: reason.isString ? reason.toString() : nil
-            )
+            var text = reason.isString ? reason.toString() : nil
+            // Until it is copied, a string of JavaScriptCore keeps the half of a surrogate
+            // pair, and Foundation's JSON classes then fail in the host.
+            text?.makeContiguousUTF8()
+            let request = Outbound.closeRequest(documentGeneration: generation.toString(), reason: text)
             outbox.withLock { $0.append(request) }
         }
         let has = providers.names + (service == nil ? [] : ["nativeService"])

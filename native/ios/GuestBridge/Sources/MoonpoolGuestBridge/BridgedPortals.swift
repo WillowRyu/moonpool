@@ -25,6 +25,15 @@ public struct HostConfiguration: Sendable {
     }
 }
 
+/// SPEC §6.2: a mini app asks for the Portal that shows it to be dismissed.
+///
+/// Take the Portal off the screen, now or after an animation, and call its `close()`, which
+/// ends that Portal and no other however late it comes. The mini app has its answer already.
+/// The text is the mini app's reason, or nil: it can be very long and say anything, so
+/// shorten it before it is shown or passed on. Called once for each request, and a page can
+/// ask again until its Portal ends.
+public typealias CloseRequestHandler = @MainActor (Portal, String?) -> Void
+
 /// Opens Portals whose guests can reach the host: each has its own private host
 /// runtime and authenticated guest channel. An app with the scopes `http` and
 /// `cookies` has one native session with its registered services, whichever Portal
@@ -54,16 +63,20 @@ public final class BridgedPortals {
     /// the runtime.
     ///
     /// `providers` are the capabilities this Portal's host has. The scopes of
-    /// `configuration` say what the mini app may use of them.
+    /// `configuration` say what the mini app may use of them. `onCloseRequested` dismisses
+    /// the Portal when the mini app asks, and without it `portal.close` is unavailable. The
+    /// Portal keeps it, so it must not hold the Portal or what owns it.
     public func open(
         _ registration: MiniAppRegistration, _ configuration: HostConfiguration,
         providers: HostProviders = HostProviders(),
-        handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
+        handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) },
+        onCloseRequested: CloseRequestHandler? = nil
     ) async throws(Refusal) -> BridgedPortal {
         guard let script = GuestScripts.load() else { throw .bridgeUnsupported }
         let app = try await web.inspect(registration)
         let host = RuntimeHost(
-            app.identity.id, config: Self.kernelConfig(app, configuration), providers: providers, service: service(app)
+            app.identity.id, config: Self.kernelConfig(app, configuration), providers: providers, service: service(app),
+            onCloseRequested: onCloseRequested
         )
         if let refusal = await host.start(engine) { throw refusal }
         let channel = GuestChannel(host: host, startScript: script)
@@ -114,6 +127,9 @@ public final class BridgedPortal {
         public let phase: PortalHostRuntime.Phase
         public let runtime: PortalHostRuntime.Counters
         public let channel: [GuestChannel.Outcome: Int]
+
+        /// Requests to close whose document had ended before the main thread got to them.
+        public let lateCloseRequests: Int
     }
 
     public let portal: Portal
@@ -142,7 +158,8 @@ public final class BridgedPortal {
     public func observations() -> Observations {
         let runtime = host.runtime!
         return Observations(
-            runtimeId: runtime.runtimeId, phase: runtime.phase, runtime: runtime.counters, channel: channel.counts
+            runtimeId: runtime.runtimeId, phase: runtime.phase, runtime: runtime.counters, channel: channel.counts,
+            lateCloseRequests: host.lateCloseRequests
         )
     }
 
@@ -158,19 +175,25 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
     private let config: String
     private let providers: HostProviders
     private let service: HostService?
+    private let onCloseRequested: CloseRequestHandler?
     private var starting: CheckedContinuation<Refusal?, Never>?
 
     /// Nil only until `start`.
     private(set) var runtime: PortalHostRuntime!
     private(set) var hasEnded = false
+    private(set) var lateCloseRequests = 0
     weak var channel: GuestChannel?
     weak var portal: Portal?
 
-    init(_ miniAppId: String, config: String, providers: HostProviders, service: HostService?) {
+    init(
+        _ miniAppId: String, config: String, providers: HostProviders, service: HostService?,
+        onCloseRequested: CloseRequestHandler?
+    ) {
         self.miniAppId = miniAppId
         self.config = config
         self.providers = providers
         self.service = service
+        self.onCloseRequested = onCloseRequested
     }
 
     /// Returns why the runtime did not take its configuration, or nil if it did. Called once.
@@ -207,7 +230,9 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
 
     nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didLoad loadCheck: String) {
         // Throws only if the runtime has retired meanwhile, which `didRetire` reports.
-        try? runtime.configure(config: config, miniAppId: miniAppId, providers: providers, service: service)
+        try? runtime.configure(
+            config: config, miniAppId: miniAppId, providers: providers, service: service, dismisses: onCloseRequested != nil
+        )
     }
 
     nonisolated func portalHostRuntimeDidConfigure(_ runtime: PortalHostRuntime) {
@@ -218,6 +243,22 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
         _ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String
     ) {
         onMain { $0.channel?.send(text, to: documentGeneration) }
+    }
+
+    /// The answer is on its way to the main thread already, so the guest gets it first.
+    nonisolated func portalHostRuntime(
+        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String
+    ) {
+        onMain { $0.closeRequested(reason, by: documentGeneration) }
+    }
+
+    /// SPEC §5.2: a document that has ended starts nothing. Its Portal, or the next document, goes on.
+    private func closeRequested(_ reason: String?, by documentGeneration: String) {
+        channel?.afterTexts(for: documentGeneration) { [weak self] isCurrent in
+            guard let self else { return }
+            guard isCurrent, let portal else { return lateCloseRequests += 1 }
+            onCloseRequested?(portal, reason)
+        }
     }
 
     nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didRetire cause: PortalHostRuntime.RetireCause) {

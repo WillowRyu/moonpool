@@ -99,7 +99,16 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
 
         /// The document's open request for host texts.
         var request: Answer?
+
+        /// What the host does once the document has taken all of `waiting`, or once it has ended.
+        var afterwards: [@MainActor (_ isCurrent: Bool) -> Void] = []
+
+        /// Ends the wait of `afterwards` for a page that is too busy.
+        var timer: Task<Void, Never>?
     }
+
+    /// A document that asks for nothing more does not keep its host waiting for longer.
+    private static let patience = Duration.seconds(1)
 
     // Agreed with guest-adapter.js.
     private static let name = "moonpool"
@@ -224,6 +233,33 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         document?.request = nil
         count(.sent, texts.count)
         request(texts, nil)
+        goOn()
+    }
+
+    /// SPEC §4.9: calls `action` once, when the document admitted as `documentGeneration` has
+    /// taken every host text so far, because the end of the Portal would drop such a text. A
+    /// page can be too busy to ask for it, so this waits a second at the most. If the
+    /// document ends first, or has ended already, `action` hears of that instead.
+    func afterTexts(for documentGeneration: String, _ action: @escaping @MainActor (_ isCurrent: Bool) -> Void) {
+        guard document?.generation == documentGeneration else { return action(false) }
+        document?.afterwards.append(action)
+        guard document?.waiting.isEmpty == false else { return goOn() }
+        guard document?.timer == nil else { return }
+        document?.timer = Task { [weak self] in
+            // Cancelled when the document has taken its texts, or has ended.
+            guard (try? await Task.sleep(for: Self.patience)) != nil else { return }
+            self?.goOn()
+        }
+    }
+
+    /// An action can end the document, and then the others hear of that.
+    private func goOn() {
+        document?.timer?.cancel()
+        document?.timer = nil
+        while let action = document?.afterwards.first {
+            document?.afterwards.removeFirst()
+            action(true)
+        }
     }
 
     public func retire() {
@@ -241,6 +277,8 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
     private func close(_ ending: Document) {
         count(.stale, ending.waiting.count)
         ending.request?(nil, Self.refusal)
+        ending.timer?.cancel()
+        for action in ending.afterwards { action(false) }
     }
 
     private func count(_ outcome: Outcome, _ number: Int = 1) {
