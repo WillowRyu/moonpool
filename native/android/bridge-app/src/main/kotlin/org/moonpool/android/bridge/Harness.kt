@@ -42,6 +42,12 @@ internal interface Harness {
      * string; null for a JSON null or if the document went away first.
      */
     fun evaluate(webView: WebView, script: String): Any?
+
+    /** Driver thread: the whole app goes to the background, like after a press of Home. */
+    fun leave()
+
+    /** Driver thread: the app is shown again. */
+    fun comeBack()
 }
 
 internal fun registration(

@@ -21,8 +21,11 @@ ROOT = Path(__file__).resolve().parent
 PACKAGE = 'org.moonpool.android.bridge'
 
 
-def collect(adb, task, run, ports):
-    """Runs the scenarios of the task and returns the finished report. The device reaches each of `ports` as its own."""
+def collect(adb, task, run, ports, meanwhile):
+    """
+    Runs the scenarios of the task and returns the finished report. The device reaches each of `ports` as its own.
+    `meanwhile` is called again and again until then.
+    """
     extras = [part for name, port in ports.items() for part in ['--ei', f'{name}Port', str(port)]]
     for port in ports.values():
         adb('reverse', f'tcp:{port}', f'tcp:{port}')
@@ -37,11 +40,12 @@ def collect(adb, task, run, ports):
             report = {}
         if report.get('complete') and report.get('run') == run:
             return report
+        meanwhile(adb)
         time.sleep(0.5)
     raise SystemExit(f'no {task} report')
 
 
-def main(task, name, description, fixture=None):
+def main(task, name, description, fixture=None, meanwhile=lambda adb: None):
     """Collects one run of the task and exports it as results/<name>-<run>.json, with what the fixture received."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--run', choices=['first', 'repeat'], required=True)
@@ -84,7 +88,7 @@ def main(task, name, description, fixture=None):
     adb('shell', 'run-as', PACKAGE, 'rm', '-f', f'files/{task}-report.json')
     ports = fixture.ports if fixture else {}
     try:
-        report = collect(adb, task, args.run, ports)
+        report = collect(adb, task, args.run, ports, meanwhile)
     finally:
         adb('shell', 'am', 'force-stop', PACKAGE)
         for port in ports.values():

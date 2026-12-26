@@ -23,7 +23,7 @@ import org.moonpool.android.guest.GuestScripts
 import org.moonpool.android.host.MoonpoolHostEngine
 
 /**
- * Reference scenarios of T40, T42 and T44. A driver thread opens bridged Portals in
+ * Reference scenarios of T40, T42, T44 and T46. A driver thread opens bridged Portals in
  * real WebViews and writes `files/<task>-report.json`; `verify_<task>.py` checks
  * the criteria. Only the services of T42 reach the network, and of that only the
  * fixture's loopback ports, given as intent extras.
@@ -33,11 +33,24 @@ class BridgeActivity : Activity() {
     private lateinit var portals: LinearLayout
     private val main = Handler(Looper.getMainLooper())
 
+    @Volatile
+    private var isShown = false
+
+    override fun onStart() {
+        super.onStart()
+        isShown = true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        isShown = false
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val task = intent.getStringExtra("task")
         val run = intent.getStringExtra("run")
-        require(task != null && task in listOf("t40", "t42", "t42-services", "t44")) { "unknown task" }
+        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46")) { "unknown task" }
         require(run == "first" || run == "repeat") { "unknown run" }
         status = TextView(this).apply {
             textSize = 17f
@@ -86,6 +99,17 @@ class BridgeActivity : Activity() {
             val text = JSONTokener(answer).nextValue() as? String ?: return null
             return JSONTokener(text).nextValue().takeUnless { it == JSONObject.NULL }
         }
+
+        override fun leave() {
+            onUi { check(moveTaskToBack(true)) { "the app stays" } }
+            poll("the background") { true.takeIf { !isShown } }
+        }
+
+        override fun comeBack() {
+            // An app in the background may not start its own activity, so run_t46.py does it.
+            File(filesDir, "come-back").createNewFile()
+            poll("the foreground") { true.takeIf { isShown } }
+        }
     }
 
     private fun execute(task: String, run: String) {
@@ -107,6 +131,7 @@ class BridgeActivity : Activity() {
                 "t40" -> bridge(section, hook)
                 "t42" -> providers(section, hook)
                 "t44" -> navigation(section, hook)
+                "t46" -> processes(section, hook)
                 else -> services(section, hook)
             }
         } catch (failure: Throwable) {
@@ -178,6 +203,19 @@ class BridgeActivity : Activity() {
         section("afterwards") { navigation.afterwards() }
         section("unserved") { navigation.unserved() }
         section("closing") { navigation.closing() }
+    }
+
+    private fun processes(section: (String, () -> Any) -> Unit, hook: String) {
+        val processes = ProcessScenarios(harness, connect(), hook)
+        section("renderer") { processes.renderer() }
+        section("moments") { processes.moments() }
+        section("failing") { processes.failing() }
+        section("hidden") { processes.hidden() }
+        section("background") { processes.background() }
+        section("hung") { processes.hung() }
+        section("isolate") { processes.isolate() }
+        // Last: the engine that all others use ends here.
+        section("sandbox") { processes.engine() }
     }
 
     private fun services(section: (String, () -> Any) -> Unit, hook: String) {
