@@ -764,6 +764,8 @@ things by itself, though, and the next section lists what is left of that.
   also a `POST` (ADR 0027). The answer to the second request is the result, and the
   cookies are those of the first. A mini app that sends its `Authorization` with the
   first request avoids that.
+- **`407`.** `URLSession` takes it for the answer of a proxy, whoever sent it. The request
+  fails, and the cookies of that answer do not count.
 - **Repeats.** `URLSession` sends a `GET` or `HEAD` again when the connection breaks.
   As for images, the client allows one connection for each request, and a second one
   only after such a `401`.
@@ -788,8 +790,9 @@ things by itself, though, and the next section lists what is left of that.
 
 ### T43 service criteria
 
-The criteria were written before the implementation. C06 got bodies of parts and
-HTTP/2 later, and lost the proxy. The steps, the mini apps and the service are those of
+The criteria were written before the implementation. Later C04 got a cookie for two
+hosts, C06 bodies of parts, bodies that break off, HTTP/2 and another proxy, and C08 the
+connections that are left. The steps, the mini apps and the service are those of
 [C01–C12 on Android](../android/README.md#t42-service-criteria).
 [`t43-services.json`](BridgeApp/t43-services.json) replaces the steps that iOS answers
 in another way, each with its reason, and adds cases that only iOS has. The results of
@@ -798,9 +801,9 @@ all other steps are the same.
 | Case | Required evidence on iOS |
 | --- | --- |
 | IP01 | The build record also covers these reports. Every stage completed. |
-| C01–C05 | As on Android. Fields with `only-if-cached` are not sent, and the request fails. The escaped characters arrive as the README says, and cookies follow the path that was sent. |
-| C06 | As on Android, except for a `407`, a body of parts and packed bodies whose length the header does not say: these fail. No proxy is tried, because iOS uses none for localhost. A `401` with `Basic`, `Digest` or `NTLM` is one answer to two requests. Both carry the same fields, among them the page's own `Authorization`, and only the cookies of the first answer are stored. With `Bearer`, or after a connection that breaks, one request arrives. An answer in a coding that is not taken ends at the service as soon as its header is there. Over HTTP/2 the answers are the same, and a request whose stream is reset arrives once. |
-| C07–C08 | As on Android. |
+| C01–C05 | As on Android. Fields with `only-if-cached` are not sent, and the request fails. The escaped characters arrive as the README says, and cookies follow the path that was sent. A cookie with a `Domain` reaches both hosts that share it, and no other. |
+| C06 | As on Android, except for a `407`, a body of parts and packed bodies whose length the header does not say: these fail. A body that breaks off after the header fails, and the cookies of that header count. The proxies of Android are left out, because iOS uses none for localhost. Another one asks for a password, as if the settings of the device named it: it gets none, and it cannot leave a cookie for the service. A `401` with `Basic`, `Digest` or `NTLM` is one answer to two requests. Both carry the same fields, among them the page's own `Authorization`, and only the cookies of the first answer are stored. With `Bearer`, or after a connection that breaks, one request arrives. An answer in a coding that is not taken ends at the service as soon as its header is there. Over HTTP/2 the answers are the same, and a request whose stream is reset arrives once. |
+| C07–C08 | As on Android. A request that a reset has ended is not sent again after its `401`. When all requests have ended, no connection is left except that of a `101`. |
 | C09 | As on Android. T39 has the other paths (IL09–IL11). |
 | C10 | The host app has a cookie in `HTTPCookieStorage.shared`, a password for the service in `URLCredentialStorage.shared`, and a cookie in its own web view. `URLSession.shared` and that web view send them before and after all other cases. No request of a mini app carries any of them, also not after a `401`, and none of its cookies gets into the shared storage or the web view of a mini app. |
 | C11–C12 | As on Android. |
@@ -822,6 +825,8 @@ Limits, besides those of Android:
   resetting its stream. A `POST` is repeated only if the service says that it has not
   processed it.
 - An answer with two different `Location` fields fails without its cookies.
+- After a `101`, the request fails, but `URLSession` keeps the connection until the app
+  ends. A service can open more of them with each request.
 - While a body is sent, `URLSession` notices progress only after each megabyte.
 - What the image client says about header fields, chunks, proxies with a password and
   other code in the host app holds here too. T39 has the evidence for client certificates,
