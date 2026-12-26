@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — 하나가 꺼져도 가게는 열려 있게</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">66 · 하나가 꺼져도 가게는 열려 있게</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">프로세스가 셋</a>
+    <a href="#measure">먼저 재 보기</a>
+    <a href="#page">화면 프로세스가 끝나면</a>
+    <a href="#engine">엔진 프로세스가 끝나면</a>
+    <a href="#again">다시 여는 것은 호스트의 몫</a>
+    <a href="#hang">끝나지 않고 멈춘 화면</a>
+    <a href="#hidden">안 보일 때는 쉬게</a>
+    <a href="#tests">안전하게 시험하기</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.26 · T46<br>SPEC §4.9 · §6.4 · ADR 0051<br>다음은 T47, 같은 일을 iOS에서</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T46 · Android process loss</div>
+    <h1>하나가 꺼져도<br>가게는 열려 있게.</h1>
+    <p class="lead">미니 앱은 호스트 앱과 다른 <strong>프로세스</strong>에서 돕니다. 그 프로세스는 언제든 사라질 수 있습니다. 메모리가 모자라면 시스템이 끄고, 미니 앱이 메모리를 다 쓰기도 합니다. 지금까지는 그 순간 <strong>호스트 앱까지 함께 꺼졌습니다.</strong> T46은 사라진 화면만 정리하고 나머지는 계속 돌게 합니다.</p>
+    <div class="meta"><span class="pill">T46 · Android</span><span class="pill">에뮬레이터 두 번 · 검사 412개</span><span class="pill warm">SPEC §4.9 · §9.2 (보안)</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 프로세스가 셋</h2>
+    <p>프로세스는 <em>따로 전기가 들어오는 방</em>이라고 생각하면 됩니다. 한 방의 전기가 나가도 다른 방은 켜져 있습니다. Portal 하나가 도는 데에는 방이 셋 필요합니다.</p>
+    <div class="flow"><div class="node current"><strong>호스트 앱</strong><br>네이티브 화면, Kotlin</div><span class="sep">↔</span><div class="node">화면 프로세스<br>미니 앱의 웹 페이지</div><span class="sep">+</span><div class="node">엔진 프로세스<br>권한을 검사하는 TS 커널</div></div>
+    <p>옆방의 전기가 나가는 것은 막을 수 없습니다. 우리가 정할 수 있는 것은 <strong>그다음</strong>입니다. ADR 0002의 약속은 짧습니다. <em>화면 프로세스가 죽어도 호스트 앱은 절대 죽지 않는다.</em></p>
+  </section>
+
+  <section class="section" id="measure">
+    <h2>2 · 먼저 재 보기</h2>
+    <p>코드를 쓰기 전에 작은 시험 앱으로 WebView에게 물어봤습니다. 짐작과 다른 답이 많았습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>질문</th><th>실제로 본 것</th></tr></thead><tbody>
+      <tr><td>Portal마다 프로세스가 하나씩인가?</td><td><strong>아니다. 앱마다 하나.</strong> 같은 미니 앱의 화면 둘은 함께 꺼진다</td></tr>
+      <tr><td>꺼지면 누구에게 알려 주나?</td><td>그 프로세스를 쓰던 <strong>모든</strong> WebView에게 하나씩. 하나라도 모른 척하면 호스트 앱이 꺼진다</td></tr>
+      <tr><td>아직 아무것도 안 연 WebView는?</td><td>이것도 프로세스를 쓴다. 모른 척하면 똑같이 꺼진다</td></tr>
+      <tr><td>화면만 가리면 페이지가 아나?</td><td>모른다. 앱 전체가 뒤로 갈 때만 안다</td></tr>
+      <tr><td>페이지가 무한 반복에 빠지면?</td><td>같은 앱의 화면이 모두 멈춘다. "멈췄어요"라는 신호는 13초를 기다려도 오지 않았다</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="page">
+    <h2>3 · 화면 프로세스가 끝나면</h2>
+    <p>WebView는 <code>onRenderProcessGone</code>을 부르고 답을 기다립니다. <code>true</code>는 "알겠어요, 내가 정리할게요"라는 뜻입니다. 기본 답은 <code>false</code>이고, 그러면 안드로이드가 앱을 끕니다.</p>
+    <pre><code>final override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+    guard?.rendererGone()     // 이 Portal을 RENDERER_GONE으로 끝낸다
+    return true               // 호스트 앱은 계속
+}</code></pre>
+    <p><code>final</code>이 중요합니다. 호스트는 이 클래스를 물려받아 고쳐 쓸 수 있습니다. 실수로 이 답까지 바꾸면 앱이 꺼지므로, <strong>바꿀 수 없게</strong> 막아 두었습니다.</p>
+    <p>끝내는 순서는 새로 만들지 않았습니다. 닫을 때, 길을 벗어났을 때(T44)와 똑같은 길을 지납니다.</p>
+    <div class="flow"><div class="node">① 사용 중지 표시</div><span class="sep">→</span><div class="node">② 다리와 커널 정리</div><span class="sep">→</span><div class="node">③ 호스트에 한 번 알림</div><span class="sep">→</span><div class="node">④ WebView 파괴</div></div>
+    <h3>아직 Portal이 아닌 WebView</h3>
+    <p>Portal을 열다가 거절될 때가 있습니다(예: 저장소에 이상이 있을 때). 그러면 호스트의 손에 <em>연결은 됐지만 열리지 않은</em> WebView가 남습니다. 이것도 프로세스를 함께 쓰므로, 저장소에 연결하는 순간부터 <code>true</code>라고 답하는 대리인을 붙여 둡니다.</p>
+  </section>
+
+  <section class="section" id="engine">
+    <h2>4 · 엔진 프로세스가 끝나면</h2>
+    <p>권한을 검사하는 커널은 다른 방에 있고, <strong>모든 미니 앱이 그 방을 함께 씁니다.</strong> 이 방이 꺼지면 모두 끝내야 합니다. 검사하는 사람이 없으니까요.</p>
+    <p>전에는 다음 호출이 실패해야 알았습니다. 아무것도 안 하던 화면은 <em>죽은 줄도 모르고</em> 떠 있었습니다. 이제는 각 커널이 "끝났다"는 소식을 듣습니다.</p>
+    <pre><code>isolate.addOnTerminatedCallback(executor) { info -&gt;
+    retire(when (info.status) {
+        STATUS_SANDBOX_DEAD -&gt; RetireCause.ENGINE_LOST              // 방 전체가 꺼졌다
+        STATUS_MEMORY_LIMIT_EXCEEDED -&gt; RetireCause.MEMORY_EXCEEDED // 내가 메모리를 다 써서 꺼졌다
+        else -&gt; RetireCause.ISOLATE_TERMINATED                      // 이 커널 하나만 끝났다
+    })
+}
+
+fun retire(cause: RetireCause) {
+    if (cause == ENGINE_LOST || cause == MEMORY_EXCEEDED) onSandboxDead()   // 엔진부터 닫고
+    …                                                                       // 그다음 이 Portal
+}</code></pre>
+    <p>순서를 보세요. <strong>엔진을 먼저 닫고</strong> 호스트에 알립니다. 거꾸로 하면 호스트가 소식을 듣고 새 엔진을 만들려 할 때 "아직 옛 엔진이 있어요"라고 거절당합니다. 알림을 보낼 때는, 받는 사람이 <em>바로 움직여도 되는 상태</em>를 먼저 만들어 두세요.</p>
+    <h3>누가 껐는지 알려 주기</h3>
+    <p>커널 <em>하나</em>가 메모리를 너무 쓰면 엔진 라이브러리는 그 하나가 아니라 <strong>방 전체</strong>를 끕니다. 그러니 나쁜 미니 앱 하나가 아주 긴 메시지를 보내 <em>다른 앱의 화면까지 모두</em> 끝낼 수 있습니다. 권한이 하나도 없어도 됩니다.</p>
+    <p>이것을 막는 일은 아직 남아 있습니다(T53에서 크기 제한을 정합니다). 대신 지금은 <strong>누구 때문인지</strong> 말해 줍니다. 그 앱은 <code>HOST_MEMORY_EXCEEDED</code>로, 나머지는 <code>HOST_RUNTIME_FAILED</code>로 끝납니다. 이름표가 없으면 호스트는 모두 다시 열 것이고, 그 앱이 또 모두를 끝냅니다.</p>
+  </section>
+
+  <section class="section" id="again">
+    <h2>5 · 다시 여는 것은 호스트의 몫</h2>
+    <p>라이브러리가 알아서 다시 열어 주면 편할 것 같지요? 그런데 메모리를 다 써서 꺼진 앱을 다시 열면 <strong>또 꺼지고, 또 열고</strong>가 끝없이 이어집니다. 몇 번까지 다시 열지, 그동안 무엇을 보여 줄지는 그 화면을 아는 호스트가 정합니다.</p>
+    <pre><code>val web = PortalWeb(registry) { portal, refusal -&gt;
+    when (refusal) {
+        Refusal.RENDERER_GONE -&gt; offerToOpenAgain(portal)
+        Refusal.HOST_RUNTIME_FAILED -&gt;
+            if (engine.isClosed) connectNewEngine() else offerToOpenAgain(portal)
+        Refusal.HOST_MEMORY_EXCEEDED -&gt; { connectNewEngine(); showUnavailable(portal) }  // 이 앱은 다시 열지 않는다
+        else -&gt; showUnavailable(portal)
+    }
+}</code></pre>
+    <p>다시 열면 <strong>새 Portal</strong>입니다. 첫 페이지부터 시작하고, 첫인사(handshake)도 새로 합니다. 저장해 둔 값만 남아 있습니다.</p>
+  </section>
+
+  <section class="section" id="hang">
+    <h2>6 · 끝나지 않고 멈춘 화면</h2>
+    <p>가장 재미있는 발견입니다. <code>while (true) {}</code>에 빠진 미니 앱을 닫고 바로 다시 열면 <strong>새 화면도 멈춰 있었습니다.</strong></p>
+    <pre><code>old.close()                 // 멈춘 화면을 닫고
+new.open(WebView(context))  // 같은 순간 새로 열면 → 아직 살아 있는 멈춘 방으로 들어간다</code></pre>
+    <p>방은 마지막 손님이 나간 <em>조금 뒤에</em> 닫힙니다. 그사이에 들어온 새 손님은 멈춘 방에 갇힙니다. 화면 일을 한 번 쉬었다가 여는 것만으로 풀립니다. 우리의 <code>prepare</code> 다음 <code>open</code>이 이미 그렇게 하므로 시험은 통과합니다. 같은 앱의 화면이 둘이면 <strong>둘 다</strong> 닫아야 방이 비워집니다.</p>
+    <div class="callout"><strong>배울 점:</strong> 멈춘 것은 라이브러리가 알아채지 못합니다. 그러니 호스트 화면에는 언제나 <em>네이티브 닫기 단추</em>가 있어야 합니다. 웹 페이지 안의 닫기 단추는 페이지와 함께 멈춥니다.</div>
+  </section>
+
+  <section class="section" id="hidden">
+    <h2>7 · 안 보일 때는 쉬게</h2>
+    <p>Portal이 다른 화면에 가려지면 호스트가 이렇게 말합니다.</p>
+    <pre><code>portal.notifyLifecycle(LifecycleState.PAUSED)    // 가려짐
+portal.notifyLifecycle(LifecycleState.RESUMED)   // 다시 보임</code></pre>
+    <p>전에는 미니 앱에 쪽지만 전했습니다. 이제 WebView도 함께 쉬게 합니다. 0.05초마다 울리던 타이머가 처음에는 <strong>1초에 한 번</strong>으로 줄고 애니메이션이 멈춥니다. 하지만 문서는 그대로이고, 기다리던 답도 제때 도착합니다. "잠깐 쉼"은 "끝"이 아닙니다(SPEC §4.9).</p>
+  </section>
+
+  <section class="section" id="tests">
+    <h2>8 · 안전하게 시험하기</h2>
+    <p>죽는 것을 시험하려고 정말로 죽이면 화면에 오류 창이 뜹니다. 그래서 진짜 사고 대신 <strong>WebView가 스스로 프로세스를 끝내는 공식 기능</strong>(<code>terminate()</code>)을 썼습니다. 받는 쪽에서는 시스템이 메모리 때문에 껐을 때와 같은 소식을 듣습니다. 진짜 충돌은 일부러 시험하지 않았고, 문서에도 그렇게 적었습니다.</p>
+    <p>시험이 정말 보는지도 확인했습니다. 코드에 일부러 결함을 하나씩 심고 알아채는지 봅니다.</p>
+    <p>결함 14개를 모두 알아챘습니다. 처음부터 그랬던 것은 아닙니다. "엔진이 죽었는데 옛 연결을 끊지 않는" 결함은 첫 시험이 놓쳤고, 시험을 늘린 뒤에야 잡혔습니다. 호스트 앱을 정말로 꺼뜨릴 결함 셋은 심지 않았고, 문서에 그렇게 적었습니다.</p>
+    <h3>리뷰가 찾은 것</h3>
+    <ul>
+      <li><strong>범인을 알 수 없었습니다.</strong> 메모리를 다 쓴 앱도, 덩달아 끝난 앱도 같은 이유로 끝났습니다. 위의 이름표가 이때 생겼습니다.</li>
+      <li><strong>한 명이 줄을 막았습니다.</strong> 엔진이 사라지면 커널 하나가 나머지를 차례로 정리했습니다. 앞사람이 호스트의 느린 코드를 기다리면 뒤가 모두 멈춥니다. 이제는 저마다 소식을 듣고 스스로 끝냅니다.</li>
+      <li><strong>대답 없는 닫기.</strong> 마지막 손님이 막 나간 순간에 엔진이 죽으면, <code>engine.close { … }</code>의 답이 영영 오지 않았습니다. "마지막 사람이 불을 끈다"는 규칙은 마지막 사람이 <em>이미 나간 뒤</em>도 생각해야 합니다.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>9 · 검증한 것과 남은 것</h2>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>화면 프로세스가 끝나면 그 앱의 Portal만 한 번씩 끝나고, 다른 앱과 호스트의 웹 화면은 계속됨</li>
+        <li>알림을 받는 자리에서 바로 다시 열 수 있고, 저장한 값이 남아 있음</li>
+        <li>호스트의 코드가 예외를 던져도 정리는 끝까지 감</li>
+        <li>멈춘 미니 앱을 닫고 다시 열 수 있음</li>
+        <li>가려졌다가 돌아와도 문서와 기다리던 호출이 이어짐</li>
+        <li>엔진이 사라지면 쉬고 있던 화면까지 끝나고, 새 엔진으로 다시 열림</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li>같은 일을 iOS에서 (T47)</li>
+        <li>진짜 충돌과 진짜 메모리 부족. 끝낸 뒤의 신호만 같게 만들어 시험함</li>
+        <li>미니 앱이 메모리를 다 쓰지 못하게 막기 (T53)</li>
+        <li>멈춘 화면을 자동으로 알아채기</li>
+        <li>안 보이는 화면을 몇 개까지 살려 둘지 (T53)</li>
+        <li>실제 기기 (T59)</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/android-process-loss-verification.md">영문 검증 기록</a> · <a href="../native/android/README.md#t46-lost-processes-and-hidden-portals">Q01–Q10 기준과 사용법</a> · <a href="../docs/adr/0051-end-the-android-portals-of-a-lost-process.md">ADR 0051</a> · <a href="../SPEC.md">SPEC §4.9</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T47</div><h3>iOS에서도 가게는 열려 있게 →</h3><p>WebKit은 앱을 끄지는 않습니다. 대신 빈 화면을 남깁니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="65-ios-navigation.html">이전 iOS의 이동 차단</a><br>근거: 에뮬레이터 측정과 두 번의 수집, 일부러 심은 결함, 독립 리뷰.</footer>
+</main>
+</body>
+</html>
