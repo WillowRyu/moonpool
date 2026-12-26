@@ -114,17 +114,20 @@ def host_app(report, events, label):
     require(report['hostBefore'] == {'page': ['Host', 'web=1'], 'seed': 200, 'before': 200, 'fetchBefore': 200, 'login': 200},
             label + ' C10 the host app has signed in twice')
     apps = [SERVICES['portals'][name]['app'] for name in ['A1', 'B', 'Shop']]
-    require(report['hostAfter'] == {'after': 200, 'fetchAfter': 200, 'stores': {
+    require(report['hostAfter'] == {'after': 200, 'fetchAfter': 200, 'challenge': 401, 'stores': {
         'shared': ['host=1'], 'default': ['web=1'], **{app: [] for app in apps}}},
             label + ' C10 the host app goes on with its own cookies, and the web view of no mini app has one')
     own = [(event['step'], fields(event).get('cookie', ''), fields(event).get('authorization')) for event in events
            if event['case'] == HOST['id']]
-    require(own == [('page', '', None), ('seed', '', None), ('before', 'host=1', None), ('fetchBefore', 'web=1', None),
-                    ('login', 'host=1', None), ('login', 'host=1', PASSWORD),
-                    ('after', 'host=1', PASSWORD), ('fetchAfter', 'web=1', None)],
+    # After the login, `URLSession` sends the password with some requests before it is asked, and with others only then.
+    passwords = [password for step, _, password in own[6:] if step != 'fetchAfter']
+    require([entry[:2] for entry in own[6:]] == [('after', 'host=1'), ('fetchAfter', 'web=1')] + [('challenge', 'host=1')] * (len(own) - 8)
+            and len(own) in (9, 10) and own[7][2] is None and PASSWORD in passwords[1:] and set(passwords) <= {None, PASSWORD}
+            and own[:6] == [('page', '', None), ('seed', '', None), ('before', 'host=1', None), ('fetchBefore', 'web=1', None),
+                            ('login', 'host=1', None), ('login', 'host=1', PASSWORD)],
             label + ' C10 the service received the cookies of each and the password from the host app')
     steps = [event['case'] == HOST['id'] for event in events]
-    require(steps == [True] * 6 + [False] * (len(steps) - 8) + [True] * 2, label + ' C10 all other requests came between them')
+    require(steps == [True] * 6 + [False] * (len(steps) - len(own)) + [True] * (len(own) - 6), label + ' C10 all other requests came between them')
 
 
 def verify(report, label):

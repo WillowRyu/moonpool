@@ -43,6 +43,7 @@ final class HostClients {
         return [
             "stores": stores.mapValues { cookies in cookies.map { "\($0.name)=\($0.value)" }.sorted() },
             "after": try await request(url("after")), "fetchAfter": try await fetch(url("fetchAfter")),
+            "challenge": try await request(url("challenge")),
         ]
     }
 

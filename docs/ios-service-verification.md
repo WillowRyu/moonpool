@@ -140,6 +140,10 @@ the unpacking above.
 - **One step of the tests did not wait.** It was to read the cookies until a certain one had
   come. Swift took the first `nil` for the result, so it read them once and failed now and
   then: 1 of 60 runs. With the type written out, 120 runs passed.
+- **One check asked too much of the host app's own client.** After a login `URLSession.shared`
+  sends the password with some requests before it is asked, and with others only then. The
+  check knew the first way only and failed in 2 of 8 runs beside other builds. Now the
+  service asks the host app again when all other cases have ended.
 
 ## Reviews
 

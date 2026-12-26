@@ -99,7 +99,7 @@
     {
       "case": "C10-host",
       "request": "fetchBefore",
-      "why": "The host app gives its password before the others ask, and `URLSession` then adds it to every request of the host app.",
+      "why": "The host app gives its password before the others ask, and `URLSession` may then add it to any request of the host app.",
       "with": {},
       "then": [
         {
@@ -114,11 +114,6 @@
           }
         }
       ]
-    },
-    {
-      "case": "C10-host",
-      "request": "challenge",
-      "why": "See `login`."
     }
   ],
   "portals": {
