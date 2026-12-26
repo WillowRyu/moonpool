@@ -66,6 +66,9 @@ are a sign-in and belong to one device.
 
 - A person who comes back after another account has to sign in again at the mini app's service, and `localStorage` is empty.
 - One app cannot be open for two accounts at the same time.
+- On iOS an app can open again at once. Tried in simulators with iOS 26.4.1 and 27.3: a store was removed within 0.03 seconds after its last page,
+  and one with the same identifier was empty and kept what was stored next. WebKit refuses while anybody holds an object of the old store, so the
+  library has to let go of its own first. T50 repeats this with the library.
 - A page that hangs can delay an erasing: a second on iOS 27.3, and until the host app ends on 27.0. By WebKit's source that is so
   from about 26.5.2 to 27.2. The app stays closed for so long, and no other.
 - Android reports the end of a deletion and not whether every part succeeded (ADR 0048). The library cannot find out more.
