@@ -88,7 +88,7 @@ retained runs:
 - Writer exclusion against code in the same process. The library offers no
   writer, but cannot stop host code from reaching a guest Profile; the next
   admission finds the result, and nothing checks between admissions.
-- Navigation containment (§9.2, T44), the guest bridge (T40) and the
+- Navigation containment (§9.2, [T44](android-navigation-verification.md)), the guest bridge (T40) and the
   providers (T42).
 - Devices other than this emulator, and other WebView versions.
 

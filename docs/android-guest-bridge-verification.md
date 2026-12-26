@@ -7,13 +7,14 @@ again ([T42 evidence](android-service-verification.md#results)).
 [ADR 0048](adr/0048-complete-an-android-store-in-a-later-process.md) later changed the first
 registration, and the reports were collected again
 ([evidence](android-first-registration-verification.md)). The numbers below are those
-of T40.
+of T40. [T44](android-navigation-verification.md) then guarded the navigation, changed what G03 and G09 below describe, and
+collected the reports again.
 Design: [ADR 0043](adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md) (accepted).
 Code and criteria: [native/android](../native/android/README.md#t40-guest-bridge).
 
 This is the first time a mini app's page and the shared kernel exchange real
-messages on Android. The bridge does not contain navigation yet, so it does not
-meet SPEC §9.2 before T44, and only the reference app may use it.
+messages on Android. T40 did not contain navigation (SPEC §9.2), so only the reference app
+might use the bridge until [T44](android-navigation-verification.md).
 
 ## What was built
 
@@ -131,8 +132,8 @@ Two tests of the tests followed:
 
 ## Not established
 
-- Navigation containment (§9.2, T44). A forbidden navigation is not stopped, and
-  a `javascript:` document gets a generation.
+- Navigation containment (§9.2). A forbidden navigation was not stopped, and a `javascript:`
+  document got a generation. [T44](android-navigation-verification.md) changed both.
 - Provider calls: [T42](android-provider-verification.md). Text that the isolate
   already has when its document ends is still evaluated. In T40 that started nothing.
   T42 compares the document again where a call enters Kotlin.

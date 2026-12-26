@@ -11,8 +11,8 @@ registration, and the reports were collected again
 ([evidence](android-first-registration-verification.md)). The numbers below are those
 of T42.
 
-With part 2 a mini app on Android can sign in to its service and use it. SPEC §9.2
-still waits for T44, so only the reference app may use the bridge.
+With part 2 a mini app on Android can sign in to its service and use it. SPEC §9.2 waited
+for [T44](android-navigation-verification.md), so until then only the reference app might use the bridge.
 
 ## What was built
 
@@ -216,7 +216,7 @@ person has reviewed the code yet.
 - Limits on the number of cookies and of waiting requests, on the line before a chunk and
   on memory as a whole (T53).
 - Real HTTP and SOCKS proxies, and services on the internet with public certificates.
-- Navigation containment (T44), and a renderer or a sandbox that dies (T46).
+- Navigation containment ([T44](android-navigation-verification.md)), and a renderer or a sandbox that dies (T46).
 - Libraries that send requests by themselves.
 - Other WebView versions and physical devices.
 - iOS, which has [its own evidence](ios-service-verification.md) (T43).

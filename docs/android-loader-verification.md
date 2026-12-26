@@ -104,7 +104,7 @@ changed source hashes differ.
 - Cookie admission (§8.2.2), store eligibility including a retained service
   worker (§8.4) and writer exclusion: [part 2](android-store-gate-verification.md).
   Image routes (§8.5): [part 3](android-image-routes-verification.md).
-- Navigation containment (§9.2, T44), the guest bridge (T40) and the providers
+- Navigation containment (§9.2, [T44](android-navigation-verification.md)), the guest bridge (T40) and the providers
   (T42). The full manifest is validated before the load since
   [T42](android-provider-verification.md).
 - Remote images, scripts and other subresources load through the WebView,

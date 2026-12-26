@@ -124,7 +124,7 @@ The actual consumer app/framework remains a later integration decision.
 
 The plan separates reference-app PoCs, actual-host/device verification and an
 evidence-based deployment decision. These are planned milestones, not shipped
-native support. Twenty of the 44 follow-up tasks are complete, including the
+native support. Twenty-one of the 44 follow-up tasks are complete, including the
 T28 host design baseline, T29 contract, T30 document-generation contract and
 shared T32–T34 implementation. The separate T35 host/client bundles pass in
 local VM realms. T36 runs the host bundle in Android JavaScriptSandbox through
@@ -145,7 +145,10 @@ a mini app reads the profile and uses storage through the host app's own provide
 The library sends its requests from a native session of its own and keeps its cookies
 there, on [Android](native/android/README.md#t42-services)
 ([evidence](docs/android-service-verification.md)) and
-[iOS](native/ios/README.md#t43-services) ([evidence](docs/ios-service-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
+[iOS](native/ios/README.md#t43-services) ([evidence](docs/ios-service-verification.md)). T44
+ends the Portal of a mini app that tries to leave its package, and lets one ask to be closed, on
+[Android](native/android/README.md#t44-navigation-and-closing)
+([evidence](docs/android-navigation-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
 records an actual emulator run and a custom-origin isolation failure. T24's
 [iOS probe](docs/ios-origin-probe-verification.md) records distinct custom origins,

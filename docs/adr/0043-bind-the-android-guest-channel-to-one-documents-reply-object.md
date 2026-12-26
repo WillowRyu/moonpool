@@ -74,13 +74,14 @@ moment it ends.
 
 ## Consequences
 
-- **§9.2 is not met yet.** No guard stops a navigation, so until T44 only the
+- **§9.2 is not met yet** (since T44 it is, see [ADR 0049](0049-end-an-android-portal-that-tries-to-leave.md)).
+  No guard stops a navigation, so until T44 only the
   reference app may use the bridge. While a foreign document is shown, the last
   generation stays current, but no document receives anything.
 - **T44 has to decide about `javascript:` documents.** Their content is the app's
   own script output and the package's policy still applies, but the package loader
   did not serve them, as §9.2 demands, and nothing the bridge sees tells them
-  apart.
+  apart. ADR 0049 decides: the loader hands out tickets, and these get no bridge.
 - A document restored from a back/forward cache would keep its old reply object and
   be ignored. WebView has that cache switched off; T44 and T46 must keep it so.
 - Text that the isolate already has when its document or its Portal ends is still

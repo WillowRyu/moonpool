@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T43 complete (20/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; next T44, navigation containment and `portal.close` on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T44 complete (21/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is open; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; next T45, the same on iOS, whose iOS 27 check needs an iPhone. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,32 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-26 checkpoint — T44 Android navigation and closing verified
+
+A mini app on Android can no longer leave its package: the Portal that tries is ended, alone. It can ask to be
+closed with `portal.close`. **This carries out SPEC §9.2 and §6.2 and touches §9.** Design:
+[ADR 0049](docs/adr/0049-end-an-android-portal-that-tries-to-leave.md). With it the Android library has the
+guards that §9.1 and §9.2 ask for before a guest loads.
+
+- WebView reports an attempt in three places: its question about a navigation, a main document's request, and the
+  reports of the package's own policy. `NavigationGuard` hears all three.
+- A document gets a bridge only with the ticket that the loader put into its response. A
+  `javascript:` document has none, as on iOS.
+- `PortalWeb` takes an optional `links` handler for links that the user tapped, before the listener.
+- §9.2 has two more sentences. Asked on 2026-12-26, the maintainer answered "추가하자": an attempt that WebView refuses
+  without a report may leave the Portal active, and a tapped form with `GET` counts as a link.
+
+Two collections on Android 17 / WebView 145 pass 1,140 checks. Everything that shares the code was collected
+again: T36 with 320, T38 with 3,139, T40 with 620, T42 with 384 and 2,712. Two agents reviewed it
+([what they found](docs/android-navigation-verification.md#defects-found-and-fixed)).
+`feat/t44-android-navigation` was merged into master by fast-forward and pushed.
+
+What the maintainer can still decide (ADR 0049): `mailto:` and `tel:` links end the Portal, because §9.2 speaks only of
+the system browser.
+
+Next: T45, the same on iOS. It has to refuse a `blob:` document, show that a new store is empty, and finish
+the iOS 27 check, for which the maintainer provides an iPhone.
+
 ## 2026-12-26 checkpoint — a lost first store on Android
 
 A mini app whose first start ended with the host app was refused for ever, because WebView
@@ -289,7 +315,7 @@ T46 has a further reason now: until it handles a lost renderer, a mini app can e
 and so cost another app its store of the first seconds. T42 still has no case of a cookie that
 two hosts share through its `Domain`. T43 has one, and the replay of C04 covers the rule on Android.
 
-Next: T44, navigation containment and `portal.close` on Android.
+Next was T44, see the checkpoint above.
 
 ## 2026-12-26 checkpoint — T43 iOS providers and services verified
 
@@ -551,7 +577,7 @@ Open for the maintainer:
   contain it. T42 and T43 have to run it before the load, which changes the bundle
   that both platforms share.
 - A document that a `javascript:` address made gets no bridge here, because WebKit
-  does not report it. On Android it gets one. T44 and T45 have to agree. WebKit also
+  does not report it. On Android it got one until T44. WebKit also
   runs such an address without asking the navigation delegate.
 - Until T45 stops `blob:` documents, one that the app's own code has given a package
   URL can come back from the page cache and get a bridge.

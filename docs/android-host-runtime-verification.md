@@ -111,7 +111,7 @@ An independent review then found these, all fixed before the retained runs:
 
 - Guest transport and sender checks (T40), loader and origins (T38),
   [providers](android-provider-verification.md) (T42) and navigation containment
-  (T44).
+  ([T44](android-navigation-verification.md)).
 - Sandbox-process loss and isolate termination callbacks (T46). Intentional
   crash controls were not run.
 - Timing, memory and pool limits (T53), and devices other than this emulator.

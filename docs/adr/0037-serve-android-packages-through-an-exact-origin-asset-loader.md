@@ -80,6 +80,7 @@ and headers a refused request gets.
   images and scripts, are left to the WebView. SPEC §8.6 does not cover them,
   so restricting them is a SPEC question, not a loader choice.
 - Part 1 is not a conforming admission. Part 2 adds cookie admission (§8.2.2)
-  and store eligibility (§8.4) before the load. T44 adds the navigation guard.
+  and store eligibility (§8.4) before the load. T44 adds the navigation guard and
+  splits the policy in two ([ADR 0049](0049-end-an-android-portal-that-tries-to-leave.md)).
 - Two parsers must change together. A manifest rule change needs new shared
   vectors, which the Kotlin reference app and the TS test both read.

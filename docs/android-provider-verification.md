@@ -13,7 +13,7 @@ Design: [ADR 0045](adr/0045-start-android-providers-from-the-kernels-calls.md) (
 Code and criteria: [native/android](../native/android/README.md#t42-providers).
 
 This is the first time a mini app on Android gets something done by its host. SPEC
-§9.2 still waits for T44, so only the reference app may use the bridge.
+§9.2 waited for [T44](android-navigation-verification.md), so until then only the reference app might use the bridge.
 
 ## What was built
 
@@ -107,7 +107,7 @@ found nothing in it.
 
 - Storage that outlives the process, its quotas and its failures (T48, T49). The
   sample keeps everything in memory.
-- Navigation containment and `portal.close`, which still answers `-32001` (T44).
+- Navigation containment and `portal.close`, which still answered `-32001`: [T44](android-navigation-verification.md).
 - A provider that blocks. The interface forbids it, and nothing enforces that.
 - Limits on the number of messages and on memory (T53). A value that is within about
   30 characters of the limit can be stored but not read back, because the answer is

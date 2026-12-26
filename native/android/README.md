@@ -97,10 +97,12 @@ response carries `X-Content-Type-Options: nosniff` and this enforcing policy,
 naming the exact origin rather than `'self'`:
 
 ```
-frame-src <origin>; worker-src 'none'; object-src 'none'; connect-src <origin>; form-action <origin>
+frame-src <origin>; object-src <origin>; form-action <origin>; report-uri <origin>/.moonpool/navigation,
+worker-src 'none'; object-src 'none'; connect-src <origin>
 ```
 
-`object-src 'none'` closes the other way to show a `data:` or `blob:` document:
+These are two policies, and both apply. The browser reports what the first one stops, and a
+Portal ends for it ([T44](#t44-navigation-and-closing)). `object-src 'none'` closes the other way to show a `data:` or `blob:` document:
 `<object>` and `<embed>` (SPEC §8.4). Requests that bypass the WebView client
 are covered by the policy instead: WebSockets, including one to the app's own
 host, are refused by `connect-src`, and `worker-src 'none'` stops a new service
@@ -406,15 +408,16 @@ live document gets the fixed closed text, on which the adapter closes its client
 cleaned up last. Every step is attempted. If the runtime ends on its own, its
 Portal ends as `HOST_RUNTIME_FAILED`.
 
-T40 does not contain navigation. Until T44 adds the guards, this bridge does not
-meet SPEC §9.2 and only the reference app may use it.
+T40 does not contain navigation (SPEC §9.2). [T44](#t44-navigation-and-closing) adds the guards.
 
 ### T40 criteria
 
 The criteria were written before the implementation. The first device runs changed
 three rows: a frame's initial empty document has no channel at all (G07),
 `document.open` runs the start scripts again in the same window (G08), and the
-bridge cannot tell a `javascript:` document from one of the package (G09). A
+bridge could not tell a `javascript:` document from one of the package (G09). T44
+changed G03 and G09: a foreign document or a `blob:` one now ends the Portal, and a
+document proves with a ticket that the loader served it. A
 review of the evidence then added the garbage collection (G04), the request with
 two ids (G05), the malformed text and the calls in flight (G08), the start script
 (G12) and what the private runtime itself says of its end (G09, G13 and G14). A
@@ -430,13 +433,13 @@ the real ones.
 | --- | --- |
 | G01 | Offline debug build and lint of `host-runtime`, `guest-bridge` and `bridge-app` with no lint error. The APK packages the shared client and host bundles and both adapters byte for byte. The installed APK is the recorded build, on the owned AVD with `WEB_MESSAGE_LISTENER`, `DOCUMENT_START_SCRIPT` and `MULTI_PROFILE`, and every stage completed. |
 | G02 | Refused before anything is bound, with no record, Profile or document: each missing WebView feature (`BRIDGE_UNSUPPORTED`), a manifest for `0.1` or without a version (`PROTOCOL_UNSUPPORTED`), one the kernel refuses (`MANIFEST_INVALID` since T42), and a closed engine (`HOST_RUNTIME_FAILED`). An app whose confirmed store is gone is refused as `STORE_MISSING`, and none is made. A runtime that ends while the store is being emptied is reported once, and nothing follows when the store is empty. |
-| G03 | The WebView's initial empty document and a foreign main document have neither the channel nor the API. In a package document the API is there before the page's first script, and the channel and the client bundle are not. The runtime was configured before the first guest request. |
+| G03 | The WebView's initial empty document has neither the channel nor the API. In a package document the API is there before the page's first script, and the channel and the client bundle are not. The runtime was configured before the first guest request. |
 | G04 | The page's own script connects, initializes and pings, and pings again after a garbage collection that took an object as old as its channel. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The first text of each document is exactly its generation, `"1"` in the first. Every later text is a kernel frame of that generation or the closed text. |
 | G05 | In both directions the channel keeps each of the 65,536 UTF-16 code units, the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. 500 requests are answered in order, and so is one of 4 MiB. |
 | G06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type, a port or the reply object is another one. |
 | G07 | A same-origin subframe (a package document, `srcdoc` and a loaded `about:blank`) that posts through its own channel object is dropped as a subframe, gets no reply and has no API. The initial empty document of a frame and a sandboxed frame have no channel. |
 | G08 | A reload, a link, `location.replace`, a form and history each give the new document the next generation, uninitialized, with id 1 free and the same grants. Malformed text is answered in that generation. The previous one has ended by then, although the host still had calls of its document. The new document gets none of their answers, and the previous reply object reaches nobody. `pushState`, a fragment and `document.open` keep the generation, the client and a pending call. |
-| G09 | A main document the loader did not serve (`blob:` and `about:blank`) gets no generation, even while a load of the package's own URL is pending. The previous one ends, and the kernel has no document. The next package document gets the next generation. A `javascript:` document keeps the package's URL and does get one; the report records that for T44. All three stay under the package's policy (SPEC §8.4). |
+| G09 | A main document that a `javascript:` URL made has the URL, the origin and the policy (SPEC §8.4) of a page, but the loader did not serve it. It gets no generation, also when the loader has just served a page that was given up. The previous one ends, and the kernel has no document. The next package document gets the next generation. A document that starts while another is loading cannot use a ticket again. |
 | G10 | Host text for an ended generation is dropped on the UI thread even if it was sent while that generation was current. |
 | G11 | With two Portals of one app and one of another live, each has its own runtime, generation and answers. The reply object of one is unknown to the others. Closing one leaves the others answering. |
 | G12 | When a bridge ends while its document lives, that document's pending call and every later one reject with `-32008`. The closed text comes after every text the host had sent it and is the last thing it receives. No other Portal's document receives it, and neither does a document that replaced another one. A later document in the same WebView has neither the channel nor the API, and the start script is gone too. |
@@ -520,7 +523,6 @@ Limits:
   document starts or ends. A Kotlin `Error`, unlike an `Exception`, is not caught.
 - Only the size of a single text is limited. Many large texts can still use up the
   memory of the sandbox or the app (T53).
-- `portal.close` answers `-32001`: the reference host connects it in T44.
 
 ## T42 services
 
@@ -620,6 +622,61 @@ Limits:
 - T38's image client has the evidence for redirects, client certificates and SOCKS
   proxies, with the same settings. Real proxies are not tested.
 
+## T44 navigation and closing
+
+```kotlin
+val web = PortalWeb(
+    registry,
+    links = { portal, url -> openInBrowser(url) },   // optional; true once it is handed over
+) { portal, refusal -> showUnavailable(portal) }     // NAVIGATION_FORBIDDEN, among others
+val portals = BridgedPortals(context, engine, web)
+portals.prepare(registration, configuration, providers, { portal, reason -> dismiss(portal) }) { /* as above */ }
+```
+
+A mini app moves freely between the pages of its package. No page of another origin is shown, and
+an attempt that WebView reports ends its Portal (SPEC §9.2), even if nothing was loaded: the Portal
+is inactive first, then its bridge and its WebView go, and the host hears `NAVIGATION_FORBIDDEN` once.
+Other Portals go on. The app is shown again only in a new Portal. What WebView refuses without a report
+changes nothing ([ADR 0049](../../docs/adr/0049-end-an-android-portal-that-tries-to-leave.md)).
+
+- **`links`** gets what the user tapped if it leads to an `http` or `https` address outside Moonpool.
+  WebView has dropped the navigation by then, and the mini app goes on. `openInBrowser` returns `false` if
+  there is no browser. That, or an exception, ends the Portal. The mini app chose the address: open it in
+  a browser and nowhere else. A plain `ACTION_VIEW` can open any app that has claimed the address, also the
+  host itself with a link that the mini app wrote, so name the browser: for example a
+  [Custom Tab](https://developer.chrome.com/docs/android/custom-tabs) with its package set. Never open
+  the address in a WebView of the host and never add anything private to it. Without `links` a tapped
+  link ends the Portal too.
+- **The close handler** gets each `portal.close` that was accepted, with the reason if the page gave one,
+  after the answer was sent (SPEC §6.2). The library closes nothing by itself: the host dismisses its
+  screen and calls `portal.close()`, at once or later. The page can ask again until then, and the reason
+  can be long and say anything. Without a handler the method answers `-32001`.
+- **A document that a script made** (`javascript:`) has the URL of the page before it but no bridge.
+  WebView's page for a missing file has none either. In both cases the Portal stays.
+
+Each Portal needs a `PortalWebViewClient` of its own. A host may subclass it, but
+`shouldOverrideUrlLoading` is final, and an override of `shouldInterceptRequest` has to pass on every
+request, also a `POST`, and return what the library answers. Never give the WebView another client.
+
+### T44 criteria
+
+`t44-ways.json` lists the 87 ways that a page tries in N01 to N04. Each has a Portal of its own, next
+to one of the same app and one of another.
+
+| Case | Required evidence |
+| --- | --- |
+| N01 | Links, `location`, the Navigation API, forms, a refresh, `_blank` and `window.open` after a tap, a frame that moves the page, and a page that was fetched ahead replace the document with another page of the package. It is the second document and starts from nothing. |
+| N02 | The main document tries to leave: by the same means, with another scheme, port, host or user, to another mini app, to `blob:`, `about:` or an app, out of a frame, or with a form. Each ends its Portal once: inactive before its WebView goes, and nothing was asked for at another origin. A page fetched ahead by a speculation rule is the only one that asks. It gets a 403, not the network. |
+| N03 | A frame, an embedded page and a form in or out of a frame do the same, also in a sandboxed frame without scripts. |
+| N04 | A fragment, `pushState`, frames of the package, a remote image, one of another mini app (403), a refused `fetch` or worker, and what WebView itself refuses (a new window without a tap, `data:`, `file:` and others) change nothing. The page did each of them, its document is the same one and has its host. A page that a script fetches has no ticket. |
+| N05 | With `links`, a tapped link, a new window, a move out of a frame and a form with `GET` are handed over once, on the UI thread, after WebView has its answer. The document and its pending call go on. If the host refuses or throws, the Portal ends. A second address after the same tap ends it too. Without a tap, for another scheme, a Moonpool address or one with user info, for a frame or a `POST`, the host is not asked and the Portal ends. A Portal that has closed meanwhile hands nothing over. |
+| N06 | When a Portal ends with calls under way and others still waiting, no provider is called and no answer is sent afterwards. It cannot be opened again, and a ticket is good once and never after the end. A new Portal of the app has a new runtime, starts from its first document and finds the stored data. A client that serves another Portal is refused before anything loads. |
+| N07 | A `javascript:` document gets no generation, although it has the URL of the page. The next page does. |
+| N08 | A missing page and a `POST` to the app show WebView's error page. The Portal stays, and the host can load the app again. |
+| N09 | `portal.close` is refused before the handshake (`-32005`), with bad parameters (`-32602`) and without a handler (`-32001`). Otherwise the host gets it once, with exactly its reason, after the answer. A host that closes at once hears nothing of the page's other requests. A handler that throws changes nothing for the page. A late dismissal closes the Portal that asked and not a newer one of the same app. A request whose document or Portal has ended is dropped. |
+| N10 | A foreign page that the host itself loads ends the Portal and is not asked for on the network. New windows, links that an administrator sends to other apps and the back/forward cache are switched off. |
+| N11 | The build record, the packaged files and the device, as in G01. |
+
 ## Build, collect and verify
 
 Run from the workspace root with Node 22.19.0 and pnpm 11.1.3. The build uses
@@ -649,6 +706,9 @@ python3 native/android/check_cookies.py       # the cookie jar alone; no device
 python3 native/android/run_t42_services.py --run first --install  # the app of build_t40.py
 python3 native/android/run_t42_services.py --run repeat
 python3 native/android/verify_t42_services.py
+python3 native/android/run_t44.py --run first --install  # the app of build_t40.py
+python3 native/android/run_t44.py --run repeat
+python3 native/android/verify_t44.py
 ```
 
 `build.py` rebuilds the native bundles, assembles and lints both modules and
@@ -665,7 +725,8 @@ part 3 fixture itself; `build_t38.py` creates its certificates in the ignored
 the same ones. `run_t40.py` also uses the record, and its first run clears only
 the bridge app's data. Verifying `results/bridge-*.json` needs no device. T42
 uses the same app, build record and device; `run_t42.py` exports
-`results/providers-*.json` and `run_t42_services.py` `results/services-*.json`.
+`results/providers-*.json` and `run_t42_services.py` `results/services-*.json`. So does T44, with
+`run_t44.py` and `results/navigation-*.json`.
 The latter starts the service of `t42_fixture.py` itself. `check_cookies.py` needs
 the Kotlin compiler of Android Studio and a JDK.
 
@@ -676,7 +737,8 @@ Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [first registrations](../../docs/android-first-registration-verification.md),
 [T40](../../docs/android-guest-bridge-verification.md),
 [T42 providers](../../docs/android-provider-verification.md),
-[T42 services](../../docs/android-service-verification.md).
+[T42 services](../../docs/android-service-verification.md),
+[T44](../../docs/android-navigation-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
 [ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
@@ -684,4 +746,5 @@ Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-ha
 [ADR 0043](../../docs/adr/0043-bind-the-android-guest-channel-to-one-documents-reply-object.md),
 [ADR 0045](../../docs/adr/0045-start-android-providers-from-the-kernels-calls.md),
 [ADR 0046](../../docs/adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md),
-[ADR 0048](../../docs/adr/0048-complete-an-android-store-in-a-later-process.md).
+[ADR 0048](../../docs/adr/0048-complete-an-android-store-in-a-later-process.md),
+[ADR 0049](../../docs/adr/0049-end-an-android-portal-that-tries-to-leave.md).
