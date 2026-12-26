@@ -105,10 +105,11 @@ class NativeSession internal constructor(
     }
 
     private fun run(exchange: ServiceExchange, begun: Generation, isCurrent: () -> Boolean): String {
+        // The jar needs the list. Nobody should wait for the file at the lock, so it is read before. That can take
+        // a while the first time, so the document is asked for only afterwards.
+        publicSuffixes.value
         // SPEC §5.2: nobody hears this answer.
         if (!isCurrent()) return Outcome.NETWORK
-        // The jar needs the list. Nobody should wait for the file at the lock, so it is read before.
-        publicSuffixes.value
         val cookies = synchronized(lock) {
             if (generation !== begun) return Outcome.SESSION_RESET
             if (exchange.credentials) jar.header(exchange.target, clock()) else ""

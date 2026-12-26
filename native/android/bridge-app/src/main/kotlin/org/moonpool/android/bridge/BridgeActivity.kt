@@ -162,6 +162,7 @@ class BridgeActivity : Activity() {
         section("longest") { providers.longest() }
         section("partitions") { providers.partitions() }
         section("order") { providers.order() }
+        section("firstRequest") { providers.firstRequest() }
         section("timeout") { providers.timeout() }
         section("engineClosed") { providers.engineClosed() }
     }

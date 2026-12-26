@@ -1,23 +1,33 @@
 package org.moonpool.android.bridge
 
 import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.SocketTimeoutException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletableFuture.completedFuture
 import java.util.concurrent.CompletableFuture.failedFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import org.json.JSONArray
 import org.json.JSONObject
+import org.moonpool.android.guest.BridgedPortals
 import org.moonpool.android.host.HostProviders
+import org.moonpool.android.host.HostService
 import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.PortalHostListener
 import org.moonpool.android.host.PortalHostRuntime
 import org.moonpool.android.host.Profile
 import org.moonpool.android.host.ProfileProvider
 import org.moonpool.android.host.StorageProvider
+import org.moonpool.android.http.NativeServices
+import org.moonpool.android.http.NativeSessions
+import org.moonpool.android.http.PublicSuffixList
+import org.moonpool.android.http.ServiceOrigins
 
 /**
  * The sample providers, watched: every call is written down as its provider got
@@ -433,6 +443,54 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     /** The provider of this Portal's one call keeps silent while the other scenarios run. */
     private val silent = WatchedHost()
     private lateinit var waiting: Opened
+    /**
+     * P12: the first request in a process waits until the list of public suffixes has been read. Here that takes
+     * until the Portal has closed. The service is a socket of this app that only counts who connects.
+     */
+    fun firstRequest(): JSONObject {
+        val reading = CountDownLatch(1)
+        val closed = CountDownLatch(1)
+        val sessions = NativeSessions(lazy {
+            reading.countDown()
+            check(closed.await(30, TimeUnit.SECONDS)) { "the Portal has not closed" }
+            PublicSuffixList.of(context.assets.open(PublicSuffixList.ASSET).use { it.readBytes() })
+        })
+        val serving = BridgedPortals(context, engine, web, service = { _, app ->
+            HostService(NativeServices(sessions.of(app.identity.id), ServiceOrigins.of(app.services)!!)::start)
+        })
+        return ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { service ->
+            service.soTimeout = 1000
+            val origin = "https://127.0.0.1:${service.localPort}"
+            val app = registration("com.example.service.a", services = listOf(origin))
+            val request = "$CLIENT await client.initialize(); return attempt('http.request', { url: '$origin/' })"
+            val first = open(ready(app, granting(listOf("http")), portals = serving))
+            first.page.awaitDocument().start(request)
+            check(reading.await(30, TimeUnit.SECONDS)) { "nobody has read the list" }
+            first.close()
+            closed.countDown()
+            val unasked = connections(service)
+            val second = open(ready(app, granting(listOf("http")), portals = serving))
+            val answer = second.page.awaitDocument().start(request)
+            val asked = connections(service)
+            val outcome = poll("the end of the request") { second.page.outcome(answer) }
+            second.close()
+            JSONObject().put("closed", unasked).put("open", JSONObject().put("connections", asked).put("outcome", outcome))
+        }
+    }
+
+    /** How many connections come until there is none for a second. Each of them is closed at once. */
+    private fun connections(service: ServerSocket): Int {
+        var count = 0
+        while (true) {
+            try {
+                service.accept().close()
+            } catch (_: SocketTimeoutException) {
+                return count
+            }
+            count += 1
+        }
+    }
+
     private lateinit var unanswered: String
 
     fun beginTimeout(): JSONObject {

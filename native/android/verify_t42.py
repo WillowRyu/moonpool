@@ -1,4 +1,4 @@
-"""Verify retained T42 provider reports against the README criteria P01-P11.
+"""Verify retained T42 provider reports against the README criteria P01-P12.
 
 Usage: python3 native/android/verify_t42.py [results-directory]
 Reads providers-first.json and providers-repeat.json. Texts, calls and digests
@@ -255,6 +255,16 @@ def timeout(report, label):
             and observed(section['observed']) == portal(3, 3, providerCalls=2), label + ' P11 nothing else')
 
 
+def first_request(report, label):
+    section = report['firstRequest']
+    require(section['closed'] == 0, label + ' P12 no request is sent for a Portal that closed while the list was read')
+    # The control. The socket closes each connection, and the client may try once more.
+    require(section['open']['connections'] in (1, 2)
+            and section['open']['outcome'] == {'value': {'name': 'MoonpoolError', 'code': -32007, 'message': 'Host unavailable',
+                                                         'data': {'reason': 'network'}}},
+            label + ' P12 the next Portal sends its request')
+
+
 def threads(report, label):
     sections = [report[name] for name in ['page', 'documents', 'busy', 'values', 'timeout', 'engineClosed']]
     require(all(section['onRuntimeThread'] is True for section in sections + report['vectors']),
@@ -264,7 +274,7 @@ def threads(report, label):
 def verify(report, label):
     bridge.build(report, label, 'P01')
     for check in [manifests, page, exchanges, failures, documents, values, longest, partitions, order, timeout,
-                  threads]:
+                  first_request, threads]:
         check(report, label)
 
 
