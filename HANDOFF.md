@@ -1996,7 +1996,7 @@ This documentation checkpoint uses retained measurements. Twenty-five
 selected reports replay and `pnpm run check` passes. C09–C12 and final
 approval remain open. Native progress is 6/44.
 [Subsequent frame policy and evidence](docs/native-cookie-http-conformance-plan.md#accepted-c09-frame-and-worker-policy),
-[Next bounded check](docs/native-cookie-http-conformance-plan.md#next-bounded-c09-check),
+[Next bounded check](docs/native-cookie-http-conformance-plan.md#c09--browser-paths),
 [Korean lesson](study/index.html#c09-common-policy-draft)
 
 ## 2026-12-04 checkpoint — C09 SharedWorker in a same-origin frame
