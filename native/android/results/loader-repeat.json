@@ -380,7 +380,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/html",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "955be322e2e29e90852208a5ef9038b32e8e704a926b28d78a10cbab13028289"
     },
@@ -389,7 +389,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/html",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -398,7 +398,7 @@
       "handled": true,
       "status": 405,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -407,7 +407,7 @@
       "handled": true,
       "status": 405,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -416,7 +416,7 @@
       "handled": true,
       "status": 404,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -425,7 +425,7 @@
       "handled": true,
       "status": 404,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -434,7 +434,7 @@
       "handled": true,
       "status": 404,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -443,7 +443,7 @@
       "handled": true,
       "status": 404,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -452,7 +452,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/css",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "ee1be01ff62b2dfaf1452cdc14aa3a3afe1240b67a2f3584260501c268d0bbd6"
     },
@@ -461,7 +461,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/javascript",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "b2d40bf11a3cd7d093f0b7282d7952cda8e58584c1e111fde1b4cba116244072"
     },
@@ -470,7 +470,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/html",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "a87ac9d2585dee513579a9c186e454a127637afb7b816c022a3fd946aedf83de"
     },
@@ -479,7 +479,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
     },
@@ -488,7 +488,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684"
     },
@@ -497,7 +497,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684"
     },
@@ -506,7 +506,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
     },
@@ -515,7 +515,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8"
     },
@@ -524,7 +524,7 @@
       "handled": true,
       "status": 200,
       "mime": "application/json",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45"
     },
@@ -533,7 +533,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/html",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "955be322e2e29e90852208a5ef9038b32e8e704a926b28d78a10cbab13028289"
     },
@@ -542,7 +542,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -551,7 +551,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -560,7 +560,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -569,7 +569,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -578,7 +578,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -587,7 +587,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -596,7 +596,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -605,7 +605,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -614,7 +614,7 @@
       "handled": true,
       "status": 400,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -623,7 +623,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -632,7 +632,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -641,7 +641,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -650,7 +650,7 @@
       "handled": true,
       "status": 415,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -659,7 +659,7 @@
       "handled": true,
       "status": 415,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -668,7 +668,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -677,7 +677,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -686,7 +686,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -695,7 +695,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -704,7 +704,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -713,7 +713,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -722,7 +722,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+      "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -735,7 +735,7 @@
       "handled": true,
       "status": 200,
       "mime": "text/html",
-      "policy": "frame-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; form-action https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
+      "policy": "frame-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; object-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; form-action https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; report-uri https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
       "nosniff": true,
       "bodySha256": "dda4b48ae9ec7f466be7e737ecb77163df0c2fb1843526510b78ed482838734d"
     },
@@ -744,7 +744,7 @@
       "handled": true,
       "status": 403,
       "mime": "text/plain",
-      "policy": "frame-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; form-action https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
+      "policy": "frame-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; object-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; form-action https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid; report-uri https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-a4x2ajc6pfzpd7pqnnfthhkgumsdtwurme36m4p7323zjk7gvqfa.invalid",
       "nosniff": true,
       "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
@@ -1303,7 +1303,22 @@
           },
           {
             "directive": "object-src",
+            "blocked": "data",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "object-src",
             "blocked": "blob",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "object-src",
+            "blocked": "blob",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "object-src",
+            "blocked": "data",
             "disposition": "enforce"
           },
           {
@@ -1328,6 +1343,11 @@
           },
           {
             "directive": "frame-src",
+            "blocked": "blob",
+            "disposition": "enforce"
+          },
+          {
+            "directive": "object-src",
             "blocked": "blob",
             "disposition": "enforce"
           },
@@ -1428,7 +1448,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json",
             "status": 200,
             "type": "application/json",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 24,
             "sha256": "2f98fc2993cb588cfd99d130d5336f2412b9ef59c7cbb85846d03c88121b9b45"
           },
@@ -1437,7 +1457,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
             "status": 200,
             "type": "text/html",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
@@ -1446,7 +1466,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/data/hello.json",
             "status": 405,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
@@ -1455,7 +1475,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/missing.html",
             "status": 404,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
@@ -1464,7 +1484,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/",
             "status": 404,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
@@ -1473,7 +1493,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/space%20name.txt",
             "status": 200,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 6,
             "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
           },
@@ -1482,7 +1502,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/%ED%95%9C%EA%B8%80.txt",
             "status": 200,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 7,
             "sha256": "712f4b5a23ccde2c6cacfa46258849855f00be71873bb8e377132b8436030684"
           },
@@ -1491,7 +1511,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/100%25.txt",
             "status": 200,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 8,
             "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
           },
@@ -1500,7 +1520,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%252Fb.txt",
             "status": 200,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 13,
             "sha256": "3cef98b2e05663c3c5c42f5b6cfb73d1d7acd202b84237ea5b12e6f890a20cb8"
           },
@@ -1509,7 +1529,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%2Fb.txt",
             "status": 400,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
@@ -1518,7 +1538,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/a%5Cb.txt",
             "status": 400,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
@@ -1527,7 +1547,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/outside.txt",
             "status": 404,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
@@ -1536,7 +1556,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/outside.txt",
             "status": 404,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           },
@@ -1545,7 +1565,7 @@
             "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/files/noext",
             "status": 415,
             "type": "text/plain",
-            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
+            "policy": "frame-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; object-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; form-action https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid; report-uri https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid",
             "length": 0,
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
           }
@@ -2065,6 +2085,55 @@
           "status": 200
         },
         {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
           "url": "https://moonpool-t38.example/control.png",
           "method": "GET",
           "mainFrame": false,
@@ -2079,11 +2148,32 @@
           "status": 403
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
-          "method": "GET",
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
           "mainFrame": false,
           "handled": true,
-          "status": 200
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
         },
         {
           "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
@@ -2093,11 +2183,18 @@
           "status": 200
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
-          "method": "GET",
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
           "mainFrame": false,
           "handled": true,
-          "status": 200
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
         },
         {
           "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
@@ -2105,6 +2202,90 @@
           "mainFrame": false,
           "handled": true,
           "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/child.html",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 200
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/.moonpool/navigation",
+          "method": "POST",
+          "mainFrame": false,
+          "handled": true,
+          "status": 405
         }
       ],
       "errors": [
@@ -2127,7 +2308,7 @@
           "mainFrame": false
         },
         {
-          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/ceabf44a-ff54-4ad4-8738-7c3ed23e200d",
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/7754639d-736e-45f7-b1c6-63a40d960e44",
           "code": -1,
           "description": "net::ERR_BLOCKED_BY_CSP",
           "mainFrame": false
@@ -2286,10 +2467,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "b0e8e0c4-a3f3-4613-97e6-6fd881e36b40",
+          "marker": "ba0cd2cb-770f-4a20-877b-d255e6566180",
           "fresh": false,
           "cookie": "",
-          "token": "b58d70f3-a64b-443d-9f29-57a6e496acca"
+          "token": "bac3ba72-89b1-4013-8377-eb94f4bb80b9"
         },
         "requests": [
           {
@@ -2321,10 +2502,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "b0e8e0c4-a3f3-4613-97e6-6fd881e36b40",
+          "marker": "ba0cd2cb-770f-4a20-877b-d255e6566180",
           "fresh": false,
           "cookie": "",
-          "token": "bc6a6e21-a433-428e-9213-3fd4b46ce80d"
+          "token": "a0f29846-2b5a-4fc7-8941-84729ce28c62"
         },
         "requests": [
           {
@@ -2355,10 +2536,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "0090b442-675b-4812-811c-313edf818ef3",
+          "marker": "c428378b-da17-4f2d-8df0-d42de0b1c3d0",
           "fresh": false,
           "cookie": "",
-          "token": "2a140b83-e9aa-4ed1-809b-e4c05b7fe2fd"
+          "token": "33e5b8cb-ac1c-4aac-b7b2-b99a4b6d85e9"
         },
         "requests": [
           {
@@ -2432,12 +2613,12 @@
       },
       "continuity": {
         "before": {
-          "token": "2a140b83-e9aa-4ed1-809b-e4c05b7fe2fd",
+          "token": "33e5b8cb-ac1c-4aac-b7b2-b99a4b6d85e9",
           "count": 2,
           "cookie": ""
         },
         "after": {
-          "token": "2a140b83-e9aa-4ed1-809b-e4c05b7fe2fd",
+          "token": "33e5b8cb-ac1c-4aac-b7b2-b99a4b6d85e9",
           "count": 43,
           "cookie": ""
         }
@@ -2447,16 +2628,16 @@
           "portal": "A1",
           "refusal": "COOKIES_PRESENT",
           "active": {
-            "A2": false,
-            "A1": false
+            "A1": false,
+            "A2": false
           },
           "attached": {
-            "A2": true,
-            "A1": true
+            "A1": true,
+            "A2": true
           },
           "destroyed": {
-            "A2": false,
-            "A1": false
+            "A1": false,
+            "A2": false
           }
         }
       ],
@@ -2465,22 +2646,22 @@
           "portal": "A2",
           "refusal": "COOKIES_PRESENT",
           "active": {
-            "A2": false,
-            "A1": false
+            "A1": false,
+            "A2": false
           },
           "attached": {
-            "A2": true,
-            "A1": false
+            "A1": false,
+            "A2": true
           },
           "destroyed": {
-            "A2": false,
-            "A1": true
+            "A1": true,
+            "A2": false
           }
         }
       ],
       "thirdRetirements": [],
       "read": {
-        "marker": "b0e8e0c4-a3f3-4613-97e6-6fd881e36b40",
+        "marker": "ba0cd2cb-770f-4a20-877b-d255e6566180",
         "cookie": ""
       },
       "cookie": "t38-breach=1",
@@ -2507,10 +2688,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "0090b442-675b-4812-811c-313edf818ef3",
+          "marker": "c428378b-da17-4f2d-8df0-d42de0b1c3d0",
           "fresh": false,
           "cookie": "",
-          "token": "c6cc1a9a-4df2-4e32-bd69-dfcf4842fa73"
+          "token": "72b868df-ee34-4f4a-9b39-21528f209e98"
         },
         "requests": [
           {
@@ -2543,10 +2724,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "355b983a-e07c-4dbd-a0b4-9e60533e4399",
+          "marker": "21c8278e-182d-4e78-bb9c-1fb7ef3977da",
           "fresh": false,
           "cookie": "",
-          "token": "d5c406aa-222f-464a-86af-1238978757db"
+          "token": "abfa0ab1-6383-4487-854d-c13f32886bd0"
         },
         "requests": [
           {
@@ -2591,10 +2772,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "355b983a-e07c-4dbd-a0b4-9e60533e4399",
+          "marker": "21c8278e-182d-4e78-bb9c-1fb7ef3977da",
           "fresh": false,
           "cookie": "",
-          "token": "7844c795-ac6c-4262-af45-ae68d5fb120c"
+          "token": "9b328a08-ce36-4438-9d64-ac437023c174"
         },
         "requests": [
           {
@@ -2666,7 +2847,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "56e3d22f-0f5b-4a12-bc48-cfe82cef91d5",
+          "marker": "02346288-683f-4031-b5c4-4411d1d34f6c",
           "cookie": ""
         },
         "cookie": "t38-hidden=1"
@@ -2701,7 +2882,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "f2e7f80e-8684-4cc1-a970-95dbc332596a",
+          "marker": "dac28851-0bdb-46e3-a778-5cd3f3ba316c",
           "cookie": ""
         },
         "cookie": "t38-foreign=1"
@@ -2736,12 +2917,12 @@
         "requests": []
       },
       "read": {
-        "marker": "1abc6a23-62d5-477d-9567-9aabc2ee1f13",
+        "marker": "f5bbeff9-293f-4b45-905f-afb918b509fd",
         "cookie": ""
       },
       "present": true,
       "info": [
-        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 27 Dec 2026 05:17:16 GMT; secure; httponly; partitioned; samesite=none"
+        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 27 Dec 2026 06:57:27 GMT; secure; httponly; partitioned; samesite=none"
       ]
     },
     "simulated": {
@@ -3079,7 +3260,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3091,7 +3272,7 @@
         "status": 200,
         "mime": "image/png",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3103,7 +3284,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3115,7 +3296,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3127,7 +3308,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3139,7 +3320,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3151,7 +3332,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3163,7 +3344,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3175,7 +3356,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3187,7 +3368,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3199,7 +3380,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3211,7 +3392,7 @@
         "status": 200,
         "mime": "image/png",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3223,7 +3404,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3235,7 +3416,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "NETWORK",
@@ -3247,7 +3428,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3259,7 +3440,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3271,7 +3452,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3283,7 +3464,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3295,7 +3476,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3307,7 +3488,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3319,7 +3500,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3331,7 +3512,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3343,7 +3524,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3355,7 +3536,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3367,7 +3548,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3379,7 +3560,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TARGET_REFUSED",
@@ -3391,7 +3572,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TOO_MANY_REDIRECTS",
@@ -3403,7 +3584,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "STATUS",
@@ -3415,7 +3596,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "STATUS",
@@ -3427,7 +3608,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "STATUS",
@@ -3439,7 +3620,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "STATUS",
@@ -3451,7 +3632,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "STATUS",
@@ -3463,7 +3644,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "STATUS",
@@ -3475,7 +3656,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "MEDIA_TYPE",
@@ -3487,7 +3668,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "MEDIA_TYPE",
@@ -3499,7 +3680,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "MEDIA_TYPE",
@@ -3511,7 +3692,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "MEDIA_TYPE",
@@ -3523,7 +3704,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "TOO_LARGE",
@@ -3535,7 +3716,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3547,7 +3728,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3561,7 +3742,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3572,7 +3753,7 @@
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -3831,7 +4012,7 @@
         {
           "status": 200,
           "type": "image/gif",
-          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3844,7 +4025,7 @@
         {
           "status": 405,
           "type": "text/plain",
-          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3857,7 +4038,7 @@
         {
           "status": 405,
           "type": "text/plain",
-          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3870,7 +4051,7 @@
         {
           "status": 502,
           "type": "text/plain",
-          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3886,7 +4067,7 @@
         {
           "status": 404,
           "type": "text/plain",
-          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3899,7 +4080,7 @@
         {
           "status": 404,
           "type": "text/plain",
-          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3912,7 +4093,7 @@
         {
           "status": 404,
           "type": "text/plain",
-          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3925,7 +4106,7 @@
         {
           "status": 404,
           "type": "text/plain",
-          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3965,7 +4146,7 @@
         {
           "status": 404,
           "type": "text/plain",
-          "policy": "frame-src https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid; form-action https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid",
+          "policy": "frame-src https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid; object-src https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid; form-action https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid; report-uri https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-aj3ds5izw7ocxdnenrsavpyl2h6oljtxkqlv4muetlqe2w24uejq.invalid",
           "headers": [
             "client-via",
             "content-length",
@@ -3980,29 +4161,37 @@
     "race": {
       "1": {
         "file": 200,
-        "fileMs": 206,
+        "fileMs": 207,
         "images": [
           {
             "event": "load",
-            "ms": 3016
+            "ms": 3019
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 2414,
+        "fileMs": 2415,
         "images": [
           {
             "event": "load",
-            "ms": 3018
+            "ms": 3015
           },
           {
             "event": "load",
-            "ms": 3068
+            "ms": 3065
           },
           {
             "event": "load",
-            "ms": 3068
+            "ms": 3071
+          },
+          {
+            "event": "load",
+            "ms": 3019
+          },
+          {
+            "event": "load",
+            "ms": 3023
           },
           {
             "event": "load",
@@ -4010,35 +4199,27 @@
           },
           {
             "event": "load",
-            "ms": 3028
+            "ms": 4284
           },
           {
             "event": "load",
-            "ms": 3067
+            "ms": 4284
           },
           {
             "event": "load",
-            "ms": 4240
+            "ms": 4284
           },
           {
             "event": "load",
-            "ms": 4275
+            "ms": 4241
           },
           {
             "event": "load",
-            "ms": 4239
+            "ms": 4284
           },
           {
             "event": "load",
-            "ms": 4275
-          },
-          {
-            "event": "load",
-            "ms": 4240
-          },
-          {
-            "event": "load",
-            "ms": 4240
+            "ms": 4241
           }
         ]
       }
@@ -4050,13 +4231,13 @@
         "images": [
           {
             "event": "load",
-            "ms": 3009
+            "ms": 3019
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 6030,
+        "fileMs": 6026,
         "images": [
           {
             "event": "load",
@@ -4064,47 +4245,47 @@
           },
           {
             "event": "load",
-            "ms": 6030
+            "ms": 6024
           },
           {
             "event": "load",
-            "ms": 3028
+            "ms": 3029
           },
           {
             "event": "load",
-            "ms": 6030
+            "ms": 6025
           },
           {
             "event": "load",
-            "ms": 6030
+            "ms": 3029
           },
           {
             "event": "load",
-            "ms": 3028
+            "ms": 3029
           },
           {
             "event": "load",
-            "ms": 6030
+            "ms": 6025
           },
           {
             "event": "load",
-            "ms": 6032
+            "ms": 6039
           },
           {
             "event": "load",
-            "ms": 6036
+            "ms": 6078
           },
           {
             "event": "load",
-            "ms": 6062
+            "ms": 6077
           },
           {
             "event": "load",
-            "ms": 6066
+            "ms": 6042
           },
           {
             "event": "load",
-            "ms": 6062
+            "ms": 6078
           }
         ]
       }
@@ -4117,55 +4298,55 @@
       },
       "a": {
         "file": 200,
-        "fileMs": 2957,
+        "fileMs": 2959,
         "images": [
           {
             "event": "load",
-            "ms": 3016
+            "ms": 3005
           },
           {
             "event": "load",
-            "ms": 3016
+            "ms": 3005
           },
           {
             "event": "load",
-            "ms": 3017
+            "ms": 3015
           },
           {
             "event": "load",
-            "ms": 3017
+            "ms": 3015
           },
           {
             "event": "load",
-            "ms": 3017
+            "ms": 3015
           },
           {
             "event": "load",
-            "ms": 3017
+            "ms": 3056
           },
           {
             "event": "load",
-            "ms": 4808
+            "ms": 4772
           },
           {
             "event": "load",
-            "ms": 4808
+            "ms": 4781
           },
           {
             "event": "load",
-            "ms": 4808
+            "ms": 4772
           },
           {
             "event": "load",
-            "ms": 4808
+            "ms": 4819
           },
           {
             "event": "load",
-            "ms": 4812
+            "ms": 4818
           },
           {
             "event": "load",
-            "ms": 4769
+            "ms": 4818
           }
         ]
       }
@@ -4178,7 +4359,7 @@
           "status": 502,
           "mime": "text/plain",
           "headers": {
-            "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+            "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
             "X-Content-Type-Options": "nosniff"
           },
           "failure": "ENDED",
@@ -4194,7 +4375,7 @@
           "status": 502,
           "mime": "text/plain",
           "headers": {
-            "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+            "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
             "X-Content-Type-Options": "nosniff"
           },
           "failure": "ENDED",
@@ -4208,19 +4389,19 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 10016
+        "ms": 10014
       },
       "drip": {
         "status": 200,
         "mime": "image/gif",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": null,
@@ -4232,7 +4413,7 @@
         "status": 502,
         "mime": "text/plain",
         "headers": {
-          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
+          "Content-Security-Policy": "frame-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; object-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; form-action https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid; report-uri https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid/.moonpool/navigation, worker-src 'none'; object-src 'none'; connect-src https://mp-t4nrxe2lbtunxiehojnisiq7tmxtbsy6pffywuz5wye4mpio36oq.invalid",
           "X-Content-Type-Options": "nosniff"
         },
         "failure": "NETWORK",
@@ -4252,10 +4433,10 @@
       "b": false
     },
     "origins": {
-      "main": "https://localhost:54779",
-      "alias": "https://127.0.0.1:54779",
-      "port": "https://localhost:54780",
-      "plain": "http://localhost:54781"
+      "main": "https://localhost:50688",
+      "alias": "https://127.0.0.1:50688",
+      "port": "https://localhost:50689",
+      "plain": "http://localhost:50690"
     }
   },
   "complete": true,
@@ -4374,6 +4555,27 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
+        "path": "/held",
+        "query": "stage=limits&case=held",
+        "stage": "limits",
+        "case": "held",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 10004
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
         "path": "/drip",
         "query": "stage=limits&case=drip",
         "stage": "limits",
@@ -4389,7 +4591,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 29989
+        "heldMs": 29994
       },
       {
         "listener": "main",
@@ -4409,27 +4611,6 @@
         "protocol": null,
         "cookie": null,
         "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=limits&case=held",
-        "stage": "limits",
-        "case": "held",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 10004
       },
       {
         "listener": "main",
@@ -6734,10 +6915,10 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
+        "path": "/hop/crawl",
+        "query": "stage=limits&case=crawl",
+        "stage": "limits",
+        "case": "crawl",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -6832,6 +7013,158 @@
         "path": "/slow",
         "query": "stage=race&case=slow",
         "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race-deferred&case=slow",
+        "stage": "race-deferred",
         "case": "slow",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
@@ -6982,158 +7315,6 @@
         "host": "localhost",
         "method": "GET",
         "path": "/slow",
-        "query": "stage=race-deferred&case=slow",
-        "stage": "race-deferred",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/hop/crawl",
-        "query": "stage=limits&case=crawl",
-        "stage": "limits",
-        "case": "crawl",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race-deferred&case=slow",
-        "stage": "race-deferred",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race-deferred&case=slow",
-        "stage": "race-deferred",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race-deferred&case=slow",
-        "stage": "race-deferred",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race-deferred&case=slow",
-        "stage": "race-deferred",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race-deferred&case=slow",
-        "stage": "race-deferred",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race-deferred&case=slow",
-        "stage": "race-deferred",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
         "query": "stage=race-across&case=slow",
         "stage": "race-across",
         "case": "slow",
@@ -7356,27 +7537,6 @@
         "protocol": null,
         "cookie": null,
         "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held/body",
-        "query": "stage=closed&case=held-body",
-        "stage": "closed",
-        "case": "held-body",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 2004
       },
       {
         "listener": "main",
@@ -7397,7 +7557,28 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2002
+        "heldMs": 2001
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/body",
+        "query": "stage=closed&case=held-body",
+        "stage": "closed",
+        "case": "held-body",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 2001
       },
       {
         "listener": "main",
@@ -7418,7 +7599,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2000
+        "heldMs": 2002
       },
       {
         "listener": "main",
@@ -7439,7 +7620,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1999
+        "heldMs": 2002
       }
     ],
     "connections": {
@@ -7449,10 +7630,10 @@
     },
     "socks": ["host:secret"]
   },
-  "installedApkSha256": "a50f2336a6d1073506d7079466a8f43d16fae46d6a0d9d754949aa8dc712736e",
+  "installedApkSha256": "05413a7f631271ff301ce01bae9819494159bce5cfa616915bf83932ee962617",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "a50f2336a6d1073506d7079466a8f43d16fae46d6a0d9d754949aa8dc712736e",
+    "apkSha256": "05413a7f631271ff301ce01bae9819494159bce5cfa616915bf83932ee962617",
     "fixtureCaSha256": "5e0b66f2d34ac1f24920c0c7bf568245a33e46cd8ddd76665d1ee8a73584c90c",
     "packaged": {
       "assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
@@ -7599,8 +7780,8 @@
       "loader-app/src/main/kotlin/org/moonpool/android/loader/Admission.kt": "05bb8646a98f78b23a33ac98487ffddc8a7954468e0a84526197b2563a16b11c",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/HostViews.kt": "b51beac6f4009020b3913d437479a5d63ae1a49461f0ce7dc368eb0e5bfc7ddc",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/Images.kt": "cc71308151c169278d5b559592538502fe4c842cbd5a822430389795506b645c",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "a1b30c5dff4e2edf9b17e724cd828a2254b68fbbf1e262b80dd9ba93d73e086e",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/Recording.kt": "3ee60afca1737548cd384740280d88d520ba3a6396be131e9535beba15b30fa9",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "bd61a0eb9129f14fa42517195871870ea792e9fda5d796cb206a96ae33067371",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Recording.kt": "1856999d2dfdefa62eb25e3e4917fa137abe1eae2692d5dca23b4663e5aabbab",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/RegistryModel.kt": "29cb40ef2d304a833133b5450d136d106a8d7b62c59ef7b8b30c631a8f6de861",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/ScenarioActivity.kt": "86416680f428968bdd277aa8d57faa4c63fd0f7bf924feb418cf53b106190f49",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/StoreActivity.kt": "b13b8b707a866590362ef446764d607d38d1897ed9c754b09ca229cdc6153452",
@@ -7617,17 +7798,18 @@
       "portal-web/build.gradle.kts": "0def890f3b05efc6588e94fcacdf0973648908d499e86c1b6041f26996110fcc",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "0b6e99d49b59b4ef4135bb86b77bc86907117389dc69c94037370f0e8bd7517c",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "7c4254250befde87c3c5836d5c40f444fcc892b394f298413df9b23623f202e9",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "63c1bbc2786af60f1562a57be9d690afe654d7c64199e59e021ffb86dd5d617c",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "bc0c9c27cd3a17444284de8b2421418ae53f596ec57f7417a0e4c26c29aa26af",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "896b941be654dfef4d715c95aab7a46aa482fcbaab02183aa5d8066599916b4e",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "db083749d051313040b5492ba29f8f8739a797f7a735cd3ffecaa0fecde6c79b",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "f24fac78ea0401c1c9498d5ab99c0bc3357ce3a1efc0345d69bb4b24917cffae",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "9479d4eaa6a0108f958acc420211958058d7d20ca840a03b3f473fc59fa0a85a",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "7a6250af13cce16e38bb1560e10c7398fc6c5adbc3137efe7cb807158648a7bd",
       "run_t38.py": "81bcfd3aef040258a892deeb1f6d402aedadb67f12a6132611851c320fb920eb",
       "run_t38_stores.py": "f76e5de34ca2994e8b8674c4ef7de6cbd33bf02673932766af2cf72e8727ec2f",
       "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",
       "t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
-      "verify_t38.py": "b703793dc646b57d506777e3d8f338894720f4a716a8044e8121d7454fc5d0a8"
+      "verify_t38.py": "46fd75306794220002fc329b1269b3a1690373a51dde7fc4006e298deb43e812"
     }
   }
 }
