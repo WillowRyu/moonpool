@@ -55,8 +55,26 @@ python3 -u -B run_probe.py --udid <simulator> --case stuck   # single cases, int
 python3 -B verify_results.py
 ```
 
+The probe's app was built with the library of commit 5f06012. It does not build with the one since T45, whose
+bridge interface is another.
+
+## On an iPhone
+
+`phone.swiftpm` is a second app, for the part of the check that only an iPhone can answer. Nobody can look at the
+processes of an iPhone from outside, so this app runs `returning`, `slow`, `leaving`, `stuck`, `several` and `background` by
+itself. It asks the kernel whether a page's process is there, and its pages write down in which seconds they ran.
+It also tries one way out of a package for each place that hears of them (T45). It uses the current library.
+
+```sh
+python3 -B run_phone.py --simulator <simulator> --away 20      # only shows that the app works; into local-results/
+python3 -B run_phone.py --phone <device> --team <team>         # writes results/phone-<version>.json
+```
+
+The second command needs a connected iPhone in developer mode that trusts the Mac. It lets Xcode sign the app with the
+given team, which can register the app's id and the iPhone there. It removes the app at the end.
+
 ## Limits
 
-Simulators only. A simulator runs the system's own WebKit but not its limits on processor, memory and
+The retained runs are from simulators. A simulator runs the system's own WebKit but not its limits on processor, memory and
 background time. One Mac, one small page. The probe reads the process number of a page through a private
 key and uses one private call as a control; neither belongs in a host app.

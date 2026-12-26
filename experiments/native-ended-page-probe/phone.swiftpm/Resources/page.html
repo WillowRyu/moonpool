@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Page on an iPhone</title></head>
+<body>
+<script>
+  // The probe's app sets `probe` before this runs.
+  const { label, role } = window.probe;
+  const say = (message) => window.webkit.messageHandlers.probe.postMessage(message);
+  const seconds = {};
+  let beats = 0;
+
+  /** Writes how often it came by in each second of the clock, and tells the host. */
+  function beat() {
+    const second = Math.floor(Date.now() / 1000);
+    beats += 1;
+    seconds[second] = (seconds[second] ?? 0) + 1;
+    localStorage.setItem(`seconds of ${label}`, JSON.stringify(seconds));
+    say(beats);
+  }
+
+  /** Beats ten times a second and does not return in between. */
+  function loop(length) {
+    const end = performance.now() + length * 1000;
+    let next = 0;
+    while (performance.now() < end) {
+      if (performance.now() >= next) {
+        beat();
+        next = performance.now() + 100;
+      }
+    }
+  }
+
+  const leave = 'https://other.example/';
+  const roles = {
+    returning: () => setInterval(beat, 100),
+    slow: () => {
+      loop(5);
+      setInterval(beat, 100);
+    },
+    leaving: () => {
+      setInterval(beat, 100);
+      addEventListener('pagehide', () => loop(Infinity));
+    },
+    stuck: () => loop(Infinity),
+    read: () => say(JSON.stringify({ ...localStorage })),
+    // The ways out of a package, one for each place that hears of them.
+    location: () => {
+      location.href = leave;
+    },
+    frame: () => {
+      const frame = document.createElement('iframe');
+      frame.src = leave;
+      document.body.append(frame);
+    },
+    form: () => {
+      const form = document.createElement('form');
+      form.action = leave;
+      form.method = 'post';
+      document.body.append(form);
+      form.submit();
+    },
+  };
+  addEventListener('load', () => setTimeout(roles[role], 0));
+</script>
+</body>
+</html>
