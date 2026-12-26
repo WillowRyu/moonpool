@@ -31,7 +31,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": ["request without a handler"],
-        "starts": [["1", "FD5D10E6-0B05-4654-9476-042F761AC131"]],
+        "starts": [["1", "7FC8E4A6-1EF1-45A5-9283-3C6CF27EB651"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "pending": {
@@ -75,7 +75,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": ["request"],
-        "starts": [["1", "52494450-6B09-4D3E-964C-797141DAC599"]],
+        "starts": [["1", "6694C5FF-7451-408B-82A7-E0FEBE486D89"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "pending": {
@@ -102,8 +102,8 @@
         "ADMITTED": 7,
         "ASKED": 30,
         "DELIVERED": 323,
-        "SENT": 29,
-        "STALE": 203,
+        "SENT": 28,
+        "STALE": 197,
         "UNKNOWN_SENDER": 2
       },
       "context": {
@@ -115,11 +115,11 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 232,
+        "hostTexts": 225,
         "providerCalls": 0,
-        "receiveEvaluations": 237,
-        "staleGuestTexts": 86,
-        "staleHostTexts": 5,
+        "receiveEvaluations": 231,
+        "staleGuestTexts": 92,
+        "staleHostTexts": 6,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
       },
@@ -130,8 +130,8 @@
         "ADMITTED": 7,
         "ASKED": 28,
         "DELIVERED": 321,
-        "SENT": 27,
-        "STALE": 203,
+        "SENT": 26,
+        "STALE": 197,
         "UNKNOWN_SENDER": 2
       },
       "context": {
@@ -143,11 +143,11 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 230,
+        "hostTexts": 223,
         "providerCalls": 0,
-        "receiveEvaluations": 235,
-        "staleGuestTexts": 86,
-        "staleHostTexts": 5,
+        "receiveEvaluations": 229,
+        "staleGuestTexts": 92,
+        "staleHostTexts": 6,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
       },
@@ -189,7 +189,7 @@
         "persisted": false,
         "refused": [],
         "stale": 0,
-        "starts": [["1", "3DC30324-3F88-4A79-BDB3-28009E8B9255"]],
+        "starts": [["1", "94AE3BCD-DCC7-4B2A-A7E1-7BA30B574F15"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       {
@@ -227,7 +227,7 @@
         "persisted": false,
         "refused": [],
         "stale": 49,
-        "starts": [["2", "46B85D50-AF12-4F0C-BA3E-C371E1CBE1E2"]],
+        "starts": [["2", "BE3AF194-5F6D-4140-B48B-F347A2E449B0"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       {
@@ -265,7 +265,7 @@
         "persisted": false,
         "refused": [],
         "stale": 98,
-        "starts": [["3", "3D73595E-0B9F-4FC1-8445-E04623B260D9"]],
+        "starts": [["3", "01851D3B-552A-4EA6-99E0-FDB8B36B512F"]],
         "url": "moonpool://com.example.bridge.a/second.html"
       },
       {
@@ -303,7 +303,7 @@
         "persisted": false,
         "refused": [],
         "stale": 147,
-        "starts": [["4", "D865F4FA-1914-4791-AE9B-07C0F7EFFD74"]],
+        "starts": [["4", "2CC24227-5CCF-4BA3-8FEE-E716F719A203"]],
         "url": "moonpool://com.example.bridge.a/index.html?replaced"
       },
       {
@@ -341,7 +341,7 @@
         "persisted": false,
         "refused": [],
         "stale": 196,
-        "starts": [["5", "2D6289CF-74C4-4157-B79D-A7ADCDA3E079"]],
+        "starts": [["5", "35688E57-C9F1-4593-950D-A4364E21DC9E"]],
         "url": "moonpool://com.example.bridge.a/form.html?q=1"
       },
       {
@@ -380,8 +380,8 @@
         "refused": [],
         "stale": 245,
         "starts": [
-          ["4", "D865F4FA-1914-4791-AE9B-07C0F7EFFD74"],
-          ["6", "433D3C53-6087-4F69-8E7D-EF1CED41B94C"]
+          ["4", "2CC24227-5CCF-4BA3-8FEE-E716F719A203"],
+          ["6", "00A38DE2-4E9C-46C1-975F-4879EA794703"]
         ],
         "url": "moonpool://com.example.bridge.a/index.html?replaced"
       },
@@ -419,8 +419,8 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "stale": 294,
-        "starts": [["7", "83BAB046-6574-4B32-8685-481C9C347939"]],
+        "stale": 295,
+        "starts": [["7", "44937A87-352E-42AE-BA1F-F29BA0EBD738"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       }
     ],
@@ -444,7 +444,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
-      "starts": [["7", "83BAB046-6574-4B32-8685-481C9C347939"]],
+      "starts": [["7", "44937A87-352E-42AE-BA1F-F29BA0EBD738"]],
       "url": "moonpool://com.example.bridge.a/pushed.html#part"
     }
   },
@@ -486,7 +486,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": ["request"],
-      "starts": [["1", "223BA9F5-E405-4313-813F-6F2DE89DF3EA"]],
+      "starts": [["1", "BBAE1263-6532-41FF-9F7B-CE32836BB8C9"]],
       "url": "moonpool://com.example.bridge.a/index.html"
     },
     "session": {
@@ -792,7 +792,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
-      "starts": [["1", "A02BDBD2-9F1F-44CF-A37A-448696D5F4A6"]],
+      "starts": [["1", "5C015E21-C245-4616-A35D-154A06545164"]],
       "url": "moonpool://com.example.bridge.a/index.html"
     },
     "texts": ["from the main frame"]
@@ -831,7 +831,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": ["request"],
-      "starts": [["1", "ADDDC2B7-3AB8-4372-A63D-6A719CE42520"]],
+      "starts": [["1", "FD4B1B30-6BB7-4FC2-935F-6AD4C4D23F1E"]],
       "url": "moonpool://com.example.bridge.a/index.html"
     }
   },
@@ -1133,7 +1133,7 @@
         "ASKED": 4,
         "DELIVERED": 52,
         "SENT": 3,
-        "STALE": 31,
+        "STALE": 29,
         "UNEXPECTED_START": 1
       },
       "context": {
@@ -1145,11 +1145,11 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 34,
+        "hostTexts": 32,
         "providerCalls": 0,
-        "receiveEvaluations": 34,
-        "staleGuestTexts": 18,
-        "staleHostTexts": 0,
+        "receiveEvaluations": 33,
+        "staleGuestTexts": 19,
+        "staleHostTexts": 1,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
       },
@@ -1180,7 +1180,7 @@
         "ASKED": 4,
         "DELIVERED": 52,
         "SENT": 3,
-        "STALE": 31,
+        "STALE": 29,
         "UNEXPECTED_START": 2
       },
       "context": {
@@ -1192,11 +1192,11 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 34,
+        "hostTexts": 32,
         "providerCalls": 0,
-        "receiveEvaluations": 34,
-        "staleGuestTexts": 18,
-        "staleHostTexts": 0,
+        "receiveEvaluations": 33,
+        "staleGuestTexts": 19,
+        "staleHostTexts": 1,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
       },
@@ -1208,7 +1208,7 @@
         "ASKED": 2,
         "DELIVERED": 51,
         "SENT": 2,
-        "STALE": 31,
+        "STALE": 29,
         "UNEXPECTED_START": 1
       },
       "context": {
@@ -1220,11 +1220,11 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 33,
+        "hostTexts": 31,
         "providerCalls": 0,
-        "receiveEvaluations": 33,
-        "staleGuestTexts": 18,
-        "staleHostTexts": 0,
+        "receiveEvaluations": 32,
+        "staleGuestTexts": 19,
+        "staleHostTexts": 1,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
       },
@@ -1383,7 +1383,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
-      "starts": [["2", "12D02DF9-2B98-4623-820E-6CBD6D27B368"]],
+      "starts": [["2", "2A05597A-66B8-4B87-B2DB-7684FBD1B3E2"]],
       "url": "moonpool://com.example.bridge.a/second.html"
     },
     "calls": ["admit 1", "end", "admit 2", "end", "admit 3"],
@@ -1402,8 +1402,8 @@
       "persisted": true,
       "refused": ["request"],
       "starts": [
-        ["1", "6999C9FB-DB46-495D-9507-8047CE928180"],
-        ["3", "5B5AE6DC-DE83-49D4-85B1-24AB23C85E39"]
+        ["1", "D86B2BD4-B295-4789-B87B-D567EC9A6984"],
+        ["3", "A162D52E-0361-48A7-9160-8B552B05FD31"]
       ],
       "url": "moonpool://com.example.bridge.a/index.html"
     },
@@ -1506,7 +1506,7 @@
       "texts": ["probe from 2"]
     },
     "again": {
-      "answers": [["3", "AD6A94BA-4D6D-46B2-95A9-C6CF1E9D4171"]],
+      "answers": [["3", "EDDDC04C-C14D-4614-B051-125A17553E7F"]],
       "calls": ["admit 3"],
       "counted": ["ADMITTED"],
       "texts": []
@@ -1516,6 +1516,20 @@
       "ASKED": 1,
       "DELIVERED": 1,
       "NOT_PLAIN_TEXT": 6
+    },
+    "documents": {
+      "failure": {
+        "answers": ["closed"],
+        "calls": [],
+        "counted": ["UNEXPECTED_START"],
+        "texts": []
+      },
+      "made": {
+        "answers": ["closed"],
+        "calls": [],
+        "counted": ["UNEXPECTED_START"],
+        "texts": []
+      }
     },
     "ended": {
       "request": {
@@ -1793,7 +1807,7 @@
         "texts": []
       },
       "unchanged": {
-        "answers": [["2", "CD147522-9458-43DC-81AB-7D6E3CC6BF91"]],
+        "answers": [["2", "0482DE9F-D903-48F9-8323-994BE3D5FA48"]],
         "calls": ["admit 2"],
         "counted": ["ADMITTED"],
         "texts": []
@@ -1983,50 +1997,6 @@
           "texts": []
         }
       }
-    },
-    "urls": {
-      "about:blank": {
-        "answers": ["closed"],
-        "calls": [],
-        "counted": ["UNEXPECTED_START"],
-        "texts": []
-      },
-      "blob:moonpool://com.example.bridge.a/0": {
-        "answers": ["closed"],
-        "calls": [],
-        "counted": ["UNEXPECTED_START"],
-        "texts": []
-      },
-      "https://com.example.bridge.a/": {
-        "answers": ["closed"],
-        "calls": [],
-        "counted": ["UNEXPECTED_START"],
-        "texts": []
-      },
-      "moonpool://com.example.bridge.a": {
-        "answers": ["closed"],
-        "calls": [],
-        "counted": ["UNEXPECTED_START"],
-        "texts": []
-      },
-      "moonpool://com.example.bridge.ax/index.html": {
-        "answers": ["closed"],
-        "calls": [],
-        "counted": ["UNEXPECTED_START"],
-        "texts": []
-      },
-      "moonpool://com.example.bridge.b/index.html": {
-        "answers": ["closed"],
-        "calls": [],
-        "counted": ["UNEXPECTED_START"],
-        "texts": []
-      },
-      "none": {
-        "answers": ["closed"],
-        "calls": [],
-        "counted": ["UNEXPECTED_START"],
-        "texts": []
-      }
     }
   },
   "several": {
@@ -2058,7 +2028,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "2C73D5A8-A162-47AA-970F-6207B2BA1271"]],
+        "starts": [["1", "19BE2875-6A08-4566-A6C0-8F86A81D0840"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "session": {
@@ -2125,7 +2095,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "61FC4528-B6C6-43AB-9B5F-BB7FD0866135"]],
+        "starts": [["1", "D94FEFEE-B6CF-4089-8EC0-C98DC75D1288"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "session": {
@@ -2192,7 +2162,7 @@
         "origin": "moonpool://com.example.bridge.b",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "B6745C3C-8BF6-4298-89FF-05774197CA52"]],
+        "starts": [["1", "02FCC7E0-A678-422A-9A18-413244FA868B"]],
         "url": "moonpool://com.example.bridge.b/index.html"
       },
       "session": {
@@ -2224,7 +2194,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
-      "starts": [["2", "F0FA2DB7-FA27-4383-A5C7-EEA4CCAD0B4D"]],
+      "starts": [["2", "477C1C32-939F-4A4F-A32A-812C733F0658"]],
       "url": "moonpool://com.example.bridge.a/index.html"
     },
     "calls": ["admit 1", "end", "admit 2"],
@@ -2279,7 +2249,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["3", "A72E10C5-05AF-43A7-B5EB-0D1C3124B911"]],
+            "starts": [["3", "103AE26D-4361-4F60-BA93-2A9873FF9133"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "leaving": {
@@ -2288,7 +2258,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["2", "0965D5B7-E0B9-486A-AAB6-B94ED1B858E1"]],
+            "starts": [["2", "A30D6903-A8AD-462F-8BA7-28AF35A2988C"]],
             "url": "moonpool://com.example.bridge.a/second.html"
           },
           "log": ["for generation 3"],
@@ -2349,7 +2319,7 @@
             "persisted": true,
             "refused": [],
             "starts": [],
-            "url": "blob:moonpool://com.example.bridge.a/979f977a-1e3d-46e1-9878-aed3adb94aeb"
+            "url": "blob:moonpool://com.example.bridge.a/fdc9f10d-8b3a-4668-b4cd-90637f7f13d6"
           },
           "leaving": {
             "api": "object",
@@ -2357,7 +2327,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["2", "D21AC188-E128-4223-92CE-0AD007BC31B2"]],
+            "starts": [["2", "BE7BFF35-47A4-4FFE-8DBF-18F50835FEFC"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "log": [],
@@ -2377,14 +2347,14 @@
               "generation": "2",
               "messages": {
                 "request 2": 1,
-                "start": 3
+                "start": 2
               }
             },
             {
               "event": "commit",
               "generation": "none",
               "messages": {
-                "start": 80
+                "start": 81
               }
             }
           ]
@@ -2409,7 +2379,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["3", "AE8B6F71-A046-4A2D-9BCB-85434A4044A3"]],
+            "starts": [["3", "3E19361A-41DC-4875-99B9-AA8293E1ADA7"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "leaving": {
@@ -2418,7 +2388,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["2", "6EE2AA82-BFFE-4B3D-A98F-6257F921D81E"]],
+            "starts": [["2", "A32B13E9-914E-4176-B5FA-0E10E6E43ABD"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "log": ["for generation 3"],
@@ -2483,7 +2453,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["3", "D5AEB8FD-9000-4717-BF08-C178AAD0B816"]],
+        "starts": [["3", "8F1F6966-100A-42A6-8EC7-E8394381DF86"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "origin": "null",
@@ -2522,14 +2492,14 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["2", "DD5623C6-D13D-4CC0-8451-F62053A032ED"]],
+        "starts": [["2", "3561F99F-ED8E-45F5-810A-7E2884873132"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
       "starts": [],
-      "url": "blob:moonpool://com.example.bridge.a/32671349-5861-4cbb-8916-d5d0c6ff0440",
+      "url": "blob:moonpool://com.example.bridge.a/a2f582c2-a98e-4a6f-ac1a-f3aaf2362fec",
       "whileLoading": {
         "answers": [
           {
@@ -2562,7 +2532,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["4", "216AE70D-D656-417F-9BE4-078D3FDB6D10"]],
+        "starts": [["4", "627C9A69-F8F9-43A0-AE18-82B105548056"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "origin": "moonpool://com.example.bridge.a",
@@ -2619,11 +2589,11 @@
   },
   "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
-    "executableSha256": "24a9d9066dcf5a1ec0f61af730f0bca02190f3ff170cefce7ad85ff9fbb1ba68",
+    "executableSha256": "40cd167d2d99d2aff8c6cade1f07bf18abe2c38c1f7719e09aa85ee3640766b7",
     "packaged": {
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "c5cf1cd266f04937d53a7f3d2e5b98643d1466e2bbf9b94f0b6a0e85e81079a8",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
       "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
       "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -2633,9 +2603,12 @@
       "Packages/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
       "Packages/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
       "Packages/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "Packages/com.example.bridge.a/named.html": "2f66301136550d35c9ebb827126ca0c1c6b336e58e7f60d0fcd42f1e5adbb082",
       "Packages/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
       "Packages/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "Packages/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "Packages/com.example.bridge.fresh/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.fresh/moonpool.json": "e11ab1f0156cd2ab1eb843427c86fb7eb3f05ab9c6c8fd8620abfb0f48a5bddd",
       "Packages/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "Packages/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
       "Packages/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -2673,24 +2646,28 @@
       "native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
       "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
       "t41-hook.js": "c573aa9377e3d42cad1fa596be8358186ff55acf92720fc2e6c5b3b1cb7673c3",
-      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e"
+      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "t45-page.js": "719a250e453681820d72767d72811f438309780b6017aae5295897233c319bc7",
+      "t45-ways.json": "f13885b1539507527d3e5d9a55dd41a54073be818b875f12955dea6056f7e51e"
     },
     "sources": {
-      "BridgeApp/BridgeApp.swift": "3b3c78b069e82854406920b317458e11b639ca1d7fd9e2124171c9ad92685936",
-      "BridgeApp/ChannelScenarios.swift": "ed3235c2894b1c81295c6088f59327e93728329a266c23e2680d3e1c40a7f802",
+      "BridgeApp/BridgeApp.swift": "fd137e00a1f90149bdfb7220e0c4976eced702efe47fde3c113bce5ecf304d66",
+      "BridgeApp/ChannelScenarios.swift": "2e6ed54964bfb76a3a47fc28e7914d55c4e9881270a371e8cdfca9c1c55d9e8b",
       "BridgeApp/CookieReplay.swift": "c43da488567d8013694748dcc5efc78e2d3bc54f1a8635bb23b9638a787b7d6f",
-      "BridgeApp/Harness.swift": "9e63534b057b86ee4fb3ac6d6b57cf201b9e7aa8d9cde377a3c6241d738a3fa6",
+      "BridgeApp/Finger.swift": "e38ddc0532100377419740920b5bab8f152eb9102d2134e81ec39c530bb7fd55",
+      "BridgeApp/Harness.swift": "53fb552e3079a3c6e3ab100fdb262558fbe54f801bac6d10c12ee066f1821c16",
       "BridgeApp/HostClients.swift": "1f4c706c98537c23f82d259021ecfb5a2a2467bca6f5e39ac3836dacb45b7b4b",
-      "BridgeApp/KernelScenarios.swift": "5a79ddd8f88665967d014b725515e93afae334fc6b912f1a2713b074ecc6fc70",
-      "BridgeApp/PortalScenarios.swift": "08045463ed128e760824f0c4c7ab2f25ba2934b7c6dfc559a6af8d730e565dbb",
-      "BridgeApp/ProviderScenarios.swift": "0c1b03a2406cc9ce1c82dfc9d3fdcda88710eda3c0453426f78625eeb07903a9",
+      "BridgeApp/KernelScenarios.swift": "5489de30a4015a66dc86896244cf4d1b2830a97d7a681e2ed5e0270065e18269",
+      "BridgeApp/NavigationScenarios.swift": "a295b07299bb9dbee059654500bad30dd852c8487d9319922403127f8a625e4f",
+      "BridgeApp/PortalScenarios.swift": "1b1354bc0ef764669412618c31502ca3a10fe9e801d2766ec2dfe3ec1a8893bb",
+      "BridgeApp/ProviderScenarios.swift": "beaaf08a0216e1c7b9df24dc395b4e15637da86b85b66dfacd5102511a9abcdd",
       "BridgeApp/SampleProviders.swift": "36713fd35366ffdca65aee47fc8887706d2c89807d8f4d362de9ce4a9a304c6e",
       "BridgeApp/ServiceCases.swift": "bf45b5729b8916212ba837b009adfb5f259d44b30c5d3c3694fb606303294aac",
       "BridgeApp/ServiceScenarios.swift": "f71aefec101511c3b52d756684c160d7a0f05a14a9f083c6bc88423d26038518",
       "BridgeApp/t43-services.json": "414334d9801c1b697ebcda30ea8ff3e6fa9e79bd4be0bf6479072def692e8ba2",
       "GuestBridge/Package.swift": "96a121bdc20b23acc03141b27a43a8094c8990ff299e0dddf49369e39a2634be",
-      "GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift": "1c10c1ebdba7311af3d5a933429a9d9b6fc2365ca02bb1bd061700c09e46e8ed",
-      "GuestBridge/Sources/MoonpoolGuestBridge/GuestChannel.swift": "fdfbba304c807663eba02fbf29005c6363d1ee101acbd4120bf5d8ebd513322a",
+      "GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift": "41c06a1ecd52b28722976a9fc90e704d252c6419646d8e628b243328e7b9404b",
+      "GuestBridge/Sources/MoonpoolGuestBridge/GuestChannel.swift": "349a919304830c2c10f8d7ccc28f549f0a9db3286f98dd72f25c7d8889ad4bcd",
       "GuestBridge/Sources/MoonpoolGuestBridge/GuestScripts.swift": "d66a00aab978df6afc319bbc38c5e39a2afd751369264cbb5841f8d2e3690224",
       "NativeHTTP/Package.swift": "4aba6ba429ab345802816fb487a2342db85fcaa363f3b06a1d2861cb62f7094f",
       "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieDate.swift": "d3dccb69f37397bd8bfecebda37ec326819eac27614d7895919b855ec199ec89",
@@ -2706,14 +2683,15 @@
       "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "84ac31afa687f08095868161dafedee3c7757ef9df4c23e221d232740f966c33",
       "PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "fcdbf2a39918afbf91617d603b97b4fac67d6a2e8d17a5973387b5f0a5c4c666",
       "PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "548cc2949ed903181a2b6df2a280d42f96081e5a919b213bda9beff58e3e4cff",
-      "PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "0a9198aaa8dc8752111216e4025dadf179732f635fba030b2de757a73fddb6e8",
+      "PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "8dc4ab563aa4cac10699519a9187b248806593d7d732f03247785c999e8802a1",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "ddc748a2ff6e811358b2476c1e50af3dd01c858447417abf93c88b29d8277ef2",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "b89c76b5f0d764c6097e19dcf3c79439e4a1089c71a07d0fd9306cd7fbe0ccbc",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "d76c950e0eba23d0db6082b0ab69341c212db3a70b8941ed4869d14e1fd3909f",
-      "PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "a517680fe913413fb087d1fbb73a5e30c3dec7b7a6749e12980978ae22fd2d31",
-      "PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "19c0192d3af4a7f62d4577d3802007dddd282b50de3d25fd9eb4514f2dd50d73",
-      "PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "f3fa3d4433a769a5824f1344e1ec145eb7a6066773c8e8ad43fe565a4cc30afb",
-      "PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "a9233a2e8d733df3f06f964ceac79743f9ef7cfb0d23df0b5c173cd3cee84d76",
+      "PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "699867c3a69c414d748bfb057451ef29be36082286429335f3e9e31a14a82699",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "0b644e1f70dc699b051867b8a50a7fa4f0bfcd1d103b4e9c6db41d4ba5d923f3",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "84f130315f5f9859673380bcd2f7d192c4b454eddd95b8712ff29572968bf575",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "89cdbf0ec709454234011fe3aab60141a1d84cbf20bbb5da937eca0ecfa49e11",
       "PortalWeb/Sources/MoonpoolPortalWeb/RemoteImages.swift": "32690d3099b81a6085cebce71ff80ba5bcc35e9824d1b090ccf30abafe0f599b",
       "PortalWeb/Sources/MoonpoolPortalWeb/StoreGate.swift": "c5b612056456e499773c22ece8ffe1682a7f711f2cd13bb37469412d8146e682",
       "PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "4fdbd89ebe3c521ad33109384bdc46685fb6d76d7e8cff8750e4646170852cc7",
@@ -2722,20 +2700,22 @@
       "Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
       "Sources/MoonpoolHostRuntime/HostService.swift": "2199140b97fe202145ac0da57f8b946582778d4a9113debc29ac8b5255c4d8de",
       "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
-      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "ceee8810ac2484e8a6651f97be779417f1ab41efd32f860c6c29f883fe3de785",
+      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "492d3a55a2c04088b7c2932d5bec565b31913e8e98bc40f121cc42839ce68199",
       "build.py": "e087f6aa4adc33f616c35602bdc0ae9aa17b9add04bab766c3c5147c31353199",
-      "build_t41.py": "2ba96af78c51e2ca948618126bf1599a8b3bbc71c9bdd4c601b03671308c06bf",
+      "build_t41.py": "639ecd0c1eb3c4a7472eeab9b173bb060cefb1c5cd4ce06b84fa4d685ae9ae23",
       "check_t43_cookies.py": "239c4dac30be906d70942d86657d89b6c1f0a932f369ff7ba0d8a34288a19b61",
       "check_t43_cookies.swift": "4b533da75283a42f1fa6878e8941c03e2335f6c87eebdde3196fb3e7fa8d2ce8",
       "run_t41.py": "3f07623aa721cc223c645f0f6877d46c4ce14c30438ed560e60cb94a48e3dc78",
       "run_t43.py": "680481a32ec85eb7d917af08c42d3656d6fedec0bafa3648acef767bc5aa96e0",
       "run_t43_services.py": "08718a03a1630b39267ca43fef1e23672a3e981d0fd214547143ebbb16414bcb",
+      "run_t45.py": "6363afc3e7e91b56b85d75bd89dad39a8fb242bd0ab7c3fa89b45db9ae6bb32c",
       "simulator.py": "18d95f1def23718f067bfec5b12f2b7e5b76b91b8e6a2ab0e2182c81d049b157",
       "t43_http2.mjs": "0c2852efb7ef82f09232d87da68de9f7168feb4d6d46a585d06205273a53cd14",
       "t43_services.py": "7bef1243193e04038b6c5999a2dc063c49e6d3edc65ffd8eabc80a05638157b1",
-      "verify_t41.py": "b5e495479ad40cfa84c275e57b33bf185e7695e834c9999f8812b17c9132c824",
+      "verify_t41.py": "bba9768101faa91847b6e2b1d5c1501fcbd0d9773d7d241cf14d41f292f56f0e",
       "verify_t43.py": "c97280b5f993e6a4a8081302902d8ef41db9ecc111a4fe2e58c1927a5abc0a70",
       "verify_t43_services.py": "fbc40fb95c422d12ec88ebc65537133434489d61900a5c185c93e245c43cb08b",
+      "verify_t45.py": "637154d6dd50edc0a21e5cbadd02fce5a243f9ae790e4500ba7da102f7d45c2d",
       "../android/bridge-app/src/main/assets/t42-services.json": "ee982c17747308d2055b9abb7938756522f7ddb55e908e2380c54bdf78aab833",
       "../android/t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
       "../android/t42_fixture.py": "2c173655ec7fd6b0a4a67243af28a75b36b0cf5a5af37a0765f748c89b494f36",
@@ -2754,11 +2734,11 @@
     }
   },
   "installed": {
-    "executable": "24a9d9066dcf5a1ec0f61af730f0bca02190f3ff170cefce7ad85ff9fbb1ba68",
+    "executable": "40cd167d2d99d2aff8c6cade1f07bf18abe2c38c1f7719e09aa85ee3640766b7",
     "packaged": {
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "c5cf1cd266f04937d53a7f3d2e5b98643d1466e2bbf9b94f0b6a0e85e81079a8",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
       "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
       "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -2768,9 +2748,12 @@
       "Packages/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
       "Packages/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
       "Packages/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "Packages/com.example.bridge.a/named.html": "2f66301136550d35c9ebb827126ca0c1c6b336e58e7f60d0fcd42f1e5adbb082",
       "Packages/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
       "Packages/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "Packages/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "Packages/com.example.bridge.fresh/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.fresh/moonpool.json": "e11ab1f0156cd2ab1eb843427c86fb7eb3f05ab9c6c8fd8620abfb0f48a5bddd",
       "Packages/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "Packages/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
       "Packages/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -2808,7 +2791,9 @@
       "native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
       "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
       "t41-hook.js": "c573aa9377e3d42cad1fa596be8358186ff55acf92720fc2e6c5b3b1cb7673c3",
-      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e"
+      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "t45-page.js": "719a250e453681820d72767d72811f438309780b6017aae5295897233c319bc7",
+      "t45-ways.json": "f13885b1539507527d3e5d9a55dd41a54073be818b875f12955dea6056f7e51e"
     }
   }
 }

@@ -1,0 +1,6362 @@
+{
+  "addresses": {
+    "bystanders": {
+      "otherApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1043",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.b",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "A7AF8126-E51F-48A3-A1CA-7701FD555226"]],
+          "url": "moonpool://com.example.bridge.b/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.b",
+              "version": "2.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "sameApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1042",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "C87B71C6-DBAC-45C3-9408-89B3EFC6B884"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    },
+    "ways": {
+      "about:blank": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1059",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "about:srcdoc": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1060",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "app store": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1062",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "backslash": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1053",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "blob": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1057",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "blob with an address of the app": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1058",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "data": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1061",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "escaped host": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1050",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "http": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1045",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "internal page": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1067",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "mailto": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1064",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "no host": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1054",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "no slashes": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1055",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "other app": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1047",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "port": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1044",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "port of https": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1046",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "settings": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1063",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "subdomain": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1056",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "tel": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1065",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "trailing dot": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1048",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "upper case": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1049",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "user": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1051",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "user that looks like the app": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1052",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "view-source": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1068",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "wss": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1066",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      }
+    }
+  },
+  "afterwards": {
+    "calls": [51, 51],
+    "context": null,
+    "counts": [
+      {
+        "ADMITTED": 1,
+        "ASKED": 3,
+        "DELIVERED": 203,
+        "SENT": 2
+      },
+      {
+        "ADMITTED": 1,
+        "ASKED": 3,
+        "DELIVERED": 203,
+        "SENT": 2
+      }
+    ],
+    "ended": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1141",
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": 51,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "held": {
+      "state": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1143",
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [],
+        "webView": true
+      },
+      "url": "moonpool://com.example.bridge.a/index.html"
+    },
+    "next": {
+      "kept": {
+        "value": {
+          "value": 1
+        }
+      },
+      "newRuntime": true,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.provider.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "AF3F18CC-C1B7-4B55-AAB8-D3F4F4BF9819"]],
+        "url": "moonpool://com.example.provider.a/index.html"
+      },
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile", "storage"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.provider.a",
+            "version": "1.0.0"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "state": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1142",
+        "elsewhere": [],
+        "runtime": "CONFIGURED",
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    }
+  },
+  "byHost": {
+    "data": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1157",
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "loaded": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1156",
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "passed": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1158",
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "text": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1155",
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "withoutBridge": {
+      "shown": 0,
+      "told": ["navigationForbidden"],
+      "windows": false
+    }
+  },
+  "closing": {
+    "busy": {
+      "alive": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1165",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 6,
+          "DELIVERED": 6,
+          "SENT": 6
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "D535E7B3-2BFE-4A9F-A662-1D86C297C91C"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "closing": {
+        "asked": 2,
+        "late": 0,
+        "stale": 0
+      },
+      "requests": [
+        {
+          "reason": "busy",
+          "same": true,
+          "sent": 2
+        },
+        {
+          "reason": "still busy",
+          "same": true,
+          "sent": 2
+        }
+      ],
+      "sentAtRequest": 2,
+      "state": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1165",
+        "elsewhere": [],
+        "runtime": "CONFIGURED",
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "waited": [1.0022041015625, 1.00397802734375]
+    },
+    "busy twice": {
+      "alive": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1166",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 8,
+          "DELIVERED": 7,
+          "SENT": 7
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "036564E5-CDC3-4F26-8C23-BEC3670AC785"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "closing": {
+        "asked": 2,
+        "late": 0,
+        "stale": 0
+      },
+      "requests": [
+        {
+          "reason": "first",
+          "same": true,
+          "sent": 3
+        },
+        {
+          "reason": "second",
+          "same": true,
+          "sent": 5
+        }
+      ],
+      "state": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1166",
+        "elsewhere": [],
+        "runtime": "CONFIGURED",
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    },
+    "closed": {
+      "answer": {
+        "value": "{\"value\":{}}"
+      },
+      "closing": {
+        "asked": 1,
+        "late": 0,
+        "stale": 0
+      },
+      "others": {
+        "otherApp": {
+          "active": true,
+          "away": "http://127.0.0.1:61454/away/1162",
+          "channel": {
+            "ADMITTED": 1,
+            "ASKED": 3,
+            "DELIVERED": 2,
+            "SENT": 2
+          },
+          "elsewhere": [],
+          "page": {
+            "api": "object",
+            "handler": "object",
+            "origin": "moonpool://com.example.bridge.b",
+            "persisted": false,
+            "refused": [],
+            "starts": [["1", "78FA2ED0-3353-4984-ACEF-1F43C702B48F"]],
+            "url": "moonpool://com.example.bridge.b/index.html"
+          },
+          "ping": {
+            "value": {
+              "pong": true
+            }
+          },
+          "runtime": "CONFIGURED",
+          "session": {
+            "value": {
+              "environment": {
+                "colorScheme": "light",
+                "locale": "ko-KR"
+              },
+              "grantedScopes": ["storage"],
+              "host": {
+                "name": "Moonpool bridge",
+                "platform": "ios",
+                "version": "0.4.0"
+              },
+              "miniApp": {
+                "id": "com.example.bridge.b",
+                "version": "2.0.0"
+              },
+              "protocolVersion": "0.2"
+            }
+          },
+          "shown": 1,
+          "told": [],
+          "webView": true
+        },
+        "sameApp": {
+          "active": true,
+          "away": "http://127.0.0.1:61454/away/1161",
+          "channel": {
+            "ADMITTED": 1,
+            "ASKED": 3,
+            "DELIVERED": 2,
+            "SENT": 2
+          },
+          "elsewhere": [],
+          "page": {
+            "api": "object",
+            "handler": "object",
+            "origin": "moonpool://com.example.bridge.a",
+            "persisted": false,
+            "refused": [],
+            "starts": [["1", "5EFDE2AE-4CFB-4677-901D-EE997B67F784"]],
+            "url": "moonpool://com.example.bridge.a/index.html"
+          },
+          "ping": {
+            "value": {
+              "pong": true
+            }
+          },
+          "runtime": "CONFIGURED",
+          "session": {
+            "value": {
+              "environment": {
+                "colorScheme": "light",
+                "locale": "ko-KR"
+              },
+              "grantedScopes": ["profile"],
+              "host": {
+                "name": "Moonpool bridge",
+                "platform": "ios",
+                "version": "0.4.0"
+              },
+              "miniApp": {
+                "id": "com.example.bridge.a",
+                "version": "1.2.3"
+              },
+              "protocolVersion": "0.2"
+            }
+          },
+          "shown": 1,
+          "told": [],
+          "webView": true
+        }
+      },
+      "requests": [
+        {
+          "reason": "first",
+          "same": true,
+          "sent": 2
+        }
+      ],
+      "state": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1163",
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [],
+        "webView": false
+      }
+    },
+    "kept": {
+      "alive": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1159",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 16,
+          "DELIVERED": 15,
+          "SENT": 15
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "8F7AD8AB-4DBD-471B-870D-3A09C35CAFF7"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "answers": {
+        "value": [
+          {
+            "code": -32602
+          },
+          {
+            "code": -32602
+          },
+          {
+            "code": -32602
+          },
+          {
+            "code": -32602
+          },
+          {
+            "value": {}
+          },
+          {
+            "value": {}
+          },
+          {
+            "value": {}
+          },
+          {
+            "value": {}
+          },
+          {
+            "value": {}
+          },
+          {
+            "value": {}
+          },
+          {
+            "value": {}
+          }
+        ]
+      },
+      "closing": {
+        "asked": 7,
+        "late": 0,
+        "stale": 0
+      },
+      "early": {
+        "value": {
+          "code": -32005
+        }
+      },
+      "requests": [
+        {
+          "reason": null,
+          "same": true,
+          "sent": 7
+        },
+        {
+          "reason": null,
+          "same": true,
+          "sent": 8
+        },
+        {
+          "reason": "",
+          "same": true,
+          "sent": 9
+        },
+        {
+          "reason": " done ",
+          "same": true,
+          "sent": 10
+        },
+        {
+          "reason": "\" 한\u0000",
+          "same": true,
+          "sent": 11
+        },
+        {
+          "reason": "�",
+          "same": true,
+          "sent": 12
+        },
+        {
+          "reason": "100000 letters",
+          "same": true,
+          "sent": 13
+        }
+      ],
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "state": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1159",
+        "elsewhere": [],
+        "runtime": "CONFIGURED",
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    },
+    "late": {
+      "alive": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1168",
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 7,
+          "DELIVERED": 5,
+          "SENT": 5
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "333DBDC6-9D79-4EC3-99F6-64645DFDCACD"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "before": 1,
+      "closing": {
+        "asked": 0,
+        "late": 2,
+        "stale": 0
+      },
+      "requests": [
+        {
+          "reason": "later",
+          "same": true,
+          "sent": 2
+        }
+      ],
+      "state": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1168",
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [],
+        "webView": false
+      }
+    },
+    "replaced": {
+      "closing": {
+        "asked": 1,
+        "late": 0,
+        "stale": 0
+      },
+      "replacement": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1168",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "58398F86-320C-453B-8052-36B33320E709"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "requests": [
+        {
+          "reason": "later",
+          "same": true,
+          "sent": 2
+        }
+      ],
+      "state": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1167",
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [],
+        "webView": false
+      }
+    },
+    "without": {
+      "alive": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1160",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 6,
+          "DELIVERED": 5,
+          "SENT": 5
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "AF204753-C063-4223-A73E-B307116E28A7"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "answers": {
+        "value": [
+          {
+            "code": -32602
+          },
+          {
+            "code": -32001
+          }
+        ]
+      }
+    }
+  },
+  "complete": true,
+  "device": {
+    "model": "iPhone18,1",
+    "name": "Moonpool C10 Retirement",
+    "os": "26.4.1"
+  },
+  "embeds": {
+    "bystanders": {
+      "otherApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1070",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.b",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "13C5B5E7-9AE9-44D1-83F9-8082FD6A72A4"]],
+          "url": "moonpool://com.example.bridge.b/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.b",
+              "version": "2.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "sameApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1069",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "F5C81570-6339-40A5-BDA7-89ED232436B9"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    },
+    "ways": {
+      "app store frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1077",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "blob frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1076",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "blob object": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1090",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "data frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1075",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "data object": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1091",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "embed": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1089",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "form in a frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1082",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "form of a frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1083",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1071",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame in a frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1084",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame in a frame without scripts": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1085",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame of a page that hides it": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1087",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame of a page with a long address": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1086",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame of another app": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1072",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame sent away": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1080",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame that is gone": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1081",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame that leaves": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1079",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame with a trailing dot": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1074",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame with http": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1073",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "object": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1088",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "tel frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1078",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      }
+    }
+  },
+  "leaves": {
+    "bystanders": {
+      "otherApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1018",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.b",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "40C15F6C-3680-4D48-830C-C1ACC836555A"]],
+          "url": "moonpool://com.example.bridge.b/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.b",
+              "version": "2.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "sameApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1017",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "24F7CEE8-3E45-40E0-93B7-3EB9DED706D0"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    },
+    "ways": {
+      "after another address": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1027",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "blank form": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1041",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "blank link": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1034",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "download link": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1035",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "empty window.open": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1039",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "form": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1030",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "form of another app": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1032",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "form with POST": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1031",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "from a frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1028",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "from a sandboxed frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1029",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "href": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1022",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "link": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1021",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "link in a picture": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1023",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "link with a tap": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1033",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "named window.open": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1038",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "navigate": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1019",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "own download without a file": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1036",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "refresh": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1024",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "replace": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1020",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "twice": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1025",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "while another page loads": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1026",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "window.open": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1037",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "window.open with a blob": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1040",
+        "bystanders": true,
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      }
+    }
+  },
+  "links": {
+    "after a request": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1116",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1116"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 5,
+        "DELIVERED": 4,
+        "SENT": 4
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "33A9130D-AACA-4370-AB4E-B5B9B38B230A"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "pinged": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "same": true,
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "app store": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1127",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "blank link": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1112",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1112"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 5,
+        "DELIVERED": 4,
+        "SENT": 4
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "DA3D561C-5861-4D99-99A2-7573A83A5EA6"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "pinged": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "same": true,
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "blob": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1130",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "clicked by a script": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1122",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "download link": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1113",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1113"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 5,
+        "DELIVERED": 4,
+        "SENT": 4
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "D1990CD1-1C7B-43B1-9595-C5216A64D392"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "pinged": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "same": true,
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "empty window.open": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1131",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "form": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1133",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "frame": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1132",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "from a frame": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1115",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1115"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 5,
+        "DELIVERED": 4,
+        "SENT": 4
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "7520FEF9-5761-49B9-BAC3-40A2FF7D0DA1"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "pinged": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "same": true,
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "link": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1110",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1110"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 5,
+        "DELIVERED": 4,
+        "SENT": 4
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "A58D7CFF-5789-4924-AC35-EF7007A6A57C"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "pinged": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "same": true,
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "location": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1111",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1111"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 5,
+        "DELIVERED": 4,
+        "SENT": 4
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "5F9B0735-2CB8-4ED8-8FD2-384B4D8CC620"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "pinged": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "same": true,
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "made up": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1123",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "made up after a tap": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1125",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1125"
+        }
+      ],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "made up by a label": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1124",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "mailto": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1128",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "other app": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1126",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "refused": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1117",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1117"
+        }
+      ],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "refused later": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1118",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1118"
+        }
+      ],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "too late": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1120",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "twice": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1119",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1119"
+        }
+      ],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "user info": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1129",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "window.open": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1114",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "https://other.example/plain?a=1#b"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 5,
+        "DELIVERED": 4,
+        "SENT": 4
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "311700BC-D9BD-4C3A-8BEC-572B1BE0381A"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "pinged": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "same": true,
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "without a tap": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1121",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    }
+  },
+  "moves": {
+    "bystanders": {
+      "otherApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1002",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.b",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "EF142A74-359B-4336-899F-326DE05A6C64"]],
+          "url": "moonpool://com.example.bridge.b/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.b",
+              "version": "2.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "sameApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1001",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "FFA8CEF9-266C-4163-9CC3-92E0E23FF202"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    },
+    "ways": {
+      "blank link": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1014",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "FB7503B8-A425-4BF3-94FF-1D788457DCDE"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "download link": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1016",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "F1FCA3E8-A8D2-474C-A483-325BE5BF91F8"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "fetched ahead": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1012",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "95F0636B-9D4F-4559-BD1D-2F6E825A05B2"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "form": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1008",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "23F8C6C3-3AD5-4CF7-8F2D-073E206B6999"]],
+          "url": "moonpool://com.example.bridge.a/form.html?q=1"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "from a frame": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1010",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "5A2C0317-BD43-425C-8909-FE7807DD9011"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "href": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1004",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "7D03E88B-D344-494D-81CC-AD5BDEFC981A"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "link": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1007",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "F047D5A5-3B0A-4B50-9616-F2EDBF0143AC"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "navigate": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1006",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "6CBDE1C5-FF61-481A-A604-3E4A442EF5EB"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "pushed and reloaded": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1011",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "984B046E-11B7-4B39-91D1-270D14883EDC"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "refresh": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1009",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "4661B1F9-C54C-49AA-94F8-9E8E2F86B2AA"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "reload": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1003",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "D3852A9E-02AE-4034-BCD8-E1D536EE712F"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "replace": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1005",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "F06AF77E-45F1-4DC4-B87A-3A0525A1AA6E"]],
+          "url": "moonpool://com.example.bridge.a/second.html?replaced"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "stopped at once": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1013",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "6CABBC8D-817F-49AE-9551-6194D11D4E47"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "window.open": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1015",
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "early": {
+          "error": {
+            "code": -32005,
+            "name": "MoonpoolError"
+          }
+        },
+        "elsewhere": [],
+        "log": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "01A308EE-4EE6-46E7-BBD7-E3E2EAE582D0"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    }
+  },
+  "run": "first",
+  "scripted": {
+    "back": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1144",
+      "channel": {
+        "ADMITTED": 2,
+        "ASKED": 5,
+        "DELIVERED": 3,
+        "SENT": 3,
+        "UNEXPECTED_START": 2
+      },
+      "elsewhere": [],
+      "log": null,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": true,
+        "refused": ["start", "start"],
+        "starts": [],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "runtime": "CONFIGURED",
+      "shown": 1,
+      "title": "Made by script",
+      "told": [],
+      "webView": true
+    },
+    "control": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1152",
+      "channel": {
+        "ADMITTED": 3,
+        "ASKED": 5,
+        "DELIVERED": 2,
+        "SENT": 2
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": true,
+        "refused": ["request"],
+        "starts": [
+          ["1", "D1650C0F-050D-4BB0-8533-BA9372B8FA3E"],
+          ["3", "0D977AC6-3BE3-4AAD-B9F4-C8DA7FDE049F"]
+        ],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "forward": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1144",
+      "channel": {
+        "ADMITTED": 2,
+        "ASKED": 5,
+        "DELIVERED": 3,
+        "SENT": 3,
+        "UNEXPECTED_START": 3
+      },
+      "elsewhere": [],
+      "log": [
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"0.2\",\"miniApp\":{\"id\":\"com.example.bridge.a\",\"version\":\"1.2.3\"},\"host\":{\"name\":\"Moonpool bridge\",\"version\":\"0.4.0\",\"platform\":\"ios\"},\"grantedScopes\":[\"profile\"],\"environment\":{\"locale\":\"ko-KR\",\"colorScheme\":\"light\"}},\"documentGeneration\":\"2\"}",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"pong\":true},\"documentGeneration\":\"2\"}"
+      ],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": true,
+        "refused": ["start", "request"],
+        "starts": [["2", "61E4D750-EEF8-49DB-94DE-98BBB787AB35"]],
+        "url": "moonpool://com.example.bridge.a/second.html"
+      },
+      "runtime": "CONFIGURED",
+      "shown": 1,
+      "title": "Second",
+      "told": [],
+      "webView": true
+    },
+    "leaving": {
+      "form": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1149",
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "frame": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1151",
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      },
+      "location": {
+        "active": false,
+        "away": "http://127.0.0.1:61454/away/1150",
+        "elsewhere": [],
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [
+          {
+            "active": false,
+            "refusal": "navigationForbidden",
+            "runtime": "RETIRED",
+            "same": true,
+            "seen": null,
+            "shown": 0
+          }
+        ],
+        "webView": false
+      }
+    },
+    "made": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1144",
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 2,
+        "DELIVERED": 1,
+        "SENT": 1,
+        "UNEXPECTED_START": 1
+      },
+      "elsewhere": [],
+      "log": null,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": ["start"],
+        "starts": [],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "runtime": "CONFIGURED",
+      "shown": 1,
+      "title": "Made by script",
+      "told": [],
+      "webView": true
+    },
+    "mistaken": {
+      "back": {
+        "ADMITTED": 2,
+        "ASKED": 2,
+        "UNEXPECTED_START": 3
+      },
+      "made": {
+        "ADMITTED": 1,
+        "ASKED": 1,
+        "UNEXPECTED_START": 2
+      },
+      "state": {
+        "active": true,
+        "runtime": "CONFIGURED",
+        "shown": 1
+      }
+    },
+    "named": {
+      "back": {
+        "ADMITTED": 2,
+        "ASKED": 2,
+        "UNEXPECTED_START": 2
+      },
+      "made": {
+        "ADMITTED": 1,
+        "ASKED": 1,
+        "UNEXPECTED_START": 1
+      },
+      "state": {
+        "active": true,
+        "runtime": "CONFIGURED",
+        "shown": 1
+      }
+    },
+    "next": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1144",
+      "channel": {
+        "ADMITTED": 2,
+        "ASKED": 5,
+        "DELIVERED": 3,
+        "SENT": 3,
+        "UNEXPECTED_START": 1
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["2", "61E4D750-EEF8-49DB-94DE-98BBB787AB35"]],
+        "url": "moonpool://com.example.bridge.a/second.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "rewritten": {
+      "channel": {
+        "ADMITTED": 2,
+        "ASKED": 2,
+        "UNEXPECTED_START": 1
+      },
+      "refused": ["start"],
+      "state": {
+        "active": true,
+        "runtime": "CONFIGURED",
+        "shown": 1
+      }
+    },
+    "said again": {
+      "frame": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1148",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "0C9B0CF2-77EC-4492-9A02-E2275BECA4A4"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "next": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1148",
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 6,
+          "DELIVERED": 4,
+          "SENT": 4
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "C1268F24-DB36-4380-8B74-D849D8065638"]],
+          "url": "moonpool://com.example.bridge.a/second.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": ["request"],
+        "starts": [["1", "0C9B0CF2-77EC-4492-9A02-E2275BECA4A4"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "state": {
+        "active": true,
+        "runtime": "CONFIGURED",
+        "shown": 1
+      }
+    },
+    "served": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1144",
+      "channel": {
+        "ADMITTED": 3,
+        "ASKED": 8,
+        "DELIVERED": 5,
+        "SENT": 5,
+        "UNEXPECTED_START": 3
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["3", "5CBEF7D6-0D04-498D-9D28-A663C3A63E9E"]],
+        "url": "moonpool://com.example.bridge.a/form.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    }
+  },
+  "stays": {
+    "bystanders": {
+      "otherApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1093",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.b",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "2F35AE22-3961-40F7-B5EE-62A853791785"]],
+          "url": "moonpool://com.example.bridge.b/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["storage"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.b",
+              "version": "2.0.0"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "sameApp": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1092",
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 4,
+          "DELIVERED": 3,
+          "SENT": 3
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "FE1CFD42-07DE-41F3-BD86-593C31119CC5"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      }
+    },
+    "ways": {
+      "back at the first page": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1100",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "A81CD08C-208A-47FB-ABC4-F61149ECCED8"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "A81CD08C-208A-47FB-ABC4-F61149ECCED8"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "blank link without a tap": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1107",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "2B2A6DE8-980C-4587-94D1-47F1962EE64A"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "2B2A6DE8-980C-4587-94D1-47F1962EE64A"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "empty and srcdoc frames": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1098",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "CB50A954-0B74-4706-99B6-BD092420479E"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "CB50A954-0B74-4706-99B6-BD092420479E"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": ["moonpool://com.example.bridge.a/child.html"],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "fetch": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1104",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "42FBCF04-BA91-4740-ACCD-CCFC1C231B74"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "42FBCF04-BA91-4740-ACCD-CCFC1C231B74"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "fetched ahead": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1108",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "B743DA92-E76E-4B46-887F-F4898AA5EE82"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "B743DA92-E76E-4B46-887F-F4898AA5EE82"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "file": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1109",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "B7F2BB6B-ECD3-49E2-B876-2AD2AC0DEC13"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "B7F2BB6B-ECD3-49E2-B876-2AD2AC0DEC13"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "fragment": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1096",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "95C3083B-0A23-46DE-8618-690CD45A8781"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "95C3083B-0A23-46DE-8618-690CD45A8781"]],
+          "url": "moonpool://com.example.bridge.a/index.html#part"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "image of another mini app": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1103",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "5C84342E-60D1-4DF7-830E-6563423F97F9"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [["GET", "moonpool://com.example.bridge.b/icon.png", "other"]],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "5C84342E-60D1-4DF7-830E-6563423F97F9"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "javascript: without a result": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1099",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "4169E4C1-6254-4BB9-8260-CF8C5397D3FC"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "4169E4C1-6254-4BB9-8260-CF8C5397D3FC"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "own frame": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1094",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "CC5D80A3-5D6F-4ACD-9182-C5E8AECD12C9"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "CC5D80A3-5D6F-4ACD-9182-C5E8AECD12C9"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [
+          "moonpool://com.example.bridge.a/child.html",
+          "moonpool://com.example.bridge.a/second.html"
+        ],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "own frame, reloaded and back": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1097",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "CEE55724-64FD-41DF-8E18-75F16C748C25"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "CEE55724-64FD-41DF-8E18-75F16C748C25"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [
+          "moonpool://com.example.bridge.a/child.html",
+          "moonpool://com.example.bridge.a/child.html",
+          "moonpool://com.example.bridge.a/second.html"
+        ],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "own object": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1101",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "C11DC900-5BDC-4805-8CAB-E993F82E6266"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "C11DC900-5BDC-4805-8CAB-E993F82E6266"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "pushState": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1095",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "EEB1CBB3-3257-41C9-87C9-3E1FCF6A5239"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "EEB1CBB3-3257-41C9-87C9-3E1FCF6A5239"]],
+          "url": "moonpool://com.example.bridge.a/pushed.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "remote image": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1102",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "CF2777B4-6886-4884-B04C-6ABDFA28F66C"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [["GET /away/1102 HTTP/1.1"]],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "CF2777B4-6886-4884-B04C-6ABDFA28F66C"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "window.open without a tap": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1106",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "54466B64-16DD-48AE-AAEB-B502595BB459"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "54466B64-16DD-48AE-AAEB-B502595BB459"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      },
+      "worker": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1105",
+        "before": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "D2EE5F49-B843-4805-9111-84922A10DD1C"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "bystanders": true,
+        "channel": {
+          "ADMITTED": 1,
+          "ASKED": 3,
+          "DELIVERED": 2,
+          "SENT": 2
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["1", "D2EE5F49-B843-4805-9111-84922A10DD1C"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "pages": [],
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "same": true,
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "taken": "done",
+        "told": [],
+        "webView": true
+      }
+    }
+  },
+  "stores": {
+    "afterRemoval": {
+      "cookies": 0,
+      "created": true,
+      "found": {
+        "files": 0,
+        "indexedDB": 0,
+        "localStorage": 0
+      }
+    },
+    "first": {
+      "cookies": 0,
+      "created": true,
+      "found": {
+        "files": 0,
+        "indexedDB": 0,
+        "localStorage": 0
+      }
+    },
+    "second": {
+      "cookies": 0,
+      "created": false,
+      "found": {
+        "files": 1,
+        "indexedDB": 1,
+        "localStorage": 1
+      }
+    },
+    "withCookie": "cookiesPresent"
+  },
+  "taps": {
+    "closed by the host": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1138",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1138"
+        }
+      ],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [],
+      "webView": false
+    },
+    "closed meanwhile": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1137",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [],
+      "webView": false
+    },
+    "long press": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1139",
+      "calls": [],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 3,
+        "DELIVERED": 2,
+        "SENT": 2
+      },
+      "elsewhere": [],
+      "off": true,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "0CF56C8D-25F0-4F74-99B5-1FBEA08DD054"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "views": [
+        "UIImageView",
+        "UIStandardTextCursorView",
+        "WKTargetedPreviewContainer",
+        "_UIContainerWindowPortalView",
+        "_UICursorAccessoryHostView",
+        "_UICursorAccessoryView",
+        "_UIPlatterShadowView",
+        "_UIPlatterSoftShadowView",
+        "_UIPlatterView",
+        "_UIPortalView",
+        "_UIShapeView",
+        "_UITextCursorTrailingGlowView",
+        "_UITextSelectionHighlightView",
+        "_UITextSelectionLollipopView",
+        "_UITextSelectionRangeAdjustmentContainerView",
+        "_UITextSelectionRangeView",
+        "_UITextUnderlineView",
+        "_UIVisualEffectContentView"
+      ],
+      "webView": true
+    },
+    "long press with a preview": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1140",
+      "calls": [],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 3,
+        "DELIVERED": 2,
+        "SENT": 2
+      },
+      "elsewhere": [],
+      "off": true,
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "CF5494F8-E571-4F7A-9C27-24AFF76D5A89"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "views": [
+        "SFSafariView",
+        "TransformView",
+        "UICollectionView",
+        "UIImageView",
+        "UIVisualEffectView",
+        "WKTargetedPreviewContainer",
+        "_UIContentPlatterView",
+        "_UIContextLayerHostView",
+        "_UIContextMenuCell",
+        "_UIContextMenuCellContentView",
+        "_UIContextMenuContainerView",
+        "_UIContextMenuListView",
+        "_UIContextMenuPlatterTransitionView",
+        "_UIContextMenuView",
+        "_UIMagicMorphTransformView",
+        "_UIMagicMorphView",
+        "_UIMorphAnimationContainerView",
+        "_UIPortalView",
+        "_UIReparentingView",
+        "_UISceneHostingView",
+        "_UISceneLayerHostContainerView",
+        "_UIScenePresentationView",
+        "_UITouchFallbackView",
+        "_UITouchPassthroughView"
+      ],
+      "webView": true
+    },
+    "tap in a frame": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1135",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1135"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 3,
+        "DELIVERED": 2,
+        "SENT": 2
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "201BBBEF-FEA9-48A1-9218-B7AE6A45F4A0"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    },
+    "tap in an earlier document": {
+      "active": false,
+      "away": "http://127.0.0.1:61454/away/1136",
+      "calls": [],
+      "elsewhere": [],
+      "runtime": "RETIRED",
+      "shown": 0,
+      "told": [
+        {
+          "active": false,
+          "refusal": "navigationForbidden",
+          "runtime": "RETIRED",
+          "same": true,
+          "seen": null,
+          "shown": 0
+        }
+      ],
+      "webView": false
+    },
+    "two taps": {
+      "active": true,
+      "away": "http://127.0.0.1:61454/away/1134",
+      "calls": [
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1134"
+        },
+        {
+          "active": true,
+          "asked": false,
+          "same": true,
+          "url": "http://127.0.0.1:61454/away/1134?again"
+        }
+      ],
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 3,
+        "DELIVERED": 2,
+        "SENT": 2
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": [],
+        "starts": [["1", "31341F8B-7C2B-47CE-BBA9-19C8ECD0A8B4"]],
+        "url": "moonpool://com.example.bridge.a/index.html"
+      },
+      "ping": {
+        "value": {
+          "pong": true
+        }
+      },
+      "runtime": "CONFIGURED",
+      "session": {
+        "value": {
+          "environment": {
+            "colorScheme": "light",
+            "locale": "ko-KR"
+          },
+          "grantedScopes": ["profile"],
+          "host": {
+            "name": "Moonpool bridge",
+            "platform": "ios",
+            "version": "0.4.0"
+          },
+          "miniApp": {
+            "id": "com.example.bridge.a",
+            "version": "1.2.3"
+          },
+          "protocolVersion": "0.2"
+        }
+      },
+      "shown": 1,
+      "told": [],
+      "webView": true
+    }
+  },
+  "unserved": {
+    "missing": {
+      "active": true,
+      "after": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1153",
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 5,
+          "DELIVERED": 3,
+          "SENT": 3,
+          "UNEXPECTED_START": 1
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "1184A6EE-AACC-466F-924D-17E03625764C"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "asked": [
+        ["GET", "moonpool://com.example.bridge.a/index.html", "main"],
+        ["GET", "moonpool://com.example.bridge.a/missing.html", "main"]
+      ],
+      "away": "http://127.0.0.1:61454/away/1153",
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 2,
+        "DELIVERED": 1,
+        "SENT": 1,
+        "UNEXPECTED_START": 1
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": ["start"],
+        "starts": [],
+        "url": "moonpool://com.example.bridge.a/missing.html"
+      },
+      "runtime": "CONFIGURED",
+      "shown": 1,
+      "text": "",
+      "told": [],
+      "webView": true
+    },
+    "posted": {
+      "active": true,
+      "after": {
+        "active": true,
+        "away": "http://127.0.0.1:61454/away/1154",
+        "channel": {
+          "ADMITTED": 2,
+          "ASKED": 5,
+          "DELIVERED": 3,
+          "SENT": 3,
+          "UNEXPECTED_START": 1
+        },
+        "elsewhere": [],
+        "page": {
+          "api": "object",
+          "handler": "object",
+          "origin": "moonpool://com.example.bridge.a",
+          "persisted": false,
+          "refused": [],
+          "starts": [["2", "0C9518AC-79F5-429A-81DA-E77B2BAEFF53"]],
+          "url": "moonpool://com.example.bridge.a/index.html"
+        },
+        "ping": {
+          "value": {
+            "pong": true
+          }
+        },
+        "runtime": "CONFIGURED",
+        "session": {
+          "value": {
+            "environment": {
+              "colorScheme": "light",
+              "locale": "ko-KR"
+            },
+            "grantedScopes": ["profile"],
+            "host": {
+              "name": "Moonpool bridge",
+              "platform": "ios",
+              "version": "0.4.0"
+            },
+            "miniApp": {
+              "id": "com.example.bridge.a",
+              "version": "1.2.3"
+            },
+            "protocolVersion": "0.2"
+          }
+        },
+        "shown": 1,
+        "told": [],
+        "webView": true
+      },
+      "asked": [
+        ["GET", "moonpool://com.example.bridge.a/index.html", "main"],
+        ["POST", "moonpool://com.example.bridge.a/second.html", "main"]
+      ],
+      "away": "http://127.0.0.1:61454/away/1154",
+      "channel": {
+        "ADMITTED": 1,
+        "ASKED": 2,
+        "DELIVERED": 1,
+        "SENT": 1,
+        "UNEXPECTED_START": 1
+      },
+      "elsewhere": [],
+      "page": {
+        "api": "object",
+        "handler": "object",
+        "origin": "moonpool://com.example.bridge.a",
+        "persisted": false,
+        "refused": ["start"],
+        "starts": [],
+        "url": "moonpool://com.example.bridge.a/second.html"
+      },
+      "runtime": "CONFIGURED",
+      "shown": 1,
+      "text": "",
+      "told": [],
+      "webView": true
+    }
+  },
+  "simulator": "Moonpool C10 Retirement",
+  "buildMetadata": {
+    "executableSha256": "40cd167d2d99d2aff8c6cade1f07bf18abe2c38c1f7719e09aa85ee3640766b7",
+    "packaged": {
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
+      "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
+      "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
+      "Packages/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
+      "Packages/com.example.bridge.a/child.js": "b84d309353e23664e4bdcf49af8953a609d09e873edab4561e41234dafefaa9b",
+      "Packages/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
+      "Packages/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
+      "Packages/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "Packages/com.example.bridge.a/named.html": "2f66301136550d35c9ebb827126ca0c1c6b336e58e7f60d0fcd42f1e5adbb082",
+      "Packages/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
+      "Packages/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "Packages/com.example.bridge.fresh/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.fresh/moonpool.json": "e11ab1f0156cd2ab1eb843427c86fb7eb3f05ab9c6c8fd8620abfb0f48a5bddd",
+      "Packages/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
+      "Packages/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
+      "Packages/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
+      "Packages/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "Packages/com.example.bridge.page/page.js": "e5ab2fe9d38b1487b2b0130dd4ac5d3d1506711a20bcd89cce70381e799aad3f",
+      "Packages/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
+      "Packages/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
+      "Packages/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
+      "Packages/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
+      "Packages/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.b/moonpool.json": "7c46b8899692cc15be8cebefdb9b557d7bd0801814ae38f91fbb6fc12123779e",
+      "Packages/com.example.provider.notes/index.html": "6bf70f81c41a786b98350558de59908c173180df63dd64ea085662d44cb0f52b",
+      "Packages/com.example.provider.notes/moonpool.json": "e9a8ef7f078bf576c0e3dec381109fa6f0bbeab174d9f6041b71e48609c5c881",
+      "Packages/com.example.provider.notes/notes.js": "6e4d7023b24181d7a5d6df1bb4ac8792d36a173398c5a1ede42f5852339267d7",
+      "Packages/com.example.refused.name/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.name/moonpool.json": "84da55d7a456454d66e7b78bd66a934274c63abcc5fc160147e01e7863cca16f",
+      "Packages/com.example.refused.scope/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
+      "Packages/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "Packages/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "Packages/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "Packages/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "Packages/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "Packages/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "Packages/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
+      "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "t41-hook.js": "c573aa9377e3d42cad1fa596be8358186ff55acf92720fc2e6c5b3b1cb7673c3",
+      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "t45-page.js": "719a250e453681820d72767d72811f438309780b6017aae5295897233c319bc7",
+      "t45-ways.json": "f13885b1539507527d3e5d9a55dd41a54073be818b875f12955dea6056f7e51e"
+    },
+    "sources": {
+      "BridgeApp/BridgeApp.swift": "fd137e00a1f90149bdfb7220e0c4976eced702efe47fde3c113bce5ecf304d66",
+      "BridgeApp/ChannelScenarios.swift": "2e6ed54964bfb76a3a47fc28e7914d55c4e9881270a371e8cdfca9c1c55d9e8b",
+      "BridgeApp/CookieReplay.swift": "c43da488567d8013694748dcc5efc78e2d3bc54f1a8635bb23b9638a787b7d6f",
+      "BridgeApp/Finger.swift": "e38ddc0532100377419740920b5bab8f152eb9102d2134e81ec39c530bb7fd55",
+      "BridgeApp/Harness.swift": "53fb552e3079a3c6e3ab100fdb262558fbe54f801bac6d10c12ee066f1821c16",
+      "BridgeApp/HostClients.swift": "1f4c706c98537c23f82d259021ecfb5a2a2467bca6f5e39ac3836dacb45b7b4b",
+      "BridgeApp/KernelScenarios.swift": "5489de30a4015a66dc86896244cf4d1b2830a97d7a681e2ed5e0270065e18269",
+      "BridgeApp/NavigationScenarios.swift": "a295b07299bb9dbee059654500bad30dd852c8487d9319922403127f8a625e4f",
+      "BridgeApp/PortalScenarios.swift": "1b1354bc0ef764669412618c31502ca3a10fe9e801d2766ec2dfe3ec1a8893bb",
+      "BridgeApp/ProviderScenarios.swift": "beaaf08a0216e1c7b9df24dc395b4e15637da86b85b66dfacd5102511a9abcdd",
+      "BridgeApp/SampleProviders.swift": "36713fd35366ffdca65aee47fc8887706d2c89807d8f4d362de9ce4a9a304c6e",
+      "BridgeApp/ServiceCases.swift": "bf45b5729b8916212ba837b009adfb5f259d44b30c5d3c3694fb606303294aac",
+      "BridgeApp/ServiceScenarios.swift": "f71aefec101511c3b52d756684c160d7a0f05a14a9f083c6bc88423d26038518",
+      "BridgeApp/t43-services.json": "414334d9801c1b697ebcda30ea8ff3e6fa9e79bd4be0bf6479072def692e8ba2",
+      "GuestBridge/Package.swift": "96a121bdc20b23acc03141b27a43a8094c8990ff299e0dddf49369e39a2634be",
+      "GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift": "41c06a1ecd52b28722976a9fc90e704d252c6419646d8e628b243328e7b9404b",
+      "GuestBridge/Sources/MoonpoolGuestBridge/GuestChannel.swift": "349a919304830c2c10f8d7ccc28f549f0a9db3286f98dd72f25c7d8889ad4bcd",
+      "GuestBridge/Sources/MoonpoolGuestBridge/GuestScripts.swift": "d66a00aab978df6afc319bbc38c5e39a2afd751369264cbb5841f8d2e3690224",
+      "NativeHTTP/Package.swift": "4aba6ba429ab345802816fb487a2342db85fcaa363f3b06a1d2861cb62f7094f",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieDate.swift": "d3dccb69f37397bd8bfecebda37ec326819eac27614d7895919b855ec199ec89",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieJar.swift": "6067e14bfe73e090c32c09be0c6ba84415774d3f50693d238cc199432640dc66",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CredentialFreeClient.swift": "70c24c85ecf32033bd63ce70d0fa39152cf50ce52e650015bcb1ad5885d4beff",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeServices.swift": "243ad32ff2eebabc62d09b194fe14c4bc4995228b3304e4366bdaaf590f4ab42",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeSession.swift": "a057ff9643c08cd9fa5a57a00f16d130bdca8addc5af83ca2f33983bb1a09b17",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/PublicSuffixList.swift": "4115bf977206ade6f19d10ee18f4be4fc66de3f1f55672d601b2a4c0b1653324",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceExchange.swift": "10ce526dd0b6e43658b650e8461fd58a4ced01b3e8a0b83a4f13b803bdf93c42",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceURL.swift": "260845bcb8291b227159f5d8c95a0c03be3318c8f869379ac65ba8b15255ac8a",
+      "Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
+      "PortalWeb/Package.swift": "f9834264ef921c08f3c1689ef0fe5a7eb4158999c39d5eee6dc482c4597f0242",
+      "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "84ac31afa687f08095868161dafedee3c7757ef9df4c23e221d232740f966c33",
+      "PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "fcdbf2a39918afbf91617d603b97b4fac67d6a2e8d17a5973387b5f0a5c4c666",
+      "PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "548cc2949ed903181a2b6df2a280d42f96081e5a919b213bda9beff58e3e4cff",
+      "PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "8dc4ab563aa4cac10699519a9187b248806593d7d732f03247785c999e8802a1",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "ddc748a2ff6e811358b2476c1e50af3dd01c858447417abf93c88b29d8277ef2",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "b89c76b5f0d764c6097e19dcf3c79439e4a1089c71a07d0fd9306cd7fbe0ccbc",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "d76c950e0eba23d0db6082b0ab69341c212db3a70b8941ed4869d14e1fd3909f",
+      "PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "699867c3a69c414d748bfb057451ef29be36082286429335f3e9e31a14a82699",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "0b644e1f70dc699b051867b8a50a7fa4f0bfcd1d103b4e9c6db41d4ba5d923f3",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "84f130315f5f9859673380bcd2f7d192c4b454eddd95b8712ff29572968bf575",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "89cdbf0ec709454234011fe3aab60141a1d84cbf20bbb5da937eca0ecfa49e11",
+      "PortalWeb/Sources/MoonpoolPortalWeb/RemoteImages.swift": "32690d3099b81a6085cebce71ff80ba5bcc35e9824d1b090ccf30abafe0f599b",
+      "PortalWeb/Sources/MoonpoolPortalWeb/StoreGate.swift": "c5b612056456e499773c22ece8ffe1682a7f711f2cd13bb37469412d8146e682",
+      "PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "4fdbd89ebe3c521ad33109384bdc46685fb6d76d7e8cff8750e4646170852cc7",
+      "Shared/Stage.swift": "b8d28e35ccd509b851032565da091064a59ee88f9a0b60c7bf42515ee6f5ce9d",
+      "Sources/MoonpoolHostRuntime/HostProviders.swift": "ec43b955c540f5d9d26ff94989b9f60af996c200e76ce694d62fc9ee2c0daa91",
+      "Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
+      "Sources/MoonpoolHostRuntime/HostService.swift": "2199140b97fe202145ac0da57f8b946582778d4a9113debc29ac8b5255c4d8de",
+      "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
+      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "492d3a55a2c04088b7c2932d5bec565b31913e8e98bc40f121cc42839ce68199",
+      "build.py": "e087f6aa4adc33f616c35602bdc0ae9aa17b9add04bab766c3c5147c31353199",
+      "build_t41.py": "639ecd0c1eb3c4a7472eeab9b173bb060cefb1c5cd4ce06b84fa4d685ae9ae23",
+      "check_t43_cookies.py": "239c4dac30be906d70942d86657d89b6c1f0a932f369ff7ba0d8a34288a19b61",
+      "check_t43_cookies.swift": "4b533da75283a42f1fa6878e8941c03e2335f6c87eebdde3196fb3e7fa8d2ce8",
+      "run_t41.py": "3f07623aa721cc223c645f0f6877d46c4ce14c30438ed560e60cb94a48e3dc78",
+      "run_t43.py": "680481a32ec85eb7d917af08c42d3656d6fedec0bafa3648acef767bc5aa96e0",
+      "run_t43_services.py": "08718a03a1630b39267ca43fef1e23672a3e981d0fd214547143ebbb16414bcb",
+      "run_t45.py": "6363afc3e7e91b56b85d75bd89dad39a8fb242bd0ab7c3fa89b45db9ae6bb32c",
+      "simulator.py": "18d95f1def23718f067bfec5b12f2b7e5b76b91b8e6a2ab0e2182c81d049b157",
+      "t43_http2.mjs": "0c2852efb7ef82f09232d87da68de9f7168feb4d6d46a585d06205273a53cd14",
+      "t43_services.py": "7bef1243193e04038b6c5999a2dc063c49e6d3edc65ffd8eabc80a05638157b1",
+      "verify_t41.py": "bba9768101faa91847b6e2b1d5c1501fcbd0d9773d7d241cf14d41f292f56f0e",
+      "verify_t43.py": "c97280b5f993e6a4a8081302902d8ef41db9ecc111a4fe2e58c1927a5abc0a70",
+      "verify_t43_services.py": "fbc40fb95c422d12ec88ebc65537133434489d61900a5c185c93e245c43cb08b",
+      "verify_t45.py": "637154d6dd50edc0a21e5cbadd02fce5a243f9ae790e4500ba7da102f7d45c2d",
+      "../android/bridge-app/src/main/assets/t42-services.json": "ee982c17747308d2055b9abb7938756522f7ddb55e908e2380c54bdf78aab833",
+      "../android/t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
+      "../android/t42_fixture.py": "2c173655ec7fd6b0a4a67243af28a75b36b0cf5a5af37a0765f748c89b494f36",
+      "../android/check_cookies.py": "68925665378b2ccaf031a879b05a81e5d94592cbd5b4c0fc4791d16793f07829",
+      "../android/verify_t42_services.py": "08ef5ff95c464e915bd996fc1128b2ce7418ef69f5cf989cafd49aae3a303304"
+    },
+    "warnings": {
+      "library": [],
+      "app": []
+    },
+    "toolchain": {
+      "xcode": "Xcode 27.0 / Build version 27A266a",
+      "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)",
+      "simulatorSdk": "27.0",
+      "target": "arm64-apple-ios17.0-simulator"
+    }
+  },
+  "installed": {
+    "executable": "40cd167d2d99d2aff8c6cade1f07bf18abe2c38c1f7719e09aa85ee3640766b7",
+    "packaged": {
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "6517ff90f1736a363e3c5c223bc4ce4ff22f1d10f15c0cd9802510d105802fd1",
+      "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
+      "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
+      "Packages/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
+      "Packages/com.example.bridge.a/child.js": "b84d309353e23664e4bdcf49af8953a609d09e873edab4561e41234dafefaa9b",
+      "Packages/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
+      "Packages/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
+      "Packages/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "Packages/com.example.bridge.a/named.html": "2f66301136550d35c9ebb827126ca0c1c6b336e58e7f60d0fcd42f1e5adbb082",
+      "Packages/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
+      "Packages/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "Packages/com.example.bridge.fresh/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.fresh/moonpool.json": "e11ab1f0156cd2ab1eb843427c86fb7eb3f05ab9c6c8fd8620abfb0f48a5bddd",
+      "Packages/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
+      "Packages/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
+      "Packages/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
+      "Packages/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "Packages/com.example.bridge.page/page.js": "e5ab2fe9d38b1487b2b0130dd4ac5d3d1506711a20bcd89cce70381e799aad3f",
+      "Packages/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
+      "Packages/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
+      "Packages/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
+      "Packages/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
+      "Packages/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.b/moonpool.json": "7c46b8899692cc15be8cebefdb9b557d7bd0801814ae38f91fbb6fc12123779e",
+      "Packages/com.example.provider.notes/index.html": "6bf70f81c41a786b98350558de59908c173180df63dd64ea085662d44cb0f52b",
+      "Packages/com.example.provider.notes/moonpool.json": "e9a8ef7f078bf576c0e3dec381109fa6f0bbeab174d9f6041b71e48609c5c881",
+      "Packages/com.example.provider.notes/notes.js": "6e4d7023b24181d7a5d6df1bb4ac8792d36a173398c5a1ede42f5852339267d7",
+      "Packages/com.example.refused.name/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.name/moonpool.json": "84da55d7a456454d66e7b78bd66a934274c63abcc5fc160147e01e7863cca16f",
+      "Packages/com.example.refused.scope/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
+      "Packages/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "Packages/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "Packages/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "Packages/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "Packages/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "Packages/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "Packages/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
+      "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "t41-hook.js": "c573aa9377e3d42cad1fa596be8358186ff55acf92720fc2e6c5b3b1cb7673c3",
+      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "t45-page.js": "719a250e453681820d72767d72811f438309780b6017aae5295897233c319bc7",
+      "t45-ways.json": "f13885b1539507527d3e5d9a55dd41a54073be818b875f12955dea6056f7e51e"
+    }
+  }
+}
