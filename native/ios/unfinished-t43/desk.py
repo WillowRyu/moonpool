@@ -50,7 +50,7 @@ def run(program, file, fixture_type, timeout=170):
     fixture.close()
     outcomes = json.loads(out.read_text()) if out.exists() else None
     receipts = Receipts(event for event in fixture.receipts if event['case'] != 'C10-host')
-    receipts.left, receipts.registrations = getattr(fixture, 'left', None), outcomes and outcomes.pop('registrations')
+    receipts.left, receipts.asked, receipts.registrations = fixture.left, fixture.asked, outcomes and outcomes.pop('registrations')
     return result, fixture.places, outcomes, receipts
 class Receipts(list): pass
 def selected(file, prefixes):

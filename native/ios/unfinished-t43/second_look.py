@@ -23,7 +23,7 @@ for case in file['cases']:
         called = steps[step['answered']] if 'answered' in step else step
         wanted = expected.outcome(called) if ('request' in called or 'call' in called) and 'later' not in step else None
         if outcome != wanted: print(case['id'], json.dumps(step, ensure_ascii=False)[:200], '\n      wanted', json.dumps(wanted, ensure_ascii=False)[:300], '\n      seen  ', json.dumps(outcome, ensure_ascii=False)[:300])
-print('left', receipts.left, 'registrations', [t for t, ok in zip(file['registrations'], receipts.registrations) if t['valid'] != ok])
+print('left', receipts.left, 'asked', receipts.asked, 'registrations', [t for t, ok in zip(file['registrations'], receipts.registrations) if t['valid'] != ok])
 hits = Counter((e['case'], e['step']) for e in receipts if 'method' in e)
 wanted = Counter()
 for c in file['cases']:

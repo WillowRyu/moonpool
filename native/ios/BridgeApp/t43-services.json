@@ -125,7 +125,11 @@
     "A names": {
       "app": "com.example.service.a",
       "scopes": ["http", "cookies"],
-      "services": ["https://a.localhost:{port}", "https://b.a.localhost:{port}"]
+      "services": [
+        "https://a.localhost:{port}",
+        "https://b.a.localhost:{port}",
+        "https://service.proxy.invalid"
+      ]
     }
   },
   "cases": [
@@ -649,13 +653,18 @@
         {
           "in": "A1",
           "request": "redirect",
+          "later": true,
           "cookie": "a=1",
           "serve": {
             "status": 302,
             "headers": [["Location", "/a"], ["Content-Encoding", "br"]],
+            "hold": "body",
             "cookies": ["a=2; Path=/; Secure"]
           },
           "error": "network"
+        },
+        {
+          "answered": "redirect"
         },
         {
           "in": "A1",
@@ -911,6 +920,39 @@
         },
         {
           "close": "A wide"
+        }
+      ]
+    },
+    {
+      "id": "C06-proxy",
+      "about": "A proxy asks for a password. It gets none, and it cannot leave a cookie for the service.",
+      "steps": [
+        {
+          "open": "A names"
+        },
+        {
+          "proxy": true
+        },
+        {
+          "in": "A names",
+          "request": "refused",
+          "url": "https://service.proxy.invalid/s",
+          "received": false,
+          "error": "network"
+        },
+        {
+          "proxy": false
+        },
+        {
+          "in": "A names",
+          "call": "cookies.get",
+          "url": "https://service.proxy.invalid/s",
+          "result": {
+            "cookies": []
+          }
+        },
+        {
+          "close": "A names"
         }
       ]
     },

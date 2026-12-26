@@ -6,8 +6,11 @@ adds steps, cases and Portals that only iOS has.
 """
 from pathlib import Path
 import json
+import socketserver
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
@@ -52,11 +55,28 @@ class Answers(dict):
         return serve
 
 
+class Proxy(socketserver.StreamRequestHandler):
+    """Asks everybody for a password, and offers a cookie with the question."""
+
+    def handle(self):
+        try:
+            head = list(iter(lambda: self.rfile.readline().decode().strip(), ''))
+        except OSError:
+            head = []
+        # `URLSession` opens another connection for the password, and hangs up because there is none.
+        if head:
+            fields = dict(line.lower().split(': ', 1) for line in head[1:])
+            self.server.asked.append([head[0].split(' ')[1], fields.get('proxy-authorization')])
+            self.wfile.write(b'HTTP/1.1 407 \r\nProxy-Authenticate: Basic realm="a"\r\n'
+                             b'Set-Cookie: planted=1; Path=/; Secure\r\nContent-Length: 0\r\nConnection: close\r\n\r\n')
+
+
 class Fixture(t42_fixture.Fixture):
     """
     The service of T42, except that `second` speaks HTTP/2, as nearly every service does with `URLSession`. Python
     cannot, so t43_http2.mjs stands before that listener. `left` lists the requests of mini apps that were answered
-    and whose connections were still open when all requests had ended.
+    and whose connections were still open when all requests had ended. The proxy is for `service.proxy.invalid`, and
+    `asked` lists each target that it was asked for and the password that came with it.
     """
 
     def __init__(self, cases):
@@ -68,18 +88,25 @@ class Fixture(t42_fixture.Fixture):
         self.http2 = subprocess.Popen(['node', str(ROOT / 't43_http2.mjs'), str(t38_fixture.TLS), str(self.ports['second'])],
                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.ports['second'] = int(self.http2.stdout.readline())
+        self.proxy = socketserver.ThreadingTCPServer(('127.0.0.1', 0), Proxy)
+        self.proxy.daemon_threads = True
+        self.proxy.asked = self.asked = []
+        threading.Thread(target=self.proxy.serve_forever, daemon=True).start()
+        self.ports['proxy'] = self.proxy.server_address[1]
         self.places = t42_fixture.places(self.ports)
 
     def _listen(self, listener, context):
         if listener == 'main':
             # A cookie for two hosts needs names with more than one part.
             tls = t38_fixture.TLS
-            (tls / 'names.ext').write_text('subjectAltName=DNS:localhost,DNS:a.localhost,DNS:b.a.localhost,IP:127.0.0.1\n'
-                                           'extendedKeyUsage=serverAuth\n')
-            subprocess.run(['openssl', 'x509', '-req', '-in', tls / 'server.csr', '-CA', tls / 'ca.pem', '-CAkey', tls / 'ca.key',
-                            '-set_serial', '43', '-days', '2', '-extfile', tls / 'names.ext', '-out', tls / 'names.pem'],
-                           check=True, capture_output=True)
-            context = t42_fixture.server_context(tls / 'names.pem', tls / 'server.key')
+            with tempfile.TemporaryDirectory() as folder:
+                extensions, certificate = Path(folder) / 'extensions', Path(folder) / 'certificate'
+                extensions.write_text('subjectAltName=DNS:localhost,DNS:a.localhost,DNS:b.a.localhost,IP:127.0.0.1\n'
+                                      'extendedKeyUsage=serverAuth\n')
+                subprocess.run(['openssl', 'x509', '-req', '-in', tls / 'server.csr', '-CA', tls / 'ca.pem', '-CAkey', tls / 'ca.key',
+                                '-set_serial', '43', '-days', '2', '-extfile', extensions, '-out', certificate],
+                               check=True, capture_output=True)
+                context = t42_fixture.server_context(certificate, tls / 'server.key')
         return super()._listen(listener, context)
 
     def exchange(self, received, sent, listener, connection):
@@ -108,4 +135,6 @@ class Fixture(t42_fixture.Fixture):
 
     def close(self):
         self.http2.communicate()
+        self.proxy.shutdown()
+        self.proxy.server_close()
         super().close()

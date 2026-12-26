@@ -40,7 +40,7 @@ extension HTTPURLResponse {
     /// gigabyte before anybody can count, and `gzip` can begin with a name that never ends.
     /// So only `gzip` is taken, and only if the header says how short it is.
     public func isCountable(upTo limit: Int) -> Bool {
-        let coding = (value(forHTTPHeaderField: "Content-Encoding") ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        let coding = (value(forHTTPHeaderField: "Content-Encoding") ?? "").lowercased()
         if ["", "identity"].contains(coding) { return true }
         guard coding == "gzip", value(forHTTPHeaderField: "Transfer-Encoding") == nil,
               let length = Int(value(forHTTPHeaderField: "Content-Length") ?? "") else { return false }

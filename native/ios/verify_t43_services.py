@@ -129,7 +129,7 @@ def host_app(report, events, label):
 
 def verify(report, label):
     bridge.build(report, label, 'IP01')
-    events = report['fixture']['events']
+    events = report['fixture']['receipts']
     own = {name: value for name, value in fields(next(event for event in events if event['step'] == 'seed')).items()
            if name in ('accept', 'accept-language', 'user-agent')}
     require(re.fullmatch(r'Moonpool%20bridge/1 CFNetwork/\S+ Darwin/\S+', own['user-agent']), label + ' the client of the host app')
@@ -138,6 +138,7 @@ def verify(report, label):
     receipts(expected, [event for event in events if event['case'] != HOST['id']], label)
     require(report['fixture']['left'] == [['C06-statuses', 's101']],
             label + ' C08 no connection outlives its request, except after an answer 101')
+    require(report['fixture']['asked'] == [['service.proxy.invalid:443', None]], label + ' C06 the proxy was asked once and got no password')
     android.cookies({'cookies': report['cookies']['cases']}, label)
     registrations(report, label)
     android.shop(report, expected, label)

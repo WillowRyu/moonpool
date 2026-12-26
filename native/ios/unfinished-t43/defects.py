@@ -78,11 +78,11 @@ M = [
  (C, 'return 0...limit ~= length', 'return 0..<limit ~= length'),
  (C, 'return 0...limit ~= length', 'return 0...(limit * 2) ~= length'),
  (C, 'return 0...limit ~= length', 'return length >= 0'),
- (C, 'trimmingCharacters(in: .whitespaces).lowercased()', 'trimmingCharacters(in: .whitespaces)'),
- (C, ' ?? "").trimmingCharacters(in: .whitespaces).lowercased()', ' ?? "").lowercased()'),
+ (C, ' ?? "").lowercased()', ' ?? "")'),
+ (C, ' ?? "").lowercased()', ' ?? "").uppercased()'),
  (S, 'if let session = sessions[miniAppId] { return session }\n', ''),
  (S, 'sessions[miniAppId] = session\n', ''),
- (S, 'public func of(_ miniAppId: String) -> NativeSession {', 'public func of(_ name: String) -> NativeSession {\n        let miniAppId = ""; _ = name'),
+ (S, 'public func of(_ miniAppId: String) -> NativeSession {\n        sessions.withLock', 'public func of(_ name: String) -> NativeSession {\n        let miniAppId = name.isEmpty ? name : ""\n        return sessions.withLock'),
  (S, 'maxRunning = 6', 'maxRunning = 7'),
  (S, 'maxRunning = 6', 'maxRunning = 5'),
  (S, 'state.withLock { $0.generation == nil ? Outcome.sessionReset : step(&$0.jar, clock()) }', 'state.withLock { step(&$0.jar, clock()) }'),
@@ -158,6 +158,7 @@ def failures(places, outcomes, receipts, own):
             A.outcomes(FILE['cases'], expected, compared, 'd')
             V.receipts(expected, receipts, 'd')
             collect(receipts.left == [['C06-statuses', 's101']], f'left {len(receipts.left)} {receipts.left[:3]}')
+            collect(receipts.asked == [['service.proxy.invalid:443', None]], f'asked {receipts.asked}')
             collect(receipts.registrations == [tried['valid'] for tried in FILE['registrations']], 'registrations')
         except Exception as error: failed.append(repr(error))
         finally: V.require, A.require, V.OTHERS = kept

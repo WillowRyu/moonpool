@@ -22,6 +22,25 @@ func failingOnce() -> @Sendable (inout CookieJar) throws -> Void {
     }
 }
 
+extension URLSessionConfiguration {
+    private static let proxyPort = OSAllocatedUnfairLock<Int?>(initialState: nil)
+
+    /// Gives every new ephemeral configuration this proxy, as if the settings of the device named it.
+    fileprivate static func useProxy(_ port: Int?) {
+        proxyPort.withLock { $0 = port }
+        method_exchangeImplementations(
+            class_getClassMethod(self, #selector(getter: ephemeral))!, class_getClassMethod(self, #selector(getter: proxied))!)
+    }
+
+    @objc private dynamic class var proxied: URLSessionConfiguration {
+        let configuration = self.proxied // After the exchange, this is the system's getter.
+        configuration.connectionProxyDictionary = [
+            "HTTPSEnable": 1, "HTTPSProxy": "127.0.0.1", "HTTPSPort": proxyPort.withLock { $0! },
+        ]
+        return configuration
+    }
+}
+
 /// Reads the outcome of a call that has been started. It is nil until the call has ended.
 typealias CallOutcome = () async throws -> Section?
 
@@ -89,6 +108,8 @@ final class ServiceCases {
             bench.close(portal)
         } else if let portal = name("reload") {
             try await bench.reload(portal)
+        } else if let isOn = step["proxy"] as? Bool {
+            URLSessionConfiguration.useProxy(isOn ? URL(string: places["proxy"]!)!.port : nil)
         } else if let milliseconds = step["wait"] as? Int {
             try await Task.sleep(for: .milliseconds(milliseconds))
         } else if let request = name("held") {
@@ -100,7 +121,8 @@ final class ServiceCases {
         } else if step["later"] != nil {
             later[name("request")!] = try await start(step, in: id)
         } else if let text = name("until") {
-            return try await wait(for: "\(text) in \(id)") {
+            // Without the closure's type, `wait` would take the first nil for this function's `Section?`.
+            return try await wait(for: "\(text) in \(id)") { () -> Section? in
                 let outcome = try await end(of: start(step, in: id))
                 return "\(outcome)".contains(text) ? outcome : nil
             }

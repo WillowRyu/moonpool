@@ -19,7 +19,7 @@ def main():
     (app.documents / 't43-services.json').write_text(json.dumps(given(fixture.places)))
     report = app.collect('t43-services-report.json', '--task', 't43-services')
     fixture.close()
-    app.export(report | {'fixture': {'ports': fixture.ports, 'events': fixture.receipts, 'left': fixture.left}}, 'services')
+    app.export(report | {'fixture': {name: getattr(fixture, name) for name in ['ports', 'receipts', 'left', 'asked']}}, 'services')
 
 
 if __name__ == '__main__':
