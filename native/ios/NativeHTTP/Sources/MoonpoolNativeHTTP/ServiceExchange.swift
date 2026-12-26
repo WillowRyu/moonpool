@@ -74,8 +74,10 @@ final class ServiceExchange: NSObject, URLSessionDataDelegate {
         // The session's own limit waits until it has read what came, which many small chunks can delay for minutes.
         let limit = Task {
             try await Task.sleep(for: .seconds(secondsInAll))
-            exchange.end(nil)
+            // `URLSession` may have held back a header, whose cookies count. It reports it now, and then the end.
             task.cancel()
+            try await Task.sleep(for: .seconds(1))
+            exchange.end(nil)
         }
         defer { limit.cancel() }
         return await withCheckedContinuation { continuation in
