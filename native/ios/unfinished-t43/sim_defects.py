@@ -32,6 +32,14 @@ module, arguments = sys.argv[2], sys.argv[3:]
 sys.argv = [module, *arguments]
 if module.startswith('verify'):
     verifier = __import__(module); prefix, runs = arguments[0], arguments[1:]
+    if module == 'verify_t39':
+        import inspect
+        def verify(report, run):
+            for name in ['build', 'identities', 'manifests', 'store_binding', 'loader', 'pages', 'files', 'scheme_tasks', 'shared_resources',
+                         'image_registrations', 'image_loading', 'image_requests', 'image_pages', 'image_lifetime', 'store_gate']:
+                step = getattr(verifier, name)
+                step(report, f'loader/{run}', *[run][:len(inspect.signature(step).parameters) - 2])
+        verifier.verify = verify
     for run in runs:
         report = json.loads((build.ROOT / 'results' / f'{prefix}-{run}.json').read_text())
         try: verifier.verify(report, run)
@@ -52,6 +60,7 @@ KINDS = {  # build script, run script, verifier, report
 HR, HP, HA = ('Sources/MoonpoolHostRuntime/' + name for name in ['PortalHostRuntime.swift', 'HostProviders.swift', 'Resources/moonpool/host-adapter.js'])
 BP, PW = 'GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift', 'PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift'
 CC = 'NativeHTTP/Sources/MoonpoolNativeHTTP/CredentialFreeClient.swift'
+NS = 'NativeHTTP/Sources/MoonpoolNativeHTTP/NativeSession.swift'
 M = [  # what runs, file, old, new, …
  (['providers'], None),
  (['services'], None),
@@ -91,6 +100,7 @@ M = [  # what runs, file, old, new, …
  (['loader'], CC, 'SecTrustSetNetworkFetchAllowed(trust, false) == errSecSuccess', 'SecTrustSetNetworkFetchAllowed(trust, true) == errSecSuccess'),
  (['loader'], CC, 'configuration.usesClassicLoadingMode = true', 'configuration.usesClassicLoadingMode = false'),
  (['loader'], CC, 'configuration.tlsMinimumSupportedProtocolVersion = .TLSv12\n', ''),
+ (['services'], NS, '        guard let publicSuffixes = PublicSuffixList.packaged else { return nil }\n        // SPEC section 5.2: nobody hears this answer. The first call waits some time for the list, so\n        // this comes after it.\n        guard call.isCurrent() else { return Outcome.network }\n', '        guard call.isCurrent() else { return Outcome.network }\n        guard let publicSuffixes = PublicSuffixList.packaged else { return nil }\n'),
 ]
 def prepare(n):
     started = time.time(); kinds, file, *change = M[n] if len(M[n]) > 2 else (*M[n], None)[:2]

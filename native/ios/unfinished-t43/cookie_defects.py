@@ -105,7 +105,7 @@ M = [
  (P, 'if exceptions.contains(String(name)), let dot', 'if let dot = Optional(name.startIndex), false, let _ = Optional(dot), let dot'),
  (P, 'let end = host.hasSuffix(".") ? "." : ""', 'let end = ""'),
  (P, 'return name + end', 'return String(name)'),
- (P, '(isFirst ? 700 : 2)', '(isFirst ? 700 : 3)'), (P, 'return "xn--" + output', 'return output'), (P, 'if basic > 0 { output.append("-") }', 'output.append("-")'),
+ (P, '(isFirst ? 700 : 2)', '(isFirst ? 700 : 3)'), (P, 'return "xn--" + output', 'return String(output)'), (P, 'if basic > 0 { output.append("-") }', 'output.append("-")'),
  (P, 'if point < n { delta += 1 }', 'if point <= n { delta += 1 }'), (P, 'delta > 455', 'delta > 456'), (P, 'min(max(k - bias, 1), 26)', 'min(max(k - bias, 0), 26)'),
 ]
 def program(folder, change=None):
@@ -153,7 +153,7 @@ if __name__ == '__main__':
     started = time.time(); shutil.rmtree(W, ignore_errors=True); W.mkdir(parents=True)
     GIVEN = prepared(); print(f'prepared after {time.time() - started:.0f} s; without a defect:', judge(program(W / 'none'), GIVEN), flush=True)
     missed, desktop = [], []
-    with cf.ThreadPoolExecutor(5) as pool:
+    with cf.ThreadPoolExecutor(8) as pool:
         for n, verdict in pool.map(one, numbers):
             if verdict == (0, 0): missed.append(n)
             elif isinstance(verdict, tuple) and verdict[0] == 0: desktop.append(n)

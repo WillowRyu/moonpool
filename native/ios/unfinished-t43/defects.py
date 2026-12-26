@@ -135,6 +135,7 @@ M = [
  (U, 'return port == 443 ? "" : ":\\(port)"', 'return ":\\(port)"'),
  (U, 'path = Self.escaped(Self.resolved(target[0]), keeping: Self.pathCharacters)', 'path = Self.escaped(String(target[0]), keeping: Self.pathCharacters)'),
  (U, 'let query = target.count > 1 ? "?" +', 'let query = target.count > 1 && !target[1].isEmpty ? "?" +'),
+ (X, 'if Set(response.allHeaderFields.keys) == ["Date", "Max-Age"] { return false }\n', ''),
 ]
 W = desk.WORK / 'defects'
 FILE = desk.selected(t43_services.service_cases(), [])
