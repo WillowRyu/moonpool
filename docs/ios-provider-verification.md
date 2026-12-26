@@ -62,7 +62,8 @@ T37, T39 and T41 share the changed code and were collected again:
   The other four change nothing that can be seen: three keep a reference after the runtime
   has retired, and one writes down a number that is always the same. Five of the 54 were
   noticed only after steps had been added to the tests.
-- @@sim@@
+- 16 were planted in the Swift code that starts providers and hands their answers over, each
+  run in the app on the simulator. The verifier noticed all.
 - @@alter@@
 
 The [reviews](ios-service-verification.md#reviews) read this part too.

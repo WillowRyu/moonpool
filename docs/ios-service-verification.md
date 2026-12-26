@@ -155,7 +155,22 @@ has reviewed the code yet.
 
 ## Tests of the tests
 
-@@tests@@
+Every defect was planted alone in a copy of the code.
+
+- 127 in the Swift code of the services. The cases ran against each on the desktop, with the
+  same service and the same verifier, and 117 were noticed. Two of the others, in settings of
+  the client, show only on the simulator. Eight change nothing that can be seen: another line
+  refuses the same request or answer too, `URLSession` treats both values alike, or no case
+  can tell them apart because every URL of the service has a query.
+- 114 in the cookie jar. All were noticed, 45 of them only by the comparison with the
+  reference on generated cases.
+- Nine in the code that connects the services to a Portal, run in the app on the simulator.
+  All were noticed.
+- Seven in the client that T39 and T43 share, run against the image routes on the simulator.
+  Five were noticed. Without the line for stored passwords, the image client still answers
+  the question for one with none, and here C10 notices. Without the line for TLS 1.2, iOS 26
+  refuses TLS 1.1 by itself. The line stays, so that this does not depend on the version.
+- @@alter@@
 
 ## Not established
 
