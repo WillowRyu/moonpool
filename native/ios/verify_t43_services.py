@@ -133,6 +133,8 @@ def verify(report, label):
     own = {name: value for name, value in fields(next(event for event in events if event['step'] == 'seed')).items()
            if name in ('accept', 'accept-language', 'user-agent')}
     require(re.fullmatch(r'Moonpool%20bridge/1 CFNetwork/\S+ Darwin/\S+', own['user-agent']), label + ' the client of the host app')
+    require(report['firstRequest'] == {'outcome': '{"kind":"network"}'},
+            label + ' C01 the first request was not sent for a document that had ended')
     expected = Expected(t42_fixture.places(report['fixture']['ports']), own)
     android.outcomes([case for case in OTHERS if 'by' not in case], expected, report['cases'], label)
     receipts(expected, [event for event in events if event['case'] != HOST['id']], label)

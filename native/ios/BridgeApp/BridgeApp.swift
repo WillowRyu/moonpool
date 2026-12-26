@@ -69,7 +69,7 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
         let services = ServiceScenarios(stage: stage, engine: engine, file: file)
         return [
             ("hostBefore", services.hostBefore), ("cookies", services.cookies), ("registrations", services.registrations),
-            ("shop", services.shop), ("cases", services.cases), ("hostAfter", services.hostAfter),
+            ("firstRequest", services.firstRequest), ("shop", services.shop), ("cases", services.cases), ("hostAfter", services.hostAfter),
         ]
     }
     // The last stage of the others closes the engine.

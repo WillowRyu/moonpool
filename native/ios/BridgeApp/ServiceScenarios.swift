@@ -62,6 +62,17 @@ final class ServiceScenarios: PortalScenarios, ServiceBench {
         return ["refusals": refusals]
     }
 
+    /// C01: the first request of the process has to wait until the Public Suffix List is read. Its
+    /// document ends meanwhile, so the service must not hear of it. No request may come before this one.
+    func firstRequest() async throws -> Section {
+        let services = NativeServices(session: NativeSessions().of(appA), origins: ServiceOrigins([places["main"]!])!)
+        let request = #"{"url": "\#(places["main"]!)/?case=C01-first&step=ended", "method": "POST", "headers": {}, "credentials": "include"}"#
+        let end = ContinuousClock.now + .milliseconds(2)
+        return ["outcome": await withCheckedContinuation { continuation in
+            services.start("http.request", request, isCurrent: { ContinuousClock.now < end }) { continuation.resume(returning: $0 ?? "none") }
+        }]
+    }
+
     /// C01–C08, C11: the shared cases and those of iOS.
     func cases() async throws -> Section { try await ServiceCases(file, places: places, bench: self).run() }
 

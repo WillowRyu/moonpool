@@ -130,10 +130,11 @@ public final class NativeSession: Sendable {
     }
 
     private func run(_ call: Call) async -> String? {
-        // SPEC section 5.2: nobody hears this answer.
-        guard call.isCurrent() else { return Outcome.network }
         // The jar needs the list. Nobody should wait for the file at the lock, so it is read before.
         guard let publicSuffixes = PublicSuffixList.packaged else { return nil }
+        // SPEC section 5.2: nobody hears this answer. The first call waits some time for the list, so
+        // this comes after it.
+        guard call.isCurrent() else { return Outcome.network }
         let request = call.request
         guard let cookies = onCookies(of: call, { jar, now in
             request.usesCookies ? jar.header(for: request.url, now: now) : ""
