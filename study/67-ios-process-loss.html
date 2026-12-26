@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — 조용히 다시 열린 화면</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">67 · 조용히 다시 열린 화면</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">Android와 무엇이 다른가</a>
+    <a href="#measure">먼저 재 보기</a>
+    <a href="#silent">친절해서 위험한 새로고침</a>
+    <a href="#code">고친 코드</a>
+    <a href="#shared">모두가 함께 쓰는 방</a>
+    <a href="#hidden">안 보일 때</a>
+    <a href="#tests">잠든 앱을 시험하기</a>
+    <a href="#evidence">검증한 것과 남은 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.26 · T47<br>SPEC §4.9 · §6.4 · ADR 0052<br>다음은 T48, 저장소의 규칙</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T47 · iOS process loss</div>
+    <h1>조용히<br>다시 열린 화면.</h1>
+    <p class="lead">iOS에서는 미니 앱의 웹 프로세스가 사라져도 호스트 앱이 꺼지지 않습니다. 대신 더 알아채기 어려운 일이 생깁니다. WebKit이 <strong>아무 말 없이 페이지를 다시 열고</strong>, 또 사라지면 <strong>빈 화면만 남깁니다.</strong> T47은 그 순간을 호스트가 알 수 있게 합니다.</p>
+    <div class="meta"><span class="pill">T47 · iOS</span><span class="pill">시뮬레이터 두 번 · 검사 342개</span><span class="pill warm">SPEC §4.9 · §9.2 (보안)</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · Android와 무엇이 다른가</h2>
+    <p><a href="66-android-process-loss.html">66번 수업</a>에서 프로세스를 <em>따로 전기가 들어오는 방</em>에 비유했습니다. iOS는 방의 배치가 다릅니다.</p>
+    <div class="table-wrap"><table><thead><tr><th></th><th>Android</th><th>iOS</th></tr></thead><tbody>
+      <tr><td>미니 앱의 화면</td><td>앱마다 방 하나</td><td><strong>Portal마다 방 하나</strong></td></tr>
+      <tr><td>권한을 검사하는 커널</td><td>따로 떨어진 방</td><td><strong>호스트 앱 안</strong></td></tr>
+      <tr><td>화면 방이 꺼지고 아무도 답하지 않으면</td><td>호스트 앱이 꺼진다</td><td>조용히 다시 열린다</td></tr>
+    </tbody></table></div>
+    <p>커널이 호스트 앱 안에 있으니 "엔진이 사라지는" 경우는 없습니다. 좋은 점만 있는 것은 아닙니다. 커널의 메모리도 호스트 앱의 메모리라서, 다 쓰면 호스트 앱이 위험해집니다. 이것은 T53에서 다룹니다.</p>
+  </section>
+
+  <section class="section" id="measure">
+    <h2>2 · 먼저 재 보기</h2>
+    <p>이번에도 코드보다 작은 시험 앱이 먼저였습니다. iOS 26.4.1과 27.3에서 결과가 같았습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>질문</th><th>실제로 본 것</th></tr></thead><tbody>
+      <tr><td>아무도 처리하지 않으면?</td><td>WebKit이 페이지를 <strong>스스로 다시 연다.</strong> 곧 또 꺼지면 포기하고 빈 화면을 둔다. 두 번 다 알려 주지 않는다</td></tr>
+      <tr><td>처리하겠다고 하면?</td><td>아무것도 다시 열지 않고 알려만 준다</td></tr>
+      <tr><td>알림이 온 뒤에 옛 페이지의 메시지가 더 오나?</td><td>메시지를 18,000개까지 보내 봤지만 하나도 오지 않았다</td></tr>
+      <tr><td>그 자리에서 새 화면을 열어도 되나?</td><td>된다</td></tr>
+      <tr><td>사라진 화면에 빈 문서를 넣으면?</td><td><strong>프로세스가 새로 생긴다.</strong> 메모리가 모자라 꺼졌는데 또 만드는 셈</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="silent">
+    <h2>3 · 친절해서 위험한 새로고침</h2>
+    <p>브라우저라면 조용한 새로고침이 친절합니다. 미니 앱에서는 문제가 됩니다.</p>
+    <ul>
+      <li>쓰던 글, 기다리던 답, 첫인사(handshake)가 모두 사라졌는데 <strong>아무도 모릅니다.</strong></li>
+      <li>페이지가 켜지자마자 꺼지는 앱이라면, 사용자는 이유 없는 빈 화면을 봅니다.</li>
+      <li>호스트는 그 Portal이 아직 살아 있다고 믿습니다.</li>
+    </ul>
+    <p>그래서 규칙은 Android와 같습니다. <em>사라진 화면은 다시 쓰지 않는다. 그 Portal을 끝내고, 호스트에 한 번 알리고, 다시 열지는 호스트가 정한다.</em></p>
+  </section>
+
+  <section class="section" id="code">
+    <h2>4 · 고친 코드</h2>
+    <p>놀랄 만큼 짧습니다. 이미 페이지를 지켜보던 문지기(<code>NavigationGuard</code>, T45)가 질문 하나를 더 받습니다.</p>
+    <pre><code>func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    hasLostPage = true
+    portal?.fail(.rendererGone)   // 닫을 때와 똑같은 길로 끝낸다
+}</code></pre>
+    <p>이 함수는 <strong>있다는 것만으로도</strong> 의미가 있습니다. WebKit은 이 함수가 없을 때만 페이지를 스스로 다시 엽니다. 안을 비워 두어도 조용한 새로고침은 사라집니다.</p>
+    <p>끝낼 때는 원래 빈 문서로 페이지를 덮습니다. 아직 돌고 있을지 모르는 페이지를 멈추려는 것입니다. 이미 사라진 페이지에는 필요 없고, 새 프로세스만 만듭니다.</p>
+    <pre><code>func cleanUp() {
+    handler.end()
+    navigationGuard.end(in: webView)
+    if !navigationGuard.hasLostPage { webView.loadHTMLString("", baseURL: nil) }
+    webView.removeFromSuperview()
+}</code></pre>
+    <p>나머지는 앞에서 만든 것이 그대로 일합니다. "끝"으로 가는 길을 하나로 모아 두면, 끝나는 이유가 늘어도 코드는 늘지 않습니다.</p>
+    <h3>호스트가 할 일</h3>
+    <pre><code>let web = PortalWeb(onRetire: { portal, refusal in
+    switch refusal {
+    case .rendererGone: offerToOpenAgain(portal)   // 몇 번까지 다시 열지는 호스트가 정한다
+    default: showUnavailable(portal)
+    }
+})</code></pre>
+    <p>미니 앱은 <strong>원할 때마다</strong> 자기 화면을 꺼뜨릴 수 있습니다. 호스트가 무조건 다시 열면 끝없이 돌게 됩니다. 횟수를 정하거나 사용자에게 물어보세요.</p>
+  </section>
+
+  <section class="section" id="shared">
+    <h2>5 · 모두가 함께 쓰는 방</h2>
+    <p>화면마다 방이 따로 있으니 안심일까요? 보안 리뷰가 놓친 방을 찾아냈습니다. 그림을 그리는 <strong>GPU 프로세스</strong>는 호스트 앱의 모든 웹 화면이 함께 씁니다. 바로 재 봤습니다.</p>
+    <div class="flow"><div class="node">첫 번째 종료<br>모두 계속됨</div><span class="sep">→</span><div class="node">두 번째 종료<br>모두 계속됨</div><span class="sep">→</span><div class="node current"><strong>30초 안에 세 번째</strong><br>모든 앱의 화면이 끝남</div></div>
+    <p>누구 때문인지 WebKit은 알려 주지 않습니다. 그래서 여러 앱의 Portal이 한꺼번에 끝났다면 <strong>각 앱의 잘못으로 세지 말고</strong> 하나씩 다시 열라고 문서에 적었습니다. 미니 앱이 일부러 이렇게 만들 수 있는지는 아직 시험하지 않았고, T53에서 살펴봅니다.</p>
+    <p>네트워크를 맡은 프로세스도 함께 씁니다. 이것이 사라지면 Portal은 끝나지 않지만, 페이지의 데이터베이스(IndexedDB) 연결이 끊어집니다. 마지막 0.5초쯤에 쓴 <code>localStorage</code> 값도 사라질 수 있습니다. T48에서 저장소의 약속을 정할 때 쓸 근거입니다.</p>
+    <div class="callout"><strong>배울 점:</strong> "서로 떨어져 있다"고 말하기 전에 <em>무엇을 함께 쓰는지</em> 세어 보세요. 코드에는 보이지 않는 공유가 많습니다.</div>
+  </section>
+
+  <section class="section" id="hidden">
+    <h2>6 · 안 보일 때</h2>
+    <p>Android에서는 화면이 가려졌다고 WebView에 말해 줘야 했습니다. iOS에서는 화면을 창에서 빼면 WebKit이 알아서 쉬게 합니다. 그래서 새 코드가 없습니다.</p>
+    <pre><code>portal.removeFromSuperview()      // 창에서 빼면 페이지는 'hidden'이 되고 타이머가 1초에 한 번으로 느려진다
+portal.isHidden = true            // 창 안에 있으면 WebKit은 아직 보인다고 생각한다!</code></pre>
+    <p>두 줄이 비슷해 보이지만 결과가 다릅니다. 전체 화면을 덮는 화면을 띄우면 UIKit이 첫 번째 일을 대신 해 줍니다.</p>
+  </section>
+
+  <section class="section" id="tests">
+    <h2>7 · 잠든 앱을 시험하기</h2>
+    <p>시험은 WebKit의 프로세스에 종료 신호를 보냅니다. 시스템이 메모리를 되찾을 때와 같은 방법이고, 충돌 창은 뜨지 않습니다. 까다로운 경우는 이것이었습니다.</p>
+    <p><strong>호스트 앱이 잠든 사이에 화면이 사라지면?</strong> 실제로 가장 흔할 경우입니다. 그런데 잠든 앱은 시험 코드도 실행하지 못합니다. 그래서 맥의 스크립트가 대신 합니다.</p>
+    <div class="flow"><div class="node">앱: "이 프로세스를 부탁해"</div><span class="sep">→</span><div class="node">스크립트: 설정 앱을 연다</div><span class="sep">→</span><div class="node">8초 뒤 프로세스 종료</div><span class="sep">→</span><div class="node">다시 앱을 연다</div></div>
+    <p>앱은 0.05초마다 시계를 보고 있었습니다. 시계가 5초 멈춘 기록이 "정말 잠들었다"는 증거입니다. 깨어난 호스트는 소식을 한 번 들었습니다.</p>
+    <h3>리뷰가 찾은 것</h3>
+    <ul>
+      <li><strong>통과했지만 증명하지 못한 시험.</strong> "끝난 뒤에는 남은 호출이 시작되지 않는다"고 했는데, 그 순간 <em>남은 호출이 있었는지</em>를 보지 않았습니다. 다 처리된 뒤였다면 어떤 코드든 통과합니다. 이제 200개 중 대부분이 기다리고 있었음을 함께 확인합니다.</li>
+      <li><strong>빈 화면이 정말 비어 있는지.</strong> WebKit은 <em>보이는</em> 화면만 다시 엽니다. 숨은 채로 검사하면 항상 통과합니다. 이제 창에 올려 놓고 봅니다.</li>
+      <li><strong>끝나는 도중의 약속들.</strong> 링크를 물어보는 중, 닫기를 부탁한 직후, 같은 앱의 다른 화면을 여는 중에 사라지는 경우를 더했습니다. 늦은 대답이 새 Portal을 건드리지 않습니다.</li>
+    </ul>
+    <p>코드에 일부러 심은 결함 17개도 시험이 모두 알아챘습니다.</p>
+  </section>
+
+  <section class="section" id="evidence">
+    <h2>8 · 검증한 것과 남은 것</h2>
+    <div class="grid2">
+      <div class="card"><h3>확인함</h3><ul>
+        <li>화면 하나가 사라지면 그 Portal만 한 번 끝나고, 같은 앱의 다른 화면도 계속됨</li>
+        <li>알림을 받는 자리에서 다시 열기 시작할 수 있고, 저장한 값이 남아 있음</li>
+        <li>먼저 닫은 Portal, 놓아 버린 Portal에 대해서는 아무 알림도 없음</li>
+        <li>호스트 앱이 뒤에 있거나 잠들었을 때도 같음</li>
+        <li>다섯 번 연달아 사라져도 다섯 번 새로 시작함</li>
+        <li>GPU 프로세스가 세 번 끝난 뒤에도 모두 다시 열 수 있음</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li>실제 iPhone. 안 보이는 페이지를 완전히 재울 수도 있음 (T60)</li>
+        <li>정말로 메모리가 모자란 상황</li>
+        <li>미니 앱이 GPU 프로세스나 호스트의 메모리를 망가뜨리지 못하게 막기 (T53)</li>
+        <li>멈춘 화면을 자동으로 알아채기</li>
+        <li>저장한 값이 언제부터 안전한지에 대한 약속 (T48)</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/ios-process-loss-verification.md">영문 검증 기록</a> · <a href="../native/ios/README.md#t47-lost-processes-and-hidden-portals">IQ01–IQ11 기준과 사용법</a> · <a href="../docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md">ADR 0052</a> · <a href="../SPEC.md">SPEC §4.9</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T48</div><h3>저장했다는 말의 뜻 →</h3><p>앱을 껐다 켜도 남는 저장소를 만들기 전에, 무엇을 약속할지부터 정합니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="66-android-process-loss.html">이전 Android의 프로세스 종료</a><br>근거: 시뮬레이터 측정과 두 번의 수집, 일부러 심은 결함, 독립 리뷰.</footer>
+</main>
+</body>
+</html>
