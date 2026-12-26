@@ -33,7 +33,7 @@ import org.moonpool.android.http.ServiceOrigins
  * The sample providers, watched: every call is written down as its provider got
  * it. While [holding], a call has reached its provider and its work waits.
  */
-private class WatchedHost(user: Profile = Profile("Mina"), val memory: MemoryStorage = MemoryStorage()) {
+internal class WatchedHost(user: Profile = Profile("Mina"), val memory: MemoryStorage = MemoryStorage()) {
     val calls = CopyOnWriteArrayList<List<String>>()
     val threads: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val waiting = CopyOnWriteArrayList<() -> Unit>()

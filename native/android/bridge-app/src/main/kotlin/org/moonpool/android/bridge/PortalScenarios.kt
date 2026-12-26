@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.guest.BridgedPortal
 import org.moonpool.android.guest.BridgedPortals
+import org.moonpool.android.guest.CloseRequestHandler
 import org.moonpool.android.guest.ColorScheme
 import org.moonpool.android.guest.HostConfiguration
 import org.moonpool.android.guest.Preparation
@@ -17,6 +18,7 @@ import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.PortalHostRuntime
 import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.MiniAppRegistration
+import org.moonpool.android.portal.PackageLoader
 import org.moonpool.android.portal.PortalOpening
 import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
@@ -52,11 +54,12 @@ internal abstract class PortalScenarios(
         host: HostConfiguration = HOST,
         providers: HostProviders = HostProviders(),
         portals: BridgedPortals,
+        onClose: CloseRequestHandler? = null,
     ): Answers {
         val answers = Answers()
         harness.onUi {
             var returned = false
-            portals.prepare(app, host, providers) {
+            portals.prepare(app, host, providers, onClose) {
                 answers.outcomes += it
                 answers.asPromised += returned && Looper.myLooper() == Looper.getMainLooper()
             }
@@ -70,7 +73,8 @@ internal abstract class PortalScenarios(
         host: HostConfiguration,
         providers: HostProviders,
         portals: BridgedPortals,
-    ) = begin(app, host, providers, portals).also { awaitAnswer(app.id, it) }
+        onClose: CloseRequestHandler? = null,
+    ) = begin(app, host, providers, portals, onClose).also { awaitAnswer(app.id, it) }
 
     protected fun awaitAnswer(app: String, answers: Answers) =
         poll("the preparation of $app") { harness.onUi { answers.outcomes.firstOrNull() } }
@@ -80,7 +84,8 @@ internal abstract class PortalScenarios(
         host: HostConfiguration = HOST,
         providers: HostProviders = HostProviders(),
         portals: BridgedPortals = this.portals,
-    ) = (prepare(app, host, providers, portals).outcomes.first() as Preparation.Ready).portal
+        onClose: CloseRequestHandler? = null,
+    ) = (prepare(app, host, providers, portals, onClose).outcomes.first() as Preparation.Ready).portal
 
     protected fun ready(app: String, host: HostConfiguration = HOST, providers: HostProviders = HostProviders()) =
         ready(registration(app), host, providers)
@@ -120,13 +125,17 @@ internal abstract class PortalScenarios(
     }
 
     /** Opens a prepared Portal; [hooked] adds the test script before the bridge's own and keeps the page off the network. */
-    protected fun open(bridged: BridgedPortal, hooked: Boolean = true): Opened = harness.onUi {
+    protected fun open(
+        bridged: BridgedPortal,
+        hooked: Boolean = true,
+        client: (PackageLoader) -> PortalWebViewClient = ::LocalClient,
+    ): Opened = harness.onUi {
         val webView = TrackedWebView(context)
         harness.attach(webView)
         val opening = bridged.open(webView) { loader ->
             if (hooked) {
                 WebViewCompat.addDocumentStartJavaScript(webView, hook, setOf(loader.identity.origin))
-                LocalClient(loader)
+                client(loader)
             } else {
                 PortalWebViewClient(loader)
             }

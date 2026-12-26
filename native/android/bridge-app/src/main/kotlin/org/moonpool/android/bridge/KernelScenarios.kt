@@ -175,7 +175,7 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
         val entry = harness.onUi { portal.bridged.portal!!.entryUrl }
         val initialize = "return (await window.moonpool.connect()).initialize()"
         val result = JSONObject().put("before", portal.page.run(initialize))
-        portal.page.leave(leaveBusy(TO_BLOB))
+        portal.page.leave(leaveBusy(TO_SCRIPTED))
         settle()
         result.put("outside", portal.observe())
         portal.page.leave("location.href = '$entry'")

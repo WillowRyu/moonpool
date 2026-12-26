@@ -1,0 +1,192 @@
+{
+  "moves": [
+    { "name": "href", "to": "second.html", "code": "location.href = 'second.html'" },
+    { "name": "reload", "to": "index.html", "code": "location.reload()" },
+    {
+      "name": "replace",
+      "to": "second.html?replaced",
+      "code": "location.replace('second.html?replaced')"
+    },
+    { "name": "navigate", "to": "second.html", "code": "navigation.navigate('second.html')" },
+    { "name": "link", "to": "second.html", "code": "document.getElementById('link').click()" },
+    { "name": "form", "to": "form.html?q=1", "code": "document.getElementById('form').submit()" },
+    {
+      "name": "refresh",
+      "to": "second.html",
+      "code": "document.head.insertAdjacentHTML('beforeend', '<meta http-equiv=refresh content=\"0;url=second.html\">')"
+    },
+    {
+      "name": "default port",
+      "to": "second.html",
+      "code": "location.href = 'https://{host}:443/second.html'"
+    },
+    {
+      "name": "upper case",
+      "to": "second.html",
+      "code": "location.href = 'HTTPS://{host}/second.html'.toUpperCase().replace('SECOND.HTML', 'second.html')"
+    },
+    {
+      "name": "blank link",
+      "to": "second.html",
+      "tap": true,
+      "code": "link({ href: 'second.html', target: '_blank' })"
+    },
+    {
+      "name": "window.open",
+      "to": "second.html",
+      "tap": true,
+      "code": "window.open('second.html')"
+    },
+    {
+      "name": "from a frame",
+      "to": "second.html",
+      "code": "(await frame({ src: 'child.html' })).contentWindow.eval(\"top.location = 'second.html'\")"
+    },
+    {
+      "name": "fetched ahead",
+      "to": "second.html",
+      "code": "ahead('second.html'); await new Promise((resolve) => setTimeout(resolve, 500)); location.href = 'second.html'"
+    }
+  ],
+  "leaves": [
+    { "name": "href", "code": "location.href = '{away}'" },
+    { "name": "replace", "code": "location.replace('{away}')" },
+    { "name": "navigate", "code": "navigation.navigate('{away}')" },
+    { "name": "link", "code": "link({ href: '{away}' })" },
+    { "name": "link with a tap", "tap": true, "code": "link({ href: '{away}' })" },
+    { "name": "blank link", "tap": true, "code": "link({ href: '{away}', target: '_blank' })" },
+    { "name": "download link", "tap": true, "code": "link({ href: '{away}', download: 'x' })" },
+    { "name": "window.open", "tap": true, "code": "window.open('{away}')" },
+    { "name": "empty window.open", "tap": true, "code": "window.open('')" },
+    {
+      "name": "refresh",
+      "code": "document.head.insertAdjacentHTML('beforeend', '<meta http-equiv=refresh content=\"0;url={away}\">')"
+    },
+    { "name": "twice", "code": "location.href = '{away}'; link({ href: '{away}2' })" },
+    {
+      "name": "while another page loads",
+      "code": "location.href = 'second.html'; location.href = '{away}'"
+    },
+    { "name": "http", "code": "location.href = 'http://{host}/index.html'" },
+    { "name": "port", "code": "location.href = 'https://{host}:8443/index.html'" },
+    { "name": "other app", "code": "location.href = 'https://{other}/index.html'" },
+    { "name": "trailing dot", "code": "location.href = 'https://{host}./index.html'" },
+    { "name": "user", "code": "location.href = 'https://user@{host}/index.html'" },
+    {
+      "name": "user that looks like the app",
+      "code": "location.href = 'https://{host}@other.example/'"
+    },
+    { "name": "subdomain", "code": "location.href = 'https://sub.{host}/index.html'" },
+    { "name": "loopback", "code": "location.href = 'http://127.0.0.1:8080/'" },
+    { "name": "blob", "code": "location.href = page('blob')" },
+    { "name": "about:blank", "code": "location.href = 'about:blank'" },
+    { "name": "about:srcdoc", "code": "location.href = 'about:srcdoc'" },
+    { "name": "custom scheme", "code": "location.href = 'moonpool://com.example.bridge.b/'" },
+    {
+      "name": "intent",
+      "code": "location.href = 'intent://other.example/#Intent;scheme=https;end'"
+    },
+    { "name": "mailto", "code": "location.href = 'mailto:someone@other.example'" },
+    { "name": "tel", "code": "location.href = 'tel:1'" },
+    { "name": "wss", "code": "location.href = 'wss://other.example/'" },
+    {
+      "name": "from a frame",
+      "code": "(await frame({ src: 'child.html' })).contentWindow.eval(\"top.location = '{away}'\")"
+    },
+    {
+      "name": "from a sandboxed frame",
+      "code": "frame({ srcdoc: \"<script>top.location = '{away}'</script>\", sandbox: 'allow-scripts allow-top-navigation' })"
+    },
+    { "name": "form", "code": "form({ action: '{away}' })" },
+    { "name": "form with POST", "code": "form({ action: '{away}', method: 'post' })" },
+    {
+      "name": "form of another app",
+      "code": "form({ action: 'https://{other}/index.html', method: 'post' })"
+    },
+    {
+      "name": "blank form",
+      "tap": true,
+      "code": "form({ action: '{away}', method: 'post', target: '_blank' })"
+    },
+    { "name": "fetched ahead", "code": "ahead('{away}')" }
+  ],
+  "embeds": [
+    { "name": "frame", "code": "frame({ src: '{away}' })" },
+    { "name": "frame of another app", "code": "frame({ src: 'https://{other}/index.html' })" },
+    { "name": "frame with http", "code": "frame({ src: 'http://{host}/child.html' })" },
+    { "name": "frame with a trailing dot", "code": "frame({ src: 'https://{host}./child.html' })" },
+    { "name": "data frame", "code": "frame({ src: 'data:text/html,x' })" },
+    { "name": "blob frame", "code": "frame({ src: page('blob') })" },
+    {
+      "name": "frame with a custom scheme",
+      "code": "frame({ src: 'moonpool://com.example.bridge.b/' })"
+    },
+    {
+      "name": "intent frame",
+      "code": "frame({ src: 'intent://other.example/#Intent;scheme=https;end' })"
+    },
+    {
+      "name": "frame that leaves",
+      "code": "(await frame({ src: 'child.html' })).contentWindow.eval(\"location = '{away}'\")"
+    },
+    { "name": "frame sent away", "code": "(await frame({ src: 'child.html' })).src = '{away}'" },
+    {
+      "name": "form in a frame",
+      "code": "await frame({ name: 'inner', src: 'child.html' }); form({ action: '{away}', method: 'post', target: 'inner' })"
+    },
+    {
+      "name": "form of a frame",
+      "code": "(await frame({ src: 'child.html' })).contentWindow.eval(\"const f = document.createElement('form'); f.action = '{away}'; f.method = 'post'; document.documentElement.append(f); f.submit()\")"
+    },
+    { "name": "frame in a frame", "code": "frame({ srcdoc: \"<iframe src='{away}'></iframe>\" })" },
+    {
+      "name": "frame in a frame without scripts",
+      "code": "frame({ srcdoc: \"<iframe src='{away}'></iframe>\", sandbox: '' })"
+    },
+    { "name": "object", "code": "embed('object', { type: 'text/html', data: '{away}' })" },
+    { "name": "embed", "code": "embed('embed', { type: 'text/html', src: '{away}' })" },
+    { "name": "blob object", "code": "embed('object', { type: 'text/html', data: page('blob') })" },
+    {
+      "name": "data object",
+      "code": "embed('object', { type: 'text/html', data: 'data:text/html,x' })"
+    }
+  ],
+  "stays": [
+    { "name": "fragment", "code": "location.hash = 'part'" },
+    { "name": "pushState", "code": "history.pushState(1, '', 'pushed.html')" },
+    {
+      "name": "own frame",
+      "code": "(await frame({ src: 'child.html' })).contentWindow.eval(\"location = 'second.html'\")"
+    },
+    {
+      "name": "own frame, reloaded and back",
+      "code": "const f = await frame({ src: 'child.html' }); f.contentWindow.location.reload(); await loaded(f); await new Promise((next) => setTimeout(next, 100)); f.contentWindow.location = 'second.html'; await loaded(f); history.back()"
+    },
+    {
+      "name": "empty and srcdoc frames",
+      "code": "await frame({}); await frame({ srcdoc: 'x' }); (await frame({ src: 'child.html' })).src = 'about:blank'"
+    },
+    { "name": "javascript: without a result", "code": "location.href = 'javascript:void 0'" },
+    { "name": "stopped", "code": "location.href = 'second.html'; window.stop()" },
+    { "name": "own object", "code": "embed('object', { type: 'text/html', data: 'child.html' })" },
+    { "name": "remote image", "code": "embed('img', { src: '{away}image.png' })" },
+    {
+      "name": "image of another mini app",
+      "code": "embed('img', { src: 'https://{other}/icon.png' })"
+    },
+    { "name": "fetch", "code": "await fetch('{away}', { mode: 'no-cors' }).catch(() => {})" },
+    {
+      "name": "ticket for a fetched page",
+      "code": "if ((await fetch('index.html')).headers.has('Server-Timing')) throw new Error('a ticket')"
+    },
+    { "name": "worker", "code": "new Worker(page('worker'))" },
+    { "name": "window.open without a tap", "code": "window.open('{away}')" },
+    { "name": "blank link without a tap", "code": "link({ href: '{away}', target: '_blank' })" },
+    { "name": "data", "code": "location.href = 'data:text/html,x'" },
+    { "name": "file", "code": "location.href = 'file:///android_asset/t44-ways.json'" },
+    { "name": "content", "code": "location.href = 'content://com.example/x'" },
+    { "name": "chrome", "code": "location.href = 'chrome://version'" },
+    { "name": "view-source", "code": "location.href = 'view-source:{away}'" },
+    { "name": "filesystem", "code": "location.href = 'filesystem:https://{host}/temporary/x'" }
+  ]
+}

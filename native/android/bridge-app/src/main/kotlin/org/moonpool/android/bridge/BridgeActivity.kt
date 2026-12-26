@@ -23,7 +23,7 @@ import org.moonpool.android.guest.GuestScripts
 import org.moonpool.android.host.MoonpoolHostEngine
 
 /**
- * Reference scenarios of T40 and T42. A driver thread opens bridged Portals in
+ * Reference scenarios of T40, T42 and T44. A driver thread opens bridged Portals in
  * real WebViews and writes `files/<task>-report.json`; `verify_<task>.py` checks
  * the criteria. Only the services of T42 reach the network, and of that only the
  * fixture's loopback ports, given as intent extras.
@@ -37,7 +37,7 @@ class BridgeActivity : Activity() {
         super.onCreate(savedInstanceState)
         val task = intent.getStringExtra("task")
         val run = intent.getStringExtra("run")
-        require(task == "t40" || task == "t42" || task == "t42-services") { "unknown task" }
+        require(task != null && task in listOf("t40", "t42", "t42-services", "t44")) { "unknown task" }
         require(run == "first" || run == "repeat") { "unknown run" }
         status = TextView(this).apply {
             textSize = 17f
@@ -106,6 +106,7 @@ class BridgeActivity : Activity() {
             when (task) {
                 "t40" -> bridge(section, hook)
                 "t42" -> providers(section, hook)
+                "t44" -> navigation(section, hook)
                 else -> services(section, hook)
             }
         } catch (failure: Throwable) {
@@ -165,6 +166,18 @@ class BridgeActivity : Activity() {
         section("firstRequest") { providers.firstRequest() }
         section("timeout") { providers.timeout() }
         section("engineClosed") { providers.engineClosed() }
+    }
+
+    private fun navigation(section: (String, () -> Any) -> Unit, hook: String) {
+        val navigation = NavigationScenarios(harness, connect(), hook)
+        section("moves") { navigation.moves() }
+        section("leaves") { navigation.leaves() }
+        section("embeds") { navigation.embeds() }
+        section("stays") { navigation.stays() }
+        section("links") { navigation.links() }
+        section("afterwards") { navigation.afterwards() }
+        section("unserved") { navigation.unserved() }
+        section("closing") { navigation.closing() }
     }
 
     private fun services(section: (String, () -> Any) -> Unit, hook: String) {

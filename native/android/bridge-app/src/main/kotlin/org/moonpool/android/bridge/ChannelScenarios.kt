@@ -60,6 +60,14 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
         val portal: Portal get() = (opening as PortalOpening.Opened).portal
         val page = Page(harness, webView)
 
+        /** UI thread: the start text of one more document that the loader serves. */
+        fun nextStart(): WebMessageCompat {
+            val served = checkNotNull(webView.webViewClient.shouldInterceptRequest(webView, MainRequest(portal.entryUrl)))
+            served.data.close()
+            val ticket = served.responseHeaders.getValue("Server-Timing").substringAfter('"').removeSuffix("\"")
+            return WebMessageCompat(Relay.STARTED + ticket)
+        }
+
         /** UI thread: hands the channel one message; returns what it was counted as and what the host saw. */
         fun offer(message: Received): JSONObject {
             val before = channel.counts()
@@ -92,7 +100,7 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
         }
     }
 
-    /** G03: documents that are not the app's own package have neither the channel nor the API. */
+    /** G03: the empty document before the first load has neither the channel nor the API. */
     fun strangers(): JSONObject {
         val result = JSONObject()
         val look = "({ url: location.href, origin: self.origin, channel: typeof window.${Relay.CHANNEL}, " +
@@ -106,15 +114,7 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
                 }
             }
         }
-        portal.page.awaitDocument().log(1)
-        harness.evaluate(portal.webView, "setTimeout(() => { location.href = 'https://other.example/' })")
-        result.put("foreign", poll("foreign document") {
-            (harness.evaluate(portal.webView, "JSON.stringify($look)") as? JSONObject)?.takeIf { it.getString("url").contains("other.example") }
-        })
-        // T44 will retire the Portal here. Until then the document's generation stays, without a document.
-        harness.onUi { portal.channel.send("1", "to nobody") }
-        harness.evaluate(portal.webView, "setTimeout(() => { history.back() })")
-        result.put("back", portal.page.awaitDocument().log(1)).put("calls", portal.calls()).put("counts", portal.counts())
+        result.put("log", portal.page.awaitDocument().log(1)).put("calls", portal.calls()).put("counts", portal.counts())
         portal.close()
         return result
     }
@@ -157,7 +157,7 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
         harness.onUi {
             val identity = portal.portal.identity
             val probe = portal.relay.received.last()
-            val start = probe.copy(message = WebMessageCompat(Relay.STARTED), reply = portal.relay.other!!)
+            val start = probe.copy(message = portal.nextStart(), reply = portal.relay.other!!)
             val port = WebViewCompat.createWebMessageChannel(portal.webView)[0]
             val changes = linkedMapOf<String, (Received) -> Received>()
             changes["webView"] = { it.copy(view = other.webView) }
@@ -234,34 +234,33 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
         return result
     }
 
-    /** G09: main documents with the app's origin that the loader did not serve. All of them inherit its policy. */
+    /**
+     * G09: main documents that a script made. They have the app's origin, the URL of a page of
+     * the package and its policy, but the loader did not serve them.
+     */
     fun unpackaged(): JSONObject {
         val result = JSONObject()
         val portal = Recorded("com.example.bridge.a")
         portal.page.awaitDocument().log(1)
         val documents = mapOf(
-            "blob:" to TO_BLOB,
-            "about:blank" to "location.href = 'about:blank'",
+            "scripted" to TO_SCRIPTED,
+            // The loader has served a page that was given up, and nothing has used its ticket.
+            "afterStopped" to "location.reload(); window.stop(); setTimeout(() => { $TO_SCRIPTED }, 200)",
         )
-        for ((url, code) in documents) {
+        for ((how, code) in documents) {
             portal.page.leave(code)
             // Whatever this document says reaches nobody without a generation.
-            portal.page.run("__t40.raw.postMessage('from $url'); window.connecting = 'pending'; " +
+            portal.page.run("__t40.raw.postMessage('from $how'); window.connecting = 'pending'; " +
                 "window.moonpool.connect().then(() => { window.connecting = 'connected' })")
             settle()
-            val entry = portal.page.describe()
+            val entry = portal.page.describe().put("title", portal.page.read("document.title"))
                 .put("connecting", portal.page.read("window.connecting"))
                 .put("log", portal.page.log(0))
-                .put("webViewUrl", harness.onUi { portal.webView.url } ?: JSONObject.NULL)
                 .put("calls", portal.calls())
                 .put("policy", portal.page.run(FORBIDDEN))
             portal.page.leave("location.href = '${portal.portal.entryUrl}'")
-            result.put(url, entry.put("next", portal.page.log(1)))
+            result.put(how, entry.put("next", portal.page.log(1)))
         }
-        // This one keeps the package's URL, so nothing tells it from a document of the package.
-        portal.page.leave("location.href = \"javascript:'<!doctype html><title>Made by script</title>'\"")
-        result.put("javascript:", portal.page.describe().put("title", portal.page.read("document.title"))
-            .put("log", portal.page.log(1)).put("calls", portal.calls()).put("policy", portal.page.run(FORBIDDEN)))
         result.put("texts", JSONArray(harness.onUi { portal.host.texts.toList() })).put("counts", portal.counts())
         portal.close()
         return result
@@ -271,11 +270,12 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
     fun pending(): JSONObject {
         val portal = Recorded("com.example.bridge.a", relayed = true)
         portal.page.awaitDocument().received(1)
-        portal.page.leave(TO_BLOB).run("__t40Other.postMessage('hello')")
+        portal.page.leave(TO_SCRIPTED).run("__t40Other.postMessage('hello')")
         poll("the other reply object") { harness.onUi { portal.relay.other } }
         val result = harness.onUi {
             portal.webView.loadUrl(portal.portal.entryUrl)
-            val start = portal.relay.received.first { it.message.data == Relay.STARTED }
+            // Its ticket is that of the entry, which has been used.
+            val start = portal.relay.received.first { it.message.data!!.startsWith(Relay.STARTED) }
             portal.offer(start.copy(reply = portal.relay.other!!)).put("webViewUrl", portal.webView.url)
         }
         portal.close()
@@ -292,8 +292,8 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
         harness.onUi {
             // `send` hands over to the UI thread, which is busy with this block until the replacement is done.
             portal.channel.send("1", "late")
-            val start = portal.relay.received.first { it.message.data == Relay.STARTED }
-            portal.offer(start.copy(reply = portal.relay.other!!))
+            val start = portal.relay.received.first { it.message.data!!.startsWith(Relay.STARTED) }
+            portal.offer(start.copy(message = portal.nextStart(), reply = portal.relay.other!!))
         }
         harness.onUi { portal.channel.send("1", "later") }
         settle()
@@ -403,15 +403,13 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
     }
 
     private companion object {
-        /** SPEC §8.4: tries what the package's policy forbids and returns the directives that stopped it. */
+        /** SPEC §8.4 and §8.6: tries what the package's policy forbids without ending the Portal; returns what stopped it. */
         const val FORBIDDEN = """
             const violated = [];
             document.addEventListener('securitypolicyviolation', (event) => violated.push(event.effectiveDirective));
             fetch('https://other.example/', { mode: 'no-cors' }).catch(() => {});
             new Worker(URL.createObjectURL(new Blob([''])));
-            const frame = Object.assign(document.createElement('iframe'), { src: 'https://other.example/' });
-            document.documentElement.append(frame);
-            while (violated.length < 3) await new Promise((resolve) => setTimeout(resolve, 20));
+            while (violated.length < 2) await new Promise((resolve) => setTimeout(resolve, 20));
             return violated.sort();
         """
     }

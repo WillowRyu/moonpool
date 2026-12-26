@@ -167,11 +167,8 @@ def surfaces(report, label):
     strangers = report['strangers']
     require(strangers['initial'] == {'url': 'about:blank', 'origin': 'null'} | nothing,
             label + ' G03 the initial empty document has neither the channel nor the API')
-    require(strangers['foreign'] == {'url': 'https://other.example/', 'origin': 'https://other.example'} | nothing,
-            label + ' G03 a foreign main document has neither the channel nor the API')
-    require(strangers['calls'] == ['admit 1', 'admit 2'] and strangers['back'] == [bootstrap(2)]
-            and strangers['counts'] == {'ADMITTED': 2, 'SENT': 1},
-            label + ' G03 back in the package a new document is admitted')
+    require(strangers['log'] == [bootstrap(1)] and strangers['calls'] == ['admit 1']
+            and strangers['counts'] == {'ADMITTED': 1}, label + ' G03 the first page of the package has both')
 
     ordinary = report['page']
     page, control = ordinary['page'], ordinary['control']
@@ -295,30 +292,23 @@ def documents(report, label):
 
 def unpackaged(report, label):
     section = report['unpackaged']
-    policy = {'value': ['connect-src', 'frame-src', 'worker-src']}
     calls = ['admit 1']
-    for number, url in enumerate(['blob:', 'about:blank'], 2):
-        seen = section[url]
+    for number, how in enumerate(['scripted', 'afterStopped'], 2):
+        seen = section[how]
         calls.append('end')
-        require(re.fullmatch(re.escape(f'blob:{origin(A)}/') + '[0-9a-f-]{36}' if url == 'blob:' else url, seen['url'])
-                and seen['webViewUrl'] == seen['url'] and described(seen) == document(seen['url']),
-                f"{label} G09 {url}: a main document with the app's origin, the channel and the API, but another URL")
+        require(described(seen) == document(origin(A) + '/index.html') and seen['title'] == 'Made by script',
+                f'{label} G09 {how}: a main document with the URL, the origin, the channel and the API of a page')
         require(seen['log'] == [] and seen['connecting'] == 'pending' and seen['calls'] == calls,
-                f'{label} G09 {url}: no generation, and the previous one has ended')
+                f'{label} G09 {how}: no generation, and the previous one has ended')
         calls.append(f'admit {number}')
-        require(seen['next'] == [bootstrap(number)], f'{label} G09 {url}: the next package document is admitted')
-        require(seen['policy'] == policy, f"{label} G09 {url}: still under the package's policy")
-    require(section['texts'] == [] and section['counts'] == {'ADMITTED': 4, 'UNPACKAGED_DOCUMENT': 2, 'UNKNOWN_SENDER': 2},
+        require(seen['next'] == [bootstrap(number)], f'{label} G09 {how}: the next package document is admitted')
+        require(seen['policy'] == {'value': ['connect-src', 'worker-src']},
+                f"{label} G09 {how}: still under the package's policy")
+    require(section['texts'] == [] and section['counts'] == {'ADMITTED': 3, 'UNPACKAGED_DOCUMENT': 2, 'UNKNOWN_SENDER': 2},
             label + ' G09 their texts reached nobody')
-    # Recorded as it is: the bridge admits this document, and the guards of T44 have to decide about it.
-    made = section['javascript:']
-    require(described(made) == document(origin(A) + '/index.html') and made['title'] == 'Made by script'
-            and made['log'] == [bootstrap(4)] and made['calls'] == calls + ['admit 4'],
-            label + ' G09 a javascript: document has the package URL and the next generation')
-    require(made['policy'] == policy, label + " G09 a javascript: document is still under the package's policy")
     require(report['pending'] == {'counted': ['UNPACKAGED_DOCUMENT'], 'texts': 0, 'calls': ['end'],
                                   'webViewUrl': origin(A) + '/index.html'},
-            label + ' G09 a load that has not been committed does not count, although the WebView gives its URL')
+            label + ' G09 a load that has not been committed does not count, and a ticket is good once')
     # The same with the real kernel, which the previous document left calls with.
     section = report['outside']
     require(section['before'] == section['after'] == {'value': session(A)},

@@ -67,9 +67,8 @@ internal fun <T : Any> poll(what: String, read: () -> T?): T {
     error("no $what")
 }
 
-/** Replaces a page with a main document of the same origin that the package loader did not serve. */
-internal const val TO_BLOB =
-    "location.href = URL.createObjectURL(new Blob(['<!doctype html><title>blob</title>'], { type: 'text/html' }))"
+/** Replaces a page with a main document that has its URL and origin, but that the package loader did not serve. */
+internal const val TO_SCRIPTED = "location.href = \"javascript:'<!doctype html><title>Made by script</title>'\""
 
 /** Long enough for a text that must not arrive to have arrived. */
 internal fun settle() = Thread.sleep(400)
@@ -85,6 +84,16 @@ internal class TrackedWebView(context: Context) : WebView(context) {
     }
 }
 
+/** A request as WebView makes one for a main document, after a tap of the user or without one. */
+internal class MainRequest(private val url: String, private val tapped: Boolean = false) : WebResourceRequest {
+    override fun getUrl(): Uri = Uri.parse(url)
+    override fun isForMainFrame() = true
+    override fun isRedirect() = false
+    override fun hasGesture() = tapped
+    override fun getMethod() = "GET"
+    override fun getRequestHeaders() = emptyMap<String, String>()
+}
+
 /** The library's client. What the loader leaves to the network gets a small foreign page, so nothing reaches it. */
 internal class LocalClient(loader: PackageLoader) : PortalWebViewClient(loader) {
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse =
@@ -94,14 +103,16 @@ internal class LocalClient(loader: PackageLoader) : PortalWebViewClient(loader) 
 
 /** The documents of one WebView, as `t40-hook.js` lets the driver thread see them. */
 internal class Page(private val harness: Harness, val webView: WebView) {
-    private var document = ""
+    /** Which document the last [awaitDocument] found. */
+    var id = ""
+        private set
     private var runs = 0
 
     /** Waits until a document other than the last one has loaded. */
     fun awaitDocument(): Page {
-        document = poll("new document") {
-            val id = read("document.readyState === 'complete' ? (window.__t40?.id ?? null) : null")
-            (id as? String)?.takeIf { it != document }
+        id = poll("new document") {
+            val shown = read("document.readyState === 'complete' ? (window.__t40?.id ?? null) : null")
+            (shown as? String)?.takeIf { it != id }
         }
         return this
     }
@@ -223,6 +234,6 @@ internal class Relay(private val channel: GuestChannel) : PortalBridge {
     companion object {
         /** As in GuestChannel.kt, which keeps them private. */
         const val CHANNEL = "__moonpoolAndroidGuest"
-        const val STARTED = "moonpool:document-started"
+        const val STARTED = "moonpool:document-started:"
     }
 }
