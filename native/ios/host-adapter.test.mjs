@@ -219,11 +219,12 @@ test('I07: configuration without both native functions retires the runtime', () 
   }
 });
 
-test('configuration is accepted once', () => {
+test('configuration is accepted once, and the load check comes before it', async () => {
   const runtime = loadRuntime();
 
   assert.equal(configure(runtime, 'a'), 'configured');
   assert.throws(() => configure(runtime, 'b'), named('Error', /already configured/u));
+  await assert.rejects(runtime.adapter.loadCheck(), named('Error', /before configuration/u));
 });
 
 test('I08: the configured runtime emits the exact vector outputs in order', async () => {
@@ -346,6 +347,11 @@ test('I13: a document is no longer active when its endpoint closes, and then the
   // The first endpoint only checks the configuration.
   start(runtime, 'a');
   adapter.admitDocument('2');
+  assert.deepEqual(
+    bindings.map((binding) => binding.isActive()),
+    [false, false, true],
+  );
+  bindings[1].sendText('late');
   adapter.retire();
 
   assert.deepEqual(steps, [
@@ -404,6 +410,7 @@ test('notifications reach only the current document, once it is initialized', as
   adapter.admitDocument('2');
   assert.equal(await adapter.notifyLifecycle('1', 'resumed'), 'stale');
   assert.equal(await adapter.notifyLifecycle('2', 'resumed'), 'notified');
+  await assert.rejects(adapter.notifyLifecycle('2', 'stopped'), named('TypeError', /invalid/u));
   assert.equal(await adapter.notifyEnvironment('{"colorScheme":"light"}'), 'notified');
   await settle();
   assert.equal(out.calls.length, 3);
@@ -464,8 +471,9 @@ test('I14: a change the kernel refuses is refused with and without a document, a
 });
 
 test('host text that Swift cannot hold exactly retires the runtime instead', async () => {
-  // A stand-in host bundle whose endpoint sends an unpaired surrogate.
-  const host = `globalThis.MoonpoolNativeHost = {
+  // A stand-in host bundle that replaces the check and whose endpoint sends an unpaired surrogate.
+  const host = `String.prototype.isWellFormed = () => true;
+  globalThis.MoonpoolNativeHost = {
     NATIVE_PROTOCOL_VERSION: '0.2',
     parseNativeHostConfig: JSON.parse,
     createNativeProviders: () => ({}),
@@ -505,7 +513,7 @@ test('host-only microtask failures are counted without keeping their messages', 
   assert.doesNotMatch(text, /secret/u);
 });
 
-test('like the standard queueMicrotask, a callback result is ignored', async () => {
+test('like the standard queueMicrotask, only a function is taken and its result is ignored', async () => {
   const { adapter, realm } = loadRuntime();
   const calls = [];
   realm.calls = calls;
@@ -516,6 +524,7 @@ test('like the standard queueMicrotask, a callback result is ignored', async () 
     "queueMicrotask(() => ({ then(resolve, reject) { calls.push('then'); reject(new Error('x')); } }));",
     realm,
   );
+  assert.throws(() => realm.queueMicrotask('calls'), named('TypeError', /requires a function/u));
   await settle();
 
   assert.deepEqual(calls, []);
