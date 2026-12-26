@@ -66,6 +66,32 @@ private final class CountingHandler: PortalSchemeHandler {
     }
 }
 
+/// The gate's real questions, the last of which waits until the test lets it go.
+@MainActor
+private final class HeldCookies: StoreCookies {
+    private let real: any StoreCookies
+    private var held: CheckedContinuation<Void, Never>?
+    var isHolding: Bool { held != nil }
+
+    init(_ real: any StoreCookies) { self.real = real }
+
+    func markProcess() async { await real.markProcess() }
+    func deny() async { await real.deny() }
+    func isDenied() async -> Bool { await real.isDenied() }
+    func hasRecords() async -> Bool { await real.hasRecords() }
+    func hasCookies() async -> Bool { await real.hasCookies() }
+
+    func isSameProcess() async -> Bool {
+        await withCheckedContinuation { held = $0 }
+        return await real.isSameProcess()
+    }
+
+    func release() {
+        held?.resume()
+        held = nil
+    }
+}
+
 /// T47: WebKit's processes end or hang under a Portal, and Portals that nobody sees.
 @MainActor
 final class ProcessScenarios: PortalScenarios {
@@ -160,11 +186,13 @@ final class ProcessScenarios: PortalScenarios {
 
     /// Opens `app` and shows it. `whenTold` is what the host does when it hears of the Portal's end.
     private func opened(
-        _ app: String = appA, host: WatchedHost? = nil, holdsFirst: Bool = false, whenTold: @escaping () -> Void = {}
+        _ app: String = appA, host: WatchedHost? = nil, holdsFirst: Bool = false,
+        cookies: @escaping (any StoreCookies) -> any StoreCookies = { $0 }, links: ExternalLinks? = nil,
+        onCloseRequested: CloseRequestHandler? = nil, whenTold: @escaping () -> Void = {}
     ) async throws -> Living {
         let host = host ?? WatchedHost()
         let told = Told()
-        let web = PortalWeb(registry: registry, onRetire: { portal, refusal in
+        let web = PortalWeb(registry: registry, cookies: cookies, links: links, onRetire: { portal, refusal in
             defer { whenTold() }
             guard let living = told.living else { return }
             let seen: Section = ["refusal": "\(refusal)", "same": portal === living.bridged.portal, "calls": living.host.calls.count]
@@ -177,7 +205,8 @@ final class ProcessScenarios: PortalScenarios {
                 handler = CountingHandler(loader: loader)
                 handler.holdsFirst = holdsFirst
                 return handler
-            }
+            },
+            onCloseRequested: onCloseRequested
         )
         stage.add(bridged.portal)
         return Living(bridged, host, handler, told)
@@ -198,9 +227,13 @@ final class ProcessScenarios: PortalScenarios {
         stage.add(hostPage)
         hostPage.loadHTMLString("<!doctype html><title>Host</title>", baseURL: nil)
         var next: Task<Living, any Error>?
-        let kept = WatchedHost()
-        // The host opens the app again while it is told.
-        let first = try await living(host: kept, whenTold: { next = Task { try await self.living(host: kept) } })
+        let kept = WatchedHost(), meanwhile = WKWebView(frame: .zero)
+        // The host begins to open the app again while it is told, and shows a page of its own right there.
+        let first = try await living(host: kept, whenTold: {
+            next = Task { try await self.living(host: kept) }
+            self.stage.add(meanwhile)
+            meanwhile.loadHTMLString("<!doctype html><title>Meanwhile</title>", baseURL: nil)
+        })
         let second = try await living(), other = try await living(appB)
         var result: Section = [:]
         result["processes"] = Set([first, second, other].compactMap { $0.handler.webView?.process } + [hostPage.process]).count
@@ -213,7 +246,8 @@ final class ProcessScenarios: PortalScenarios {
         _ = try await other.connect()
         let pending = try await second.hold()
         _ = try await first.hold()
-        // The host may start some of these calls before the process ends, and none after the end of the Portal.
+        // The host starts some of these calls before the process ends, and none after the end of the Portal.
+        kept.takeTime()
         // Of the requests some are being answered and others wait for their turn.
         first.handler.atRequest = (100, { [weak webView = first.handler.webView] in webView?.endProcess() })
         try await first.page.begin("""
@@ -225,6 +259,7 @@ final class ProcessScenarios: PortalScenarios {
         try await first.ended()
         try await settle()
         let calls = kept.calls.count, channel = first.bridged.observations().channel
+        result["delivered"] = channel[.delivered] ?? 0
         kept.release()
         second.host.release()
         // Nothing opens an ended Portal, and it tells its host nothing more.
@@ -240,7 +275,9 @@ final class ProcessScenarios: PortalScenarios {
         result["answer"] = try await wait(for: "the answer") { try await second.page.outcome(pending) }
         result["second"] = try await second.alive()
         result["other"] = try await other.alive()
-        result["host"] = try await hostPage.evaluateJavaScript("document.title")
+        result["host"] = [
+            try await hostPage.evaluateJavaScript("document.title"), try await meanwhile.evaluateJavaScript("document.title"),
+        ]
 
         guard let again = try await next?.value else { throw ScenarioFailure(detail: "the host was not told") }
         result["next"] = [
@@ -252,17 +289,25 @@ final class ProcessScenarios: PortalScenarios {
             "newRuntime": runtime(of: again.bridged) !== runtime(of: first.bridged),
         ]
         for portal in [again, first, second, other] { portal.close() }
-        hostPage.removeFromSuperview()
+        for webView in [hostPage, meanwhile] { webView.removeFromSuperview() }
 
-        // Something else holds the WebView. WebKit must not start another process for it.
         let left = try await living()
         let webView = try left.page.webView
         webView.endProcess()
         try await left.ended()
-        for _ in 0..<3 { try await settle() }
-        result["held"] = ["process": webView.process > 0, "url": webView.url?.absoluteString ?? "none", "shown": webView.window != nil]
+        result["held"] = try await held(webView)
         left.close()
         return result
+    }
+
+    /// What becomes of a WebView whose Portal and process have ended, and which something else holds and even
+    /// shows. WebKit would load a page again only once it is shown.
+    private func held(_ webView: WKWebView) async throws -> Section {
+        let wasShown = webView.window != nil
+        stage.add(webView)
+        for _ in 0..<3 { try await settle() }
+        defer { webView.removeFromSuperview() }
+        return ["process": webView.process > 0, "url": webView.url?.absoluteString ?? "none", "shown": wasShown]
     }
 
     /// IQ04: a process that ends before the first document, and under a Portal without a bridge.
@@ -278,14 +323,17 @@ final class ProcessScenarios: PortalScenarios {
         ]) { $1 }]
         starting.close()
 
-        var told: [String] = []
-        let bare = try await PortalWeb(registry: registry, onRetire: { told.append("\($1)") }).open(registration(appA))
+        var told: [Section] = []
+        let bare = try await PortalWeb(registry: registry, onRetire: { portal, refusal in
+            told.append(["refusal": "\(refusal)", "active": portal.isActive, "shown": portal.subviews.count])
+        }).open(registration(appA))
+        weak let webView = bare.webView
         stage.add(bare)
-        _ = try await wait(for: "the page") { bare.webView.isLoading ? nil : true }
-        bare.webView.endProcess()
+        _ = try await wait(for: "the page") { webView?.isLoading == true ? nil : true }
+        webView?.endProcess()
         _ = try await wait(for: "the end of the Portal") { bare.isActive ? nil : true }
         try await settle()
-        result["bare"] = ["told": told, "shown": bare.subviews.count]
+        result["bare"] = ["told": told, "shown": bare.subviews.count, "webView": webView != nil]
         bare.removeFromSuperview()
 
         let next = try await living()
@@ -300,10 +348,20 @@ final class ProcessScenarios: PortalScenarios {
 
         // The process is gone, and WebKit has not said so yet.
         let closed = try await living()
-        try closed.page.webView.endProcess()
+        let hadOne = try closed.page.webView.endProcess()
         closed.close()
         try await settle()
-        result["closed first"] = closed.report()
+        result["closed first"] = closed.report().merging(["hadProcess": hadOne]) { $1 }
+
+        // The process ends once the Portal has closed. Only the test still has the WebView.
+        let earlier = try await living()
+        let kept = try earlier.page.webView
+        earlier.close()
+        try await settle()
+        let hadAnother = kept.endProcess()
+        result["closed before"] = earlier.state().merging([
+            "told": earlier.report()["told"]!, "hadProcess": hadAnother, "held": try await held(kept),
+        ]) { $1 }
 
         // The host has let go of the Portal, and only the test still has the WebView when its process ends.
         var isTold = false
@@ -315,10 +373,7 @@ final class ProcessScenarios: PortalScenarios {
         _ = try await wait(for: "the release of the Portal") { portal == nil && webView.window == nil ? true : nil }
         try await settle()
         let hadProcess = webView.endProcess()
-        try await settle()
-        result["released"] = [
-            "told": isTold, "hadProcess": hadProcess, "process": webView.process > 0, "runtime": ended.phase.rawValue,
-        ]
+        result["released"] = ["hadProcess": hadProcess, "held": try await held(webView), "told": isTold, "runtime": ended.phase.rawValue]
 
         // The host closes everything of the app while it is told.
         var all: [Living] = []
@@ -438,9 +493,104 @@ final class ProcessScenarios: PortalScenarios {
         return result
     }
 
+    /// IQ10: the process ends while the host still owes something: the answer about a link, the end that the page has
+    /// asked for, or a second Portal of the app. None of it reaches the Portal that the host opens then.
+    func owed() async throws -> Section {
+        var answer: CheckedContinuation<Bool, Never>?
+        var links = 0
+        let linked = try await opened(links: { _, _ in
+            links += 1
+            return await withCheckedContinuation { answer = $0 }
+        })
+        try await linked.page.next()
+        _ = try await linked.page.read("""
+            (document.body.innerHTML = '<a href="https://other.example/" style="position: fixed; inset: 0">Away</a>', null)
+            """)
+        _ = try await wait(for: "the link", every: .milliseconds(300)) {
+            if answer == nil { Finger.tap(try linked.page.webView) }
+            return answer == nil ? nil : true
+        }
+        try linked.page.webView.endProcess()
+        try await linked.ended()
+        var next = try await living()
+        answer?.resume(returning: false)
+        try await settle()
+        var result: Section = ["link": ["asked": links, "report": linked.report(), "next": try await next.alive()] as Section]
+        for living in [linked, next] { living.close() }
+
+        // The page is too busy to take the answers, so the host has not heard of the request yet.
+        var requests = 0
+        let leaving = try await opened(onCloseRequested: { _, _ in requests += 1 })
+        try await leaving.page.next()
+        _ = try await leaving.connect()
+        try await leaving.page.begin("""
+            window.moonpool.connect().then((client) => { client.call('portal.ping'); client.call('portal.close'); while (true) {} });
+            """)
+        _ = try await wait(for: "the request to close") { leaving.bridged.observations().runtime.closeRequests == 1 ? true : nil }
+        leaving.handler.webView?.endProcess()
+        try await leaving.ended()
+        next = try await opened(onCloseRequested: { _, _ in requests += 1 })
+        try await next.page.next()
+        // The library would tell the host after a second at the most.
+        try await Task.sleep(for: .seconds(1.2))
+        result["close"] = [
+            "heard": requests, "late": leaving.bridged.observations().lateCloseRequests, "report": leaving.report(),
+            "next": try await next.alive(),
+        ] as Section
+        for living in [leaving, next] { living.close() }
+
+        // The gate has asked all but its last question for another Portal of the app.
+        let shown = try await living()
+        var cookies: HeldCookies?
+        let opening = Task {
+            try await self.opened(cookies: { real in
+                let held = HeldCookies(real)
+                cookies = held
+                return held
+            })
+        }
+        _ = try await wait(for: "the last question") { cookies?.isHolding == true ? true : nil }
+        try shown.page.webView.endProcess()
+        try await shown.ended()
+        cookies?.release()
+        next = try await opening.value
+        try await next.page.next()
+        result["opening"] = ["report": shown.report(), "next": try await next.alive()] as Section
+        for living in [shown, next] { living.close() }
+        return result
+    }
+
+    /// IQ11: WebKit's GPU process, which draws for all pages of the host app, ends three times within half a minute.
+    /// WebKit then ends the processes of all pages, whichever page was to blame.
+    func graphics() async throws -> Section {
+        let first = try await living(), other = try await living(appB)
+        var rounds: [Section] = []
+        for _ in 0..<3 {
+            // The page needs the process, and so starts another one.
+            let paints = try await first.page.read("Boolean(document.createElement('canvas').getContext('webgl'))")
+            let process = try first.page.webView
+            let id: Int32 = try await wait(for: "the GPU process") {
+                let id = processID("_gpuProcessIdentifier", of: process)
+                return id > 0 ? id : nil
+            }
+            rounds.append(["paints": paints, "active": [first.isActive, other.isActive], "ended": end(id)])
+            try await settle()
+        }
+        for living in [first, other] { try await living.ended() }
+        try await settle()
+        var result: Section = ["rounds": rounds, "first": first.report(), "other": other.report()]
+        let next = try await living(), nextOther = try await living(appB)
+        result["next"] = [
+            "first": try await next.alive(), "other": try await nextOther.alive(),
+            "paints": try await next.page.read("Boolean(document.createElement('canvas').getContext('webgl'))"),
+        ] as Section
+        for living in [first, other, next, nextOther] { living.close() }
+        return result
+    }
+
     /// Asks the run script to open another app, or this one again. An app cannot do that by itself.
     private func go(_ way: String, _ state: UIApplication.State) async throws {
-        try Data().write(to: .documentsDirectory.appending(path: "t47-\(way)"))
+        try Data().write(to: .documentsDirectory.appending(path: "t47-\(way)"), options: .atomic)
         _ = try await wait(for: "the app to \(way)", seconds: 15) { UIApplication.shared.applicationState == state ? true : nil }
         try await settle()
     }
@@ -470,6 +620,36 @@ final class ProcessScenarios: PortalScenarios {
         result["back"] = try await portal.alive()
         result["next"] = try await next.alive()
         result["nextShown"] = try await next.page.read("document.visibilityState")
+        for living in [portal, lost, next] { living.close() }
+        return result
+    }
+
+    /// IQ08: the system suspends the host app in the background, and then ends the process of a page.
+    func suspended() async throws -> Section {
+        let portal = try await living(), lost = try await living(appB)
+        for living in [portal, lost] { _ = try await living.connect() }
+        let watch = Task {
+            var last = ContinuousClock.now, longest = Duration.zero
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(50))
+                longest = max(longest, last.duration(to: .now))
+                last = .now
+            }
+            return longest / .seconds(1)
+        }
+        // The run script ends this process while the app is suspended, and then opens the app again.
+        let process = try lost.page.webView.process
+        try Data("\(process)".utf8).write(to: .documentsDirectory.appending(path: "t47-suspend"), options: .atomic)
+        for state in [UIApplication.State.background, .active] {
+            _ = try await wait(for: "the app to go and return", seconds: 40) { UIApplication.shared.applicationState == state ? true : nil }
+        }
+        try await lost.ended()
+        try await settle()
+        watch.cancel()
+        var result: Section = ["secondsWithoutRunning": await watch.value, "lost": lost.report()]
+        let next = try await living(appB)
+        result["portal"] = try await portal.alive()
+        result["next"] = try await next.alive()
         for living in [portal, lost, next] { living.close() }
         return result
     }

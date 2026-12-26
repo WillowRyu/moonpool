@@ -29,6 +29,7 @@ final class WatchedHost: ProfileProvider, StorageProvider {
         var calls: [ProviderCall] = []
         var queues: Set<String> = []
         var isHolding = false
+        var takesTime = false
         var waiting: [AsyncStream<Never>.Continuation] = []
     }
 
@@ -70,6 +71,7 @@ final class WatchedHost: ProfileProvider, StorageProvider {
         _ call: ProviderCall, _ work: @escaping @Sendable () -> Task<Value, any Error>
     ) -> Task<Value, any Error> {
         let queue = String(cString: __dispatch_queue_get_label(nil))
+        if state.withLock({ $0.takesTime }) { Thread.sleep(forTimeInterval: 0.005) }
         let gate = state.withLock { state -> AsyncStream<Never>? in
             state.calls.append(call)
             state.queues.insert(queue)
@@ -92,6 +94,9 @@ final class WatchedHost: ProfileProvider, StorageProvider {
     }
 
     func hold() { state.withLock { $0.isHolding = true } }
+
+    /// From now on every call keeps the runtime's queue for 5 ms, so that later ones have to wait.
+    func takeTime() { state.withLock { $0.takesTime = true } }
 
     /// Lets the last call that waits do its work. False if none waits.
     @discardableResult

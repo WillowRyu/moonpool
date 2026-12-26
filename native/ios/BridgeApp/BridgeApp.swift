@@ -97,7 +97,8 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
         let processes = ProcessScenarios(stage: stage, engine: engine)
         return [
             ("lost", processes.lost), ("moments", processes.moments), ("closing", processes.closing), ("hung", processes.hung),
-            ("hidden", processes.hidden), ("network", processes.network), ("background", processes.background),
+            ("hidden", processes.hidden), ("network", processes.network), ("owed", processes.owed), ("graphics", processes.graphics),
+            ("background", processes.background), ("suspended", processes.suspended),
         ]
     }
     let channel = ChannelScenarios(stage: stage, startScript: script)

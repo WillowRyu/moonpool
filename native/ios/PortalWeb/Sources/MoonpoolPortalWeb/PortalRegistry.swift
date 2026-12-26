@@ -35,7 +35,7 @@ public enum Refusal: Error {
     case navigationForbidden
 
     /// The process that ran the Portal's page has ended, and the page is gone with everything it
-    /// had not stored. The app can be opened again at once.
+    /// had not stored. The app can be opened again at once, and can do this whenever it likes.
     case rendererGone
 
     /// The app's store exists, but no record says how it came to be.
