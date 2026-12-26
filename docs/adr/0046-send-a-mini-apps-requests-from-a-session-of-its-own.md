@@ -65,7 +65,7 @@ unless they are told otherwise.
   still change cookies and keeps its place among the six until it ends. A reset frees no
   place either, so a mini app cannot get around the six by resetting.
 - Cookies are in memory. A mini app's user is signed out when the host process ends.
-  T48 decides on disk, and on how a session recovers after a failed clear.
+  T48 decides on disk, and on how a session recovers after a failed clear (ADR 0054).
 - A service that wants a client certificate, HTTP/2 or a SOCKS proxy cannot be used.
 - A guest may send `Accept-Encoding`, which §6.5 does not refuse. A coding other than
   gzip then fails as `network`.
