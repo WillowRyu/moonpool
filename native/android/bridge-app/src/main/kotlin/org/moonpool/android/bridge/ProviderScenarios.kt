@@ -41,6 +41,10 @@ internal class WatchedHost(user: Profile = Profile("Mina"), val memory: MemorySt
     @Volatile
     var holding = false
 
+    /** Set by a test whose provider breaks the rules: it keeps its caller waiting until this is open. */
+    @Volatile
+    var gate: CountDownLatch? = null
+
     val profile = object : ProfileProvider {
         override fun get() = watch("profile.get") { SampleProfile(user).get() }
     }
@@ -62,6 +66,7 @@ internal class WatchedHost(user: Profile = Profile("Mina"), val memory: MemorySt
         val later = CompletableFuture<T>()
         waiting += { work().thenAccept(later::complete) }
         calls += call.asList()
+        gate?.await(2, TimeUnit.MINUTES)
         return later
     }
 

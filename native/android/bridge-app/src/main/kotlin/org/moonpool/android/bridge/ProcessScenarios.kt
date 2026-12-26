@@ -1,11 +1,14 @@
 package org.moonpool.android.bridge
 
 import android.annotation.SuppressLint
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewCompat
 import java.io.IOException
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,6 +20,7 @@ import org.moonpool.android.guest.Preparation
 import org.moonpool.android.host.LifecycleState
 import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.MoonpoolHostEngine.Connection
+import org.moonpool.android.host.PortalHostListener
 import org.moonpool.android.host.PortalHostRuntime
 import org.moonpool.android.portal.Inspection
 import org.moonpool.android.portal.Portal
@@ -24,6 +28,7 @@ import org.moonpool.android.portal.PortalBridge
 import org.moonpool.android.portal.PortalOpening
 import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
+import org.moonpool.android.portal.PortalWebViewClient
 import org.moonpool.android.portal.Refusal
 
 /**
@@ -97,7 +102,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
     private fun endProcess(webView: WebView) =
         harness.onUi { checkNotNull(WebViewCompat.getWebViewRenderProcess(webView)).terminate() }
 
-    /** L02, L03: the process of one app's pages ends under two Portals with work under way. */
+    /** Q02, Q03: the process of one app's pages ends under two Portals with work under way. */
     fun renderer(): JSONObject {
         val result = JSONObject()
         val shown = harness.onUi {
@@ -109,10 +114,14 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
                 it.loadData("<!doctype html><title>Host</title>", "text/html", "utf-8")
             }
         }
+        val prepared = ready(A)
+        var atOnce: Opened? = null
         var next: Answers? = null
         lateinit var first: Living
         first = Living(whenTold = {
-            // The host opens the app again before the library has finished with the lost ones.
+            // The host opens the app again before the library has finished with the lost ones: a Portal that it
+            // has prepared already, and another one.
+            atOnce = openHere(prepared)
             next = Answers().also { answers ->
                 first.library.prepare(registration(A), HOST, first.host.providers) { answers.outcomes += it }
             }
@@ -156,30 +165,46 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
             .put("kept", page.run("return (await window.moonpool.connect()).call('storage.get', { key: 'kept' })"))
             .put("keptByPage", page.read("localStorage.getItem('kept')"))
             .put("newRuntime", runtimeOf(again.bridged) !== runtimeOf(first.bridged)))
+            .put("atOnce", atOnce!!.page.awaitDocument().run("return (await window.moonpool.connect()).initialize()"))
         again.close()
+        atOnce.close()
         other.close()
         harness.onUi { shown.destroy() }
         return result
     }
 
-    /** L04: a process that ends under a WebView whose Portal is just starting, and under one that got no Portal. */
+    /** Q04: a process that ends under a WebView whose Portal is just starting, and under one that got no Portal. */
     fun moments(): JSONObject {
         val result = JSONObject()
         val told = JSONArray()
         val library = BridgedPortals(context, engine, PortalWeb(PortalRegistry(store)) { _, refusal -> told.put(refusal.name) })
 
-        // As soon as there is a process, which can be before the page has started.
+        // Before the first document: its answer waits until the process has ended.
         val starting = ready(registration(A), portals = library)
         val webView = harness.onUi { TrackedWebView(context) }
+        val asked = CountDownLatch(1)
+        val gate = CountDownLatch(1)
         harness.onUi {
             harness.attach(webView)
-            check(starting.open(webView) is PortalOpening.Opened) { "not opened" }
+            val opening = starting.open(webView) { loader ->
+                object : PortalWebViewClient(loader) {
+                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                        asked.countDown()
+                        gate.await(30, TimeUnit.SECONDS)
+                        return super.shouldInterceptRequest(view, request)
+                    }
+                }
+            }
+            check(opening is PortalOpening.Opened) { "not opened" }
         }
+        check(asked.await(30, TimeUnit.SECONDS)) { "the page was not asked for" }
         poll("a process to end") { true.takeIf { endProcess(webView) } }
         poll("the end of the Portal") { harness.onUi { true.takeIf { !starting.portal!!.isActive } } }
+        gate.countDown()
         settle()
         result.put("starting", JSONObject().put("told", JSONArray("$told")).put("destroyed", webView.destroyed)
-            .put("phase", harness.onUi { starting.observations().phase.name }))
+            .put("phase", harness.onUi { starting.observations().phase.name })
+            .put("documents", harness.onUi { starting.observations().channel[GuestChannel.Outcome.ADMITTED] ?: 0 }))
 
         // Two views that are bound to the store and got no Portal: one because its bridge failed, one because
         // the store was refused. The host still has both when the process ends that runs the app's pages.
@@ -204,7 +229,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
         return result
     }
 
-    /** L05: every step of the end that runs code of others throws, also with a checked exception. */
+    /** Q05: every step of the end that runs code of others throws, also with a checked exception. */
     fun failing(): JSONObject {
         val told = JSONArray()
         val web = PortalWeb(PortalRegistry(store)) { _, refusal ->
@@ -219,15 +244,35 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
         val opened = harness.onUi {
             views.zip(hosts) { view, host ->
                 harness.attach(view)
-                (web.open(view, app, GuestChannel(host, script), ::LocalClient) as PortalOpening.Opened).portal
+                val channel = GuestChannel(host, script)
+                val bridge = object : PortalBridge by channel {
+                    override fun retire() {
+                        channel.retire()
+                        throw IOException("a bridge of the host")
+                    }
+                }
+                (web.open(view, app, bridge, ::LocalClient) as PortalOpening.Opened).portal
             }
         }
         poll("both documents") { harness.onUi { true.takeIf { hosts.all { it.calls.isNotEmpty() } } } }
+        val ended = CompletableFuture<String>()
+        engine.createPortalRuntime(object : PortalHostListener {
+            override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) = throw IOException("a listener of the runtime")
+
+            override fun onConfigured(runtime: PortalHostRuntime) = Unit
+
+            override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String) = Unit
+
+            override fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause) {
+                ended.complete(cause.name)
+                throw IOException("a listener of the runtime")
+            }
+        })
         endProcess(views[0])
         poll("both ends") { harness.onUi { true.takeIf { told.length() == 2 } } }
         settle()
         return harness.onUi {
-            JSONObject().put("told", told).put("portals", JSONArray(opened.indices.map {
+            JSONObject().put("told", told).put("runtime", ended.get(30, TimeUnit.SECONDS)).put("portals", JSONArray(opened.indices.map {
                 JSONObject().put("active", opened[it].isActive).put("retiredBy", opened[it].retiredBy?.name ?: JSONObject.NULL)
                     .put("attached", views[it].parent != null).put("destroyed", views[it].destroyed)
                     .put("calls", JSONArray(hosts[it].calls))
@@ -235,7 +280,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
         }
     }
 
-    /** L06: a page that never comes back. Its Portal closes, and the app opens again. */
+    /** Q06: a page that never comes back. Its Portal closes, and the app opens again. */
     fun hung(): JSONObject {
         val result = JSONObject()
         val other = Living(B)
@@ -258,7 +303,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
         return result
     }
 
-    /** L07: the host hides one Portal and shows it again. */
+    /** Q07: the host hides one Portal and shows it again. */
     fun hidden(): JSONObject {
         val portal = Living()
         val neighbour = Living()
@@ -287,7 +332,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
         return result
     }
 
-    /** L08: the user leaves the host app and comes back. Meanwhile the process of one app ends. */
+    /** Q08: the user leaves the host app and comes back. Meanwhile the process of one app ends. */
     fun background(): JSONObject {
         val portal = Living()
         val lost = Living(B)
@@ -324,7 +369,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
         isolate.javaClass.getDeclaredMethod("maybeSetIsolateDead", information).apply { isAccessible = true }.invoke(isolate, info)
     }
 
-    /** L09: the engine ends one isolate and no other. */
+    /** Q09: the engine ends one isolate and no other. */
     fun isolate(): JSONObject {
         val lost = Living()
         val other = Living(B)
@@ -343,13 +388,14 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
     }
 
     /**
-     * L10: the engine's process ends three times, and each time the host connects a new engine: under a
-     * Portal with work under way, an idle one and a prepared one; because the only runtime uses too much
-     * memory, which it can learn from the engine or first from a failed evaluation; and while nobody uses it.
+     * Q10: the engine's process ends, and each time the host connects a new engine: under a Portal with a
+     * call under way and a prepared one, while the provider of an older Portal keeps its runtime waiting;
+     * because one runtime used too much memory, which it can learn from the engine or first from a failed
+     * evaluation; while the last Portal is closing; and while nobody uses the engine.
      */
     fun engine(): JSONObject {
         val result = JSONObject()
-        val last = listOf("process", "memory", "evaluation", "unused").fold(engine) { current, name ->
+        val last = listOf("process", "memory", "evaluation", "closing", "unused").fold(engine) { current, name ->
             val connected = CompletableFuture<Connection>()
             var asked = false
             val connect = {
@@ -357,6 +403,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
                 asked = true
             }
             val seen = JSONObject()
+            val library = BridgedPortals(context, current, PortalWeb(PortalRegistry(store)))
             fun lost(end: (Living) -> Unit) {
                 val busy = Living(A, current, connect)
                 busy.page.run("localStorage.setItem('kept', '$name'); return (await window.moonpool.connect()).initialize()")
@@ -367,30 +414,54 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
                 settle()
                 seen.put("busy", busy.report())
             }
-            val library = BridgedPortals(context, current, PortalWeb(PortalRegistry(store)))
             when (name) {
                 "process" -> {
-                    val idle = Living(B, current, connect)
+                    val stuck = Living(B, current, connect)
+                    val gate = CountDownLatch(1)
+                    stuck.initialize()
+                    stuck.host.gate = gate
+                    stuck.hold()
                     val prepared = ready(registration(A), portals = library)
-                    lost {
-                        // A runtime that is still busy must not keep the host from its new engine.
-                        runtimeOf(idle.bridged).readState { connected.get(30, TimeUnit.SECONDS) }
-                        endEngine(current)
-                    }
-                    idle.awaitEnd()
+                    lost { endEngine(current) }
+                    connected.get(30, TimeUnit.SECONDS)
+                    gate.countDown()
+                    stuck.awaitEnd()
                     settle()
                     val late = harness.onUi { TrackedWebView(context) }
-                    seen.put("idle", idle.report()).put("prepared", harness.onUi {
+                    seen.put("other", stuck.report()).put("prepared", harness.onUi {
                         (prepared.open(late) as? PortalOpening.Refused)?.refusal?.name.also { late.destroy() }
                     } ?: JSONObject.NULL)
                 }
                 "memory" -> lost { endIsolate(it, "STATUS_MEMORY_LIMIT_EXCEEDED") }
-                "evaluation" -> lost { portal ->
-                    val failure = Class.forName("androidx.javascriptengine.MemoryLimitExceededException")
-                        .getConstructor(String::class.java).newInstance("a test")
-                    PortalHostRuntime::class.java.declaredMethods
-                        .single { it.parameterTypes.toList() == listOf(PortalHostRuntime.RetireCause::class.java, Throwable::class.java) }
-                        .invoke(runtimeOf(portal.bridged), PortalHostRuntime.RetireCause.INBOUND_FAILED, failure)
+                "evaluation" -> {
+                    val other = Living(B, current, connect)
+                    lost { portal ->
+                        val failure = Class.forName("androidx.javascriptengine.MemoryLimitExceededException")
+                            .getConstructor(String::class.java).newInstance("a test")
+                        PortalHostRuntime::class.java.declaredMethods.single {
+                            it.parameterTypes.toList() == listOf(PortalHostRuntime.RetireCause::class.java, Throwable::class.java)
+                        }.invoke(runtimeOf(portal.bridged), PortalHostRuntime.RetireCause.INBOUND_FAILED, failure)
+                    }
+                    other.awaitEnd()
+                    settle()
+                    seen.put("other", other.report())
+                }
+                "closing" -> {
+                    // The runtime closes first, and hears only then that its isolate has ended.
+                    val closing = Living(A, current, connect)
+                    val held = CountDownLatch(1)
+                    val gate = CountDownLatch(1)
+                    closing.page.run("localStorage.setItem('kept', '$name')")
+                    runtimeOf(closing.bridged).readState {
+                        held.countDown()
+                        gate.await(30, TimeUnit.SECONDS)
+                    }
+                    check(held.await(30, TimeUnit.SECONDS)) { "the runtime is not held" }
+                    closing.close()
+                    endEngine(current)
+                    gate.countDown()
+                    check(runtimeOf(closing.bridged).awaitTermination(30, TimeUnit.SECONDS)) { "the runtime has not stopped" }
+                    seen.put("closing", closing.report())
                 }
                 else -> {
                     endEngine(current)
@@ -402,7 +473,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
             harness.onUi(connect)
             val closed = CompletableFuture<Boolean>()
             current.close { closed.complete(true) }
-            seen.put("closed", closed.get(30, TimeUnit.SECONDS))
+            seen.put("closed", runCatching { closed.get(5, TimeUnit.SECONDS) }.getOrDefault(false))
 
             val connection = connected.get(30, TimeUnit.SECONDS)
             val next = checkNotNull(connection as? Connection.Connected) { "$name: $connection" }.engine

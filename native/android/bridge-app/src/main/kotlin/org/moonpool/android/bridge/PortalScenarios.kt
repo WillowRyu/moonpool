@@ -129,7 +129,14 @@ internal abstract class PortalScenarios(
         bridged: BridgedPortal,
         hooked: Boolean = true,
         client: (PackageLoader) -> PortalWebViewClient = ::LocalClient,
-    ): Opened = harness.onUi {
+    ): Opened = harness.onUi { openHere(bridged, hooked, client) }
+
+    /** UI thread: as [open]. */
+    protected fun openHere(
+        bridged: BridgedPortal,
+        hooked: Boolean = true,
+        client: (PackageLoader) -> PortalWebViewClient = ::LocalClient,
+    ): Opened {
         val webView = TrackedWebView(context)
         harness.attach(webView)
         val opening = bridged.open(webView) { loader ->
@@ -141,7 +148,7 @@ internal abstract class PortalScenarios(
             }
         }
         check(opening is PortalOpening.Opened) { "refused: ${(opening as PortalOpening.Refused).refusal}" }
-        Opened(bridged, webView)
+        return Opened(bridged, webView)
     }
 
     /** Opens [app] and waits for its first document's generation. */

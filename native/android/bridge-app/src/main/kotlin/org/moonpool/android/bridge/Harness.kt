@@ -10,6 +10,7 @@ import androidx.webkit.ProfileStore
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -198,10 +199,10 @@ internal class RecordingHost : GuestHost {
         texts += text
     }
 
-    /** Always fails, so every scenario shows that the channel finishes its own end all the same. */
+    /** Always fails, with a checked exception, so every scenario shows that the channel finishes its own end all the same. */
     override fun retire() {
         calls += "retire"
-        throw IllegalStateException("host failure after recording")
+        throw IOException("host failure after recording")
     }
 }
 
