@@ -258,8 +258,10 @@ def timeout(report, label):
 def first_request(report, label):
     section = report['firstRequest']
     require(section['closed'] == 0, label + ' P12 no request is sent for a Portal that closed while the list was read')
-    # The control. The socket closes each connection, and the client may try once more.
-    require(section['open']['connections'] in (1, 2)
+    require(section['clientReady'] == [True, True],
+            label + ' P12 each request asks for its document once, when nothing slow is left to do before it is sent')
+    # The control. A late connection of the closed Portal would be a second one here.
+    require(section['open']['connections'] == 1
             and section['open']['outcome'] == {'value': {'name': 'MoonpoolError', 'code': -32007, 'message': 'Host unavailable',
                                                          'data': {'reason': 'network'}}},
             label + ' P12 the next Portal sends its request')

@@ -443,6 +443,7 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     /** The provider of this Portal's one call keeps silent while the other scenarios run. */
     private val silent = WatchedHost()
     private lateinit var waiting: Opened
+
     /**
      * P12: the first request in a process waits until the list of public suffixes has been read. Here that takes
      * until the Portal has closed. The service is a socket of this app that only counts who connects.
@@ -450,13 +451,18 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     fun firstRequest(): JSONObject {
         val reading = CountDownLatch(1)
         val closed = CountDownLatch(1)
+        // One request at a time asks, from the one thread that sends it.
+        val ready = JSONArray()
         val sessions = NativeSessions(lazy {
             reading.countDown()
             check(closed.await(30, TimeUnit.SECONDS)) { "the Portal has not closed" }
             PublicSuffixList.of(context.assets.open(PublicSuffixList.ASSET).use { it.readBytes() })
         })
         val serving = BridgedPortals(context, engine, web, service = { _, app ->
-            HostService(NativeServices(sessions.of(app.identity.id), ServiceOrigins.of(app.services)!!)::start)
+            val services = NativeServices(sessions.of(app.identity.id), ServiceOrigins.of(app.services)!!)
+            HostService { method, params, isCurrent ->
+                services.start(method, params) { isCurrent().also { ready.put(clientIsReady()) } }
+            }
         })
         return ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { service ->
             service.soTimeout = 1000
@@ -475,8 +481,13 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             val outcome = poll("the end of the request") { second.page.outcome(answer) }
             second.close()
             JSONObject().put("closed", unasked).put("open", JSONObject().put("connections", asked).put("outcome", outcome))
+                .put("clientReady", ready)
         }
     }
+
+    /** Whether the client that all sessions share has been made. It reads the trusted certificates, which takes a while. */
+    private fun clientIsReady() = Class.forName("org.moonpool.android.http.ServiceExchange")
+        .getDeclaredField("CLIENT\$delegate").apply { isAccessible = true }.let { (it.get(null) as Lazy<*>).isInitialized() }
 
     /** How many connections come until there is none for a second. Each of them is closed at once. */
     private fun connections(service: ServerSocket): Int {
