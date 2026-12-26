@@ -19,6 +19,14 @@ says when a value is safe. [SQLite](https://www.sqlite.org/pragma.html#pragma_sy
 also survives a loss of power depends on a setting, and Android's usual one does
 [not promise it](https://developer.android.com/topic/performance/sqlite-performance-best-practices).
 
+Tried on the emulator (Android 17, SQLite 3.50.6) before this was written:
+
+- With the flush of `synchronous=FULL`, a change of 100 bytes took 0.5 ms and one of 1 MiB 7 ms in the median. The slowest took 0.4 seconds.
+- The host app was stopped eight times while it wrote without pause. No answered change was missing and none was half there.
+- With a limit for the file, a change that did not fit left the old value, and values could still be deleted. The limit of SQLite holds only for the
+  connection that sets it, and Android opens several. The first try set it on one of them, and the file grew until the device was full.
+- On a full device SQLite refused even a deletion.
+
 ## Decision
 
 - **"Stored" means stored.** `{}` for `storage.set` and `storage.delete` says that the change has been flushed to the device. It survives the
@@ -55,7 +63,8 @@ also survives a loss of power depends on a setting, and Android's usual one does
 
 ## Consequences
 
-- Each change costs one flush. T49 and T50 measure it. Mini apps should store a state and not every keystroke.
+- Each change costs one flush. T49 and T50 measure it with the library. Mini apps should store a state and not every keystroke.
+- On a device without any room, `storage.delete` can also get `storageFull`. The mini app cannot help itself then, only the user can.
 - Today every failure of a provider becomes `-32603`. T49 changes the shared adapter and both provider interfaces, so that a
   provider can say `storageFull`. Tests that store more than 1 MiB have to change (P08, IP08).
 - `localStorage` and IndexedDB still promise less. What must last belongs in `storage.*`.
