@@ -1064,14 +1064,17 @@ These are normative. A host that does not enforce all of them is not conforming.
    Under host policy, a native host MAY hand a user-activated external link
    to the system browser and keep the current document and Portal active only
    if it has definitively cancelled the in-Portal navigation before document
-   replacement and before Portal retirement.
+   replacement and before Portal retirement. A form submission that only
+   changes the address counts as an external link where the platform does not
+   tell the two apart.
 
    For other forbidden document navigation or an enforcing containment
    violation, the host MUST retire only the affected Portal, even if the
    destination was blocked. The host MUST mark that Portal inactive before
    cleaning up its bridge and WebView. Returning to the registered origin
    MUST NOT reactivate a retired Portal. A new Portal requires an explicit
-   host action.
+   host action. An attempt that the platform refuses by itself without
+   reporting it to the host loads no document, and the Portal MAY stay active.
 
    The native host MUST verify guard coverage for redirects, form submissions,
    subframes, popups, history restoration, and programmatic replacement in its
