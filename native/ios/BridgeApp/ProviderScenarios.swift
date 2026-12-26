@@ -8,7 +8,7 @@ private let appA = "com.example.provider.a"
 private let appB = "com.example.provider.b"
 
 /// One call as its provider got it.
-private struct ProviderCall: Sendable {
+struct ProviderCall: Sendable {
     let method: String
     var miniAppId: String?
     var key: StorageKey?
@@ -24,7 +24,7 @@ private struct ProviderCall: Sendable {
 
 /// The sample providers, watched: every call is written down as its provider got it.
 /// While the host holds, a call has reached its provider and its work waits.
-private final class WatchedHost: ProfileProvider, StorageProvider {
+final class WatchedHost: ProfileProvider, StorageProvider {
     private struct State: Sendable {
         var calls: [ProviderCall] = []
         var queues: Set<String> = []

@@ -33,11 +33,12 @@ class PortalScenarios {
 
     let stage: StageController
     let engine: MoonpoolHostEngine
-    private let host: HostConfiguration
+    let host: HostConfiguration
     private let records = FileRegistrationStore()
     private let stores = WebKitStores()
     private(set) var endings: [Section] = []
-    private(set) lazy var web = PortalWeb(registry: PortalRegistry(records: records, stores: stores), onRetire: { [unowned self] portal, refusal in
+    private(set) lazy var registry = PortalRegistry(records: records, stores: stores)
+    private(set) lazy var web = PortalWeb(registry: registry, onRetire: { [unowned self] portal, refusal in
         endings.append(["app": portal.identity.id, "refusal": "\(refusal)", "active": portal.isActive])
     })
     private(set) lazy var portals = BridgedPortals(engine: engine, web: web)

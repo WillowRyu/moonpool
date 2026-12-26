@@ -1,4 +1,4 @@
-"""Build the bridge app of T41 and T43 and record what it packages.
+"""Build the bridge app of T41, T43 and T45 and record what it packages.
 
 Runs `pnpm run build:native` and copies the client bundle into the
 MoonpoolGuestBridge package, the host bundle into the host runtime and the Public
@@ -32,7 +32,7 @@ LIBRARY_FILES = HOST_SCRIPTS | {
     f'{GUEST_BUNDLE}/moonpool/guest-adapter.js': TARGET / 'Resources/moonpool/guest-adapter.js',
 }
 FIXTURES = {
-    't41-hook.js': ROOT / 'BridgeApp/t41-hook.js',
+    **{name: ROOT / 'BridgeApp' / name for name in ['t41-hook.js', 't45-page.js', 't45-ways.json']},
     't36-vectors.json': VECTORS['t36-vectors.json'],
     'native-text-vectors.json': WORKSPACE / 'packages/protocol/test/fixtures/native-text-vectors.json',
     't42-vectors.json': ANDROID / 't42-vectors.json',
@@ -47,7 +47,7 @@ METADATA = ROOT / 'local-results/t41-build-metadata.json'
 def source_files():
     patterns = ['Package.swift', '*/Package.swift', 'Sources/MoonpoolHostRuntime/*.swift',
                 '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'BridgeApp/t43-services.json', 'Shared/*.swift',
-                '*t41*.py', '*t43*.*', 'build.py', 'simulator.py']
+                '*t41*.py', '*t43*.*', '*t45*.py', 'build.py', 'simulator.py']
     return [*sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()}), *SHARED_SOURCES]
 
 
@@ -62,8 +62,10 @@ def main():
     for bundle in [RESOURCE_BUNDLE, GUEST_BUNDLE, HTTP_BUNDLE]:
         shutil.copytree(archive.parent / bundle, APP / bundle)
     copy_files(FIXTURES, APP)
-    app = build_app(APP, info_plist(EXECUTABLE, BUNDLE_ID, 'Moonpool bridge', 'MoonpoolBridgeSceneDelegate'),
-                    [*ROOT.glob('BridgeApp/*.swift'), *ROOT.glob('Shared/*.swift')], archive, modules)
+    # Without this, iOS and not the library would stop a page's way to the other site of T45.
+    plist = info_plist(EXECUTABLE, BUNDLE_ID, 'Moonpool bridge', 'MoonpoolBridgeSceneDelegate') | {
+        'NSAppTransportSecurity': {'NSAllowsArbitraryLoadsInWebContent': True}}
+    app = build_app(APP, plist, [*ROOT.glob('BridgeApp/*.swift'), *ROOT.glob('Shared/*.swift')], archive, modules)
     write_metadata(METADATA, APP, EXECUTABLE, sources, {'library': library, 'app': app})
 
 
