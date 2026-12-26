@@ -112,6 +112,9 @@ final class ServiceExchange: NSObject, URLSessionDataDelegate {
     /// afterwards (SPEC section 6.5). Returns whether the request goes on.
     private func admit(_ response: URLResponse?) -> Bool {
         guard let response = response as? HTTPURLResponse else { return false }
+        // Without a valid status line, `URLSession` takes the whole answer, also a `Set-Cookie`, for the
+        // body of a 200, whose only fields are these two of its own.
+        if Set(response.allHeaderFields.keys) == ["Date", "Max-Age"] { return false }
         let isFirst = state.withLock { state in
             defer { state.hasHeader = true }
             return !state.hasHeader

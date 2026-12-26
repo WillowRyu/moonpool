@@ -412,6 +412,31 @@
         },
         {
           "in": "A1",
+          "request": "noStatus",
+          "later": true,
+          "serve": {
+            "status": 99999,
+            "headers": [["Set-Cookie", "a=secret; Path=/; Secure"]],
+            "repeat": 200,
+            "hold": "body"
+          },
+          "error": "network"
+        },
+        { "answered": "noStatus" },
+        {
+          "in": "A1",
+          "request": "fileLocation",
+          "serve": {
+            "status": 302,
+            "headers": [
+              ["Location", "file:///a"],
+              ["Set-Cookie", "a=1; Path=/; Secure"]
+            ]
+          },
+          "error": "network"
+        },
+        {
+          "in": "A1",
           "request": "after"
         }
       ]
