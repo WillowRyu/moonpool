@@ -59,10 +59,7 @@ class Portal internal constructor(
     val webView: WebView,
     val entryUrl: String,
     val loader: PackageLoader,
-    /**
-     * True if this admission's binding created the app's store. A store created
-     * by an admission the gate then refused has no Portal that reports it.
-     */
+    /** True if this process made the app's store, so it held nothing before. */
     val created: Boolean,
     private val gate: StoreGate,
     /** The listener of the [PortalWeb] that admitted this Portal. */

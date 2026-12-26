@@ -50,7 +50,7 @@ def lint_counts(module):
 
 def source_files():
     patterns = ['*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties',
-                'build_t38.py', 'run_t38.py', 'verify_t38.py', 't38_fixture.py']
+                'build_t38.py', 'run_t38.py', 'run_t38_stores.py', 'verify_t38.py', 't38_fixture.py']
     for module in MODULES:
         patterns += [f'{module}/build.gradle.kts', f'{module}/src/main/AndroidManifest.xml',
                      f'{module}/src/main/kotlin/**/*.kt', f'{module}/src/main/assets/**/*',

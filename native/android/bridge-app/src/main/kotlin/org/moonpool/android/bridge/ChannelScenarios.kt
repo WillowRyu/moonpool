@@ -48,9 +48,10 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
         val channel = GuestChannel(host, startScript)
         val relay = Relay(channel)
         val webView = harness.onUi { TrackedWebView(context) }
+        private val inspected = harness.onUi { web.inspect(context, registration(app)) as Inspection.Accepted }
+            .also { harness.prepareStore(web, it.app) }
         val opening: PortalOpening = harness.onUi {
             harness.attach(webView)
-            val inspected = web.inspect(context, registration(app)) as Inspection.Accepted
             web.open(webView, inspected.app, wrap(if (relayed) relay else channel)) { loader ->
                 WebViewCompat.addDocumentStartJavaScript(webView, hook, setOf(loader.identity.origin))
                 LocalClient(loader)

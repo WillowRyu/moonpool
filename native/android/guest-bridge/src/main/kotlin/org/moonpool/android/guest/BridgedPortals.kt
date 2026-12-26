@@ -68,9 +68,10 @@ class BridgedPortals(
     private val main = Handler(Looper.getMainLooper())
 
     /**
-     * Checks everything that needs no store and starts the Portal's host
-     * runtime, so that a guest loads only once its host is ready. The shared
-     * kernel checks the whole manifest on the way (SPEC §7). [providers] are the
+     * Checks everything that needs no store, starts the Portal's host runtime,
+     * so that a guest loads only once its host is ready, and prepares the app's
+     * store. The shared kernel checks the whole manifest before that (SPEC §7),
+     * so an app that it refuses gets no store. [providers] are the
      * capabilities this Portal's host has; the scopes of [configuration] say what
      * the mini app may use of them. Call on the UI thread. [result] runs there
      * exactly once, after this call has returned.
@@ -171,8 +172,14 @@ class BridgedPortal internal constructor(
         override fun onConfigured(runtime: PortalHostRuntime) {
             main.post {
                 this@BridgedPortal.runtime = runtime
-                answered = true
-                result(Preparation.Ready(this@BridgedPortal))
+                web.prepareStore(app) { refusal ->
+                    // Otherwise the runtime ended meanwhile, and the host has been told.
+                    if (!answered) {
+                        answered = true
+                        if (refusal != null) runtime.retire()
+                        result(refusal?.let(Preparation::Refused) ?: Preparation.Ready(this@BridgedPortal))
+                    }
+                }
             }
         }
 

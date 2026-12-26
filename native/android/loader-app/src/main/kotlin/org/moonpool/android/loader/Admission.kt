@@ -3,7 +3,6 @@ package org.moonpool.android.loader
 import android.annotation.SuppressLint
 import android.content.Context
 import android.webkit.CookieManager
-import android.webkit.ServiceWorkerClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -22,24 +21,9 @@ import org.moonpool.android.portal.Portal
 import org.moonpool.android.portal.PortalOpening
 import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
+import org.moonpool.android.portal.Refusal
 import org.moonpool.android.portal.SharedPreferencesRegistrationStore
 import org.moonpool.android.portal.WebViewProfiles
-
-/** What the scenarios need from the activity: its context, UI thread, layout and page reads. */
-internal interface Harness {
-    val context: Context
-
-    fun <T> onUi(block: () -> T): T
-
-    /** UI thread: shows [webView] in the Portal area. */
-    fun attach(webView: WebView)
-
-    /** Driver thread: waits for the page's `window.__t38` result. */
-    fun awaitPage(webView: WebView): Any
-
-    /** Driver thread: the JSON value of [script], which must return a JSON string. */
-    fun evaluate(webView: WebView, script: String): Any?
-}
 
 /**
  * T38 part 2 (L12–L18, and L25 with the HTTPS fixture): the store gate in real WebViews. Every guest admission
@@ -54,6 +38,7 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
     private val context = harness.context
     private val store = SharedPreferencesRegistrationStore(context)
     private val registry = PortalRegistry(store)
+    private val views = HostViews(harness)
 
     /** Labels of every Portal admitted in these scenarios, across sessions. UI thread. */
     private val labels = HashMap<Portal, String>()
@@ -107,8 +92,10 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
             if (failingListener) throw IllegalStateException("listener failure after recording")
         }
 
-        fun open(label: String, app: String, mode: RecordingCookies.Mode = RecordingCookies.Mode.REAL): Attempt =
-            harness.onUi {
+        fun open(label: String, app: String, mode: RecordingCookies.Mode = RecordingCookies.Mode.REAL): Attempt {
+            val prepared = harness.prepare(web, MiniAppRegistration(id(app), root(app)))
+            // Opening checks for itself, so it follows whatever the preparation said.
+            return harness.onUi {
                 this.mode = mode
                 cookies = null
                 val webView = TrackedWebView(context)
@@ -120,12 +107,14 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
                     RecordingClient(loader).also { recorder = it }
                 }
                 if (opening is PortalOpening.Opened) labels[opening.portal] = label
-                Attempt(label, webView, opening, cookies, recorder, sink)
+                Attempt(prepared, webView, opening, cookies, recorder, sink)
             }
+        }
 
         /** Describes an attempt: its page if admitted, or proof that nothing loaded if refused. */
         fun record(attempt: Attempt): JSONObject {
             val entry = JSONObject()
+                .put("prepared", attempt.prepared?.name ?: JSONObject.NULL)
                 .put("outcome", attempt.outcome)
                 .put("events", attempt.cookies?.events ?: JSONArray())
             val portal = attempt.portal
@@ -148,7 +137,7 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
     }
 
     private class Attempt(
-        val label: String,
+        val prepared: Refusal?,
         val webView: WebView,
         val opening: PortalOpening,
         val cookies: RecordingCookies?,
@@ -262,7 +251,7 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
             }
             result.put("write", harness.awaitPage(webView))
             harness.onUi {
-                dispose(webView)
+                views.dispose(webView)
                 manager(app).setAcceptCookie(false)
                 manager(app).flush()
             }
@@ -294,7 +283,7 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
         val identity = MiniAppIdentity.of(id(app))
         val result = JSONObject()
         val seeded = harness.onUi { WebViewProfiles.exists(identity.profileName) }
-        result.put("seed", if (seeded) "existing" else seed(identity))
+        result.put("seed", if (seeded) "existing" else views.seed(identity.profileName, identity.origin))
         harness.onUi {
             if (store.bindingFor(identity.id) == null) writeRecordWithoutRule(context, identity)
         }
@@ -303,83 +292,8 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
         val attempt = session.open("L1", app)
         result.put("L1", session.record(attempt))
         result.put("after", binding(app))
-        result.put("control", workerControl(identity))
+        result.put("control", views.workerControl(identity.profileName, identity.origin))
         return result
-    }
-
-    private fun seed(identity: MiniAppIdentity): Any {
-        val webView = harness.onUi {
-            ProfileStore.getInstance().getOrCreateProfile(identity.profileName)
-            val client = LegacyClient(identity.origin)
-            ProfileStore.getInstance().getProfile(identity.profileName)!!.serviceWorkerController
-                .setServiceWorkerClient(
-                    object : ServiceWorkerClient() {
-                        override fun shouldInterceptRequest(request: WebResourceRequest) = client.answer(request)
-                    },
-                )
-            WebView(context).also { view ->
-                WebViewCompat.setProfile(view, identity.profileName)
-                view.settings.javaScriptEnabled = true
-                view.settings.domStorageEnabled = true
-                view.webViewClient = client
-                harness.attach(view)
-                view.loadUrl(identity.origin + SEED_PATH)
-            }
-        }
-        val page = harness.awaitPage(webView)
-        harness.onUi { dispose(webView) }
-        return page
-    }
-
-    /**
-     * Loads the legacy entry where only the worker can supply it: the page's
-     * own requests get a 404 and the worker's are refused as network loads.
-     * A 404 for the worker's script would make Chromium drop the registration.
-     */
-    private fun workerControl(identity: MiniAppIdentity): JSONObject {
-        val sink = SinkClient()
-        val workerRequests = JSONArray()
-        val webView = harness.onUi {
-            val workers = ProfileStore.getInstance().getProfile(identity.profileName)!!.serviceWorkerController
-            workers.serviceWorkerWebSettings.blockNetworkLoads = true
-            workers.setServiceWorkerClient(
-                object : ServiceWorkerClient() {
-                    override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
-                        synchronized(workerRequests) { workerRequests.put(request.url.toString()) }
-                        return null
-                    }
-                },
-            )
-            WebView(context).also { view ->
-                WebViewCompat.setProfile(view, identity.profileName)
-                view.settings.javaScriptEnabled = true
-                view.settings.domStorageEnabled = true
-                view.webViewClient = sink
-                harness.attach(view)
-                view.loadUrl(identity.origin + "/index.html")
-            }
-        }
-        val page = harness.awaitPage(webView)
-        return harness.onUi {
-            dispose(webView)
-            JSONObject().put("page", page)
-                .put("requests", synchronized(sink.requests) { JSONArray(sink.requests.toString()) })
-                .put("workerRequests", synchronized(workerRequests) { JSONArray(workerRequests.toString()) })
-        }
-    }
-
-    /** Serves the legacy seed page and its worker, with no policy header. */
-    private class LegacyClient(private val origin: String) : WebViewClient() {
-        fun answer(request: WebResourceRequest): WebResourceResponse {
-            val url = request.url.toString()
-            return when (url) {
-                origin + SEED_PATH -> text("text/html", SEED_PAGE)
-                "$origin/sw.js" -> text("text/javascript", WORKER)
-                else -> sinkResponse()
-            }
-        }
-
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = answer(request)
     }
 
     /**
@@ -416,7 +330,7 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
             }
         }
         result.put("hostPage", harness.awaitPage(webView))
-        harness.onUi { dispose(webView) }
+        harness.onUi { views.dispose(webView) }
         result.put(
             "hostStore",
             harness.onUi {
@@ -465,7 +379,7 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
             }
         }
         val page = harness.awaitPage(webView)
-        harness.onUi { dispose(webView) }
+        harness.onUi { views.dispose(webView) }
         return page
     }
 
@@ -513,21 +427,15 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
         JSONObject()
             .put(
                 "binding",
-                store.bindingFor(identity.id)?.let { "${it.origin}|${it.profileName}|${it.eligibility}" } ?: JSONObject.NULL,
+                store.bindingFor(identity.id)?.let { "${it.origin}|${it.profileName}|${it.eligibility}|${it.stage}" } ?: JSONObject.NULL,
             )
             .put("owner", store.ownerOf(identity.profileName) ?: JSONObject.NULL)
             .put("profile", WebViewProfiles.exists(identity.profileName))
     }
 
-    private fun dispose(webView: WebView) {
-        (webView.parent as? android.view.ViewGroup)?.removeView(webView)
-        webView.destroy()
-    }
-
     companion object {
         val APPS = listOf("a", "b", "p", "httponly", "foreign", "partitioned", "unknown", "unverified", "legacy")
         const val FOREIGN_URL = "https://unrelated.example/"
-        const val SEED_PATH = "/__t38-seed"
         const val HOST_PATH = "/__t38-host"
         const val HOST_URL = "https://host.t38.example/"
         const val REFUSED_WAIT_MS = 1_500L
@@ -568,44 +476,6 @@ internal class AdmissionScenarios(private val harness: Harness, private val fixt
             document.cookie = 't38-host=1; Secure; SameSite=Strict; Max-Age=600';
             window.__t38 = { done: true, result: { cookie: document.cookie } };
             </script>
-        """.trimIndent()
-
-        val SEED_PAGE = """
-            <!doctype html><meta charset="utf-8"><title>T38 legacy seed</title>
-            <script>
-            (async () => {
-              const result = {};
-              try {
-                const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-                await navigator.serviceWorker.ready;
-                const cache = await caches.open('t38');
-                for (let i = 0; i < 100 && !(await cache.match('/index.html')); i += 1) {
-                  await new Promise((resolve) => setTimeout(resolve, 100));
-                }
-                result.active = registration.active !== null;
-                result.cached = (await cache.match('/index.html')) !== undefined;
-              } catch (error) {
-                result.error = String(error);
-              }
-              window.__t38 = { done: true, result };
-            })();
-            </script>
-        """.trimIndent()
-
-        val WORKER = """
-            const page = '<!doctype html><meta charset="utf-8"><script>window.__t38 = { done: true, result: ' +
-              '{ source: "worker-cache", origin: self.origin, controlled: navigator.serviceWorker.controller !== null } };</' + 'script>';
-            self.addEventListener('install', (event) => {
-              event.waitUntil(
-                caches.open('t38')
-                  .then((cache) => cache.put('/index.html', new Response(page, { headers: { 'Content-Type': 'text/html' } })))
-                  .then(() => self.skipWaiting()),
-              );
-            });
-            self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', (event) => {
-              event.respondWith(caches.match(event.request).then((hit) => hit || new Response('', { status: 404 })));
-            });
         """.trimIndent()
     }
 }

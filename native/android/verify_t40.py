@@ -22,6 +22,7 @@ TEXTS = json.loads((ROOT.parents[1] / 'packages/protocol/test/fixtures/native-te
 A, B, P, PAGE = (f'com.example.bridge.{name}' for name in ['a', 'b', 'p', 'page'])
 CLOSED = 'moonpool:portal-closed'
 UNBOUND = {'record': False, 'owner': False, 'profile': False}
+BOUND = {'record': True, 'owner': True, 'profile': True}
 PONG = {'pong': True}
 ENDED = {'error': {'name': 'MoonpoolError', 'code': -32008}}
 MALFORMED = next(json.loads(vector['outputs'][0]) for vector in VECTORS['a'] if vector['input'] == '{bad')
@@ -146,13 +147,18 @@ def refusals(report, label):
         'unusable': 'MANIFEST_INVALID',
     }
     seen = report['refusals'] | {'closedEngine': report['runtimeLoss']['closedEngine']}
+    lost = {'record': True, 'owner': True, 'profile': False}
+    require(seen.pop('lost') == {'outcomes': ['STORE_MISSING'], 'asPromised': [True], 'before': lost, 'after': lost},
+            label + ' G02 a store that is gone is neither used nor made again')
     for name, refusal in (expected | {'closedEngine': 'HOST_RUNTIME_FAILED'}).items():
         require(seen.pop(name) == {'outcomes': [refusal], 'asPromised': [True], 'before': UNBOUND, 'after': UNBOUND},
                 f'{label} G02 {name}: {refusal} once, later on the UI thread, and nothing bound')
     require(seen == {}, label + ' G02 every refusal checked')
     require(report['runtimeLoss']['preparedBefore']
-            == {'outcome': 'HOST_RUNTIME_FAILED', 'url': None, 'before': UNBOUND, 'after': UNBOUND},
-            label + ' G02 a Portal whose runtime has ended is not opened or bound')
+            == {'outcome': 'HOST_RUNTIME_FAILED', 'url': None, 'before': BOUND, 'after': BOUND},
+            label + ' G02 a Portal whose runtime has ended is not opened')
+    require(report['runtimeLoss']['waiting'] == {'outcomes': ['HOST_RUNTIME_FAILED'], 'asPromised': [True]},
+            label + ' G02 a runtime that ends while the store is being emptied is reported, and nothing after it')
 
 
 def surfaces(report, label):

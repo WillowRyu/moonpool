@@ -41,12 +41,15 @@ def collect(adb, run, ports):
     raise SystemExit('no T38 report')
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def arguments(description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--run', choices=['first', 'repeat'], required=True)
     parser.add_argument('--install', action='store_true', help='install the built APK first')
-    args = parser.parse_args()
+    return parser.parse_args()
 
+
+def device(install):
+    """The owned emulator with the recorded build: its adb, and what every report says of the two."""
     ownership = json.loads((ROOT / 'local-results/android-ownership.json').read_text(encoding='utf-8'))
     serial = ownership['owned']
     if not serial.startswith('emulator-') or serial in [d['serial'] for d in ownership['protected']]:
@@ -67,7 +70,7 @@ def main():
             raise SystemExit(f'{name} changed after the build')
     if hashlib.sha256((TLS / 'ca.pem').read_bytes()).hexdigest() != metadata['fixtureCaSha256']:
         raise SystemExit('the fixture CA is not the one the build trusts')
-    if args.install:
+    if install:
         adb('install', '-r', str(APK))
     paths = adb('shell', 'pm', 'path', PACKAGE).stdout.split()
     if len(paths) != 1:
@@ -76,12 +79,32 @@ def main():
     installed_sha = adb('shell', 'sha256sum', installed).stdout.split()[0]
     if installed_sha != metadata['apkSha256']:
         raise SystemExit('the installed APK is not the recorded build')
+    return adb, {'installedApkSha256': installed_sha, 'avd': ownership['avd'], 'buildMetadata': metadata}
 
+
+def clear(adb):
+    """Removes this app's registrations and WebView Profiles; nothing else."""
+    if adb('shell', 'pm', 'clear', PACKAGE).stdout.strip() != 'Success':
+        raise SystemExit('could not clear the loader app data')
+
+
+def retain(report, name):
+    out = ROOT / 'results' / name
+    out.parent.mkdir(exist_ok=True)
+    # Manifest vectors carry lone surrogates, which only an escaped form can hold.
+    out.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    # Retained results follow the workspace formatter, so `pnpm run lint` stays clean.
+    subprocess.run(['pnpm', 'exec', 'biome', 'format', '--write', str(out)], cwd=ROOT.parents[1],
+                   capture_output=True, check=True)
+    return out.relative_to(ROOT)
+
+
+def main():
+    args = arguments(__doc__)
+    adb, build = device(args.install)
     adb('shell', 'am', 'force-stop', PACKAGE)
     if args.run == 'first':
-        # Removes this app's registrations and WebView Profiles; nothing else.
-        if adb('shell', 'pm', 'clear', PACKAGE).stdout.strip() != 'Success':
-            raise SystemExit('could not clear the loader app data')
+        clear(adb)
     adb('shell', 'run-as', PACKAGE, 'rm', '-f', REPORT)
     fixture = Fixture()
     ports = []
@@ -97,18 +120,9 @@ def main():
         fixture.close()
 
     report['fixture'] = {'receipts': fixture.receipts, 'connections': fixture.connections, 'socks': fixture.socks}
-    report['installedApkSha256'] = installed_sha
-    report['avd'] = ownership['avd']
-    report['buildMetadata'] = metadata
-    out = ROOT / 'results' / f'loader-{args.run}.json'
-    out.parent.mkdir(exist_ok=True)
-    # Manifest vectors carry lone surrogates, which only an escaped form can hold.
-    out.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-    # Retained results follow the workspace formatter, so `pnpm run lint` stays clean.
-    subprocess.run(['pnpm', 'exec', 'biome', 'format', '--write', str(out)], cwd=ROOT.parents[1],
-                   capture_output=True, check=True)
+    out = retain(report | build, f'loader-{args.run}.json')
     state = 'stopped at ' + report['error']['stage'] if 'error' in report else 'complete'
-    print(f'Loader/{args.run}: {state}; exported {out.relative_to(ROOT)}')
+    print(f'Loader/{args.run}: {state}; exported {out}')
 
 
 if __name__ == '__main__':

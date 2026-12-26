@@ -1,11 +1,11 @@
-"""Verify retained T38 loader reports against the README criteria L01-L25.
+"""Verify retained T38 loader reports against the README criteria L01-L27.
 
 Usage: python3 native/android/verify_t38.py [results-directory]
-Reads loader-first.json and loader-repeat.json. Keys, origins, policies and
+Reads loader-first.json, loader-repeat.json, stores-first.json and stores-repeat.json. Keys, origins, policies and
 file digests are recomputed here from the sources, not taken from the reports.
 L01-L11 are part 1 (the loader); L12-L18 are part 2 (the store gate);
 L19-L24 are part 3 (remote images) and L25 is a store gate case that needs its
-HTTPS fixture. Image bodies are recomputed from the fixture.
+HTTPS fixture. L26 and L27 are first registrations (ADR 0048). Image bodies are recomputed from the fixture.
 """
 from pathlib import Path
 import base64
@@ -120,35 +120,199 @@ def manifests(report, label):
         require(entry == expected, f"{label} L03 {vector['name']}")
 
 
-def store_binding(report, label, run):
-    """L04: binding order, refusals of unverifiable stores, and nothing changed by a refusal."""
-    model = report['registryModel']
-    model_profile = profile('com.example.loader.model')
-    require(model['unsupported'] == {'outcomes': ['UNSUPPORTED'], 'bindings': 0, 'created': [],
-                                     'recordedBeforeCreate': True}, label + ' L04 no MULTI_PROFILE')
-    require(model['unrecorded'] == {'outcomes': ['NOT_RECORDED'], 'bindings': 0, 'created': [],
-                                    'recordedBeforeCreate': True}, label + ' L04 failed write')
-    require(model['createThenVerify'] == {'outcomes': ['CREATED', 'VERIFIED'], 'bindings': 1,
-                                          'created': [model_profile], 'recordedBeforeCreate': True},
-            label + ' L04 record before store, then verify')
-    require(model['otherRule'] == {'outcomes': ['STORE_INELIGIBLE'], 'bindings': 1, 'created': [model_profile],
-                                   'recordedBeforeCreate': True}, label + ' L12 a record under another rule')
-    require(model['currentRule'] == {'outcomes': ['VERIFIED'], 'bindings': 1, 'created': [model_profile],
-                                     'recordedBeforeCreate': True}, label + ' L12 a record under the current rule')
+MADE = ['record NEW', 'create', 'empty', 'record UNCONFIRMED']
+CREATED = [*MADE, 'prepare: CREATED']
 
+
+def both(refusal):
+    return ['process', f'open: {refusal}', f'prepare: {refusal}']
+
+
+# L04, L12, L26: what each case of the registry model does in order, the record it leaves (None if
+# none) and whether the next process would find the Profile.
+MODEL = {
+    'unsupported': (both('UNSUPPORTED'), None, False),
+    # The record comes before the Profile, and guests may use it only once it is empty.
+    'first': (['process', 'open: STORE_NOT_PREPARED', *CREATED, 'open: CREATED', 'prepare: CREATED'],
+              'UNCONFIRMED', False),
+    # A later process confirms the store, once. From then on its loss is final.
+    'found': (['process', *CREATED, 'process', 'record CONFIRMED', 'open: VERIFIED', 'open: VERIFIED',
+               *both('STORE_MISSING')], 'CONFIRMED', False),
+    # Until then a missing store is made again, however often.
+    'lost': (['process', *CREATED, 'process', 'open: STORE_NOT_PREPARED', *CREATED, 'process', *CREATED,
+              'process', 'record CONFIRMED', 'prepare: VERIFIED'], 'CONFIRMED', True),
+    # A process that ended while a store was being emptied: no guest has used it, so it is emptied again.
+    'interrupted': (['process', 'record NEW', 'create', 'empty', 'process', 'open: STORE_NOT_PREPARED', 'record NEW',
+                     'empty', 'record UNCONFIRMED', 'record CONFIRMED', 'prepare: VERIFIED', 'open: VERIFIED'],
+                    'CONFIRMED', True),
+    'interruptedAndLost': (['process', 'record NEW', 'create', 'empty', 'process', 'open: STORE_NOT_PREPARED',
+                            *CREATED], 'UNCONFIRMED', False),
+    'notRecorded': (['process', 'record NEW: failed', 'prepare: NOT_RECORDED', 'open: STORE_NOT_PREPARED', *CREATED],
+                    'UNCONFIRMED', False),
+    'notFinished': (['process', 'record NEW', 'create', 'empty', 'record UNCONFIRMED: failed', 'prepare: NOT_RECORDED',
+                     'open: STORE_NOT_PREPARED', 'record NEW', 'empty', 'record UNCONFIRMED', 'prepare: CREATED'],
+                    'UNCONFIRMED', False),
+    'notConfirmed': (['process', *CREATED, 'process', 'record CONFIRMED: failed', 'open: NOT_RECORDED',
+                      'record CONFIRMED', 'open: VERIFIED'], 'CONFIRMED', True),
+    # Two preparations share one emptying, or the second would delete what the first one's guest stored.
+    'together': (['process', *CREATED, 'prepare: CREATED'], 'UNCONFIRMED', False),
+    'silent': (['process', 'record NEW', 'create', 'empty', 'prepare: STORE_UNAVAILABLE', 'prepare: STORE_UNAVAILABLE',
+                'open: STORE_NOT_PREPARED', 'record UNCONFIRMED', 'open: CREATED'], 'UNCONFIRMED', False),
+    'currentRule': (both('VERIFIED'), 'CONFIRMED', True),
+    'otherRule': (both('STORE_INELIGIBLE'), 'CONFIRMED other', True),
+    'otherRuleUnconfirmed': (both('STORE_INELIGIBLE'), 'UNCONFIRMED other', True),
+    # An emptied store starts under the current rule.
+    'otherRuleLost': (['process', 'open: STORE_NOT_PREPARED', *CREATED], 'UNCONFIRMED', False),
+    'otherRuleNew': (['process', 'open: STORE_NOT_PREPARED', 'record NEW', 'empty', 'record UNCONFIRMED',
+                      'record CONFIRMED', 'prepare: VERIFIED'], 'CONFIRMED', True),
+    'orphan': (both('UNVERIFIED_STORE'), None, True),
+    'claimed': (both('BINDING_CONFLICT'), None, False),
+}
+
+
+def registry_model(report, label):
+    """L04, L12, L26: the registry over several processes in memory."""
+    def record(text):
+        return text and f"{text.removesuffix(' other')} worker-src-none/{0 if text.endswith(' other') else 1}"
+
+    model = dict(report['registryModel'])
+    conflicts = model.pop('conflicts')
+    require(list(model) == list(MODEL), label + ' L26 every model case')
+    for name, (log, stored, kept) in MODEL.items():
+        require(model[name] == {'log': log, 'record': record(stored), 'profile': kept}, f'{label} L26 model {name}')
+    stages, whats = ['NEW', 'UNCONFIRMED', 'CONFIRMED'], ['origin', 'Profile', 'owner']
+    require(conflicts == {f"{what} {stage} {'kept' if kept else 'lost'}": {
+        'log': both('BINDING_CONFLICT'), 'record': record(stage), 'profile': kept}
+        for stage in stages for kept in [True, False] for what in whats},
+        label + ' L04 a record that does not match is refused at every stage and stays')
+
+
+def records(report, label):
+    """L26: the records in SharedPreferences, when a write fails and when a stage cannot be read."""
+    def read(origin_text, profile_text, rule):
+        return ('StoredBinding(id=com.example.records.second, '
+                f'origin={origin_text}, profileName={profile_text}, eligibility={rule}, stage=CONFIRMED)')
+
+    seen = report['records']
+    require(seen['written'] == [True] * 3, label + ' L26 every stage is read back')
+    require(seen['failed'] == [False] * 2, label + ' L26 a failed write is reported')
+    require(seen['stages'] == ['NEW', None, None] and seen['owned'] == [True, False, False],
+            label + ' L26 after a failed write the earlier record stands')
+    require(seen['onDisk'] == {'NEW': True, 'UNCONFIRMED': True, 'CONFIRMED': False, 'second': False},
+            label + ' L26 the next successful write does not bring the failed one to the disk')
+    require(seen['noStage'] == seen['strangeStage'] == read('o', 'p', 'e'),
+            label + ' L26 a record without a readable stage counts as confirmed')
+    require(seen['unreadable'] == read('', '', ''), label + ' L26 an unreadable record matches no app')
+
+
+def mark(value, workers=0, cookie=''):
+    return dict.fromkeys(['localStorage', 'indexedDB', 'cache', 'file'], value) | {'workers': workers, 'cookie': cookie}
+
+
+def lost_stores(report, label):
+    """L27: first registrations over four real processes, each killed with its screen open."""
+    app = {name: f'com.example.store.{name}' for name in ['first', 'second', 'halted']}
+    host = 't38-host-profile'
+    all_profiles = sorted(['Default', host, *map(profile, app.values())])
+    steps = report['steps']
+    require([s['step'] for s in steps] == [1, 2, 3, 4] and not any('error' in s for s in steps), label + ' L27 four steps')
+    one, two, three, four = steps
+
+    def stages(first, second, halted):
+        return {'first': first, 'second': second, 'halted': halted}
+
+    def started(entry, name, outcome, before, what, prepared=True):
+        """An app that opened: its page found [before] and then left a new mark, which is returned."""
+        page = entry['page']
+        new = page['mark']
+        require(entry == {'outcome': outcome, 'page': {'origin': origin(app[name]), 'before': mark(before), 'mark': new,
+                                                       'after': mark(new)}} | ({'prepared': None} if prepared else {}),
+                f'{label} L27 {what}')
+        require(isinstance(new, str) and len(new) == 36, f'{label} L27 {what}: a mark of its own')
+        return new
+
+    def seen(entry, at, value, workers=0, cookie=''):
+        require(entry == {'origin': origin(app[at]), 'before': mark(value, workers, cookie), 'mark': None,
+                          'after': mark(value, workers, cookie)}, f'{label} L27 the host finds {value} at the origin of {at}')
+
+    def left(entry, at, value):
+        require(entry == {'origin': origin(app[at]), 'before': mark(None), 'mark': value, 'after': mark(value)},
+                f'{label} L27 the host leaves {value}')
+
+    # Process 1: something of every kind in the store of "first" and in a Profile of the host.
+    require(one['found'] == ['Default'] and one['before'] == stages(None, None, None), label + ' L27 cleared app data')
+    first = started(one['first'], 'first', 'CREATED', None, 'the first start of "first"')
+    left(one['host'], 'first', 'left-by-the-host')
+    for who in ['first', 'host']:
+        require(one[who + 'Worker'] == {'active': True, 'cached': True} and one[who + 'Cookie'] is True,
+                f'{label} L27 a service worker and a cookie in the Profile of {who}')
+    require(one['profiles'] == sorted(['Default', host, profile(app['first'])]) and one['written'] == ['Default'],
+            label + ' L27 the first process ends before WebView has written down its Profiles')
+    require(one['after'] == stages('UNCONFIRMED', None, None) and one['directories'] == ['Profile 1', 'Profile 2'],
+            label + ' L27 the record of "first" and two directories remain')
+    require(one['filesWithMarkOf'] == {'first': ['Profile 1'], 'host': ['Profile 2']}, label + ' L27 and the marks in them')
+
+    # Process 2: both Profiles are forgotten, and the next two get their directories.
+    require(two['found'] == ['Default'] and two['before'] == one['after'], label + ' L27 WebView has lost both Profiles')
+    require(two['unprepared'] == {'outcome': 'STORE_NOT_PREPARED', 'url': None}, label + ' L27 "first" cannot be opened yet')
+    second = started(two['second'], 'second', 'CREATED', None, 'the first start of "second"')
+    seen(two['inSecond']['marks'], 'first', None)
+    require(two['inSecond']['cookie'] is None and two['inSecond']['worker']['page'] == {'source': 'network'},
+            label + ' L27 nothing of "first" is left in the store of "second"')
+    seen(two['inHost']['marks'], 'first', 'left-by-the-host', workers=1)
+    require(two['inHost']['cookie'] == 't38-left=1'
+            and two['inHost']['worker']['page'] in [{'source': source, 'origin': origin(app['first']), 'controlled': True}
+                                                    for source in ['worker', 'worker-cache']],
+            label + ' L27 control: a Profile that nobody emptied has everything, and its worker answers')
+    first = started(two['first'], 'first', 'CREATED', None, '"first" gets a new store')
+    halted = two['halted']
+    require({k: halted[k] for k in ['prepared', 'outcome', 'url']}
+            == {'prepared': 'STORE_UNAVAILABLE', 'outcome': 'STORE_NOT_PREPARED', 'url': None},
+            label + ' L27 no guest in a store that WebView does not call empty')
+    left(halted['left'], 'halted', 'left-in-the-halted-store')
+    require(two['after'] == stages('UNCONFIRMED', 'UNCONFIRMED', 'NEW'), label + ' L27 the records of process 2')
+    require(two['filesWithMarkOf'] == {'first': [], 'host': ['Profile 2'], 'halted': ['Profile 4']},
+            label + ' L27 no file has the old mark of "first" any more')
+
+    # Process 3: WebView has written down everything, so the stores are found and count as complete.
+    for step in [two, three]:
+        require(step['profiles'] == step['written'] == all_profiles, f"{label} L27 step {step['step']}: every Profile written down")
+        require(step['directories'] == [f'Profile {n}' for n in range(1, 5)], f"{label} L27 step {step['step']}: one directory each")
+    require(three['found'] == all_profiles and three['before'] == two['after'], label + ' L27 process 3 finds the Profiles')
+    first = started(three['first'], 'first', 'VERIFIED', first, '"first" has what it stored', prepared=False)
+    second = started(three['second'], 'second', 'VERIFIED', second, '"second" has what it stored')
+    require(three['unprepared'] == {'outcome': 'STORE_NOT_PREPARED', 'url': None}, label + ' L27 "halted" cannot be opened yet')
+    halted = started(three['halted'], 'halted', 'VERIFIED', None, 'the interrupted store is emptied before its first guest')
+    seen(three['inHalted']['marks'], 'halted', halted)
+    require(three['after'] == stages(*['CONFIRMED'] * 3), label + ' L27 all three registrations are complete')
+    require(three['filesWithMarkOf'] == {'first': [], 'host': ['Profile 2'], 'halted': []},
+            label + ' L27 no file has the mark of the interrupted store')
+
+    # Process 4: a complete registration whose store is gone.
+    require(four['found'] == all_profiles and four['deleted'] is True, label + ' L27 the host deletes the Profile of "first"')
+    require(four['first'] == {'prepared': 'STORE_MISSING', 'outcome': 'STORE_MISSING', 'url': None},
+            label + ' L27 a store that was found once is not made again')
+    started(four['second'], 'second', 'VERIFIED', second, '"second" goes on')
+    require(four['before'] == four['after'] == three['after'], label + ' L27 the refusal leaves the records')
+    require(four['profiles'] == four['written'] == [name for name in all_profiles if name != profile(app['first'])],
+            label + ' L27 and makes no Profile')
+
+
+def store_binding(report, label, run):
+    """L04: refusals of unverifiable stores on the device, and nothing changed by a refusal."""
     def state(binding, owner, exists):
         return {'binding': binding, 'owner': owner, 'profile': exists}
 
     lost, owned, ruleless = 'com.example.loader.lost', 'com.example.loader.owned', 'com.example.loader.ruleless'
     expected = {
         'orphanProfile': ('UNVERIFIED_STORE', state(None, None, True)),
-        'missingProfile': ('STORE_MISSING', state(f'{origin(lost)}|{profile(lost)}|{RULE}', lost, False)),
+        'missingProfile': ('STORE_MISSING', state(f'{origin(lost)}|{profile(lost)}|{RULE}|CONFIRMED', lost, False)),
         'conflictingBinding': ('BINDING_CONFLICT',
-                               state(f'https://mp-wrong.invalid|moonpool-v1-wrong|{RULE}', None, False)),
+                               state(f'https://mp-wrong.invalid|moonpool-v1-wrong|{RULE}|CONFIRMED', None, False)),
         'ownedProfile': ('BINDING_CONFLICT', state(None, 'com.example.loader.squatter', False)),
         'foreignOwner': ('BINDING_CONFLICT',
-                         state(f'{origin(owned)}|{profile(owned)}|{RULE}', 'com.example.loader.usurper', True)),
-        'ineligibleRecord': ('STORE_INELIGIBLE', state(f'{origin(ruleless)}|{profile(ruleless)}|', ruleless, True)),
+                         state(f'{origin(owned)}|{profile(owned)}|{RULE}|CONFIRMED', 'com.example.loader.usurper', True)),
+        'ineligibleRecord': ('STORE_INELIGIBLE', state(f'{origin(ruleless)}|{profile(ruleless)}||CONFIRMED', ruleless, True)),
     }
     for name, (outcome, before) in expected.items():
         entry = report['registry'][name]
@@ -354,6 +518,7 @@ def admission_id(app):
 def admitted(entry, app, outcome, events, name):
     """An admitted attempt: the gate sequence, then one main-frame load at the exact origin."""
     o = origin(admission_id(app))
+    require(entry['prepared'] is None, f'{name} prepared')
     require(entry['outcome'] == outcome, f'{name} admitted as {outcome}')
     require(entry['events'] == events, f'{name} gate sequence before the load')
     main = [r for r in entry['requests'] if r['mainFrame']]
@@ -365,8 +530,9 @@ def admitted(entry, app, outcome, events, name):
     return page
 
 
-def refused(entry, outcome, events, name):
+def refused(entry, outcome, events, name, prepared=None):
     """A refused attempt: the gate stopped it and the WebView made no request."""
+    require(entry['prepared'] == prepared, f'{name}: what the preparation said')
     require(entry['outcome'] == outcome, f'{name} refused as {outcome}')
     require(entry['events'] == events, f'{name} gate sequence')
     require(entry['url'] is None and entry['requests'] == [], f'{name} no document and no request')
@@ -380,7 +546,8 @@ def handle(state, active, retired_by, attached, name):
 def admission(report, label, run, first):
     """L12-L18: the store gate in real WebViews."""
     section = report['admission']
-    created = 'CREATED' if run == 'first' else 'VERIFIED'
+    # The whole first run is the process that made these stores, and the repeat run finds them.
+    created, stage = ('CREATED', 'UNCONFIRMED') if run == 'first' else ('VERIFIED', 'CONFIRMED')
     fresh = run == 'first'
 
     def markers_kept(page, key, name):
@@ -398,7 +565,7 @@ def admission(report, label, run, first):
     n = f'{label} L16 shared'
     a1 = admitted(s['A1'], 'a', created, gate_events(True, False), n + ' A1')
     markers_kept(a1, first and first['admission']['shared']['A1']['page']['marker'], n + ' A1')
-    a2 = admitted(s['A2'], 'a', 'VERIFIED', gate_events(False, False), n + ' A2')
+    a2 = admitted(s['A2'], 'a', created, gate_events(False, False), n + ' A2')
     require(a2['marker'] == a1['marker'] and a2['fresh'] is False, n + ' A2 shares A1 store')
     b1 = admitted(s['B1'], 'b', created, gate_events(True, False), n + ' B1')
     markers_kept(b1, first and first['admission']['shared']['B1']['page']['marker'], n + ' B1')
@@ -429,7 +596,7 @@ def admission(report, label, run, first):
     require(s['cookie'] == 't38-breach=1', n + ' the written cookie survives refusal')
     require(s['cleanup'] == {'stored': True, 'present': False}, n + ' fixture cleanup emptied A again')
     handle(s['B1closed'], False, None, False, f'{label} L18 close ends B1 alone')
-    b2 = admitted(s['B2'], 'b', 'VERIFIED', gate_events(False, False), f'{label} L18 B2')
+    b2 = admitted(s['B2'], 'b', created, gate_events(False, False), f'{label} L18 B2')
     require(b2['marker'] == b1['marker'], f'{label} L18 close kept B store')
 
     # L17: a policy change under a live Portal.
@@ -443,7 +610,7 @@ def admission(report, label, run, first):
     require(pp['retirements'] == [{'portal': 'P1', 'refusal': 'POLICY_LOST', 'active': {'P1': False},
                                    'attached': {'P1': True}, 'destroyed': {'P1': False}}],
             n + ' P1 invalidated before its cleanup')
-    p3 = admitted(pp['P3'], 'p', 'VERIFIED', gate_events(True, False), n + ' P3 reinstalls deny and checks again')
+    p3 = admitted(pp['P3'], 'p', created, gate_events(True, False), n + ' P3 reinstalls deny and checks again')
     require(p3['marker'] == p1['marker'], n + ' P store kept')
     handle(pp['P3closed'], False, None, False, f'{label} L18 close ends P3')
 
@@ -507,9 +674,9 @@ def admission(report, label, run, first):
         require(legacy['seed'] == {'active': True, 'cached': True}, n + ' worker seeded without the policy')
     else:
         require(legacy['seed'] == 'existing', n + ' seeded store reopened')
-    expected = {'binding': f'{origin(lid)}|{profile(lid)}|', 'owner': lid, 'profile': True}
+    expected = {'binding': f'{origin(lid)}|{profile(lid)}||CONFIRMED', 'owner': lid, 'profile': True}
     require(legacy['before'] == expected and legacy['after'] == expected, n + ' record and Profile unchanged')
-    refused(legacy['L1'], 'STORE_INELIGIBLE', [], n + ' refused before the cookie gate')
+    refused(legacy['L1'], 'STORE_INELIGIBLE', [], n + ' refused before the cookie gate', prepared='STORE_INELIGIBLE')
     control = legacy['control']
     require(control['page'] == {'source': 'worker-cache', 'origin': origin(lid), 'controlled': True},
             n + ' control: the retained worker serves its cached page')
@@ -529,11 +696,11 @@ def admission(report, label, run, first):
             n + ' setting the default policy leaves the guests refusing')
     require(loc['hostCleanup'] is False, n + ' host cookie expired afterwards')
 
-    # L12: every store the gate created records the rule.
+    # L12, L26: every store the gate created records the rule, and a later process confirms it.
     for app in ['a', 'b', 'p', 'httponly', 'foreign', 'partitioned', 'unknown', 'unverified']:
         aid = admission_id(app)
-        require(section['bindings'][app] == {'binding': f'{origin(aid)}|{profile(aid)}|{RULE}', 'owner': aid,
-                                             'profile': True}, f'{label} L12 {app} binding records the rule')
+        require(section['bindings'][app] == {'binding': f'{origin(aid)}|{profile(aid)}|{RULE}|{stage}', 'owner': aid,
+                                             'profile': True}, f'{label} L12 {app} binding records the rule and how far its store has come')
     require(section['bindings']['legacy'] == expected, f'{label} L12 legacy binding has no rule')
 
 
@@ -746,11 +913,17 @@ def main():
         build(report, label)
         identities(report, label)
         manifests(report, label)
+        registry_model(report, label)
+        records(report, label)
         store_binding(report, label, run)
         loader(report, label)
         page(report, label, run)
         admission(report, label, run, None if run == 'first' else reports['first'])
         images(report, label)
+        stores = json.loads((directory / f'stores-{run}.json').read_text(encoding='utf-8'))
+        require(stores['run'] == run and stores['buildMetadata'] == report['buildMetadata']
+                and stores['installedApkSha256'] == report['installedApkSha256'], label + ' L27 the same build')
+        lost_stores(stores, label)
     print(f'T38 parts 1 to 3: {checks} checks passed')
 
 

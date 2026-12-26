@@ -302,10 +302,12 @@ internal class ImageScenarios(
         images: RemoteImageRegistration,
         client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
     ): Portal {
+        val registration = MiniAppRegistration("com.example.images.$app", root(app), images)
+        harness.prepare(web, registration)
         val opening = harness.onUi {
             val webView = WebView(context)
             harness.attach(webView)
-            web.open(webView, MiniAppRegistration("com.example.images.$app", root(app), images), client)
+            web.open(webView, registration, client)
         }
         val portal = (opening as? PortalOpening.Opened)?.portal
             ?: throw IllegalStateException("images $app refused: ${(opening as PortalOpening.Refused).refusal}")

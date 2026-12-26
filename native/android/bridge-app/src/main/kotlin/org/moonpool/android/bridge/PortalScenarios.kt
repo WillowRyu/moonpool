@@ -32,7 +32,7 @@ internal abstract class PortalScenarios(
     private val hook: String,
 ) {
     protected val context = harness.context
-    private val store = SharedPreferencesRegistrationStore(context)
+    protected val store = SharedPreferencesRegistrationStore(context)
     protected val endings = JSONArray()
 
     protected val web = PortalWeb(
@@ -42,15 +42,15 @@ internal abstract class PortalScenarios(
     protected val portals = BridgedPortals(context, engine, web)
 
     /** How `prepare` answered, one entry per answer: the outcome, and where and when it came. */
-    private class Answers {
+    protected class Answers {
         val outcomes = ArrayList<Preparation>()
         val asPromised = ArrayList<Boolean>()
     }
 
-    private fun prepare(
+    protected fun begin(
         app: MiniAppRegistration,
-        host: HostConfiguration,
-        providers: HostProviders,
+        host: HostConfiguration = HOST,
+        providers: HostProviders = HostProviders(),
         portals: BridgedPortals,
     ): Answers {
         val answers = Answers()
@@ -62,9 +62,18 @@ internal abstract class PortalScenarios(
             }
             returned = true
         }
-        poll("the preparation of ${app.id}") { harness.onUi { answers.outcomes.firstOrNull() } }
         return answers
     }
+
+    private fun prepare(
+        app: MiniAppRegistration,
+        host: HostConfiguration,
+        providers: HostProviders,
+        portals: BridgedPortals,
+    ) = begin(app, host, providers, portals).also { awaitAnswer(app.id, it) }
+
+    protected fun awaitAnswer(app: String, answers: Answers) =
+        poll("the preparation of $app") { harness.onUi { answers.outcomes.firstOrNull() } }
 
     protected fun ready(
         app: MiniAppRegistration,
@@ -140,6 +149,11 @@ internal abstract class PortalScenarios(
         val before = state(app)
         val answers = prepare(registration(app), HOST, HostProviders(), portals)
         settle()
+        return described(answers).put("before", before).put("after", state(app))
+    }
+
+    /** Every answer that a preparation has given. */
+    protected fun described(answers: Answers): JSONObject {
         val outcomes = answers.outcomes.map {
             when (it) {
                 is Preparation.Refused -> it.refusal.name
@@ -147,7 +161,6 @@ internal abstract class PortalScenarios(
             }
         }
         return JSONObject().put("outcomes", JSONArray(outcomes)).put("asPromised", JSONArray(answers.asPromised))
-            .put("before", before).put("after", state(app))
     }
 
     /** The host of [description], as the shared vectors describe one, with [scopes] granted. */

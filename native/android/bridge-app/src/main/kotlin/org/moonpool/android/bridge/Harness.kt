@@ -11,17 +11,21 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.guest.GuestChannel
 import org.moonpool.android.guest.GuestHost
+import org.moonpool.android.portal.InspectedPackage
 import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.MiniAppRegistration
 import org.moonpool.android.portal.PackageLoader
 import org.moonpool.android.portal.Portal
 import org.moonpool.android.portal.PortalBridge
+import org.moonpool.android.portal.PortalWeb
 import org.moonpool.android.portal.PortalWebViewClient
+import org.moonpool.android.portal.Refusal
 import org.moonpool.android.portal.RemoteImageRegistration
 
 /** What the scenarios need from the activity: its context, UI thread, layout and page reads. */
@@ -45,6 +49,13 @@ internal fun registration(
     images: RemoteImageRegistration = RemoteImageRegistration(),
     services: List<String> = emptyList(),
 ) = MiniAppRegistration(app, "moonpool-apps/$app", images, services)
+
+/** Driver thread: makes or verifies the app's store, which [PortalWeb.open] needs. */
+internal fun Harness.prepareStore(web: PortalWeb, app: InspectedPackage) {
+    val answer = CompletableFuture<Refusal?>()
+    onUi { web.prepareStore(app) { answer.complete(it) } }
+    check(answer.get(60, TimeUnit.SECONDS) == null) { "no store for ${app.identity.id}" }
+}
 
 /** Driver thread: waits until [read] gives a value. */
 internal fun <T : Any> poll(what: String, read: () -> T?): T {

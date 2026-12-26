@@ -9,19 +9,32 @@ import org.moonpool.android.guest.BridgedPortals
 import org.moonpool.android.guest.ColorScheme
 import org.moonpool.android.host.LifecycleState
 import org.moonpool.android.host.MoonpoolHostEngine
+import org.moonpool.android.portal.MiniAppIdentity
+import org.moonpool.android.portal.PackageLoader
 import org.moonpool.android.portal.PortalOpening
+import org.moonpool.android.portal.PortalRegistry
+import org.moonpool.android.portal.PortalWeb
+import org.moonpool.android.portal.ProfileDirectory
+import org.moonpool.android.portal.RegistrationStore
+import org.moonpool.android.portal.StoreStage
+import org.moonpool.android.portal.StoredBinding
 
 /** Whole bridged Portals: the shared client in a real page, the channel, and a real private host runtime each. */
 @SuppressLint("RequiresFeature") // The report's feature section requires all of them.
 internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hook: String) :
     PortalScenarios(harness, engine, hook) {
-    /** G02: nothing is bound for an app the bridge cannot serve. */
+    /** G02: nothing is bound for an app the bridge cannot serve, or made for one that has lost its store. */
     fun refusals() = JSONObject().apply {
         for (feature in listOf(WebViewFeature.WEB_MESSAGE_LISTENER, WebViewFeature.DOCUMENT_START_SCRIPT)) {
             val without = BridgedPortals(context, engine, web) { it != feature && WebViewFeature.isFeatureSupported(it) }
             put("no $feature", refusal(REFUSED, without))
         }
         for (app in listOf("legacy", "unversioned", "unusable")) put(app, refusal("com.example.bridge.$app"))
+        val lost = MiniAppIdentity.of("com.example.bridge.lost")
+        store.record(
+            StoredBinding(lost.id, lost.origin, lost.profileName, PackageLoader.STORE_RULE, StoreStage.CONFIRMED),
+        )
+        put("lost", refusal(lost.id))
     }
 
     /** G03, G04: a mini app's own script uses the bridge. The same package without a bridge is the control. */
@@ -242,8 +255,13 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
     /** G02, G14: one runtime ends on its own. Then the engine closes under another Portal and a prepared one. */
     fun runtimeLoss(): JSONObject {
         val open = mapOf("a" to connected("com.example.bridge.a"), "b" to connected("com.example.bridge.b"))
-        val prepared = ready(REFUSED)
-        val before = state(REFUSED)
+        val prepared = ready(STORE)
+        val before = state(STORE)
+        // One more preparation still waits for its store when its runtime ends.
+        val slow = SlowStores()
+        val slowPortals = BridgedPortals(context, engine, PortalWeb(PortalRegistry(slow, slow)))
+        val waiting = begin(registration(HELD), portals = slowPortals)
+        poll("a store that is being emptied") { harness.onUi { slow.emptied } }
         val earlier = harness.onUi { endings.length() }
         fun awaitEndings(count: Int) = poll("$count endings") { harness.onUi { (endings.length() - earlier).takeIf { it == count } } }
         runtimeOf(open.getValue("a").bridged).retire()
@@ -265,12 +283,46 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
             JSONObject().put("outcome", (opening as? PortalOpening.Refused)?.refusal?.name ?: "OPENED")
                 .put("url", webView.url ?: JSONObject.NULL).also { webView.destroy() }
         }
-        return result.put("preparedBefore", late.put("before", before).put("after", state(REFUSED)))
+        awaitAnswer(HELD, waiting)
+        harness.onUi { slow.emptied?.invoke() }
+        settle()
+        return result.put("preparedBefore", late.put("before", before).put("after", state(STORE)))
+            .put("waiting", described(waiting))
             .put("closedEngine", refusal(REFUSED))
+    }
+
+    /** Records and Profiles in memory. The test says when a store is empty. */
+    private class SlowStores : ProfileDirectory(), RegistrationStore {
+        private val bindings = HashMap<String, StoredBinding>()
+        private val profiles = HashSet<String>()
+        var emptied: (() -> Unit)? = null
+            private set
+
+        override fun supported() = true
+
+        override fun exists(name: String) = name in profiles
+
+        override fun create(name: String) {
+            profiles += name
+        }
+
+        override fun empty(name: String, done: () -> Unit) {
+            emptied = done
+        }
+
+        override fun bindingFor(id: String) = bindings[id]
+
+        override fun ownerOf(profileName: String) = bindings.values.find { it.profileName == profileName }?.id
+
+        override fun record(binding: StoredBinding): Boolean {
+            bindings[binding.id] = binding
+            return true
+        }
     }
 
     private companion object {
         const val REFUSED = "com.example.bridge.refused"
         const val STORE = "com.example.bridge.p"
+        const val HELD = "com.example.bridge.held"
     }
 }

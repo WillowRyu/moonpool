@@ -89,8 +89,9 @@ open class PortalWebViewClient(val loader: PackageLoader) : WebViewClient() {
 }
 
 /**
- * Admits registered mini apps into fresh WebViews: binds each to its app's
- * store, passes the store gate and loads the entry (SPEC §8.2–§8.4).
+ * Admits registered mini apps into fresh WebViews: [inspect] the package,
+ * [prepareStore], then [open], which binds the WebView to the app's store, passes
+ * the store gate and loads the entry (SPEC §8.2–§8.4).
  *
  * The library writes no cookies and hands out no Profile or cookie manager.
  * Host code must not reach a `moonpool-v1-*` Profile any other way, or the
@@ -146,6 +147,21 @@ class PortalWeb(
         return Inspection.Accepted(InspectedPackage(identity, text, registration.services.toList(), entryUrl, registration))
     }
 
+    /**
+     * Makes the app's store if this is its first start, and otherwise verifies
+     * it (SPEC §8.2). Every opening needs this first, because emptying a new store
+     * takes a moment. Call on the UI thread. [result] runs there exactly once,
+     * after this call has returned; null means that [open] may follow.
+     */
+    fun prepareStore(app: InspectedPackage, result: (Refusal?) -> Unit) {
+        check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.prepareStore runs on the UI thread" }
+        registry.prepare(app.identity) { outcome ->
+            val refusal = (outcome as? PortalRegistry.Outcome.Refused)?.refusal
+            refusal?.let { refuse(StoreGate.forProfile(app.identity.profileName), it) }
+            result(refusal)
+        }
+    }
+
     /** [inspect]s the registered package and opens it without a bridge. */
     fun open(
         webView: WebView,
@@ -157,7 +173,7 @@ class PortalWeb(
     }
 
     /**
-     * Call on the UI thread with a WebView that has not been used. Each step
+     * Call on the UI thread, after [prepareStore], with a WebView that has not been used. Each step
      * must succeed before the next starts, and only the final step loads guest
      * content, so a refusal leaves the WebView empty. The whole sequence runs in
      * one call, so no other admission or store operation of this library can
