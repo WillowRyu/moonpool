@@ -61,10 +61,10 @@ private final class OtherSite {
         _ = try await wait(for: "the other site") { listener.port.flatMap { $0 == 0 ? nil : $0 } }
     }
 
-    /// An address that nobody else has.
+    /// An address that nobody else has, and that is not the beginning of another.
     func away() -> String {
         visitors += 1
-        return "http://127.0.0.1:\(listener.port!.rawValue)/away/\(visitors)"
+        return "http://127.0.0.1:\(listener.port!.rawValue)/away/\(1000 + visitors)"
     }
 
     private func answer(_ connection: NWConnection) {
@@ -440,7 +440,8 @@ final class NavigationScenarios: PortalScenarios {
             """
         try await attempt("made up by a label", "\(label) location.href = '{away}'", tap: false, stays: false)
         try await attempt("made up after a tap", """
-            location.href = '{away}'; \(label) document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+            location.href = '{away}'; await new Promise((next) => setTimeout(next, 100));
+            \(label) document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
             await new Promise((next) => setTimeout(next, 100)); location.href = '{away}?again'
             """, stays: false)
         for (name, url) in [
