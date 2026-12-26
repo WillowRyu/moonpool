@@ -8,8 +8,8 @@ import WebKit
 /// address that a mini app chose. WebKit has already cancelled the navigation, and the Portal
 /// still shows its document. Returns true once the address has been handed to the system
 /// browser; false ends the Portal. The page can wait up to five seconds after the tap, so
-/// look whether the Portal is still on screen. Until this returns, only `close()` ends the
-/// Portal: letting go of it does not.
+/// look whether the Portal is still on screen. Letting go of the Portal does not end it before
+/// this returns, so call `close()`.
 ///
 /// Hand it to a browser and to nothing else. `UIApplication.open` alone can open any app that
 /// has claimed the address, and the mini app chooses what such a link says. Never load the URL
@@ -17,7 +17,8 @@ import WebKit
 public typealias ExternalLinks = @MainActor (Portal, URL) async -> Bool
 
 /// SPEC §9.2: keeps one Portal's WebView on documents of its own package, and ends the
-/// Portal when its guest tries to leave. Tells the Portal's bridge of each new document.
+/// Portal when its guest tries to leave or its page is lost. Tells the Portal's bridge of each
+/// new document.
 ///
 /// WebKit asks this delegate before every navigation of the main frame that a page or the
 /// host starts, whatever the scheme and the method, and before every new window. The
@@ -88,6 +89,9 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
 
     /// The page cache may hold a document that a script made.
     private var hasMadeDocument = false
+
+    /// The WebView has lost its page and the process that ran it.
+    private(set) var hasLostPage = false
 
     init(
         _ portal: Portal, loader: PackageLoader, handler: PortalSchemeHandler, bridge: (any PortalBridge)?,
@@ -238,5 +242,13 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
         awaitsDocument = answer != nil
         show(answer ?? (hasMadeDocument ? .made : .restored))
         answer = nil
+    }
+
+    /// SPEC §4.9 and §9.2: a lost page is not loaded again in the same Portal. Without this method
+    /// WebKit would do that by itself, and leave the Portal empty when it happens once more. WebKit
+    /// has already failed what the page had under way, and passes on nothing more of it.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        hasLostPage = true
+        portal?.fail(.rendererGone)
     }
 }

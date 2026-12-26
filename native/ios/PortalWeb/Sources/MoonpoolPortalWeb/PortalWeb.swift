@@ -53,8 +53,9 @@ public final class PortalWeb {
     ///   - links: opens the links that the user taps and that lead out of a mini app.
     ///     Without it they end the Portal.
     ///   - onRetire: hears of each Portal opened here that ended because its mini app
-    ///     tried to leave its package, because an opening of the same app, here or
-    ///     elsewhere, found its store unsafe, or because its own host side failed.
+    ///     tried to leave its package, because its page's process ended, because an opening
+    ///     of the same app, here or elsewhere, found its store unsafe, or because its own
+    ///     host side failed. It may open the app again right there.
     ///
     /// Each Portal keeps `links` and `onRetire`, so they must not hold a Portal or what
     /// owns one: a Portal that the host lets go of would live on.

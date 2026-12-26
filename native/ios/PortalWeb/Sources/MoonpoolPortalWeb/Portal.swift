@@ -40,8 +40,9 @@ public protocol PortalBridge: AnyObject, Sendable {
 /// can go on for another second, and on some versions of iOS until the host app
 /// ends (docs/ios-ended-page-verification.md).
 /// The Portal lets go with `close()`, when its mini app tries to leave its package (SPEC
-/// §9.2), when an opening of the same app finds the app's store unsafe, when the Portal's
-/// host side fails, or when the host releases the Portal. An ended Portal is empty.
+/// §9.2), when the process of its page ends, when an opening of the same app finds the app's
+/// store unsafe, when the Portal's host side fails, or when the host releases the Portal. An
+/// ended Portal is empty.
 /// Nothing else may keep the WebView, or the page may be able to live on.
 ///
 /// `Sendable` is explicit because other modules do not see the implied conformance.
@@ -68,12 +69,13 @@ public final class Portal: UIView, Sendable {
         /// Fails the page's unfinished requests and refuses later ones. In case
         /// something else still holds the WebView, a blank document replaces the
         /// page. A page that calls `window.stop()` all the time can prevent that,
-        /// but not its release. Until then its guard stays.
+        /// but not its release. Until then its guard stays. A lost page needs none of
+        /// that, and the blank document would start another process.
         @MainActor
         func cleanUp() {
             handler.end()
             navigationGuard.end(in: webView)
-            webView.loadHTMLString("", baseURL: nil)
+            if !navigationGuard.hasLostPage { webView.loadHTMLString("", baseURL: nil) }
             webView.removeFromSuperview()
         }
     }
@@ -117,8 +119,8 @@ public final class Portal: UIView, Sendable {
     /// Ends the page and keeps the app's store. Does nothing to an ended Portal.
     public func close() { Self.end([self]) }
 
-    /// Ends this Portal alone, because its guest tried to leave or something that only it
-    /// depends on has failed, and tells its host. Does nothing to an ended Portal.
+    /// Ends this Portal alone, because its guest tried to leave, its page is lost or something
+    /// that only it depends on has failed, and tells its host. Does nothing to an ended Portal.
     public func fail(_ refusal: Refusal) { Self.end([self], refusal) }
 
     /// Ends those Portals that have not ended yet. SPEC §8.2.2 and §4.9: every one is

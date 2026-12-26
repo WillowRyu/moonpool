@@ -34,6 +34,10 @@ public enum Refusal: Error {
     /// SPEC §9.2: the mini app tried to open a document outside its package.
     case navigationForbidden
 
+    /// The process that ran the Portal's page has ended, and the page is gone with everything it
+    /// had not stored. The app can be opened again at once.
+    case rendererGone
+
     /// The app's store exists, but no record says how it came to be.
     case unverifiedStore
 
