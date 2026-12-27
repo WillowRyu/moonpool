@@ -135,7 +135,8 @@ the last one, so a refusal leaves nothing behind that could show a guest:
 3. Start WebKit without a guest, then list the app's identified stores
    (SPEC §8.2.1). Bind the id to its store in trusted registration data: a first
    registration records the binding durably before it creates the store, and
-   later openings must find the same record and the store itself.
+   later openings must find the same record and the store itself. A store of
+   another account is removed and made anew ([T50](#t50-storage-and-accounts)).
 4. Configure a new WebView with that store and the package's scheme handler and
    read the store back from the view.
 5. Pass the [store gate](#t39-store-gate-part-2) of part 2, then load the
@@ -176,7 +177,7 @@ sources and checks the retained first and repeat reports.
 | IL01 | The library and the loader app build in the Swift 6 language mode with no warnings. Every fixture file is packaged byte for byte. The installed app is the recorded build on the owned simulator, every stage completed, and the report holds no path of the host computer. |
 | IL02 | For each vector id, SPEC §7 validity. The origin is `moonpool://<id>`, which Foundation reads back as that scheme and exact host with no port or user and the path `/`. The store UUID is the one the verifier derives, and distinct ids have distinct UUIDs. Every unusual valid id opens a real Portal whose page reports exactly that origin and can fetch from it. |
 | IL03 | The native reading of the manifest vectors shared with T38, and of those where Swift's text handling could differ, gives the spec-derived results that the shared TypeScript parser also gives. The one entry with an unpaired surrogate, which a Swift string cannot hold, is refused as unrepresentable instead of being repaired. |
-| IL04 | A store without a record, a record without its store, a different or duplicate record, a store recorded for another id, a record under another loader rule and an unreadable record file are refused, leaving the records and the stores unchanged. A failed durable write creates no store and leaves no record, also when only the records' folder cannot be opened. A store that never appears in WebKit's list is not used. Neither the record file nor the store's folder is excluded from device backups. Two first openings of one app at the same time make one record and one store. An invalid id or package directory, or a missing, linked-outside, non-UTF-8, invalid or foreign manifest, is refused before binding. A and B are created in the first run and verified in the repeat, each in its own identified persistent store, and a second Portal for A gets A's store. |
+| IL04 | A store without a record, a record without its store, a different or duplicate record, a store recorded for another id, a record under another loader rule and an unreadable record file are refused, leaving the records and the stores unchanged. A failed durable write creates no store and leaves no record, also when only the records' folder cannot be opened. A store that never appears in WebKit's list is not used, and the next opening tries again. Neither the record file nor the store's folder is excluded from device backups. Two first openings of one app at the same time make one record and one store. An invalid id or package directory, or a missing, linked-outside, non-UTF-8, invalid or foreign manifest, is refused before binding. A and B are created in the first run and verified in the repeat, each in its own identified persistent store, and a second Portal for A gets A's store. |
 | IL05 | All direct loader vectors: methods, exact origin (scheme, host, port, user information), strict decoding of the raw URL text, traversal, directories, media types, `HEAD` without a body, the same policy headers on every response, and bodies equal to the packaged files. |
 | IL06 | The entry `pages/../index.html` loads as `/index.html` through exactly one main-frame request, answered by the loader, at the exact origin WebKit reports to the page. B loads likewise. |
 | IL07 | `fetch` from the page reaches the same loader with the same statuses, media types, headers and bodies. Escapes that Foundation would silently repair are refused. A document that names no encoding is read as UTF-8. |
@@ -198,10 +199,9 @@ Limits:
   the WebView. SPEC §8.6 names only the five connection APIs and forms.
 - An entry outside the media type table opens the Portal, but its document
   fails with 415, so no guest code runs.
-- If the process dies after a binding is recorded but before its store exists,
-  the app is refused as `storeMissing`; nothing repairs it automatically. The
-  same follows if the storage itself fails at the last step of recording. What a
-  device backup restores was not measured.
+- If the process ends after a binding is recorded but before its store is there,
+  the next opening makes the store (T50). What a device backup restores was not
+  measured.
 - A package must be installed with real files: nothing behind a symbolic link is
   served.
 - SPEC §7 sets no size limit for `moonpool.json`. A very large one no longer
@@ -264,7 +264,8 @@ Every refusal from the binding on concerns the store, so it also retires the
 app's live Portals, whichever `PortalWeb` opened them. All of them become
 inactive before the first is cleaned up. A refusal of the id or the package
 concerns no store and retires nothing, and neither does a cancelled opening
-whose check finds nothing. Nothing deletes or imports cookies.
+whose check finds nothing. Nothing imports cookies or deletes single ones. A store is
+only ever removed as a whole (T50).
 
 A `Portal` is a view that keeps its WebView to itself. The host shows it, calls
 `close()` or releases it, and hears of a retirement through `onRetire`. Each
@@ -287,12 +288,13 @@ store. No refused opening may send a request.
 | Case | Required evidence |
 | --- | --- |
 | IL15 | Every admitted opening runs the whole check after its binding and before the page's first request, which waits for the last answer: also with a live Portal on the store, and for a store reopened in a new process. The openings of one app run one after the other, through any `PortalWeb`. One whose check takes long does not hold up the check of another app. One that is cancelled during its check is refused as `cancelled`, loads nothing and retires nothing; one that is cancelled while it waits for its turn asks nothing either. The gate still knows the live Portals after that and after another has closed: a cookie that a cancelled opening finds refuses it and retires them. |
-| IL16 | A page's `document.cookie` and Cookie Store API writes store nothing, also after WebKit's network process has died under the live page and the next one has first heard from the gate. The same page stores a cookie in a store without the gate, and in its own once the test makes that accept cookies. The deny is local: the default store still accepts, and a host page in it stores and reads a cookie. No source of the library calls anything that writes a cookie or deletes website data. |
+| IL16 | A page's `document.cookie` and Cookie Store API writes store nothing, also after WebKit's network process has died under the live page and the next one has first heard from the gate. The same page stores a cookie in a store without the gate, and in its own once the test makes that accept cookies. The deny is local: the default store still accepts, and a host page in it stores and reads a cookie. No source of the library calls anything that writes a cookie or deletes website data, except the removal of a whole store (T50). |
 | IL17 | A cookie for an unrelated domain, written natively into an admitted app's store, refuses the next opening as `cookiesPresent`. So does an `HttpOnly` cookie at the app's own host, which WebKit's data records leave out. A cookie that the records name ends the check without a question to the list. In the repeat run both refuse the app's first opening in the new process. The cookies and the pages' stored markers survive. |
 | IL18 | Each unknown result refuses, and retires a Portal that is live. A deny that does not take and a policy that changes during the check give `policyUnverified`. A network process that dies at the question about cookies makes both sources miss one that is in the store, and gives `cookieCheckFailed`. Another app that passes its check in the next process does not hide the change. If the process dies at the question about a live Portal's policy, the result is `policyLost`. Answers that take longer than ten seconds together give `cookieCheckFailed`. The late answer loads nothing, and the app then opens again. |
 | IL19 | With A1 and A2 live on one store through two `PortalWeb`s and B1 on another, a cookie in A's store refuses A3 through a third. A2 is not on the screen. A1 and A2 are both inactive before the cleanup of either, and both are empty before the first is reported. Each is reported by its own `PortalWeb` and none by the third. Both WebViews are released. A4, asked for during A3's check, is refused by its own. B1's document keeps running and B opens again. A's marker and the cookie survive. |
 | IL20 | With P1 live, a store switched to accepting cookies refuses P2 as `policyLost` and retires P1, without any further question. P3 installs deny again and opens. Each refusal of an existing binding also retires the live Portal: a store without a record, a record without a store, one with another store's identifier, records that cannot be read and one without the loader rule (`storeIneligible`). A manifest of another app refuses it and retires nothing. |
 | IL21 | The page fills its Portal on the screen. `close()` ends it at once although the host still holds and shows the Portal: its messages stop and its WebView and scheme handler are released, also while a script runs that never returns. A Portal the host releases ends its page too. If something else still holds the WebView, a blank document replaces the page, whether the Portal was closed, released or retired. The store stays, the app opens again, and an ended Portal is not retired later. |
+| IL29 | With records, stores and values that a test controls and the real files of the native sessions (T50): the steps of a change of account, of an erased app and of an erased account. After each step a copy of what is on the disk stands for the state after the end of the process. The next process then opens the app for either account, and never finds data of the other one or data that was to be erased. Every step fails once: if it is the note at the beginning, nothing has changed, and otherwise nothing opens until a repetition has succeeded. Several openings and erasings at once share their work, and each caller hears its own result. |
 
 Limits:
 
@@ -505,10 +507,12 @@ simulator. Verifying the retained `results/loader-*.json` needs no simulator.
 ## T41 guest bridge
 
 ```swift
-let portals = BridgedPortals(engine: engine, web: PortalWeb(onRetire: { portal, refusal in show(refusal) }))
+let web = PortalWeb(onRetire: { portal, refusal in show(refusal) })
+let portals = BridgedPortals(engine: engine, web: web, storage: nil)  // T43 and T50 have more
 do {
     shop = try await portals.open( // The owner calls shop.close() when it is done.
         MiniAppRegistration(id: "com.example.shop", packageRoot: packages.appending(path: "com.example.shop")),
+        for: .noAccounts,  // or HostAccount(user.id), see T50
         HostConfiguration(
             hostName: "Shop", hostVersion: "3.2.0", grantedScopes: ["profile"], locale: "ko-KR", colorScheme: .light
         )
@@ -663,8 +667,8 @@ struct ShopProfile: ProfileProvider {
     }
 }
 
-let providers = HostProviders(profile: ShopProfile(accounts: accounts), storage: shopStorage)
-shop = try await portals.open(registration, configuration, providers: providers) // As above.
+let portals = BridgedPortals(engine: engine, web: web, storage: storage)  // DeviceStorage of T50, or a StorageProvider of your own
+shop = try await portals.open(registration, for: account, configuration, profile: ShopProfile(accounts: accounts))
 ```
 
 A host implements the capabilities it has. `HostConfiguration.grantedScopes` says
@@ -721,7 +725,7 @@ every call as they get it.
 
 Limits:
 
-- The sample providers keep their data in memory. T50 adds the storage that lasts.
+- The sample providers keep their data in memory. T50 has the storage that lasts.
 - A provider runs on its Portal's runtime queue until it returns its task. One that
   blocks there holds up its own Portal, and the main thread as soon as a document
   starts or ends.
@@ -840,8 +844,8 @@ let web = PortalWeb(
     links: { portal, url in await openInBrowser(url) },          // optional; true once it is handed over
     onRetire: { portal, refusal in showUnavailable(portal) }     // .navigationForbidden, among others
 )
-let portals = BridgedPortals(engine: engine, web: web)
-shop = try await portals.open(registration, configuration, providers: providers, onCloseRequested: { portal, reason in
+let portals = BridgedPortals(engine: engine, web: web, storage: storage)
+shop = try await portals.open(registration, for: account, configuration, onCloseRequested: { portal, reason in
     dismiss(portal)
 })
 ```
@@ -954,7 +958,75 @@ alone. The test ends WebKit's processes with a signal, as the system does. Nothi
 | IQ10 | The process ends while the host still owes something: its answer about a link, the end that the page has asked for, or a second Portal of the app whose opening has reached the last question. The Portal ends once, a late answer and the request do nothing to the app's next Portal, and the opening succeeds. |
 | IQ11 | WebKit's GPU process ends twice, and every Portal goes on. When it ends for the third time within half a minute, the Portals of all apps end, each once as `rendererGone`. All can be opened again. |
 
-## Build, collect and verify T41, T43, T45 and T47
+## T50 storage and accounts
+
+```swift
+let storage = DeviceStorage { partition, error in report(partition.miniAppId, error) }
+let portals = BridgedPortals(engine: engine, web: web, storage: storage)  // goes on with what an earlier process should have erased
+
+shop = try await portals.open(registration, for: HostAccount(user.id)!, configuration, profile: profile)  // or .noAccounts
+
+try await portals.erase(.account(HostAccount(user.id)!))         // everything is gone when this returns
+try await portals.erase(.app(MiniAppIdentity("com.example.shop")!))  // also repairs an app that is refused for its store
+```
+
+What the [Android library](../android/README.md#t49-storage-and-accounts) says about values, accounts, erasing and cookies
+holds here too ([ADR 0053](../../docs/adr/0053-keep-what-a-mini-app-was-told-is-stored.md),
+[ADR 0054](../../docs/adr/0054-keep-one-accounts-data-from-the-next.md),
+[ADR 0056](../../docs/adr/0056-remove-an-ios-store-until-it-stays-away.md)). The refusals have the names `otherAccountOpen`,
+`dataErased`, `erasingUnfinished` and `notRecorded`. An opening holds the app for its account from its first line on. When the user of the host app
+changes while `open` still runs, close the Portal that it returns.
+
+### What only iOS has here
+
+- **Let go of the WebView.** WebKit removes no store that somebody uses. A Portal keeps its WebView to itself, but whoever finds it among the
+  subviews and holds it after the end keeps the app closed for everybody else (`storeUnavailable`, or `erasingUnfinished`).
+- **Removal.** The library removes the whole store and looks again half a second later, because WebKit can bring back files for the last page. A page that asked
+  for thousands of databases before its end can make that last for over a minute. Its own app stays closed until then, and no other.
+- **Backups.** Values and cookies are in `Application Support/Moonpool` and excluded from backups. The browser stores and the record of them are in the
+  backup together.
+- **Locked device.** The files have the protection class that the host app has by default. With that of iOS they cannot be read until the first unlocking
+  after a restart. A host app that the system starts before that gets errors from `storage.*` and `sessionReset`, and `recordsUnreadable` when it opens an app.
+  Nothing is replaced, and the next opening tries again. A host app that asks for `NSFileProtectionComplete` gets the same whenever the device is locked. If a
+  service sends a cookie then, the file of that app's cookies is deleted, and the user has to sign in again in the next process.
+- **Unreadable records.** The records of all apps are in one file, which the library replaces as a whole. If it still cannot be read, no app opens
+  (`recordsUnreadable`) and no erasing begins (`notRecorded`). As a way out the host app can delete `Application Support/Moonpool/portal-registrations.json` and
+  erase each mini app. Until then every app that has a store is refused (`unverifiedStore`).
+- **A full device.** An erasing has to be noted first, so without room for some kilobytes `erase` fails with `notRecorded` and nothing has begun.
+- **One process.** Neither an app extension nor a second process may use the library with the same container.
+
+### T50 criteria
+
+Each run installs the app without any data and goes over eight processes, which `simctl terminate` ends. ID01–ID15 follow
+[D01–D15](../android/README.md#t49-criteria), with the same mini apps, page script and service.
+
+| Case | Required evidence |
+| --- | --- |
+| ID01 | The build record and the packaged files, as in IG01. All eight processes ran. The data of the pages was on the disk when the first, the sixth and the seventh ended. |
+| ID02–ID03 | As on Android. |
+| ID04 | Entries of exactly 1 MiB fit until the file is full. The next one gets `storageFull`, and every earlier one is still there. A small entry and a replacement still fit, and a deletion makes room for another large one. The full device is a case of `check_t50_storage.py`, because a simulator shares the disk of the Mac. |
+| ID05–ID06 | As on Android. |
+| ID07 | As on Android: a page stores without pause until its Portal closes, and another one never returns from its script. The next account finds nothing, neither at once nor a second later. No file of the store has the mark that was in several before. While the host app holds the WebView of an ended Portal, the app is refused for another account and its record names the last one. It opens once the view is let go of. Nobody finds data of another account, also not with a host without accounts. While the process can open no file, WebKit names no store at all, and a store that is to go does not count as gone. |
+| ID08–ID10 | As on Android. |
+| ID11 | As on Android. An opening that has just asked WebKit for its stores ends as `dataErased` too. After the erasing of an app no file of its store has the mark of its last account. |
+| ID12–ID14 | As on Android. |
+| ID15 | As on Android. The lost store is one that WebKit has removed. With records that cannot be read nothing is opened, erased or replaced. Once the host app has deleted them, the app is refused as unverified and an erasing repairs it. |
+
+`check_t50_storage.py` runs the storage class on the Mac: a full disk, damaged files, files that an interrupted erasing has left, the order of the calls, an erasing
+that meets them, that every change is flushed to the medium before its answer, and what happens if that fails. `check_t50_sessions.py` does the same for the cookie files as
+`check_sessions.py` for Android, and looks at the flushes too. IL29 of the [loader app](#t39-part-2-criteria) covers the steps of a change of account and of an erasing, and what
+the library does if it cannot find out which records or stores there are.
+
+Limits, besides those of Android:
+
+- The processes end with their app, and the Mac goes on. What a loss of power leaves is tried on real devices (T60).
+- ID10 and ID13 use a store directory that never reports the end of the removal, because no end of a process hits the right moment reliably.
+- Protection classes have no effect in a simulator (T60).
+- A database stays open from its first use until its data is erased or the process ends, with four open files for each app and account. How many a host app can afford is for T53.
+- The records are written on the main actor, two flushes for each. An erasing of an account writes one for each app (T53, T60).
+- The evidence is one iOS 26.4.1 simulator.
+
+## Build, collect and verify T41, T43, T45, T47 and T50
 
 ```sh
 python3 native/ios/build_t41.py
@@ -975,6 +1047,11 @@ python3 native/ios/verify_t45.py
 python3 native/ios/run_t47.py --run first      # the app of build_t41.py
 python3 native/ios/run_t47.py --run repeat
 python3 native/ios/verify_t47.py
+python3 native/ios/check_t50_storage.py        # the values alone, on the Mac; no simulator
+python3 native/ios/check_t50_sessions.py       # the cookie files alone
+python3 native/ios/run_t50.py --run first      # the app of build_t41.py
+python3 native/ios/run_t50.py --run repeat
+python3 native/ios/verify_t50.py
 ```
 
 `build_t41.py` builds the four packages and the bridge app like the other build
@@ -989,14 +1066,17 @@ latter starts the service of `t43_services.py` itself, which needs `node`, and l
 owned simulator trust its certificate authority. The certificates are in the ignored
 `local-results/t43-tls`. `run_t45.py` exports `results/navigation-*.json` and `run_t47.py`
 `results/processes-*.json`. The latter opens Settings and then the app again, because an app cannot leave the screen
-or come back by itself.
+or come back by itself. `run_t50.py` exports `results/durability-*.json`. Both of its runs remove the app with its data first, and it uses the
+service of `t43_services.py`.
 
 Results: [T41](../../docs/ios-guest-bridge-verification.md),
 [T43 providers](../../docs/ios-provider-verification.md),
 [T43 services](../../docs/ios-service-verification.md),
 [T45](../../docs/ios-navigation-verification.md),
-[T47](../../docs/ios-process-loss-verification.md).
+[T47](../../docs/ios-process-loss-verification.md),
+[T50](../../docs/ios-storage-verification.md).
 Design: [ADR 0044](../../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md),
 [ADR 0047](../../docs/adr/0047-give-ios-mini-apps-the-providers-and-sessions-of-android.md),
 [ADR 0050](../../docs/adr/0050-end-an-ios-portal-that-tries-to-leave.md),
-[ADR 0052](../../docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md).
+[ADR 0052](../../docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md),
+[ADR 0056](../../docs/adr/0056-remove-an-ios-store-until-it-stays-away.md).

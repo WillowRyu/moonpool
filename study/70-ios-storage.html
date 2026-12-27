@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — 지웠는데 돌아오는 폴더</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">70 · iOS의 저장소</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">같은 약속, 다른 집</a>
+    <a href="#flush">"저장했다"는 거짓말</a>
+    <a href="#back">돌아오는 폴더</a>
+    <a href="#hold">누가 아직 잡고 있나</a>
+    <a href="#await">await 하나마다 세상이 바뀐다</a>
+    <a href="#test">정말 꺼 보기</a>
+    <a href="#review">리뷰가 바꾼 것</a>
+    <a href="#next">된 것과 아직인 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.27 · T50<br>SPEC §6.3 · §8.2 · §9.4<br>ADR 0053 · 0054 · 0056<br>다음은 T51</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T50 · Durable storage on iOS</div>
+    <h1>지웠는데,<br>폴더가 돌아왔다.</h1>
+    <p class="lead">T49의 약속을 iOS에서 지킵니다. 규칙은 똑같습니다. 그런데 iOS의 WebKit은 저장소를 <strong>지운 다음에</strong> 옛 파일을 다시 만들기도 합니다.</p>
+    <p class="small"><strong>초안입니다.</strong> T50의 마지막 검증이 끝나면 완성합니다.</p>
+    <div class="meta"><span class="pill">T50 · iOS</span><span class="pill">ADR 0053 · 0054 구현</span><span class="pill warm">SPEC §9.4 (보안) 관련</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 같은 약속, 다른 집</h2>
+    <p>세 창고(값, 로그인 쿠키, 브라우저 저장소)와 규칙은 <a href="69-android-storage.html">앞 수업</a>과 같습니다. 호스트 앱의 코드도 거의 같습니다.</p>
+    <pre><code>let storage = DeviceStorage { partition, error in report(partition.miniAppId, error) }
+let portals = BridgedPortals(engine: engine, web: web, storage: storage)
+
+shop = try await portals.open(registration, for: HostAccount(user.id)!, configuration, profile: profile)
+try await portals.erase(.account(HostAccount(user.id)!))   // 돌아오면 전부 없어진 것</code></pre>
+    <p>다른 것은 바닥입니다.</p>
+    <div class="table-wrap"><table><thead><tr><th></th><th>Android</th><th>iOS</th></tr></thead><tbody>
+      <tr><td>브라우저 저장소</td><td>Profile을 <strong>비운다</strong></td><td>저장소를 <strong>통째로 없앤다</strong></td></tr>
+      <tr><td>옛 페이지</td><td>프로세스를 직접 끝낼 수 있다</td><td>끝내는 공개 API가 없다. 화면을 놓아주면 WebKit이 끝낸다</td></tr>
+      <tr><td>SQLite</td><td>설정만 하면 저장 장치까지 간다</td><td>설정해도 가지 않는다</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="flush">
+    <h2>2 · "저장했다"는 거짓말</h2>
+    <p>저장 장치에도 임시 창고(캐시)가 있습니다. 파일에 썼다고 해도 전원이 나가면 사라질 수 있습니다. Apple 기기에서 "정말 바닥까지 써 달라"는 부탁은 <code>F_FULLFSYNC</code>입니다.</p>
+    <p>SQLite에는 그 부탁을 켜는 설정이 있습니다. 이름도 <code>fullfsync</code>입니다. 켜고, 정말 부탁하는지 <strong>세어 봤습니다.</strong></p>
+    <pre><code>PRAGMA synchronous = FULL;
+PRAGMA fullfsync = 1;
+INSERT …                    // F_FULLFSYNC 호출 횟수: 0</code></pre>
+    <p>Apple이 넣어 둔 SQLite는 순서만 지켜 달라고 부탁하고, 바닥까지는 부탁하지 않았습니다. 그래서 라이브러리가 바꿀 때마다 직접 부탁합니다. 4 ms쯤 걸립니다.</p>
+    <pre><code>func set(_ key: Data, to value: Data) throws {
+    _ = try run("INSERT INTO entries VALUES (?1, ?2) ON CONFLICT …", key, value)
+    try flushLog()          // 이 줄이 끝나야 미니 앱이 답을 받는다
+}</code></pre>
+    <p>앱을 강제로 끄는 시험은 이 줄이 없어도 통과합니다. 전원이 나갈 때만 다릅니다. 그래서 시험은 결과가 아니라 <em>부탁한 횟수</em>를 셉니다.</p>
+  </section>
+
+  <section class="section" id="back">
+    <h2>3 · 돌아오는 폴더</h2>
+    <p>엄마의 페이지를 닫고 저장소를 없앱니다. WebKit이 "됐다"고 답합니다. 그런데 폴더를 다시 보면…</p>
+    <div class="flow"><div class="node">페이지가 많은 일을 부탁한다</div><span class="sep">→</span><div class="node">페이지를 닫는다</div><span class="sep">→</span><div class="node">저장소를 없앤다</div><span class="sep">→</span><div class="node current"><strong>밀린 일이 이어진다</strong><br><span class="small">폴더와 파일이 다시 생긴다</span></div></div>
+    <p>데이터베이스 2,000개를 부탁하고 닫힌 페이지로 재 보니 파일 <strong>1,188개</strong>가 돌아왔습니다. 다음 페이지가 읽지는 못했습니다. 그래도 엄마의 데이터가 디스크에 남아 있으면 "지웠다"가 아닙니다.</p>
+    <p>얼마나 기다리면 충분할까요? 충분한 시간은 없었습니다. 페이지가 부탁을 더 많이 하면 그만입니다. 그래서 시간을 재는 대신 <strong>돌아왔는지를 봅니다.</strong></p>
+    <pre><code>while await mayExist(id) {                    // 돌아왔으면 한 번 더
+    // 쓰는 사람이 있으면 WebKit이 거절한다. 될 때까지 다시
+    while (try? await WKWebsiteDataStore.remove(forIdentifier: id)) == nil { … }
+    // 0.5초 쉰다
+}</code></pre>
+    <p>반복을 줄이는 요령도 하나 있습니다. 페이지를 놓아줄 때 저장소에 <em>질문</em>을 하나 넣어 둡니다. WebKit은 줄을 선 순서대로 일하니, 답이 오면 앞의 일은 끝난 것입니다. 우체국에서 내 번호가 불리면 앞사람의 일은 끝난 것과 같습니다.</p>
+    <pre><code>func pageEnds(_ store: WKWebsiteDataStore) {
+    ends = Task { _ = await store.dataRecords(ofTypes: [WKWebsiteDataTypeLocalStorage]) … }
+}</code></pre>
+  </section>
+
+  <section class="section" id="hold">
+    <h2>4 · 누가 아직 잡고 있나</h2>
+    <p>WebKit은 누가 쓰고 있는 저장소를 없애지 않습니다. "쓰고 있다"에는 <strong>닫힌 화면을 변수에 담아 둔 것</strong>도 들어갑니다.</p>
+    <p>이 규칙은 시험이 먼저 가르쳐 주었습니다. 계정을 바꾸는 시험이 10초 뒤 <code>storeUnavailable</code>로 떨어졌습니다. 라이브러리의 버그처럼 보였지만, 범인은 시험 코드였습니다.</p>
+    <pre><code>let page = try await opened(appA, anna)
+page.close()                                 // 닫았다
+let guest = try await opened(appA, ben)      // 그런데 page가 아직 화면을 잡고 있다 → 거절</code></pre>
+    <p>거절이 맞습니다. 옛 화면이 살아 있는데 새 계정을 여는 것보다 안 여는 편이 안전합니다. 그래서 이것을 버그로 고치지 않고 <em>규칙으로 적고</em>, 일부러 잡고 있는 시험을 하나 더했습니다. 놓으면 열립니다.</p>
+  </section>
+
+  <section class="section" id="await">
+    <h2>5 · <code>await</code> 하나마다 세상이 바뀐다</h2>
+    <p>Swift의 메인 액터는 한 번에 한 가지 일만 합니다. 하지만 <code>await</code>에서 쉬는 동안에는 <strong>다른 일이 끼어듭니다.</strong> 여는 중에 호스트가 로그아웃할 수도 있습니다.</p>
+    <pre><code>let existing = try? await stores.identifiers()
+try opening.check()                          // 쉬는 사이에 지우기가 시작됐나?
+…
+await sessions.of(identity.id).load()
+try opening.check()                          // 또 확인한다</code></pre>
+    <p><code>opening</code>은 이 앱을 이 계정을 위해 <strong>맡아 둔 표</strong>입니다. 여는 첫 줄에서 받고, 지우기가 시작되면 그 자리에서 무효가 됩니다. 그래서 "확인하고 나서 여는" 사이의 틈이 없습니다. 시험은 그 틈에 일부러 끼어듭니다. WebKit에 저장소 목록을 묻는 바로 그 순간에 지우기를 시작합니다.</p>
+  </section>
+
+  <section class="section" id="test">
+    <h2>6 · 정말 꺼 보기</h2>
+    <p>Android와 같은 기준 열다섯 개, 같은 미니 앱, 같은 페이지 코드입니다. 앱을 여덟 번 켜고 매번 밖에서 끝냅니다. 네 번은 페이지가 저장하는 중입니다.</p>
+    <p>"다음 계정이 아무것도 못 찾는다"만으로는 부족합니다. 앞에서 본 것처럼 페이지가 못 읽는 파일이 남을 수 있으니까요. 그래서 저장소의 <strong>모든 파일을 열어</strong> 엄마의 표시를 찾습니다.</p>
+    <pre><code>"stores": { "before": 5, "atOnce": 없음, "later": 없음, "after": 0 }
+//          닫기 전에는 다섯 파일에 있었다          지운 뒤에는 어느 파일에도 없다</code></pre>
+    <p><code>before</code>가 중요합니다. 0이 나왔을 때, 정말 없는 것인지 찾는 방법이 틀린 것인지는 <em>있을 때도 찾아 봐야</em> 압니다.</p>
+    <p>계정 모델 시험은 더 꼼꼼합니다. 계정 바꾸기와 지우기의 <strong>모든 단계마다</strong> 앱이 꺼졌다고 치고, 다음 실행이 두 계정에게 무엇을 보여 주는지 봅니다. 그리고 단계마다 한 번씩 실패시킵니다.</p>
+  </section>
+
+  <section class="section" id="review">
+    <h2>7 · 리뷰가 바꾼 것</h2>
+    <p>독립 리뷰 둘은 "미니 앱이 남의 데이터를 읽는 길"을 찾지 못했습니다. 하지만 둘 다 같은 냄새를 맡았습니다. <strong>실패를 "없음"으로 읽는 코드</strong>입니다.</p>
+    <h3>"모르겠다"와 "없다"는 다르다</h3>
+    <p>저장소가 정말 없어졌는지 WebKit에 목록을 물어봅니다. 그런데 WebKit의 목록에는 <em>오류가 없습니다.</em> 앱이 파일을 너무 많이 열어 둬서 폴더를 못 읽으면 어떻게 답할까요? 직접 재 봤습니다.</p>
+    <pre><code>평소에                       저장소 1개
+파일을 더 열 수 없을 때       저장소 0개      ← 저장소는 그대로 있다!
+다시 열 수 있게 되면          저장소 1개</code></pre>
+    <p>옛 코드는 0개라는 답을 믿었습니다. "없네, 그럼 지울 것도 없지" 하고 다음 계정을 열면 <strong>엄마의 저장소가 그대로 다음 사람의 것</strong>이 됩니다. 친구에게 "냉장고에 우유 있어?"라고 물었는데 친구가 문을 못 열고 "안 보여"라고 답한 셈입니다.</p>
+    <p>이제 빈 목록이 오면 한 번 더 시험합니다. <em>있었던 적이 없는 저장소</em>를 지워 달라고 합니다. WebKit이 일할 수 있으면 "됐다"고 하고, 폴더를 못 읽는 상태면 이것도 실패합니다.</p>
+    <pre><code>if identifiers.isEmpty {
+    try await WKWebsiteDataStore.remove(forIdentifier: UUID())   // 실패하면 "모르겠다"
+    identifiers = await WKWebsiteDataStore.allDataStoreIdentifiers
+}</code></pre>
+    <h3><code>try?</code> 뒤의 <code>?? []</code></h3>
+    <p>같은 실수가 우리 코드에도 한 줄로 있었습니다.</p>
+    <pre><code>// 전: 기록을 못 읽으면 "이 계정의 앱은 없다" → 아무것도 안 지우고 "다 지웠다"고 답한다
+((try? records.bindings()) ?? []).filter { $0.account == account.key }
+
+// 후: 못 읽었으면 실패다. 지우기는 기록에 남고, 다음에 다시 한다
+try records.bindings().filter { $0.account == account.key }</code></pre>
+    <p>짧고 깔끔해 보여서 더 위험합니다. <code>?? []</code>를 쓸 때는 <em>"빈 목록이면 이 코드는 무슨 결론을 내리지?"</em>를 물어야 합니다. 계정 모델 시험은 이제 단계뿐 아니라 <strong>질문도 하나씩 실패</strong>시켜 봅니다.</p>
+    <h3>떨어질 수 없는 시험</h3>
+    <p>리뷰는 시험 둘도 찾아냈습니다. 하나는 이런 모양이었습니다.</p>
+    <pre><code>if seen == "[n=5]" { expect(파일에 5가 있다) }     // 그런데 seen은 언제나 "[n=4]"였다</code></pre>
+    <p>조건이 한 번도 참이 되지 않으니 아무것도 확인하지 않고 초록불이 켜졌습니다. 초록불이 많을수록 좋은 것이 아니라, <strong>빨간불이 켜질 수 있어야</strong> 시험입니다. 그래서 고친 뒤에는 결함을 일부러 넣어 정말 빨간불이 켜지는지 봅니다.</p>
+    <!-- DEFECTS -->
+  </section>
+
+  <section class="section" id="next">
+    <h2>8 · 된 것과 아직인 것</h2>
+    <div class="grid2">
+      <div class="card"><h3>됨</h3><ul>
+        <li>iOS에서도 앱을 꺼도 남는 값과 로그인</li>
+        <li>계정이 바뀌면 통째로 새로 만드는 브라우저 저장소</li>
+        <li>돌아온 파일까지 확인하는 지우기</li>
+        <li>Android와 같은 기준 열다섯 개</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li>전원이 정말 나갔을 때와 잠긴 기기. 진짜 iPhone에서 확인한다 (T60)</li>
+        <li>한도의 최종 숫자 (T53)</li>
+        <li>일부러 일을 잔뜩 시킨 페이지는 제 앱의 다음 열기를 1분 넘게 막을 수 있다</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/ios-storage-verification.md">검증 기록</a> · <a href="../docs/adr/0056-remove-an-ios-store-until-it-stays-away.md">ADR 0056</a> · <a href="../docs/adr/0054-keep-one-accounts-data-from-the-next.md">ADR 0054</a> · <a href="../native/ios/README.md#t50-storage-and-accounts">사용법과 기준</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T51</div><h3>다음 작업 →</h3><p><!-- NEXT --></p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="69-android-storage.html">이전 Android의 저장소</a><br>근거: iOS 26.4.1 시뮬레이터에서 여덟 번 강제 종료한 시험 두 번, 독립 리뷰 두 개.</footer>
+</main>
+</body>
+</html>

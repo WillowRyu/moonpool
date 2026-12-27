@@ -256,6 +256,27 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-28 checkpoint — T50 paused at the maintainer's request
+
+T50 (iOS: lasting values and cookies, accounts, erasing) is on `feat/t50-ios-durable-storage`, not in `master`. The library code and its checks are
+written, two independent reviews are judged and their findings fixed (last code commit `75b279c`). **It carries out SPEC §6.3 and §8.2 and touches
+§9.4.** No SPEC rule changed. [ADR 0056](docs/adr/0056-remove-an-ios-store-until-it-stays-away.md) is proposed.
+
+Passed once with the final library code on iOS 26.4.1: T50 and T39. T37, T41, T43, T45 and T47 passed once before the review fixes. No final
+collection exists, so every iOS verifier fails on its source pins until step 3.
+
+Next, in this order:
+
+1. Planted defects (`native/ios/unfinished-t50/defects.py`). All 14 of `storage` were noticed. Of `sessions` number 0 was noticed. Number 1 ("the
+   mark of an ended session is not read") made `check_t50_sessions.py` wait for ever, for nine hours: give both `while` loops of the case "a reset
+   or an erasing wins over a reading that has begun" an end that fails. Then `sessions:2` to `sessions:12` on the Mac, and `model` (11) and `app` (7)
+   on the owned simulator. Close the gaps that they show.
+2. Try T50 once on the iOS 27.3 simulator.
+3. Collect first and repeat on iOS 26.4.1: T37, T39, T41, T43, its services, T45, T47 and T50. Then run all iOS and Android verifiers.
+4. Documents: [the verification record](docs/ios-storage-verification.md) and `study/70-ios-storage.html` are drafts with open places (`@…@`,
+   `<!-- DEFECTS -->`, `<!-- NEXT -->`). Then the plan, the study index, the roadmap and this file.
+5. Remove `native/ios/unfinished-t50/`, run `pnpm run check`, merge into `master`, push. Then T51.
+
 ## 2026-12-27 checkpoint — T49 lasting data on Android, verified
 
 What a mini app was told is stored is there after the host app was killed, the next account finds nothing of the last one, and the
