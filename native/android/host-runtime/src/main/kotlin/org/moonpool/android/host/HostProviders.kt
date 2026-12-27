@@ -61,7 +61,7 @@ interface StorageProvider {
      */
     fun eraseApp(miniAppId: String): CompletionStage<*>
 
-    /** The same for everything that any mini app has stored for [account]. */
+    /** The same for everything that any mini app has stored for [account], which is a [StoragePartition.account]. */
     fun eraseAccount(account: String): CompletionStage<*>
 }
 
