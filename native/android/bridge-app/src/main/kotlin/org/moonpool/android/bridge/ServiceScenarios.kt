@@ -1,16 +1,14 @@
 package org.moonpool.android.bridge
 
+import java.io.File
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.guest.BridgedPortals
-import org.moonpool.android.host.HostService
 import org.moonpool.android.host.MoonpoolHostEngine
-import org.moonpool.android.http.NativeServices
 import org.moonpool.android.http.NativeSessions
 import org.moonpool.android.http.PublicSuffixList
-import org.moonpool.android.http.ServiceOrigins
 import org.moonpool.android.portal.Inspection
 import org.moonpool.android.portal.RemoteImage
 import org.moonpool.android.portal.RemoteImageRegistration
@@ -32,12 +30,16 @@ internal class ServiceScenarios(
     private val open = HashMap<String, Opened>()
 
     private val publicSuffixes = lazy { PublicSuffixList.of(context.assets.open(PublicSuffixList.ASSET).use { it.readBytes() }) }
-    private val failing = NativeSessions(publicSuffixes, clear = failingOnce())
+
+    /** Where the Portals whose first reset fails keep their cookies. */
+    private val failing = File(context.cacheDir, "failing").apply {
+        setWritable(true)
+        deleteRecursively()
+    }
+    private var resets = 0
     private val otherPortals = mapOf(
-        "none" to BridgedPortals(context, engine, web, service = { _, _ -> null }),
-        "clear fails" to BridgedPortals(context, engine, web, service = { _, app ->
-            HostService(NativeServices(failing.of(app.identity.id), ServiceOrigins.of(app.services)!!)::start)
-        }),
+        "none" to BridgedPortals(context, engine, web, storage = null, service = { null }),
+        "clear fails" to BridgedPortals(context, engine, web(NativeSessions(publicSuffixes, failing)), storage = null),
     )
 
     /** C10: the host app signs in to the same service in its own ways, and still is when all the others are done. */
@@ -64,7 +66,7 @@ internal class ServiceScenarios(
     override fun open(name: String, described: JSONObject) {
         val app = registration(described.getString("app"), services = described.getJSONArray("services").strings())
         val granting = granting(described.getJSONArray("scopes").strings())
-        val portal = open(ready(app, granting, portals = otherPortals[described.optString("sessions")] ?: portals))
+        val portal = open(ready(app, granting, portals = otherPortals[described.optString("sessions")] ?: portals(null)))
         portal.page.awaitDocument().run(INITIALIZE)
         open[name] = portal
     }
@@ -77,6 +79,8 @@ internal class ServiceScenarios(
 
     override fun call(name: String, method: String, params: JSONObject): () -> JSONObject? {
         val page = open.getValue(name).page
+        // Nothing in the directory can be deleted during the first reset. That has to be enough.
+        if (name == "A clear fails") failing.setWritable(method != "http.resetSession" || resets++ > 0)
         // A long text is reported by its length and digest.
         val call = page.start(
             """

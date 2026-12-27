@@ -68,11 +68,12 @@ internal class NavigationScenarios(harness: Harness, engine: MoonpoolHostEngine,
         private val told = JSONArray()
         private val library = BridgedPortals(
             context, engine,
-            PortalWeb(PortalRegistry(store), links = links) { portal, refusal ->
+            PortalWeb(registry(), links = links) { portal, refusal ->
                 told.put(state().put("refusal", refusal.name).put("same", portal === bridged.portal).put("seen", whenTold()))
             },
+            providers.storage,
         )
-        val bridged: BridgedPortal = ready(registration(app), HOST, providers, library, onClose)
+        val bridged: BridgedPortal = ready(registration(app), HOST, providers, library, onClose = onClose)
         lateinit var client: WatchedClient
             private set
         val opened = open(bridged) { loader -> WatchedClient(loader).also { client = it } }

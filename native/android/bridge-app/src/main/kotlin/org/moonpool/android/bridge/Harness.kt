@@ -18,6 +18,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.guest.GuestChannel
 import org.moonpool.android.guest.GuestHost
+import org.moonpool.android.portal.HostAccount
 import org.moonpool.android.portal.InspectedPackage
 import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.MiniAppRegistration
@@ -60,9 +61,23 @@ internal fun registration(
 /** Driver thread: makes or verifies the app's store, which [PortalWeb.open] needs. */
 internal fun Harness.prepareStore(web: PortalWeb, app: InspectedPackage) {
     val answer = CompletableFuture<Refusal?>()
-    onUi { web.prepareStore(app) { answer.complete(it) } }
+    onUi {
+        val reservation = web.reserve(app, HostAccount.NONE)
+        web.prepareStore(reservation) {
+            reservation.close()
+            answer.complete(it)
+        }
+    }
     check(answer.get(60, TimeUnit.SECONDS) == null) { "no store for ${app.identity.id}" }
 }
+
+/** UI thread: opens [app] in a host without accounts, after [prepareStore]. */
+internal fun PortalWeb.open(
+    webView: WebView,
+    app: InspectedPackage,
+    bridge: PortalBridge?,
+    client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
+) = open(webView, reserve(app, HostAccount.NONE), bridge, client)
 
 /** Driver thread: waits until [read] gives a value. */
 internal fun <T : Any> poll(what: String, read: () -> T?): T {

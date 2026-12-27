@@ -21,11 +21,12 @@ ROOT = Path(__file__).resolve().parent
 PACKAGE = 'org.moonpool.android.bridge'
 
 
-def collect(adb, task, run, ports, meanwhile):
+def collect(adb, task, run, ports, meanwhile=lambda adb: None):
     """
     Runs the scenarios of the task and returns the finished report. The device reaches each of `ports` as its own.
     `meanwhile` is called again and again until then.
     """
+    adb('shell', 'run-as', PACKAGE, 'rm', '-f', f'files/{task}-report.json')
     extras = [part for name, port in ports.items() for part in ['--ei', f'{name}Port', str(port)]]
     for port in ports.values():
         adb('reverse', f'tcp:{port}', f'tcp:{port}')
@@ -45,8 +46,11 @@ def collect(adb, task, run, ports, meanwhile):
     raise SystemExit(f'no {task} report')
 
 
-def main(task, name, description, fixture=None, meanwhile=lambda adb: None):
-    """Collects one run of the task and exports it as results/<name>-<run>.json, with what the fixture received."""
+def main(task, name, description, fixture=None, meanwhile=lambda adb: None, collect_all=None):
+    """
+    Collects one run of the task and exports it as results/<name>-<run>.json, with what the fixture received.
+    `collect_all(adb, run, ports)` may take the place of `collect`, for a task of several processes.
+    """
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--run', choices=['first', 'repeat'], required=True)
     parser.add_argument('--install', action='store_true', help='install the built APK first')
@@ -81,14 +85,13 @@ def main(task, name, description, fixture=None, meanwhile=lambda adb: None):
         raise SystemExit('the installed APK is not the recorded build')
 
     adb('shell', 'am', 'force-stop', PACKAGE)
-    if args.run == 'first':
+    if args.run == 'first' or collect_all:
         # Removes this app's registrations and WebView Profiles; nothing else.
         if adb('shell', 'pm', 'clear', PACKAGE).stdout.strip() != 'Success':
             raise SystemExit('could not clear the bridge app data')
-    adb('shell', 'run-as', PACKAGE, 'rm', '-f', f'files/{task}-report.json')
     ports = fixture.ports if fixture else {}
     try:
-        report = collect(adb, task, args.run, ports, meanwhile)
+        report = collect_all(adb, args.run, ports) if collect_all else collect(adb, task, args.run, ports, meanwhile)
     finally:
         adb('shell', 'am', 'force-stop', PACKAGE)
         for port in ports.values():

@@ -11,6 +11,7 @@ import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.guest.GuestChannel
+import org.moonpool.android.http.NativeSessions
 import org.moonpool.android.portal.Inspection
 import org.moonpool.android.portal.Portal
 import org.moonpool.android.portal.PortalBridge
@@ -31,7 +32,7 @@ internal class ChannelScenarios(private val harness: Harness, private val startS
     private val portals = LinkedHashMap<String, Recorded>()
 
     private val web = PortalWeb(
-        PortalRegistry(SharedPreferencesRegistrationStore(context)),
+        PortalRegistry(SharedPreferencesRegistrationStore(context), NativeSessions.shared(context)),
         listener = { portal, refusal ->
             endings.put(JSONObject().put("told", label(portal)).put("refusal", refusal.name).put("portals", states()))
         },

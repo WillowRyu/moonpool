@@ -16,6 +16,9 @@ import org.moonpool.android.guest.Preparation
 import org.moonpool.android.host.HostProviders
 import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.PortalHostRuntime
+import org.moonpool.android.host.StorageProvider
+import org.moonpool.android.http.NativeSessions
+import org.moonpool.android.portal.HostAccount
 import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.MiniAppRegistration
 import org.moonpool.android.portal.PackageLoader
@@ -37,11 +40,19 @@ internal abstract class PortalScenarios(
     protected val store = SharedPreferencesRegistrationStore(context)
     protected val endings = JSONArray()
 
-    protected val web = PortalWeb(
-        PortalRegistry(store),
+    protected val web = web(NativeSessions.shared(context))
+
+    /** One library for each storage. */
+    private val libraries = HashMap<StorageProvider?, BridgedPortals>()
+
+    protected fun web(sessions: NativeSessions) = PortalWeb(
+        PortalRegistry(store, sessions),
         listener = { portal, refusal -> endings.put(JSONObject().put("app", portal.identity.id).put("refusal", refusal.name)) },
     )
-    protected val portals = BridgedPortals(context, engine, web)
+
+    protected fun registry() = PortalRegistry(store, web.sessions)
+
+    protected fun portals(storage: StorageProvider?) = libraries.getOrPut(storage) { BridgedPortals(context, engine, web, storage) }
 
     /** How `prepare` answered, one entry per answer: the outcome, and where and when it came. */
     protected class Answers {
@@ -53,13 +64,14 @@ internal abstract class PortalScenarios(
         app: MiniAppRegistration,
         host: HostConfiguration = HOST,
         providers: HostProviders = HostProviders(),
-        portals: BridgedPortals,
+        portals: BridgedPortals = portals(providers.storage),
+        account: HostAccount = HostAccount.NONE,
         onClose: CloseRequestHandler? = null,
     ): Answers {
         val answers = Answers()
         harness.onUi {
             var returned = false
-            portals.prepare(app, host, providers, onClose) {
+            portals.prepare(app, account, host, providers.profile, onClose) {
                 answers.outcomes += it
                 answers.asPromised += returned && Looper.myLooper() == Looper.getMainLooper()
             }
@@ -73,8 +85,9 @@ internal abstract class PortalScenarios(
         host: HostConfiguration,
         providers: HostProviders,
         portals: BridgedPortals,
+        account: HostAccount,
         onClose: CloseRequestHandler? = null,
-    ) = begin(app, host, providers, portals, onClose).also { awaitAnswer(app.id, it) }
+    ) = begin(app, host, providers, portals, account, onClose).also { awaitAnswer(app.id, it) }
 
     protected fun awaitAnswer(app: String, answers: Answers) =
         poll("the preparation of $app") { harness.onUi { answers.outcomes.firstOrNull() } }
@@ -83,9 +96,10 @@ internal abstract class PortalScenarios(
         app: MiniAppRegistration,
         host: HostConfiguration = HOST,
         providers: HostProviders = HostProviders(),
-        portals: BridgedPortals = this.portals,
+        portals: BridgedPortals = portals(providers.storage),
+        account: HostAccount = HostAccount.NONE,
         onClose: CloseRequestHandler? = null,
-    ) = (prepare(app, host, providers, portals, onClose).outcomes.first() as Preparation.Ready).portal
+    ) = (prepare(app, host, providers, portals, account, onClose).outcomes.first() as Preparation.Ready).portal
 
     protected fun ready(app: String, host: HostConfiguration = HOST, providers: HostProviders = HostProviders()) =
         ready(registration(app), host, providers)
@@ -161,9 +175,9 @@ internal abstract class PortalScenarios(
             .put("profile", harness.onUi { WebViewProfiles.exists(identity.profileName) })
     }
 
-    protected fun refusal(app: String, portals: BridgedPortals = this.portals): JSONObject {
+    protected fun refusal(app: String, portals: BridgedPortals = portals(null)): JSONObject {
         val before = state(app)
-        val answers = prepare(registration(app), HOST, HostProviders(), portals)
+        val answers = prepare(registration(app), HOST, HostProviders(), portals, HostAccount.NONE)
         settle()
         return described(answers).put("before", before).put("after", state(app))
     }

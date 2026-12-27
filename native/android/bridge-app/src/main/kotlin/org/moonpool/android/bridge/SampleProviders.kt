@@ -6,31 +6,47 @@ import java.util.concurrent.CompletionStage
 import java.util.concurrent.ConcurrentHashMap
 import org.moonpool.android.host.Profile
 import org.moonpool.android.host.ProfileProvider
+import org.moonpool.android.host.StoragePartition
 import org.moonpool.android.host.StorageProvider
+import org.moonpool.android.portal.HostAccount
 
 /** The sample host always has the same user. */
 internal class SampleProfile(private val user: Profile) : ProfileProvider {
     override fun get(): CompletionStage<Profile> = completedFuture(user)
 }
 
-/**
- * The sample host's storage. An entry belongs to a mini app and a key, so no app
- * can reach another's (SPEC §6.3). One instance serves every Portal, each on a
- * thread of its own. The entries outlive the Portals and end with the process.
- */
+/** The library's rules without a device: each entry belongs to a partition and a key, and all end with the process. */
 internal class MemoryStorage : StorageProvider {
-    private val entries = ConcurrentHashMap<Pair<String, String>, String>()
+    private val entries = ConcurrentHashMap<Pair<StoragePartition, String>, String>()
 
-    override fun get(miniAppId: String, key: String): CompletionStage<String?> =
-        completedFuture(entries[miniAppId to key])
+    /** What [app] has stored in a host without accounts. */
+    operator fun get(app: String, key: String) = entries[partition(app) to key]
 
-    override fun set(miniAppId: String, key: String, value: String): CompletionStage<*> {
-        entries[miniAppId to key] = value
+    operator fun set(app: String, key: String, value: String) {
+        entries[partition(app) to key] = value
+    }
+
+    private fun partition(app: String) = StoragePartition(app, HostAccount.NONE.key)
+
+    override fun get(partition: StoragePartition, key: String): CompletionStage<String?> =
+        completedFuture(entries[partition to key])
+
+    override fun set(partition: StoragePartition, key: String, value: String): CompletionStage<*> {
+        entries[partition to key] = value
         return DONE
     }
 
-    override fun delete(miniAppId: String, key: String): CompletionStage<*> {
-        entries.remove(miniAppId to key)
+    override fun delete(partition: StoragePartition, key: String): CompletionStage<*> {
+        entries.remove(partition to key)
+        return DONE
+    }
+
+    override fun eraseApp(miniAppId: String) = erase { it.miniAppId == miniAppId }
+
+    override fun eraseAccount(account: String) = erase { it.account == account }
+
+    private fun erase(concerns: (StoragePartition) -> Boolean): CompletionStage<*> {
+        entries.keys.removeIf { concerns(it.first) }
         return DONE
     }
 

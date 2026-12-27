@@ -171,7 +171,7 @@
     },
     {
       "id": "C11-cold-start",
-      "about": "Native cookies last as long as the process. The one before this ended with the cookies of C11-left.",
+      "about": "A cookie without an expiry ends with the process. The one before this left those of C11-left.",
       "steps": [
         { "in": "A1", "call": "cookies.get", "result": { "cookies": [] } },
         { "in": "A1", "request": "first" }
@@ -1519,7 +1519,10 @@
           "in": "A clear fails",
           "request": "login",
           "serve": {
-            "cookies": ["sid=secret-f; Path=/; Secure; HttpOnly", "seen=1; Path=/; Secure"]
+            "cookies": [
+              "sid=secret-f; Path=/; Secure; HttpOnly; Max-Age=31536000",
+              "seen=1; Path=/; Secure"
+            ]
           }
         },
         {
@@ -1578,19 +1581,16 @@
     },
     {
       "id": "C11-left",
-      "about": "The last case leaves cookies that would last for a year, for C11-cold-start in the next process.",
+      "about": "The last case leaves cookies without an expiry, for C11-cold-start in the next process.",
       "steps": [
         {
           "in": "A1",
           "request": "login",
           "serve": {
-            "cookies": [
-              "sid=secret-year; Path=/; Secure; HttpOnly; Max-Age=31536000",
-              "seen=1; Path=/; Secure; Max-Age=31536000"
-            ]
+            "cookies": ["sid=secret-left; Path=/; Secure; HttpOnly", "seen=1; Path=/; Secure"]
           }
         },
-        { "in": "A1", "request": "next", "cookie": "sid=secret-year; seen=1" },
+        { "in": "A1", "request": "next", "cookie": "sid=secret-left; seen=1" },
         {
           "in": "A2",
           "call": "cookies.get",

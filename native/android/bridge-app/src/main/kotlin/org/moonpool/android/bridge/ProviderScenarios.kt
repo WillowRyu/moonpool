@@ -1,5 +1,6 @@
 package org.moonpool.android.bridge
 
+import java.io.File
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -23,11 +24,13 @@ import org.moonpool.android.host.PortalHostListener
 import org.moonpool.android.host.PortalHostRuntime
 import org.moonpool.android.host.Profile
 import org.moonpool.android.host.ProfileProvider
+import org.moonpool.android.host.StoragePartition
 import org.moonpool.android.host.StorageProvider
 import org.moonpool.android.http.NativeServices
 import org.moonpool.android.http.NativeSessions
 import org.moonpool.android.http.PublicSuffixList
 import org.moonpool.android.http.ServiceOrigins
+import org.moonpool.android.portal.HostAccount
 
 /**
  * The sample providers, watched: every call is written down as its provider got
@@ -48,15 +51,15 @@ internal class WatchedHost(user: Profile = Profile("Mina"), val memory: MemorySt
     val profile = object : ProfileProvider {
         override fun get() = watch("profile.get") { SampleProfile(user).get() }
     }
-    val storage = object : StorageProvider {
-        override fun get(miniAppId: String, key: String) =
-            watch("storage.get", miniAppId, key) { memory.get(miniAppId, key) }
+    val storage = object : StorageProvider by memory {
+        override fun get(partition: StoragePartition, key: String) =
+            watch("storage.get", partition.miniAppId, key) { memory.get(partition, key) }
 
-        override fun set(miniAppId: String, key: String, value: String) =
-            watch("storage.set", miniAppId, key, value) { memory.set(miniAppId, key, value).thenApply { } }
+        override fun set(partition: StoragePartition, key: String, value: String) =
+            watch("storage.set", partition.miniAppId, key, value) { memory.set(partition, key, value).thenApply { } }
 
-        override fun delete(miniAppId: String, key: String) =
-            watch("storage.delete", miniAppId, key) { memory.delete(miniAppId, key).thenApply { } }
+        override fun delete(partition: StoragePartition, key: String) =
+            watch("storage.delete", partition.miniAppId, key) { memory.delete(partition, key).thenApply { } }
     }
     val providers = HostProviders(profile, storage)
 
@@ -151,8 +154,8 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
 
     /** P06: providers that fail at once or later, and answers that no mini app can have stored. */
     fun failures(): JSONObject {
-        val storage = object : StorageProvider {
-            override fun get(miniAppId: String, key: String): CompletionStage<String?> = when (key) {
+        val storage = object : StorageProvider by MemoryStorage() {
+            override fun get(partition: StoragePartition, key: String): CompletionStage<String?> = when (key) {
                 "throws" -> throw IllegalStateException(PRIVATE)
                 "fails" -> failedFuture(IOException(PRIVATE))
                 "is cancelled" -> CompletableFuture<String?>().apply { cancel(true) }
@@ -162,9 +165,9 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
                 else -> completedFuture("\"$key\"")
             }
 
-            override fun set(miniAppId: String, key: String, value: String) = failedFuture<Unit>(IOException(PRIVATE))
+            override fun set(partition: StoragePartition, key: String, value: String) = failedFuture<Unit>(IOException(PRIVATE))
 
-            override fun delete(miniAppId: String, key: String) = throw IllegalStateException(PRIVATE)
+            override fun delete(partition: StoragePartition, key: String) = throw IllegalStateException(PRIVATE)
         }
         val profile = ProfileProvider { throw IllegalStateException(PRIVATE) }
         val portal = connected(A, providers = HostProviders(profile, storage))
@@ -224,8 +227,8 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         val ready = CompletableFuture<PortalHostRuntime>()
         val other = CompletableFuture<String?>()
         val otherWaited = CompletableFuture<Boolean>()
-        val storage = object : StorageProvider {
-            override fun get(miniAppId: String, key: String): CompletionStage<String?> {
+        val storage = object : StorageProvider by MemoryStorage() {
+            override fun get(partition: StoragePartition, key: String): CompletionStage<String?> {
                 asked += key
                 thread { other.complete(ready.get().admitDocument()) }
                 settle()
@@ -233,14 +236,10 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
                 ready.get().admitDocument()
                 return completedFuture("\"$key\"")
             }
-
-            override fun set(miniAppId: String, key: String, value: String) = throw UnsupportedOperationException()
-
-            override fun delete(miniAppId: String, key: String) = throw UnsupportedOperationException()
         }
         val runtime = engine.createPortalRuntime(object : PortalHostListener {
             override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) =
-                runtime.configure(config.toString(), A, HostProviders(storage = storage))
+                runtime.configure(config.toString(), StoragePartition(A, HostAccount.NONE.key), HostProviders(storage = storage))
 
             override fun onConfigured(runtime: PortalHostRuntime) {
                 ready.complete(runtime)
@@ -289,7 +288,7 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             )
         }
         settle()
-        val stored = keys.flatten().filter { host.memory.get(A, it).toCompletableFuture().get() != null }
+        val stored = keys.flatten().filter { host.memory[A, it] != null }
         return portal.report(host).put("stored", JSONArray(stored))
     }
 
@@ -301,9 +300,10 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             """
             $CLIENT
             await client.initialize();
-            const [everyUnit, apart, large] = __t40.samples();
+            const [everyUnit, apart, long] = __t40.samples();
             const digests = {};
-            for (const [key, value] of Object.entries({ everyUnit, apart, large, wide: '\uac00'.repeat(1 << 20) })) {
+            const large = long.slice(0, 1 << 19);
+            for (const [key, value] of Object.entries({ everyUnit, apart, large, wide: '\uac00'.repeat(1 << 18) })) {
               await client.call('storage.set', { key, value });
               digests[key] = await __t40.digest((await client.call('storage.get', { key })).value);
             }
@@ -329,8 +329,8 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     }
 
     /**
-     * P08: the longest text that the engine takes out of a runtime has 20 MiB. The page knows how the adapter
-     * writes a call and an answer, so it can store values that give a text of this length, and of one more.
+     * P08: an entry of exactly 1 MiB, and one of an octet more. A letter such as é takes two octets there
+     * and six in the text between the runtime and Kotlin, so this makes the longest text of all entries.
      */
     fun longest(): JSONObject {
         val host = WatchedHost()
@@ -340,24 +340,13 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             """
             $CLIENT
             await client.initialize();
-            const longest = 20 * 1024 * 1024;
-            const documentGeneration = '1';
-            const call = (value) =>
-              ({ documentGeneration, call: '1', method: 'storage.set', arguments: ['k', JSON.stringify(value)] });
-            const answer = (value) =>
-              ({ documentGeneration, text: JSON.stringify({ jsonrpc: '2.0', id: 5, result: { value }, documentGeneration }) });
-            const set = (length, write) => {
-              const free = length - JSON.stringify(write('')).length;
-              const value = '\uac00'.repeat(Math.floor(free / 6)) + 'x'.repeat(free % 6);
-              return attempt('storage.set', { key: 'k', value });
-            };
+            // The key and the two quotation marks take four of the octets.
+            const value = '\u00e9'.repeat((1 << 19) - 2);
             const outcomes = [];
-            outcomes.push(await set(longest, call));
-            outcomes.push(await set(longest + 1, call));
-            outcomes.push(await set(longest, answer));
+            outcomes.push(await attempt('storage.set', { key: 'k', value }));
+            outcomes.push(await attempt('storage.set', { key: 'k', value: value + 'x' }));
+            outcomes.push(await attempt('storage.set', { key: 'kk', value }));
             outcomes.push(await __t40.digest((await client.call('storage.get', { key: 'k' })).value));
-            outcomes.push(await set(longest + 1, answer));
-            outcomes.push(await attempt('storage.get', { key: 'k' }));
             outcomes.push(await attempt('storage.delete', { key: 'k' }));
             return outcomes;
             """,
@@ -417,7 +406,7 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     /** P10: 500 calls at once. They are answered from the last to the first, and meanwhile others are answered too. */
     fun order(): JSONObject {
         val host = WatchedHost()
-        repeat(MANY) { host.memory.set(A, "$it", "$it") }
+        repeat(MANY) { host.memory[A, "$it"] = "$it" }
         val slow = connected(A, providers = host.providers)
         val other = connected(B, providers = WatchedHost().providers)
         host.holding = true
@@ -458,13 +447,14 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         val closed = CountDownLatch(1)
         // One request at a time asks, from the one thread that sends it.
         val ready = JSONArray()
-        val sessions = NativeSessions(lazy {
+        val list = lazy {
             reading.countDown()
             check(closed.await(30, TimeUnit.SECONDS)) { "the Portal has not closed" }
             PublicSuffixList.of(context.assets.open(PublicSuffixList.ASSET).use { it.readBytes() })
-        })
-        val serving = BridgedPortals(context, engine, web, service = { _, app ->
-            val services = NativeServices(sessions.of(app.identity.id), ServiceOrigins.of(app.services)!!)
+        }
+        val web = web(NativeSessions(list, File(context.cacheDir, "first-request")))
+        val serving = BridgedPortals(context, engine, web, storage = null, service = { app ->
+            val services = NativeServices(web.sessions.of(app.identity.id), ServiceOrigins.of(app.services)!!)
             HostService { method, params, isCurrent ->
                 services.start(method, params) { isCurrent().also { ready.put(clientIsReady()) } }
             }
@@ -540,7 +530,7 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         host.release()
         settle()
         return portal.report(host).put("endings", endings)
-            .put("stored", host.memory.get(A, "k").toCompletableFuture().get())
+            .put("stored", host.memory[A, "k"])
     }
 
     private companion object {

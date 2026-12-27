@@ -162,11 +162,11 @@ def digest(string):
 def values(report, label):
     section = report['values']
     units = [chr(unit) for unit in range(0x10000)]
-    samples = {'everyUnit': ''.join(units), 'apart': 'x'.join(units), 'large': '0123456789abcdef' * (1 << 18),
-               'wide': '\uac00' * (1 << 20)}
+    samples = {'everyUnit': ''.join(units), 'apart': 'x'.join(units), 'large': '0123456789abcdef' * (1 << 15),
+               'wide': '\uac00' * (1 << 18)}
     require(section['result'] == {'value': {
         'digests': {name: digest(sample) for name, sample in samples.items()}, 'underEveryUnit': 'under every unit',
-    }}, label + ' P08 every code unit, 4 MiB of ASCII and a million wide characters come back')
+    }}, label + ' P08 every code unit and long texts come back')
     entries = [(name, json_string(sample)) for name, sample in samples.items()]
     entries.append((samples['apart'], '"under every unit"'))
     heard = [call for key, stored in entries for call in [['storage.set', A, digest(key), digest(stored)],
@@ -184,36 +184,19 @@ def values(report, label):
 
 
 def longest(report, label):
-    """The engine's limit for one text is 20 MiB. The adapter writes a wide character as six."""
+    """ADR 0053: 1 MiB for one entry, with the UTF-8 form of the value's JSON text and two octets for each unit of the key."""
     section = report['longest']
-    limit = 20 * 1024 * 1024
-
-    def value_for(length, write):
-        free = length - len(json.dumps(write(''), separators=(',', ':')))
-        return '\uac00' * (free // 6) + 'x' * (free % 6)
-
-    def call(stored):
-        return {'documentGeneration': '1', 'call': '1', 'method': 'storage.set', 'arguments': ['k', text(stored)]}
-
-    def answer(stored):
-        return {'documentGeneration': '1', 'text': frame(5, text({'value': stored}))}
-
-    stored = [value_for(limit, call), value_for(limit, answer), value_for(limit + 1, answer)]
-    failed = {method: {'name': 'MoonpoolError', 'code': -32603, 'message': method + ' failed inside the host'}
-              for method in ['storage.set', 'storage.get']}
+    longest = '\u00e9' * ((1 << 19) - 2)
+    require(len(text(longest).encode()) + 2 == 1 << 20, 'the longest entry has 1 MiB')
+    refused = {'name': 'MoonpoolError', 'code': -32602, 'message': 'the entry is larger than this host allows'}
     done = {'value': {}}
-    require(section['outcomes'] == {'value': [
-        done, failed['storage.set'], done, digest(stored[1]), done, failed['storage.get'], done,
-    ]}, label + ' P08 a text of the full length passes in both directions, and the request of a longer one fails')
+    require(section['outcomes'] == {'value': [done, refused, refused, digest(longest), done]},
+            label + ' P08 an entry of 1 MiB comes back, and a longer value or key is refused')
     key = digest('k')
-    get = ['storage.get', A, key]
-    require(section['heard'] == [['storage.set', A, key, digest(text(stored[0]))],
-                                 ['storage.set', A, key, digest(text(stored[1]))], get,
-                                 ['storage.set', A, key, digest(text(stored[2]))], get, ['storage.delete', A, key]],
-            label + ' P08 no provider hears of the write that is too long')
-    require(observed(section['observed']) == portal(8, 8, failures=2, providerCalls=6),
-            label + ' P08 the Portal goes on after both')
-    require(observed(section['ended']) == portal(9, 8, None, providerCalls=6)
+    require(section['heard'] == [['storage.set', A, key, digest(text(longest))], ['storage.get', A, key], ['storage.delete', A, key]],
+            label + ' P08 no provider hears of the entries that are too large')
+    require(observed(section['observed']) == portal(6, 6, providerCalls=3), label + ' P08 the Portal goes on')
+    require(observed(section['ended']) == portal(7, 6, None, providerCalls=3)
             and section['other'] == value(None),
             label + ' P08 an error that would be too long ends its own Portal and no other')
 

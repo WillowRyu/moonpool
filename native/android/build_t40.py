@@ -56,8 +56,8 @@ def packaged_digests():
 def source_files():
     patterns = ['*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties',
                 'build_t40.py', 'run_t40.py', 'verify_t40.py', 'run_t42.py', 'verify_t42.py',
-                'run_t42_services.py', 'verify_t42_services.py', 'run_t44.py', 'verify_t44.py', 'run_t46.py', 'verify_t46.py', 't42_fixture.py',
-                't38_fixture.py', 'check_cookies.py',
+                'run_t42_services.py', 'verify_t42_services.py', 'run_t44.py', 'verify_t44.py', 'run_t46.py', 'verify_t46.py',
+                'run_t49.py', 'verify_t49.py', 't42_fixture.py', 't38_fixture.py', 'check_cookies.py', 'check_sessions.*',
                 'guest-adapter.test.mjs', 'host-adapter.test.mjs']
     # The app contains the loader library too, so its evidence depends on those sources as well.
     for module in ['portal-web', *MODULES]:

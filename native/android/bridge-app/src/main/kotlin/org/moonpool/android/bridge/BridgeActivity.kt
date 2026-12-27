@@ -23,9 +23,9 @@ import org.moonpool.android.guest.GuestScripts
 import org.moonpool.android.host.MoonpoolHostEngine
 
 /**
- * Reference scenarios of T40, T42, T44 and T46. A driver thread opens bridged Portals in
+ * Reference scenarios of T40, T42, T44, T46 and T49. A driver thread opens bridged Portals in
  * real WebViews and writes `files/<task>-report.json`; `verify_<task>.py` checks
- * the criteria. Only the services of T42 reach the network, and of that only the
+ * the criteria. Only the services of T42 and T49 reach the network, and of that only the
  * fixture's loopback ports, given as intent extras.
  */
 class BridgeActivity : Activity() {
@@ -50,7 +50,7 @@ class BridgeActivity : Activity() {
         super.onCreate(savedInstanceState)
         val task = intent.getStringExtra("task")
         val run = intent.getStringExtra("run")
-        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46")) { "unknown task" }
+        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46") + DURABILITY) { "unknown task" }
         require(run == "first" || run == "repeat") { "unknown run" }
         status = TextView(this).apply {
             textSize = 17f
@@ -132,7 +132,8 @@ class BridgeActivity : Activity() {
                 "t42" -> providers(section, hook)
                 "t44" -> navigation(section, hook)
                 "t46" -> processes(section, hook)
-                else -> services(section, hook)
+                "t42-services" -> services(section, hook)
+                else -> durability(section, hook, task)
             }
         } catch (failure: Throwable) {
             report.put(
@@ -234,6 +235,43 @@ class BridgeActivity : Activity() {
         section("hostAfter") { services.hostAfter() }
     }
 
+    /** One process of T49. run_t49.py starts one after the other. */
+    private fun durability(section: (String, () -> Any) -> Unit, hook: String, task: String) {
+        val page = assets.open("t49-page.js").use { it.readBytes() }.decodeToString()
+        val kept = DurabilityScenarios(harness, connect(), hook + page, "https://localhost:${intent.getIntExtra("mainPort", 0)}")
+        when (task) {
+            "t49-store" -> {
+                section("values") { kept.values() }
+                section("order") { kept.order() }
+                section("room") { kept.room() }
+                section("left") { kept.leave() }
+            }
+            "t49-count" -> section("counter") { kept.count() }
+            "t49-accounts" -> {
+                section("counter") { kept.counter() }
+                section("kept") { kept.kept() }
+                section("taken") { kept.taken() }
+                section("change") { kept.change() }
+                // Last: WebView never finishes what this begins.
+                section("changeHalted") { kept.changeHalted() }
+            }
+            "t49-erase" -> {
+                section("changeResumed") { kept.changeResumed() }
+                section("app") { kept.app() }
+                section("account") { kept.account() }
+                section("failing") { kept.failing() }
+                section("forLater") { kept.leaveForLater() }
+                section("eraseHalted") { kept.eraseHalted() }
+            }
+            "t49-repair" -> {
+                section("eraseResumed") { kept.eraseResumed() }
+                section("damaged") { kept.damaged() }
+                section("lost") { kept.loseStore() }
+                section("repairs") { kept.repairs() }
+            }
+        }
+    }
+
     private fun show(text: String) = runOnUiThread { status.text = text }
 
     private fun connect(): MoonpoolHostEngine {
@@ -262,6 +300,7 @@ class BridgeActivity : Activity() {
     private companion object {
         const val WAIT_SECONDS = 30L
         const val EVALUATE_SECONDS = 5L
+        val DURABILITY = listOf("store", "count", "accounts", "erase", "repair").map { "t49-$it" }
     }
 }
 

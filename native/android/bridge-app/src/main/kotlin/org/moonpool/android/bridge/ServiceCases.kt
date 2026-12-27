@@ -8,23 +8,10 @@ import java.net.SocketAddress
 import java.net.URI
 import org.json.JSONArray
 import org.json.JSONObject
-import org.moonpool.android.http.CookieJar
 
 /** Puts places for the names in braces, for example an origin for `main`. */
 internal fun Map<String, String>.fill(text: String) =
     entries.fold(text) { filled, (name, place) -> filled.replace("{$name}", place) }
-
-/** What empties a jar in the Portals whose clear fails. It fails only once, and that has to be enough. */
-internal fun failingOnce(): (CookieJar) -> Unit {
-    var failed = false
-    return { jar ->
-        if (!failed) {
-            failed = true
-            error("injected")
-        }
-        jar.clear()
-    }
-}
 
 /** The only proxy for a request is a SOCKS one, and nobody listens there. A plain socket gets none. */
 private object OnlySocks : ProxySelector() {

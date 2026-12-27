@@ -22,6 +22,7 @@ import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.MoonpoolHostEngine.Connection
 import org.moonpool.android.host.PortalHostListener
 import org.moonpool.android.host.PortalHostRuntime
+import org.moonpool.android.portal.HostAccount
 import org.moonpool.android.portal.Inspection
 import org.moonpool.android.portal.Portal
 import org.moonpool.android.portal.PortalBridge
@@ -51,11 +52,12 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
         val host = WatchedHost()
         val library: BridgedPortals = BridgedPortals(
             context, engine,
-            PortalWeb(PortalRegistry(store)) { portal, refusal ->
+            PortalWeb(registry()) { portal, refusal ->
                 told.put(state().put("refusal", refusal.name).put("same", portal === bridged.portal)
                     .put("engineClosed", engine.isClosed).put("calls", host.calls.size))
                 whenTold()
             },
+            host.storage,
         )
         val bridged: BridgedPortal = ready(registration(app), HOST, host.providers, library)
         val opened = open(bridged)
@@ -123,7 +125,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
             // has prepared already, and another one.
             atOnce = openHere(prepared)
             next = Answers().also { answers ->
-                first.library.prepare(registration(A), HOST, first.host.providers) { answers.outcomes += it }
+                first.library.prepare(registration(A), HostAccount.NONE, HOST, first.host.profile) { answers.outcomes += it }
             }
         })
         val second = Living()
@@ -177,7 +179,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
     fun moments(): JSONObject {
         val result = JSONObject()
         val told = JSONArray()
-        val library = BridgedPortals(context, engine, PortalWeb(PortalRegistry(store)) { _, refusal -> told.put(refusal.name) })
+        val library = BridgedPortals(context, engine, PortalWeb(registry()) { _, refusal -> told.put(refusal.name) }, storage = null)
 
         // Before the first document: its answer waits until the process has ended.
         val starting = ready(registration(A), portals = library)
@@ -232,7 +234,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
     /** Q05: every step of the end that runs code of others throws, also with a checked exception. */
     fun failing(): JSONObject {
         val told = JSONArray()
-        val web = PortalWeb(PortalRegistry(store)) { _, refusal ->
+        val web = PortalWeb(registry()) { _, refusal ->
             told.put(refusal.name)
             throw IOException("a listener of the host")
         }
@@ -403,7 +405,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
                 asked = true
             }
             val seen = JSONObject()
-            val library = BridgedPortals(context, current, PortalWeb(PortalRegistry(store)))
+            val library = BridgedPortals(context, current, PortalWeb(registry()), storage = null)
             fun lost(end: (Living) -> Unit) {
                 val busy = Living(A, current, connect)
                 busy.page.run("localStorage.setItem('kept', '$name'); return (await window.moonpool.connect()).initialize()")

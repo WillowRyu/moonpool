@@ -9,12 +9,15 @@ import org.moonpool.android.guest.BridgedPortals
 import org.moonpool.android.guest.ColorScheme
 import org.moonpool.android.host.LifecycleState
 import org.moonpool.android.host.MoonpoolHostEngine
+import org.moonpool.android.portal.Erasing
+import org.moonpool.android.portal.HostAccount
 import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.PackageLoader
 import org.moonpool.android.portal.PortalOpening
 import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
 import org.moonpool.android.portal.ProfileDirectory
+import org.moonpool.android.portal.Refusal
 import org.moonpool.android.portal.RegistrationStore
 import org.moonpool.android.portal.StoreStage
 import org.moonpool.android.portal.StoredBinding
@@ -27,13 +30,13 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
     fun refusals() = JSONObject().apply {
         val before = liveRuntimes()
         for (feature in listOf(WebViewFeature.WEB_MESSAGE_LISTENER, WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            val without = BridgedPortals(context, engine, web) { it != feature && WebViewFeature.isFeatureSupported(it) }
+            val without = BridgedPortals(context, engine, web, storage = null) { it != feature && WebViewFeature.isFeatureSupported(it) }
             put("no $feature", refusal(REFUSED, without))
         }
         for (app in listOf("legacy", "unversioned", "unusable")) put(app, refusal("com.example.bridge.$app"))
         val lost = MiniAppIdentity.of("com.example.bridge.lost")
         store.record(
-            StoredBinding(lost.id, lost.origin, lost.profileName, PackageLoader.STORE_RULE, StoreStage.CONFIRMED),
+            StoredBinding(lost.id, lost.origin, lost.profileName, PackageLoader.STORE_RULE, StoreStage.CONFIRMED, HostAccount.NONE.key),
         )
         put("lost", refusal(lost.id))
         // Nobody holds the runtime of a refused preparation, so nobody else could end it.
@@ -60,7 +63,7 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
         val control = harness.onUi {
             val webView = TrackedWebView(context)
             harness.attach(webView)
-            (web.open(webView, registration(app), ::LocalClient) as PortalOpening.Opened).portal
+            (web.open(webView, registration(app), HostAccount.NONE, ::LocalClient) as PortalOpening.Opened).portal
         }
         val plain = result(control.webView)
         harness.onUi { control.close() }
@@ -266,7 +269,7 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
         val before = state(STORE)
         // One more preparation still waits for its store when its runtime ends.
         val slow = SlowStores()
-        val slowPortals = BridgedPortals(context, engine, PortalWeb(PortalRegistry(slow, slow)))
+        val slowPortals = BridgedPortals(context, engine, PortalWeb(PortalRegistry(slow, web.sessions, slow)), storage = null)
         val waiting = begin(registration(HELD), portals = slowPortals)
         poll("a store that is being emptied") { harness.onUi { slow.emptied } }
         val earlier = harness.onUi { endings.length() }
@@ -313,6 +316,10 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
             profiles += name
         }
 
+        override fun retire(name: String, refusal: Refusal) = error("nothing is erased")
+
+        override fun whenPagesAreGone(name: String, then: () -> Unit) = then()
+
         override fun empty(name: String, done: () -> Unit) {
             emptied = done
         }
@@ -321,10 +328,18 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
 
         override fun ownerOf(profileName: String) = bindings.values.find { it.profileName == profileName }?.id
 
+        override fun bindings() = bindings.values.toList()
+
         override fun record(binding: StoredBinding): Boolean {
             bindings[binding.id] = binding
             return true
         }
+
+        override fun erasings() = emptySet<Erasing>()
+
+        override fun begin(erasing: Erasing) = error("nothing is erased")
+
+        override fun end(erasing: Erasing, bindings: List<StoredBinding>) = error("nothing is erased")
     }
 
     private companion object {
