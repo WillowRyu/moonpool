@@ -7,8 +7,12 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.util.Log
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebViewRenderProcess
 import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewCompat
 import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
@@ -193,15 +197,23 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
 
     /**
      * D07: whether the process of a page had ended when the library deleted what the page had stored, and how long that
-     * was after the end of its Portal. One page stores without pause, and the other one also never returns from its script.
+     * was after the end of its Portal. One page stores without pause, and another one also never returns from its script. The host
+     * app has destroyed the view of the third one itself, and keeps the process alive with a view of its own.
      */
     fun pagesEnded(): JSONObject {
         val report = JSONObject()
-        fun watch(what: String, account: HostAccount, next: HostAccount, code: String) {
+        fun watch(
+            what: String,
+            account: HostAccount,
+            next: HostAccount,
+            code: String,
+            leave: (Opened, WebViewRenderProcess) -> Unit = { _, _ -> },
+        ) {
             val opened = opened(A, account)
             opened.page.read("($code, null)")
             settle()
             val process = harness.onUi { checkNotNull(opened.webView.webViewRenderProcess) { "no process" } }
+            leave(opened, process)
             val closed = SystemClock.uptimeMillis()
             opened.close()
             val watched = object : Profiles() {
@@ -217,6 +229,21 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
         }
         watch("stores", ANNA, BEN, "__t49.leaveWithoutPause('${markOf("anna")}')")
         watch("hangs", BEN, ANNA, "__t49.storeAndHang()")
+        var own: WebView? = null
+        watch("left alive", ANNA, BEN, "__t49.leaveWithoutPause('${markOf("anna")}')") { opened, process ->
+            harness.onUi {
+                own = WebView(context).also {
+                    WebViewCompat.setProfile(it, MiniAppIdentity.of(A).profileName)
+                    it.webViewClient = object : WebViewClient() {
+                        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail) = true
+                    }
+                    it.loadData("", "text/html", null)
+                }
+            }
+            poll("a second view in the process") { harness.onUi { true.takeIf { own!!.webViewRenderProcess === process } } }
+            harness.onUi { opened.webView.destroy() }
+        }
+        harness.onUi { own!!.destroy() }
         return report
     }
 

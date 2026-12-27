@@ -606,7 +606,7 @@ and what each of them must give.
 | C05 | All kinds of `SameSite` are sent. Ports share cookies, but each needs its own registration. Of 33 registrations exactly the canonical ones are accepted. `cookies.delete` deletes the one cookie it names. |
 | C06 | Redirects and every status from 200 to 599 are answers to one request, and their cookies count. All seven methods work, with a body or without one. Text is strict UTF-8 of up to 2 MiB, before and after gzip, and a longer body ends the request at once. The longest URL and header fields arrive whole, and longer ones are refused. After a broken connection nothing is sent again. With only a SOCKS proxy a request fails at once. |
 | C07 | What a script changed is there for the next request of any Portal. Cookies are stored in the order in which the headers come. The login of a Portal that has closed counts. Six requests are under way at a time, and the others follow in their order. |
-| C08 | A reset before the header, after it, and with waiting requests: no old cookie comes back, no waiting request is sent, and a new login stays. The other app goes on. |
+| C08 | A reset before the header, after it, and with waiting requests: no old cookie comes back, no waiting request is sent, and a new login stays. The other app goes on. No session resumes the TLS session of another one, also not after a reset. |
 | C09 | In the web view of an ordinary app, `document.cookie`, its accessor on the prototype, `fetch`, XHR, `sendBeacon` and a worker change nothing and reach nobody. A registered image is loaded without a cookie. T38 has the other paths (L09–L11). |
 | C10 | The host app signs in to the same service with its own client and its own web view. It is still signed in when all other cases are over. No request of a mini app carries its cookies, nobody asks for its password, and the web view of no mini app has a cookie. |
 | C11 | A new process starts without the cookies that had no expiry. If a jar cannot be emptied, the app has no session in any Portal, and other apps go on. If only a body breaks off, its cookies count. |
@@ -772,7 +772,9 @@ its native session. The host says for whom it opens the app, and there is no def
   of `prepare` before you open: a preparation that has begun goes on for the account that it was given. A `ProfileProvider` belongs to one
   `prepare` and answers for its account too.
 - **Erasing.** `erase` ends all Portals concerned at once as `DATA_ERASED`, also those that are being prepared, and deletes everything. If a
-  part fails, the answer is `ERASING_UNFINISHED`, and nothing concerned opens. It is tried again with every `prepare` and in the next process.
+  part fails, the answer is `ERASING_UNFINISHED`, and that part stays closed. It is tried again with every `prepare` and in the next process.
+  An app opens for another account as soon as its own data is gone. That takes a second or less, but over a minute if a mini app has made
+  thousands of caches.
   `NOT_RECORDED` means that the erasing could not even be noted, for example on a full device: nothing has changed, and nobody tries again.
 - **Cookies with an expiry** last over a restart of the host app, in one file for each app. Those without one end with the process. A file that
   cannot be read gives no session until the app resets it or the host erases the app.
@@ -795,7 +797,7 @@ service receives.
 | D04 | On a full device a change gets `storageFull`, in a file that is there and in a new one, and changes nothing. Entries of exactly 1 MiB fit until the file is full. The next one gets `storageFull`, and every earlier one is still there. A small entry and a replacement still fit, and a deletion makes room for another large one. |
 | D05 | After the kill each app finds its data. Cookies with an expiry are sent again. Those without one, and one whose ten seconds are over, are not. |
 | D06 | A process is killed four times while a page stores without pause. Every change that was answered is there, whole. |
-| D07 | A page stores without pause until its Portal closes. The next account finds nothing, neither at once nor a second later. When the library empties the store, the page's process is gone and half a second has passed, also if the page never returns from its script. Nobody finds data of another account, also not with a host without accounts and an account named `none`. Whoever comes back finds the own value, and an empty browser store and session. |
+| D07 | A page stores without pause until its Portal closes. The next account finds nothing, neither at once nor a second later. When the library empties the store, the page's process is gone and half a second has passed, also if the page never returns from its script, and if the host app has destroyed the view itself and another view keeps the process. Nobody finds data of another account, also not with a host without accounts and an account named `none`. Whoever comes back finds the own value, and an empty browser store and session. |
 | D08 | On the disk there is one file for each app and account with values and one for each app with cookies. Their names are digests. |
 | D09 | An app that is prepared or open for one account is refused for another as `OTHER_ACCOUNT_OPEN`. Its own Portals go on. |
 | D10 | WebView does not finish the deletion for the next account, and the process ends. The next one does not open the app before it has deleted the data, for either account. |
@@ -814,6 +816,7 @@ Limits:
 - WebView reports the end of a deletion and not whether every part succeeded. The four kinds of storage above are checked.
 - D10 and D13 use a WebView that never reports the end, because no kill hits the right moment reliably. The data is still there then.
 - The limits of 1 MiB and 10 MiB are provisional (T53).
+- Only Android 17 has run this. Android 12 to 16 have other versions of SQLite and WebView (T59).
 
 ## Build, collect and verify
 

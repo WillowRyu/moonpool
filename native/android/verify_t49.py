@@ -152,7 +152,7 @@ def accounts(report, earlier, model):
     require(report['taken'] == {'while prepared': TAKEN, 'while open': TAKEN, 'while the last one is open': TAKEN,
                                 'goes on': {'value': 'anna'}, 'endings': []},
             label + ' D09 an app that is open or prepared for one account is refused for another, and goes on')
-    require(set(report['pagesEnded']) == {'stores', 'hangs'}
+    require(set(report['pagesEnded']) == {'stores', 'hangs', 'left alive'}
             and all(page['gone'] is True and page['waited'] >= 500 for page in report['pagesEnded'].values()),
             label + ' D07 a store is emptied half a second after the end of its last page, whose process is gone')
     change = report['change']
