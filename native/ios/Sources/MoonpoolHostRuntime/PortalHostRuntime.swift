@@ -151,7 +151,7 @@ public actor PortalHostRuntime {
     /// What `configure` gives a runtime.
     private struct Configuration: Sendable {
         let config: String
-        let miniAppId: String
+        let partition: StoragePartition
         let providers: HostProviders
         let service: HostService?
         let dismisses: Bool
@@ -204,7 +204,7 @@ public actor PortalHostRuntime {
     private var virtualMachine: JSVirtualMachine?
     private var context: JSContext?
     private var adapter: JSValue?
-    private var miniAppId = ""
+    private var partition: StoragePartition?
     private var providers = HostProviders()
     private var service: HostService?
     /// The JavaScript error name of the last failed call, never its message.
@@ -259,12 +259,12 @@ public actor PortalHostRuntime {
     /// Gives this runtime its host configuration: public JSON text from the
     /// trusted registration. Allowed once, after `didLoad`. A configuration the
     /// kernel cannot use retires the runtime, and so does a manifest that breaks
-    /// SPEC §7. `miniAppId` is the registered app, for which the providers act. So does
-    /// `service`, which knows it already. If the host `dismisses` this Portal when the
+    /// SPEC §7. `partition` names the registered app and the account for which the storage
+    /// provider acts. `service` knows its app already. If the host `dismisses` this Portal when the
     /// mini app asks, the listener hears of it; otherwise the kernel answers
     /// `portal.close` with -32001 (SPEC §6.2).
     public nonisolated func configure(
-        config: String, miniAppId: String, providers: HostProviders = HostProviders(), service: HostService? = nil,
+        config: String, partition: StoragePartition, providers: HostProviders = HostProviders(), service: HostService? = nil,
         dismisses: Bool = false
     ) throws(ConfigureError) {
         let moved = status.withLock { status -> Bool in
@@ -274,7 +274,7 @@ public actor PortalHostRuntime {
         }
         guard moved else { throw .notLoaded }
         inbox.yield(.configure(Configuration(
-            config: config, miniAppId: miniAppId, providers: providers, service: service, dismisses: dismisses
+            config: config, partition: partition, providers: providers, service: service, dismisses: dismisses
         )))
     }
 
@@ -472,7 +472,7 @@ public actor PortalHostRuntime {
 
     private func configureNow(_ configuration: Configuration) {
         guard isPhase(.configuring), let context else { return }
-        miniAppId = configuration.miniAppId
+        partition = configuration.partition
         providers = configuration.providers
         service = configuration.service
         let outbox = self.outbox
@@ -611,7 +611,8 @@ public actor PortalHostRuntime {
             let isCurrent = { @Sendable [weak self] in self?.isServing(call.documentGeneration) ?? false }
             return service(call.method, call.arguments[0] as String, isCurrent, answer)
         }
-        let work = providers.start(miniAppId: miniAppId, method: call.method, arguments: call.arguments)
+        guard let partition else { return answer(nil) }
+        let work = providers.start(partition, method: call.method, arguments: call.arguments)
         Task.detached { answer(try? await work()) }
     }
 

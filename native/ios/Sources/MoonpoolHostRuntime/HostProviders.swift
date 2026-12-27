@@ -20,6 +20,8 @@ public struct Profile: Encodable, Sendable {
 /// closed until a call returns. So it starts its work, returns the task at once and
 /// never waits for another thread. The library never cancels the task. Whatever it
 /// throws, the mini app learns only that the call failed.
+///
+/// Answer for the account that the Portal was opened for, also if the host app has another one meanwhile.
 public protocol ProfileProvider: Sendable {
     func get() -> Task<Profile, any Error>
 }
@@ -42,24 +44,50 @@ public struct StorageKey: Hashable, Sendable {
     public var text: String { String(decoding: utf16, as: UTF16.self) }
 }
 
-/// SPEC §6.3 `storage.*`, implemented by the host app. Partition the data by
-/// `miniAppId`, which comes from the trusted registration and never from the mini
-/// app. Portals of one app share their data. A value is the JSON text of what the
-/// mini app stored: keep it unchanged and answer the same text.
+/// Whose stored values they are (SPEC §6.3): one mini app's, for one account of the host app. Both come from the
+/// trusted host and never from the mini app. `account` is the key of the account, not its name.
+public struct StoragePartition: Hashable, Sendable {
+    public let miniAppId: String
+    public let account: String
+
+    public init(miniAppId: String, account: String) {
+        self.miniAppId = miniAppId
+        self.account = account
+    }
+}
+
+/// SPEC §6.3 `storage.*`. `DeviceStorage` of this library implements it, and a host app may do it itself under the
+/// same rules (ADR 0053).
 ///
-/// Calls start in the order in which the mini app made them, but Swift does not start
-/// two tasks in the order in which they were made. So `Task { await store.write(…) }`
+/// Portals of one app that are open for one account share their data, and nobody else gets it. A value is the JSON
+/// text of what the mini app stored: keep it unchanged and answer the same text. Carry out the calls for one
+/// partition in the order in which they come, also those whose document has ended.
+///
+/// Swift does not start two tasks in the order in which they were made. So `Task { await store.write(…) }`
 /// alone can let a read overtake the write before it. Take the turn, for example in a
 /// queue, before the method returns.
 public protocol StorageProvider: Sendable {
     /// The value of `key`, or nil only if there is none.
-    func get(miniAppId: String, key: StorageKey) -> Task<String?, any Error>
+    func get(_ partition: StoragePartition, key: StorageKey) -> Task<String?, any Error>
 
-    /// Ends once the write is done.
-    func set(miniAppId: String, key: StorageKey, value: String) -> Task<Void, any Error>
+    /// Ends once the change has been flushed to the device, so that it outlives this process. It happens as a
+    /// whole or not at all. If there is no room for it, the task throws `StorageFull` and the old value stays.
+    func set(_ partition: StoragePartition, key: StorageKey, value: String) -> Task<Void, any Error>
 
-    /// Ends once `key` is gone, also if it was never there.
-    func delete(miniAppId: String, key: StorageKey) -> Task<Void, any Error>
+    /// Ends once it has been flushed that `key` is gone, also if it was never there. Fails like `set`.
+    func delete(_ partition: StoragePartition, key: StorageKey) -> Task<Void, any Error>
+
+    /// Returns once everything that the mini app has stored is gone, for every account, and that has been flushed.
+    /// It must be possible to repeat it, because a process can end in the middle.
+    func eraseApp(_ miniAppId: String) async throws
+
+    /// The same for everything that any mini app has stored for `account`, which is a `StoragePartition.account`.
+    func eraseAccount(_ account: String) async throws
+}
+
+/// SPEC §6.3: no room for a change, in the limit of the app or on the device. The mini app hears of it.
+public struct StorageFull: Error {
+    public init() {}
 }
 
 /// The capabilities this host has. The kernel answers `-32001` for the others
@@ -78,23 +106,33 @@ public struct HostProviders: Sendable {
 
     /// Starts the provider's method for one call of the kernel, which has decided
     /// everything else, and returns what waits for the answer's text.
-    func start(miniAppId: String, method: String, arguments: [NSString]) -> @Sendable () async throws -> String {
+    func start(_ partition: StoragePartition, method: String, arguments: [NSString]) -> @Sendable () async throws -> String {
         switch (method, profile, storage) {
         case let ("profile.get", profile?, _):
             let answer = profile.get()
             return { String(decoding: try JSONEncoder().encode(await answer.value), as: UTF8.self) }
         case let ("storage.get", _, storage?):
-            let answer = storage.get(miniAppId: miniAppId, key: StorageKey(arguments[0]))
+            let answer = storage.get(partition, key: StorageKey(arguments[0]))
             // A key without a value answers null, which no mini app can store (§6.3).
             return { try await answer.value ?? "null" }
         case let ("storage.set", _, storage?):
-            let answer = storage.set(miniAppId: miniAppId, key: StorageKey(arguments[0]), value: arguments[1] as String)
-            return { try await answer.value; return "" }
+            let answer = storage.set(partition, key: StorageKey(arguments[0]), value: arguments[1] as String)
+            return { try await Self.outcome(of: answer) }
         case let ("storage.delete", _, storage?):
-            let answer = storage.delete(miniAppId: miniAppId, key: StorageKey(arguments[0]))
-            return { try await answer.value; return "" }
+            let answer = storage.delete(partition, key: StorageKey(arguments[0]))
+            return { try await Self.outcome(of: answer) }
         default:
             return { throw CocoaError(.featureUnsupported) }
+        }
+    }
+
+    /// The kernel hears nothing of a change that is stored, and that there was no room for one that is not.
+    private static func outcome(of change: Task<Void, any Error>) async throws -> String {
+        do {
+            try await change.value
+            return ""
+        } catch is StorageFull {
+            return "storageFull"
         }
     }
 }
