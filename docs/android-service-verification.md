@@ -58,7 +58,7 @@ the cases name.
 | C08 | A reset before the header, after it, twice, and with requests waiting: no old cookie came back, no waiting request was sent, and a new login stayed. The other app went on. |
 | C09 | In the web view of the shop, `document.cookie`, its accessor on the prototype, `fetch`, XHR, `sendBeacon` and a worker changed nothing, and the service heard of none of them. The registered image was loaded without a cookie. |
 | C10 | The host app had signed in to the same service with its own client and its own web view. Both were still signed in after all other cases. No request of a mini app had their cookies, the host's password was asked for only by the host itself, and the web view of no mini app had a cookie. |
-| C11 | The repeat run began without the cookies that the first one had left for a year. After a clear that failed once, the app had no session in any Portal, and the other app went on. |
+| C11 | The repeat run began without the cookies that the first one had left. They had no expiry. After a clear that failed once, the app had no session in any Portal, and the other app went on. |
 | C12 | The shop logged in, read its profile, got a 404, followed a redirect, kept a cookie of its own and signed out. |
 
 These collections used the final code of T42, also for everything that shares it:

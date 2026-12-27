@@ -164,6 +164,8 @@ come ([ADR 0048](../../docs/adr/0048-complete-an-android-store-in-a-later-proces
 | `UNCONFIRMED` | Guests may use it, but WebView may still forget it. | It is made again. |
 | `CONFIRMED` | A later process has found it. A record without a stage counts as this. | `STORE_MISSING` |
 
+A Profile is also emptied when the app is opened for another account, or its data is erased (T49).
+
 `prepareStore` finds a store that is ready, or makes one. It never makes a second one
 for an app whose record is confirmed, conflicting or unreadable. A new Profile is
 emptied before any guest runs in it (`WebStorageCompat.deleteBrowsingData`, which
@@ -183,6 +185,7 @@ files of a mini app whose store was forgotten.
 | Case | Required evidence |
 | --- | --- |
 | L26 | With records and Profiles that a test controls, for every stage, with and without a Profile, in the process that made the store and in a later one: what `bind` and `prepare` answer, and what they record, make and empty, in that order. Two preparations at once share one emptying. An emptying without an answer, a WebView that throws and a record that cannot be written refuse once, and a later attempt goes on from there. Nothing keeps the callback of a caller that has its answer. In the real records, a failed write leaves the earlier record, also on the disk, and a record without a readable stage counts as confirmed. |
+| L28 | With records, Profiles, sessions and values that a test controls: the steps of a change of account, of an erased app and of an erased account. After each step a copy of what is on the disk stands for the state after a crash. The next process then opens the app for either account, with its Profiles and without, and never finds data of the other one or data that was to be erased. Every step fails once: nothing opens until a repetition has succeeded. |
 | L27 | In real WebViews, over four processes. The first is killed before WebView has written its list, after a page has left local storage, a database, a cache, a file, a cookie and a service worker. The second starts the app again and gives another app the directory of the lost store: neither has anything of these. A Profile that the test does not empty has all of them, and its worker answers. The third finds every store, confirms it and keeps its data. The fourth refuses an app whose confirmed Profile is gone, makes nothing, and opens the other one. |
 
 ## T38 store gate, part 2
@@ -337,9 +340,11 @@ and once before a direct connection.
 ## T40 guest bridge
 
 ```kotlin
-val portals = BridgedPortals(context, engine, PortalWeb(registry))
+val registry = PortalRegistry(SharedPreferencesRegistrationStore(context), NativeSessions.shared(context))
+val portals = BridgedPortals(context, engine, PortalWeb(registry), storage = null)  // T42 and T49 have more
 portals.prepare(
     MiniAppRegistration("com.example.shop", "moonpool-apps/com.example.shop"),
+    HostAccount.NONE,  // or HostAccount.named(userId), see T49
     HostConfiguration("Shop", "3.2.0", listOf("profile"), "ko-KR", ColorScheme.LIGHT),
 ) { preparation ->
     when (preparation) {
@@ -455,8 +460,8 @@ class ShopProfile(private val accounts: Accounts) : ProfileProvider {
     override fun get() = accounts.current().thenApply { Profile(it.nickname) }
 }
 
-val providers = HostProviders(profile = ShopProfile(accounts), storage = shopStorage)
-portals.prepare(registration, configuration, providers) { preparation -> /* as above */ }
+val portals = BridgedPortals(context, engine, web, storage)  // DeviceStorage of T49, or a StorageProvider of your own
+portals.prepare(registration, account, configuration, ShopProfile(accounts)) { preparation -> /* as above */ }
 ```
 
 A host implements the capabilities it has. `HostConfiguration.grantedScopes` says
@@ -509,7 +514,7 @@ every call as they get it.
 | P05 | The vectors contain every error the kernel produces: `-32700`, `-32600`, `-32601`, `-32602`, `-32000`, `-32001`, `-32004` and `-32005`. A scope is denied if the manifest does not declare it and if the host does not grant it. No provider hears of a refused request. |
 | P06 | A provider that throws, whose stage fails or is cancelled, and a stored text that is not JSON, names a member twice or is not finite, each give the fixed `-32603` for their method. Nothing of the failure reaches the page, and the next call is answered. |
 | P07 | A document that is replaced, or a Portal or engine that closes, while a provider works: the answer reaches nobody, what the provider did stays done, and the next document starts from id 1 with only its own answers. A call that the isolate had already made for the replaced document starts no provider. A replacement on another thread waits until a provider that is just starting has returned. When busy documents leave, each of their calls is accounted for. |
-| P08 | Keys and values with every UTF-16 code unit, 4 MiB of ASCII and a million wide characters come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. A text of exactly 20 MiB passes in both directions. The request of a longer one fails alone, and no provider hears of a write that is too long. An error that would be too long ends its own Portal and no other. |
+| P08 | Keys and values with every UTF-16 code unit and long texts come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. An entry of exactly 1 MiB is stored. A larger one is refused as `-32602`, and no provider hears of it. An error of more than 20 MiB ends its own Portal and no other. |
 | P09 | Two Portals of one app share their stored data. Another app with the same key has its own and cannot delete theirs. The data outlives the Portals. |
 | P10 | The provider hears 500 calls in their order. Answered from the last to the first, each call gets its own answer. Until then the same Portal and another one are answered as usual. |
 | P11 | A call that its provider does not answer ends in the page with `-32003` after 30 seconds. The late answer changes nothing, and the next call is answered. |
@@ -517,8 +522,7 @@ every call as they get it.
 
 Limits:
 
-- The sample providers keep their data in memory. T48 and T49 decide and add
-  persistent storage with its quotas.
+- The sample providers keep their data in memory. T49 has the storage that lasts.
 - A provider runs on its Portal's runtime thread until it returns its stage. One
   that blocks there holds up its own Portal, and the UI thread as soon as a
   document starts or ends. A Kotlin `Error`, unlike an `Exception`, is not caught.
@@ -569,8 +573,8 @@ characters, or header fields of more than 64 KiB, are invalid parameters. Each f
 counts 32 octets besides its name and value (RFC 9113 §6.5.2).
 
 **Cookies.** The jar follows the [cookie profile](../../docs/native-cookie-c04-profile.md)
-and uses the Public Suffix List of [native/shared](../shared/README.md). It is in
-memory. A cookie is shared only below the public suffix of the host that sent it, as in
+and uses the Public Suffix List of [native/shared](../shared/README.md). Cookies with an
+expiry are in a file too (T49). A cookie is shared only below the public suffix of the host that sent it, as in
 Chromium and Firefox.
 
 **Turns.** Six requests of an app are under way at a time, and the others wait in
@@ -605,13 +609,12 @@ and what each of them must give.
 | C08 | A reset before the header, after it, and with waiting requests: no old cookie comes back, no waiting request is sent, and a new login stays. The other app goes on. |
 | C09 | In the web view of an ordinary app, `document.cookie`, its accessor on the prototype, `fetch`, XHR, `sendBeacon` and a worker change nothing and reach nobody. A registered image is loaded without a cookie. T38 has the other paths (L09–L11). |
 | C10 | The host app signs in to the same service with its own client and its own web view. It is still signed in when all other cases are over. No request of a mini app carries its cookies, nobody asks for its password, and the web view of no mini app has a cookie. |
-| C11 | A new process starts without cookies. If a jar cannot be emptied, the app has no session in any Portal, and other apps go on. If only a body breaks off, its cookies count. |
+| C11 | A new process starts without the cookies that had no expiry. If a jar cannot be emptied, the app has no session in any Portal, and other apps go on. If only a body breaks off, its cookies count. |
 | C12 | An ordinary app logs in, reads its profile, gets a 404, follows a redirect, keeps a cookie of its own and signs out, after three marked changes of its script. |
 
 Limits:
 
-- Cookies are lost with the process (T48). A session that a failed reset closed
-  comes back only with a new process.
+- A session that a failed reset closed comes back only with a new process.
 - The limits for bodies, URLs and header fields, six requests at a time, 40 seconds
   without progress and 120 seconds in all are provisional. So is the missing limit on
   the number of cookies and of waiting requests (T53). A gzip body made without
@@ -630,8 +633,8 @@ val web = PortalWeb(
     registry,
     links = { portal, url -> openInBrowser(url) },   // optional; true once it is handed over
 ) { portal, refusal -> showUnavailable(portal) }     // NAVIGATION_FORBIDDEN, among others
-val portals = BridgedPortals(context, engine, web)
-portals.prepare(registration, configuration, providers, { portal, reason -> dismiss(portal) }) { /* as above */ }
+val portals = BridgedPortals(context, engine, web, storage)
+portals.prepare(registration, account, configuration, profile, { portal, reason -> dismiss(portal) }) { /* as above */ }
 ```
 
 A mini app moves freely between the pages of its package. No page of another origin is shown, and
@@ -740,6 +743,75 @@ engine's own code ends its connection, as both do after a loss.
 | Q09 | One isolate ends for a reason of its own, under an idle Portal: only that Portal ends, as `HOST_RUNTIME_FAILED`. The engine starts others. |
 | Q10 | The engine's process ends under Portals with calls under way and a prepared one, while the last Portal is closing, and while nobody uses it. The Portals end as `HOST_RUNTIME_FAILED`, also while the provider of an older one blocks its own runtime, and the prepared one does not open. After one runtime has used too much memory, its Portal ends as `HOST_MEMORY_EXCEEDED` and the others as before, whether the runtime learns it from the engine or first from a failed evaluation. `isClosed` is true when the first host is told, and the new engine that it connects there opens the apps with their stored data. The old one refuses every preparation and answers `close`. |
 
+## T49 storage and accounts
+
+```kotlin
+val storage = DeviceStorage(context) { partition, failure -> report(partition.miniAppId, failure) }
+val portals = BridgedPortals(context, engine, web, storage)       // goes on with what an earlier process should have erased
+
+portals.prepare(registration, HostAccount.named(user.id), configuration, profile) { /* as above */ }  // or HostAccount.NONE
+
+portals.erase(Erasing.Account(HostAccount.named(user.id))) { refusal -> /* null: everything is gone */ }
+portals.erase(Erasing.App("com.example.shop")) { refusal -> /* also repairs an app that is refused for its store */ }
+```
+
+A mini app has data in three places: its `storage.*` values, the browser store of its pages, and the cookies of
+its native session. The host says for whom it opens the app, and there is no default
+([ADR 0053](../../docs/adr/0053-keep-what-a-mini-app-was-told-is-stored.md),
+[ADR 0054](../../docs/adr/0054-keep-one-accounts-data-from-the-next.md),
+[ADR 0055](../../docs/adr/0055-erase-an-android-store-after-its-last-page.md)).
+
+- **Values.** `{}` for `storage.set` and `storage.delete` means that the change is on the device. `DeviceStorage` keeps one
+  SQLite file for each app and account. An entry may have 1 MiB and a file 10 MiB. A change without room gets `-32007` with
+  `storageFull` and changes nothing. A damaged file is neither deleted nor replaced: every call fails, and the host hears of it
+  each time. Only `erase` ends that.
+- **Another account.** `prepare` for another name than the last one deletes the browser store and the native session first, and only then
+  the app opens. The values stay, one file for each account. While a Portal of the app is open or prepared for the last name, the answer is
+  `OTHER_ACCOUNT_OPEN`: close it first. Give a name that never changes and never belongs to somebody else, such as a user id.
+  Only its digest is stored.
+- **Erasing.** `erase` ends all Portals concerned as `DATA_ERASED`, also those that are being prepared, and deletes everything. If a
+  part fails, the answer is `ERASING_UNFINISHED`, and nothing concerned opens. It is tried again with every `prepare` and in the next process.
+- **Cookies with an expiry** last over a restart of the host app, in one file for each app. Those without one end with the process. A file that
+  cannot be read gives no session until the app resets it or the host erases the app.
+- **Backups.** Values and cookies are in `noBackupFilesDir`. The browser stores in `app_webview` and the records in
+  `shared_prefs/moonpool-portal-registrations.xml` are not, so the host app has to exclude them in its
+  [backup rules](https://developer.android.com/identity/data/autobackup), both or neither.
+- **One process.** Use the library in one process of the host app only, with one `DeviceStorage`.
+
+### T49 criteria
+
+Each run starts from cleared data and goes over eight processes, which `am force-stop` ends. The apps A, B and C sign in at the service of the
+fixture. "Data" means a mark in local storage, IndexedDB, a cache and a file of the browser store, a stored value, and the cookies that the
+service receives.
+
+| Case | Required evidence |
+| --- | --- |
+| D01 | The build record, the packaged files and the device, as in G01. All eight processes ran. The data of the pages was on the disk when the first, the sixth and the seventh were killed. |
+| D02 | `0`, `-0`, `false`, `""`, empty and nested values with `null`, every UTF-16 code unit and 768 KiB of wide characters come back unchanged after the kill. Seven names that a careless store takes for the same one, such as `""`, two forms of `é` and halves of surrogate pairs, keep their own values. Another app sees none of them. |
+| D03 | Of a hundred changes that a page sends without waiting, the last one stands. Another Portal of the app sees it after the answer, and so does a later process. A deleted entry stays deleted. |
+| D04 | Entries of exactly 1 MiB fit until the file is full. The next one gets `storageFull`, and every earlier one is still there. A small entry and a replacement still fit, and a deletion makes room for another large one. |
+| D05 | After the kill each app finds its data. Cookies with an expiry are sent again. Those without one, and one whose ten seconds are over, are not. |
+| D06 | A process is killed four times while a page stores without pause. Every change that was answered is there, whole. |
+| D07 | A page stores without pause until its Portal closes. The next account finds nothing, neither at once nor a second later. Nobody finds data of another account, also not with a host without accounts and an account named `none`. Whoever comes back finds the own value, and an empty browser store and session. |
+| D08 | On the disk there is one file for each app and account with values and one for each app with cookies. Their names are digests. |
+| D09 | An app that is prepared or open for one account is refused for another as `OTHER_ACCOUNT_OPEN`. Its own Portals go on. |
+| D10 | WebView does not finish the deletion for the next account, and the process ends. The next one does not open the app before it has deleted the data, for either account. |
+| D11 | An app is erased with one Portal open, one prepared and one being prepared: each ends once as `DATA_ERASED`, and nothing of any account is left. An account is erased: the Portals of its apps end, those of another account go on, and only its data is gone. |
+| D12 | The values cannot be deleted at first: `ERASING_UNFINISHED`, and the app does not open. The next preparation that can delete them opens it, without any data. |
+| D13 | WebView does not finish an erasing, and the process ends. The next one finishes it without being asked, before the app opens. |
+| D14 | The files with the values and the cookies of one app are damaged. Its storage calls fail and the host hears of each. Requests get `sessionReset` until the app asks for a new session. The file is left as it was, and another app goes on. After an erasing the app starts empty. |
+| D15 | A lost store, a lost record, a record of another origin, a store of another rule and a cookie in the browser store are each refused as before. After an erasing the app opens, without any data. |
+
+`check_sessions.py` checks the cookie files on the development machine: every attribute and the order, answers only after the write, an interrupted write, files that
+cannot be read, written, replaced or deleted, and a reset or an erasing that meets a reading. L28 covers the steps of a change of account and of an erasing.
+
+Limits:
+
+- The kills end the app and not the device. What a loss of power leaves is tried on real devices (T59).
+- WebView reports the end of a deletion and not whether every part succeeded. The four kinds of storage above are checked.
+- D10 and D13 use a WebView that never reports the end, because no kill hits the right moment reliably. The data is still there then.
+- The limits of 1 MiB and 10 MiB are provisional (T53).
+
 ## Build, collect and verify
 
 Run from the workspace root with Node 22.19.0 and pnpm 11.1.3. The build uses
@@ -775,6 +847,10 @@ python3 native/android/verify_t44.py
 python3 native/android/run_t46.py --run first --install  # the app of build_t40.py
 python3 native/android/run_t46.py --run repeat
 python3 native/android/verify_t46.py
+python3 native/android/check_sessions.py      # the cookie files alone; no device
+python3 native/android/run_t49.py --run first --install  # the app of build_t40.py; clears its data each time
+python3 native/android/run_t49.py --run repeat
+python3 native/android/verify_t49.py
 ```
 
 `build.py` rebuilds the native bundles, assembles and lints both modules and
@@ -792,9 +868,10 @@ the same ones. `run_t40.py` also uses the record, and its first run clears only
 the bridge app's data. Verifying `results/bridge-*.json` needs no device. T42
 uses the same app, build record and device; `run_t42.py` exports
 `results/providers-*.json` and `run_t42_services.py` `results/services-*.json`. So does T44, with
-`run_t44.py` and `results/navigation-*.json`, and T46, with `run_t46.py` and `results/processes-*.json`.
-`run_t42_services.py` starts the service of `t42_fixture.py` itself. `check_cookies.py` needs
-the Kotlin compiler of Android Studio and a JDK.
+`run_t44.py` and `results/navigation-*.json`, T46, with `run_t46.py` and `results/processes-*.json`, and T49, with `run_t49.py` and
+`results/durability-*.json`.
+`run_t42_services.py` and `run_t49.py` start the service of `t42_fixture.py` themselves. `check_cookies.py` and
+`check_sessions.py` need the Kotlin compiler of Android Studio and a JDK.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T38 part 1](../../docs/android-loader-verification.md),
@@ -805,7 +882,8 @@ Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T42 providers](../../docs/android-provider-verification.md),
 [T42 services](../../docs/android-service-verification.md),
 [T44](../../docs/android-navigation-verification.md),
-[T46](../../docs/android-process-loss-verification.md).
+[T46](../../docs/android-process-loss-verification.md),
+[T49](../../docs/android-storage-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
 [ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
@@ -815,4 +893,7 @@ Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-ha
 [ADR 0046](../../docs/adr/0046-send-a-mini-apps-requests-from-a-session-of-its-own.md),
 [ADR 0048](../../docs/adr/0048-complete-an-android-store-in-a-later-process.md),
 [ADR 0049](../../docs/adr/0049-end-an-android-portal-that-tries-to-leave.md),
-[ADR 0051](../../docs/adr/0051-end-the-android-portals-of-a-lost-process.md).
+[ADR 0051](../../docs/adr/0051-end-the-android-portals-of-a-lost-process.md),
+[ADR 0053](../../docs/adr/0053-keep-what-a-mini-app-was-told-is-stored.md),
+[ADR 0054](../../docs/adr/0054-keep-one-accounts-data-from-the-next.md),
+[ADR 0055](../../docs/adr/0055-erase-an-android-store-after-its-last-page.md).

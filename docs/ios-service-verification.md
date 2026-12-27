@@ -75,7 +75,7 @@ cases name.
 | C08 | A reset before the header, after it, after a `401`, twice, and with requests waiting: no old cookie came back, no waiting request was sent, none was repeated, and a new login stayed. The other app went on. When all requests had ended, one connection was left, that of the `101`. |
 | C09 | In the web view of the shop, `document.cookie`, its accessor on the prototype, `fetch`, XHR, `sendBeacon` and a worker changed nothing, and the service heard of none of them. The registered image was loaded without a cookie. |
 | C10 | The host app had signed in to the same service with `URLSession.shared` and with a web view of its own. Both were still signed in after all other cases. No request of a mini app had their cookies or the password, also not after a `401`, and the web view of no mini app had a cookie. |
-| C11 | The repeat run began without the cookies that the first one had left for a year. After a clear that failed once, the app had no session in any Portal, and the other app went on. |
+| C11 | The repeat run began without the cookies that the first one had left. They had no expiry. After a clear that failed once, the app had no session in any Portal, and the other app went on. |
 | C12 | The shop logged in, read its profile, got a 404, followed a redirect, kept a cookie of its own and signed out. Its script is the one of Android, byte for byte. |
 
 The cookie jar was also compared with the reference of the cookie profile on the
