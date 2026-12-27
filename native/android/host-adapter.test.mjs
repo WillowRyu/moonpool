@@ -571,7 +571,10 @@ test('P04/P05: requests lead to exactly the provider calls and host texts of the
       'profile.get': () => JSON.stringify(profile),
       'storage.get': (key) => stored.get(key) ?? 'null',
       'storage.set': (key, value) => stored.set(key, value) && '',
-      'storage.delete': (key) => String(stored.delete(key)),
+      'storage.delete': (key) => {
+        stored.delete(key);
+        return '';
+      },
     };
     for (const { case: name, input, call, output } of exchanges) {
       const texts = engine.messages.length;
