@@ -265,6 +265,10 @@ written, two independent reviews are judged and their findings fixed (last code 
 Passed once with the final library code on iOS 26.4.1: T50 and T39. T37, T41, T43, T45 and T47 passed once before the review fixes. No final
 collection exists, so every iOS verifier fails on its source pins until step 3.
 
+The build outputs of `native/ios` and `native/android` were removed at the pause. Run the build script of a task before its run script
+(`build.py`, `build_t39.py` or `build_t41.py`, and on Android `build.py`, `build_t38.py` or `build_t40.py`). The virtual devices, their
+ownership files and the certificates of the fixtures are still on the Mac.
+
 Next, in this order:
 
 1. Planted defects (`native/ios/unfinished-t50/defects.py`). All 14 of `storage` were noticed. Of `sessions` number 0 was noticed. Number 1 ("the
