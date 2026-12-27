@@ -14,6 +14,7 @@ from pathlib import Path
 import argparse
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -150,14 +151,19 @@ def suffix_cases():
         yield {'id': f'S{start:05d}', 'steps': [*steps, {'op': 'jar'}]}
 
 
+def library(files):
+    """The newest version of a library in the Gradle cache, which the builds of this folder fill."""
+    gradle = Path(os.environ.get('GRADLE_USER_HOME', Path.home() / '.gradle'))
+    found = [file for file in gradle.glob(f'caches/modules-2/files-2.1/{files}') if not file.stem.endswith('-sources')]
+    if not found:
+        raise SystemExit(f'no {files} in the Gradle cache')
+    # The path is <group>/<module>/<version>/<digest>/<file>.
+    return str(max(found, key=lambda file: [int(number) for number in re.findall('[0-9]+', file.parts[-3])]))
+
+
 def json_library(okhttp=False):
     """org.json only carries the cases, so any version will do. The one that check.py names may have left the cache."""
-    gradle = Path(os.environ.get('GRADLE_USER_HOME', Path.home() / '.gradle'))
-    jars = [jar for jar in gradle.glob('caches/modules-2/files-2.1/org.json/json/*/*/json-*.jar')
-            if not jar.stem.endswith('-sources')]
-    if not jars:
-        raise SystemExit('no org.json library in the Gradle cache')
-    return str(max(jars, key=lambda jar: jar.name))
+    return library('org.json/json/*/*/json-*.jar')
 
 
 check.classpath = json_library

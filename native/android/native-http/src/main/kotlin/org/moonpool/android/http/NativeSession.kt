@@ -1,8 +1,10 @@
 package org.moonpool.android.http
 
 import android.content.Context
+import java.io.File
 import java.io.IOException
 import java.io.UncheckedIOException
+import java.security.MessageDigest
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.LinkedBlockingQueue
@@ -13,40 +15,48 @@ import org.json.JSONObject
 /**
  * The native sessions of the mini apps in this process (SPEC §8.7).
  *
+ * @param directory where their cookies with an expiry are kept for the next process, out of backups
  * @param clock the time in epoch seconds
- * @param clear empties a jar; a test may let it fail
  */
 class NativeSessions(
     private val publicSuffixes: Lazy<PublicSuffixList>,
+    private val directory: File,
     private val clock: () -> Long = { System.currentTimeMillis() / 1000 },
-    private val clear: (CookieJar) -> Unit = CookieJar::clear,
 ) {
     private val sessions = HashMap<String, NativeSession>()
 
-    /** The one session of [appId], whichever Portal asks. */
-    fun of(appId: String): NativeSession =
-        synchronized(sessions) { sessions.getOrPut(appId) { NativeSession(publicSuffixes, clock, clear) } }
+    /** The one session of [appId], whichever Portal asks. It answers nothing before [NativeSession.load]. */
+    fun of(appId: String): NativeSession = synchronized(sessions) {
+        sessions.getOrPut(appId) { NativeSession(publicSuffixes, clock, SessionFile(directory, fileName(appId))) }
+    }
 
     companion object {
         private var shared: NativeSessions? = null
 
         /** Those that every Portal of the process uses. */
         fun shared(context: Context): NativeSessions = synchronized(this) {
-            val assets = context.applicationContext.assets
-            shared ?: NativeSessions(lazy { PublicSuffixList.of(assets.open(PublicSuffixList.ASSET).use { it.readBytes() }) })
-                .also { shared = it }
+            val app = context.applicationContext
+            shared ?: NativeSessions(
+                lazy { PublicSuffixList.of(app.assets.open(PublicSuffixList.ASSET).use { it.readBytes() }) },
+                File(app.noBackupFilesDir, "moonpool/cookies"),
+            ).also { shared = it }
         }
+
+        /** The SHA-256 digest of the app id. */
+        fun fileName(appId: String) =
+            MessageDigest.getInstance("SHA-256").digest(appId.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 }
 
 /**
- * One mini app's cookies and its requests in progress. All its Portals share them. A Portal that closes leaves
- * them as they are (SPEC §6.5), and they last as long as the process.
+ * One mini app's cookies and its requests in progress. All its Portals share them, and a Portal that closes leaves
+ * them as they are (SPEC §6.5). Cookies with an expiry are there again in the next process (ADR 0054). A call
+ * that has changed one is answered once the change is on the device.
  */
 class NativeSession internal constructor(
     private val publicSuffixes: Lazy<PublicSuffixList>,
     private val clock: () -> Long,
-    private val clear: (CookieJar) -> Unit,
+    private val file: SessionFile,
 ) {
     /** What belongs to the time between two resets. */
     private class Generation {
@@ -55,38 +65,146 @@ class NativeSession internal constructor(
         val unanswered = HashSet<CompletableFuture<String>>()
     }
 
-    /** Guards the jar and the generation. Calls are answered under it, so that their order is that of the resets. */
+    /**
+     * Guards everything here but the file. Calls are answered under it, so that their order is that of the resets.
+     * The end of a Portal waits for a call that is just starting, so nobody waits for the device with this lock.
+     */
     private val lock = Any()
     private val jar = CookieJar(publicSuffixes)
 
-    /** Null once a clear has failed: nothing may use what is left of the old session. */
-    private var generation: Generation? = Generation()
+    /** Null if there is no session: nothing may use what is left of an old one. */
+    private var generation: Generation? = null
+
+    /** A reset has failed, so there is none until the process ends or the host app erases the data. */
+    private var lost = false
+
+    /** The end of the first [load], or of what has made it needless. Null before that. */
+    private var loaded: CompletableFuture<Void>? = null
+
+    /** The cookies that the file has once [written] is complete. */
+    private var lasting = emptyList<Cookie>()
+    private var written: CompletableFuture<Void> = CompletableFuture.completedFuture(null)
+
+    /** Everything that happens to the file, in order. */
+    private val keeper = threads(1, "MoonpoolCookies")
 
     /** At most so many requests of the app at a time, a provisional number like those of [ServiceExchange]. */
-    private val workers = ThreadPoolExecutor(6, 6, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { Thread(it, "MoonpoolHttp") }
-        .apply { allowCoreThreadTimeOut(true) }
+    private val workers = threads(6, "MoonpoolHttp")
+
+    /**
+     * Reads the cookies that an earlier process has left. The stage completes on another thread, and never fails: a file
+     * that cannot be read is not an empty one, so it gives no session until a reset or an erasing.
+     */
+    fun load(): CompletionStage<*> = synchronized(lock) {
+        loaded ?: CompletableFuture<Void>().also { reading ->
+            loaded = reading
+            keeper.execute {
+                val left = runCatching(file::read).getOrNull()
+                synchronized(lock) {
+                    // Nobody wants them any more if the session has started anew meanwhile.
+                    if (left != null && loaded === reading) {
+                        jar.restore(left)
+                        lasting = left
+                        generation = Generation()
+                    }
+                }
+                reading.complete(null)
+            }
+        }
+    }
 
     /** Runs [step] on the cookies at the present time, or answers that there is no session. */
-    internal fun onCookies(step: (CookieJar, Long) -> String): String =
-        synchronized(lock) { if (generation == null) Outcome.SESSION_RESET else step(jar, clock()) }
+    internal fun onCookies(step: (CookieJar, Long) -> String): CompletionStage<String> = synchronized(lock) {
+        val current = generation ?: return CompletableFuture.completedFuture(Outcome.SESSION_RESET)
+        val outcome = step(jar, clock())
+        val kept = keep()
+        if (kept.isDone) return CompletableFuture.completedFuture(outcome)
+        val answer = CompletableFuture<String>()
+        current.unanswered += answer
+        kept.whenComplete { _, _ -> answer(current, answer) { it.complete(outcome) } }
+        answer
+    }
+
+    /** With the [lock]: the end of the last change of the file, which has all that the jar has now. */
+    private fun keep(): CompletableFuture<Void> {
+        val now = jar.entries().filter { it.expiresAt != null }
+        if (now == lasting) return written
+        lasting = now
+        written = CompletableFuture.runAsync({
+            // If other changes have come since, one write is enough for all of them.
+            val latest = synchronized(lock) { lasting }
+            try {
+                file.write(latest)
+            } catch (_: Exception) {
+                // An old file must not come back. Until a write succeeds the cookies last as long as the process.
+                discard()
+            }
+        }, keeper)
+        return written
+    }
+
+    /** On the [keeper]: deletes the file. If that fails there is no session any more. */
+    private fun discard() = try {
+        file.delete()
+        true
+    } catch (_: Exception) {
+        synchronized(lock) {
+            lost = true
+            end()
+        }
+        runCatching { file.markEnded() }
+        false
+    }
+
+    /** With the [lock]: nobody gets the old cookies any more, and whoever waits hears that the session has ended. */
+    private fun end() {
+        val ended = generation
+        generation = null
+        jar.clear()
+        ended?.unanswered?.toList()?.forEach { it.complete(Outcome.SESSION_RESET) }
+    }
 
     /**
      * Ends the session and starts an empty one. Requests that wait are not sent any more. Those under way go on,
      * as they may be what ends the session at the service, but they change no cookie. All of them are answered here.
+     * The stage completes once the old cookies are gone from the device too.
      */
-    internal fun reset(): String = synchronized(lock) {
-        val ended = generation ?: return Outcome.SESSION_RESET
-        // The fence comes first, so a clear that fails leaves no session at all instead of the old one.
-        generation = null
-        ended.unanswered.forEach { it.complete(Outcome.SESSION_RESET) }
-        try {
-            clear(jar)
-        } catch (_: Exception) {
-            return Outcome.SESSION_RESET
-        }
-        generation = Generation()
-        Outcome.DONE
+    internal fun reset(): CompletionStage<String> = synchronized(lock) {
+        if (lost) return CompletableFuture.completedFuture(Outcome.SESSION_RESET)
+        startAnew().thenApply { deleted -> if (deleted) Outcome.DONE else Outcome.SESSION_RESET }
     }
+
+    /**
+     * Like a reset, for the host app. It also ends what a reset cannot: a session that was lost. The stage fails
+     * if the old cookies are still on the device, and there is no session then.
+     */
+    fun erase(): CompletionStage<*> = synchronized(lock) {
+        startAnew().thenAccept { deleted ->
+            if (!deleted) throw IOException("the cookies are still there")
+            synchronized(lock) {
+                if (lost) generation = Generation()
+                lost = false
+            }
+        }
+    }
+
+    /** With the [lock]: the fence comes first, so if the rest fails there is no session instead of the old one. */
+    private fun startAnew(): CompletableFuture<Boolean> {
+        end()
+        if (!lost) generation = Generation()
+        lasting = emptyList()
+        val deleted = CompletableFuture.supplyAsync(::discard, keeper)
+        written = deleted.thenAccept { }
+        loaded = written
+        return deleted
+    }
+
+    /** Answers a call of [begun]. If the session has ended meanwhile, its end has answered already. */
+    private fun answer(begun: Generation, answer: CompletableFuture<String>, complete: (CompletableFuture<String>) -> Unit) =
+        synchronized(lock) {
+            begun.unanswered -= answer
+            complete(answer)
+        }
 
     /** Sends [exchange] when its turn comes, unless its document has ended by then ([isCurrent]). */
     internal fun start(exchange: ServiceExchange, isCurrent: () -> Boolean): CompletionStage<String> {
@@ -95,11 +213,7 @@ class NativeSession internal constructor(
             ?: return CompletableFuture.completedFuture(Outcome.SESSION_RESET)
         workers.execute {
             val outcome = runCatching { run(exchange, begun, isCurrent) }
-            synchronized(lock) {
-                begun.unanswered -= answer
-                // Does nothing if a reset has answered already.
-                outcome.fold(answer::complete, answer::completeExceptionally)
-            }
+            answer(begun, answer) { outcome.fold(it::complete, it::completeExceptionally) }
         }
         return answer
     }
@@ -115,12 +229,16 @@ class NativeSession internal constructor(
             if (!isCurrent()) return Outcome.NETWORK
             if (exchange.credentials) jar.header(exchange.target, clock()) else ""
         }
+        var kept: CompletableFuture<Void>? = null
         return try {
             exchange.send(client, cookies).use { response ->
                 // SPEC §6.5: the header brings the cookies, also if the body fails afterwards.
                 synchronized(lock) {
                     if (generation !== begun) return Outcome.SESSION_RESET
-                    if (exchange.credentials) jar.receive(exchange.receivedCookies, exchange.target, clock())
+                    if (exchange.credentials) {
+                        jar.receive(exchange.receivedCookies, exchange.target, clock())
+                        kept = keep()
+                    }
                 }
                 Outcome.result(exchange.read(response))
             }
@@ -128,7 +246,16 @@ class NativeSession internal constructor(
             Outcome.NETWORK
         } catch (_: UncheckedIOException) {
             Outcome.NETWORK
+        } finally {
+            kept?.join()
         }
+    }
+
+    private companion object {
+        /** Up to [count] threads, which end when there is nothing to do. */
+        fun threads(count: Int, name: String) =
+            ThreadPoolExecutor(count, count, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { Thread(it, name) }
+                .apply { allowCoreThreadTimeOut(true) }
     }
 }
 

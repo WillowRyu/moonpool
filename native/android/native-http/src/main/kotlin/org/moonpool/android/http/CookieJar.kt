@@ -44,8 +44,11 @@ class CookieJar(private val publicSuffixes: Lazy<PublicSuffixList>) {
     /** In order of creation. Replacing a cookie keeps its place (rule D8). */
     private val cookies = LinkedHashMap<CookieIdentity, Cookie>()
 
-    /** All of them, for tests: also those that have expired and that no call has removed yet. */
+    /** All of them in order of creation, also those that have expired and that no call has removed yet. */
     fun entries() = cookies.values.toList()
+
+    /** Fills an empty jar with what [entries] once gave. */
+    internal fun restore(entries: List<Cookie>) = entries.forEach { cookies[it.identity] = it }
 
     /** Takes the `Set-Cookie` fields of one response in their order. A line that breaks a rule is left out. */
     fun receive(fields: List<String>, target: CookieTarget, now: Long) {

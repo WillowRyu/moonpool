@@ -1,0 +1,235 @@
+package org.moonpool.android.http
+
+import java.io.File
+import java.nio.file.Files
+import java.util.concurrent.CompletionStage
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+
+/**
+ * For check_sessions.py: the native session of one app on the real files of this computer, over several processes.
+ * Every case has a directory of its own, and a new [Host] stands for a new process.
+ */
+private const val APP = "com.example.app"
+private val SITE = CookieTarget("shop.example", "/a/b")
+private const val DAY = 86_400L
+private lateinit var publicSuffixes: Lazy<PublicSuffixList>
+private val failures = ArrayList<String>()
+private var checks = 0
+
+private fun expect(expected: Any?, actual: Any?, what: String) {
+    checks += 1
+    if (expected != actual) failures += "$what: expected $expected, got $actual"
+}
+
+private fun <T> CompletionStage<T>.result(): T = toCompletableFuture().get(20, TimeUnit.SECONDS)
+
+private fun CompletionStage<*>.fails() = runCatching { result() }.isFailure
+
+private class Host(val directory: File, private val now: Long = 1_000_000, load: Boolean = true) {
+    val session = NativeSessions(publicSuffixes, directory) { now }.of(APP)
+
+    init {
+        if (load) session.load().result()
+    }
+
+    fun receive(vararg fields: String) = session.onCookies { jar, now -> "ok".also { jar.receive(fields.asList(), SITE, now) } }.result()
+
+    /** What a request would carry, or the outcome without a session. */
+    fun header() = session.onCookies { jar, now -> "[${jar.header(SITE, now)}]" }.result()
+
+    fun entries(): List<Cookie> = ArrayList<Cookie>().also { all ->
+        session.onCookies { jar, _ -> "ok".also { all += jar.entries() } }.result()
+    }
+}
+
+private val Host.file get() = File(directory, NativeSessions.fileName(APP))
+private fun Host.names() = directory.list().orEmpty().sorted()
+private fun Host.text() = file.readText()
+
+/** Nothing can take the place of this one or delete it. */
+private fun Host.block() {
+    Files.deleteIfExists(file.toPath())
+    check(File(file, "something").mkdirs())
+}
+
+private fun Host.unblock() = check(file.deleteRecursively())
+
+private val cases = linkedMapOf<String, (File) -> Unit>(
+    "cookies with an expiry are there again, exactly" to { directory ->
+        val first = Host(directory)
+        first.receive(
+            "sid=secret; Path=/; Secure; HttpOnly; Max-Age=600", "theme=dark; Path=/a; Max-Age=700; SameSite=Lax",
+            "wide=1; Domain=shop.example; Path=/; Max-Age=800; SameSite=None; Secure", "here=1; Path=/", "s=; Max-Age=900; SameSite=Strict",
+        )
+        val lasting = first.entries().filter { it.expiresAt != null }
+        expect(4, lasting.size, "cookies with an expiry")
+        val next = Host(directory)
+        expect(lasting, next.entries(), "every attribute, and the order")
+        // `s` has the path of the page, /a, and came after `theme`.
+        expect("[theme=dark; s=; sid=secret; wide=1]", next.header(), "the header of the next process")
+        expect(listOf(next.file.name), next.names(), "files")
+    },
+    "an answer comes after the write" to { directory ->
+        val host = Host(directory)
+        for (number in 1..200) {
+            host.receive("n=$number; Max-Age=600")
+            expect(true, "\"value\":\"$number\"" in host.text(), "answer $number")
+        }
+    },
+    "changes at the same time are all kept" to { directory ->
+        val host = Host(directory)
+        List(8) { of -> thread { for (number in 0..20) host.receive("n$of-$number=1; Max-Age=600") } }.forEach(Thread::join)
+        expect(8 * 21, host.entries().size, "cookies")
+        expect(host.entries(), Host(directory).entries(), "in the next process")
+    },
+    "a cookie that ends with the process ends one of the file" to { directory ->
+        val host = Host(directory)
+        host.receive("sid=old; Path=/; Max-Age=600", "kept=1; Path=/; Max-Age=600")
+        host.receive("sid=new; Path=/")
+        expect("[sid=new; kept=1]", host.header(), "this process")
+        expect("[kept=1]", Host(directory).header(), "the next process")
+        host.receive("kept=; Path=/; Max-Age=0")
+        expect("[]", Host(directory).header(), "after the deletion of the other")
+    },
+    "an expiry counts from the first process on" to { directory ->
+        Host(directory).receive("a=1; Max-Age=600", "b=1; Max-Age=$DAY")
+        expect("[a=1; b=1]", Host(directory, 1_000_599).header(), "a second before")
+        expect("[b=1]", Host(directory, 1_000_600).header(), "at the time")
+        expect("[]", Host(directory, 1_000_000 + DAY).header(), "after both")
+    },
+    "a reset deletes the file" to { directory ->
+        val host = Host(directory)
+        host.receive("sid=secret; Max-Age=600")
+        expect(Outcome.DONE, host.session.reset().result(), "the reset")
+        expect(emptyList<String>(), host.names(), "files")
+        expect("[]", host.header(), "this process")
+        host.receive("sid=next; Max-Age=600")
+        expect("[sid=next]", Host(directory).header(), "the next session is kept")
+    },
+    "nothing is answered before the file has been read" to { directory ->
+        Host(directory).receive("sid=secret; Max-Age=600")
+        val next = Host(directory, load = false)
+        expect(Outcome.SESSION_RESET, next.header(), "before")
+        next.session.load().result()
+        expect("[sid=secret]", next.header(), "after")
+    },
+    "a reset or an erasing wins over a reading that has begun" to { directory ->
+        for (number in 1..100) {
+            Host(directory).receive("sid=secret; Max-Age=600")
+            val host = Host(directory, load = false)
+            val reading = host.session.load()
+            if (number % 2 == 0) expect(Outcome.DONE, host.session.reset().result(), "reset") else host.session.erase().result()
+            reading.result()
+            expect("[]", host.header(), "this process")
+            expect("[]", Host(directory).header(), "the next process")
+        }
+    },
+    "what a process leaves in the middle of a write is not taken" to { directory ->
+        val host = Host(directory)
+        host.receive("sid=whole; Max-Age=600")
+        File(directory, "${host.file.name}.next").writeText(host.text().replace("whole", "half").dropLast(9))
+        val next = Host(directory)
+        expect("[sid=whole]", next.header(), "the old file")
+        expect(listOf(next.file.name), next.names(), "files")
+    },
+    "a file that cannot be read gives no session" to { directory ->
+        val good = Host(directory).apply { receive("sid=secret; Max-Age=600") }.text()
+        val damages = mapOf(
+            "empty" to "", "cut" to good.dropLast(10), "other version" to good.replace("\"version\":1", "\"version\":2"),
+            "no list" to "{\"version\":1}", "strange value" to good.replace("DEFAULT", "NEVER"), "too long" to good + " ".repeat(1 shl 20),
+        )
+        for ((what, text) in damages) {
+            expect(true, text != good, "$what differs")
+            Host(directory).file.writeText(text)
+            val host = Host(directory)
+            expect(Outcome.SESSION_RESET, host.header(), "$what: a call")
+            expect(Outcome.SESSION_RESET, host.receive("a=1; Max-Age=600"), "$what: another")
+            expect(text, host.text(), "$what: the file")
+            if (what == "cut") host.session.erase().result() else expect(Outcome.DONE, host.session.reset().result(), "$what: a reset")
+            expect("[]", host.header(), "$what: the new session")
+            expect(emptyList<String>(), host.names(), "$what: files")
+        }
+    },
+    "cookies that do not fit last as long as the process" to { directory ->
+        val host = Host(directory)
+        host.receive("sid=old; Path=/; Max-Age=600")
+        for (number in 0 until 300) host.receive("n$number=${"x".repeat(4000)}; Max-Age=600")
+        expect(301, host.entries().size, "cookies in this process")
+        expect(emptyList<String>(), host.names(), "files")
+        expect("[]", Host(directory).header(), "the next process")
+        for (number in 0 until 100) host.receive("n$number=; Max-Age=0")
+        expect(host.entries(), Host(directory).entries(), "once they fit again")
+    },
+    "without a place to write the cookies last as long as the process" to { directory ->
+        check(directory.setWritable(false))
+        val host = Host(File(directory, "none"))
+        expect("ok", host.receive("sid=1; Max-Age=600"), "the answer")
+        expect("[sid=1]", host.header(), "this process")
+        check(directory.setWritable(true))
+        host.receive("more=1; Max-Age=600")
+        expect("[sid=1; more=1]", Host(File(directory, "none")).header(), "the next process once there is one")
+    },
+    "a file that cannot be replaced or deleted ends the session" to { directory ->
+        val host = Host(directory)
+        host.block()
+        val before = host.names()
+        expect(Outcome.SESSION_RESET, host.receive("a=1; Max-Age=600"), "the call that would change it")
+        expect(before.single() + ".ended", (host.names() - before.toSet()).singleOrNull { it.endsWith(".ended") }, "the mark")
+        expect(Outcome.SESSION_RESET, host.header(), "the next call")
+        host.unblock()
+        expect(Outcome.SESSION_RESET, host.session.reset().result(), "a reset, although it could succeed now")
+        expect(Outcome.SESSION_RESET, host.header(), "and a call after it")
+    },
+    "a reset that cannot delete the file leaves a mark" to { directory ->
+        val host = Host(directory)
+        host.receive("sid=secret; Max-Age=600")
+        val old = host.text()
+        host.file.delete()
+        host.block()
+        expect(Outcome.SESSION_RESET, host.session.reset().result(), "the reset")
+        expect(Outcome.SESSION_RESET, host.header(), "a call")
+        // The same file is back, as if only its deletion had failed.
+        host.unblock()
+        host.file.writeText(old)
+        val next = Host(directory)
+        expect("[]", next.header(), "the next process starts empty")
+        expect(emptyList<String>(), next.names(), "files")
+    },
+    "a deletion that still fails gives no session to the next process" to { directory ->
+        val host = Host(directory)
+        host.block()
+        host.session.reset().result()
+        val next = Host(directory)
+        expect(Outcome.SESSION_RESET, next.header(), "the next process")
+        next.unblock()
+        expect(Outcome.DONE, next.session.reset().result(), "a reset there")
+        expect("[]", next.header(), "and its session")
+        expect(emptyList<String>(), next.names(), "files")
+    },
+    "only an erasing that succeeds ends the loss of a session" to { directory ->
+        val host = Host(directory)
+        host.block()
+        host.session.reset().result()
+        expect(true, host.session.erase().fails(), "an erasing that cannot delete")
+        expect(Outcome.SESSION_RESET, host.header(), "a call after it")
+        host.unblock()
+        expect(false, host.session.erase().fails(), "one that can")
+        expect("[]", host.header(), "the new session")
+        host.receive("a=1; Max-Age=600")
+        expect("[a=1]", Host(directory).header(), "the next process")
+    },
+)
+
+fun main(args: Array<String>) {
+    publicSuffixes = lazy { PublicSuffixList.of(File(args[0]).readBytes()) }
+    for ((name, case) in cases) {
+        val directory = File(args[1], name.filter(Char::isLetter)).apply { check(mkdirs()) }
+        val before = failures.size
+        runCatching { case(directory) }.onFailure { failures += "stopped: $it" }
+        println((if (failures.size == before) "ok      " else "FAILED  ") + name)
+        failures.drop(before).forEach { println("          $it") }
+    }
+    println("${cases.size} cases, $checks checks, ${failures.size} failed")
+    if (failures.isNotEmpty()) kotlin.system.exitProcess(1)
+}

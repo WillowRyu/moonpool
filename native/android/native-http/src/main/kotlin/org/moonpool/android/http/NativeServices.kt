@@ -40,16 +40,16 @@ class NativeServices(private val session: NativeSession, private val origins: Se
      */
     fun start(method: String, params: String, isCurrent: () -> Boolean): CompletionStage<String> {
         val call = JSONObject(params)
-        if (method == "http.resetSession") return answered(session.reset())
+        if (method == "http.resetSession") return session.reset()
         // One parser reads the URL for the approval, the request and the cookies.
         val url = call.getString("url").toHttpUrlOrNull() ?: return answered(Outcome.INVALID_PARAMS)
         if (url !in origins) return answered(Outcome.DENIED)
         val target = CookieTarget(url.host, url.encodedPath)
         return when (method) {
             "http.request" -> session.start(exchange(url, call), isCurrent)
-            "cookies.get" -> answered(session.onCookies { jar, now -> readable(jar, target, now) })
-            "cookies.set" -> answered(session.onCookies { jar, now -> set(jar, target, call, now) })
-            "cookies.delete" -> answered(session.onCookies { jar, now -> delete(jar, target, call, now) })
+            "cookies.get" -> session.onCookies { jar, now -> readable(jar, target, now) }
+            "cookies.set" -> session.onCookies { jar, now -> set(jar, target, call, now) }
+            "cookies.delete" -> session.onCookies { jar, now -> delete(jar, target, call, now) }
             else -> throw IllegalArgumentException("unknown service method")
         }
     }
