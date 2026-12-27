@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest';
 import { flush } from '../../../test-support/memory-transport';
-import type { StorageProvider } from '../src/index';
 import {
   createNativeHostEndpoint,
   createNativeProviders,
+  type NativeProviderCall,
   parseNativeHostConfig,
 } from '../src/native-entry';
 
@@ -21,6 +21,33 @@ const host = {
   grantedScopes: ['profile'],
   environment: { locale: 'en', colorScheme: 'light' },
 };
+
+/** A mini app that has initialized on a host whose native side answers with `call`. */
+function connect(call: NativeProviderCall) {
+  const received: unknown[] = [];
+  const endpoint = createNativeHostEndpoint(
+    {
+      ...parseNativeHostConfig(JSON.stringify({ ...host, manifest })),
+      grantedScopes: ['storage'],
+      capabilities: createNativeProviders(['storage'], call),
+    },
+    {
+      documentGeneration: '1',
+      isActive: () => true,
+      sendText: (text) => received.push(JSON.parse(text)),
+    },
+  );
+  let id = 0;
+  const send = (method: string, params: object) => {
+    id += 1;
+    endpoint.receiveVerifiedText(
+      JSON.stringify({ jsonrpc: '2.0', id, documentGeneration: '1', method, params }),
+    );
+  };
+  send('portal.initialize', { protocolVersion: '0.2' });
+  received.pop();
+  return { received, send };
+}
 
 /** A native side that records each call and answers with the given text. */
 function native(answer: string) {
@@ -73,8 +100,8 @@ it('SPEC §4.4: only the providers the native host has are there', () => {
 });
 
 it('calls leave as strings and never name an app', async () => {
-  const { calls, profile, storage } = native('null');
-  await storage.get('com.example.other', 'key \ud800');
+  const { calls, profile, storage } = native('');
+  await expect(storage.get('com.example.other', 'key \ud800')).rejects.toThrow(TypeError);
   await storage.set('com.example.other', '', { zero: -0, half: '\udc00', list: [null] });
   await storage.delete('com.example.other', '__proto__');
   await expect(profile.get()).rejects.toThrow(TypeError);
@@ -125,27 +152,83 @@ it('a profile has only its public fields, each a string', async () => {
   }
 });
 
-it.each([
-  ['write', (storage: StorageProvider) => storage.set('com.example.notes', 'key', 1)],
-  ['deletion', (storage: StorageProvider) => storage.delete('com.example.notes', 'key')],
-] as const)(
-  'a %s resolves when the native side has answered, whatever it says',
-  async (_, start) => {
-    let finish: (text: string) => void = () => {};
-    const { storage } = createNativeProviders(['storage'], () => {
-      return new Promise((resolve) => {
-        finish = resolve;
-      });
+const changes = [
+  ['storage.set', { key: 'key', value: 1 }],
+  ['storage.delete', { key: 'key' }],
+] as const;
+
+it.each(changes)('SPEC §6.3: %s ends when the native side says so', async (method, params) => {
+  let finish: (text: string) => void = () => {};
+  const replies = connect(() => {
+    return new Promise((resolve) => {
+      finish = resolve;
     });
-    const done = vi.fn();
-    const finished = start(storage as StorageProvider).then(done);
-    await Promise.resolve();
-    expect(done).not.toHaveBeenCalled();
-    finish('');
-    await finished;
-    expect(done).toHaveBeenCalledWith(undefined);
-  },
-);
+  });
+  replies.send(method, params);
+  await flush();
+  expect(replies.received).toEqual([]);
+  finish('');
+  await flush();
+  expect(replies.received).toMatchObject([{ id: 2, result: {} }]);
+});
+
+it.each(changes)('SPEC §6.3: %s says that there is no room', async (method, params) => {
+  const diagnostics = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
+  const replies = connect(async () => 'storageFull');
+  replies.send(method, params);
+  await flush();
+  // It is an answer and no failure of the host.
+  expect(diagnostics).not.toHaveBeenCalled();
+  diagnostics.mockRestore();
+
+  expect(replies.received).toMatchObject([
+    { id: 2, error: { code: -32007, data: { reason: 'storageFull' } } },
+  ]);
+});
+
+it.each(changes)('an unknown answer to %s is a provider failure', async (method, params) => {
+  for (const text of ['null', 'full', '{}']) {
+    const diagnostics = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
+    const replies = connect(async () => text);
+    replies.send(method, params);
+    await flush();
+    expect(diagnostics).toHaveBeenCalledOnce();
+    diagnostics.mockRestore();
+
+    expect(replies.received).toMatchObject([{ id: 2, error: { code: -32603 } }]);
+  }
+});
+
+const mebibyte = 1024 * 1024;
+
+// Each value is `count` times the text, between two quotes. Each key has one unit unless it says otherwise.
+it.each([
+  ['ASCII', 'a', 1, 'k'],
+  ['a letter of three octets', '한', 3, 'k'],
+  ['a pair of surrogates', '😀', 4, 'k'],
+  ['what JSON escapes with a letter', '"', 2, 'k'],
+  ['what JSON escapes with a number', '\u0001', 6, 'k'],
+  ['half of a pair', '\udc00', 6, 'k'],
+  ['a long key', 'a', 1, '한'.repeat(1000)],
+] as const)('ADR 0053: an entry of %s may have 1 MiB', async (_, text, octets, key) => {
+  const room = mebibyte - 2 * key.length - 2;
+  const count = Math.floor(room / octets);
+  const rest = 'a'.repeat(room - count * octets);
+  const calls: string[] = [];
+  const replies = connect(async (method) => {
+    calls.push(method);
+    return '';
+  });
+  replies.send('storage.set', { key, value: text.repeat(count) + rest });
+  replies.send('storage.set', { key, value: `${text.repeat(count) + rest}a` });
+  await flush();
+
+  expect(replies.received).toMatchObject([
+    { id: 3, error: { code: -32602 } },
+    { id: 2, result: {} },
+  ]);
+  expect(calls).toEqual(['storage.set']);
+});
 
 it('SPEC §6.5: a service call carries its checked parameters and never names an app', async () => {
   const { calls, nativeService } = native('{"kind":"denied"}');

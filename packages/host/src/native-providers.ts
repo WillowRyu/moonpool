@@ -7,7 +7,13 @@ import {
   type ProfileGetResult,
   STORAGE_METHODS,
 } from '@moonpool/protocol';
-import type { HostCapabilities, HostConfig, ProfileProvider, StorageProvider } from './index';
+import {
+  type HostCapabilities,
+  type HostConfig,
+  type ProfileProvider,
+  type StorageProvider,
+  StorageRefusal,
+} from './index';
 import { parseManifest } from './manifest';
 import type { NativeServiceOutcome, NativeServiceProvider } from './native-service';
 
@@ -85,12 +91,42 @@ function nativeStorage(call: NativeProviderCall): StorageProvider {
       return decodeAnswer(await call(STORAGE_METHODS.GET, [key]));
     },
     async set(_miniAppId, key, value) {
-      await call(STORAGE_METHODS.SET, [key, encodeNativeText(value)]);
+      const text = encodeNativeText(value);
+      if (!isEntry(key, text)) {
+        throw new StorageRefusal('entryTooLarge');
+      }
+      checkChange(await call(STORAGE_METHODS.SET, [key, text]));
     },
     async delete(_miniAppId, key) {
-      await call(STORAGE_METHODS.DELETE, [key]);
+      checkChange(await call(STORAGE_METHODS.DELETE, [key]));
     },
   };
+}
+
+/** A stored change has nothing to say, so its answer is empty. */
+function checkChange(answer: string): void {
+  if (answer === 'storageFull') {
+    throw new StorageRefusal('storageFull');
+  }
+  if (answer !== '') {
+    throw invalidAnswer();
+  }
+}
+
+/** ADR 0053, provisional: a value as JSON text in UTF-8, and two octets for each unit of its key. */
+const maxEntryOctets = 1024 * 1024;
+
+function isEntry(key: string, text: string): boolean {
+  let octets = 2 * key.length + text.length;
+  // JSON text escapes each half of a surrogate pair that stands alone.
+  for (let index = 0; index < text.length && octets <= maxEntryOctets; index += 1) {
+    const unit = text.charCodeAt(index);
+    const isHalfOfPair = unit >= 0xd800 && unit <= 0xdfff;
+    if (unit >= 0x80) {
+      octets += unit < 0x800 || isHalfOfPair ? 1 : 2;
+    }
+  }
+  return octets <= maxEntryOctets;
 }
 
 /**

@@ -7,7 +7,7 @@
  * miniAppId, are rejected under ADR 0006 and tested in unknown-params.test.ts.
  * No request field may select the storage owner.
  */
-import { createHost, type HostConfig, type StorageProvider } from '@moonpool/host';
+import { createHost, type HostConfig, type StorageProvider, StorageRefusal } from '@moonpool/host';
 import { ERROR_CODES, type JsonValue, type MiniAppManifest } from '@moonpool/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLinkedTransports, flush } from '../../../test-support/memory-transport';
@@ -500,6 +500,32 @@ describe('SPEC §4.4 — storage.set isolates provider failures', () => {
       expect(() => vi.runAllTicks()).toThrow(boom);
     },
   );
+});
+
+describe('SPEC §6.3 — a change that a host has no room for', () => {
+  it.each([
+    ['entryTooLarge', { code: ERROR_CODES.INVALID_PARAMS }],
+    ['storageFull', { code: ERROR_CODES.HOST_UNAVAILABLE, data: { reason: 'storageFull' } }],
+  ] as const)('answers a refusal as %s and reports no failure', async (reason, error) => {
+    const diagnostics = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
+    const set = async () => {
+      throw new StorageRefusal(reason);
+    };
+
+    const reply = await callAfterHandshake(
+      setup({ storage: { set } }),
+      { key: 'theme', value: 'dark' },
+      'storage.set',
+    );
+
+    expect(diagnostics).not.toHaveBeenCalled();
+    diagnostics.mockRestore();
+    expect(reply).toEqual({
+      jsonrpc: '2.0',
+      id: 2,
+      error: { ...error, message: expect.any(String) },
+    });
+  });
 });
 
 describe('SPEC §6.3 — storage.delete with a host-supplied app identity', () => {

@@ -71,11 +71,39 @@ export interface ProfileProvider {
 }
 
 /**
+ * SPEC §6.3 — thrown by a storage provider that refuses a change and keeps what
+ * was stored: the entry is above the host's limit, or there is no room for the
+ * change, in the app's limit or on the device. The mini app is told which.
+ */
+export class StorageRefusal extends Error {
+  readonly reason: 'entryTooLarge' | 'storageFull';
+
+  constructor(reason: StorageRefusal['reason']) {
+    super(reason);
+    this.name = 'StorageRefusal';
+    this.reason = reason;
+  }
+}
+
+const storageRefusals = {
+  entryTooLarge: {
+    code: ERROR_CODES.INVALID_PARAMS,
+    message: 'the entry is larger than this host allows',
+  },
+  storageFull: {
+    code: ERROR_CODES.HOST_UNAVAILABLE,
+    message: 'there is no room for this change',
+    data: { reason: 'storageFull' },
+  },
+};
+
+/**
  * SPEC §6.3 — storage supplied by the embedding host, async per §9.5.
  * The kernel passes its manifest's app id separately from the caller's key
  * (ADR 0003). The provider MUST partition data by that id; receiving the
  * argument alone does not enforce isolation. Storage layout and platform
  * APIs belong in this implementation, outside the pure kernel (SPEC §3).
+ * A change may fail with {@link StorageRefusal}.
  */
 export interface StorageProvider {
   /** Return the app's stored value, or null only when its key is absent (ADR 0004). */
@@ -259,6 +287,10 @@ export function createHost(config: HostConfig): Host {
           }
           send({ jsonrpc: '2.0', id, ...project(value) });
         } catch (error) {
+          if (error instanceof StorageRefusal) {
+            send({ jsonrpc: '2.0', id, error: storageRefusals[error.reason] });
+            return;
+          }
           send({
             jsonrpc: '2.0',
             id,
