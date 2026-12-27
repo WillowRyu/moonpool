@@ -81,7 +81,7 @@ def receipts(expected, events, label):
     require(list(dict.fromkeys(event['case'] for event in events)) == list(dict.fromkeys(receipt['case'] for receipt in wanted)),
             label + ' the cases ran in their order')
     received = [event for event in events if 'released' not in event]
-    seen = [{key: value for key, value in event.items() if key != 'connection'} | {'headers': fields(event)}
+    seen = [{key: value for key, value in event.items() if key not in ('connection', 'resumed')} | {'headers': fields(event)}
             for event in received]
     require([named(receipt) for receipt in sorted(seen, key=named)] == [named(receipt) for receipt in sorted(wanted, key=named)],
             label + ' the service received each of these requests as often as it should, and no other')

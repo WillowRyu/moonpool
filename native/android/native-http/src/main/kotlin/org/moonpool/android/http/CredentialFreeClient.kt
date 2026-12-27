@@ -24,12 +24,8 @@ import okhttp3.Protocol
  * It also sends each request once, if a network interceptor hides from OkHttp the `Retry-After: 0` of a 503.
  * The caller adds that and the time limits, and handles an [UncheckedIOException] like an [IOException].
  */
-fun credentialFreeClient(): OkHttpClient.Builder {
-    val trust = platformTrust()
-    // Without an explicit key manager list, the platform would answer a
-    // server's certificate request from the process-wide key store.
-    val tls = SSLContext.getInstance("TLS").apply { init(emptyArray(), arrayOf(trust), null) }
-    return OkHttpClient.Builder()
+fun credentialFreeClient(): OkHttpClient.Builder =
+    OkHttpClient.Builder()
         .followRedirects(false)
         .followSslRedirects(false)
         .retryOnConnectionFailure(false)
@@ -40,19 +36,27 @@ fun credentialFreeClient(): OkHttpClient.Builder {
         .proxyAuthenticator(Authenticator.NONE)
         .proxySelector(WithoutSocks)
         .cache(null)
-        .sslSocketFactory(tls.socketFactory, trust)
+        .withTlsOfItsOwn()
         .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS))
         .connectionPool(newConnectionPool())
+
+/** A context keeps the TLS sessions that a server lets its clients resume. */
+internal fun OkHttpClient.Builder.withTlsOfItsOwn(): OkHttpClient.Builder {
+    // Without an explicit key manager list, the platform would answer a
+    // server's certificate request from the process-wide key store.
+    val tls = SSLContext.getInstance("TLS").apply { init(emptyArray(), arrayOf(platformTrust), null) }
+    return sslSocketFactory(tls.socketFactory, platformTrust)
 }
 
 /** A connection the server has closed fails its next request, so idle ones go before servers usually close them. */
 internal fun newConnectionPool() = ConnectionPool(5, 2, TimeUnit.SECONDS)
 
-private fun platformTrust(): X509TrustManager =
+private val platformTrust: X509TrustManager by lazy {
     TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).run {
         init(null as KeyStore?)
         trustManagers.single() as X509TrustManager
     }
+}
 
 /**
  * The device's proxies except SOCKS ones. Java answers a SOCKS proxy's password

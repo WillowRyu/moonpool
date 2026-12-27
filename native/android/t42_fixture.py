@@ -94,9 +94,10 @@ class Fixture:
             def handle(self):
                 with fixture.lock:
                     fixture.connections += 1
-                    number = fixture.connections
+                    # A client that resumes the TLS session of an earlier connection can be known again by it.
+                    connection = {'connection': fixture.connections, 'resumed': self.request.session_reused}
                 try:
-                    while fixture.exchange(self.rfile, self.wfile, listener, number):
+                    while fixture.exchange(self.rfile, self.wfile, listener, connection):
                         pass
                 except (OSError, ValueError):
                     pass  # The client hung up.
@@ -141,7 +142,7 @@ class Fixture:
         if listener == 'control':
             return self.control(sent, urlsplit(target).path, case, step)
         with self.lock:
-            self.receipts.append({'case': case, 'step': step, 'listener': listener, 'connection': connection,
+            self.receipts.append({'case': case, 'step': step, 'listener': listener, **connection,
                                   'method': method, 'target': target, 'headers': headers, 'body': body})
         return self.answer(sent, method, case, step)
 

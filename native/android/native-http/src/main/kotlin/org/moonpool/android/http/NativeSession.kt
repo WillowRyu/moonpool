@@ -60,8 +60,11 @@ class NativeSession internal constructor(
 ) {
     /** What belongs to the time between two resets. */
     private class Generation {
-        /** Some servers authenticate a connection and not each request, so no other session may use it. */
-        val client by lazy { ServiceExchange.CLIENT.newBuilder().connectionPool(newConnectionPool()).build() }
+        /**
+         * Some servers authenticate a connection and not each request, so no other session may use it. Nor may one resume
+         * its TLS session, by which a server can know the client again.
+         */
+        val client by lazy { ServiceExchange.CLIENT.newBuilder().connectionPool(newConnectionPool()).withTlsOfItsOwn().build() }
         val unanswered = HashSet<CompletableFuture<String>>()
     }
 

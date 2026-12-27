@@ -126,7 +126,7 @@ def receipts(cases, expected, events, label):
     require(list(dict.fromkeys(event['case'] for event in events)) == list(dict.fromkeys(receipt['case'] for receipt in wanted)),
             label + ' the cases ran in their order')
     received = [event for event in events if 'released' not in event]
-    seen = [{key: value for key, value in event.items() if key != 'connection'}
+    seen = [{key: value for key, value in event.items() if key not in ('connection', 'resumed')}
             | {'headers': sorted([name, value.removeprefix(' ')] for name, value in event['headers'])} for event in received]
     require([named(receipt) for receipt in sorted(seen, key=named)] == [named(receipt) for receipt in sorted(wanted, key=named)],
             label + ' the service received each of these requests once, and no other')
@@ -148,6 +148,11 @@ def receipts(cases, expected, events, label):
         connections.setdefault(event['connection'], []).append((event['case'], users[named(event)]))
     require(all(len(set(each)) == 1 for each in connections.values()) and any(len(each) > 1 for each in connections.values()),
             label + ' C08 a connection carries several requests, but only of one app and one session')
+    # Within a session a later connection may resume the TLS session of an earlier one.
+    first = {}
+    for event in sorted(received, key=lambda event: event['connection']):
+        first.setdefault((event['case'], users[named(event)]), event['resumed'])
+    require(not any(first.values()), label + ' C08 no session resumes the TLS session of another')
 
 
 def cookies(report, label):
