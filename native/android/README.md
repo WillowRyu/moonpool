@@ -185,7 +185,7 @@ files of a mini app whose store was forgotten.
 | Case | Required evidence |
 | --- | --- |
 | L26 | With records and Profiles that a test controls, for every stage, with and without a Profile, in the process that made the store and in a later one: what `bind` and `prepare` answer, and what they record, make and empty, in that order. Two preparations at once share one emptying. An emptying without an answer, a WebView that throws and a record that cannot be written refuse once, and a later attempt goes on from there. Nothing keeps the callback of a caller that has its answer. In the real records, a failed write leaves the earlier record, also on the disk, and a record without a readable stage counts as confirmed. |
-| L28 | With records, Profiles, sessions and values that a test controls: the steps of a change of account, of an erased app and of an erased account. After each step a copy of what is on the disk stands for the state after a crash. The next process then opens the app for either account, with its Profiles and without, and never finds data of the other one or data that was to be erased. Every step fails once: nothing opens until a repetition has succeeded. |
+| L28 | With records, Profiles, sessions and values that a test controls: the steps of a change of account, of an erased app and of an erased account. After each step a copy of what is on the disk stands for the state after a crash. The next process then opens the app for either account, with its Profiles and without, and never finds data of the other one or data that was to be erased. Every step fails once: if it is the note at the beginning, nothing has changed, and otherwise nothing opens until a repetition has succeeded. |
 | L27 | In real WebViews, over four processes. The first is killed before WebView has written its list, after a page has left local storage, a database, a cache, a file, a cookie and a service worker. The second starts the app again and gives another app the directory of the lost store: neither has anything of these. A Profile that the test does not empty has all of them, and its worker answers. The third finds every store, confirms it and keeps its data. The fourth refuses an app whose confirmed Profile is gone, makes nothing, and opens the other one. |
 
 ## T38 store gate, part 2
@@ -584,7 +584,7 @@ that is under way goes on. Its cookies count, and its answer is dropped (SPEC §
 **Reset.** `http.resetSession` closes the old session first and empties the jar
 then. Waiting requests are not sent. Those under way go on, but they change no
 cookie. All of them end with `-32007` and the reason `sessionReset`. If the jar
-cannot be emptied, the app has no session until the process ends.
+cannot be emptied, the app has no session until the process ends or the host erases its data.
 
 ### T42 service criteria
 
@@ -768,9 +768,12 @@ its native session. The host says for whom it opens the app, and there is no def
 - **Another account.** `prepare` for another name than the last one deletes the browser store and the native session first, and only then
   the app opens. The values stay, one file for each account. While a Portal of the app is open or prepared for the last name, the answer is
   `OTHER_ACCOUNT_OPEN`: close it first. Give a name that never changes and never belongs to somebody else, such as a user id.
-  Only its digest is stored.
-- **Erasing.** `erase` ends all Portals concerned as `DATA_ERASED`, also those that are being prepared, and deletes everything. If a
+  Only its digest is stored. When the user of the host app changes, close the Portals of the last one, and compare the user again in the callback
+  of `prepare` before you open: a preparation that has begun goes on for the account that it was given. A `ProfileProvider` belongs to one
+  `prepare` and answers for its account too.
+- **Erasing.** `erase` ends all Portals concerned at once as `DATA_ERASED`, also those that are being prepared, and deletes everything. If a
   part fails, the answer is `ERASING_UNFINISHED`, and nothing concerned opens. It is tried again with every `prepare` and in the next process.
+  `NOT_RECORDED` means that the erasing could not even be noted, for example on a full device: nothing has changed, and nobody tries again.
 - **Cookies with an expiry** last over a restart of the host app, in one file for each app. Those without one end with the process. A file that
   cannot be read gives no session until the app resets it or the host erases the app.
 - **Backups.** Values and cookies are in `noBackupFilesDir`. The browser stores in `app_webview` and the records in
@@ -789,21 +792,21 @@ service receives.
 | D01 | The build record, the packaged files and the device, as in G01. All eight processes ran. The data of the pages was on the disk when the first, the sixth and the seventh were killed. |
 | D02 | `0`, `-0`, `false`, `""`, empty and nested values with `null`, every UTF-16 code unit and 768 KiB of wide characters come back unchanged after the kill. Seven names that a careless store takes for the same one, such as `""`, two forms of `é` and halves of surrogate pairs, keep their own values. Another app sees none of them. |
 | D03 | Of a hundred changes that a page sends without waiting, the last one stands. Another Portal of the app sees it after the answer, and so does a later process. A deleted entry stays deleted. |
-| D04 | Entries of exactly 1 MiB fit until the file is full. The next one gets `storageFull`, and every earlier one is still there. A small entry and a replacement still fit, and a deletion makes room for another large one. |
+| D04 | On a full device a change gets `storageFull`, in a file that is there and in a new one, and changes nothing. Entries of exactly 1 MiB fit until the file is full. The next one gets `storageFull`, and every earlier one is still there. A small entry and a replacement still fit, and a deletion makes room for another large one. |
 | D05 | After the kill each app finds its data. Cookies with an expiry are sent again. Those without one, and one whose ten seconds are over, are not. |
 | D06 | A process is killed four times while a page stores without pause. Every change that was answered is there, whole. |
-| D07 | A page stores without pause until its Portal closes. The next account finds nothing, neither at once nor a second later. Nobody finds data of another account, also not with a host without accounts and an account named `none`. Whoever comes back finds the own value, and an empty browser store and session. |
+| D07 | A page stores without pause until its Portal closes. The next account finds nothing, neither at once nor a second later. When the library empties the store, the page's process is gone and half a second has passed, also if the page never returns from its script. Nobody finds data of another account, also not with a host without accounts and an account named `none`. Whoever comes back finds the own value, and an empty browser store and session. |
 | D08 | On the disk there is one file for each app and account with values and one for each app with cookies. Their names are digests. |
 | D09 | An app that is prepared or open for one account is refused for another as `OTHER_ACCOUNT_OPEN`. Its own Portals go on. |
 | D10 | WebView does not finish the deletion for the next account, and the process ends. The next one does not open the app before it has deleted the data, for either account. |
-| D11 | An app is erased with one Portal open, one prepared and one being prepared: each ends once as `DATA_ERASED`, and nothing of any account is left. An account is erased: the Portals of its apps end, those of another account go on, and only its data is gone. |
+| D11 | An app is erased with one Portal open, one prepared and one being prepared: each ends once as `DATA_ERASED`, and nothing of any account is left. An account is erased: the Portals of its apps end, those of another account go on, and only its data is gone. An app that is being prepared for the account does not open, although it still has the data of somebody else. If the store of one app of the account never gets empty, the other one opens all the same for somebody else. Changes that a mini app has piled up are not carried out before the erasing. |
 | D12 | The values cannot be deleted at first: `ERASING_UNFINISHED`, and the app does not open. The next preparation that can delete them opens it, without any data. |
 | D13 | WebView does not finish an erasing, and the process ends. The next one finishes it without being asked, before the app opens. |
 | D14 | The files with the values and the cookies of one app are damaged. Its storage calls fail and the host hears of each. Requests get `sessionReset` until the app asks for a new session. The file is left as it was, and another app goes on. After an erasing the app starts empty. |
 | D15 | A lost store, a lost record, a record of another origin, a store of another rule and a cookie in the browser store are each refused as before. After an erasing the app opens, without any data. |
 
 `check_sessions.py` checks the cookie files on the development machine: every attribute and the order, answers only after the write, an interrupted write, files that
-cannot be read, written, replaced or deleted, and a reset or an erasing that meets a reading. L28 covers the steps of a change of account and of an erasing.
+cannot be read, written, replaced or deleted, changes that share a write, and a reset or an erasing that meets a reading. L28 covers the steps of a change of account and of an erasing.
 
 Limits:
 

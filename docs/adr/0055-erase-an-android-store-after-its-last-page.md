@@ -16,6 +16,8 @@ Measured on WebView 145 (Android 17, two cores):
   at most and the deletion 73 ms.
 - After the end of the page the last write arrived after 11 ms at most, and after 54 ms on a busy device.
 - The process of a page ends with its last view, but not at once (ADR 0051).
+- A page sent up to 100,000 changes without waiting for any of them, and was closed at once. After the half second below and the deletion nothing was
+  left, in 21 runs with six kinds of storage. But the deletion of 20,000 empty caches, which a page asks for in 0.1 seconds, took 71 to 81 seconds.
 
 ADR 0054 also needs an answer to who finishes an erasing that an earlier process has begun, and to what happens if an opening and an erasing meet.
 
@@ -28,8 +30,16 @@ ADR 0054 also needs an answer to who finishes an erasing that an earlier process
   reservations as it ends Portals.
 - **The record says whose data is still there,** and not who comes next. It changes to `NEW` before anything is deleted, and names the new
   account only after WebView has reported the end. Whatever stops between the two, the next opening deletes again, for either account.
-- **Erasings run one after another.** One for the same app or account that comes meanwhile shares the result. An opening that is concerned waits. All
-  others go on.
+- **An erasing ends everything that it concerns at once,** also what is only being prepared for the account and still has the data of somebody
+  else. The deletion follows.
+- **A store is emptied once, for everybody who needs that:** erasings and an opening share the emptying that is under way. A second one could end
+  after a guest of the first one has stored something. An opening that is concerned waits.
+- **Each app ends its own part.** Once its store, its session and the values of the account are gone, its record says so, and it opens for somebody else.
+  It does not wait for the other apps of the erasing, because a mini app can make its own deletion last long. The same account waits
+  for the whole.
+- **What waits is not worth keeping.** Changes of stored values that a mini app has asked for and that still wait fail when the erasing begins, and
+  all changes of cookies that wait share one write. So nobody can hold up an erasing by asking for many.
+- **An erasing that cannot be noted does not begin.** The host hears `NOT_RECORDED`, and nothing has changed.
 - **`BridgedPortals` takes the storage provider when it is created,** and no longer with each app. So it can finish an erasing of an earlier
   process at once, and tries again with every `prepare`. The host needs to do nothing.
 - **The native sessions belong to the registry,** so nobody can forget them in an erasing.
@@ -42,7 +52,8 @@ ADR 0054 also needs an answer to who finishes an erasing that an earlier process
 ## Consequences
 
 - A change of account takes about 0.6 seconds more, and so does an erasing. Opening an app again for the same account takes no longer than before.
-- If WebView never reports the end of a deletion, that app stays closed until the host app starts again, and later erasings of this process wait too.
+- If WebView never reports the end of a deletion, that app stays closed until the host app starts again. So does every app for an account whose
+  erasing concerns it.
 - `terminate()` ends a page without telling it. It has been closed or erased by then, and its handlers get no `pagehide`.
 - On a device where WebView runs its pages in the host's own process there is no process to end. Only the half second is left. T59 has to look at
   `isMultiProcessEnabled`, as ADR 0051 says.
