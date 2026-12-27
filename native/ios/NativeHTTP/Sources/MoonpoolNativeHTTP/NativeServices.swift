@@ -35,7 +35,8 @@ public struct NativeServices: Sendable {
         self.origins = origins
     }
 
-    /// Starts one call and never waits, except for the short work of another call on the same cookies.
+    /// Starts one call and never waits, except for the short work of another call on the same cookies. The session has to be
+    /// loaded before (`NativeSession.load`).
     ///
     /// - Parameters:
     ///   - isCurrent: says on any thread whether the document that made the call is still there.
@@ -46,7 +47,7 @@ public struct NativeServices: Sendable {
         isCurrent: @escaping @Sendable () -> Bool, answer: @escaping @Sendable (String?) -> Void
     ) {
         guard let call = try? JSONDecoder().decode(Parameters.self, from: Data(parameters.utf8)) else { return answer(nil) }
-        if method == "http.resetSession" { return answer(session.reset()) }
+        if method == "http.resetSession" { return session.reset(answer: answer) }
         // One parser reads the URL for the approval, the request and the cookies.
         guard let url = ServiceURL(call.url ?? "") else { return answer(Outcome.invalidParams) }
         guard origins.contains(url) else { return answer(Outcome.denied) }
@@ -58,18 +59,18 @@ public struct NativeServices: Sendable {
             )
             session.start(request, isCurrent: isCurrent, answer: answer)
         case "cookies.get":
-            answer(session.onCookies { jar, now in Self.readable(jar.readable(for: url, now: now)) })
+            session.onCookies(answer: answer) { jar, now in Self.readable(jar.readable(for: url, now: now)) }
         case "cookies.set":
             guard let name = call.name, let value = call.value, let path = call.path else { return answer(nil) }
-            answer(session.onCookies { jar, now in
+            session.onCookies(answer: answer) { jar, now in
                 jar.set(name, to: value, path: path, maxAge: call.maxAge, for: url, now: now) ? Outcome.done : Outcome.denied
-            })
+            }
         case "cookies.delete":
             guard let name = call.name, let domain = call.domain, let path = call.path, let hostOnly = call.hostOnly else { return answer(nil) }
             let identity = CookieIdentity(name: name, domain: domain, path: path, hostOnly: hostOnly)
             // SPEC section 6.5: the URL's scope bounds what may be named.
             guard url.matches(identity) else { return answer(Outcome.invalidParams) }
-            answer(session.onCookies { jar, now in jar.delete(identity, now: now) ? Outcome.done : Outcome.denied })
+            session.onCookies(answer: answer) { jar, now in jar.delete(identity, now: now) ? Outcome.done : Outcome.denied }
         default:
             answer(nil)
         }

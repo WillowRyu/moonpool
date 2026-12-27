@@ -1,9 +1,9 @@
 import Foundation
 
-public enum SameSite: Sendable { case byDefault, strict, lax, none }
+public enum SameSite: String, Codable, Sendable { case byDefault, strict, lax, none }
 
 /// Rule D3: two cookies are the same one if these four agree.
-public struct CookieIdentity: Hashable, Sendable {
+public struct CookieIdentity: Hashable, Codable, Sendable {
     public let name: String
     public let domain: String
     public let path: String
@@ -17,7 +17,7 @@ public struct CookieIdentity: Hashable, Sendable {
     }
 }
 
-public struct Cookie: Sendable {
+public struct Cookie: Equatable, Codable, Sendable {
     public let identity: CookieIdentity
     public let value: String
     public internal(set) var isHTTPOnly = false
@@ -50,7 +50,15 @@ public struct CookieJar: Sendable {
 
     public init() {}
 
-    /// All of them as they were created, for tests: also those that have expired and that no call has removed yet.
+    /// The jar with the cookies of an earlier process, in order of their creation.
+    init(_ earlier: [Cookie]) {
+        for cookie in earlier {
+            created += 1
+            cookies[cookie.identity] = (cookie, created)
+        }
+    }
+
+    /// All of them as they were created, also those that have expired and that no call has removed yet.
     public var entries: [Cookie] { cookies.values.sorted { $0.number < $1.number }.map(\.cookie) }
 
     /// Takes the `Set-Cookie` fields of one response, as `URLSession` has joined them. A line

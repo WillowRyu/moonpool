@@ -6,36 +6,37 @@ public final class NativeSessions: Sendable {
     /// Those that every Portal of the process uses.
     public static let shared = NativeSessions()
 
+    private let directory: URL
     private let clock: @Sendable () -> Int
-    private let clear: @Sendable (inout CookieJar) throws -> Void
     private let sessions = OSAllocatedUnfairLock<[String: NativeSession]>(initialState: [:])
 
     /// - Parameters:
+    ///   - directory: where their cookies with an expiry are kept for the next process, out of backups.
     ///   - clock: the time in seconds since 1970.
-    ///   - clear: empties a jar. A test may let it fail.
     public init(
-        clock: @escaping @Sendable () -> Int = { Int(Date.now.timeIntervalSince1970) },
-        clear: @escaping @Sendable (inout CookieJar) throws -> Void = { $0 = CookieJar() }
+        directory: URL = .applicationSupportDirectory.appending(path: "Moonpool/cookies"),
+        clock: @escaping @Sendable () -> Int = { Int(Date.now.timeIntervalSince1970) }
     ) {
+        self.directory = directory
         self.clock = clock
-        self.clear = clear
     }
 
-    /// The one session of the app, whichever Portal asks.
+    /// The one session of the app, whichever Portal asks. It answers nothing before `NativeSession.load`.
     public func of(_ miniAppId: String) -> NativeSession {
         sessions.withLock { sessions in
             if let session = sessions[miniAppId] { return session }
-            let session = NativeSession(clock: clock, clear: clear)
+            let session = NativeSession(file: SessionFile(directory: directory, miniAppId: miniAppId), clock: clock)
             sessions[miniAppId] = session
             return session
         }
     }
 }
 
-/// One mini app's cookies and its requests in progress. All its Portals share them. A Portal
-/// that closes leaves them as they are (SPEC section 6.5), and they last as long as the process.
+/// One mini app's cookies and its requests in progress. All its Portals share them, and a Portal
+/// that closes leaves them as they are (SPEC section 6.5). Cookies with an expiry are there again in the
+/// next process (ADR 0054). A call that has changed one is answered once the change is on the device.
 public final class NativeSession: Sendable {
-    /// Gets the text of an `Outcome` once, or nil if the call failed.
+    /// Gets the text of an `Outcome` once, or nil if the call failed. It must not wait.
     typealias Answer = @Sendable (String?) -> Void
 
     /// At most so many requests of the app at a time, a provisional number like those of `ServiceExchange`.
@@ -51,47 +52,195 @@ public final class NativeSession: Sendable {
     private struct State {
         var jar = CookieJar()
 
-        /// The number of resets, or nil once a clear has failed: nothing may use what is left of the old session.
-        var generation: Int? = 0
+        /// The number of the present session. Nil if there is none: nothing may use what is left of an old one.
+        var generation: Int?
+        var generations = 0
+
+        /// A reset has failed, so there is no session until the process ends or the host app erases the data.
+        var isLost = false
+
+        /// Whether the file has been read, or does not have to be any more.
+        var isLoaded = false
+
+        /// The cookies that the file has once the keeper has nothing more to do, and how often they have changed.
+        var lasting: [Cookie] = []
+        var changes = 0
+
+        /// How much the keeper still has to do.
+        var unfinished = 0
         var calls = 0
 
         /// By the numbers of their calls.
         var unanswered: [Int: Answer] = [:]
         var running = 0
         var waiting: ArraySlice<Call> = []
+
+        mutating func begin() {
+            generations += 1
+            generation = generations
+        }
+
+        /// Nobody gets the old cookies any more, and whoever waits hears that the session has ended.
+        mutating func end() {
+            generation = nil
+            jar = CookieJar()
+            waiting = []
+            for answer in unanswered.values { answer(Outcome.sessionReset) }
+            unanswered = [:]
+        }
+
+        mutating func expect(_ answer: @escaping Answer) -> Int {
+            calls += 1
+            unanswered[calls] = answer
+            return calls
+        }
     }
 
     private let clock: @Sendable () -> Int
-    private let clear: @Sendable (inout CookieJar) throws -> Void
 
-    /// Requests are answered under this lock, so that none of the old session has a result after a reset.
+    /// Calls are answered under this lock, so that none of the old session has a result after a reset. The end of
+    /// a Portal waits for a call that is just starting, so nobody waits for the device with it.
     private let state = OSAllocatedUnfairLock(initialState: State())
 
-    init(clock: @escaping @Sendable () -> Int, clear: @escaping @Sendable (inout CookieJar) throws -> Void) {
+    /// Everything that happens to the file, in order.
+    private let keeper = DispatchQueue(label: "org.moonpool.cookies")
+
+    /// Only the keeper uses it.
+    private let file: SessionFile
+
+    init(file: SessionFile, clock: @escaping @Sendable () -> Int) {
+        self.file = file
         self.clock = clock
-        self.clear = clear
+    }
+
+    /// Reads the cookies that an earlier process has left. It never fails: a file that cannot be read is not an empty
+    /// one, so it gives no session until a reset or an erasing.
+    public func load() async {
+        await withCheckedContinuation { continuation in
+            state.withLock { state in
+                let mustRead = !state.isLoaded
+                state.isLoaded = true
+                keep(&state) { [self] in
+                    if mustRead { read() }
+                    continuation.resume()
+                }
+            }
+        }
+    }
+
+    private func read() {
+        let left = try? file.read()
+        state.withLock { state in
+            // Nobody wants them any more if the session has started anew meanwhile.
+            guard let left, state.generations == 0 else { return }
+            state.jar = CookieJar(left)
+            state.lasting = left
+            state.begin()
+        }
+    }
+
+    /// With the lock: `work` runs after everything that the file has to go through until now.
+    private func keep(_ state: inout State, _ work: @escaping @Sendable () -> Void) {
+        state.unfinished += 1
+        keeper.async { [self] in
+            work()
+            self.state.withLock { $0.unfinished -= 1 }
+        }
+    }
+
+    /// With the lock: sees to it that the file gets what has changed in the jar.
+    private func save(_ state: inout State) {
+        let now = state.jar.entries.filter { $0.expiry != nil }
+        guard now != state.lasting else { return }
+        state.lasting = now
+        state.changes += 1
+        keep(&state) { [self] in write() }
+    }
+
+    private func write() {
+        // One write is enough for all the changes that have come since, so an app cannot pile them up.
+        let (cookies, change) = state.withLock { ($0.lasting, $0.changes) }
+        guard change != file.change else { return }
+        do {
+            try file.write(cookies)
+        } catch {
+            // An old file must not come back. Until a write succeeds the cookies last as long as the process.
+            _ = discard()
+        }
+        file.change = change
+    }
+
+    /// On the keeper: deletes the file. If that fails there is no session any more.
+    private func discard() -> Bool {
+        file.change = nil
+        do {
+            try file.delete()
+            return true
+        } catch {
+            state.withLock { state in
+                state.isLost = true
+                state.end()
+            }
+            try? file.markEnded()
+            return false
+        }
     }
 
     /// Runs `step` on the cookies at the present time, or answers that there is no session.
-    func onCookies(_ step: @Sendable (inout CookieJar, _ now: Int) -> String) -> String {
-        state.withLock { $0.generation == nil ? Outcome.sessionReset : step(&$0.jar, clock()) }
+    func onCookies(answer: @escaping Answer, _ step: @Sendable (inout CookieJar, _ now: Int) -> String) {
+        state.withLock { state in
+            guard state.generation != nil else { return answer(Outcome.sessionReset) }
+            let outcome = step(&state.jar, clock())
+            save(&state)
+            guard state.unfinished > 0 else { return answer(outcome) }
+            let call = state.expect(answer)
+            keep(&state) { [self] in finish(call, outcome) }
+        }
+    }
+
+    /// Answers a call. If its session has ended meanwhile, that has answered already.
+    private func finish(_ call: Int, _ outcome: String?) {
+        state.withLock { $0.unanswered.removeValue(forKey: call)?(outcome) }
     }
 
     /// Ends the session and starts an empty one. Requests that wait are not sent any more. Those
     /// under way go on, as they may be what ends the session at the service, but they change no
-    /// cookie. All of them are answered here.
-    func reset() -> String {
+    /// cookie. All of them are answered here. `answer` comes once the old cookies are gone from the device too.
+    func reset(answer: @escaping Answer) {
         state.withLock { state in
-            guard let ended = state.generation else { return Outcome.sessionReset }
-            // The fence comes first, so a clear that fails leaves no session at all instead of the old one.
-            state.generation = nil
-            state.waiting = []
-            for answer in state.unanswered.values { answer(Outcome.sessionReset) }
-            state.unanswered = [:]
-            do { try clear(&state.jar) } catch { return Outcome.sessionReset }
-            state.generation = ended + 1
-            return Outcome.done
+            guard !state.isLost else { return answer(Outcome.sessionReset) }
+            startAnew(&state) { [self] deleted in
+                answer(deleted && !self.state.withLock(\.isLost) ? Outcome.done : Outcome.sessionReset)
+            }
         }
+    }
+
+    /// Like a reset, for the host app. It also ends what a reset cannot: a session that was lost. It fails if the
+    /// old cookies are still on the device, and there is no session then.
+    public func erase() async throws {
+        let isErased = await withCheckedContinuation { continuation in
+            state.withLock { state in
+                startAnew(&state) { [self] deleted in
+                    if deleted {
+                        self.state.withLock { state in
+                            if state.isLost { state.begin() }
+                            state.isLost = false
+                        }
+                    }
+                    continuation.resume(returning: deleted)
+                }
+            }
+        }
+        guard isErased else { throw CocoaError(.fileWriteUnknown) }
+    }
+
+    /// With the lock: the fence comes first, so if the rest fails there is no session instead of the old one.
+    private func startAnew(_ state: inout State, then: @escaping @Sendable (_ deleted: Bool) -> Void) {
+        state.end()
+        if !state.isLost { state.begin() }
+        state.lasting = []
+        state.isLoaded = true
+        keep(&state) { [self] in then(discard()) }
     }
 
     /// Sends `request` when its turn comes, unless its document has ended by then (`isCurrent`).
@@ -101,9 +250,7 @@ public final class NativeSession: Sendable {
                 answer(Outcome.sessionReset)
                 return nil
             }
-            state.calls += 1
-            let call = Call(number: state.calls, generation: generation, request: request, isCurrent: isCurrent)
-            state.unanswered[call.number] = answer
+            let call = Call(number: state.expect(answer), generation: generation, request: request, isCurrent: isCurrent)
             guard state.running < Self.maxRunning else {
                 state.waiting.append(call)
                 return nil
@@ -118,10 +265,8 @@ public final class NativeSession: Sendable {
     private func work(_ first: Call) async {
         var next: Call? = first
         while let call = next {
-            let outcome = await run(call)
+            finish(call.number, await run(call))
             next = state.withLock { state in
-                // Nobody is left if a reset has answered already.
-                state.unanswered.removeValue(forKey: call.number)?(outcome)
                 let next = state.waiting.popFirst()
                 if next == nil { state.running -= 1 }
                 return next
@@ -144,6 +289,7 @@ public final class NativeSession: Sendable {
                 if request.usesCookies { jar.receive(fields, from: request.url, publicSuffixes, now: now) }
             } != nil
         }
+        await saved()
         return response.map(Outcome.result) ?? Outcome.network
     }
 
@@ -151,7 +297,20 @@ public final class NativeSession: Sendable {
     private func onCookies<Result: Sendable>(
         of call: Call, _ step: @Sendable (inout CookieJar, _ now: Int) -> Result
     ) -> Result? {
-        state.withLock { $0.generation == call.generation ? step(&$0.jar, clock()) : nil }
+        state.withLock { state in
+            guard state.generation == call.generation else { return nil }
+            defer { save(&state) }
+            return step(&state.jar, clock())
+        }
+    }
+
+    /// Returns once the device has everything that the jar has now.
+    private func saved() async {
+        await withCheckedContinuation { continuation in
+            state.withLock { state in
+                if state.unfinished == 0 { continuation.resume() } else { keep(&state) { continuation.resume() } }
+            }
+        }
     }
 }
 
