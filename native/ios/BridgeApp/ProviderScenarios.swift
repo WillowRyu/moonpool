@@ -407,22 +407,24 @@ final class ProviderScenarios: PortalScenarios {
             await client.initialize();
             const set = (key, value) => client.call('storage.set', { key, value });
             const get = async (key) => (await client.call('storage.get', { key })).value;
-            const [everyUnit, apart, large] = __t41.samples();
+            const [everyUnit, apart, long] = __t41.samples();
             const digests = {};
-            for (const [key, value] of Object.entries({ everyUnit, apart, large, wide: '\uac00'.repeat(1 << 20) })) {
+            const large = long.slice(0, 1 << 19);
+            for (const [key, value] of Object.entries({ everyUnit, apart, large, wide: '\uac00'.repeat(1 << 18) })) {
               await set(key, value);
               digests[key] = await __t41.digest(await get(key));
             }
-            // Android's engine takes no text of more than 20 MiB out of a runtime.
-            const longest = 'x'.repeat(20 << 20);
-            await set('longest', longest);
-            const isLongest = (await get('longest')) === longest;
+            // An entry of exactly 1 MiB, and one of an octet more. The key and the two quotation marks take four of the octets.
+            const longest = '\u00e9'.repeat((1 << 19) - 2);
+            await set('k', longest);
+            const refused = await attempt('storage.set', { key: 'k', value: longest + 'x' });
+            const isLongest = (await get('k')) === longest;
             // Every unit in one key, and names that Swift's own comparison takes for equal or cannot hold.
             const names = [apart, '\u00e9', 'e\u0301', '\ud800', '\udc00', '\ufffd'];
             for (const [index, name] of names.entries()) await set(name, index);
             const named = [];
             for (const name of names) named.push(await get(name));
-            return { digests, isLongest, named };
+            return { digests, isLongest, refused, named };
             """#)
         let heard = host.calls.map(\.digests)
         host.forgetCalls()

@@ -714,15 +714,14 @@ every call as they get it.
 | IP05 | The vectors contain every error the kernel produces: `-32700`, `-32600`, `-32601`, `-32602`, `-32000`, `-32001`, `-32004` and `-32005`. A scope is denied if the manifest does not declare it and if the host does not grant it. No provider hears of a refused request. |
 | IP06 | A provider whose task throws or is cancelled, and a stored text that is not JSON, names a member twice or is not finite, each give the fixed `-32603` for their method. Nothing of the failure reaches the page, and the next call is answered. |
 | IP07 | A document that is replaced, or a Portal or engine that closes, while a provider works: the answer reaches nobody, what the provider did stays done, and the next document starts from id 1 with only its own answers. A call that the kernel had already made for the replaced document starts no provider. A replacement on another thread waits until a provider that is just starting has returned. When busy documents leave, each of their calls is accounted for. |
-| IP08 | Keys and values with every UTF-16 code unit, 4 MiB of ASCII, a million wide characters and a text that is longer than the 20 MiB of Android's engine come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. Keys that are equal for a Swift string stay apart. |
+| IP08 | Keys and values with every UTF-16 code unit, long texts and an entry of exactly 1 MiB come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. A larger entry is refused as `-32602`, and no provider hears of it. Keys that are equal for a Swift string stay apart. |
 | IP09 | Two Portals of one app share their stored data. Another app with the same key has its own and cannot delete theirs. The data outlives the Portals. |
 | IP10 | The provider hears 500 calls in their order. Answered from the last to the first, each call gets its own answer. Until then the same Portal and another one are answered as usual. |
 | IP11 | A call that its provider does not answer ends in the page with `-32003` after 30 seconds. The late answer changes nothing, and the next call is answered. |
 
 Limits:
 
-- The sample providers keep their data in memory. T48 and T49 decide and add
-  persistent storage with its quotas.
+- The sample providers keep their data in memory. T50 adds the storage that lasts.
 - A provider runs on its Portal's runtime queue until it returns its task. One that
   blocks there holds up its own Portal, and the main thread as soon as a document
   starts or ends.

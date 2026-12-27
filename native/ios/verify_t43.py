@@ -158,15 +158,16 @@ def json_string(units):
 def values(report, label):
     section, at = report['values'], label + ' IP08'
     units = [chr(unit) for unit in range(0x10000)]
-    samples = {'everyUnit': ''.join(units), 'apart': 'x'.join(units), 'large': '0123456789abcdef' * (1 << 18),
-               'wide': '\uac00' * (1 << 20)}
+    samples = {'everyUnit': ''.join(units), 'apart': 'x'.join(units), 'large': '0123456789abcdef' * (1 << 15),
+               'wide': '\uac00' * (1 << 18)}
     names = [samples['apart'], '\u00e9', 'e\u0301', '\ud800', '\udc00', '\ufffd']
     require(section['result'] == {'value': {
         'digests': {name: sha256(sample) for name, sample in samples.items()}, 'isLongest': True,
+        'refused': {'name': 'MoonpoolError', 'code': -32602, 'message': 'the entry is larger than this host allows'},
         'named': list(range(len(names))),
-    }}, at + ' every code unit, long texts and 20 MiB come back, each under its own name')
+    }}, at + ' every code unit, long texts and an entry of 1 MiB come back, each under its own name, and a larger one is refused')
     entries = [(name, json_string(sample)) for name, sample in samples.items()]
-    entries.append(('longest', '"' + 'x' * (20 << 20) + '"'))
+    entries.append(('k', '"' + '\u00e9' * ((1 << 19) - 2) + '"'))
     heard = [call for key, stored in entries for call in [['storage.set', A, sha256(key), sha256(stored)],
                                                           ['storage.get', A, sha256(key)]]]
     heard += [['storage.set', A, sha256(name), sha256(str(index))] for index, name in enumerate(names)]
@@ -175,13 +176,14 @@ def values(report, label):
     require(section['small'] == {} and section['calls'] == [
         call for stored in VECTORS['values'] for call in [['storage.set', A, 'small', stored], ['storage.get', A, 'small']]
     ], at + ' the same for the values that JavaScript is careless with')
-    earlier = 1 + len(heard)
+    # The session, the calls and the one that no provider hears of.
+    earlier = 2 + len(heard)
     numbers = iter(range(earlier + 1, earlier + 1 + 2 * len(VECTORS['values'])))
     require(section['log'] == [frame(next(numbers), result) for stored in VECTORS['values']
                                for result in ['{}', f'{{"value":{stored}}}']],
             at + ' and each comes back as the same text')
     texts = earlier + 2 * len(VECTORS['values'])
-    kernel(section['observed'], at + ' nothing else', texts, texts, providers={'providerCalls': texts - 1}, ADMITTED=1)
+    kernel(section['observed'], at + ' nothing else', texts, texts, providers={'providerCalls': texts - 2}, ADMITTED=1)
 
 
 def partitions(report, label):
