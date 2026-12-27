@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T48 complete (25/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; next T49, the storage on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T49 complete (26/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; next T50, the same on iOS. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,26 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-27 checkpoint — T49 lasting data on Android, verified
+
+What a mini app was told is stored is there after the host app was killed, the next account finds nothing of the last one, and the
+host can erase an app or an account, also over the end of its process. **This carries out SPEC §6.3 and §8.2 and touches §9.4**: the
+cookies of a service with an expiry are in a file now. No SPEC rule changed. Design:
+[ADR 0055](docs/adr/0055-erase-an-android-store-after-its-last-page.md). Results: [verification](docs/android-storage-verification.md).
+
+- `DeviceStorage` is the library's own provider. `prepare` needs a `HostAccount`, and `BridgedPortals.erase` takes an app or an account.
+- A page that has just closed still has changes under way. The library ends its process, waits 500 ms and deletes then.
+- What an erasing concerns ends at once. Each app ends its own part of it, because a mini app can make its deletion last for over a minute.
+- Two collections on Android 17 pass 882 checks. Everything that shares the code was collected again, on iOS too.
+
+For T50: store keys and values as octets (SQLite changes U+FFFE and U+FFFF in a text). No queue for all erasings. A full device answers in
+several ways. A `WKWebsiteDataStore` is removed as a whole there, and listing the stores must not be the first thing that WebKit does
+(SPEC §8.2.1). `URLSession` resumed no TLS session in 242 connections of the T43 services, unlike OkHttp, so nothing is to be done there.
+
+Not tried: Android 12 to 16, for want of a system image on this Mac (T59), and a loss of power.
+
+Next: T50 on iOS, against the same criteria.
 
 ## 2026-12-27 checkpoint — T48 the contract of the storage decided
 

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — 껐다 켜도 남는 것, 지우면 없어지는 것</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">69 · Android의 저장소</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">세 창고</a>
+    <a href="#values">값 저장하기</a>
+    <a href="#late">닫힌 화면의 마지막 편지</a>
+    <a href="#account">누구를 위해 여는가</a>
+    <a href="#erase">꺼져도 이어지는 지우기</a>
+    <a href="#cookies">쿠키 파일</a>
+    <a href="#test">정말 꺼 보기</a>
+    <a href="#review">리뷰가 바꾼 것</a>
+    <a href="#next">된 것과 아직인 것</a>
+  </nav>
+  <p class="small desktop-only">2026.12.27 · T49<br>SPEC §6.3 · §8.2 · §9.4<br>ADR 0053 · 0054 · 0055<br>다음은 T50, iOS 저장소</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T49 · Durable storage on Android</div>
+    <h1>껐다 켜도 남고,<br>지우면 정말 없는.</h1>
+    <p class="lead">T48에서 "저장됨"이 무슨 뜻인지 글로 정했습니다. T49는 그 약속을 Android에서 코드로 옮깁니다. 남기는 것보다 <strong>확실히 지우는 것</strong>이 훨씬 어려웠습니다.</p>
+    <div class="meta"><span class="pill">T49 · Android</span><span class="pill">ADR 0053 · 0054 구현</span><span class="pill warm">SPEC §9.4 (보안) 관련</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 세 창고</h2>
+    <p>미니 앱 하나의 데이터는 세 곳에 나뉘어 있습니다. 주인도 다르고 지우는 방법도 다릅니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>창고</th><th>어디에 있나</th><th>계정이 바뀌면</th></tr></thead><tbody>
+      <tr><td><code>storage.*</code> 값</td><td>앱과 계정마다 SQLite 파일 하나</td><td><strong>남는다.</strong> 파일이 따로라 섞이지 않는다</td></tr>
+      <tr><td>서비스의 로그인 쿠키</td><td>앱마다 파일 하나</td><td>지운다</td></tr>
+      <tr><td><code>localStorage</code>, IndexedDB, 캐시, 파일</td><td>WebView가 관리하는 Profile</td><td>지운다</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="section" id="values">
+    <h2>2 · 값 저장하기</h2>
+    <p>미니 앱 쪽 코드는 그대로입니다. 호스트 앱은 저장소를 만들어 넘기기만 합니다.</p>
+    <pre><code>val storage = DeviceStorage(context) { partition, failure ->
+    report(partition.miniAppId, failure)          // 파일이 망가졌을 때 등
+}
+val portals = BridgedPortals(context, engine, web, storage)</code></pre>
+    <p>안에서는 세 가지 설정이 약속을 지킵니다.</p>
+    <pre><code>journalMode = "WAL"            // 쓰다가 꺼져도 옛 값이 그대로 있다
+synchronousMode = "FULL"       // 저장 장치에 닿은 뒤에야 답한다
+"PRAGMA max_page_count = 2560"   // 10 MiB. 트랜잭션 안에서, 쓰는 연결에 건다</code></pre>
+    <p>둘째 줄을 빼면 어떻게 될까요? 재 보니 WAL만 켰을 때는 "나중에 닿게 하기"가 기본이었습니다. 앱이 꺼지는 시험은 그래도 통과합니다. 전원이 나갈 때만 틀립니다. <em>시험이 통과해도 약속은 깨져 있는</em> 경우라서, 설정을 읽어서 확인했습니다.</p>
+    <h3>글자를 바꾸는 저장소</h3>
+    <p>JavaScript의 글자열에는 짝이 없는 반쪽 글자(<code>'\ud800'</code>)가 들어갈 수 있습니다. SQLite의 글자 칸에 넣으면 서로 다른 반쪽들이 같은 것으로 바뀌므로, 키는 처음부터 <strong>바이트</strong>로 저장했습니다. 값은 괜찮다고 생각했습니다. JSON은 반쪽 글자를 <code>\ud800</code>처럼 풀어서 쓰니까요.</p>
+    <p>그런데 가능한 글자 65,536개를 모두 담은 값 하나가 <em>다르게</em> 돌아왔습니다. SQLite는 글자를 읽을 때 U+FFFE와 U+FFFF를 U+FFFD(�)로 바꿉니다. 오류도, 경고도 없습니다. 이제 값도 바이트로 저장합니다.</p>
+    <pre><code>it.bindString(2, value)              // 두 글자가 조용히 바뀐다
+it.bindBlob(2, value.toByteArray())  // 넣은 그대로 나온다</code></pre>
+    <p>몇 글자만 골라서 시험했다면 몰랐을 것입니다. 전부 넣어 볼 수 있으면 전부 넣어 보는 것이 가장 쌉니다.</p>
+  </section>
+
+  <section class="section" id="late">
+    <h2>3 · 닫힌 화면의 마지막 편지</h2>
+    <p>엄마가 로그아웃하면 엄마의 페이지를 닫고, 저장소를 비우고, 아이를 위해 엽니다. 간단해 보입니다. 그런데 닫힌 페이지가 <strong>방금 부친 편지</strong>가 아직 오는 중이라면?</p>
+    <div class="flow"><div class="node">페이지가 쓴다</div><span class="sep">→</span><div class="node">페이지를 닫는다</div><span class="sep">→</span><div class="node">비운다</div><span class="sep">→</span><div class="node current"><strong>편지가 도착한다</strong><br><span class="small">빈 저장소에 엄마의 값</span></div></div>
+    <p>쉬지 않고 쓰는 페이지로 재 봤습니다.</p>
+    <div class="table-wrap"><table><thead><tr><th>방법</th><th>엄마의 값이 남은 횟수</th></tr></thead><tbody>
+      <tr><td>닫고 바로 비우기</td><td><strong>41번 중 8번</strong></td></tr>
+      <tr><td>페이지의 프로세스를 끝내고, 끝난 것을 확인한 뒤 비우기</td><td>40번 중 0번</td></tr>
+    </tbody></table></div>
+    <p>프로세스가 끝나면 편지를 더 부칠 사람이 없습니다. 이미 부친 편지는 바쁜 기기에서도 54 ms 안에 도착했습니다. 그래서 열 배쯤 여유를 두고 <strong>0.5초</strong>를 기다린 다음 비웁니다.</p>
+    <pre><code>handle.terminate()                 // 1. 페이지의 프로세스를 끝낸다
+// 2. WebView가 "없다"고 할 때까지 기다린다
+// 3. 마지막 페이지가 끝난 뒤 500 ms
+WebStorageCompat.deleteBrowsingData(webStorage, executor) { done() }   // 4. 비운다</code></pre>
+    <p>다섯 번 중 한 번만 틀리는 코드는 한 번 돌려 보고는 알 수 없습니다. "아마 괜찮을 것" 같은 순서는 여러 번 돌려서 세어 봐야 합니다.</p>
+  </section>
+
+  <section class="section" id="account">
+    <h2>4 · 누구를 위해 여는가</h2>
+    <pre><code>portals.prepare(registration, HostAccount.named(user.id), configuration, profile) { /* … */ }
+portals.prepare(registration, HostAccount.NONE, configuration, profile) { /* 로그인이 없는 앱 */ }</code></pre>
+    <p>둘째 값에는 기본값이 없습니다. 빠뜨리면 컴파일되지 않습니다. 이름은 그대로 저장하지 않고 지문(SHA-256)만 남깁니다.</p>
+    <p>엄마의 화면이 아직 열려 있는데 아이의 이름으로 열려고 하면 <code>OTHER_ACCOUNT_OPEN</code>으로 거절합니다. 라이브러리가 마음대로 엄마의 화면을 닫지 않습니다. 쓰던 글이 있을지도 모르니까요. 닫을지는 호스트가 정합니다.</p>
+    <div class="callout"><strong>이름이 아니라 번호.</strong> 전화번호나 이메일은 나중에 <em>다른 사람의 것</em>이 될 수 있습니다. 그러면 새 주인이 옛 주인의 값을 봅니다. 바뀌지도, 다시 쓰이지도 않는 사용자 번호를 쓰세요.</div>
+  </section>
+
+  <section class="section" id="erase">
+    <h2>5 · 꺼져도 이어지는 지우기</h2>
+    <p>기록에는 한 가지 규칙이 있습니다. <strong>다음에 올 사람이 아니라, 지금 남아 있는 것이 누구 것인지</strong>를 적습니다.</p>
+    <div class="flow"><div class="node">확인됨 · 엄마</div><span class="sep">→</span><div class="node current"><strong>새로 만들 것 · 엄마</strong><br><span class="small">지우기 전에 먼저 적는다</span></div><span class="sep">→</span><div class="node">지우는 중</div><span class="sep">→</span><div class="node">확인됨 · 아이</div></div>
+    <p>가운데에서 앱이 꺼지면 다음에 켤 때 "새로 만들 것 · 엄마"가 보입니다. 엄마의 데이터가 남아 있을지 모른다는 뜻이니, 누가 열든 다시 지웁니다. 반대로 아이의 이름을 먼저 적었다면, 다음 실행은 엄마의 데이터를 아이의 것으로 믿었을 것입니다.</p>
+    <p>호스트가 직접 지울 수도 있습니다.</p>
+    <pre><code>portals.erase(Erasing.Account(HostAccount.named(user.id))) { refusal ->
+    if (refusal == null) showDone()        // 세 창고가 모두 비었다
+}
+portals.erase(Erasing.App("com.example.shop")) { /* 망가진 저장소도 이것으로 고친다 */ }</code></pre>
+    <p>세 창고 중 하나라도 못 지우면 <code>ERASING_UNFINISHED</code>입니다. 그 앱은 열리지 않고, 다음에 열려고 할 때와 앱을 다시 켤 때 이어서 지웁니다. 호스트가 기억할 것은 없습니다.</p>
+  </section>
+
+  <section class="section" id="cookies">
+    <h2>6 · 쿠키 파일</h2>
+    <p>기한이 있는 쿠키만 파일에 남습니다. 기한이 없는 쿠키는 브라우저에서처럼 앱이 꺼지면 끝납니다.</p>
+    <pre><code>Set-Cookie: sid=…; Max-Age=31536000     // 파일에 남는다
+Set-Cookie: seen=1                       // 앱이 꺼지면 없어진다</code></pre>
+    <p>파일은 언제나 <strong>통째로 새로 쓴 다음 이름을 바꿉니다.</strong> 반만 쓴 파일이 제자리에 놓이는 일이 없습니다.</p>
+    <p>까다로운 것은 로그아웃입니다. 파일을 못 지우면 다음에 켤 때 옛 로그인이 되살아납니다. 그래서 "이 세션은 끝났다"는 표시를 따로 남기고, 그 프로세스에서는 세션을 아예 주지 않습니다. 로그아웃했다고 말해 놓고 로그인된 채로 두는 것보다, 잠시 안 되는 편이 낫습니다.</p>
+  </section>
+
+  <section class="section" id="test">
+    <h2>7 · 정말 꺼 보기</h2>
+    <p>"꺼져도 남는다"는 꺼 봐야 압니다. 시험은 앱을 여덟 번 켜고, 매번 <code>am force-stop</code>으로 화면이 열린 채 끝냅니다. 앱은 저장할 틈을 얻지 못합니다.</p>
+    <p>네 번은 페이지가 쉬지 않고 숫자를 저장하는 중에 끝냅니다.</p>
+    <pre><code>let n = 0;
+for (;;) {
+  await client.call('storage.set', { key: 'n', value: ++n });
+  report(n);                 // "n까지 됐다는 답을 받았다"
+}</code></pre>
+    <p>다시 켰을 때 저장된 숫자가 <strong>답을 받은 마지막 숫자보다 작으면</strong> 약속이 깨진 것입니다. 하나 큰 것은 괜찮습니다. 저장은 됐는데 답이 오기 전에 꺼진 것이니까요.</p>
+    <p>시험을 만들며 한 번 헛다리를 짚었습니다. 디스크에서 <code>'mark of anna'</code>라는 글자를 찾는데 나오지 않았습니다. 데이터가 없는 것이 아니라, 찾는 명령이 빈칸에서 셋으로 쪼개지고 있었습니다. <em>"없다"는 결과는 제대로 찾았는지부터 의심해야 합니다.</em></p>
+  </section>
+
+  <section class="section" id="review">
+    <h2>8 · 리뷰가 바꾼 것</h2>
+    <p>독립 리뷰 둘은 "한 계정이 다른 계정의 데이터를 읽는 길"을 찾지 못했습니다. 대신 약속을 어기는 곳을 찾았습니다.</p>
+    <h3>줄을 서면 앞사람이 전부를 막는다</h3>
+    <p>처음에는 지우기를 <strong>한 줄로</strong> 세웠습니다. 두 지우기가 같은 저장소를 건드리지 않게 하려는 것이었습니다. 그런데 미니 앱이 빈 캐시를 2만 개 만들면 어떨까요? 만드는 데 0.1초, <em>지우는 데 80초</em>가 걸립니다. 그동안 줄 뒤의 모두가 기다립니다. 나쁜 앱 하나가 다음 사용자의 모든 앱을 막는 셈입니다.</p>
+    <pre><code>// 전: 앞의 지우기가 모두 끝나야 다음 지우기를 시작한다
+if (before == null) carryOut(erasing) else before.add { carryOut(erasing) }
+
+// 후: 앱마다 저장소를 한 번 비우고, 필요한 사람들이 그 끝을 함께 기다린다
+val emptying = profiles.emptying[name] ?: beginEmptying(identity)
+emptying.erasings += { emptied -> /* 이 앱의 몫만 끝낸다 */ }</code></pre>
+    <p>같은 저장소를 두 번 비우지 않는다는 규칙은 그대로입니다. 줄이 아니라 <strong>함께 쓰기</strong>로 지킬 뿐입니다.</p>
+    <h3>"지운다"와 "닫는다"는 다른 일</h3>
+    <p>줄에서 기다리는 지우기는 화면도 닫지 않고 있었습니다. 로그아웃했는데 화면이 계속 쿠키를 들고 요청을 보내는 것입니다. 이제 <em>닫는 일은 바로</em>, 지우는 일은 차례가 오면 합니다. 아직 준비 중이라 어느 기록에도 이름이 없는 화면도 놓치지 않습니다.</p>
+    <h3>가득 찬 기기는 한 가지로 말하지 않는다</h3>
+    <p>SPEC은 자리가 없으면 <code>storageFull</code>로 답하라고 합니다. SQLite의 "가득 참" 오류만 옮겼는데, 에뮬레이터의 디스크를 정말 채워 보니 이미 있는 파일을 <em>열 때</em>는 다른 오류가 났습니다.</p>
+    <pre><code>열려 있는 파일에 쓰기   SQLiteFullException      → storageFull
+새 파일 만들기          SQLiteFullException      → storageFull
+있던 파일 열기          SQLiteDiskIOException    → -32603   // 앱은 이유를 모른다</code></pre>
+    <p>이제 디스크 오류가 나면 작은 파일을 하나 만들어 봅니다. 그것도 안 되면 자리가 없는 것입니다.</p>
+    <h3>시험이 못 알아챈 것</h3>
+    <p>결함 열일곱 개를 일부러 넣어 봤습니다. "0.5초를 기다리지 않는다"를 넣었는데 <em>모든 시험이 통과했습니다.</em> 다섯 번 중 한 번만 틀리는 일이라 운이 좋았던 것입니다. 그래서 결과 대신 <strong>순서를 직접</strong> 확인하는 시험을 더했습니다. 저장소를 비우는 순간에 페이지의 프로세스가 정말 없는지, 몇 ms가 지났는지를 봅니다.</p>
+    <p>그런데도 "프로세스를 끝내지 않는다"는 결함은 한 번 더 빠져나갔습니다. 화면이 닫히면 WebView가 보통 <em>알아서</em> 프로세스를 끝내기 때문입니다. 0.5초 뒤에 보면 이미 없습니다. 그래서 시험이 같은 저장소를 쓰는 화면을 하나 더 열어 프로세스를 <strong>붙잡아 둡니다.</strong> 이제 라이브러리가 직접 끝내지 않으면 시험이 떨어집니다. 우연히 맞는 코드와 정말 맞는 코드는, 우연을 없애야 구별됩니다.</p>
+  </section>
+
+  <section class="section" id="next">
+    <h2>9 · 된 것과 아직인 것</h2>
+    <div class="grid2">
+      <div class="card"><h3>됨</h3><ul>
+        <li>앱을 꺼도 남는 값과 로그인</li>
+        <li>계정이 바뀌면 비워지는 브라우저 저장소와 쿠키</li>
+        <li>중간에 꺼져도 이어지는 지우기, 망가진 저장소 고치기</li>
+        <li>값 하나 1 MiB, 앱과 계정마다 10 MiB의 한도 (임시)</li>
+      </ul></div>
+      <div class="card"><h3>아직 아님</h3><ul>
+        <li>전원이 정말 나갔을 때. 진짜 기기에서 확인한다 (T59)</li>
+        <li>한도의 최종 숫자 (T53)</li>
+        <li>같은 것을 iOS에서 (T50)</li>
+        <li>호스트 앱의 백업 규칙. 호스트가 직접 정해야 한다</li>
+      </ul></div>
+    </div>
+    <p class="small">근거: <a href="../docs/android-storage-verification.md">검증 기록</a> · <a href="../docs/adr/0055-erase-an-android-store-after-its-last-page.md">ADR 0055</a> · <a href="../docs/adr/0053-keep-what-a-mini-app-was-told-is-stored.md">ADR 0053</a> · <a href="../docs/adr/0054-keep-one-accounts-data-from-the-next.md">ADR 0054</a> · <a href="../native/android/README.md#t49-storage-and-accounts">사용법과 기준</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T50</div><h3>iOS의 저장소 →</h3><p>같은 약속을 iOS에서 지킵니다. 거기서는 저장소를 비우지 않고 통째로 없앱니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="68-durable-storage-contract.html">이전 저장했다는 말의 뜻</a><br>근거: Android 17 에뮬레이터에서 여덟 번 강제 종료한 시험 두 번, 독립 리뷰 두 개.</footer>
+</main>
+</body>
+</html>
