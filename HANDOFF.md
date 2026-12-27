@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-26. The maintainer switched to agent-led implementation
+> Last updated: 2026-12-27. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T47 complete (24/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; next T48, the storage contract, which needs an ADR and the maintainer. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T48 complete (25/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; next T49, the storage on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,25 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2026-12-27 checkpoint — T48 the contract of the storage decided
+
+No code. SPEC §6.3 now says what `{}` for `storage.set` promises, and §8.2 says for whom an app is opened and how its data
+is erased. The maintainer approved both rules on 2026-12-27 ("둘다 추가하자"). **This touches §9.4**: cookies that a service has
+given a mini app will be written to disk. Design: [ADR 0053](docs/adr/0053-keep-what-a-mini-app-was-told-is-stored.md) and
+[ADR 0054](docs/adr/0054-keep-one-accounts-data-from-the-next.md).
+
+- "Stored" means flushed to the device. Entries of up to 1 MiB, 10 MiB for each app and account, both until T53.
+- Opening an app takes an account name, or the explicit word that there are none. Another name first erases the browser store and
+  the service session.
+- The host can erase an app's data. An erasing that was cut off goes on in the next process.
+- Cookies with an expiry outlive the host process.
+
+Tried before: on two iOS simulators a removed store can be made again at once, and on the emulator no answered write was lost
+when the host app was stopped. T49 and T50 repeat both with the library. The limit of SQLite for the size of a file holds
+only for the connection that sets it. My first trial did not know that and filled the emulator's disk, so its AVD was reset.
+
+Next: T49 on Android: the provider of ADR 0053, then accounts, erasing and lasting cookies of ADR 0054.
 
 ## 2026-12-26 checkpoint — T47 lost processes and hidden Portals on iOS, verified on the simulator
 

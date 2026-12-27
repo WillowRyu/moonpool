@@ -114,7 +114,8 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
 | T45 | Complete | [iOS navigation containment](ios-navigation-verification.md) in the Swift [reference library](../native/ios/README.md#t45-navigation-and-closing) ([ADR 0050](adr/0050-end-an-ios-portal-that-tries-to-leave.md)): the rules of T44 with the means of WebKit, documents that a script made get no bridge, `portal.close`, and what the end of a Portal promises; two collections pass 1,486 checks on iOS 26.4.1. Verified on the simulator only: the maintainer put the check on an iPhone off on 2026-12-26, [until T60 at the latest](#before-t45-the-ios-27-check) |
 | T46 | Complete | [Lost processes and hidden Portals on Android](android-process-loss-verification.md) in the Kotlin [reference library](../native/android/README.md#t46-lost-processes-and-hidden-portals) ([ADR 0051](adr/0051-end-the-android-portals-of-a-lost-process.md)): the end of the process of the pages or of the runtimes ends the Portals concerned and not the host app, which can open the apps again; a hidden Portal rests; two collections pass 412 checks on Android 17 / WebView 145 |
 | T47 | Complete | [Lost processes and hidden Portals on iOS](ios-process-loss-verification.md) in the Swift [reference library](../native/ios/README.md#t47-lost-processes-and-hidden-portals) ([ADR 0052](adr/0052-end-an-ios-portal-whose-page-is-lost.md)): the end of a page's process ends its Portal, where WebKit loaded the page again without a word, and the host can open the app again; two collections pass 342 checks on iOS 26.4.1; the check on an iPhone is put off until T60 |
-| T48–T65 | Planned | Platform integration and production SDK verification remain scheduled |
+| T48 | Complete | What a mini app was told is stored stays stored ([ADR 0053](adr/0053-keep-what-a-mini-app-was-told-is-stored.md), accepted), and one account's data is kept from the next ([ADR 0054](adr/0054-keep-one-accounts-data-from-the-next.md), accepted). SPEC §6.3 and §8.2 have the rules. No code yet: T49 and T50 build both, with the erasing of an app's data and the cookies that outlive the process |
+| T49–T65 | Planned | Platform integration and production SDK verification remain scheduled |
 
 ## Decisions that precede implementation
 
@@ -140,8 +141,8 @@ No v0.2/v1.0 number, minimum OS, engine dependency or release date is assigned h
    Graceful shutdown and sudden renderer loss have different possibilities.
    Sending paused does not prove persistence or receipt. Any new event, grace
    period, timeout or Transport change needs its explicit contract first.
-7. **Durability and resources:** T48 and T53 define storage guarantees and measured
-   pool/resource defaults before their implementations. Numeric limits and error
+7. **Durability and resources:** T48 defined the storage guarantees (ADR 0053 and
+   ADR 0054), and T53 defines measured pool/resource defaults before their implementations. Numeric limits and error
    mappings are not chosen just to make a test pass.
 
 T28 now includes a common-cookie/HTTP substep under its existing id. The
@@ -269,8 +270,8 @@ in T60 at the latest**, or as soon as there is an iPhone. The simulator part was
 | Can the script still write to its app's store? | On iOS 27.0 yes, and the host can neither clear nor remove that store for good before its own process ends. On 27.3 for that one second. |
 
 No public call ends such a page. ADR 0050 says what ending a Portal can promise, on the
-affected versions and during that second. T47 does not notice such a page. T48 takes it up for
-deleting an app's data, T53 for resource limits and T60 for the minimum version. The rest
+affected versions and during that second. T47 does not notice such a page. ADR 0054 says what it means
+for deleting an app's data. T53 takes it up for resource limits and T60 for the minimum version. The rest
 of the check needs an iPhone that the maintainer provides for it.
 
 ## D. Lifecycle, data and native safety — T46–T55
@@ -280,8 +281,8 @@ of the check needs an iPhone that the maintainer provides for it.
 | T46 | Android | Implement renderer-loss, background/resume and exception-safe teardown behavior. | Handle the affected WebView(s), remove owned references/listeners/ports and settle work per T31; surface/recover through a fresh authorized instance without taking down the host. | T44 |
 | T47 | iOS | Matching process/lifecycle handling. | Termination, repeated close, queued callbacks and recreation tests pass; no assumption that an abrupt loss can deliver a final guest notification. | T45 |
 | T48 | Both/shared | ADR for retained durable storage and host/account ownership boundaries. | Define per-app partitioning, acknowledged-write durability, ordering/failure semantics and explicit reset behavior. Host account transitions remain explicit app integration concerns, never guest-selected identities. | T27, T44, T45 |
-| T49 | Android | Implement/adapt the approved persistent storage provider. | Data survives Portal and app-process recreation as specified; same-app sharing, cross-app denial, null/falsy JSON, delete and interrupted-write behavior are tested. | T46, T48 |
-| T50 | iOS | Matching persistent provider. | The same storage contract and failure cases pass on its real backend. | T47, T48 |
+| T49 | Android | Implement/adapt the approved persistent storage provider (ADR 0053), and the accounts, the erasing and the lasting cookies of ADR 0054. | Data survives Portal and app-process recreation as specified; same-app sharing, cross-app denial, null/falsy JSON, delete and interrupted-write behavior are tested. | T46, T48 |
+| T50 | iOS | Matching persistent provider, accounts, erasing and lasting cookies. | The same storage contract and failure cases pass on its real backend. | T47, T48 |
 | T51 | Android | Complete native security/adversarial integration cases. | Wrong frame/origin/instance, forged grants, invalid native JSON, stale document traffic, path escapes and private provider errors do not cross the approved boundary. Release-mode settings are checked. | T44, T49 |
 | T52 | iOS | Matching native security integration cases. | Same contract/corpus and platform-specific negative controls pass without relaxing checks to match platform behavior. | T45, T50 |
 | T53 | Both/shared | Measure owned-view capacity and approve ADR 0002 pool/resource defaults. | Decide active cap/LRU, prewarming, memory-pressure response, reuse/reset rules and any numeric/error policy from both platforms' evidence. No app-wide memory manager or telemetry. | T46, T47, T49, T50 |

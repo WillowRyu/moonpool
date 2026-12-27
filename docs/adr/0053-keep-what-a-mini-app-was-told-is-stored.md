@@ -1,8 +1,9 @@
 # 53. Keep what a mini app was told is stored
 
 Date: 2026-12-26
-Status: Proposed. It needs the maintainer's yes: it adds a rule to SPEC §6.3 (below), and T49 (Android) and T50 (iOS)
-build on it. [ADR 0054](0054-keep-one-accounts-data-from-the-next.md) says whose data it is and how it is erased.
+Status: Accepted. The maintainer approved the rule that it adds to
+[SPEC §6.3](../../SPEC.md#63-v01-capability-set) on 2026-12-27. T49 (Android) and T50 (iOS) build on it.
+[ADR 0054](0054-keep-one-accounts-data-from-the-next.md) says whose data it is and how it is erased.
 
 ## Context
 
@@ -45,21 +46,6 @@ Tried on the emulator (Android 17, SQLite 3.50.6) before this was written:
 - **Keys are kept as their UTF-16 units,** in bytes. As text, SQLite could make two keys the same (ADR 0047).
 - **A damaged file is neither deleted nor replaced.** Android would delete it by default and go on with an empty one. Each call
   fails, the host is told, and only the host can erase the data.
-
-## Proposed text for SPEC §6.3
-
-> On a native host, `{}` for `storage.set` or `storage.delete` means that the change is stored. Before that answer the host MUST flush the
-> change to the device with the strongest means that the platform offers its apps. The change MUST survive the end of the Portal and of
-> the host process, until another change replaces it or the host erases it (§8.2). It MUST take effect as a whole or not at all.
->
-> The host MUST carry out the storage requests of one document in their order. A `storage.get` that any Portal of the app sends after
-> that answer MUST see the change. After `-32603`, or without an answer, the change may have taken effect.
->
-> The host MAY limit the size of an entry and of all entries of an app. It MUST reject an entry above the first limit with
-> `-32602`. If there is no room for a change, in the app's limit or on the device, it MUST keep what was stored and answer `-32007` with
-> `{ "reason": "storageFull" }`. It MUST NOT remove stored data to make room.
->
-> If the host serves several accounts, all of this holds for each account separately.
 
 ## Consequences
 

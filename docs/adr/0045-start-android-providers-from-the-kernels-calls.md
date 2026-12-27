@@ -62,7 +62,7 @@ the host app. So each call leaves the isolate and its answer comes back.
   either. The runtime of that Portal then ends, and only that one.
 - Only the size of a single text is limited. A mini app can still fill the memory
   with many of them; T53 decides on limits for that.
-- `storage.*` has no quota and no durability yet. T48 and T49 decide both.
+- `storage.*` has no quota and no durability yet. [ADR 0053](0053-keep-what-a-mini-app-was-told-is-stored.md) decides both, and T49 builds them.
 - iOS needs the same shape in T43. The shared adapter and the vectors are ready for
   it. JavaScriptCore runs in the app's process and has no such limit for a text.
 

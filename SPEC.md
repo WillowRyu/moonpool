@@ -602,6 +602,27 @@ object keys remain permitted under the rules above and §4.2. Scope enforcement
 MUST precede this validation, which MUST precede provider availability checks
 and invocation (§9.3 / §9.6).
 
+On a native host, `{}` for `storage.set` or `storage.delete` means that the
+change is stored. Before that answer the host MUST flush the change to the
+device with the strongest means that the platform offers its apps. The change
+MUST survive the end of the Portal and of the host process, until another
+change replaces it or the host erases it (§8.2). It MUST take effect as a
+whole or not at all.
+
+The host MUST carry out the storage requests of one document in their order.
+A `storage.get` that any Portal of the app sends after that answer MUST see
+the change. After `-32603`, or without an answer, the change may have taken
+effect.
+
+The host MAY limit the size of an entry and of all entries of an app. It MUST
+reject an entry above the first limit with `-32602`. If there is no room for
+a change, in the app's limit or on the device, it MUST keep what was stored
+and answer `-32007` with `{ "reason": "storageFull" }`. It MUST NOT remove
+stored data to make room.
+
+If the host serves several accounts, all of this holds for each account
+separately.
+
 ### 6.4 Host-initiated notifications
 
 Sent host → mini app as JSON-RPC notifications (no `id`). Mini apps MUST
@@ -883,6 +904,18 @@ the host MUST reject guest loading and preserve existing data. The host MUST
 NOT substitute a default, shared, or nonpersistent store or silently create a
 replacement for a missing existing binding. Portal teardown MUST preserve the
 app's store.
+
+The host app says for which of its accounts it opens an app. A native host
+MUST NOT admit a guest for one account while the app's store or native
+service session may hold data of another. A guest MUST NOT be able to choose
+the account.
+
+When the host app asks for it, and never at the request of a guest, a native
+host MAY erase an app's store, native service session and `storage.*` data.
+It MUST first record this durably and retire the app's Portals. It MUST NOT
+admit a guest of the app, also in a later process, until the platform has
+reported the end of the deletion. The app keeps its origin. The host MAY then
+create its store again, under the rule above for a store that it has created.
 
 #### 8.2.1 iOS identified-store startup
 

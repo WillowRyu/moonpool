@@ -204,7 +204,8 @@ Store a matching cookie as host-only.
 Manual setters use structured fields rather than a raw Set-Cookie string and
 cannot supply HttpOnly. Script values must satisfy the published cookie syntax;
 Unicode encoding is caller-explicit, not platform-specific coercion. T53 supplies
-measured common defaults for cookie counts, total size and eviction. T48 defines
+measured common defaults for cookie counts, total size and eviction.
+[ADR 0054](adr/0054-keep-one-accounts-data-from-the-next.md) defines
 durable-write and backup/recovery guarantees. The paired C04 probes pass the
 frozen syntax and attributes corpus. Full cookie parity includes the open
 lifetime, resource and integration work.

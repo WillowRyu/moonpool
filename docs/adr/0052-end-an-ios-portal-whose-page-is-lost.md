@@ -53,7 +53,7 @@ The private host runtimes run inside the host app, so on iOS there is no process
   delegate for the process of a frame alone, the Portal ends too, although its page still runs. T60 has to look at that.
 - The loss of WebKit's network process ends no Portal, but it does harm to a page. What it has written to `localStorage` in the
   last half second or so can be lost, and its open IndexedDB connections are closed. On 26.4.1 it could not open a
-  new one before it was loaded again. T48 decides what the capability of the host promises.
+  new one before it was loaded again. [ADR 0053](0053-keep-what-a-mini-app-was-told-is-stored.md) says what the capability of the host promises.
 - By the code, a mini app that uses up the memory of its private runtime ends the host app. That was so before, was not
   tried, and stays open until T53.
 - The simulator suspends the host app in the background, but never a page. How an answer reaches a hidden page on an iPhone

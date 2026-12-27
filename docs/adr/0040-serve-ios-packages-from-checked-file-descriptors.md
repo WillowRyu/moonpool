@@ -67,7 +67,7 @@ differs in ways that matter here:
   uses another Unicode normalization, so two URLs can name one file.
 - A process death between the record and its store leaves the app refused as
   `storeMissing`, as on Android. No guest code has run by then. Recovery needs
-  an explicit host procedure (T48).
+  an explicit host procedure ([ADR 0054](0054-keep-one-accounts-data-from-the-next.md)).
 - WebKit does not exclude a store's folder from device backups, so the record
   file is not excluded either. A restore was not measured.
 - T53 reviews the number 16 and decides whether `moonpool.json` needs a maximum

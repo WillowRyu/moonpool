@@ -129,7 +129,7 @@ These were proposals for T45. [ADR 0050](adr/0050-end-an-ios-portal-that-tries-t
   what it writes first. Waiting for a second would slow down every quick return to an app,
   because the host cannot see whether the page has ended. An app can only harm its own
   data this way, so stating this limit seems enough.
-- **Deleting an app's data (T48).** Clearing it right after the end is not enough, not
+- **Deleting an app's data ([ADR 0054](adr/0054-keep-one-accounts-data-from-the-next.md)).** Clearing it right after the end is not enough, not
   even on iOS 27.3. A host that must be sure removes the store and looks at the answer. If
   that is refused, it tries again after a second or, on the affected versions, when it
   starts the next time.

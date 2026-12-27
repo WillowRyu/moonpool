@@ -20,14 +20,14 @@
     <a href="#review">리뷰가 바꾼 것</a>
     <a href="#next">정한 것과 남은 것</a>
   </nav>
-  <p class="small desktop-only">2026.12.26 · T48<br>SPEC §6.3 · §8.2 · ADR 0053 · 0054<br>다음은 T49, Android 저장소</p>
+  <p class="small desktop-only">2026.12.27 · T48<br>SPEC §6.3 · §8.2 · ADR 0053 · 0054<br>다음은 T49, Android 저장소</p>
 </aside>
 <main>
   <header>
     <div class="eyebrow">T48 · Durable storage contract</div>
     <h1>저장했다는<br>말의 뜻.</h1>
     <p class="lead">미니 앱이 <code>storage.set</code>을 부르고 "됐다"는 답을 받았습니다. 바로 그때 휴대폰이 꺼지면 값은 남아 있을까요? 지금까지 Moonpool에는 <strong>정해진 답이 없었습니다.</strong> T48은 저장소를 만들기 전에 무엇을 약속할지 정합니다.</p>
-    <div class="meta"><span class="pill">T48 · 두 플랫폼 공통</span><span class="pill">결정 기록 두 개</span><span class="pill warm">SPEC §6.3 · §8.2 · §9.4 (보안)</span></div>
+    <div class="meta"><span class="pill">T48 · 두 플랫폼 공통</span><span class="pill">승인된 결정 두 개</span><span class="pill warm">SPEC §6.3 · §8.2 · §9.4 (보안)</span></div>
   </header>
 
   <section class="section" id="goal">
@@ -132,6 +132,7 @@ portals.prepare(registration, account = "u-48121")</code></pre>
 
   <section class="section" id="next">
     <h2>8 · 정한 것과 남은 것</h2>
+    <p>두 규칙은 2026년 12월 27일에 승인되어 SPEC에 들어갔습니다. 이제 두 플랫폼의 저장소는 이 문장들을 지켜야 합니다.</p>
     <div class="grid2">
       <div class="card"><h3>정함</h3><ul>
         <li>"저장됨"의 뜻, 순서, 실패, 한도</li>

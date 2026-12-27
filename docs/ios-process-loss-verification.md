@@ -114,7 +114,7 @@ was planted twice, because its first form did nothing.
   not have reported pages that ended because of the GPU process before August 2024. T60 decides the oldest version.
 - A page that hangs is not noticed. The host's user has to close it. What becomes of its process differs between the
   versions of iOS ([measurements](ios-ended-page-verification.md)).
-- When exactly a page's own storage is safe. T48 decides what the host's storage promises.
+- When exactly a page's own storage is safe. [ADR 0053](adr/0053-keep-what-a-mini-app-was-told-is-stored.md) says what the host's storage promises.
 - Two pages in one process. WebKit then tells every view, and each Portal would end. It did not happen here.
 - How many Portals a device carries, and which hidden ones the system ends first (T53).
 - Other iOS versions and an iPhone (T60).

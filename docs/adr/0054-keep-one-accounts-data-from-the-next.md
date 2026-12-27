@@ -1,8 +1,9 @@
 # 54. Keep one account's data from the next
 
 Date: 2026-12-26
-Status: Proposed. It needs the maintainer's yes: it adds a rule to SPEC §8.2 (below), and T49 (Android) and T50 (iOS) build on
-it. It touches §9.4: cookies that a service has given a mini app are written to disk.
+Status: Accepted. The maintainer approved the rule that it adds to
+[SPEC §8.2](../../SPEC.md#82-native-guest-website-stores) on 2026-12-27. T49 (Android) and T50 (iOS) build on it.
+It touches §9.4: cookies that a service has given a mini app are written to disk.
 
 ## Context
 
@@ -51,16 +52,6 @@ cookie replaces one of them.
 **Stored values and cookies stay out of backups,** as far as the system allows. Android backs up 25 MB for a whole app and
 [stops when there is more](https://developer.android.com/identity/data/autobackup), so mini apps could stop the backup of the host app. Cookies
 are a sign-in and belong to one device.
-
-## Proposed text for SPEC §8.2
-
-> The host app says for which of its accounts it opens an app. A native host MUST NOT admit a guest for one account while the app's store or
-> native service session may hold data of another. A guest MUST NOT be able to choose the account.
->
-> When the host app asks for it, and never at the request of a guest, a native host MAY erase an app's store, native service
-> session and `storage.*` data. It MUST first record this durably and retire the app's Portals. It MUST NOT admit a guest of the app, also in a
-> later process, until the platform has reported the end of the deletion. The app keeps its origin. The host MAY then create its store
-> again, under the rule above for a store that it has created.
 
 ## Consequences
 
