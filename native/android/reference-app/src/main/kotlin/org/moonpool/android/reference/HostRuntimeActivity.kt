@@ -15,6 +15,7 @@ import org.json.JSONObject
 import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.PortalHostListener
 import org.moonpool.android.host.PortalHostRuntime
+import org.moonpool.android.host.StoragePartition
 
 /**
  * T36 reference scenarios. A driver thread exercises the host-runtime library
@@ -214,9 +215,9 @@ class HostRuntimeActivity : Activity() {
 
         private fun config(key: String) = vectors.getJSONObject("configs").getJSONObject(key)
 
-        /** This app has no providers (T42), so the registered id reaches nobody. */
+        /** This app has no providers (T42), so nobody hears for whom it is. */
         private fun PortalHostRuntime.configure(config: JSONObject) =
-            configure(config.toString(), config.getJSONObject("manifest").getString("id"))
+            configure(config.toString(), StoragePartition(config.getJSONObject("manifest").getString("id"), "none"))
 
         private fun asset(name: String) = JSONObject(assets.open(name).use { it.readBytes().toString(Charsets.UTF_8) })
 

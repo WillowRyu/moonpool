@@ -38,7 +38,6 @@ import org.moonpool.android.portal.MiniAppRegistration
 import org.moonpool.android.portal.PackageLoader
 import org.moonpool.android.portal.Portal
 import org.moonpool.android.portal.PortalOpening
-import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
 import org.moonpool.android.portal.PortalWebViewClient
 import org.moonpool.android.portal.RemoteImage
@@ -87,7 +86,7 @@ internal class ImageScenarios(
 ) {
     private val context = harness.context
     private val store = SharedPreferencesRegistrationStore(context)
-    private val web = PortalWeb(PortalRegistry(store))
+    private val web = PortalWeb(context.registry(store))
     private val cases = objects(vectors.getJSONArray("cases"))
 
     fun execute(): JSONObject {

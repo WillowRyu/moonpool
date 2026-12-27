@@ -13,6 +13,8 @@ import java.io.File
 import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
+import org.moonpool.android.portal.Erasing
+import org.moonpool.android.portal.HostAccount
 import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.MiniAppRegistration
 import org.moonpool.android.portal.PackageLoader
@@ -63,6 +65,8 @@ internal class LoaderActivity : ScenarioActivity() {
                 report.put("loader", loaderVectors())
                 stage = "registryModel"
                 report.put("registryModel", RegistryModel(this@LoaderActivity).execute())
+                stage = "accountModel"
+                report.put("accountModel", AccountModel(this@LoaderActivity).execute())
                 stage = "registry"
                 report.put("registry", onUi { registry() })
                 stage = "records"
@@ -161,14 +165,14 @@ internal class LoaderActivity : ScenarioActivity() {
          */
         private fun registry(): JSONObject {
             val store = SharedPreferencesRegistrationStore(this@LoaderActivity)
-            val registry = PortalRegistry(store)
+            val registry = registry(store)
             val result = JSONObject()
 
             fun case(name: String, id: String, plant: (MiniAppIdentity) -> Unit) {
                 val identity = MiniAppIdentity.of(id)
                 plant(identity)
                 val before = state(store, identity)
-                val outcome = registry.bind(identity)
+                val outcome = registry.bind(identity, HostAccount.NONE)
                 result.put(
                     name,
                     JSONObject()
@@ -182,21 +186,21 @@ internal class LoaderActivity : ScenarioActivity() {
             case("orphanProfile", "com.example.loader.orphan") { WebViewProfiles.create(it.profileName) }
             // A binding exists whose Profile is gone (never created here).
             case("missingProfile", "com.example.loader.lost") {
-                store.record(StoredBinding(it.id, it.origin, it.profileName, RULE, StoreStage.CONFIRMED))
+                store.record(StoredBinding(it.id, it.origin, it.profileName, RULE, StoreStage.CONFIRMED, HostAccount.NONE.key))
             }
             // The app's binding names another origin and Profile.
             case("conflictingBinding", "com.example.loader.conflict") {
-                store.record(StoredBinding(it.id, "https://mp-wrong.invalid", "moonpool-v1-wrong", RULE, StoreStage.CONFIRMED))
+                store.record(StoredBinding(it.id, "https://mp-wrong.invalid", "moonpool-v1-wrong", RULE, StoreStage.CONFIRMED, HostAccount.NONE.key))
             }
             // The app's record is correct and its Profile exists, but another id owns the Profile.
             case("foreignOwner", "com.example.loader.owned") {
                 WebViewProfiles.create(it.profileName)
-                store.record(StoredBinding(it.id, it.origin, it.profileName, RULE, StoreStage.CONFIRMED))
-                store.record(StoredBinding("com.example.loader.usurper", "https://mp-usurper.invalid", it.profileName, RULE, StoreStage.CONFIRMED))
+                store.record(StoredBinding(it.id, it.origin, it.profileName, RULE, StoreStage.CONFIRMED, HostAccount.NONE.key))
+                store.record(StoredBinding("com.example.loader.usurper", "https://mp-usurper.invalid", it.profileName, RULE, StoreStage.CONFIRMED, HostAccount.NONE.key))
             }
             // Another id already owns this app's Profile name.
             case("ownedProfile", "com.example.loader.claimed") {
-                store.record(StoredBinding("com.example.loader.squatter", "https://mp-squatter.invalid", it.profileName, RULE, StoreStage.CONFIRMED))
+                store.record(StoredBinding("com.example.loader.squatter", "https://mp-squatter.invalid", it.profileName, RULE, StoreStage.CONFIRMED, HostAccount.NONE.key))
             }
             // L12: a correct record in part 1's format, without the store rule, and its Profile.
             case("ineligibleRecord", "com.example.loader.ruleless") {
@@ -207,7 +211,7 @@ internal class LoaderActivity : ScenarioActivity() {
         }
 
         /**
-         * L26: the records of the device. A write fails here because its directory
+         * L26, L28: the records of the device. A write fails here because its directory
          * takes no new file; then the earlier record stands, also on the disk once
          * another app's record has been written.
          */
@@ -216,12 +220,12 @@ internal class LoaderActivity : ScenarioActivity() {
             deleteSharedPreferences(name)
             val store = SharedPreferencesRegistrationStore(this@LoaderActivity, name)
             val (first, second, third) = listOf("first", "second", "third").map { MiniAppIdentity.of("com.example.records.$it") }
-            fun binding(of: MiniAppIdentity, stage: StoreStage) = StoredBinding(of.id, of.origin, of.profileName, RULE, stage)
+            fun binding(of: MiniAppIdentity, stage: StoreStage) = StoredBinding(of.id, of.origin, of.profileName, RULE, stage, HostAccount.NONE.key)
             val directory = File(dataDir, "shared_prefs")
-            fun failing(binding: StoredBinding): Boolean {
+            fun failing(write: () -> Boolean): Boolean {
                 check(directory.setWritable(false))
                 try {
-                    return store.record(binding)
+                    return write()
                 } finally {
                     check(directory.setWritable(true))
                 }
@@ -232,7 +236,7 @@ internal class LoaderActivity : ScenarioActivity() {
             val result = JSONObject()
             result.put("written", JSONArray(StoreStage.entries.map { store.record(binding(first, it)) && store.bindingFor(first.id) == binding(first, it) }))
             store.record(binding(first, StoreStage.NEW))
-            result.put("failed", JSONArray(listOf(failing(binding(first, StoreStage.UNCONFIRMED)), failing(binding(second, StoreStage.NEW)))))
+            result.put("failed", JSONArray(listOf(binding(first, StoreStage.UNCONFIRMED), binding(second, StoreStage.NEW)).map { failing { store.record(it) } }))
             result.put("stages", stages()).put("owned", owned())
             store.record(binding(third, StoreStage.UNCONFIRMED))
             val file = File(directory, "$name.xml").readText()
@@ -240,6 +244,17 @@ internal class LoaderActivity : ScenarioActivity() {
                 for (stage in StoreStage.entries) put(stage.name, "\"${stage.name}\"".replace("\"", "&quot;") in file)
                 put("second", second.id in file)
             })
+            // Two erasings: their marks, and the one write that ends the first and leaves its app without a store.
+            val erasings = listOf(Erasing.App(first.id), Erasing.Account(HostAccount.named("anna")))
+            val ended = listOf(binding(first, StoreStage.NEW).copy(account = StoredBinding.NOBODY))
+            fun open() = JSONObject().put("erasings", JSONArray(erasings.map { it in store.erasings() })).put("all", store.erasings().size)
+                .put("ended", store.bindingFor(first.id) == ended.single())
+            result.put("erasings", JSONArray().put(open())
+                .put(failing { store.begin(erasings[0]) }).put(open())
+                .put(erasings.all(store::begin)).put(open())
+                .put(failing { store.end(erasings[0], ended) }).put(open())
+                .put(store.end(erasings[0], ended)).put(open()))
+            result.put("bindings", JSONArray(store.bindings().map { it.id }.sorted()))
             // What an earlier version of the library, or a damaged file, has.
             val texts = getSharedPreferences(name, MODE_PRIVATE)
             fun read(text: String): String {
@@ -268,7 +283,7 @@ internal class LoaderActivity : ScenarioActivity() {
         /** L03/L04: refusals through the full open sequence leave the WebView unused. */
         private fun refusals(): JSONObject {
             val store = SharedPreferencesRegistrationStore(this@LoaderActivity)
-            val web = PortalWeb(PortalRegistry(store))
+            val web = PortalWeb(registry(store))
             val result = JSONObject()
             val cases = mapOf(
                 "invalidId" to MiniAppRegistration("Com.Example.Loader", ROOT_A),
@@ -298,7 +313,7 @@ internal class LoaderActivity : ScenarioActivity() {
         private fun portals(): JSONObject {
             val result = JSONObject()
             var cookies: RecordingCookies? = null
-            val web = PortalWeb(PortalRegistry(SharedPreferencesRegistrationStore(this@LoaderActivity)), { real ->
+            val web = PortalWeb(registry(SharedPreferencesRegistrationStore(this@LoaderActivity)), { real ->
                 RecordingCookies(real, RecordingCookies.Mode.REAL).also { cookies = it }
             })
             val apps = mapOf("a" to ROOT_A, "b" to ROOT_B)

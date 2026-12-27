@@ -14,11 +14,19 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 import org.json.JSONTokener
+import org.moonpool.android.http.NativeSessions
+import org.moonpool.android.portal.HostAccount
 import org.moonpool.android.portal.InspectedPackage
 import org.moonpool.android.portal.Inspection
 import org.moonpool.android.portal.MiniAppRegistration
+import org.moonpool.android.portal.PackageLoader
+import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
+import org.moonpool.android.portal.PortalWebViewClient
+import org.moonpool.android.portal.ProfileDirectory
 import org.moonpool.android.portal.Refusal
+import org.moonpool.android.portal.RegistrationStore
+import org.moonpool.android.portal.WebViewProfiles
 
 /** What the scenarios need from their activity: its context, UI thread, layout and page reads. */
 internal interface Harness {
@@ -41,9 +49,29 @@ internal fun Harness.prepare(web: PortalWeb, registration: MiniAppRegistration):
     val inspection = onUi { web.inspect(context, registration) }
     if (inspection is Inspection.Refused) return inspection.refusal
     val answer = CompletableFuture<Refusal?>()
-    onUi { web.prepareStore((inspection as Inspection.Accepted).app) { answer.complete(it) } }
+    onUi {
+        val reservation = web.reserve((inspection as Inspection.Accepted).app, HostAccount.NONE)
+        web.prepareStore(reservation) {
+            reservation.close()
+            answer.complete(it)
+        }
+    }
     return answer.get(WAIT_SECONDS, TimeUnit.SECONDS)
 }
+
+/** UI thread: opens the app in a host without accounts, like this one. */
+internal fun PortalWeb.open(
+    webView: WebView,
+    registration: MiniAppRegistration,
+    client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
+) = open(webView, registration, HostAccount.NONE, client)
+
+/** The registry of a host app that keeps its records in [store]. */
+internal fun Context.registry(
+    store: RegistrationStore,
+    profiles: ProfileDirectory = WebViewProfiles,
+    limitMs: Long = 10_000,
+) = PortalRegistry(store, NativeSessions.shared(this), profiles, limitMs)
 
 internal const val WAIT_SECONDS = 20L
 

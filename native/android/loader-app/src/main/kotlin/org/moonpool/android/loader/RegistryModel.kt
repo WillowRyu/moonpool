@@ -2,15 +2,20 @@ package org.moonpool.android.loader
 
 import android.os.Handler
 import android.os.Looper
+import java.io.File
 import java.lang.ref.WeakReference
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
+import org.moonpool.android.http.NativeSessions
+import org.moonpool.android.portal.Erasing
+import org.moonpool.android.portal.HostAccount
 import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.PackageLoader
 import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.ProfileDirectory
+import org.moonpool.android.portal.Refusal
 import org.moonpool.android.portal.RegistrationStore
 import org.moonpool.android.portal.StoreStage
 import org.moonpool.android.portal.StoredBinding
@@ -140,7 +145,7 @@ internal class RegistryModel(private val harness: Harness) {
 
         /** A registration of an earlier process, with its Profile. */
         fun stored(stage: StoreStage, rule: String = PackageLoader.STORE_RULE) {
-            bindings[identity.id] = StoredBinding(identity.id, identity.origin, identity.profileName, rule, stage)
+            bindings[identity.id] = StoredBinding(identity.id, identity.origin, identity.profileName, rule, stage, HostAccount.NONE.key)
             owners[identity.profileName] = identity.id
             profiles += identity.profileName
         }
@@ -162,9 +167,10 @@ internal class RegistryModel(private val harness: Harness) {
         private val profiles = HashSet(disk.profiles)
         private val emptied = ArrayList<() -> Unit>()
         private val pending = ArrayList<CompletableFuture<PortalRegistry.Outcome>>()
+        private val sessions = NativeSessions(lazy { error("no request here") }, File(harness.context.cacheDir, "registry-model"))
 
         fun open(): Process = apply {
-            disk.log += "open: " + describe(harness.onUi { PortalRegistry(this, this).bind(identity) })
+            disk.log += "open: " + describe(harness.onUi { registry().bind(identity, HostAccount.NONE) })
         }
 
         /** Every call uses a registry of its own: what they share belongs to the process. */
@@ -179,7 +185,7 @@ internal class RegistryModel(private val harness: Harness) {
             harness.onUi {
                 var returned = false
                 try {
-                    PortalRegistry(this, this, limitMs).prepare(identity) {
+                    registry(limitMs).prepare(identity, HostAccount.NONE) {
                         if (!returned) disk.log += "answered too early"
                         if (!answer.complete(it)) disk.log += "answered twice"
                     }
@@ -190,6 +196,9 @@ internal class RegistryModel(private val harness: Harness) {
                 }
                 returned = true
             }
+            // The native session comes first, so the Profile's turn is a little later.
+            val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(LONG_MS)
+            while (!answer.isDone && harness.onUi { emptied.isEmpty() } && System.nanoTime() < deadline) Thread.sleep(5)
         }
 
         fun awaitAll(): Process = apply {
@@ -220,9 +229,11 @@ internal class RegistryModel(private val harness: Harness) {
                     answered.complete(outcome)
                 }
             }
-            PortalRegistry(this, this, limitMs).prepare(identity, callback)
+            registry(limitMs).prepare(identity, HostAccount.NONE, callback)
             WeakReference(callback)
         }
+
+        private fun registry(limitMs: Long = LONG_MS) = PortalRegistry(this, sessions, this, limitMs)
 
         private fun release() = emptied.toList().also { emptied.clear() }.forEach { it() }
 
@@ -247,7 +258,19 @@ internal class RegistryModel(private val harness: Harness) {
             return true
         }
 
+        override fun bindings() = disk.bindings.values.toList()
+
+        override fun erasings() = emptySet<Erasing>()
+
+        override fun begin(erasing: Erasing) = true
+
+        override fun end(erasing: Erasing, bindings: List<StoredBinding>) = true
+
         override fun supported() = supported
+
+        override fun retire(name: String, refusal: Refusal) = Unit
+
+        override fun whenPagesAreGone(name: String, then: () -> Unit) = then()
 
         override fun exists(name: String) = name in profiles
 

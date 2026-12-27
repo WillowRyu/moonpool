@@ -199,11 +199,115 @@ def registry_model(report, label):
         label + ' L04 a record that does not match is refused at every stage and stays')
 
 
+MODEL_APPS = {name: f'com.example.model.{name}' for name in ['a', 'b', 'other', 'new']}
+
+
+def account_model(report, label):
+    """L28: accounts and erasing, with a process that ends after every step and with every step failing once."""
+    model, at = dict(report['accountModel']), label + ' L28'
+    nothing = {'browser': None, 'session': None, 'values': None}
+
+    def own(account, values=None):
+        return {'browser': account, 'session': account, 'values': values or account}
+
+    def visits(**by):
+        """`a_anna=…`: what a guest of app a finds for Anna."""
+        return {f"{MODEL_APPS[app]} {account}": seen for who, seen in by.items() for app, account in [who.split('_')]}
+
+    def fresh(who, values):
+        """Nothing of the pages and the session, and the values that this account has stored."""
+        return nothing | {'values': who.split('_')[1] if values else None}
+
+    def with_values(*names, stored=('a_anna', 'a_ben', 'b_anna')):
+        return visits(**{who: fresh(who, who in stored) for who in names})
+
+    a, ab, new = ['a_anna', 'a_ben'], ['a_anna', 'a_ben', 'b_anna', 'b_ben'], ['new_anna', 'new_ben']
+    untouched = with_values(*ab) | visits(a_anna=own('anna'), b_anna=own('anna'))
+    b_untouched = visits(b_anna=own('anna'))
+    unprepared, unfinished = {'refused': 'STORE_UNAVAILABLE'}, {'refused': 'ERASING_UNFINISHED'}
+    erased, anna_erased = with_values(*ab, stored=['b_anna']), with_values(*ab, stored=['a_ben'])
+
+    def scenario(name, log, start, lost, after, failures, blocked, freely=()):
+        """
+        [start] is found if the process ends before the first step, [lost] if WebView has also forgotten the Profiles that no
+        later process had found, and [after] after any step. [failures] has the answer for each step that can fail; the first
+        of them changes nothing. [freely] are the steps whose order is open.
+        """
+        seen = model.pop(name)
+        first, last = (min(map(log.index, freely)), max(map(log.index, freely)) + 1) if freely else (0, 0)
+        order = seen['log'][:first] + sorted(seen['log'][first:last], key=log.index) + seen['log'][last:]
+        require(order == log and seen['result'] is None, f'{at} {name}: these steps in this order')
+        found = iter(seen['afterwards'])
+        for step in ['start', *seen['log']]:
+            for forgotten in [False, True]:
+                kept, gone = (start, lost) if step == 'start' else after
+                require(next(found) == (gone if forgotten else kept) | {'after': step, 'forgotten': forgotten},
+                        f"{at} {name}: what each account finds if the process ends after '{step}'{', Profiles lost' * forgotten}")
+        require(next(found, None) is None, f'{at} {name}: nothing else')
+        told = [(one['step'], one['result']) for one in seen['failures']]
+        require(sorted(told, key=lambda one: log.index(one[0])) == list(failures.items()), f'{at} {name}: each failure is told')
+        for index, one in enumerate(seen['failures']):
+            require(one == (after[0] if index else start) | {'step': one['step'], 'result': one['result']},
+                    f"{at} {name}: what each account finds after '{one['step']}' has failed")
+        result, still = blocked
+        require(seen['blocked'] == {'result': result, 'still': after[0] | still, 'later': after[0]},
+                f'{at} {name}: closed while the cookies cannot be deleted, and empty once they can')
+
+    def preparing(app, before, now, made=False):
+        steps = [f'NEW {app} {before}', f'pages gone {app}', *([f'create {app}'] if made else []), f'empty {app}', f'UNCONFIRMED {app} {now}']
+        if not made:
+            # This process has found the Profile.
+            steps.append(f'CONFIRMED {app} {now}')
+        return steps, {step: 'STORE_UNAVAILABLE' if step.split()[0] in ['create', 'empty'] else 'NOT_RECORDED' for step in steps if 'gone' not in step}
+
+    def erasing(what, apps, records):
+        steps = [f'begin {what}', *(f'retire {app} DATA_ERASED' for app in apps), 'values',
+                 *(f'{step} {app}' for app in records for step in ['pages gone', 'empty']),
+                 f'end {what}: ' + ', '.join(f'NEW {app} nobody' for app in records)]
+        return steps, {step: 'NOT_RECORDED' if step in [steps[0], steps[-1]] else 'ERASING_UNFINISHED'
+                       for step in steps if 'gone' not in step and 'retire' not in step}
+
+    empty = with_values(*new)
+    for name, before, now, start in [('first', 'unknown', 'anna', empty), ('change', 'anna', 'ben', with_values(*a) | visits(a_anna=own('anna'))),
+                                     ('unknown', 'unknown', 'anna', with_values(*a))]:
+        of_app, app = (new, 'new') if name == 'first' else (a, 'a')
+        log, failures = preparing(app, before, now, made=name == 'first')
+        clean = with_values(*of_app)
+        scenario(name, log, start, clean, (clean, clean), failures, ('STORE_UNAVAILABLE', visits(**dict.fromkeys(of_app, unprepared))))
+    log, failures = erasing('a', ['a'], ['a'])
+    scenario('app', log, untouched, with_values(*ab), (erased | b_untouched, erased), failures,
+             ('ERASING_UNFINISHED', visits(a_anna=unfinished, a_ben=unfinished)))
+    log, failures = erasing('anna', ['a', 'b'], ['a', 'b'])
+    scenario('account', log, untouched, with_values(*ab), (anna_erased, anna_erased), failures,
+             ('ERASING_UNFINISHED', visits(**dict.fromkeys(ab, unfinished))), freely=log[4:8])
+    log, failures = erasing('new', ['new'], [])
+    scenario('unregistered', log, empty, empty, (empty, empty), failures,
+             ('ERASING_UNFINISHED', visits(**dict.fromkeys(new, unfinished))))
+
+    # The native session has a thread of its own, so when the pages are asked for can change between two runs.
+    together = {name: [step for step in log if not step.startswith('pages gone')] for name, log in model.pop('together').items()}
+    begun = ['begin a', 'retire a DATA_ERASED', 'values']
+    ended = ['empty a', 'end a: NEW a nobody']
+    require(together == {
+        'opened while erased': [*begun, 'CONFIRMED other ben', 'other app: done', *ended, 'erase: done',
+                                'NEW a nobody', 'empty a', 'UNCONFIRMED a anna', 'CONFIRMED a anna', 'open: done'],
+        # The emptying for Ben still comes to its end, but nobody waits for it.
+        'erased while prepared': ['NEW a anna', 'begin a', 'open: DATA_ERASED', *begun[1:], 'empty a', *ended, 'erase: done'],
+        'two at once': [*begun, 'begin anna', *ended, 'retire b DATA_ERASED', 'values', 'app: done', 'app again: done',
+                        'empty b', 'end anna: NEW b nobody', 'account: done'],
+        'late': [*begun, 'erase: ERASING_UNFINISHED', 'bind: ERASING_UNFINISHED', *ended, 'bind: STORE_NOT_PREPARED'],
+    }, at + ' whoever comes meanwhile waits, and the work is done once and in order')
+    closed = dict.fromkeys([*ab, 'other_anna', 'new_anna'], 'ERASING_UNFINISHED')
+    require(model.pop('concerned') == visits(**closed, other_ben='BOUND', new_ben='STORE_NOT_PREPARED'),
+            at + ' an unfinished erasing of an account closes every app for it, and the apps that may hold its data for all')
+    require(model == {}, at + ' every case')
+
+
 def records(report, label):
-    """L26: the records in SharedPreferences, when a write fails and when a stage cannot be read."""
+    """L26, L28: the records in SharedPreferences, when a write fails and when a stage cannot be read."""
     def read(origin_text, profile_text, rule):
         return ('StoredBinding(id=com.example.records.second, '
-                f'origin={origin_text}, profileName={profile_text}, eligibility={rule}, stage=CONFIRMED)')
+                f'origin={origin_text}, profileName={profile_text}, eligibility={rule}, stage=CONFIRMED, account=null)')
 
     seen = report['records']
     require(seen['written'] == [True] * 3, label + ' L26 every stage is read back')
@@ -215,6 +319,14 @@ def records(report, label):
     require(seen['noStage'] == seen['strangeStage'] == read('o', 'p', 'e'),
             label + ' L26 a record without a readable stage counts as confirmed')
     require(seen['unreadable'] == read('', '', ''), label + ' L26 an unreadable record matches no app')
+
+    def marks(app, account, ended=False):
+        return {'erasings': [app, account], 'all': app + account, 'ended': ended}
+
+    require(seen['erasings'] == [marks(False, False), False, marks(False, False), True, marks(True, True), False, marks(True, True),
+                                 True, marks(False, True, ended=True)],
+            label + ' L28 the end of an erasing and the record that it leaves are written together or not at all')
+    require(seen['bindings'] == ['com.example.records.first', 'com.example.records.third'], label + ' L28 the records of all apps')
 
 
 def mark(value, workers=0, cookie=''):
@@ -930,6 +1042,7 @@ def main():
         identities(report, label)
         manifests(report, label)
         registry_model(report, label)
+        account_model(report, label)
         records(report, label)
         store_binding(report, label, run)
         loader(report, label)

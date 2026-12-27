@@ -19,7 +19,6 @@ import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.MiniAppRegistration
 import org.moonpool.android.portal.Portal
 import org.moonpool.android.portal.PortalOpening
-import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
 import org.moonpool.android.portal.Refusal
 import org.moonpool.android.portal.SharedPreferencesRegistrationStore
@@ -37,7 +36,7 @@ import org.moonpool.android.portal.WebViewProfiles
 internal class AdmissionScenarios(private val harness: Harness, private val fixture: FixtureOrigins) {
     private val context = harness.context
     private val store = SharedPreferencesRegistrationStore(context)
-    private val registry = PortalRegistry(store)
+    private val registry = context.registry(store)
     private val views = HostViews(harness)
 
     /** Labels of every Portal admitted in these scenarios, across sessions. UI thread. */

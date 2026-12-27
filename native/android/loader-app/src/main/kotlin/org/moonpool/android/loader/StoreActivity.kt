@@ -13,7 +13,6 @@ import org.json.JSONObject
 import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.MiniAppRegistration
 import org.moonpool.android.portal.PortalOpening
-import org.moonpool.android.portal.PortalRegistry
 import org.moonpool.android.portal.PortalWeb
 import org.moonpool.android.portal.ProfileDirectory
 import org.moonpool.android.portal.Refusal
@@ -34,7 +33,7 @@ import org.moonpool.android.portal.WebViewProfiles
 @SuppressLint("RequiresFeature") // PortalWeb refuses without the features before any Profile call.
 internal class StoreActivity : ScenarioActivity() {
     private val store by lazy { SharedPreferencesRegistrationStore(this) }
-    private val web by lazy { PortalWeb(PortalRegistry(store)) }
+    private val web by lazy { PortalWeb(registry(store)) }
     private val views = HostViews(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -160,9 +159,13 @@ internal class StoreActivity : ScenarioActivity() {
 
             override fun create(name: String) = WebViewProfiles.create(name)
 
+            override fun retire(name: String, refusal: Refusal) = WebViewProfiles.retire(name, refusal)
+
+            override fun whenPagesAreGone(name: String, then: () -> Unit) = WebViewProfiles.whenPagesAreGone(name, then)
+
             override fun empty(name: String, done: () -> Unit) = Unit
         }
-        val refusal: Refusal? = prepare(PortalWeb(PortalRegistry(store, silent, emptyingLimitMs = 200)), registration(app))
+        val refusal: Refusal? = prepare(PortalWeb(registry(store, silent, limitMs = 200)), registration(app))
         val identity = identity(app)
         return open(app).put("prepared", refusal?.name ?: JSONObject.NULL)
             .put("left", views.leave(identity.profileName, identity.origin, "left-in-the-halted-store"))
