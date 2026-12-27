@@ -76,8 +76,11 @@ class InstalledApp:
             self.simctl('install', str(app))
         self.documents = Path(self.simctl('get_app_container', self.bundle_id, 'data')) / 'Documents'
 
-    def collect(self, name, *arguments):
-        """Launches the app and returns its report, with the simulator, the build and what is installed."""
+    def collect(self, name, *arguments, before_the_end=lambda report: None):
+        """
+        Launches the app and returns its report, with the simulator, the build and what is installed. The app runs until
+        `before_the_end` has returned, which can add to the report.
+        """
         path = self.documents / name
         path.unlink(missing_ok=True)
         started = time.monotonic()
@@ -91,6 +94,7 @@ class InstalledApp:
             if not running or time.monotonic() > started + 180:
                 raise SystemExit(f'the app {"hangs" if running else "ended"} with {sorted(report) or "no report"}')
             time.sleep(0.2)
+        before_the_end(report)
         self.simctl('terminate', self.bundle_id, check=False)
         app = Path(self.simctl('get_app_container', self.bundle_id, 'app'))
         return report | {

@@ -10,6 +10,12 @@ let client = """
       ({ name, code, message, data }) => ({ name, code, message, data }));
     """
 
+/// The capabilities of one host.
+struct Providers {
+    var profile: (any ProfileProvider)?
+    var storage: (any StorageProvider)?
+}
+
 /// Whole bridged Portals: the shared client in a real page, the channel, and a real
 /// private host runtime each. The scenarios that share them open them here and look
 /// into them.
@@ -38,10 +44,12 @@ class PortalScenarios {
     private let stores = WebKitStores()
     private(set) var endings: [Section] = []
     private(set) lazy var registry = PortalRegistry(records: records, stores: stores)
-    private(set) lazy var web = PortalWeb(registry: registry, onRetire: { [unowned self] portal, refusal in
+    private(set) lazy var web = PortalWeb(registry: registry, onRetire: { [unowned self] in ended($0, $1) })
+    private(set) lazy var portals = BridgedPortals(engine: engine, web: web, storage: nil)
+
+    func ended(_ portal: Portal, _ refusal: Refusal) {
         endings.append(["app": portal.identity.id, "refusal": "\(refusal)", "active": portal.isActive])
-    })
-    private(set) lazy var portals = BridgedPortals(engine: engine, web: web)
+    }
 
     /// `host` is the one that Portals get unless a scenario names another.
     init(stage: StageController, engine: MoonpoolHostEngine, host: HostConfiguration) {
@@ -52,10 +60,13 @@ class PortalScenarios {
 
     /// Shows a Portal of `app`. The default handler puts the test script in front of the library's own.
     func open(
-        _ app: String, _ host: HostConfiguration? = nil, providers: HostProviders = HostProviders(),
+        _ app: String, _ host: HostConfiguration? = nil, providers: Providers = Providers(),
         handler: (PackageLoader) -> PortalSchemeHandler = { hooked($0) }
     ) async throws -> Opened {
-        show(try await portals.open(registration(app), host ?? self.host, providers: providers, handler: handler))
+        let portals = BridgedPortals(engine: engine, web: web, storage: providers.storage)
+        return show(try await portals.open(
+            registration(app), for: .noAccounts, host ?? self.host, profile: providers.profile, handler: handler
+        ))
     }
 
     func show(_ bridged: BridgedPortal) -> Opened {
@@ -65,7 +76,7 @@ class PortalScenarios {
 
     /// Opens `app` and waits for its first document.
     func connected(
-        _ app: String, _ host: HostConfiguration? = nil, providers: HostProviders = HostProviders()
+        _ app: String, _ host: HostConfiguration? = nil, providers: Providers = Providers()
     ) async throws -> Opened {
         let opened = try await open(app, host, providers: providers)
         try await opened.page.next()
@@ -118,7 +129,7 @@ class PortalScenarios {
         var outcome = "opened"
         var handlers = 0
         do {
-            try await portals.open(registration(app), host) { loader in
+            try await portals.open(registration(app), for: .noAccounts, host) { loader in
                 handlers += 1
                 return PortalSchemeHandler(loader: loader)
             }.close()

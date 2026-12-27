@@ -75,12 +75,16 @@ private struct ChangedRecords: RegistrationStore {
 
     func bindings() throws -> [StoredBinding] { try FileRegistrationStore().bindings().compactMap(change) }
     func record(_ binding: StoredBinding) throws { throw CocoaError(.fileWriteNoPermission) }
+    func erasings() throws -> Set<Erasing> { [] }
+    func begin(_ erasing: Erasing) throws { throw CocoaError(.fileWriteNoPermission) }
+    func end(_ erasing: Erasing) throws { throw CocoaError(.fileWriteNoPermission) }
 }
 
 /// A list without any store.
 private struct NoStores: StoreDirectory {
     func identifiers() async -> Set<UUID> { [] }
     func create(_ id: UUID) async -> Bool { false }
+    func remove(_ id: UUID) async {}
 }
 
 /// T39 part 2 (IL15–IL21) and IL28: the store gate in real WebViews. Every guest is opened through `PortalWeb`. The
@@ -234,7 +238,7 @@ final class AdmissionScenario {
         guests.append(guest)
         let registration = MiniAppRegistration(id: id(app), packageRoot: try self.package(package ?? app))
         do throws(Refusal) {
-            let portal = try await host.web.open(registration) { loader in
+            let portal = try await host.web.open(registration, for: .noAccounts) { loader in
                 let handler = NotingHandler(loader: loader) { [unowned self] in note("\(label) \($0)") }
                 guest.handler = handler
                 return handler
@@ -494,9 +498,9 @@ final class AdmissionScenario {
         let registries = [
             changed { _ in nil },
             PortalRegistry(stores: NoStores()),
-            changed { StoredBinding(id: $0.id, origin: $0.origin, store: UUID(), rule: $0.rule) },
+            changed { StoredBinding(id: $0.id, origin: $0.origin, store: UUID(), rule: $0.rule, stage: $0.stage, account: $0.account) },
             changed { _ in throw CocoaError(.fileReadCorruptFile) },
-            changed { StoredBinding(id: $0.id, origin: $0.origin, store: $0.store, rule: "") },
+            changed { StoredBinding(id: $0.id, origin: $0.origin, store: $0.store, rule: "", stage: $0.stage, account: $0.account) },
         ]
         let one = host("one")
         for (number, registry) in registries.enumerated() {

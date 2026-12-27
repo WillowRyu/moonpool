@@ -245,10 +245,10 @@ struct Opened {
 }
 
 extension PortalWeb {
-    func open(_ registration: MiniAppRegistration, on stage: StageController) async throws -> Opened {
+    func open(_ registration: MiniAppRegistration, for account: HostAccount = .noAccounts, on stage: StageController) async throws -> Opened {
         let log = RequestLog()
         let watcher = PageWatcher()
-        let portal = try await open(registration) { RecordingHandler(loader: $0, log: log) }
+        let portal = try await open(registration, for: account) { RecordingHandler(loader: $0, log: log) }
         portal.webView.navigationDelegate = watcher
         stage.add(portal)
         try await wait("\(registration.id) to load") { watcher.isFinished }

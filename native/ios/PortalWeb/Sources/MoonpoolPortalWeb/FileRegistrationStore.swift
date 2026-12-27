@@ -1,4 +1,5 @@
 import Foundation
+import MoonpoolNativeHTTP
 
 /// A `RegistrationStore` in one JSON file of the host app's container.
 ///
@@ -7,47 +8,42 @@ import Foundation
 /// file that cannot be read or decoded is an error, never an empty list.
 @MainActor
 public struct FileRegistrationStore: RegistrationStore {
+    private struct Records: Codable {
+        var bindings: [StoredBinding] = []
+        var erasings: Set<Erasing> = []
+    }
+
     private let file: URL
 
     public init(file: URL = .applicationSupportDirectory.appending(path: "Moonpool/portal-registrations.json")) {
         self.file = file
     }
 
-    public func bindings() throws -> [StoredBinding] {
-        let data: Data
-        do { data = try Data(contentsOf: file) } catch CocoaError.fileReadNoSuchFile { return [] }
-        return try JSONDecoder().decode([StoredBinding].self, from: data)
-    }
+    public func bindings() throws -> [StoredBinding] { try read().bindings }
 
-    /// Writes a new file, forces it to storage and only then gives it the old
-    /// one's name, so an interruption leaves either the old records or the new.
     public func record(_ binding: StoredBinding) throws {
-        let data = try JSONEncoder().encode(bindings() + [binding])
-        let folder = file.deletingLastPathComponent()
-        let replacement = folder.appending(path: file.lastPathComponent + ".new")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        // Opened now, because after the renaming only an error of the storage itself may still fail this.
-        let directory = try opened(folder)
-        try data.write(to: replacement)
-        try synchronize(opened(replacement))
-        guard rename(replacement.path, file.path) == 0 else { throw POSIXError.last }
-        try synchronize(directory)
-    }
-
-    private func opened(_ url: URL) throws -> FileHandle {
-        let descriptor = open(url.path, O_RDONLY | O_CLOEXEC)
-        guard descriptor >= 0 else { throw POSIXError.last }
-        return FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
-    }
-
-    private func synchronize(_ handle: FileHandle) throws {
-        // fsync alone may leave the data in the storage device's own cache.
-        guard fcntl(handle.fileDescriptor, F_FULLFSYNC) == 0 || fsync(handle.fileDescriptor) == 0 else {
-            throw POSIXError.last
+        try change { records in
+            records.bindings.removeAll { $0.id == binding.id || $0.origin == binding.origin || $0.store == binding.store }
+            records.bindings.append(binding)
         }
     }
-}
 
-private extension POSIXError {
-    static var last: POSIXError { POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    public func erasings() throws -> Set<Erasing> { try read().erasings }
+
+    public func begin(_ erasing: Erasing) throws { try change { $0.erasings.insert(erasing) } }
+
+    public func end(_ erasing: Erasing) throws { try change { $0.erasings.remove(erasing) } }
+
+    private func read() throws -> Records {
+        let data: Data
+        do { data = try Data(contentsOf: file) } catch CocoaError.fileReadNoSuchFile { return Records() }
+        return try JSONDecoder().decode(Records.self, from: data)
+    }
+
+    private func change<Ignored>(_ change: (inout Records) -> Ignored) throws {
+        var records = try read()
+        _ = change(&records)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try DurableFile.replace(file, with: JSONEncoder().encode(records))
+    }
 }

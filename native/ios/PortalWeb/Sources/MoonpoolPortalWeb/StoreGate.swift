@@ -42,18 +42,43 @@ struct WebKitCookies: StoreCookies {
     func isSameProcess() async -> Bool { await witness.httpCookieStore.cookiePolicy == .disallow }
 }
 
-/// The openings and the live Portals of one store, through every `PortalWeb` of this process.
+/// Lets its callers run one after the other.
+@MainActor
+final class Turns {
+    private var isBusy = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    func take<Result>(_ work: () async throws(Refusal) -> Result) async throws(Refusal) -> Result {
+        if isBusy { await withCheckedContinuation { waiting.append($0) } }
+        isBusy = true
+        defer {
+            if waiting.isEmpty { isBusy = false } else { waiting.removeFirst().resume() }
+        }
+        return try await work()
+    }
+}
+
+/// The openings and the live Portals of one store, through every `PortalWeb` of this process, and what is done to it.
 @MainActor
 final class StoreGate {
     private struct Member { weak var portal: Portal? }
+    private struct Holder { weak var reservation: PortalReservation? }
 
     private static var gates: [UUID: StoreGate] = [:]
 
     private var members: [Member] = []
-    private var isBusy = false
-    private var waiting: [CheckedContinuation<Void, Never>] = []
+    private var holders: [Holder] = []
+
+    /// What empties the store now. Until its end nobody opens the app.
+    private(set) var work: Task<Bool, Never>?
+
+    /// Ends once WebKit has done what the pages that have ended had asked it for.
+    private var ends: Task<Void, Never>?
+    private let openings = Turns()
+    let preparations = Turns()
 
     private var live: [Portal] { members.compactMap(\.portal).filter(\.isActive) }
+    private var reservations: [PortalReservation] { holders.compactMap(\.reservation).filter { $0.refusal == nil } }
 
     static func of(_ store: UUID) -> StoreGate {
         if let gate = gates[store] { return gate }
@@ -62,23 +87,64 @@ final class StoreGate {
         return gate
     }
 
+    /// SPEC §8.2: one account at a time.
+    func reserve(_ identity: MiniAppIdentity, for account: HostAccount) throws(Refusal) -> PortalReservation {
+        guard live.allSatisfy({ $0.account == account }), reservations.allSatisfy({ $0.account == account }) else {
+            throw .otherAccountOpen
+        }
+        let reservation = PortalReservation(identity, for: account, gate: self)
+        holders = (reservations + [reservation]).map(Holder.init)
+        return reservation
+    }
+
+    /// Ends every Portal of the app and every opening.
+    func end(_ refusal: Refusal) {
+        for reservation in reservations { reservation.end(refusal) }
+        Portal.end(live, refusal)
+    }
+
+    /// Ends every Portal for `account` and every opening, whatever the app.
+    static func end(_ account: HostAccount, _ refusal: Refusal) {
+        for reservation in gates.values.flatMap(\.reservations) where reservation.account == account { reservation.end(refusal) }
+        Portal.end(gates.values.flatMap(\.live).filter { $0.account == account }, refusal)
+    }
+
+    /// Starts what empties the store. Nothing else does at this time.
+    func begin(_ emptying: @escaping @MainActor () async -> Bool) -> Task<Bool, Never> {
+        let begun = Task {
+            let isEmpty = await emptying()
+            work = nil
+            return isEmpty
+        }
+        work = begun
+        return begun
+    }
+
+    /// The page that used `store` has been let go of. What it had asked WebKit to write can still be on its way. WebKit
+    /// answers a question about the store after that, but only if somebody has kept the store since (ADR 0056).
+    func pageEnds(_ store: WKWebsiteDataStore) {
+        ends = Task { [ends] in
+            _ = await store.dataRecords(ofTypes: [WKWebsiteDataTypeLocalStorage])
+            await ends?.value
+        }
+    }
+
+    func pagesAreGone() async { await ends?.value }
+
     /// Runs the store's openings one after the other, each up to its load:
     /// otherwise a Portal could open on answers older than the refusal that
     /// retired the others. Whatever `open` refuses, except a cancelled opening,
     /// is about the store and also retires its live Portals.
     func admit(_ open: () async throws(Refusal) -> Portal) async throws(Refusal) -> Portal {
-        if isBusy { await withCheckedContinuation { waiting.append($0) } }
-        isBusy = true
-        defer {
-            if waiting.isEmpty { isBusy = false } else { waiting.removeFirst().resume() }
-        }
-        do throws(Refusal) {
-            let portal = try await open()
-            members = (live + [portal]).map(Member.init)
-            return portal
-        } catch {
-            if error != .cancelled { Portal.end(live, error) }
-            throw error
+        try await openings.take { () async throws(Refusal) in
+            do throws(Refusal) {
+                let portal = try await open()
+                members = (live + [portal]).map(Member.init)
+                return portal
+            } catch {
+                if error != .cancelled { Portal.end(live, error) }
+                throw error
+            }
         }
     }
 
@@ -87,7 +153,8 @@ final class StoreGate {
     /// Returns why the store may not be used, or nil. An answer that rules the store
     /// out ends the check, because no Portal may run on it any longer.
     func refusal(_ cookies: any StoreCookies) async -> Refusal? {
-        await inTime { [self] in
+        // WebKit does not answer while its network process hangs.
+        await inTime(.seconds(10)) { [self] () -> Refusal? in
             // The policy that protects a live Portal must have held until now.
             if !live.isEmpty, await !cookies.isDenied() { return .policyLost }
             await cookies.markProcess()
@@ -98,29 +165,6 @@ final class StoreGate {
             guard await cookies.isDenied() else { return .policyUnverified }
             // Without the marked process, "no cookies" may have been a default.
             return await cookies.isSameProcess() ? nil : .cookieCheckFailed
-        }
-    }
-
-    /// WebKit does not answer while its network process hangs. An answer that comes
-    /// after ten seconds is ignored.
-    private func inTime(_ check: @escaping () async -> Refusal?) async -> Refusal? {
-        await withCheckedContinuation { continuation in
-            var unanswered: CheckedContinuation<Refusal?, Never>? = continuation
-            func answer(_ refusal: Refusal?) {
-                unanswered?.resume(returning: refusal)
-                unanswered = nil
-            }
-            let limit = Task {
-                // In short steps, because time that a suspended app spends must not count.
-                for _ in 0..<100 {
-                    guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return }
-                }
-                answer(.cookieCheckFailed)
-            }
-            Task {
-                answer(await check())
-                limit.cancel()
-            }
-        }
+        } ?? .cookieCheckFailed
     }
 }

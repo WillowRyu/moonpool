@@ -1,4 +1,5 @@
 import Foundation
+import MoonpoolNativeHTTP
 
 /// Why a Portal was not opened, or why it ended. Every refusal leaves existing
 /// data in place. One that is about the app's store has also retired the app's
@@ -38,6 +39,17 @@ public enum Refusal: Error {
     /// had not stored. The app can be opened again at once, and can do this whenever it likes.
     case rendererGone
 
+    /// SPEC §8.2: a Portal of the app is open or being opened for another account. It goes on. Close it first:
+    /// opening the app for the next account deletes what its pages have stored for this one.
+    case otherAccountOpen
+
+    /// The host app has erased the data of this mini app or account.
+    case dataErased
+
+    /// An erasing that concerns this app or account has not ended. Nothing opens before it has. It goes on, or is tried
+    /// again with the next opening and in the next process.
+    case erasingUnfinished
+
     /// The app's store exists, but no record says how it came to be.
     case unverifiedStore
 
@@ -45,9 +57,11 @@ public enum Refusal: Error {
     case storeMissing
     case bindingConflict
     case recordsUnreadable
+
+    /// The record of the store, or that of an erasing that was to begin, cannot be written. Nothing has been done without it.
     case notRecorded
 
-    /// WebKit did not list the new store in time.
+    /// The new store could not be made, or the old one could not be emptied, or not in time. A later opening may succeed.
     case storeUnavailable
 
     /// SPEC §8.4: the record does not show that the store only ever ran under the loader's policy.
@@ -70,32 +84,69 @@ public enum Refusal: Error {
     case cancelled
 }
 
+/// How far the registration of a store has come (SPEC §8.2).
+public enum StoreStage: String, Codable, Sendable {
+    /// No guest may use the store before everything of an earlier one is gone and it has been made anew.
+    case new
+
+    /// WebKit has listed the store after it was made, and it keeps it from then on.
+    case ready
+}
+
 /// The persisted assignment of one exact app id to its origin and store.
 /// `rule` names the loader rule the store was created under (`PackageLoader.storeRule`).
+/// `account` is the `HostAccount.key` of the one whose data the store and the app's native session may hold, or `nobody`.
 public struct StoredBinding: Codable, Hashable, Sendable {
+    public static let nobody = ""
+
     public let id: String
     public let origin: String
     public let store: UUID
     public let rule: String
+    public let stage: StoreStage
+    public let account: String
 
-    public init(id: String, origin: String, store: UUID, rule: String) {
+    public init(id: String, origin: String, store: UUID, rule: String, stage: StoreStage, account: String) {
         self.id = id
         self.origin = origin
         self.store = store
         self.rule = rule
+        self.stage = stage
+        self.account = account
     }
 }
 
-/// Trusted registration data.
+/// Data that the host app wants to have erased (SPEC §8.2).
+public enum Erasing: Codable, Hashable, Sendable {
+    /// Everything that one mini app has stored, for all accounts.
+    case app(MiniAppIdentity)
+
+    /// Everything that all mini apps have stored for one account.
+    case account(HostAccount)
+
+    /// Whether the app must not be opened for `account` before this has ended.
+    fileprivate func concerns(_ identity: MiniAppIdentity, _ account: HostAccount, _ stored: [StoredBinding]) -> Bool {
+        switch self {
+        case .app(let app): app == identity
+        case .account(let erased): account == erased || stored.contains { $0.account == erased.key }
+        }
+    }
+}
+
+/// Trusted registration data. What changes it returns only after that was written durably, and what can fail
+/// must fail before the change shows.
 @MainActor
 public protocol RegistrationStore {
-    /// Every binding ever recorded. Throws if that cannot be told.
+    /// The latest one of each app. Throws if that cannot be told.
     func bindings() throws -> [StoredBinding]
 
-    /// Returns only after `binding` was written durably. What can fail must fail
-    /// before `bindings()` shows it: a binding whose store was never made is
-    /// refused from then on.
+    /// Replaces whatever was recorded for the same app, origin or store.
     func record(_ binding: StoredBinding) throws
+
+    /// Those that have begun and not ended, also in an earlier process. Throws if that cannot be told.
+    func erasings() throws -> Set<Erasing>
+    func begin(_ erasing: Erasing) throws
+    func end(_ erasing: Erasing) throws
 }
 
 /// The identified persistent website data stores of this app.
@@ -105,69 +156,200 @@ public protocol StoreDirectory {
 
     /// False if the new store did not appear among `identifiers()`.
     func create(_ id: UUID) async -> Bool
+
+    /// Returns once the store is gone with everything in it, and nothing of its last page can bring it back.
+    func remove(_ id: UUID) async
 }
 
-/// SPEC §8.2: binds each exact app id to one persistent identified store.
+/// SPEC §8.2: binds each exact app id to one persistent identified store, and that to one account of the host app at
+/// a time.
 ///
 /// A first registration may create the binding only when no record names the
 /// app, its origin or its store, and the store does not exist. The record is
-/// written before the store is created. Afterwards the record and the store must
+/// written before the store is created, and says so afterwards. From then on the record and the store must
 /// both be there and agree, and the record must carry the current loader rule
-/// (SPEC §8.4). Nothing is replaced, repaired or deleted here.
+/// (SPEC §8.4).
+///
+/// `prepare` for another account than the recorded one deletes what the pages and the native session of the app have
+/// stored, and `erase` deletes what the host app names (ADR 0054). Nothing else is ever replaced, repaired or
+/// deleted here.
 @MainActor
 public final class PortalRegistry {
     private let records: any RegistrationStore
     private let stores: any StoreDirectory
+    let sessions: NativeSessions
+    private let limit: Duration
 
-    /// The latest binding in this process, over any registry.
-    private static var latest: Task<Result<Bool, Refusal>, Never>?
+    /// The erasings under way in this process, over any registry.
+    private static var underWay: [Erasing: Task<Bool, Never>] = [:]
 
-    public init(records: any RegistrationStore = FileRegistrationStore(), stores: any StoreDirectory = WebKitStores()) {
+    /// - Parameters:
+    ///   - sessions: those of the native services of this host app.
+    ///   - limit: how long an opening waits for a store to be emptied, and `erase` for its end.
+    public init(
+        records: any RegistrationStore = FileRegistrationStore(), stores: any StoreDirectory = WebKitStores(),
+        sessions: NativeSessions = .shared, limit: Duration = .seconds(10)
+    ) {
         self.records = records
         self.stores = stores
+        self.sessions = sessions
+        self.limit = limit
     }
 
-    /// Returns whether this was the app's first registration. Bindings run one at
-    /// a time: between the record and its store, a second opening of the same app
-    /// would find a store missing.
-    public func bind(_ identity: MiniAppIdentity) async throws(Refusal) -> Bool {
-        let earlier = Self.latest
-        let turn = Task { () async -> Result<Bool, Refusal> in
-            _ = await earlier?.value
-            do throws(Refusal) {
-                return .success(try await self.bindInTurn(identity))
-            } catch {
-                return .failure(error)
-            }
+    /// SPEC §8.2: holds the app for `account` until the opening has ended.
+    public func reserve(_ identity: MiniAppIdentity, for account: HostAccount) throws(Refusal) -> PortalReservation {
+        try StoreGate.of(identity.storeID).reserve(identity, for: account)
+    }
+
+    /// Gets the app's store ready for a guest, and its native session. A store of another account is emptied first.
+    /// Returns whether this has made the store.
+    public func prepare(_ opening: PortalReservation) async throws(Refusal) -> Bool {
+        // Between the record and its store, a second opening of the same app would find a store missing.
+        try await opening.gate.preparations.take { () async throws(Refusal) in try await prepareInTurn(opening) }
+    }
+
+    private func prepareInTurn(_ opening: PortalReservation) async throws(Refusal) -> Bool {
+        let identity = opening.identity
+        while let (work, late) = try workBefore(opening) {
+            guard await opening.wait(for: work, limit) != nil else { throw opening.refusal ?? late }
         }
-        Self.latest = turn
-        return try await turn.value.get()
-    }
-
-    private func bindInTurn(_ identity: MiniAppIdentity) async throws(Refusal) -> Bool {
         let exists = await stores.identifiers().contains(identity.storeID)
-        let bindings: [StoredBinding]
-        do { bindings = try records.bindings() } catch { throw .recordsUnreadable }
-        let related = bindings.filter {
-            $0.id == identity.id || $0.origin == identity.origin || $0.store == identity.storeID
+        try opening.check()
+
+        let related = try related(to: identity)
+        if let stored = related.first {
+            guard related.count == 1, stored.id == identity.id, stored.origin == identity.origin,
+                  stored.store == identity.storeID else { throw .bindingConflict }
+            if stored.stage == .ready {
+                // Never recreate a store that an existing binding has lost.
+                guard exists else { throw .storeMissing }
+                guard stored.rule == PackageLoader.storeRule else { throw .storeIneligible }
+                if stored.account == opening.account.key {
+                    await sessions.of(identity.id).load()
+                    try opening.check()
+                    return false
+                }
+            }
+        } else if exists {
+            // A first registration needs a verifiably unassigned store.
+            throw .unverifiedStore
         }
 
-        guard let stored = related.first else {
-            // A first registration needs a verifiably unassigned store.
-            if exists { throw .unverifiedStore }
-            do {
-                try records.record(StoredBinding(
-                    id: identity.id, origin: identity.origin, store: identity.storeID, rule: PackageLoader.storeRule
-                ))
-            } catch { throw .notRecorded }
-            guard await stores.create(identity.storeID) else { throw .storeUnavailable }
-            return true
+        // The record comes first, so that no store exists that nothing accounts for. Until the end it names
+        // whose data is still there.
+        try record(identity, .new, related.first?.account ?? StoredBinding.nobody)
+        let emptying = opening.gate.begin { [self] in await empty(identity) }
+        guard await opening.wait(for: emptying, limit) == true, await stores.create(identity.storeID) else {
+            throw opening.refusal ?? .storeUnavailable
         }
-        guard related.count == 1, stored.id == identity.id, stored.origin == identity.origin,
-              stored.store == identity.storeID else { throw .bindingConflict }
-        // Never recreate a store that an existing binding has lost.
-        guard exists else { throw .storeMissing }
-        guard stored.rule == PackageLoader.storeRule else { throw .storeIneligible }
-        return false
+        try opening.check()
+        try record(identity, .ready, opening.account.key)
+        await sessions.of(identity.id).load()
+        try opening.check()
+        return true
+    }
+
+    /// What has to end before the app can be opened, and the refusal if that takes too long.
+    private func workBefore(_ opening: PortalReservation) throws(Refusal) -> (Task<Bool, Never>, Refusal)? {
+        try opening.check()
+        let related = try related(to: opening.identity)
+        let erasings: Set<Erasing>
+        do { erasings = try records.erasings() } catch { throw .recordsUnreadable }
+        let concerned = erasings.first { $0.concerns(opening.identity, opening.account, related) }
+        // This app can be empty before the whole erasing has ended.
+        if let work = opening.gate.work { return (work, concerned == nil ? .storeUnavailable : .erasingUnfinished) }
+        guard let concerned else { return nil }
+        // One that failed, or that an earlier process has left, is not under way.
+        guard let work = Self.underWay[concerned] else { throw .erasingUnfinished }
+        return (work, .erasingUnfinished)
+    }
+
+    /// Erases what the host app names, also if the app's store is missing, unsuitable or in conflict with its record. What
+    /// it concerns ends at once and does not open before all is done, also not in a later process. `values` deletes
+    /// the stored values. After `erasingUnfinished` the work goes on or is repeated later. After any other refusal nothing
+    /// has begun.
+    public func erase(_ erasing: Erasing, values: @escaping () async throws -> Void) async throws(Refusal) {
+        // Durable first: whatever happens from here on, a later process knows it.
+        if Self.underWay[erasing] == nil {
+            do { try records.begin(erasing) } catch { throw .notRecorded }
+        }
+        let work = Self.underWay[erasing] ?? start(erasing, values)
+        for identity in concerned(by: erasing) { StoreGate.of(identity.storeID).end(.dataErased) }
+        // They may be about to get the store of an app that holds nothing of this account yet.
+        if case .account(let account) = erasing { StoreGate.end(account, .dataErased) }
+        guard await inTime(limit, { await work.value }) == true else { throw .erasingUnfinished }
+    }
+
+    /// Goes on with the erasings that have begun and are not under way, because a part failed or a process ended. What
+    /// they concern has been closed since they began.
+    public func resume(values: @escaping (Erasing) async throws -> Void) {
+        // An opening tells the host if the records cannot be read.
+        for erasing in (try? records.erasings()) ?? [] where Self.underWay[erasing] == nil {
+            _ = start(erasing) { try await values(erasing) }
+        }
+    }
+
+    private func start(_ erasing: Erasing, _ values: @escaping () async throws -> Void) -> Task<Bool, Never> {
+        let work = Task {
+            let isDone = await carryOut(erasing, values)
+            Self.underWay[erasing] = nil
+            return isDone
+        }
+        Self.underWay[erasing] = work
+        return work
+    }
+
+    /// Deletes everything. None of it is in use since the erasing began. Each app ends its own part, because a mini app can
+    /// make its part last long, and the others then need not wait if they do not belong to the account.
+    private func carryOut(_ erasing: Erasing, _ values: @escaping () async throws -> Void) async -> Bool {
+        let valuesAreGone = Task { (try? await values()) != nil }
+        let parts = concerned(by: erasing).map { identity in Task { await erase(identity, erasing, valuesAreGone) } }
+        var isDone = await valuesAreGone.value
+        for part in parts where await !part.value { isDone = false }
+        return isDone && (try? records.end(erasing)) != nil
+    }
+
+    private func erase(_ identity: MiniAppIdentity, _ erasing: Erasing, _ valuesAreGone: Task<Bool, Never>) async -> Bool {
+        let gate = StoreGate.of(identity.storeID)
+        while let work = gate.work { _ = await work.value }
+        // Another erasing may have done this, and then somebody else can use the app now.
+        guard concerned(by: erasing).contains(identity) else { return true }
+        return await gate.begin { [self] in
+            guard await empty(identity), await valuesAreGone.value else { return false }
+            // Without a record and a store the app is as one that was never registered.
+            guard let related = try? related(to: identity) else { return false }
+            return related.isEmpty || (try? record(identity, .new, StoredBinding.nobody)) != nil
+        }.value
+    }
+
+    private func concerned(by erasing: Erasing) -> [MiniAppIdentity] {
+        switch erasing {
+        case .app(let identity): [identity]
+        case .account(let account): ((try? records.bindings()) ?? []).filter { $0.account == account.key }.compactMap { MiniAppIdentity($0.id) }
+        }
+    }
+
+    /// Deletes everything that the app's pages and its native session have stored. False if a part failed.
+    private func empty(_ identity: MiniAppIdentity) async -> Bool {
+        do { try await sessions.of(identity.id).erase() } catch { return false }
+        await StoreGate.of(identity.storeID).pagesAreGone()
+        await stores.remove(identity.storeID)
+        return true
+    }
+
+    private func related(to identity: MiniAppIdentity) throws(Refusal) -> [StoredBinding] {
+        do {
+            return try records.bindings().filter {
+                $0.id == identity.id || $0.origin == identity.origin || $0.store == identity.storeID
+            }
+        } catch { throw .recordsUnreadable }
+    }
+
+    private func record(_ identity: MiniAppIdentity, _ stage: StoreStage, _ account: String) throws(Refusal) {
+        do {
+            try records.record(StoredBinding(
+                id: identity.id, origin: identity.origin, store: identity.storeID, rule: PackageLoader.storeRule, stage: stage, account: account
+            ))
+        } catch { throw .notRecorded }
     }
 }

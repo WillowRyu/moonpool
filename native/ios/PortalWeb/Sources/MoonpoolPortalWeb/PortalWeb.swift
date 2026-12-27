@@ -72,13 +72,33 @@ public final class PortalWeb {
         self.onRetire = onRetire
     }
 
-    /// `inspect` and then `open` without a bridge.
+    /// The native sessions of the mini apps that are opened here.
+    public var sessions: NativeSessions { registry.sessions }
+
+    /// `reserve`, `inspect` and then `open` without a bridge.
     public func open(
-        _ registration: MiniAppRegistration,
+        _ registration: MiniAppRegistration, for account: HostAccount,
         handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
     ) async throws(Refusal) -> Portal {
-        try await open(inspect(registration), handler: handler)
+        let reservation = try reserve(registration, for: account)
+        defer { reservation.close() }
+        return try await open(inspect(registration), with: reservation, handler: handler)
     }
+
+    /// Holds the app for `account`, so that neither another account nor an erasing can come between the first check of
+    /// an opening and its page. Refused while a Portal of the app is open or being opened for another account.
+    public func reserve(_ registration: MiniAppRegistration, for account: HostAccount) throws(Refusal) -> PortalReservation {
+        guard let identity = MiniAppIdentity(registration.id) else { throw .invalidID }
+        return try registry.reserve(identity, for: account)
+    }
+
+    /// Erases what the host app names, as `PortalRegistry.erase` does. Every Portal concerned ends at once.
+    public func erase(_ erasing: Erasing, values: @escaping () async throws -> Void) async throws(Refusal) {
+        try await registry.erase(erasing, values: values)
+    }
+
+    /// Goes on with what an earlier process should have erased and has not, or what has failed since.
+    public func resumeErasings(values: @escaping (Erasing) async throws -> Void) { registry.resume(values: values) }
 
     /// Makes the checks of the package that `PortalWeb` itself makes. They need no store,
     /// so nothing is bound yet.
@@ -105,21 +125,24 @@ public final class PortalWeb {
     /// actor, the Portal can already have ended when this returns.
     ///
     /// - Parameters:
+    ///   - reservation: for the same app. If its store holds data of another account, that is deleted first.
     ///   - bridge: connects the guest with its host. It serves this Portal only.
     ///   - handler: may make a subclass, to observe requests. It serves this Portal only,
     ///     and must neither keep the WebView that it is given nor use it to reach the
     ///     app's store.
     public func open(
         _ app: InspectedPackage,
+        with reservation: PortalReservation,
         bridge: (any PortalBridge)? = nil,
         handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) }
     ) async throws(Refusal) -> Portal {
         let identity = app.identity
-        let gate = StoreGate.of(identity.storeID)
+        precondition(reservation.identity == identity, "a reservation of another app")
+        let gate = reservation.gate
         return try await gate.admit { () async throws(Refusal) -> Portal in
             // While it waited for its turn.
             guard !Task.isCancelled else { throw .cancelled }
-            let created = try await registry.bind(identity)
+            let created = try await registry.prepare(reservation)
 
             // SPEC §8.2: the store is part of the configuration the view is created with.
             let configuration = WKWebViewConfiguration()
@@ -132,8 +155,9 @@ public final class PortalWeb {
 
             if let refusal = await gate.refusal(cookies(WebKitCookies(store: store))) { throw refusal }
             guard !Task.isCancelled else { throw .cancelled }
+            try reservation.check()
             return Portal(
-                app, created: created, webView: webView, handler: handler, bridge: bridge, links: links, onRetire: onRetire
+                app, account: reservation.account, created: created, webView: webView, handler: handler, bridge: bridge, links: links, onRetire: onRetire
             )
         }
     }

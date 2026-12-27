@@ -291,7 +291,7 @@ final class Scenario {
     private func configure(
         _ runtime: PortalHostRuntime, _ recorder: Recorder, _ config: (id: String, text: String)
     ) throws -> String? {
-        try runtime.configure(config: config.text, miniAppId: config.id)
+        try runtime.configure(config: config.text, partition: StoragePartition(miniAppId: config.id, account: "none"))
         guard try recorder.configured.wait("configuration") else {
             throw ScenarioFailure(detail: "configuration failed: \(runtime.failure ?? "unknown")")
         }
@@ -401,7 +401,7 @@ final class Scenario {
         let recorder = Recorder()
         var runtime: PortalHostRuntime? = try start(engine, recorder)
         var entry: [String: Any] = [:]
-        try runtime!.configure(config: vectors.otherProfile, miniAppId: "com.example.a")
+        try runtime!.configure(config: vectors.otherProfile, partition: StoragePartition(miniAppId: "com.example.a", account: "none"))
         entry["retireCause"] = try recorder.retired.wait("retirement").rawValue
         entry["terminated"] = runtime!.awaitTermination(timeout: .now() + waitSeconds)
         entry["configured"] = try recorder.configured.wait("configuration result")
@@ -423,7 +423,7 @@ final class Scenario {
             entry["beforeConfiguration"] = String(describing: error)
         }
         let config = vectors.config("a")
-        try runtime!.configure(config: config.text, miniAppId: config.id)
+        try runtime!.configure(config: config.text, partition: StoragePartition(miniAppId: config.id, account: "none"))
         entry["configured"] = try recorder.configured.wait("configuration")
         // Without a document nothing is sent, but the change would be in every later handshake.
         try runtime!.notifyEnvironment(changes: #"{"colorScheme":"blue"}"#)

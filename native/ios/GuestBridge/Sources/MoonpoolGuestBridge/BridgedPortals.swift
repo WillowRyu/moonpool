@@ -37,52 +37,66 @@ public typealias CloseRequestHandler = @MainActor (Portal, String?) -> Void
 /// Opens Portals whose guests can reach the host: each has its own private host
 /// runtime and authenticated guest channel. An app with the scopes `http` and
 /// `cookies` has one native session with its registered services, whichever Portal
-/// asks (SPEC §6.5).
+/// asks, until the app resets it (SPEC §6.5) or opens for another account.
+///
+/// What an earlier process should have erased and has not is erased from here on.
 @MainActor
 public final class BridgedPortals {
     private let engine: MoonpoolHostEngine
     private let web: PortalWeb
-    private let service: (InspectedPackage) -> HostService?
+    private let storage: (any StorageProvider)?
+    private let service: (NativeSessions, InspectedPackage) -> HostService?
 
-    /// - Parameter service: what answers an app's `http.*` and `cookies.*`. A test may give
-    ///   another, or none.
+    /// - Parameters:
+    ///   - storage: keeps what mini apps store with `storage.*`, such as `DeviceStorage`. Nil if this host app does not
+    ///     have the capability in any of its Portals.
+    ///   - service: what answers an app's `http.*` and `cookies.*`. A test may give another, or none.
     public init(
-        engine: MoonpoolHostEngine, web: PortalWeb,
-        service: @escaping (InspectedPackage) -> HostService? = { app in
-            NativeServices(session: NativeSessions.shared.of(app.identity.id), origins: app.services).start
+        engine: MoonpoolHostEngine, web: PortalWeb, storage: (any StorageProvider)?,
+        service: @escaping (NativeSessions, InspectedPackage) -> HostService? = { sessions, app in
+            NativeServices(session: sessions.of(app.identity.id), origins: app.services).start
         }
     ) {
         self.engine = engine
         self.web = web
+        self.storage = storage
         self.service = service
+        web.resumeErasings(values: eraseValues)
     }
 
     /// Inspects the package and starts the Portal's host runtime, so that a guest loads
     /// only once its host is ready. The shared kernel checks the whole manifest on the
-    /// way (SPEC §7). Then it opens the app as `PortalWeb.open` does. A refusal also ends
-    /// the runtime.
+    /// way (SPEC §7), so an app that it refuses gets no store. Then it opens the app as
+    /// `PortalWeb.open` does. A refusal also ends the runtime.
     ///
-    /// `providers` are the capabilities this Portal's host has. The scopes of
-    /// `configuration` say what the mini app may use of them. `onCloseRequested` dismisses
+    /// `account` is the one that is signed in to the host app, or `noAccounts` if the host app has none. If another
+    /// one has used the mini app before, everything that its pages and its native session have stored is deleted
+    /// first. While the app is open for that one, it is refused as `otherAccountOpen`.
+    ///
+    /// The scopes of `configuration` say what the mini app may use of the host's capabilities.
+    /// Without a `profile`, `profile.get` is unavailable. `onCloseRequested` dismisses
     /// the Portal when the mini app asks, and without it `portal.close` is unavailable. The
     /// Portal keeps it, so it must not hold the Portal or what owns it.
     public func open(
-        _ registration: MiniAppRegistration, _ configuration: HostConfiguration,
-        providers: HostProviders = HostProviders(),
+        _ registration: MiniAppRegistration, for account: HostAccount, _ configuration: HostConfiguration,
+        profile: (any ProfileProvider)? = nil,
         handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) },
         onCloseRequested: CloseRequestHandler? = nil
     ) async throws(Refusal) -> BridgedPortal {
         guard let script = GuestScripts.load() else { throw .bridgeUnsupported }
+        web.resumeErasings(values: eraseValues)
+        let reservation = try web.reserve(registration, for: account)
+        defer { reservation.close() }
         let app = try await web.inspect(registration)
         let host = RuntimeHost(
-            app.identity.id, config: Self.kernelConfig(app, configuration), providers: providers, service: service(app),
-            onCloseRequested: onCloseRequested
+            StoragePartition(miniAppId: app.identity.id, account: account.key), config: Self.kernelConfig(app, configuration),
+            providers: HostProviders(profile: profile, storage: storage), service: service(web.sessions, app), onCloseRequested: onCloseRequested
         )
         if let refusal = await host.start(engine) { throw refusal }
         let channel = GuestChannel(host: host, startScript: script)
         host.channel = channel
         do throws(Refusal) {
-            let portal = try await web.open(app, bridge: channel, handler: handler)
+            let portal = try await web.open(app, with: reservation, bridge: channel, handler: handler)
             host.portal = portal
             // Its end may have come before there was a Portal to tell.
             guard !host.hasEnded else { throw .hostRuntimeFailed }
@@ -91,6 +105,26 @@ public final class BridgedPortals {
             host.portal?.close()
             host.retire()
             throw error
+        }
+    }
+
+    /// Erases everything that one mini app has stored, or everything that all of them have stored for one account. Every
+    /// Portal concerned ends at once as `dataErased`, also those that are being opened. An app that is refused
+    /// because its store is missing, unsuitable or holds cookies can be used again after that.
+    ///
+    /// After `erasingUnfinished` nothing that is concerned opens before the erasing has succeeded. It goes on, or is tried
+    /// again with every `open` and in the next process. After any other refusal nothing has begun: no
+    /// Portal has ended, and nothing is tried again.
+    public func erase(_ erasing: Erasing) async throws(Refusal) {
+        try await web.erase(erasing) { [eraseValues] in try await eraseValues(erasing) }
+    }
+
+    private var eraseValues: (Erasing) async throws -> Void {
+        { [storage] erasing in
+            switch erasing {
+            case .app(let identity): try await storage?.eraseApp(identity.id)
+            case .account(let account): try await storage?.eraseAccount(account.key)
+            }
         }
     }
 
@@ -171,7 +205,7 @@ public final class BridgedPortal {
 /// queue, so everything here is handed over to the main thread and nothing waits.
 @MainActor
 private final class RuntimeHost: GuestHost, PortalHostListener {
-    private let miniAppId: String
+    private let partition: StoragePartition
     private let config: String
     private let providers: HostProviders
     private let service: HostService?
@@ -186,10 +220,10 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
     weak var portal: Portal?
 
     init(
-        _ miniAppId: String, config: String, providers: HostProviders, service: HostService?,
+        _ partition: StoragePartition, config: String, providers: HostProviders, service: HostService?,
         onCloseRequested: CloseRequestHandler?
     ) {
-        self.miniAppId = miniAppId
+        self.partition = partition
         self.config = config
         self.providers = providers
         self.service = service
@@ -231,7 +265,7 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
     nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didLoad loadCheck: String) {
         // Throws only if the runtime has retired meanwhile, which `didRetire` reports.
         try? runtime.configure(
-            config: config, miniAppId: miniAppId, providers: providers, service: service, dismisses: onCloseRequested != nil
+            config: config, partition: partition, providers: providers, service: service, dismisses: onCloseRequested != nil
         )
     }
 

@@ -199,8 +199,8 @@ final class ProcessScenarios: PortalScenarios {
             told.list.append(living.state().merging(seen) { $1 })
         })
         var handler: CountingHandler!
-        let bridged = try await BridgedPortals(engine: engine, web: web).open(
-            registration(app), self.host, providers: host.providers,
+        let bridged = try await BridgedPortals(engine: engine, web: web, storage: host).open(
+            registration(app), for: .noAccounts, self.host, profile: host,
             handler: { loader in
                 handler = CountingHandler(loader: loader)
                 handler.holdsFirst = holdsFirst
@@ -326,7 +326,7 @@ final class ProcessScenarios: PortalScenarios {
         var told: [Section] = []
         let bare = try await PortalWeb(registry: registry, onRetire: { portal, refusal in
             told.append(["refusal": "\(refusal)", "active": portal.isActive, "shown": portal.subviews.count])
-        }).open(registration(appA))
+        }).open(registration(appA), for: .noAccounts)
         weak let webView = bare.webView
         stage.add(bare)
         _ = try await wait(for: "the page") { webView?.isLoading == true ? nil : true }

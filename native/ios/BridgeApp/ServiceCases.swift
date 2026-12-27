@@ -9,19 +9,6 @@ extension [String: String] {
     }
 }
 
-/// What empties a jar in the Portals whose clear fails. It fails only once, and that has to be enough.
-func failingOnce() -> @Sendable (inout CookieJar) throws -> Void {
-    let failed = OSAllocatedUnfairLock(initialState: false)
-    return { jar in
-        let isFirst = failed.withLock { failed in
-            defer { failed = true }
-            return !failed
-        }
-        if isFirst { throw CocoaError(.featureUnsupported) }
-        jar = CookieJar()
-    }
-}
-
 extension URLSessionConfiguration {
     private static let proxyPort = OSAllocatedUnfairLock<Int?>(initialState: nil)
 

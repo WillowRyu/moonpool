@@ -166,7 +166,7 @@ final class ImageScenario {
             let before = try await state()
             var outcome = "opened", madeHandler = false
             do {
-                try await web.open(MiniAppRegistration(id: appA, packageRoot: root, images: images)) {
+                try await web.open(MiniAppRegistration(id: appA, packageRoot: root, images: images), for: .noAccounts) {
                     madeHandler = true
                     return PortalSchemeHandler(loader: $0)
                 }.close()
@@ -176,7 +176,7 @@ final class ImageScenario {
         let accepted = RemoteImageRegistration(images: try vectors("t39-images.json", "accepted").map { image($0) })
         var outcome = "opened"
         do {
-            try await web.open(MiniAppRegistration(id: appA, packageRoot: bundled(appA), images: accepted)).close()
+            try await web.open(MiniAppRegistration(id: appA, packageRoot: bundled(appA), images: accepted), for: .noAccounts).close()
         } catch { outcome = String(describing: error) }
         results["accepted"] = ["outcome": outcome]
         return results
@@ -300,7 +300,7 @@ final class ImageScenario {
     /// The exact calls that a task for an image gets.
     private func calls() async throws -> Any {
         var handler: PortalSchemeHandler!
-        let portal = try await web.open(MiniAppRegistration(id: appA, packageRoot: package(), images: images("calls"))) {
+        let portal = try await web.open(MiniAppRegistration(id: appA, packageRoot: package(), images: images("calls")), for: .noAccounts) {
             handler = PortalSchemeHandler(loader: $0)
             return handler
         }

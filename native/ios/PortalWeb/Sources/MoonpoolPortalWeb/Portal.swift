@@ -49,9 +49,10 @@ public protocol PortalBridge: AnyObject, Sendable {
 @MainActor
 public final class Portal: UIView, Sendable {
     public let identity: MiniAppIdentity
+    public let account: HostAccount
     public let entryURL: URL
 
-    /// Whether this opening made the app's binding and store.
+    /// Whether this opening made the app's store.
     public let created: Bool
 
     /// An ended Portal never becomes active again.
@@ -77,6 +78,8 @@ public final class Portal: UIView, Sendable {
             navigationGuard.end(in: webView)
             if !navigationGuard.hasLostPage { webView.loadHTMLString("", baseURL: nil) }
             webView.removeFromSuperview()
+            let store = webView.configuration.websiteDataStore
+            if let id = store.identifier { StoreGate.of(id).pageEnds(store) }
         }
     }
 
@@ -85,10 +88,11 @@ public final class Portal: UIView, Sendable {
 
     /// Shows the entry in `webView`, whose store has passed the gate.
     init(
-        _ app: InspectedPackage, created: Bool, webView: WKWebView, handler: PortalSchemeHandler,
+        _ app: InspectedPackage, account: HostAccount, created: Bool, webView: WKWebView, handler: PortalSchemeHandler,
         bridge: (any PortalBridge)?, links: ExternalLinks?, onRetire: @escaping (Portal, Refusal) -> Void
     ) {
         identity = app.identity
+        self.account = account
         entryURL = app.entryURL
         self.created = created
         self.onRetire = onRetire

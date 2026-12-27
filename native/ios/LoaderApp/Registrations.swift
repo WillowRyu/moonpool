@@ -26,8 +26,13 @@ final class RegistryModel {
         func record(_ binding: StoredBinding) throws {
             if model.writeFails { throw WriteFailure() }
             model.events.append("record \(binding.store.uuidString)")
+            model.bindings.removeAll { $0.id == binding.id }
             model.bindings.append(binding)
         }
+
+        func erasings() throws -> Set<Erasing> { [] }
+        func begin(_ erasing: Erasing) throws { throw WriteFailure() }
+        func end(_ erasing: Erasing) throws { throw WriteFailure() }
     }
 
     struct Stores: StoreDirectory {
@@ -46,6 +51,8 @@ final class RegistryModel {
             if model.storeAppears { model.stores.insert(id) }
             return model.storeAppears
         }
+
+        func remove(_ id: UUID) async { model.stores.remove(id) }
     }
 
     var registry: PortalRegistry { PortalRegistry(records: Records(model: self), stores: Stores(model: self)) }
@@ -56,5 +63,6 @@ final class RegistryModel {
 }
 
 func json(_ binding: StoredBinding) -> [String: Any] {
-    ["id": binding.id, "origin": binding.origin, "store": binding.store.uuidString, "rule": binding.rule]
+    ["id": binding.id, "origin": binding.origin, "store": binding.store.uuidString, "rule": binding.rule,
+     "stage": binding.stage.rawValue, "account": binding.account]
 }

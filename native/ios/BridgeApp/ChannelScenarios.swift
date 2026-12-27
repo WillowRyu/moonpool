@@ -76,7 +76,9 @@ final class ChannelScenarios {
         let channel = GuestChannel(host: host, startScript: startScript)
         let relay = relayed ? Relay(channel) : nil
         var handler: WatchingHandler!
-        let portal = try await web.open(web.inspect(registration(app)), bridge: wrap(relay ?? channel)) { loader in
+        let reservation = try web.reserve(registration(app), for: .noAccounts)
+        defer { reservation.close() }
+        let portal = try await web.open(web.inspect(registration(app)), with: reservation, bridge: wrap(relay ?? channel)) { loader in
             handler = hooked(loader)
             return handler
         }

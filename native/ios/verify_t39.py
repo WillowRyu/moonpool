@@ -1,7 +1,7 @@
-"""Verify retained T39 loader reports against the README criteria IL01-IL28.
+"""Verify retained T39 loader reports against the README criteria IL01-IL29.
 
 IL01-IL14 are part 1 (the loader), IL15-IL21 part 2 (the store gate) and
-IL22-IL28 part 3 (the remote images).
+IL22-IL28 part 3 (the remote images), and IL29 the accounts and erasing of T50.
 
 Usage: python3 native/ios/verify_t39.py [results-directory]
 Reads loader-first.json and loader-repeat.json. Origins, store UUIDs, policies
@@ -78,7 +78,7 @@ def sha(path):
 
 
 def record(app_id, **changes):
-    return {'id': app_id, 'origin': origin(app_id), 'store': store_id(app_id), 'rule': RULE} | changes
+    return {'id': app_id, 'origin': origin(app_id), 'store': store_id(app_id), 'rule': RULE, 'stage': 'ready', 'account': 'none'} | changes
 
 
 def build(report, label):
@@ -133,13 +133,15 @@ def store_binding(report, label, run):
     """IL04: binding order, refusals of unverifiable stores, and nothing changed by a refusal."""
     model = report['registryModel']
     app = 'com.example.loader.model'
-    events = [f'record {store_id(app)}', f'create {store_id(app)}']
+    noted, made = f'record {store_id(app)}', f'create {store_id(app)}'
+    # The second record says that the store was found empty.
+    events = [noted, made, noted]
     require(model['createThenVerify'] == {'outcomes': ['created', 'verified'], 'events': events, 'records': 1},
-            label + ' IL04 record before store, then verify')
+            label + ' IL04 record before store, then record again, then verify')
     require(model['failedWrite'] == {'outcomes': ['notRecorded'], 'events': [], 'records': 0},
             label + ' IL04 a failed write creates no store')
-    require(model['notListed'] == {'outcomes': ['storeUnavailable', 'storeMissing'], 'events': events, 'records': 1},
-            label + ' IL04 a store that never appears is not used')
+    require(model['notListed'] == {'outcomes': ['storeUnavailable'] * 2, 'events': [noted, made] * 2, 'records': 1},
+            label + ' IL04 a store that never appears is not used, and each opening tries again')
     require(model['simultaneous'] == {'outcomes': ['created', 'verified'], 'events': events, 'records': 1},
             label + ' IL04 two simultaneous first openings')
 
@@ -192,6 +194,104 @@ def store_binding(report, label, run):
     opened = [e['id'] for e in report['origins']] + [A, B, case('big'), case('during'), IMAGE_A, IMAGE_B]
     opened += [f'com.example.admission.{app}' for app in ADMISSION]
     require(report['records'] == [record(i) for i in opened], label + ' IL04 one durable record per opened app')
+
+
+MODEL_APPS = {name: f'com.example.model.{name}' for name in ['a', 'b', 'other', 'new']}
+
+
+def account_model(report, label):
+    """IL29: accounts and erasing, with a process that ends after every step and with every step failing once."""
+    model, at = dict(report['accountModel']), label + ' IL29'
+    nothing = {'browser': None, 'session': None, 'values': None}
+
+    def own(account):
+        return dict.fromkeys(nothing, account)
+
+    def visits(**by):
+        """`a_anna=…`: what a guest of app a finds for Anna."""
+        return {f"{MODEL_APPS[app]} {account}": seen for who, seen in by.items() for app, account in [who.split('_')]}
+
+    def with_values(*names, stored=('a_anna', 'a_ben', 'b_anna')):
+        """Nothing of the pages and the session, and the values that each account has stored."""
+        return visits(**{who: nothing | {'values': who.split('_')[1] if who in stored else None} for who in names})
+
+    a, ab, new = ['a_anna', 'a_ben'], ['a_anna', 'a_ben', 'b_anna', 'b_ben'], ['new_anna', 'new_ben']
+    untouched = with_values(*ab) | visits(a_anna=own('anna'), b_anna=own('anna'))
+    unavailable, unfinished = {'refused': 'storeUnavailable'}, {'refused': 'erasingUnfinished'}
+
+    def scenario(name, log, start, after, failures, blocked, freely=()):
+        """
+        [start] is found if the process ends before the first step and [after] after any step. [failures] has the answer
+        for each step that can fail; the first of them changes nothing. [freely] are the steps whose order is open.
+        """
+        seen = model.pop(name)
+        first, last = (min(map(log.index, freely)), max(map(log.index, freely)) + 1) if freely else (0, 0)
+        order = seen['log'][:first] + sorted(seen['log'][first:last], key=log.index) + seen['log'][last:]
+        require(order == log and seen['result'] is None, f'{at} {name}: these steps in this order')
+        require(seen['afterwards'] == [(after if step != 'start' else start) | {'after': step} for step in ['start', *seen['log']]],
+                f'{at} {name}: what each account finds if the process ends after each step')
+        told = [(one['step'], one['result']) for one in seen['failures']]
+        require(sorted(told, key=lambda one: log.index(one[0])) == list(failures.items()), f'{at} {name}: each failure is told')
+        for index, one in enumerate(seen['failures']):
+            require(one == (after if index else start) | {'step': one['step'], 'result': one['result']},
+                    f"{at} {name}: what each account finds after '{one['step']}' has failed")
+        result, still = blocked
+        require(seen['blocked'] == {'result': result, 'still': after | still, 'later': after},
+                f'{at} {name}: closed while the cookies cannot be deleted, and empty once they can')
+
+    def preparing(app, before, now):
+        steps = [f'new {app} {before}', f'remove {app}', f'create {app}', f'ready {app} {now}']
+        return steps, {step: 'storeUnavailable' if 'create' in step else 'notRecorded' for step in steps if 'remove' not in step}
+
+    def erasing(what, records, never_opened=()):
+        steps = [f'begin {what}', 'values', *(step for app in records for step in [f'remove {app}', f'new {app} nobody']),
+                 *(f'remove {app}' for app in never_opened), f'end {what}']
+        return steps, {step: 'notRecorded' if step == steps[0] else 'erasingUnfinished' for step in steps if 'remove' not in step}
+
+    empty = with_values(*new)
+    log, failures = preparing('new', 'nobody', 'anna')
+    scenario('first', log, empty, empty, failures, ('storeUnavailable', visits(**dict.fromkeys(new, unavailable))))
+    log, failures = preparing('a', 'anna', 'ben')
+    scenario('change', log, with_values(*a) | visits(a_anna=own('anna')), with_values(*a), failures,
+             ('storeUnavailable', visits(**dict.fromkeys(a, unavailable))))
+    log, failures = erasing('a', ['a'])
+    scenario('app', log, untouched, with_values(*ab, stored=['b_anna']) | visits(b_anna=own('anna')), failures,
+             ('erasingUnfinished', visits(**dict.fromkeys(a, unfinished))))
+    log, failures = erasing('anna', ['a', 'b'])
+    scenario('account', log, untouched, with_values(*ab, stored=['a_ben']), failures,
+             # The other app has ended its part, so Ben can open it.
+             ('erasingUnfinished', visits(**dict.fromkeys([*a, 'b_anna'], unfinished))), freely=log[2:6])
+    log, failures = erasing('new', [], never_opened=['new'])
+    scenario('unregistered', log, empty, empty, failures, ('erasingUnfinished', visits(**dict.fromkeys(new, unfinished))))
+
+    together = model.pop('together')
+    # Both callers wait for the same end, and either can hear of it first.
+    twice = together['two at once']
+    twice[7:9] = sorted(twice[7:9])
+    begun, ended = ['begin a', 'values'], ['remove a', 'new a nobody', 'end a']
+    opened = ['new a nobody', 'remove a', 'create a', 'ready a anna']
+    for_ben = ['new a anna', 'remove a', 'create a', 'ready a ben']
+    require(together == {
+        'opened while erased': [*begun, 'other app: done', *ended, 'erase: done', *opened, 'open: done'],
+        # What was to be removed for Ben is removed, and then the erasing makes sure of it.
+        'erased while opened': ['new a anna', *begun, 'open: dataErased', 'remove a', *ended, 'erase: done'],
+        # They share the removal for the first app.
+        'two at once': [*begun, 'begin anna', 'values', *ended, 'app again: done', 'app: done',
+                        'remove b', 'new b nobody', 'end anna', 'account: done'],
+        # Ben needs one app only, and does not wait for the other one. Anna does, because the erasing is hers.
+        'one app takes long': ['begin anna', 'values', 'remove b', 'new b nobody', 'new b nobody', 'remove b', 'create b', 'ready b ben',
+                               'open: done', 'for anna: erasingUnfinished', 'remove a', 'new a nobody', 'end anna', 'account: done'],
+        # The first removal was for Ben, so Anna needs another one.
+        'another account': ['new a anna', 'given up: storeUnavailable', 'remove a', 'new a anna', 'remove a', 'create a', 'ready a anna',
+                            'open: done'],
+        'late': [*begun, 'erase: erasingUnfinished', 'open: erasingUnfinished', *ended, *opened, 'open again: done'],
+        # Whoever is first has the app until that opening has ended.
+        'two accounts': ['ben: otherAccountOpen', 'anna: done', *for_ben, 'ben later: done'],
+    }, at + ' whoever comes meanwhile waits, and the work is done once and in order')
+    closed = dict.fromkeys([*ab, 'other_anna', 'new_anna'], 'erasingUnfinished')
+    require(model.pop('concerned') == visits(**closed, other_ben=None, new_ben=None),
+            at + ' an unfinished erasing of an account closes every app for it, and the apps that may hold its data for all')
+    require(model == {}, at + ' every case')
 
 
 def loader(report, label):
@@ -798,10 +898,11 @@ def store_gate(report, label, run):
     require(effects['hostPage'] == f't39-host={run}', label + ' IL16 a host page stores and reads a cookie')
     require(gate['defaultDenies'] is False, label + ' IL16 the default store accepts cookies after every opening')
     sources = {path.name: path.read_text(encoding='utf-8') for path in (ROOT / 'PortalWeb/Sources').rglob('*.swift')}
-    writers = [name for name, text in sources.items()
-               if re.search(r'setCookies?\(|storeCookies|HTTPCookieStorage|deleteCookie|deleteAllCookies|removeData|removeItem|'
-                            r'remove\(forIdentifier|HTTPCookie\(|evaluateJavaScript|callAsyncJavaScript', text)]
-    require('StoreGate.swift' in sources and writers == [], label + ' IL16 the library writes and deletes nothing in a store')
+    writers = {(name, call) for name, text in sources.items() for call in re.findall(
+        r'setCookies?\(|storeCookies|HTTPCookieStorage|deleteCookie|deleteAllCookies|removeData|removeItem|'
+        r'remove\(forIdentifier|HTTPCookie\(|evaluateJavaScript|callAsyncJavaScript', text)}
+    require('StoreGate.swift' in sources and writers == {('WebKitStores.swift', 'remove(forIdentifier')},
+            label + ' IL16 the library writes and deletes nothing in a store. It only removes whole ones')
 
     # IL19: every Portal of the store is retired, and no other.
     shared = gate['shared']
@@ -878,6 +979,7 @@ def main():
         identities(report, label)
         manifests(report, label)
         store_binding(report, label, run)
+        account_model(report, label)
         loader(report, label)
         pages(report, label, run)
         files(report, label)

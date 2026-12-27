@@ -21,18 +21,21 @@ final class ServiceScenarios: PortalScenarios, ServiceBench {
     private let clients: HostClients
     private var opened: [String: Opened] = [:]
 
-    private let failing = NativeSessions(clear: failingOnce())
+    /// Where the Portals whose first reset fails keep their cookies.
+    private let failing = URL.cachesDirectory.appending(path: "failing")
+    private var resets = 0
     private lazy var otherPortals = [
-        "none": BridgedPortals(engine: engine, web: web) { _ in nil },
-        "clear fails": BridgedPortals(engine: engine, web: web) { [failing] app in
-            NativeServices(session: failing.of(app.identity.id), origins: app.services).start
-        },
+        "none": BridgedPortals(engine: engine, web: web, storage: nil) { _, _ in nil },
+        "clear fails": BridgedPortals(
+            engine: engine, web: PortalWeb(registry: PortalRegistry(sessions: NativeSessions(directory: failing))), storage: nil),
     ]
 
     init(stage: StageController, engine: MoonpoolHostEngine, file: Section) {
         self.file = file
         places = file["places"] as! [String: String]
         clients = HostClients(stage: stage, places: places)
+        chmod(failing.path, 0o700)
+        try? FileManager.default.removeItem(at: failing)
         super.init(stage: stage, engine: engine, host: .bridge(granting: ["http", "cookies"]))
     }
 
@@ -65,7 +68,9 @@ final class ServiceScenarios: PortalScenarios, ServiceBench {
     /// C01: the first request of the process has to wait until the Public Suffix List is read. Its
     /// document ends meanwhile, so the service must not hear of it. No request may come before this one.
     func firstRequest() async throws -> Section {
-        let services = NativeServices(session: NativeSessions().of(appA), origins: ServiceOrigins([places["main"]!])!)
+        let session = NativeSessions(directory: .cachesDirectory.appending(path: "first request")).of(appA)
+        await session.load()
+        let services = NativeServices(session: session, origins: ServiceOrigins([places["main"]!])!)
         let request = #"{"url": "\#(places["main"]!)/?case=C01-first&step=ended", "method": "POST", "headers": {}, "credentials": "include"}"#
         let end = ContinuousClock.now + .milliseconds(2)
         return ["outcome": await withCheckedContinuation { continuation in
@@ -79,7 +84,7 @@ final class ServiceScenarios: PortalScenarios, ServiceBench {
     func open(_ name: String, _ described: Section) async throws {
         let app = registration(described["app"] as! String, services: described["services"] as! [String])
         let portals = (described["sessions"] as? String).map { otherPortals[$0]! } ?? portals
-        let portal = show(try await portals.open(app, .bridge(granting: described["scopes"] as! [String])) { hooked($0) })
+        let portal = show(try await portals.open(app, for: .noAccounts, .bridge(granting: described["scopes"] as! [String])) { hooked($0) })
         opened[name] = portal
         _ = try await portal.page.next().run(initialize)
     }
@@ -92,6 +97,12 @@ final class ServiceScenarios: PortalScenarios, ServiceBench {
 
     func call(_ name: String, _ method: String, _ parameters: Section) async throws -> CallOutcome {
         let page = opened[name]!.page
+        if name == "A clear fails" {
+            // Nothing in the directory can be deleted during the first reset. That has to be enough.
+            let isFirstReset = method == "http.resetSession" && resets == 0
+            if isFirstReset { resets += 1 }
+            chmod(failing.path, isFirstReset ? 0o500 : 0o700)
+        }
         let parameters = String(decoding: try JSONSerialization.data(withJSONObject: parameters), as: UTF8.self)
         // A long text is reported by its length and digest, and so is one that begins with a byte
         // order mark, because `JSONSerialization` would drop it.
@@ -116,7 +127,7 @@ final class ServiceScenarios: PortalScenarios, ServiceBench {
         let main = places["main"]!
         let picture = RemoteImage(path: "picture.gif", target: "\(main)/picture.gif?case=C12-shop&step=picture", type: "image/gif")
         let app = registration(shopApp, images: RemoteImageRegistration(images: [picture]), services: [main])
-        let portal = show(try await portals.open(app, .bridge(granting: ["http", "cookies"])))
+        let portal = show(try await portals.open(app, for: .noAccounts, .bridge(granting: ["http", "cookies"])))
         _ = try await wait(for: "the script of the shop") {
             try? await portal.page.read("window.startShop ? (startShop('\(main)'), true) : null") as? Bool
         }

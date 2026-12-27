@@ -47,7 +47,7 @@ final class KernelScenarios: PortalScenarios {
             }
         }
         var phase = "no request"
-        let bridged = try await portals.open(app, Self.host) { loader in
+        let bridged = try await portals.open(app, for: .noAccounts, Self.host) { loader in
             WatchingHandler(loader: loader) { [unowned self] webView in
                 phase = runtime(of: channel(of: webView.superview as! Portal)).phase.rawValue
             }
@@ -58,7 +58,7 @@ final class KernelScenarios: PortalScenarios {
         bridged.close()
         bridged.portal.removeFromSuperview()
         // The app is opened nowhere else, so only the first run can have made its store.
-        let control = try await web.open(app)
+        let control = try await web.open(app, for: .noAccounts)
         let created = [bridged.portal.created, control.created]
         stage.add(control)
         var plain = try await result(control)
@@ -292,7 +292,7 @@ final class KernelScenarios: PortalScenarios {
 
         let cancelled = await Task {
             do {
-                try await portals.open(registration(appP), Self.host) { loader in
+                try await portals.open(registration(appP), for: .noAccounts, Self.host) { loader in
                     live = engine.liveRuntimeCount
                     withUnsafeCurrentTask { $0?.cancel() }
                     return PortalSchemeHandler(loader: loader)
@@ -308,7 +308,7 @@ final class KernelScenarios: PortalScenarios {
         await breakPolicy(appP)
         var refused = "opened"
         do {
-            try await portals.open(registration(appP), Self.host) { loader in
+            try await portals.open(registration(appP), for: .noAccounts, Self.host) { loader in
                 live = engine.liveRuntimeCount
                 return PortalSchemeHandler(loader: loader)
             }.close()
@@ -365,7 +365,7 @@ final class KernelScenarios: PortalScenarios {
         try await told(1)
         var result: Section = ["survivor": try await b.page.run(initialize)]
         do {
-            try await portals.open(registration(appA), Self.host) { [engine] loader in
+            try await portals.open(registration(appA), for: .noAccounts, Self.host) { [engine] loader in
                 engine.close()
                 return PortalSchemeHandler(loader: loader)
             }.close()

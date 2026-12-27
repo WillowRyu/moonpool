@@ -295,7 +295,7 @@ final class NavigationScenarios: PortalScenarios {
     }
 
     private func watched(
-        _ app: String = appA, links: Policy? = nil, providers: HostProviders = HostProviders(), asked: Asked? = nil,
+        _ app: String = appA, links: Policy? = nil, providers: Providers = Providers(), asked: Asked? = nil,
         whenTold: @escaping () -> Any = { NSNull() }
     ) async throws -> Watched {
         try await site.start()
@@ -306,8 +306,8 @@ final class NavigationScenarios: PortalScenarios {
             told.list.append(watched.state().merging(seen) { $1 })
         })
         var handler: LoggedHandler!
-        let bridged = try await BridgedPortals(engine: engine, web: web).open(
-            registration(app), host, providers: providers,
+        let bridged = try await BridgedPortals(engine: engine, web: web, storage: providers.storage).open(
+            registration(app), for: .noAccounts, host, profile: providers.profile,
             handler: { loader in
                 handler = LoggedHandler(loader: loader)
                 return handler
@@ -796,7 +796,7 @@ final class NavigationScenarios: PortalScenarios {
 
         var told: [String] = []
         let web = PortalWeb(registry: registry, onRetire: { _, refusal in told.append("\(refusal)") })
-        let plain = try await web.open(registration(appA))
+        let plain = try await web.open(registration(appA), for: .noAccounts)
         stage.add(plain)
         let preferences = plain.webView.configuration.preferences
         try await shown(plain)
@@ -944,7 +944,11 @@ final class NavigationScenarios: PortalScenarios {
 
         func bindings() -> [StoredBinding] { list }
 
-        func record(_ binding: StoredBinding) { list.append(binding) }
+        func record(_ binding: StoredBinding) { list = list.filter { $0.id != binding.id } + [binding] }
+
+        func erasings() -> Set<Erasing> { [] }
+        func begin(_ erasing: Erasing) {}
+        func end(_ erasing: Erasing) {}
     }
 
     /// IN12: a store that the library makes holds nothing of an earlier store of the same app.
@@ -962,7 +966,7 @@ final class NavigationScenarios: PortalScenarios {
             }
         }
         func visit() async throws -> Section {
-            let portal = try await web.open(registration(app))
+            let portal = try await web.open(registration(app), for: .noAccounts)
             stage.add(portal)
             defer {
                 portal.close()

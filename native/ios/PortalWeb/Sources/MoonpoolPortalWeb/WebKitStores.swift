@@ -33,4 +33,19 @@ public struct WebKitStores: StoreDirectory {
         }
         return false
     }
+
+    /// WebKit refuses while anybody uses the store, which a page that hangs can do for long. Then it deletes the files while it
+    /// can still be busy with the last page, whose work brings some back. So the store counts as gone only if
+    /// half a second later it is not listed again (ADR 0056). This goes on until then, because nobody else would.
+    public func remove(_ id: UUID) async {
+        guard await identifiers().contains(id) else { return }
+        var pause = Duration.milliseconds(20)
+        repeat {
+            while (try? await WKWebsiteDataStore.remove(forIdentifier: id)) == nil, await identifiers().contains(id) {
+                try? await Task.sleep(for: pause)
+                pause = min(pause * 2, .seconds(1))
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+        } while await identifiers().contains(id)
+    }
 }

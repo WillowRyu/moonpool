@@ -42,7 +42,7 @@ final class LoaderScenario {
     func execute() async {
         let stages: [(String, () async throws -> Void)] = [
             ("identities", identities), ("manifests", manifests), ("loader", loader), ("files", files),
-            ("registryModel", registryModel), ("registry", registry), ("refusals", refusals),
+            ("registryModel", registryModel), ("accountModel", accountModel), ("registry", registry), ("refusals", refusals),
             ("origins", origins), ("portals", portals), ("tasks", tasks), ("images", remoteImages), ("admission", admission),
         ]
         var seconds: [String: Double] = [:]
@@ -292,7 +292,9 @@ final class LoaderScenario {
 
     private func bind(_ registry: PortalRegistry, _ id: String) async -> String {
         do {
-            return try await registry.bind(MiniAppIdentity(id)!) ? "created" : "verified"
+            let opening = try registry.reserve(MiniAppIdentity(id)!, for: .noAccounts)
+            defer { opening.close() }
+            return try await registry.prepare(opening) ? "created" : "verified"
         } catch {
             return String(describing: error)
         }
@@ -316,11 +318,19 @@ final class LoaderScenario {
         report["registryModel"] = results
     }
 
+    private func accountModel() async throws {
+        report["accountModel"] = try await AccountModel(folder: box.appending(path: "account model")).execute()
+    }
+
     private func registry() async throws {
+        struct Records: Encodable {
+            let bindings: [StoredBinding]
+            var erasings: [Erasing] = []
+        }
         func binding(_ name: String, origin: String? = nil, store: UUID? = nil, rule: String? = nil) -> StoredBinding {
             let identity = MiniAppIdentity("com.example.loader.\(name)")!
             return StoredBinding(id: identity.id, origin: origin ?? identity.origin, store: store ?? identity.storeID,
-                                 rule: rule ?? PackageLoader.storeRule)
+                                 rule: rule ?? PackageLoader.storeRule, stage: .ready, account: HostAccount.noAccounts.key)
         }
         let zero = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
         let owned = MiniAppIdentity("com.example.loader.owned")!
@@ -343,7 +353,7 @@ final class LoaderScenario {
             let file = folder.appending(path: "records.json")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             if let records = test.records {
-                if !records.isEmpty { try JSONEncoder().encode(records).write(to: file) }
+                if !records.isEmpty { try JSONEncoder().encode(Records(bindings: records)).write(to: file) }
             } else {
                 try Data("not records".utf8).write(to: file)
             }
@@ -397,7 +407,7 @@ final class LoaderScenario {
         var results: [String: Any] = [:]
         for test in cases {
             var outcome = "opened"
-            do { _ = try await web.open(MiniAppRegistration(id: test.id, packageRoot: test.root)) } catch {
+            do { _ = try await web.open(MiniAppRegistration(id: test.id, packageRoot: test.root), for: .noAccounts) } catch {
                 outcome = String(describing: error)
             }
             let store = MiniAppIdentity(test.id)?.storeID
@@ -519,7 +529,7 @@ final class LoaderScenario {
     /// The exact calls a task gets when it stops, or its Portal closes, at a chosen moment.
     private func directTasks(_ root: URL) async throws -> [String: Any] {
         var handler: PortalSchemeHandler!
-        let portal = try await web.open(MiniAppRegistration(id: appBig, packageRoot: root)) {
+        let portal = try await web.open(MiniAppRegistration(id: appBig, packageRoot: root), for: .noAccounts) {
             handler = PortalSchemeHandler(loader: $0)
             return handler
         }
@@ -700,7 +710,7 @@ final class LoaderScenario {
         try await wait("the flood") { opened.log.unfinished > 100 }
         let unfinished = opened.log.unfinished
         let other = try await web.open(
-            MiniAppRegistration(id: "com.example.loader.during", packageRoot: box.appending(path: "during")))
+            MiniAppRegistration(id: "com.example.loader.during", packageRoot: box.appending(path: "during")), for: .noAccounts)
         let unfinishedAfterwards = opened.log.unfinished
         let answers = try await page.value
         running.withLock { $0 = false }
@@ -730,7 +740,7 @@ final class LoaderScenario {
         let start = ContinuousClock.now
         var outcome = "opened"
         do {
-            _ = try await web.open(MiniAppRegistration(id: "com.example.loader.large", packageRoot: box.appending(path: "large")))
+            _ = try await web.open(MiniAppRegistration(id: "com.example.loader.large", packageRoot: box.appending(path: "large")), for: .noAccounts)
         } catch { outcome = String(describing: error) }
         let total = ContinuousClock.now - start
         try await Task.sleep(for: .milliseconds(20))

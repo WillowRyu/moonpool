@@ -155,11 +155,15 @@ final class Unguarded: NSObject, WKNavigationDelegate {
 /// The documents of one WebView, one after the other, as `t41-hook.js` lets the scenarios see them.
 @MainActor
 final class Page {
-    let webView: WKWebView
+    private var view: WKWebView?
+    var webView: WKWebView { view! }
     private var shown: String?
     private var runs = 0
 
-    init(_ portal: Portal) { webView = portal.webView }
+    init(_ portal: Portal) { view = portal.webView }
+
+    /// WebKit deletes no store whose view somebody still holds.
+    func letGo() { view = nil }
 
     /// Waits until another document has loaded, or until the page cache has given one back,
     /// and until its start text has been answered.

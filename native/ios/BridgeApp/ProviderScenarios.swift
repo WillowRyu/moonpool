@@ -39,7 +39,7 @@ final class WatchedHost: ProfileProvider, StorageProvider {
 
     init(_ user: Profile = Profile(displayName: "Mina")) { profile = SampleProfile(user: user) }
 
-    var providers: HostProviders { HostProviders(profile: self, storage: self) }
+    var providers: Providers { Providers(profile: self, storage: self) }
     var calls: [ProviderCall] { state.withLock { $0.calls } }
 
     /// The label of every queue that a call came on.
@@ -49,23 +49,27 @@ final class WatchedHost: ProfileProvider, StorageProvider {
         watch(ProviderCall(method: "profile.get")) { [profile] in profile.get() }
     }
 
-    func get(miniAppId: String, key: StorageKey) -> Task<String?, any Error> {
-        watch(ProviderCall(method: "storage.get", miniAppId: miniAppId, key: key)) { [memory] in
-            memory.get(miniAppId: miniAppId, key: key)
+    func get(_ partition: StoragePartition, key: StorageKey) -> Task<String?, any Error> {
+        watch(ProviderCall(method: "storage.get", miniAppId: partition.miniAppId, key: key)) { [memory] in
+            memory.get(partition, key: key)
         }
     }
 
-    func set(miniAppId: String, key: StorageKey, value: String) -> Task<Void, any Error> {
-        watch(ProviderCall(method: "storage.set", miniAppId: miniAppId, key: key, value: value)) { [memory] in
-            memory.set(miniAppId: miniAppId, key: key, value: value)
+    func set(_ partition: StoragePartition, key: StorageKey, value: String) -> Task<Void, any Error> {
+        watch(ProviderCall(method: "storage.set", miniAppId: partition.miniAppId, key: key, value: value)) { [memory] in
+            memory.set(partition, key: key, value: value)
         }
     }
 
-    func delete(miniAppId: String, key: StorageKey) -> Task<Void, any Error> {
-        watch(ProviderCall(method: "storage.delete", miniAppId: miniAppId, key: key)) { [memory] in
-            memory.delete(miniAppId: miniAppId, key: key)
+    func delete(_ partition: StoragePartition, key: StorageKey) -> Task<Void, any Error> {
+        watch(ProviderCall(method: "storage.delete", miniAppId: partition.miniAppId, key: key)) { [memory] in
+            memory.delete(partition, key: key)
         }
     }
+
+    func eraseApp(_ miniAppId: String) async { await memory.eraseApp(miniAppId) }
+
+    func eraseAccount(_ account: String) async { await memory.eraseAccount(account) }
 
     private func watch<Value>(
         _ call: ProviderCall, _ work: @escaping @Sendable () -> Task<Value, any Error>
@@ -124,7 +128,7 @@ private struct FailingHost: ProfileProvider, StorageProvider {
 
     func get() -> Task<Profile, any Error> { Task { throw Failure() } }
 
-    func get(miniAppId: String, key: StorageKey) -> Task<String?, any Error> {
+    func get(_ partition: StoragePartition, key: StorageKey) -> Task<String?, any Error> {
         switch key.text {
         case "throws": return Task { throw Failure() }
         case "throws later": return Task {
@@ -145,9 +149,13 @@ private struct FailingHost: ProfileProvider, StorageProvider {
         }
     }
 
-    func set(miniAppId: String, key: StorageKey, value: String) -> Task<Void, any Error> { Task { throw Failure() } }
+    func set(_ partition: StoragePartition, key: StorageKey, value: String) -> Task<Void, any Error> { Task { throw Failure() } }
 
-    func delete(miniAppId: String, key: StorageKey) -> Task<Void, any Error> { Task { throw Failure() } }
+    func delete(_ partition: StoragePartition, key: StorageKey) -> Task<Void, any Error> { Task { throw Failure() } }
+
+    func eraseApp(_ miniAppId: String) async throws { throw Failure() }
+
+    func eraseAccount(_ account: String) async throws { throw Failure() }
 }
 
 /// IP07: a Portal runtime without a page, and a storage whose first call waits while
@@ -171,7 +179,7 @@ private final class ReplacingHost: PortalHostListener, StorageProvider {
     var seen: State { state.withLock { $0 } }
 
     func portalHostRuntime(_ runtime: PortalHostRuntime, didLoad loadCheck: String) {
-        try? runtime.configure(config: config, miniAppId: appA, providers: HostProviders(storage: self))
+        try? runtime.configure(config: config, partition: StoragePartition(miniAppId: appA, account: HostAccount.noAccounts.key), providers: HostProviders(storage: self))
     }
 
     func portalHostRuntimeDidConfigure(_ runtime: PortalHostRuntime) { state.withLock { $0.runtime = runtime } }
@@ -185,7 +193,7 @@ private final class ReplacingHost: PortalHostListener, StorageProvider {
     }
 
     /// The one call that must get here.
-    func get(miniAppId: String, key: StorageKey) -> Task<String?, any Error> {
+    func get(_ partition: StoragePartition, key: StorageKey) -> Task<String?, any Error> {
         let runtime = state.withLock { state in
             state.asked.append(key.text)
             return state.runtime!
@@ -201,12 +209,16 @@ private final class ReplacingHost: PortalHostListener, StorageProvider {
         return Task { "\"\(key.text)\"" }
     }
 
-    func set(miniAppId: String, key: StorageKey, value: String) -> Task<Void, any Error> {
+    func set(_ partition: StoragePartition, key: StorageKey, value: String) -> Task<Void, any Error> {
         state.withLock { $0.asked.append(key.text) }
         return Task {}
     }
 
-    func delete(miniAppId: String, key: StorageKey) -> Task<Void, any Error> { Task {} }
+    func delete(_ partition: StoragePartition, key: StorageKey) -> Task<Void, any Error> { Task {} }
+
+    func eraseApp(_ miniAppId: String) async {}
+
+    func eraseAccount(_ account: String) async {}
 }
 
 /// The vectors that both platforms share.
@@ -272,7 +284,7 @@ final class ProviderScenarios: PortalScenarios {
         var reports: [Section] = []
         for described in shared.portals {
             let host = WatchedHost(Profile(displayName: shared.profile.displayName, avatarUrl: shared.profile.avatarUrl))
-            let portal = try await connected(described.app, shared.host.granting(described.grantedScopes), providers: HostProviders(
+            let portal = try await connected(described.app, shared.host.granting(described.grantedScopes), providers: Providers(
                 profile: described.providers.contains("profile") ? host : nil,
                 storage: described.providers.contains("storage") ? host : nil
             ))
@@ -295,7 +307,7 @@ final class ProviderScenarios: PortalScenarios {
     /// IP06: providers that fail at once or later, and answers that no mini app can have stored.
     func failures() async throws -> Section {
         let host = FailingHost()
-        let portal = try await connected(appA, providers: HostProviders(profile: host, storage: host))
+        let portal = try await connected(appA, providers: Providers(profile: host, storage: host))
         let outcomes = try await portal.page.run("""
             \(client)
             await client.initialize();
@@ -392,9 +404,7 @@ final class ProviderScenarios: PortalScenarios {
         }
         try await settle()
         var stored: [String] = []
-        for key in keys.joined() where try await host.memory.get(miniAppId: appA, key: StorageKey(key)).value != nil {
-            stored.append(key)
-        }
+        for key in keys.joined() where host.memory[appA, key] != nil { stored.append(key) }
         return try await report(portal, host).merging(["stored": stored]) { $1 }
     }
 
@@ -484,7 +494,7 @@ final class ProviderScenarios: PortalScenarios {
     /// IP10: 500 calls at once. They are answered from the last to the first, and meanwhile others are answered too.
     func order() async throws -> Section {
         let host = WatchedHost()
-        for index in 0..<500 { try await host.memory.set(miniAppId: appA, key: StorageKey("\(index)"), value: "\(index)").value }
+        for index in 0..<500 { host.memory[appA, "\(index)"] = "\(index)" }
         let slow = try await connected(appA, providers: host.providers)
         let other = try await connected(appB, providers: WatchedHost().providers)
         host.hold()
@@ -552,7 +562,7 @@ final class ProviderScenarios: PortalScenarios {
         _ = try await wait(for: "the end of the Portal") { endings.isEmpty ? nil : true }
         host.release()
         try await settle()
-        let stored = try await host.memory.get(miniAppId: appA, key: StorageKey("k")).value
+        let stored = host.memory[appA, "k"]
         return try await report(portal, host).merging(["endings": endings, "stored": stored ?? NSNull()]) { $1 }
     }
 
