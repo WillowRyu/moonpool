@@ -11,13 +11,14 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 LIBRARY = ROOT / 'Sources/MoonpoolHostRuntime'
-SOURCES = [LIBRARY / 'DeviceStorage.swift', LIBRARY / 'HostProviders.swift', LIBRARY / 'ValueDatabase.swift', ROOT / 'check_t50_storage.swift']
+SOURCES = [LIBRARY / 'DeviceStorage.swift', LIBRARY / 'HostProviders.swift', LIBRARY / 'ValueDatabase.swift',
+           ROOT / 'check_t50_system.swift', ROOT / 'check_t50_storage.swift']
 
 
 def main():
     with tempfile.TemporaryDirectory(prefix='moonpool-storage-') as folder:
         program, spy, image, disk = (f'{folder}/{name}' for name in ['program', 'spy.dylib', 'small.dmg', 'disk'])
-        subprocess.run(['clang', '-dynamiclib', '-O', '-o', spy, str(ROOT / 'check_t50_storage.c')], check=True)
+        subprocess.run(['clang', '-dynamiclib', '-O', '-o', spy, str(ROOT / 'check_t50_system.c')], check=True)
         subprocess.run(['nice', '-n', '15', 'swiftc', '-swift-version', '6', '-warnings-as-errors', '-O', '-parse-as-library',
                         '-target', 'arm64-apple-macos15.4', '-module-name', 'CheckStorage', '-o', program, *map(str, SOURCES)], check=True)
         subprocess.run(['hdiutil', 'create', '-quiet', '-size', '40m', '-fs', 'APFS', '-volname', 'MoonpoolSmall', image], check=True)

@@ -12,6 +12,11 @@ struct DatabaseError: Error {
     var isDamage: Bool { code == SQLITE_CORRUPT || code == SQLITE_NOTADB }
 }
 
+/// The change was made, but a loss of power may undo it.
+struct NotFlushed: Error {
+    let cause: any Error
+}
+
 /// One open database of keys and values. One thread at a time uses it.
 final class ValueDatabase {
     /// ADR 0053: provisional, until T53 sets the limits.
@@ -48,12 +53,16 @@ final class ValueDatabase {
 
     func set(_ key: Data, to value: Data) throws {
         _ = try run("INSERT INTO entries VALUES (?1, ?2) ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value)
-        try Self.flush(log)
+        try flushLog()
     }
 
     func delete(_ key: Data) throws {
         _ = try run("DELETE FROM entries WHERE key = ?1", key)
-        try Self.flush(log)
+        try flushLog()
+    }
+
+    private func flushLog() throws {
+        do { try Self.flush(log) } catch { throw NotFlushed(cause: error) }
     }
 
     /// Runs one statement to its end, and returns the first column of its first row.
@@ -93,7 +102,10 @@ final class ValueDatabase {
     /// Returns once everything written until now is on the medium. The SQLite of the system never asks for
     /// that: also with `fullfsync` it only sees to the order (measured, ADR 0056).
     static func flush(_ descriptor: Int32) throws {
-        guard fcntl(descriptor, F_FULLFSYNC) == 0 || fsync(descriptor) == 0 else { throw POSIXError.last }
+        // Some file systems do not know it.
+        guard fcntl(descriptor, F_FULLFSYNC) == 0 || [ENOTSUP, EINVAL, ENOTTY].contains(errno) && fsync(descriptor) == 0 else {
+            throw POSIXError.last
+        }
     }
 }
 

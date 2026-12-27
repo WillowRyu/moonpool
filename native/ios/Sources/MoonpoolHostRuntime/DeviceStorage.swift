@@ -60,7 +60,8 @@ public final class DeviceStorage: StorageProvider {
         guard !names.isEmpty else { return }
         // All of them begin before one of them can fail.
         for erasing in names.map({ file($0).erase() }) { try await erasing.value }
-        try ValueFile.flush(directory)
+        // A mini app may have asked for something before there was room for the directory.
+        if FileManager.default.fileExists(atPath: directory.path) { try ValueFile.flush(directory) }
     }
 
     private func call<Answer: Sendable>(
@@ -155,6 +156,8 @@ private final class ValueFile: @unchecked Sendable {
     /// Whether a call failed for a lack of room. SQLite does not always say so on a full device: that depends on which
     /// of its files it cannot enlarge. Remembers a damage.
     func hasNoRoom(for error: any Error) -> Bool {
+        // The change shows, so nobody may hear that the old value has stayed.
+        if error is NotFlushed { return false }
         if let error = error as? DatabaseError {
             if error.isFull { return true }
             if error.isDamage {
@@ -203,17 +206,18 @@ private final class ValueFile: @unchecked Sendable {
         }
     }
 
-    /// Makes `directory` with those above it. No backup contains what is in it (ADR 0054).
+    /// Makes `directory` with those above it that are missing. No backup contains what is in it (ADR 0054).
     private static func makePrivate(_ directory: URL) throws {
-        let isNew = !FileManager.default.fileExists(atPath: directory.path)
+        // A new directory is an entry of the one above it. An app may not open those above its own container.
+        var changed = [directory]
+        while !FileManager.default.fileExists(atPath: changed.last!.path) { changed.append(changed.last!.deletingLastPathComponent()) }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var excluded = directory
         try excluded.setResourceValues(values)
-        guard isNew else { return }
-        // A directory is an entry of the one above it.
-        for above in sequence(first: directory, next: { $0.deletingLastPathComponent() }).dropFirst().prefix(3) { try flush(above) }
+        // The caller flushes `directory` once its files are there.
+        for place in changed.dropFirst() { try flush(place) }
     }
 
     /// Without this a loss of power could undo that a file or directory was made or deleted in `directory`.

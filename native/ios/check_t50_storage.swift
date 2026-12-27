@@ -102,18 +102,39 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         expect("nothing", await Host(directory).get("n"), "the next process")
     },
     "each change is flushed before its answer": { directory in
-        // The interposer writes down what the program asks the system for.
-        guard let count = Spy.count else { return expect(true, false, "there is an interposer") }
+        try FileManager.default.createDirectory(at: directory.deletingLastPathComponent(), withIntermediateDirectories: true)
         let host = Host(directory)
+        let directories = System.flushes(of: .directory)
         expect("done", await host.set("a", "0"), "the first change")
+        // The one above the new directory, and that once it has its files.
+        expect(2, System.flushes(of: .directory) - directories, "directories for the first change")
         for number in 1...20 {
-            let before = count()
+            let before = System.flushes(of: .log)
             expect("done", await (number.isMultiple(of: 5) ? host.delete("a") : host.set("a", "\(number)")), "change \(number)")
-            expect(1, count() - before, "flushes of the log for change \(number)")
+            expect(1, System.flushes(of: .log) - before, "flushes of the log for change \(number)")
         }
-        let before = count()
+        let before = (System.flushes(of: .log), System.flushes(of: .directory))
         _ = await host.get("a")
-        expect(0, count() - before, "flushes for a reading")
+        expect(0, System.flushes(of: .log) - before.0, "flushes for a reading")
+        try await host.storage.eraseApp(anna.miniAppId)
+        expect(1, System.flushes(of: .directory) - before.1, "an erasing")
+    },
+    "a change that is not flushed is no change without room": { directory in
+        // This directory is on a small disk of its own, where only a small change has room at first.
+        let disk = URL(filePath: CommandLine.arguments[2])
+        let host = Host(disk.appending(path: "flushes"))
+        expect("done", await host.set("a", "1"), "before")
+        try await fill(disk, but: 2 << 20)
+        defer { try? FileManager.default.removeItem(at: disk.appending(path: "fill")) }
+        System.failFlushes(with: EIO)
+        expect("NotFlushed", await host.set("a", "2"), "a change that the device does not write")
+        expect("NotFlushed", await host.delete("b"), "a deletion")
+        expect("2", await host.get("a"), "it may have taken effect")
+        expect(Array(repeating: "com.example.a anna NotFlushed", count: 2), host.told.withLock { $0 }, "the host hears of it")
+        System.failFlushes(with: ENOTSUP)
+        expect("done", await host.set("a", "3"), "where the file system does not know that flush, another one has to do")
+        System.failFlushes(with: nil)
+        expect("done", await host.set("a", "4"), "afterwards")
     },
     "a file has room for ten mebibytes": { directory in
         let host = Host(directory)
@@ -139,7 +160,7 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         expect("done", await closed.set("a", "1"), "before, in another process")
         let reopened = Host(disk.appending(path: "closed"))
         let fresh = Host(disk.appending(path: "fresh"))
-        try fill(disk)
+        try await fill(disk)
         for (name, host) in ["used": used, "closed": reopened, "fresh": fresh] {
             expect("StorageFull", await host.set("a", String(repeating: "2", count: 200_000)), "\(name): a change")
             expect("StorageFull", await host.delete("a"), "\(name): a deletion")
@@ -205,6 +226,16 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         try await missing.storage.eraseApp(anna.miniAppId)
         expect([], missing.files, "without a directory there is nothing to erase")
     },
+    "an erasing succeeds where no file could be made": { directory in
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let host = Host(directory.appending(path: "values"))
+        chmod(directory.path, 0o500)
+        expect("NSError", await host.set("a", "1"), "a change without a place for it")
+        chmod(directory.path, 0o700)
+        try await host.storage.eraseApp(anna.miniAppId)
+        try await host.storage.eraseAccount(anna.account)
+        expect("done", await host.set("a", "2"), "a change afterwards")
+    },
     "an erasing does not wait for what is piled up": { directory in
         let host = Host(directory)
         let changes = (0..<5000).map { host.storage.set(anna, key: StorageKey("\($0)"), value: "1") }
@@ -217,6 +248,15 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         expect("done", await host.set("next", "2"), "the next change")
         expect([], host.told.withLock { $0 }, "that is no failure")
     },
+    "a new directory needs only the one above it": { directory in
+        // On a device nobody may read what is above the container of an app.
+        let base = directory.appending(path: "above/base")
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        chmod(directory.appending(path: "above").path, 0o100)
+        defer { chmod(directory.appending(path: "above").path, 0o700) }
+        expect("done", await Host(base.appending(path: "values")).set("a", "1"), "a change")
+        expect("1", await Host(base.appending(path: "values")).get("a"), "the next process")
+    },
     "a directory that cannot be read is not an empty one": { directory in
         let host = Host(directory)
         _ = await host.set("a", "1")
@@ -228,30 +268,36 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
     },
 ]
 
-/// Until not even one octet has room.
-private func fill(_ disk: URL) throws {
+/// Until not even one octet has room, or only `rest`.
+private func fill(_ disk: URL, but rest: Int = 0) async throws {
+    let place = disk.appending(path: "rest")
+    if rest > 0 { try Data(repeating: 7, count: rest).write(to: place) }
     let descriptor = open(disk.appending(path: "fill").path, O_CREAT | O_WRONLY, 0o600)
     guard descriptor >= 0 else { throw POSIXError.last }
     defer { close(descriptor) }
-    var length = 1 << 20
-    while length > 0 {
-        let written = [UInt8](repeating: 7, count: length).withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
-        if written < length { length /= 4 }
+    var isFull = false
+    while !isFull {
+        isFull = true
+        var length = 1 << 20
+        while length > 0 {
+            let written = [UInt8](repeating: 7, count: length).withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
+            if written > 0 { isFull = false }
+            if written < length { length /= 4 }
+        }
+        guard fsync(descriptor) == 0 || errno == ENOSPC else { throw POSIXError.last }
+        // The file system takes its time to give back what an earlier case has deleted.
+        try await Task.sleep(for: .milliseconds(200))
     }
-    guard fsync(descriptor) == 0 else { throw POSIXError.last }
-}
-
-private enum Spy {
-    typealias Count = @convention(c) () -> Int32
-
-    /// How often the program has asked for a flush of a log to the medium. Nil without the interposer.
-    static let count = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "flushed_logs").map { unsafeBitCast($0, to: Count.self) }
+    guard rest > 0 else { return }
+    try FileManager.default.removeItem(at: place)
+    try await Task.sleep(for: .milliseconds(200))
 }
 
 @MainActor
 @main
 enum CheckStorage {
     static func main() async throws {
+        setlinebuf(stdout)
         for (number, (name, run)) in cases.enumerated() {
             let directory = URL(filePath: CommandLine.arguments[1]).appending(path: "\(number)/values")
             let before = failures.count
