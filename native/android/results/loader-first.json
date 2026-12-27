@@ -1144,6 +1144,2520 @@
       }
     }
   },
+  "accountModel": {
+    "first": {
+      "log": [
+        "NEW new unknown",
+        "pages gone new",
+        "create new",
+        "empty new",
+        "UNCONFIRMED new anna"
+      ],
+      "result": null,
+      "afterwards": [
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "start",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "start",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW new unknown",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW new unknown",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "pages gone new",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "pages gone new",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "create new",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "create new",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "empty new",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "empty new",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "UNCONFIRMED new anna",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "UNCONFIRMED new anna",
+          "forgotten": true
+        }
+      ],
+      "failures": [
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "NEW new unknown",
+          "result": "NOT_RECORDED"
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "create new",
+          "result": "STORE_UNAVAILABLE"
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "empty new",
+          "result": "STORE_UNAVAILABLE"
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "UNCONFIRMED new anna",
+          "result": "NOT_RECORDED"
+        }
+      ],
+      "blocked": {
+        "result": "STORE_UNAVAILABLE",
+        "still": {
+          "com.example.model.new anna": {
+            "refused": "STORE_UNAVAILABLE"
+          },
+          "com.example.model.new ben": {
+            "refused": "STORE_UNAVAILABLE"
+          }
+        },
+        "later": {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          }
+        }
+      }
+    },
+    "change": {
+      "log": ["NEW a anna", "pages gone a", "empty a", "UNCONFIRMED a ben", "CONFIRMED a ben"],
+      "result": null,
+      "afterwards": [
+        {
+          "com.example.model.a anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "start",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "start",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "NEW a anna",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "NEW a anna",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "pages gone a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "pages gone a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "empty a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "empty a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "UNCONFIRMED a ben",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "UNCONFIRMED a ben",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "CONFIRMED a ben",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "CONFIRMED a ben",
+          "forgotten": true
+        }
+      ],
+      "failures": [
+        {
+          "com.example.model.a anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "step": "NEW a anna",
+          "result": "NOT_RECORDED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "step": "empty a",
+          "result": "STORE_UNAVAILABLE"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "step": "UNCONFIRMED a ben",
+          "result": "NOT_RECORDED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "step": "CONFIRMED a ben",
+          "result": "NOT_RECORDED"
+        }
+      ],
+      "blocked": {
+        "result": "STORE_UNAVAILABLE",
+        "still": {
+          "com.example.model.a anna": {
+            "refused": "STORE_UNAVAILABLE"
+          },
+          "com.example.model.a ben": {
+            "refused": "STORE_UNAVAILABLE"
+          }
+        },
+        "later": {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          }
+        }
+      }
+    },
+    "unknown": {
+      "log": ["NEW a unknown", "pages gone a", "empty a", "UNCONFIRMED a anna", "CONFIRMED a anna"],
+      "result": null,
+      "afterwards": [
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "start",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "start",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "NEW a unknown",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "NEW a unknown",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "pages gone a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "pages gone a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "empty a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "empty a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "UNCONFIRMED a anna",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "UNCONFIRMED a anna",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "CONFIRMED a anna",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "after": "CONFIRMED a anna",
+          "forgotten": true
+        }
+      ],
+      "failures": [
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "step": "NEW a unknown",
+          "result": "NOT_RECORDED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "step": "empty a",
+          "result": "STORE_UNAVAILABLE"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "step": "UNCONFIRMED a anna",
+          "result": "NOT_RECORDED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "step": "CONFIRMED a anna",
+          "result": "NOT_RECORDED"
+        }
+      ],
+      "blocked": {
+        "result": "STORE_UNAVAILABLE",
+        "still": {
+          "com.example.model.a anna": {
+            "refused": "STORE_UNAVAILABLE"
+          },
+          "com.example.model.a ben": {
+            "refused": "STORE_UNAVAILABLE"
+          }
+        },
+        "later": {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          }
+        }
+      }
+    },
+    "app": {
+      "log": [
+        "begin a",
+        "retire a DATA_ERASED",
+        "values",
+        "pages gone a",
+        "empty a",
+        "NEW a nobody",
+        "end a"
+      ],
+      "result": null,
+      "afterwards": [
+        {
+          "com.example.model.a anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "start",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "start",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "begin a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "begin a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire a DATA_ERASED",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire a DATA_ERASED",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "values",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "values",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "pages gone a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "pages gone a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "empty a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "empty a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW a nobody",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW a nobody",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "end a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "end a",
+          "forgotten": true
+        }
+      ],
+      "failures": [
+        {
+          "com.example.model.a anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "begin a",
+          "result": "NOT_RECORDED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "values",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "empty a",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "NEW a nobody",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "end a",
+          "result": "ERASING_UNFINISHED"
+        }
+      ],
+      "blocked": {
+        "result": "ERASING_UNFINISHED",
+        "still": {
+          "com.example.model.a anna": {
+            "refused": "ERASING_UNFINISHED"
+          },
+          "com.example.model.a ben": {
+            "refused": "ERASING_UNFINISHED"
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          }
+        },
+        "later": {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          }
+        }
+      }
+    },
+    "account": {
+      "log": [
+        "begin anna",
+        "retire a DATA_ERASED",
+        "retire b DATA_ERASED",
+        "retire all of anna DATA_ERASED",
+        "values",
+        "pages gone a",
+        "empty a",
+        "pages gone b",
+        "empty b",
+        "NEW a nobody",
+        "NEW b nobody",
+        "end anna"
+      ],
+      "result": null,
+      "afterwards": [
+        {
+          "com.example.model.a anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "start",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "start",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "begin anna",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "begin anna",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire a DATA_ERASED",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire a DATA_ERASED",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire b DATA_ERASED",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire b DATA_ERASED",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire all of anna DATA_ERASED",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire all of anna DATA_ERASED",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "values",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "values",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "pages gone a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "pages gone a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "empty a",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "empty a",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "pages gone b",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "pages gone b",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "empty b",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "empty b",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW a nobody",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW a nobody",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW b nobody",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW b nobody",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "end anna",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "end anna",
+          "forgotten": true
+        }
+      ],
+      "failures": [
+        {
+          "com.example.model.a anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": "anna",
+            "session": "anna",
+            "values": "anna"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "begin anna",
+          "result": "NOT_RECORDED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "values",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "empty a",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "empty b",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "NEW a nobody",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "NEW b nobody",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "end anna",
+          "result": "ERASING_UNFINISHED"
+        }
+      ],
+      "blocked": {
+        "result": "ERASING_UNFINISHED",
+        "still": {
+          "com.example.model.a anna": {
+            "refused": "ERASING_UNFINISHED"
+          },
+          "com.example.model.a ben": {
+            "refused": "ERASING_UNFINISHED"
+          },
+          "com.example.model.b anna": {
+            "refused": "ERASING_UNFINISHED"
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          }
+        },
+        "later": {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          }
+        }
+      }
+    },
+    "unregistered": {
+      "log": ["begin new", "retire new DATA_ERASED", "values", "end new"],
+      "result": null,
+      "afterwards": [
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "start",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "start",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "begin new",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "begin new",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire new DATA_ERASED",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "retire new DATA_ERASED",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "values",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "values",
+          "forgotten": true
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "end new",
+          "forgotten": false
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "end new",
+          "forgotten": true
+        }
+      ],
+      "failures": [
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "begin new",
+          "result": "NOT_RECORDED"
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "values",
+          "result": "ERASING_UNFINISHED"
+        },
+        {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "step": "end new",
+          "result": "ERASING_UNFINISHED"
+        }
+      ],
+      "blocked": {
+        "result": "ERASING_UNFINISHED",
+        "still": {
+          "com.example.model.new anna": {
+            "refused": "ERASING_UNFINISHED"
+          },
+          "com.example.model.new ben": {
+            "refused": "ERASING_UNFINISHED"
+          }
+        },
+        "later": {
+          "com.example.model.new anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.new ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          }
+        }
+      }
+    },
+    "together": {
+      "opened while erased": [
+        "begin a",
+        "retire a DATA_ERASED",
+        "values",
+        "CONFIRMED other ben",
+        "other app: done",
+        "pages gone a",
+        "empty a",
+        "NEW a nobody",
+        "end a",
+        "erase: done",
+        "NEW a nobody",
+        "pages gone a",
+        "empty a",
+        "UNCONFIRMED a anna",
+        "CONFIRMED a anna",
+        "open: done"
+      ],
+      "erased while prepared": [
+        "NEW a anna",
+        "begin a",
+        "open: DATA_ERASED",
+        "retire a DATA_ERASED",
+        "values",
+        "pages gone a",
+        "empty a",
+        "NEW a nobody",
+        "end a",
+        "erase: done"
+      ],
+      "two at once": [
+        "begin a",
+        "retire a DATA_ERASED",
+        "values",
+        "begin anna",
+        "retire a DATA_ERASED",
+        "retire b DATA_ERASED",
+        "retire all of anna DATA_ERASED",
+        "values",
+        "retire a DATA_ERASED",
+        "pages gone a",
+        "pages gone b",
+        "empty a",
+        "NEW a nobody",
+        "end a",
+        "app: done",
+        "app again: done",
+        "empty b",
+        "NEW b nobody",
+        "end anna",
+        "account: done"
+      ],
+      "one app takes long": [
+        "begin anna",
+        "retire a DATA_ERASED",
+        "retire b DATA_ERASED",
+        "retire all of anna DATA_ERASED",
+        "values",
+        "pages gone a",
+        "pages gone b",
+        "empty b",
+        "NEW b nobody",
+        "NEW b nobody",
+        "pages gone b",
+        "empty b",
+        "UNCONFIRMED b ben",
+        "CONFIRMED b ben",
+        "open: done",
+        "bind anna: ERASING_UNFINISHED",
+        "empty a",
+        "NEW a nobody",
+        "end anna",
+        "account: done"
+      ],
+      "another account": [
+        "NEW a anna",
+        "pages gone a",
+        "given up: STORE_UNAVAILABLE",
+        "empty a",
+        "UNCONFIRMED a ben",
+        "NEW a ben",
+        "pages gone a",
+        "empty a",
+        "UNCONFIRMED a anna",
+        "CONFIRMED a anna",
+        "open: done"
+      ],
+      "late": [
+        "begin a",
+        "retire a DATA_ERASED",
+        "values",
+        "pages gone a",
+        "erase: ERASING_UNFINISHED",
+        "bind: ERASING_UNFINISHED",
+        "empty a",
+        "NEW a nobody",
+        "end a",
+        "bind: STORE_NOT_PREPARED"
+      ]
+    },
+    "concerned": {
+      "com.example.model.a anna": "ERASING_UNFINISHED",
+      "com.example.model.a ben": "ERASING_UNFINISHED",
+      "com.example.model.b anna": "ERASING_UNFINISHED",
+      "com.example.model.b ben": "ERASING_UNFINISHED",
+      "com.example.model.other anna": "ERASING_UNFINISHED",
+      "com.example.model.other ben": "BOUND",
+      "com.example.model.new anna": "ERASING_UNFINISHED",
+      "com.example.model.new ben": "STORE_NOT_PREPARED"
+    }
+  },
   "registry": {
     "orphanProfile": {
       "outcome": "UNVERIFIED_STORE",
@@ -1235,9 +3749,36 @@
       "CONFIRMED": false,
       "second": false
     },
-    "noStage": "StoredBinding(id=com.example.records.second, origin=o, profileName=p, eligibility=e, stage=CONFIRMED)",
-    "strangeStage": "StoredBinding(id=com.example.records.second, origin=o, profileName=p, eligibility=e, stage=CONFIRMED)",
-    "unreadable": "StoredBinding(id=com.example.records.second, origin=, profileName=, eligibility=, stage=CONFIRMED)"
+    "erasings": [
+      {
+        "erasings": [false, false],
+        "all": 0
+      },
+      false,
+      {
+        "erasings": [false, false],
+        "all": 0
+      },
+      true,
+      {
+        "erasings": [true, true],
+        "all": 2
+      },
+      false,
+      {
+        "erasings": [true, true],
+        "all": 2
+      },
+      true,
+      {
+        "erasings": [false, true],
+        "all": 1
+      }
+    ],
+    "bindings": ["com.example.records.first", "com.example.records.third"],
+    "noStage": "StoredBinding(id=com.example.records.second, origin=o, profileName=p, eligibility=e, stage=CONFIRMED, account=null)",
+    "strangeStage": "StoredBinding(id=com.example.records.second, origin=o, profileName=p, eligibility=e, stage=CONFIRMED, account=null)",
+    "unreadable": "StoredBinding(id=com.example.records.second, origin=, profileName=, eligibility=, stage=CONFIRMED, account=null)"
   },
   "refusals": {
     "invalidId": {
@@ -2308,7 +4849,7 @@
           "mainFrame": false
         },
         {
-          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/7579eda1-00ad-4c6f-af07-cb4e45c151cf",
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/f91d71f8-5e80-4113-96ea-78bdbd9b95f3",
           "code": -1,
           "description": "net::ERR_BLOCKED_BY_CSP",
           "mainFrame": false
@@ -2465,10 +5006,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "6df23d6c-615e-447b-ba19-d803fdcc43f1",
+          "marker": "4f762f7f-95c1-466c-a318-f3bff98d9adf",
           "fresh": true,
           "cookie": "",
-          "token": "e41776e6-f39d-42f2-82e9-bfedb02e5118"
+          "token": "d29bca92-481f-4dc1-9894-6de831524017"
         },
         "requests": [
           {
@@ -2500,10 +5041,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "6df23d6c-615e-447b-ba19-d803fdcc43f1",
+          "marker": "4f762f7f-95c1-466c-a318-f3bff98d9adf",
           "fresh": false,
           "cookie": "",
-          "token": "fbd3161c-863a-44e0-9827-65a07a095f42"
+          "token": "e5f97b85-7d12-43d4-b21a-fe3b91da34eb"
         },
         "requests": [
           {
@@ -2534,10 +5075,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "b4caf197-fb50-4a95-a4d0-913a46ff4cc9",
+          "marker": "86b3211e-d990-4b7f-ba02-883dd50bad4e",
           "fresh": true,
           "cookie": "",
-          "token": "79eefacd-7568-4ccc-97ed-cc1b9f1b68ae"
+          "token": "320e2333-8c47-4f37-945d-2b0d62f350d8"
         },
         "requests": [
           {
@@ -2611,12 +5152,12 @@
       },
       "continuity": {
         "before": {
-          "token": "79eefacd-7568-4ccc-97ed-cc1b9f1b68ae",
+          "token": "320e2333-8c47-4f37-945d-2b0d62f350d8",
           "count": 2,
           "cookie": ""
         },
         "after": {
-          "token": "79eefacd-7568-4ccc-97ed-cc1b9f1b68ae",
+          "token": "320e2333-8c47-4f37-945d-2b0d62f350d8",
           "count": 43,
           "cookie": ""
         }
@@ -2626,16 +5167,16 @@
           "portal": "A1",
           "refusal": "COOKIES_PRESENT",
           "active": {
-            "A2": false,
-            "A1": false
+            "A1": false,
+            "A2": false
           },
           "attached": {
-            "A2": true,
-            "A1": true
+            "A1": true,
+            "A2": true
           },
           "destroyed": {
-            "A2": false,
-            "A1": false
+            "A1": false,
+            "A2": false
           }
         }
       ],
@@ -2644,22 +5185,22 @@
           "portal": "A2",
           "refusal": "COOKIES_PRESENT",
           "active": {
-            "A2": false,
-            "A1": false
+            "A1": false,
+            "A2": false
           },
           "attached": {
-            "A2": true,
-            "A1": false
+            "A1": false,
+            "A2": true
           },
           "destroyed": {
-            "A2": false,
-            "A1": true
+            "A1": true,
+            "A2": false
           }
         }
       ],
       "thirdRetirements": [],
       "read": {
-        "marker": "6df23d6c-615e-447b-ba19-d803fdcc43f1",
+        "marker": "4f762f7f-95c1-466c-a318-f3bff98d9adf",
         "cookie": ""
       },
       "cookie": "t38-breach=1",
@@ -2686,10 +5227,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "b4caf197-fb50-4a95-a4d0-913a46ff4cc9",
+          "marker": "86b3211e-d990-4b7f-ba02-883dd50bad4e",
           "fresh": false,
           "cookie": "",
-          "token": "ad838f03-d09a-4268-8f0d-4b287392236d"
+          "token": "5dab41cb-27fa-4fea-b701-035349f186f1"
         },
         "requests": [
           {
@@ -2722,10 +5263,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "28f27299-39f0-4658-bf99-f4372feb36df",
+          "marker": "37cdfd94-5836-4d41-a7e5-c98dc5fbdd37",
           "fresh": true,
           "cookie": "",
-          "token": "37608280-c23e-46b5-a3b4-7d903d9788cd"
+          "token": "c45050b8-940d-4b14-b656-b6cbfe1182b3"
         },
         "requests": [
           {
@@ -2770,10 +5311,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "28f27299-39f0-4658-bf99-f4372feb36df",
+          "marker": "37cdfd94-5836-4d41-a7e5-c98dc5fbdd37",
           "fresh": false,
           "cookie": "",
-          "token": "4d0666b0-b803-4d07-ab3c-7500ef389195"
+          "token": "2f480ab6-6ebe-4504-928a-43ff2c0f9e1d"
         },
         "requests": [
           {
@@ -2828,10 +5369,10 @@
           ],
           "page": {
             "origin": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid",
-            "marker": "1f0d3961-e05c-4e73-a12a-57bbf34ab34b",
+            "marker": "102a9b4b-4294-4267-97fd-acb241fac014",
             "fresh": true,
             "cookie": "",
-            "token": "f627f153-4d08-4d4f-860b-4a3ca8a433c2"
+            "token": "c9c27762-b4a5-48af-ac6f-65f46483595e"
           },
           "requests": [
             {
@@ -2877,7 +5418,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "1f0d3961-e05c-4e73-a12a-57bbf34ab34b",
+          "marker": "102a9b4b-4294-4267-97fd-acb241fac014",
           "cookie": ""
         },
         "cookie": "t38-hidden=1"
@@ -2895,10 +5436,10 @@
           ],
           "page": {
             "origin": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid",
-            "marker": "9efff3c3-01a9-499f-8666-d51824e6f418",
+            "marker": "36eaf983-a2e5-4551-adb9-ac2b4a2d814e",
             "fresh": true,
             "cookie": "",
-            "token": "8563b441-f599-40fb-a954-921687569fd3"
+            "token": "299b2d2c-3a28-47c5-8f05-69ffbb1e96e6"
           },
           "requests": [
             {
@@ -2944,7 +5485,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "9efff3c3-01a9-499f-8666-d51824e6f418",
+          "marker": "36eaf983-a2e5-4551-adb9-ac2b4a2d814e",
           "cookie": ""
         },
         "cookie": "t38-foreign=1"
@@ -2963,10 +5504,10 @@
         ],
         "page": {
           "origin": "https://mp-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la.invalid",
-          "marker": "e86012b7-f085-46dd-b820-5603485f4cae",
+          "marker": "0b724a17-b4de-4a90-8bac-e5a5ee2d1026",
           "fresh": true,
           "cookie": "",
-          "token": "2f4e5672-1970-40d6-8ed8-622b75ba2aff"
+          "token": "ee1d8149-2cb8-4202-9cc4-e8bb01809b18"
         },
         "requests": [
           {
@@ -3004,12 +5545,12 @@
         "requests": []
       },
       "read": {
-        "marker": "e86012b7-f085-46dd-b820-5603485f4cae",
+        "marker": "0b724a17-b4de-4a90-8bac-e5a5ee2d1026",
         "cookie": ""
       },
       "present": true,
       "info": [
-        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 27 Dec 2026 11:15:48 GMT; secure; httponly; partitioned; samesite=none"
+        "t38-partitioned=1; domain=localhost; path=/; expires=Mon, 28 Dec 2026 03:58:19 GMT; secure; httponly; partitioned; samesite=none"
       ]
     },
     "simulated": {
@@ -4248,33 +6789,33 @@
     "race": {
       "1": {
         "file": 200,
-        "fileMs": 206,
+        "fileMs": 208,
         "images": [
           {
             "event": "load",
-            "ms": 3020
+            "ms": 3011
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 2417,
+        "fileMs": 2416,
         "images": [
           {
             "event": "load",
-            "ms": 3009
+            "ms": 3021
           },
           {
             "event": "load",
-            "ms": 3027
+            "ms": 3063
           },
           {
             "event": "load",
-            "ms": 3069
+            "ms": 3063
           },
           {
             "event": "load",
-            "ms": 3069
+            "ms": 3022
           },
           {
             "event": "load",
@@ -4282,7 +6823,11 @@
           },
           {
             "event": "load",
-            "ms": 3025
+            "ms": 3022
+          },
+          {
+            "event": "load",
+            "ms": 4235
           },
           {
             "event": "load",
@@ -4290,11 +6835,7 @@
           },
           {
             "event": "load",
-            "ms": 4285
-          },
-          {
-            "event": "load",
-            "ms": 4242
+            "ms": 4284
           },
           {
             "event": "load",
@@ -4302,11 +6843,11 @@
           },
           {
             "event": "load",
-            "ms": 4285
+            "ms": 4235
           },
           {
             "event": "load",
-            "ms": 4285
+            "ms": 4243
           }
         ]
       }
@@ -4314,65 +6855,65 @@
     "deferredRace": {
       "1": {
         "file": 200,
-        "fileMs": 205,
+        "fileMs": 207,
         "images": [
           {
             "event": "load",
-            "ms": 3025
+            "ms": 3012
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 6024,
+        "fileMs": 6037,
         "images": [
           {
             "event": "load",
-            "ms": 6070
+            "ms": 6034
           },
           {
             "event": "load",
-            "ms": 6117
+            "ms": 6035
           },
           {
             "event": "load",
-            "ms": 6021
+            "ms": 6034
           },
           {
             "event": "load",
-            "ms": 6021
+            "ms": 3078
           },
           {
             "event": "load",
-            "ms": 6021
+            "ms": 3078
           },
           {
             "event": "load",
-            "ms": 6021
+            "ms": 3078
           },
           {
             "event": "load",
-            "ms": 6021
+            "ms": 3078
           },
           {
             "event": "load",
-            "ms": 6021
+            "ms": 6083
           },
           {
             "event": "load",
-            "ms": 6021
+            "ms": 6079
           },
           {
             "event": "load",
-            "ms": 6117
+            "ms": 6079
           },
           {
             "event": "load",
-            "ms": 6117
+            "ms": 6080
           },
           {
             "event": "load",
-            "ms": 6117
+            "ms": 6126
           }
         ]
       }
@@ -4380,56 +6921,56 @@
     "raceAcross": {
       "b": {
         "file": 200,
-        "fileMs": 2630,
+        "fileMs": 2663,
         "images": []
       },
       "a": {
         "file": 200,
-        "fileMs": 2634,
+        "fileMs": 2667,
         "images": [
           {
             "event": "load",
-            "ms": 3022
+            "ms": 3020
           },
           {
             "event": "load",
-            "ms": 3022
+            "ms": 3021
           },
           {
             "event": "load",
-            "ms": 3022
+            "ms": 3021
           },
           {
             "event": "load",
-            "ms": 3065
+            "ms": 3021
           },
           {
             "event": "load",
-            "ms": 3022
+            "ms": 3020
           },
           {
             "event": "load",
-            "ms": 3022
+            "ms": 3064
           },
           {
             "event": "load",
-            "ms": 4445
+            "ms": 4509
           },
           {
             "event": "load",
-            "ms": 4496
+            "ms": 4509
           },
           {
             "event": "load",
-            "ms": 4496
+            "ms": 4470
           },
           {
             "event": "load",
-            "ms": 4453
+            "ms": 4480
           },
           {
             "event": "load",
-            "ms": 4444
+            "ms": 4487
           },
           {
             "event": "load",
@@ -4482,7 +7023,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 10018
+        "ms": 10026
       },
       "drip": {
         "status": 200,
@@ -4494,7 +7035,7 @@
         "failure": null,
         "broken": "NETWORK",
         "breaksAgain": true,
-        "ms": 30002
+        "ms": 30001
       },
       "crawl": {
         "status": 502,
@@ -4506,7 +7047,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 30001
+        "ms": 30003
       }
     },
     "calls": {
@@ -4520,10 +7061,10 @@
       "b": false
     },
     "origins": {
-      "main": "https://localhost:54928",
-      "alias": "https://127.0.0.1:54928",
-      "port": "https://localhost:54929",
-      "plain": "http://localhost:54930"
+      "main": "https://localhost:61687",
+      "alias": "https://127.0.0.1:61687",
+      "port": "https://localhost:61688",
+      "plain": "http://localhost:61689"
     }
   },
   "complete": true,
@@ -4712,10 +7253,10 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held",
-        "query": "stage=limits&case=held",
+        "path": "/drip",
+        "query": "stage=limits&case=drip",
         "stage": "limits",
-        "case": "held",
+        "case": "drip",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -4727,7 +7268,26 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 10002
+        "heldMs": 29988
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/direct",
+        "query": "stage=direct&case=direct",
+        "stage": "direct",
+        "case": "direct",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
       },
       {
         "listener": "main",
@@ -4752,10 +7312,10 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/drip",
-        "query": "stage=limits&case=drip",
+        "path": "/held",
+        "query": "stage=limits&case=held",
         "stage": "limits",
-        "case": "drip",
+        "case": "held",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -4767,26 +7327,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 29990
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/static/direct",
-        "query": "stage=direct&case=direct",
-        "stage": "direct",
-        "case": "direct",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
+        "heldMs": 10003
       },
       {
         "listener": "main",
@@ -7072,124 +9613,124 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/slow",
+        "query": "stage=race&case=slow",
+        "stage": "race",
+        "case": "slow",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
         "path": "/hop/crawl",
         "query": "stage=limits&case=crawl",
         "stage": "limits",
         "case": "crawl",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/slow",
-        "query": "stage=race&case=slow",
-        "stage": "race",
-        "case": "slow",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -7714,7 +10255,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2005
+        "heldMs": 2001
       },
       {
         "listener": "main",
@@ -7735,7 +10276,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2003
+        "heldMs": 2002
       },
       {
         "listener": "main",
@@ -7777,7 +10318,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1997
+        "heldMs": 1998
       }
     ],
     "connections": {
@@ -7787,10 +10328,10 @@
     },
     "socks": ["host:secret"]
   },
-  "installedApkSha256": "2bf5054bc13b3e02bc3ae6d2bbf52641ab6692ef6631b95f2ac46e209c05fecd",
+  "installedApkSha256": "809ace8dcb5cc4a2298cd2696d1a97a34f2fcbf00db736a753cf1f2f259db29b",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "2bf5054bc13b3e02bc3ae6d2bbf52641ab6692ef6631b95f2ac46e209c05fecd",
+    "apkSha256": "809ace8dcb5cc4a2298cd2696d1a97a34f2fcbf00db736a753cf1f2f259db29b",
     "fixtureCaSha256": "5e0b66f2d34ac1f24920c0c7bf568245a33e46cd8ddd76665d1ee8a73584c90c",
     "packaged": {
       "assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
@@ -7934,39 +10475,41 @@
       "loader-app/src/main/assets/t38-android-images.json": "ac76d950f9dc929a3838c6fc0b3d5f4e6345c424dddc178c15d3c389d5ebce82",
       "loader-app/src/main/assets/t38-images.json": "2d0ef86c6cbd550402fdaedb0f48399d005084078ebd4ab53bf51e746e8f6fd2",
       "loader-app/src/main/assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/Admission.kt": "05bb8646a98f78b23a33ac98487ffddc8a7954468e0a84526197b2563a16b11c",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/AccountModel.kt": "61804ce8b1f7690126edc08e12b9142de2ad9897bab21c050ca534259231b2b5",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Admission.kt": "8a942cd592f903dadc7c90ded3c9e343dbe3c728a1554153fadc14b00827339d",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/HostViews.kt": "b51beac6f4009020b3913d437479a5d63ae1a49461f0ce7dc368eb0e5bfc7ddc",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/Images.kt": "cc71308151c169278d5b559592538502fe4c842cbd5a822430389795506b645c",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "bd61a0eb9129f14fa42517195871870ea792e9fda5d796cb206a96ae33067371",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/Images.kt": "8ea9f03c638423ee1295779d0f8b6b687b4e208b33391dce1e5ec842d5e68510",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/LoaderActivity.kt": "b9a0ab4bc1658a67dd92c03868a58b32f433fb51291d634b079382b073c7c361",
       "loader-app/src/main/kotlin/org/moonpool/android/loader/Recording.kt": "1856999d2dfdefa62eb25e3e4917fa137abe1eae2692d5dca23b4663e5aabbab",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/RegistryModel.kt": "29cb40ef2d304a833133b5450d136d106a8d7b62c59ef7b8b30c631a8f6de861",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/ScenarioActivity.kt": "86416680f428968bdd277aa8d57faa4c63fd0f7bf924feb418cf53b106190f49",
-      "loader-app/src/main/kotlin/org/moonpool/android/loader/StoreActivity.kt": "b13b8b707a866590362ef446764d607d38d1897ed9c754b09ca229cdc6153452",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/RegistryModel.kt": "20aee7100d5b39a3467ef019e4b60e166e23e3ecff6635ebc120b36467b6abd7",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/ScenarioActivity.kt": "b4c2b1441063cd2ef7d12b47c153b2b69e57974235cb5a4964b6c295e528f794",
+      "loader-app/src/main/kotlin/org/moonpool/android/loader/StoreActivity.kt": "a28ee485d0ea5b25702b7df911354d7179a9603f385b6d52cc90dfe4788ce1b5",
       "loader-app/src/main/res/xml/network_security_config.xml": "3a844064dc967cb1db68dc9e5ac457a765fd43c65e30e3acc989cd8400a108ec",
       "native-http/build.gradle.kts": "411ab638f39d41f655a9bad2a36340035c746443b978ba9edfad6a0abc9f103f",
       "native-http/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "31579bc9d3cb639a251d0d423c6825c5692f2fdf0e0eb48630cd34735176a21f",
-      "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "38613ac5638ac392679a727ec3d6cee7203c566fbf7a480ebd5f4a746e86b00a",
-      "native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "f81bb49aa2a3b7109326489398c574928daeba5b6c71c58a22758350469798c1",
-      "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "cdf4b3abd2f4f3df0af285c5c47da18222bcda7414bace00d8327716d7ce0331",
-      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "e6cc720088e03fcec1d848224de861d1a8be0c2fecddf9de2d00a3629cb9431a",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "26d9cc344a34c6b00e23b9940bb8754c2666fa6d248fe9716a691eeb8a8950a6",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "8adaf21fe441369c040ac475306439b8815e48d438b17dcdae67b6142dda56cd",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "84cced079b4b6965ae08eb4e7dcaaa7a4679de182dc77f72610597d803a2f6d9",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "fa2d4d433f286e9eda7645b333d3e052eb9caa979c6ebcfbf1d9b463623684ba",
       "native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "39b8f4004b172cd5c109ff43750fde2bb20c74a376c5746ecec4a772256dd964",
       "native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "49c450062fc60f923bd9fe9208b0d8daf8970560a10536d4ab82918068633338",
-      "portal-web/build.gradle.kts": "0def890f3b05efc6588e94fcacdf0973648908d499e86c1b6041f26996110fcc",
+      "native-http/src/main/kotlin/org/moonpool/android/http/SessionFile.kt": "1b471ce7835d93e007cb5360ab338d879e32527de6da94659563e58ed52028f5",
+      "portal-web/build.gradle.kts": "c172b3ee84155725eb557b7655f1a91f516c924db9ab5592193d8a14b907b0ad",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "89c0b6e32379f76653c6e709b9aeb0018e1399960813b223289ddab4005e7f54",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "e2c1126805913183b600c7a2fa2f68f421da8a8e989a34a9b3fc95a0cefb50f4",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "63c1bbc2786af60f1562a57be9d690afe654d7c64199e59e021ffb86dd5d617c",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "15119e3029e6229b545f2203ddd7bc860f338efaf320ffae240354510cbfc5e2",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "7063d4024c1030680feb71b9433754caf599088cacb23d92216c9217e954aaf6",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "a73f367df96e20786bc27fcbb5d7de19e6eab8005acf2e618690ec19fb46a6c4",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "48a91cac0db4445f41648555140034ab10c67b226c0a337fba15deeb14e4799e",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "6bb52a2af32001a00d980c751e2f1688303dcc5f57424164676ff5b592668afa",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "54b399eaebf4d6cac42e95e8d3b36feecc87daf30314b2f0b11fcc916c44827b",
       "run_t38.py": "81bcfd3aef040258a892deeb1f6d402aedadb67f12a6132611851c320fb920eb",
       "run_t38_stores.py": "f76e5de34ca2994e8b8674c4ef7de6cbd33bf02673932766af2cf72e8727ec2f",
       "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",
       "t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
-      "verify_t38.py": "46fd75306794220002fc329b1269b3a1690373a51dde7fc4006e298deb43e812"
+      "verify_t38.py": "b229b32a5279ba9241d2a12f841775e5d05783a149d42bf71d05e84e7a6e97b2"
     }
   }
 }

@@ -1,0 +1,2917 @@
+{
+  "run": "repeat",
+  "device": {
+    "release": "17",
+    "sdk": 37,
+    "model": "sdk_gphone16k_arm64",
+    "webView": "145.0.7632.218"
+  },
+  "features": {
+    "WEB_MESSAGE_LISTENER": true,
+    "DOCUMENT_START_SCRIPT": true,
+    "MULTI_PROFILE": true,
+    "CREATE_WEB_MESSAGE_CHANNEL": true,
+    "WEB_MESSAGE_ARRAY_BUFFER": true
+  },
+  "complete": true,
+  "processes": [
+    {
+      "process": "store",
+      "run": "repeat",
+      "device": {
+        "release": "17",
+        "sdk": 37,
+        "model": "sdk_gphone16k_arm64",
+        "webView": "145.0.7632.218"
+      },
+      "features": {
+        "WEB_MESSAGE_LISTENER": true,
+        "DOCUMENT_START_SCRIPT": true,
+        "MULTI_PROFILE": true,
+        "CREATE_WEB_MESSAGE_CHANNEL": true,
+        "WEB_MESSAGE_ARRAY_BUFFER": true
+      },
+      "values": {
+        "read": {
+          "value": [
+            "e4f60d0aa6d7f3d3b6a6494b1c861b99f649c6f9ec51abaf201b20f297327c95",
+            "176e565940546fe7fa78ddbb142632169f22d447c6277521d43ac70320c3fb40",
+            "9c105a750cd76609b4b27cbdc530b49603f7253a176f15289119178390af0542",
+            "3989cb8a0a610e3f2903964ebfee6f6dea1ea35703a1cb1346053203efe781fb",
+            "6e586cbee3390ce73582f487f39ed8139079194c26c5fed5f748ec2adf236c4d",
+            "5ee9173b1b564e61afd2359a897c180b5ea83875a91a28537df4202aad4b3aa7",
+            "bbaa971bc41901db6f76aea6ec5f59b97567aa1fcae8b7abc2533f1375bc61be",
+            "f9d2f456b5f8a9d669465dc570a0a96cb00b6051e496847a23e6623a6d9a225b",
+            "0e20d4587364998100ce179d2ad177e1a1f1a9506f3dbc7fe20fe8e9569cae27",
+            "db4b8cdff2f21c10c66c5400686e7c2b27464f63bda2800f7a7cf4b6875b3bb5",
+            "8e66a5d03e2fb1eef1717ae9e9fa1c806e13393c65b38f74f2d267e9ef7a3aeb",
+            "bf643c18c35ce30b92b3d1fabc8daed86f28a22e535607c2d66a8ee4194b881b",
+            "e819c6e45b0b4cdd5b9392e0243d6f4fde0b9277ed640158944d6b6f51976d6f",
+            "a558895851f4811ac4c38636cbb275f80f071c42995b79224c8bbfec49c1946d",
+            "d9e4a8448c05f4dfb8915036c47f2a299b64fefd2adebfc724350f0e003bb20e",
+            "cee178d2a13a2a70ff27bd13fdd0358d31e47036b44cd5b879c80e49e342e7fd",
+            "be6087a0467627fa0d93d5f6661678bef5d9c5510cee0440811410b77772e2a0",
+            "2e3d158c3b99e60a880f2db5a351202bb93b7ef7e1c5f72013be0a6fdb4463c2",
+            "bb887fdf7cdb0bc32625bfe4eea7e2b9d479aac612bbde355ab9fd25c04c15b1",
+            "703313c0ab021fadcf6164be3f6df2da60ac568d518f10bb7e412a59b523d057",
+            "707776fbb18134d3939016efa4f5ed8bc997a6973c87f96242f858ea5e40e6d6"
+          ]
+        }
+      },
+      "order": {
+        "last": {
+          "value": 99
+        },
+        "other": {
+          "value": 99
+        },
+        "deleted": {
+          "value": null
+        }
+      },
+      "room": {
+        "seen": {
+          "value": {
+            "count": 9,
+            "refusal": {
+              "name": "MoonpoolError",
+              "code": -32007,
+              "message": "there is no room for this change",
+              "data": {
+                "reason": "storageFull"
+              }
+            },
+            "full": ["a", "a", "a", "a", "a", "a", "a", "a", "a", null],
+            "small": {
+              "value": {}
+            },
+            "replaced": {
+              "value": {}
+            },
+            "deleted": {
+              "value": {}
+            },
+            "again": {
+              "value": {}
+            },
+            "after": ["b", null, "a", "a", "a", "a", "a", "a", "a", "c"],
+            "kept": "fits"
+          }
+        },
+        "told": []
+      },
+      "left": {
+        "a": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "b": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "c": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "files": {
+          "values": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal"
+          ],
+          "cookies": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ]
+        },
+        "at": 1798345247469
+      },
+      "complete": true,
+      "onDisk": {
+        "Local Storage": 3,
+        "IndexedDB": 3,
+        "CacheStorage": 3,
+        "File System": 3
+      }
+    },
+    {
+      "process": "count",
+      "run": "repeat",
+      "device": {
+        "release": "17",
+        "sdk": 37,
+        "model": "sdk_gphone16k_arm64",
+        "webView": "145.0.7632.218"
+      },
+      "features": {
+        "WEB_MESSAGE_LISTENER": true,
+        "DOCUMENT_START_SCRIPT": true,
+        "MULTI_PROFILE": true,
+        "CREATE_WEB_MESSAGE_CHANNEL": true,
+        "WEB_MESSAGE_ARRAY_BUFFER": true
+      },
+      "counter": {
+        "value": null
+      },
+      "complete": true,
+      "answered": 62
+    },
+    {
+      "process": "count",
+      "run": "repeat",
+      "device": {
+        "release": "17",
+        "sdk": 37,
+        "model": "sdk_gphone16k_arm64",
+        "webView": "145.0.7632.218"
+      },
+      "features": {
+        "WEB_MESSAGE_LISTENER": true,
+        "DOCUMENT_START_SCRIPT": true,
+        "MULTI_PROFILE": true,
+        "CREATE_WEB_MESSAGE_CHANNEL": true,
+        "WEB_MESSAGE_ARRAY_BUFFER": true
+      },
+      "counter": {
+        "value": {
+          "count": 62,
+          "whole": true
+        }
+      },
+      "complete": true,
+      "answered": 122
+    },
+    {
+      "process": "count",
+      "run": "repeat",
+      "device": {
+        "release": "17",
+        "sdk": 37,
+        "model": "sdk_gphone16k_arm64",
+        "webView": "145.0.7632.218"
+      },
+      "features": {
+        "WEB_MESSAGE_LISTENER": true,
+        "DOCUMENT_START_SCRIPT": true,
+        "MULTI_PROFILE": true,
+        "CREATE_WEB_MESSAGE_CHANNEL": true,
+        "WEB_MESSAGE_ARRAY_BUFFER": true
+      },
+      "counter": {
+        "value": {
+          "count": 126,
+          "whole": true
+        }
+      },
+      "complete": true,
+      "answered": 219
+    },
+    {
+      "process": "count",
+      "run": "repeat",
+      "device": {
+        "release": "17",
+        "sdk": 37,
+        "model": "sdk_gphone16k_arm64",
+        "webView": "145.0.7632.218"
+      },
+      "features": {
+        "WEB_MESSAGE_LISTENER": true,
+        "DOCUMENT_START_SCRIPT": true,
+        "MULTI_PROFILE": true,
+        "CREATE_WEB_MESSAGE_CHANNEL": true,
+        "WEB_MESSAGE_ARRAY_BUFFER": true
+      },
+      "counter": {
+        "value": {
+          "count": 220,
+          "whole": true
+        }
+      },
+      "complete": true,
+      "answered": 293
+    },
+    {
+      "process": "accounts",
+      "run": "repeat",
+      "device": {
+        "release": "17",
+        "sdk": 37,
+        "model": "sdk_gphone16k_arm64",
+        "webView": "145.0.7632.218"
+      },
+      "features": {
+        "WEB_MESSAGE_LISTENER": true,
+        "DOCUMENT_START_SCRIPT": true,
+        "MULTI_PROFILE": true,
+        "CREATE_WEB_MESSAGE_CHANNEL": true,
+        "WEB_MESSAGE_ARRAY_BUFFER": true
+      },
+      "fullDevice": {
+        "full": {
+          "used: set": "StorageFullException",
+          "used: delete": "StorageFullException",
+          "new: set": "StorageFullException",
+          "new: delete": "StorageFullException"
+        },
+        "room again": {
+          "used: set": "done",
+          "used: delete": "done",
+          "new: set": "done",
+          "new: delete": "done"
+        },
+        "kept": "\"anna\"",
+        "told": []
+      },
+      "counter": {
+        "value": {
+          "count": 296,
+          "whole": true
+        }
+      },
+      "kept": {
+        "read": {
+          "value": [
+            "e4f60d0aa6d7f3d3b6a6494b1c861b99f649c6f9ec51abaf201b20f297327c95",
+            "176e565940546fe7fa78ddbb142632169f22d447c6277521d43ac70320c3fb40",
+            "9c105a750cd76609b4b27cbdc530b49603f7253a176f15289119178390af0542",
+            "3989cb8a0a610e3f2903964ebfee6f6dea1ea35703a1cb1346053203efe781fb",
+            "6e586cbee3390ce73582f487f39ed8139079194c26c5fed5f748ec2adf236c4d",
+            "5ee9173b1b564e61afd2359a897c180b5ea83875a91a28537df4202aad4b3aa7",
+            "bbaa971bc41901db6f76aea6ec5f59b97567aa1fcae8b7abc2533f1375bc61be",
+            "f9d2f456b5f8a9d669465dc570a0a96cb00b6051e496847a23e6623a6d9a225b",
+            "0e20d4587364998100ce179d2ad177e1a1f1a9506f3dbc7fe20fe8e9569cae27",
+            "db4b8cdff2f21c10c66c5400686e7c2b27464f63bda2800f7a7cf4b6875b3bb5",
+            "8e66a5d03e2fb1eef1717ae9e9fa1c806e13393c65b38f74f2d267e9ef7a3aeb",
+            "bf643c18c35ce30b92b3d1fabc8daed86f28a22e535607c2d66a8ee4194b881b",
+            "e819c6e45b0b4cdd5b9392e0243d6f4fde0b9277ed640158944d6b6f51976d6f",
+            "a558895851f4811ac4c38636cbb275f80f071c42995b79224c8bbfec49c1946d",
+            "d9e4a8448c05f4dfb8915036c47f2a299b64fefd2adebfc724350f0e003bb20e",
+            "cee178d2a13a2a70ff27bd13fdd0358d31e47036b44cd5b879c80e49e342e7fd",
+            "be6087a0467627fa0d93d5f6661678bef5d9c5510cee0440811410b77772e2a0",
+            "2e3d158c3b99e60a880f2db5a351202bb93b7ef7e1c5f72013be0a6fdb4463c2",
+            "bb887fdf7cdb0bc32625bfe4eea7e2b9d479aac612bbde355ab9fd25c04c15b1",
+            "703313c0ab021fadcf6164be3f6df2da60ac568d518f10bb7e412a59b523d057",
+            "707776fbb18134d3939016efa4f5ed8bc997a6973c87f96242f858ea5e40e6d6"
+          ]
+        },
+        "order": {
+          "value": 99
+        },
+        "deleted": {
+          "value": null
+        },
+        "other app": {
+          "value": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "at": 1798345261042,
+        "a": {
+          "value": {
+            "browser": {
+              "localStorage": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce"
+            },
+            "value": "anna",
+            "status": 200
+          }
+        },
+        "b": {
+          "value": {
+            "browser": {
+              "localStorage": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce"
+            },
+            "value": "anna",
+            "status": 200
+          }
+        }
+      },
+      "taken": {
+        "while prepared": "OTHER_ACCOUNT_OPEN",
+        "while open": "OTHER_ACCOUNT_OPEN",
+        "goes on": {
+          "value": "anna"
+        },
+        "while the last one is open": "OTHER_ACCOUNT_OPEN",
+        "endings": []
+      },
+      "pagesEnded": {
+        "stores": {
+          "gone": true,
+          "waited": 501
+        },
+        "hangs": {
+          "gone": true,
+          "waited": 502
+        },
+        "left alive": {
+          "gone": true,
+          "waited": 526
+        }
+      },
+      "change": {
+        "atOnce": {
+          "value": {
+            "localStorage": null,
+            "indexedDB": null,
+            "cache": null,
+            "file": null
+          }
+        },
+        "later": {
+          "value": {
+            "localStorage": null,
+            "indexedDB": null,
+            "cache": null,
+            "file": null
+          }
+        },
+        "ben": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "ben again": {
+          "value": {
+            "browser": {
+              "localStorage": "c5d154d05c7e540e",
+              "indexedDB": "c5d154d05c7e540e",
+              "cache": "c5d154d05c7e540e",
+              "file": "c5d154d05c7e540e"
+            },
+            "value": "ben",
+            "status": 200
+          }
+        },
+        "anna": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": "anna",
+            "status": 200
+          }
+        },
+        "nobody": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "named none": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "anna again": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": "anna",
+            "status": 200
+          }
+        }
+      },
+      "changeHalted": {
+        "result": "STORE_UNAVAILABLE",
+        "record": "NEW anna"
+      },
+      "complete": true,
+      "onDisk": {
+        "Local Storage": 3,
+        "IndexedDB": 3,
+        "CacheStorage": 3,
+        "File System": 3
+      }
+    },
+    {
+      "process": "erase",
+      "run": "repeat",
+      "device": {
+        "release": "17",
+        "sdk": 37,
+        "model": "sdk_gphone16k_arm64",
+        "webView": "145.0.7632.218"
+      },
+      "features": {
+        "WEB_MESSAGE_LISTENER": true,
+        "DOCUMENT_START_SCRIPT": true,
+        "MULTI_PROFILE": true,
+        "CREATE_WEB_MESSAGE_CHANNEL": true,
+        "WEB_MESSAGE_ARRAY_BUFFER": true
+      },
+      "changeResumed": {
+        "record": "NEW anna",
+        "files": {
+          "values": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-c5a2eebde21865d2a45d7218e0440f07d5ab1bd97faaa9070d1f973eb7523e5c.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-c5a2eebde21865d2a45d7218e0440f07d5ab1bd97faaa9070d1f973eb7523e5c.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-c5a2eebde21865d2a45d7218e0440f07d5ab1bd97faaa9070d1f973eb7523e5c.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal"
+          ],
+          "cookies": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ]
+        },
+        "unprepared": "STORE_NOT_PREPARED",
+        "anna": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": "anna",
+            "status": 200
+          }
+        },
+        "ben": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": "ben",
+            "status": 200
+          }
+        }
+      },
+      "app": {
+        "result": null,
+        "preparing": {
+          "outcomes": ["DATA_ERASED"],
+          "asPromised": []
+        },
+        "endings": [
+          {
+            "app": "com.example.kept.a",
+            "refusal": "DATA_ERASED"
+          }
+        ],
+        "open": {
+          "destroyed": true,
+          "retiredBy": "DATA_ERASED"
+        },
+        "prepared": "DATA_ERASED",
+        "other app": {
+          "value": "anna"
+        },
+        "files": {
+          "values": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal"
+          ],
+          "cookies": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ]
+        },
+        "record": "NEW empty",
+        "anna": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "ben": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "b": {
+          "value": {
+            "browser": {
+              "localStorage": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce"
+            },
+            "value": "anna",
+            "status": 200
+          }
+        }
+      },
+      "account": {
+        "result": null,
+        "preparing": {
+          "outcomes": ["DATA_ERASED"],
+          "asPromised": []
+        },
+        "c for ben": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "endings": [
+          {
+            "app": "com.example.kept.b",
+            "refusal": "DATA_ERASED"
+          }
+        ],
+        "theirs": true,
+        "goes on": {
+          "value": "ben"
+        },
+        "files": {
+          "values": [
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-wal"
+          ],
+          "cookies": [
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ]
+        },
+        "a for ben": {
+          "value": {
+            "browser": {
+              "localStorage": "c5d154d05c7e540e",
+              "indexedDB": "c5d154d05c7e540e",
+              "cache": "c5d154d05c7e540e",
+              "file": "c5d154d05c7e540e"
+            },
+            "value": "ben",
+            "status": 200
+          }
+        },
+        "a": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "b": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "c": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        }
+      },
+      "backlog": {
+        "answered": 5000,
+        "refused": 1657,
+        "told": 0,
+        "files": [],
+        "first": null,
+        "next": "2"
+      },
+      "failing": {
+        "result": "ERASING_UNFINISHED",
+        "unfinished": ["com.example.kept.a"],
+        "directly": "ERASING_UNFINISHED",
+        "prepared": "ERASING_UNFINISHED",
+        "still": ["com.example.kept.a"],
+        "then": {
+          "outcomes": ["READY"],
+          "asPromised": [true]
+        },
+        "left": [],
+        "anna": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        }
+      },
+      "forLater": {
+        "value": {
+          "browser": {
+            "localStorage": null,
+            "indexedDB": null,
+            "cache": null,
+            "file": null
+          },
+          "value": null,
+          "status": 200
+        }
+      },
+      "eraseHalted": {
+        "result": "ERASING_UNFINISHED",
+        "record": "CONFIRMED anna",
+        "unfinished": ["com.example.kept.a"]
+      },
+      "complete": true,
+      "onDisk": {
+        "Local Storage": 4,
+        "IndexedDB": 4,
+        "CacheStorage": 4,
+        "File System": 4
+      }
+    },
+    {
+      "process": "repair",
+      "run": "repeat",
+      "device": {
+        "release": "17",
+        "sdk": 37,
+        "model": "sdk_gphone16k_arm64",
+        "webView": "145.0.7632.218"
+      },
+      "features": {
+        "WEB_MESSAGE_LISTENER": true,
+        "DOCUMENT_START_SCRIPT": true,
+        "MULTI_PROFILE": true,
+        "CREATE_WEB_MESSAGE_CHANNEL": true,
+        "WEB_MESSAGE_ARRAY_BUFFER": true
+      },
+      "eraseResumed": {
+        "unfinished": ["com.example.kept.a"],
+        "files": {
+          "values": [
+            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal"
+          ],
+          "cookies": [
+            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ]
+        },
+        "record": "NEW empty",
+        "anna": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "b": {
+          "value": {
+            "browser": {
+              "localStorage": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce"
+            },
+            "value": "anna",
+            "status": 200
+          }
+        }
+      },
+      "damaged": {
+        "seen": {
+          "value": {
+            "get": {
+              "name": "MoonpoolError",
+              "code": -32603,
+              "message": "storage.get failed inside the host"
+            },
+            "set": {
+              "name": "MoonpoolError",
+              "code": -32603,
+              "message": "storage.set failed inside the host"
+            },
+            "delete": {
+              "name": "MoonpoolError",
+              "code": -32603,
+              "message": "storage.delete failed inside the host"
+            },
+            "request": {
+              "name": "MoonpoolError",
+              "code": -32007,
+              "message": "Host unavailable",
+              "data": {
+                "reason": "sessionReset"
+              }
+            },
+            "cookies": {
+              "name": "MoonpoolError",
+              "code": -32007,
+              "message": "Host unavailable",
+              "data": {
+                "reason": "sessionReset"
+              }
+            },
+            "reset": {
+              "value": {}
+            },
+            "requestAfterReset": 200
+          }
+        },
+        "told": [
+          "com.example.kept.c anna SQLiteDatabaseCorruptException",
+          "com.example.kept.c anna SQLiteDatabaseCorruptException",
+          "com.example.kept.c anna SQLiteDatabaseCorruptException"
+        ],
+        "other app": {
+          "value": "anna"
+        },
+        "octets": 4096,
+        "left as it was": true,
+        "erased": null,
+        "c": {
+          "value": {
+            "browser": {
+              "localStorage": null,
+              "indexedDB": null,
+              "cache": null,
+              "file": null
+            },
+            "value": null,
+            "status": 200
+          }
+        },
+        "c again": {
+          "value": {
+            "browser": {
+              "localStorage": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce"
+            },
+            "value": "anna",
+            "status": 200
+          }
+        }
+      },
+      "lost": {
+        "deleted": true
+      },
+      "repairs": {
+        "store lost": {
+          "refused": "STORE_MISSING",
+          "erased": null,
+          "then": {
+            "value": {
+              "browser": {
+                "localStorage": null,
+                "indexedDB": null,
+                "cache": null,
+                "file": null
+              },
+              "value": null,
+              "status": 200
+            }
+          }
+        },
+        "record lost": {
+          "refused": "UNVERIFIED_STORE",
+          "erased": null,
+          "then": {
+            "value": {
+              "browser": {
+                "localStorage": null,
+                "indexedDB": null,
+                "cache": null,
+                "file": null
+              },
+              "value": null,
+              "status": 200
+            }
+          }
+        },
+        "record of another origin": {
+          "refused": "BINDING_CONFLICT",
+          "erased": null,
+          "then": {
+            "value": {
+              "browser": {
+                "localStorage": null,
+                "indexedDB": null,
+                "cache": null,
+                "file": null
+              },
+              "value": null,
+              "status": 200
+            }
+          }
+        },
+        "store of another rule": {
+          "refused": "STORE_INELIGIBLE",
+          "erased": null,
+          "then": {
+            "value": {
+              "browser": {
+                "localStorage": null,
+                "indexedDB": null,
+                "cache": null,
+                "file": null
+              },
+              "value": null,
+              "status": 200
+            }
+          }
+        },
+        "cookie in the browser store": {
+          "refused": "COOKIES_PRESENT",
+          "erased": null,
+          "then": {
+            "value": {
+              "browser": {
+                "localStorage": null,
+                "indexedDB": null,
+                "cache": null,
+                "file": null
+              },
+              "value": null,
+              "status": 200
+            }
+          }
+        }
+      },
+      "stuck": {
+        "ended at once": true,
+        "b for ben": {
+          "value": {
+            "localStorage": null,
+            "indexedDB": null,
+            "cache": null,
+            "file": null
+          }
+        },
+        "result": "ERASING_UNFINISHED",
+        "a for ben": "ERASING_UNFINISHED",
+        "b for anna": "ERASING_UNFINISHED",
+        "unfinished": ["an account"]
+      },
+      "complete": true
+    }
+  ],
+  "fixture": {
+    "ports": {
+      "main": 56231,
+      "second": 56232,
+      "wrong": 56233,
+      "control": 56234
+    },
+    "events": [
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 1,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 1,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 1,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 2,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 2,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 2,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 3,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 3,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 3,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "soon",
+        "listener": "main",
+        "connection": 1,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=soon",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "withSoon",
+        "listener": "main",
+        "connection": 1,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=withSoon",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna; soon=1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 4,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 4,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 4,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 5,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 5,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 5,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 6,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 6,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 6,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 6,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 6,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 6,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 7,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 7,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 7,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 8,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-nobody",
+        "listener": "main",
+        "connection": 8,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-nobody",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 8,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=nobody; sid=secret-nobody; seen=nobody"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 9,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-none",
+        "listener": "main",
+        "connection": 9,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-none",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 9,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=none; sid=secret-none; seen=none"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 10,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 10,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 10,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 11,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 11,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 11,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 12,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 12,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 12,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 13,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 13,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 13,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 14,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 14,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 14,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 15,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 15,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 15,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 16,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 16,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 16,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 17,
+        "resumed": true,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 17,
+        "resumed": true,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 17,
+        "resumed": true,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 18,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 18,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 18,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 19,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 19,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 19,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 20,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 20,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 20,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 21,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 21,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 21,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 22,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 22,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 22,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 23,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 23,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 23,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 24,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 24,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 24,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "afterReset",
+        "listener": "main",
+        "connection": 25,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=afterReset",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 26,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 26,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 26,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 26,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 26,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 26,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 27,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 27,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 27,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 28,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 28,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 28,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 29,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 29,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 29,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 30,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 30,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 30,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "look",
+        "listener": "main",
+        "connection": 31,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=look",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 31,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T49",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 31,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T49&step=signedIn",
+        "headers": [
+          ["Host", " localhost:56231"],
+          ["Connection", " Keep-Alive"],
+          ["Accept-Encoding", " gzip"],
+          ["User-Agent", " okhttp/5.5.1"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"]
+        ],
+        "body": ""
+      }
+    ]
+  },
+  "installedApkSha256": "eca8175af34348aadb401edb6af6c506694b668cb11893f7c3e09279901864a9",
+  "avd": "Moonpool_C10_Retirement_API37",
+  "buildMetadata": {
+    "apkSha256": "eca8175af34348aadb401edb6af6c506694b668cb11893f7c3e09279901864a9",
+    "packaged": {
+      "assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
+      "assets/moonpool-apps/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
+      "assets/moonpool-apps/com.example.bridge.a/child.js": "152f10907fe47a636af50d56d8993aac2db637589c5806a5bff857b99ff9fa5c",
+      "assets/moonpool-apps/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
+      "assets/moonpool-apps/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
+      "assets/moonpool-apps/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "assets/moonpool-apps/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
+      "assets/moonpool-apps/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "assets/moonpool-apps/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
+      "assets/moonpool-apps/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
+      "assets/moonpool-apps/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
+      "assets/moonpool-apps/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "assets/moonpool-apps/com.example.bridge.page/page.js": "af53619a9ab2c860bc7206e5fee1ea9e78188e7b465ef6b1173422ac4ec5ee6d",
+      "assets/moonpool-apps/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
+      "assets/moonpool-apps/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
+      "assets/moonpool-apps/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
+      "assets/moonpool-apps/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
+      "assets/moonpool-apps/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.provider.b/moonpool.json": "7c46b8899692cc15be8cebefdb9b557d7bd0801814ae38f91fbb6fc12123779e",
+      "assets/moonpool-apps/com.example.provider.notes/index.html": "6bf70f81c41a786b98350558de59908c173180df63dd64ea085662d44cb0f52b",
+      "assets/moonpool-apps/com.example.provider.notes/moonpool.json": "e9a8ef7f078bf576c0e3dec381109fa6f0bbeab174d9f6041b71e48609c5c881",
+      "assets/moonpool-apps/com.example.provider.notes/notes.js": "6e4d7023b24181d7a5d6df1bb4ac8792d36a173398c5a1ede42f5852339267d7",
+      "assets/moonpool-apps/com.example.refused.name/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.refused.name/moonpool.json": "84da55d7a456454d66e7b78bd66a934274c63abcc5fc160147e01e7863cca16f",
+      "assets/moonpool-apps/com.example.refused.scope/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
+      "assets/moonpool-apps/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "assets/moonpool-apps/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "assets/moonpool-apps/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "assets/moonpool-apps/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "assets/moonpool-apps/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "assets/moonpool-apps/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "assets/moonpool-apps/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "assets/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "assets/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
+      "assets/native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
+      "assets/t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
+      "assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
+      "assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "assets/t42-cookies.json": "beb372f7c0d3df763c831b5474a202e879d68d8b99f10a538de47dab84467322",
+      "assets/moonpool-apps/com.example.bridge.held/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.bridge.held/moonpool.json": "6bd11029aff305b8a760e651818f8e257c91fa9cfac5a75566e4047ae87c56b7",
+      "assets/moonpool-apps/com.example.bridge.lost/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.bridge.lost/moonpool.json": "bf268f8313fa7d1fcafa272a94ec574ded42bc5020cc0a1b622abe4aca8c937d",
+      "assets/moonpool/guest-adapter.js": "5e4196723fad8829b369352ee7e3c9cdf35eec0f43966dce0cb819ac9d8439d0",
+      "assets/moonpool/host-adapter.js": "d222767105aca23c66d765da737a09dd5a81a9ebf802ad643a3ac626f5ed3c77",
+      "assets/t44-ways.json": "c499f095e599b6e6c1ee0dbae2ee58ee680bd5cd40ee3a06e824e4c1486ee814",
+      "assets/moonpool/host.js": "c22bdce8d3d95ed6c70d52f5497978a83c7e954eed9d2072a7855c382433b0e7",
+      "assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
+      "assets/moonpool-apps/com.example.kept.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.kept.a/moonpool.json": "bbb2f9ef060bf7a29ffaec97b5a1c27205a530b42547a9eb0805733e0e8f2561",
+      "assets/moonpool-apps/com.example.kept.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.kept.b/moonpool.json": "93fec290e3d09e3d43ba63ecea996ff56b33998ce4a7c8fe3faef22a53cebf13",
+      "assets/moonpool-apps/com.example.kept.c/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.kept.c/moonpool.json": "5c747bb948e0b7cf29a04a1a5817fd731b80a3cea34411c69bed018380084784",
+      "assets/moonpool-apps/com.example.kept.lost/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.kept.lost/moonpool.json": "fb6cf955ee4671dbf49a7f3c129c09ab38adabf5195b8f7482acd4223c3ec628",
+      "assets/t49-page.js": "636a3b06c0ceb849906c862d55fe5f46f6d1ccfc761ac5dd3843dbeee3d5181f"
+    },
+    "libraryAssets": {
+      "assets/PublicSuffixDatabase.list": "c75ab827afd7ffff59a51b14729c25dbfc3b45237eb40ccf02bec7b7d44304a4"
+    },
+    "fixtureCaSha256": "5e0b66f2d34ac1f24920c0c7bf568245a33e46cd8ddd76665d1ee8a73584c90c",
+    "lint": {
+      "native-http": {},
+      "host-runtime": {
+        "Warning": 3
+      },
+      "guest-bridge": {},
+      "bridge-app": {
+        "Warning": 10
+      }
+    },
+    "sources": {
+      "bridge-app/build.gradle.kts": "ba2a1e47f86fae8db3e8e1c39c221113b87cd01f0a99751a564ead789a9f1163",
+      "bridge-app/src/main/AndroidManifest.xml": "b6f42a112bee47ed71a058bdc6fcbe6fe2156507514c3b2344ecac51b9707af9",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.a/child.js": "152f10907fe47a636af50d56d8993aac2db637589c5806a5bff857b99ff9fa5c",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.held/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.held/moonpool.json": "6bd11029aff305b8a760e651818f8e257c91fa9cfac5a75566e4047ae87c56b7",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.lost/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.lost/moonpool.json": "bf268f8313fa7d1fcafa272a94ec574ded42bc5020cc0a1b622abe4aca8c937d",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.page/page.js": "af53619a9ab2c860bc7206e5fee1ea9e78188e7b465ef6b1173422ac4ec5ee6d",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.kept.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.kept.a/moonpool.json": "bbb2f9ef060bf7a29ffaec97b5a1c27205a530b42547a9eb0805733e0e8f2561",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.kept.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.kept.b/moonpool.json": "93fec290e3d09e3d43ba63ecea996ff56b33998ce4a7c8fe3faef22a53cebf13",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.kept.c/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.kept.c/moonpool.json": "5c747bb948e0b7cf29a04a1a5817fd731b80a3cea34411c69bed018380084784",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.kept.lost/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.kept.lost/moonpool.json": "fb6cf955ee4671dbf49a7f3c129c09ab38adabf5195b8f7482acd4223c3ec628",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.provider.b/moonpool.json": "7c46b8899692cc15be8cebefdb9b557d7bd0801814ae38f91fbb6fc12123779e",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.provider.notes/index.html": "6bf70f81c41a786b98350558de59908c173180df63dd64ea085662d44cb0f52b",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.provider.notes/moonpool.json": "e9a8ef7f078bf576c0e3dec381109fa6f0bbeab174d9f6041b71e48609c5c881",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.provider.notes/notes.js": "6e4d7023b24181d7a5d6df1bb4ac8792d36a173398c5a1ede42f5852339267d7",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.refused.name/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.refused.name/moonpool.json": "84da55d7a456454d66e7b78bd66a934274c63abcc5fc160147e01e7863cca16f",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.refused.scope/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "bridge-app/src/main/assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
+      "bridge-app/src/main/assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
+      "bridge-app/src/main/assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "bridge-app/src/main/assets/t44-ways.json": "c499f095e599b6e6c1ee0dbae2ee58ee680bd5cd40ee3a06e824e4c1486ee814",
+      "bridge-app/src/main/assets/t49-page.js": "636a3b06c0ceb849906c862d55fe5f46f6d1ccfc761ac5dd3843dbeee3d5181f",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/BridgeActivity.kt": "202539000ec26f96f40c2abdee3fd3e3bc18e287a221ecfa08872adddc9eee2a",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ChannelScenarios.kt": "662eb86090139e72cd9df4365fdb3425f9e1c87c7fcb3a5faf8299e11ae279d4",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/CookieReplay.kt": "f278955ce18638e3c75daf90ad7101266d1507fdc9a74b2629a28d972da5cde5",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/DurabilityScenarios.kt": "e2dd1365b884896eb5c8156527d07f9f28e6f63e89596126672c3e1de0956472",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/Harness.kt": "4647d998d912e57a960c3c4134bdcd95f64256b59005b72411b0367bc61678c0",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/HostClients.kt": "b8c88bd118d11ed8fa3a8b694ede415ea3cd6a3884eb190a22d53264833ee7ec",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "adc2378099cb71aed975356e3dd2fcf8b29685534bf681107ffcf571b09acac5",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/NavigationScenarios.kt": "7a9e9258c653c2031cace1eda0d2486b24b13a5d26945a372cf0f7848a1bb868",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PortalScenarios.kt": "f59b9558edbe527d95ff8f1d14a887453fd08bccc2aaac09b98bad55dc211bde",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProcessScenarios.kt": "aa8753e43936cfb03440ec2332f5afa536da6d46abd67bdb4c2a9e5567daecc0",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProviderScenarios.kt": "d8511eb5c33020be8344f01ec46ee1d30547030df0fac487b4bcbac956acbdc6",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SampleProviders.kt": "1044ef7e07b52715164f9d6c8ba1f30fefc4bbb09d059160c556deebcc7ff74a",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceCases.kt": "4e854d47f6267c5eefd104d4654c913044fd1283fabacf9c211a3fa13828168e",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceScenarios.kt": "1bcc73883bf3737b63acb8a8a61d88432a1d74f0731aaab47641df0ea09ac424",
+      "bridge-app/src/main/res/xml/network_security_config.xml": "ca96eea6cbf19ac0073eb2889d5b00ae2e2c9398801d4ea33929130906a69598",
+      "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
+      "build_t40.py": "86fe2f009efb03693b885546c2703700858c189b06802437227b9b1f804239ef",
+      "check_cookies.py": "dcecdf9a80dcd127d01c973c66c1538e6137ecf73345f30ba7145bec1d7c8097",
+      "check_sessions.kt": "ab22d02e39da7f08cbf20a31974c654f37aca4814628d819824e54905f85dd9d",
+      "check_sessions.py": "89e8fa94ceb2e5dc313ff5d874ab3962b2aadef5dd1770b49927a714c6249448",
+      "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
+      "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "guest-adapter.test.mjs": "970715efc9978cafede283e114d666b3dd709903e1bc16a843c6c026fd23b707",
+      "guest-bridge/build.gradle.kts": "ea9a1215a74bf22efe8393b6a0df122ec723719bf38369dbd331baefda828cb3",
+      "guest-bridge/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "guest-bridge/src/main/assets/moonpool/guest-adapter.js": "5e4196723fad8829b369352ee7e3c9cdf35eec0f43966dce0cb819ac9d8439d0",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "7981dc65b053131eb6eee777b590a4c6641c5b9b8ae523ce43b815ccdc0e7eb0",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestChannel.kt": "cb20e2235f953373b53d4f7b881373597b843b6091083337ffbb80423b6e3cf4",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestScripts.kt": "f761bb384a961696913af7f686fdd7e6713096a137721654a84a99c5f8c7d630",
+      "host-adapter.test.mjs": "13258965200d859f3992049c0d72991009a97f5192fecf482ad2bebdcfd829ee",
+      "host-runtime/build.gradle.kts": "3d5d488de3df23aeac6d8a091447d69cd4343e0da74d43b5072082ec02410fff",
+      "host-runtime/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "host-runtime/src/main/assets/moonpool/host-adapter.js": "d222767105aca23c66d765da737a09dd5a81a9ebf802ad643a3ac626f5ed3c77",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/DeviceStorage.kt": "782fdf305ef28b683044b330e1f676faff7efdc0725bded1919afed1c0af7444",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "4477cc8f102cb99362b68ee6e456710e2d0c16ede11a2a07131a9238be346acf",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "36e0fce00f85ea06d649542f6b7f431ff92f45f0672f4b02ceb3438d44280350",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostService.kt": "aa88fb16847436c525b78da19fd44999741c033248225b3a2fedf54ec047b23f",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "735c523f189ebd6d13f8108ff0590688caa3adf658e873c45e21c1b22813dfc7",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "6ed331984de272e4a5df8ff39c5682df652b7e7009895a1d1f70e2eab40583ce",
+      "native-http/build.gradle.kts": "411ab638f39d41f655a9bad2a36340035c746443b978ba9edfad6a0abc9f103f",
+      "native-http/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "31579bc9d3cb639a251d0d423c6825c5692f2fdf0e0eb48630cd34735176a21f",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "26d9cc344a34c6b00e23b9940bb8754c2666fa6d248fe9716a691eeb8a8950a6",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "8adaf21fe441369c040ac475306439b8815e48d438b17dcdae67b6142dda56cd",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "84cced079b4b6965ae08eb4e7dcaaa7a4679de182dc77f72610597d803a2f6d9",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "fa2d4d433f286e9eda7645b333d3e052eb9caa979c6ebcfbf1d9b463623684ba",
+      "native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "39b8f4004b172cd5c109ff43750fde2bb20c74a376c5746ecec4a772256dd964",
+      "native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "49c450062fc60f923bd9fe9208b0d8daf8970560a10536d4ab82918068633338",
+      "native-http/src/main/kotlin/org/moonpool/android/http/SessionFile.kt": "1b471ce7835d93e007cb5360ab338d879e32527de6da94659563e58ed52028f5",
+      "portal-web/build.gradle.kts": "c172b3ee84155725eb557b7655f1a91f516c924db9ab5592193d8a14b907b0ad",
+      "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "e2c1126805913183b600c7a2fa2f68f421da8a8e989a34a9b3fc95a0cefb50f4",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "63c1bbc2786af60f1562a57be9d690afe654d7c64199e59e021ffb86dd5d617c",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "a73f367df96e20786bc27fcbb5d7de19e6eab8005acf2e618690ec19fb46a6c4",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "48a91cac0db4445f41648555140034ab10c67b226c0a337fba15deeb14e4799e",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "54b399eaebf4d6cac42e95e8d3b36feecc87daf30314b2f0b11fcc916c44827b",
+      "run_t40.py": "e5aa8e38f2999cbd984e4510c36dea02c731e81b5a5e25bc7d7eae638d026b47",
+      "run_t42.py": "e07273ef99aafe0fb78bfeb177acf4cb6cd6c4011fb1a5c64994a5e541a19205",
+      "run_t42_services.py": "fbd89500c1f6558c30d9fc30426c4a8d7bdc2cfd7b608dbe8a99d4a61e2290c5",
+      "run_t44.py": "b22450038fdf469878c6891c503229792d618d2b91f24a51a2f5210656856acd",
+      "run_t46.py": "a9921bec146d5b8bf718228212fd80796825b5543ca638746a41dcedd38620a8",
+      "run_t49.py": "41c89bac7881a5f3f13c0b04033ff395c3e0e67fad82bced8195073fda43531a",
+      "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",
+      "t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
+      "t42_fixture.py": "53de2ec11a67f75fe490e2eddfb1e7b7e1934bf430ef4b3e590229fa666f3d3b",
+      "verify_t40.py": "02e87e3e521b5ca80a8e813e1bdf0fb84d18e1a1c7e4480b207190972bf6b9ab",
+      "verify_t42.py": "8d19e7397201426fdb35e67a7706ad6e4b34724c4e82fd75707850f6e43f6a5f",
+      "verify_t42_services.py": "231d21a9cda1c72975e7139b4b14f9e4435ff6f7c24c08839d6445511733580d",
+      "verify_t44.py": "4bbb945c9c93efa789a0cb2afd4af3f95493be130afa5d3672dddff9ed6f585e",
+      "verify_t46.py": "6626cf04f13c15f6984e2037d5235de41b9b0a7264a5210b8245ca240f0ca1f8",
+      "verify_t49.py": "3aa6f617bfbc39b77b648b6dacc761faf605ec78e9c11109a739971853a31163"
+    }
+  }
+}
