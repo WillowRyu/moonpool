@@ -141,7 +141,7 @@ final class ImageScenario {
         let records = FileRegistrationStore(), stores = WebKitStores()
         /// Whether the app has a record, and whether it has a store.
         func state() async throws -> [Bool] {
-            [try records.bindings().contains { $0.id == appA }, await stores.identifiers().contains(identity.storeID)]
+            [try records.bindings().contains { $0.id == appA }, try await stores.identifiers().contains(identity.storeID)]
         }
         func one(_ name: String, _ package: String, _ path: String) -> (String, URL, RemoteImageRegistration) {
             (name, folder.appending(path: package), RemoteImageRegistration(images: [

@@ -959,7 +959,7 @@ final class NavigationScenarios: PortalScenarios {
         func remove() async throws {
             records.list = []
             _ = try await wait(for: "the end of the store", every: .milliseconds(100)) {
-                guard await stores.identifiers().contains(id) else { return true }
+                guard try await stores.identifiers().contains(id) else { return true }
                 // Refused while a WebView of the store is on its way out.
                 try? await WKWebsiteDataStore.remove(forIdentifier: id)
                 return nil

@@ -121,7 +121,7 @@ class PortalScenarios {
     /// Whether an opening of `app` is refused, how many scheme handlers it made, and what is bound for the app.
     func refusal(_ app: String) async throws -> Section {
         func state() async throws -> Section {
-            let listed = await stores.identifiers()
+            let listed = try await stores.identifiers()
             return ["record": try records.bindings().contains { $0.id == app },
                     "store": listed.contains(MiniAppIdentity(app)!.storeID)]
         }

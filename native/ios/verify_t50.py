@@ -232,12 +232,17 @@ def repair(report, model):
     model.visit(damaged['c'], C, 'anna', 'ID14')
     model.visit(damaged['c again'], C, 'anna', 'ID14')
 
-    require(report['lost'] == {'before': True, 'after': False}, label + ' ID15 the browser store was there and is gone')
+    require(report['lost'] == {'before': True, 'named by WebKit': 0, 'gone': False, 'after': False},
+            label + ' ID07 while the process can open no file, a store that WebKit does not name does not count as gone')
     refusals = {'store lost': 'storeMissing', 'record lost': 'unverifiedStore', 'record of another origin': 'bindingConflict',
-                'store of another rule': 'storeIneligible', 'cookie in the browser store': 'cookiesPresent'}
-    require(set(report['repairs']) == set(refusals), label + ' ID15 every case ran')
+                'store of another rule': 'storeIneligible', 'cookie in the browser store': 'cookiesPresent',
+                'records unreadable': 'unverifiedStore'}
+    repairs = dict(report['repairs'])
+    require(repairs.pop('while the records are unreadable') == {'refused': 'recordsUnreadable', 'erased': 'notRecorded', 'unchanged': True},
+            label + ' ID15 with records that cannot be read nothing is opened, erased or replaced')
+    require(set(repairs) == set(refusals), label + ' ID15 every case ran')
     for name, refusal in refusals.items():
-        app, seen = LOST if name == 'store lost' else C, report['repairs'][name]
+        app, seen = LOST if name == 'store lost' else C, repairs[name]
         require(seen['refused'] == refusal and seen['erased'] == 'erased', f'{label} ID15 {name}: {refusal} until the data is erased')
         model.erase_app(app)
         model.visit(seen['then'], app, 'anna', 'ID15')

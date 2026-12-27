@@ -365,10 +365,10 @@ final class LoaderScenario {
             func state(_ listed: Set<UUID>) -> [String: Any] {
                 ["records": (try? store.bindings().map(json)) ?? NSNull(), "storeListed": listed.contains(identity.storeID)]
             }
-            let (bytes, listed) = (try? Data(contentsOf: file), await stores.identifiers())
+            let (bytes, listed) = (try? Data(contentsOf: file), try await stores.identifiers())
             let before = state(listed)
             let outcome = await bind(PortalRegistry(records: store, stores: stores), identity.id)
-            let after = await stores.identifiers()
+            let after = try await stores.identifiers()
             results[test.name] = [
                 "id": identity.id, "outcome": outcome, "before": before, "after": state(after),
                 "fileUnchanged": bytes == (try? Data(contentsOf: file)),
@@ -411,7 +411,7 @@ final class LoaderScenario {
                 outcome = String(describing: error)
             }
             let store = MiniAppIdentity(test.id)?.storeID
-            let listed = await stores.identifiers()
+            let listed = try await stores.identifiers()
             results[test.name] = [
                 "outcome": outcome, "recorded": try records.bindings().contains { $0.id == test.id },
                 "storeListed": store.map(listed.contains) ?? false,

@@ -36,9 +36,9 @@ private final class WatchedStores: StoreDirectory {
     /// Runs before a store is deleted. False if that never ends.
     var beforeRemoving: (UUID) -> Bool = { _ in true }
 
-    func identifiers() async -> Set<UUID> {
+    func identifiers() async throws -> Set<UUID> {
         whenListed()
-        return await real.identifiers()
+        return try await real.identifiers()
     }
 
     func create(_ id: UUID) async -> Bool { await real.create(id) }
@@ -445,11 +445,30 @@ final class DurabilityScenarios: PortalScenarios {
     /// For ID15: an app whose store is lost before the next process has touched it.
     func leaveForLater() async throws -> Section { try await visit(lostApp, anna) }
 
+    /// ID07, ID15: the store of an app is to go while the process cannot open any file. WebKit names no store then.
     func loseStore() async throws -> Section {
         let id = MiniAppIdentity(lostApp)!.storeID, stores = WebKitStores()
-        let before = await stores.identifiers().contains(id)
-        try await WKWebsiteDataStore.remove(forIdentifier: id)
-        return ["before": before, "after": await stores.identifiers().contains(id)]
+        var result: Section = ["before": try await stores.identifiers().contains(id)]
+        var limit = rlimit()
+        getrlimit(RLIMIT_NOFILE, &limit)
+        let free = Darwin.open("/dev/null", O_RDONLY)
+        Darwin.close(free)
+        var none = limit
+        none.rlim_cur = rlim_t(free)
+        setrlimit(RLIMIT_NOFILE, &none)
+        var isGone = false
+        let removal = Task {
+            await stores.remove(id)
+            isGone = true
+        }
+        result["named by WebKit"] = await WKWebsiteDataStore.allDataStoreIdentifiers.count
+        result["named by the library"] = (try? await stores.identifiers())?.count
+        try? await Task.sleep(for: .milliseconds(800))
+        result["gone"] = isGone
+        setrlimit(RLIMIT_NOFILE, &limit)
+        await removal.value
+        result["after"] = try await stores.identifiers().contains(id)
+        return result
     }
 
     /// ID15: every refusal that would last for ever, and the same app after an erasing.
@@ -479,6 +498,19 @@ final class DurabilityScenarios: PortalScenarios {
             ])!)
             await store.httpCookieStore.setCookiePolicy(.disallow)
         }
+        let others = try records.bindings().filter { $0.id != appC }
+        try await damage("records unreadable") { _ in
+            let file = URL.applicationSupportDirectory.appending(path: "Moonpool/portal-registrations.json")
+            let good = try Data(contentsOf: file), damaged = Data(good.dropLast(1))
+            try damaged.write(to: file)
+            result["while the records are unreadable"] = [
+                "refused": try await refusal(appC, anna), "erased": await erase(library, .app(MiniAppIdentity(appC)!)),
+                "unchanged": try Data(contentsOf: file) == damaged,
+            ]
+            // The way out for a host app: without the file every store is one that nothing accounts for.
+            try FileManager.default.removeItem(at: file)
+        }
+        for binding in others { try records.record(binding) }
         return result
     }
 

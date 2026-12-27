@@ -29,7 +29,7 @@ private func subject(_ erasing: Erasing) -> String {
 /// IL29: accounts and erasing in the registry, against records, stores and values in memory and the real files of
 /// the native sessions. Each change runs once to its end, and what a process would leave is copied after every
 /// step of it. Then a new process opens the app from each copy, once for every account, and tells what its
-/// guest finds there. After that each step fails once.
+/// guest finds there. After that each step fails once, and so does each question about the records and the stores.
 @MainActor
 final class AccountModel {
     typealias Change = @MainActor (Process) async -> Refusal?
@@ -65,7 +65,7 @@ final class AccountModel {
         var left = [("start", start.copy())]
         let whole = Process(start.copy()) { left.append(($0, $1.copy())) }
         let result = await change(whole)
-        var afterwards: [[String: Any]] = [], failures: [[String: Any]] = []
+        var afterwards: [[String: Any]] = [], failures: [[String: Any]] = [], unread: [[String: Any]] = []
         for (step, world) in left {
             afterwards.append(try await visits(apps) { Process(world.copy()) }.merging(["after": step]) { $1 })
         }
@@ -78,8 +78,18 @@ final class AccountModel {
             }
             failures.append(found.merging(["step": step, "result": described(refusal)]) { $1 })
         }
+        for question in 1...max(whole.questions, 1) {
+            let process = Process(start.copy(), unanswered: question)
+            let refusal = await change(process)
+            let found = try await visits(apps) {
+                let process = Process(start.copy(), unanswered: question)
+                _ = await change(process)
+                return process
+            }
+            unread.append(found.merging(["log": process.log, "result": described(refusal)]) { $1 })
+        }
         return [
-            "log": whole.log, "result": described(result), "afterwards": afterwards, "failures": failures,
+            "log": whole.log, "result": described(result), "afterwards": afterwards, "failures": failures, "unread": unread,
             "blocked": try await blocked(start, apps, change),
         ]
     }
@@ -209,7 +219,8 @@ final class AccountModel {
         }
     }
 
-    /// One process of the host app. The first step with the name `failing` fails, and `after` hears of every other.
+    /// One process of the host app. The first step with the name `failing` fails, the question with the number `unanswered`
+    /// has no answer, and `after` hears of every other step.
     @MainActor
     final class Process: RegistrationStore, StoreDirectory {
         private struct Failure: Error {}
@@ -218,16 +229,23 @@ final class AccountModel {
 
         /// The steps so far that can fail.
         private(set) var fallible: [String] = []
+
+        /// How often the library has asked for the records or the stores.
+        private(set) var questions = 0
         private let world: World
         private var failing: String?
+        private let unanswered: Int?
         private let after: (String, World) -> Void
         private let sessions: NativeSessions
         private var isHolding = false
         private var held: [(app: String, isFree: CheckedContinuation<Void, Never>)] = []
 
-        init(_ world: World, failing: String? = nil, after: @escaping (String, World) -> Void = { _, _ in }) {
+        init(
+            _ world: World, failing: String? = nil, unanswered: Int? = nil, after: @escaping (String, World) -> Void = { _, _ in }
+        ) {
             self.world = world
             self.failing = failing
+            self.unanswered = unanswered
             self.after = after
             sessions = NativeSessions(directory: world.cookies)
         }
@@ -339,7 +357,15 @@ final class AccountModel {
             }
         }
 
-        func bindings() -> [StoredBinding] { world.bindings }
+        private func asked() throws {
+            questions += 1
+            if questions == unanswered { throw Failure() }
+        }
+
+        func bindings() throws -> [StoredBinding] {
+            try asked()
+            return world.bindings
+        }
 
         func record(_ binding: StoredBinding) throws {
             try step("\(binding.stage) \(short(binding.id)) \(name(of: binding.account))") {
@@ -347,12 +373,17 @@ final class AccountModel {
             }
         }
 
-        func erasings() -> Set<Erasing> { world.erasings }
+        func erasings() throws -> Set<Erasing> {
+            try asked()
+            return world.erasings
+        }
+
         func begin(_ erasing: Erasing) throws { try step("begin \(subject(erasing))") { world.erasings.insert(erasing) } }
         func end(_ erasing: Erasing) throws { try step("end \(subject(erasing))") { world.erasings.remove(erasing) } }
 
-        func identifiers() async -> Set<UUID> {
+        func identifiers() async throws -> Set<UUID> {
             await Task.yield()
+            try asked()
             return Set(world.stores.keys)
         }
 

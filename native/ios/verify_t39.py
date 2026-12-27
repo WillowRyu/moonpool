@@ -219,10 +219,11 @@ def account_model(report, label):
     untouched = with_values(*ab) | visits(a_anna=own('anna'), b_anna=own('anna'))
     unavailable, unfinished = {'refused': 'storeUnavailable'}, {'refused': 'erasingUnfinished'}
 
-    def scenario(name, log, start, after, failures, blocked, freely=()):
+    def scenario(name, log, start, after, failures, unread, blocked, freely=()):
         """
         [start] is found if the process ends before the first step and [after] after any step. [failures] has the answer
-        for each step that can fail; the first of them changes nothing. [freely] are the steps whose order is open.
+        for each step that can fail; the first of them changes nothing. [unread] has it for each question about the records
+        and the stores that fails. [freely] are the steps whose order is open.
         """
         seen = model.pop(name)
         first, last = (min(map(log.index, freely)), max(map(log.index, freely)) + 1) if freely else (0, 0)
@@ -235,6 +236,12 @@ def account_model(report, label):
         for index, one in enumerate(seen['failures']):
             require(one == (after if index else start) | {'step': one['step'], 'result': one['result']},
                     f"{at} {name}: what each account finds after '{one['step']}' has failed")
+        # Whatever cannot be read, a change that is said to be done is done. One that is refused has not begun,
+        # or it goes on with the next opening.
+        require([one['result'] for one in seen['unread']] == list(unread), f'{at} {name}: each question without an answer is told')
+        for index, one in enumerate(seen['unread'], 1):
+            require(one == (after if one['log'] else start) | {'log': one['log'], 'result': one['result']},
+                    f'{at} {name}: what each account finds after question {index} had no answer')
         result, still = blocked
         require(seen['blocked'] == {'result': result, 'still': after | still, 'later': after},
                 f'{at} {name}: closed while the cookies cannot be deleted, and empty once they can')
@@ -249,20 +256,24 @@ def account_model(report, label):
         return steps, {step: 'notRecorded' if step == steps[0] else 'erasingUnfinished' for step in steps if 'remove' not in step}
 
     empty = with_values(*new)
+    # The records, the erasings, the stores and the records again. Nothing has begun then.
+    before_opening = ['recordsUnreadable', 'recordsUnreadable', 'storeUnavailable', 'recordsUnreadable']
     log, failures = preparing('new', 'nobody', 'anna')
-    scenario('first', log, empty, empty, failures, ('storeUnavailable', visits(**dict.fromkeys(new, unavailable))))
+    scenario('first', log, empty, empty, failures, before_opening, ('storeUnavailable', visits(**dict.fromkeys(new, unavailable))))
     log, failures = preparing('a', 'anna', 'ben')
-    scenario('change', log, with_values(*a) | visits(a_anna=own('anna')), with_values(*a), failures,
+    scenario('change', log, with_values(*a) | visits(a_anna=own('anna')), with_values(*a), failures, before_opening,
              ('storeUnavailable', visits(**dict.fromkeys(a, unavailable))))
     log, failures = erasing('a', ['a'])
-    scenario('app', log, untouched, with_values(*ab, stored=['b_anna']) | visits(b_anna=own('anna')), failures,
+    scenario('app', log, untouched, with_values(*ab, stored=['b_anna']) | visits(b_anna=own('anna')), failures, ['erasingUnfinished'],
              ('erasingUnfinished', visits(**dict.fromkeys(a, unfinished))))
     log, failures = erasing('anna', ['a', 'b'])
     scenario('account', log, untouched, with_values(*ab, stored=['a_ben']), failures,
+             # Whose Portals end at once, what there is to erase, and for each app whether that is still so and what to record.
+             [None, *5 * ['erasingUnfinished']],
              # The other app has ended its part, so Ben can open it.
              ('erasingUnfinished', visits(**dict.fromkeys([*a, 'b_anna'], unfinished))), freely=log[2:6])
     log, failures = erasing('new', [], never_opened=['new'])
-    scenario('unregistered', log, empty, empty, failures, ('erasingUnfinished', visits(**dict.fromkeys(new, unfinished))))
+    scenario('unregistered', log, empty, empty, failures, ['erasingUnfinished'], ('erasingUnfinished', visits(**dict.fromkeys(new, unfinished))))
 
     together = model.pop('together')
     # Both callers wait for the same end, and either can hear of it first.

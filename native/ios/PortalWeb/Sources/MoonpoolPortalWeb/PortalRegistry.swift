@@ -1,9 +1,9 @@
 import Foundation
 import MoonpoolNativeHTTP
 
-/// Why a Portal was not opened, or why it ended. Every refusal leaves existing
-/// data in place. One that is about the app's store has also retired the app's
-/// live Portals.
+/// Why a Portal was not opened, or why it ended. No refusal deletes anything. But an opening for another account deletes
+/// what the last one has left, as an erasing does, and it can still be refused after that. A refusal
+/// that is about the app's store has also retired the app's live Portals.
 public enum Refusal: Error {
     case invalidID
     case invalidPackageRoot
@@ -58,7 +58,7 @@ public enum Refusal: Error {
     case bindingConflict
     case recordsUnreadable
 
-    /// The record of the store, or that of an erasing that was to begin, cannot be written. Nothing has been done without it.
+    /// The record of the store, or that of an erasing that was to begin, cannot be written. The erasing has not begun then.
     case notRecorded
 
     /// The new store could not be made, or the old one could not be emptied, or not in time. A later opening may succeed.
@@ -152,7 +152,8 @@ public protocol RegistrationStore {
 /// The identified persistent website data stores of this app.
 @MainActor
 public protocol StoreDirectory {
-    func identifiers() async -> Set<UUID>
+    /// Throws if that cannot be told.
+    func identifiers() async throws -> Set<UUID>
 
     /// False if the new store did not appear among `identifiers()`.
     func create(_ id: UUID) async -> Bool
@@ -213,8 +214,9 @@ public final class PortalRegistry {
         while let (work, late) = try workBefore(opening) {
             guard await opening.wait(for: work, limit) != nil else { throw opening.refusal ?? late }
         }
-        let exists = await stores.identifiers().contains(identity.storeID)
+        let existing = try? await stores.identifiers()
         try opening.check()
+        guard let exists = existing?.contains(identity.storeID) else { throw .storeUnavailable }
 
         let related = try related(to: identity)
         if let stored = related.first {
@@ -274,7 +276,8 @@ public final class PortalRegistry {
             do { try records.begin(erasing) } catch { throw .notRecorded }
         }
         let work = Self.underWay[erasing] ?? start(erasing, values)
-        for identity in concerned(by: erasing) { StoreGate.of(identity.storeID).end(.dataErased) }
+        // If this cannot be told, the work fails too and is repeated.
+        for identity in (try? concerned(by: erasing)) ?? [] { StoreGate.of(identity.storeID).end(.dataErased) }
         // They may be about to get the store of an app that holds nothing of this account yet.
         if case .account(let account) = erasing { StoreGate.end(account, .dataErased) }
         guard await inTime(limit, { await work.value }) == true else { throw .erasingUnfinished }
@@ -303,9 +306,9 @@ public final class PortalRegistry {
     /// make its part last long, and the others then need not wait if they do not belong to the account.
     private func carryOut(_ erasing: Erasing, _ values: @escaping () async throws -> Void) async -> Bool {
         let valuesAreGone = Task { (try? await values()) != nil }
-        let parts = concerned(by: erasing).map { identity in Task { await erase(identity, erasing, valuesAreGone) } }
-        var isDone = await valuesAreGone.value
-        for part in parts where await !part.value { isDone = false }
+        let parts = try? concerned(by: erasing).map { identity in Task { await erase(identity, erasing, valuesAreGone) } }
+        var isDone = await valuesAreGone.value && parts != nil
+        for part in parts ?? [] where await !part.value { isDone = false }
         return isDone && (try? records.end(erasing)) != nil
     }
 
@@ -313,7 +316,8 @@ public final class PortalRegistry {
         let gate = StoreGate.of(identity.storeID)
         while let work = gate.work { _ = await work.value }
         // Another erasing may have done this, and then somebody else can use the app now.
-        guard concerned(by: erasing).contains(identity) else { return true }
+        guard let concerned = try? concerned(by: erasing) else { return false }
+        guard concerned.contains(identity) else { return true }
         return await gate.begin { [self] in
             guard await empty(identity), await valuesAreGone.value else { return false }
             // Without a record and a store the app is as one that was never registered.
@@ -322,10 +326,10 @@ public final class PortalRegistry {
         }.value
     }
 
-    private func concerned(by erasing: Erasing) -> [MiniAppIdentity] {
+    private func concerned(by erasing: Erasing) throws -> [MiniAppIdentity] {
         switch erasing {
         case .app(let identity): [identity]
-        case .account(let account): ((try? records.bindings()) ?? []).filter { $0.account == account.key }.compactMap { MiniAppIdentity($0.id) }
+        case .account(let account): try records.bindings().filter { $0.account == account.key }.compactMap { MiniAppIdentity($0.id) }
         }
     }
 
