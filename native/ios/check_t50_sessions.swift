@@ -76,6 +76,16 @@ private struct Host {
         }
     }
 
+    /// Does not wait for the file as a call does.
+    func isWithoutSession() async -> Bool {
+        let isMissing = OSAllocatedUnfairLock(initialState: true)
+        session.onCookies(answer: { _ in }) { _, _ in
+            isMissing.withLock { $0 = false }
+            return "ok"
+        }
+        return isMissing.withLock { $0 }
+    }
+
     var file: URL { directory.appending(path: SessionFile.name(app)) }
     var names: [String] { ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []).sorted() }
     var text: String { (try? String(contentsOf: file, encoding: .utf8)) ?? "no text" }
@@ -118,13 +128,49 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
     },
     "what is read has been written": { directory in
         let host = await Host.loaded(directory)
+        let file = host.file
         for number in 1...100 {
-            async let change = host.receive("n=\(number); Max-Age=600")
-            let seen = await host.header()
-            let text = host.text
-            _ = await change
-            if seen == "[n=\(number)]" { expect(true, text.contains("\"value\":\"\(number)\""), "answer \(number)") }
+            // The reading does not wait for the answer to the change.
+            let text = await withCheckedContinuation { continuation in
+                host.session.onCookies(answer: { _ in }) { [list = host.list] jar, now in
+                    jar.receive("n=\(number); Max-Age=600", from: site, list, now: now)
+                    return "ok"
+                }
+                host.session.onCookies(answer: { seen in
+                    continuation.resume(returning: "\(seen!) \((try? String(contentsOf: file, encoding: .utf8)) ?? "no file")")
+                }) { jar, now in jar.header(for: site, now: now) }
+            }
+            expect(true, text.hasPrefix("n=\(number) ") && text.contains("\"value\":\"\(number)\""), "answer \(number)")
         }
+    },
+    "a change is on the medium before its answer": { directory in
+        let host = await Host.loaded(directory.appending(path: "cookies"))
+        let directories = System.flushes(of: .directory)
+        await host.receive("n=0; Max-Age=600")
+        // The first file is in a new directory.
+        expect(3, System.flushes(of: .directory) - directories, "directories for the first file")
+        for number in 1...20 {
+            let before = (System.flushes(of: .next), System.flushes(of: .directory))
+            if number.isMultiple(of: 5) { _ = await host.reset() } else { await host.receive("n=\(number); Max-Age=600") }
+            expect(number.isMultiple(of: 5) ? 0 : 1, System.flushes(of: .next) - before.0, "files for change \(number)")
+            expect(1, System.flushes(of: .directory) - before.1, "directories for change \(number)")
+        }
+        System.failFlushes(with: ENOTSUP)
+        await host.receive("n=other; Max-Age=600")
+        System.failFlushes(with: nil)
+        expect("[n=other]", await Host.loaded(host.directory).header(), "where the file system does not know that flush, another one has to do")
+        System.failFlushes(with: EIO)
+        expect(Outcome.sessionReset, await host.receive("n=lost; Max-Age=600"), "a change that the device does not write, and a deletion too")
+        System.failFlushes(with: nil)
+    },
+    "a new directory needs only the one above it": { directory in
+        // On a device nobody may read what is above the container of an app.
+        let base = directory.appending(path: "above/base")
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        chmod(directory.appending(path: "above").path, 0o100)
+        defer { chmod(directory.appending(path: "above").path, 0o700) }
+        await Host.loaded(base.appending(path: "cookies")).receive("n=1; Max-Age=600")
+        expect("[n=1]", await Host.loaded(base.appending(path: "cookies")).header(), "the next process")
     },
     "changes at the same time are all kept": { directory in
         let host = await Host.loaded(directory)
@@ -194,19 +240,35 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         expect("[sid=secret]", await next.header(), "after")
     },
     "a reset or an erasing wins over a reading that has begun": { directory in
-        for number in 1...100 {
+        for number in 1...20 {
             await Host.loaded(directory).receive("sid=secret; Max-Age=600")
             let host = Host(directory)
+            System.holdReadings(true)
             async let reading: Void = host.session.load()
-            if number.isMultiple(of: 2) {
-                expect(Outcome.done, await host.reset(), "reset")
-            } else {
-                expect(false, await host.eraseFails(), "erase")
-            }
+            while !System.hasHeldReading { try await Task.sleep(for: .milliseconds(1)) }
+            let end = Task { number.isMultiple(of: 2) ? await host.reset() : await host.eraseFails() ? "fails" : Outcome.done }
+            // The session starts anew at once, and answers when the old file is gone.
+            while await host.isWithoutSession() { try await Task.sleep(for: .milliseconds(1)) }
+            System.holdReadings(false)
             await reading
+            expect(Outcome.done, await end.value, "the end of the old session")
             expect("[]", await host.header(), "this process")
             expect("[]", await Host.loaded(directory).header(), "the next process")
         }
+    },
+    "a file that could not be read for a moment is read later": { directory in
+        await Host.loaded(directory).receive("sid=secret; Max-Age=600")
+        let host = Host(directory)
+        chmod(host.file.path, 0)
+        await host.session.load()
+        expect(Outcome.sessionReset, await host.header(), "a call")
+        chmod(host.file.path, 0o600)
+        expect(Outcome.sessionReset, await host.header(), "a call later")
+        await host.session.load()
+        expect("[sid=secret]", await host.header(), "after the next opening")
+        await host.receive("sid=next; Max-Age=600")
+        await host.session.load()
+        expect("[sid=next]", await host.header(), "another one reads nothing any more")
     },
     "what a process leaves in the middle of a write is not taken": { directory in
         let host = await Host.loaded(directory)
@@ -317,6 +379,7 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
 @main
 enum CheckSessions {
     static func main() async throws {
+        setlinebuf(stdout)
         publicSuffixes = PublicSuffixList(try Data(contentsOf: URL(filePath: CommandLine.arguments[1])))
         for (number, (name, run)) in cases.enumerated() {
             let directory = URL(filePath: CommandLine.arguments[2]).appending(path: "\(number)")

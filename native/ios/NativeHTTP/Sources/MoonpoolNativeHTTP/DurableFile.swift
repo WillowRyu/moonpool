@@ -30,15 +30,17 @@ public enum DurableFile {
         return false
     }
 
-    /// Makes `directory` with those above it. No backup contains what is in it (ADR 0054).
+    /// Makes `directory` with those above it that are missing. No backup contains what is in it (ADR 0054).
     static func makePrivate(_ directory: URL) throws {
+        // A new directory is an entry of the one above it. An app may not open those above its own container.
+        var changed = [directory]
+        while try !exists(changed.last!) { changed.append(changed.last!.deletingLastPathComponent()) }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var excluded = directory
         try excluded.setResourceValues(values)
-        // A directory is an entry of the one above it.
-        for above in sequence(first: directory, next: { $0.deletingLastPathComponent() }).prefix(4) { try flush(above) }
+        for place in changed { try flush(place) }
     }
 
     static func flush(_ url: URL) throws { try flush(opened(url)) }
@@ -50,8 +52,9 @@ public enum DurableFile {
     }
 
     private static func flush(_ handle: FileHandle) throws {
-        // fsync alone may leave the data in the storage device's own cache.
-        guard fcntl(handle.fileDescriptor, F_FULLFSYNC) == 0 || fsync(handle.fileDescriptor) == 0 else { throw POSIXError.last }
+        // fsync alone may leave the data in the storage device's own cache. Some file systems know nothing else.
+        guard fcntl(handle.fileDescriptor, F_FULLFSYNC) == 0
+            || [ENOTSUP, EINVAL, ENOTTY].contains(errno) && fsync(handle.fileDescriptor) == 0 else { throw POSIXError.last }
     }
 }
 

@@ -114,7 +114,7 @@ public final class NativeSession: Sendable {
     }
 
     /// Reads the cookies that an earlier process has left. It never fails: a file that cannot be read is not an empty
-    /// one, so it gives no session until a reset or an erasing.
+    /// one, so there is no session until a later call can read it, or a reset or an erasing.
     public func load() async {
         await withCheckedContinuation { continuation in
             state.withLock { state in
@@ -132,7 +132,8 @@ public final class NativeSession: Sendable {
         let left = try? file.read()
         state.withLock { state in
             // Nobody wants them any more if the session has started anew meanwhile.
-            guard let left, state.generations == 0 else { return }
+            guard state.generations == 0 else { return }
+            guard let left else { return state.isLoaded = false }
             state.jar = CookieJar(left)
             state.lasting = left
             state.begin()

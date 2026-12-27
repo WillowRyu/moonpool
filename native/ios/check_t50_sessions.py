@@ -5,6 +5,7 @@ native/android/check_sessions.kt: cookies with an expiry over several processes,
 or deleted. No request is sent.
 """
 from pathlib import Path
+import os
 import subprocess
 import sys
 import tempfile
@@ -14,11 +15,15 @@ from check_t43_cookies import LIBRARY, ROOT, android
 
 def main():
     with tempfile.TemporaryDirectory(prefix='moonpool-sessions-') as folder:
-        program = f'{folder}/program'
+        program, spy = f'{folder}/program', f'{folder}/spy.dylib'
+        subprocess.run(['clang', '-dynamiclib', '-O', '-o', spy, str(ROOT / 'check_t50_system.c')], check=True)
         subprocess.run(['nice', '-n', '15', 'swiftc', '-swift-version', '6', '-warnings-as-errors', '-O', '-parse-as-library',
                         '-target', 'arm64-apple-macos15.4', '-module-name', 'CheckSessions', '-o', program,
-                        *map(str, sorted(LIBRARY.glob('*.swift'))), str(ROOT / 'check_t50_sessions.swift')], check=True)
-        return subprocess.run(['nice', '-n', '15', program, str(android.LIST), f'{folder}/files'], check=False).returncode
+                        *map(str, sorted(LIBRARY.glob('*.swift'))), str(ROOT / 'check_t50_system.swift'),
+                        str(ROOT / 'check_t50_sessions.swift')], check=True)
+        # A program of the system, like nice, would drop the variable.
+        return subprocess.run([program, str(android.LIST), f'{folder}/files'], check=False, preexec_fn=lambda: os.nice(15),
+                              env=os.environ | {'DYLD_INSERT_LIBRARIES': spy}).returncode
 
 
 if __name__ == '__main__':
