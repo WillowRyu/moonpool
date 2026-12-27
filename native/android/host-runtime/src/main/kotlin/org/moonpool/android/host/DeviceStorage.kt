@@ -1,21 +1,26 @@
 package org.moonpool.android.host
 
 import android.content.Context
+import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteCursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseCorruptException
+import android.database.sqlite.SQLiteDiskIOException
 import android.database.sqlite.SQLiteFullException
+import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.util.Log
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The library's own [StorageProvider]. What a mini app was told is stored stays on this device until the mini app
@@ -33,7 +38,8 @@ class DeviceStorage(
     context: Context,
     private val onFailure: (StoragePartition, Exception) -> Unit,
 ) : StorageProvider {
-    private val directory = File(context.noBackupFilesDir, "moonpool/values")
+    private val root = context.noBackupFilesDir
+    private val directory = File(root, "moonpool/values")
 
     /** Those that this process has used, by the names of their files. */
     private val files = HashMap<String, Values>()
@@ -69,10 +75,10 @@ class DeviceStorage(
 
     override fun eraseAccount(account: String): CompletionStage<*> = "-${digest(account)}".let { own -> erase { it.endsWith(own) } }
 
-    /** What the mini app asked for before is carried out first, and then it goes with the rest. */
+    /** What a mini app has asked for and still waits is not carried out any more. */
     private fun erase(concerns: (String) -> Boolean): CompletionStage<*> = CompletableFuture.supplyAsync {
         // SQLite has more than one file for each database, and an interrupted erasing can have left any of them.
-        val stored = directory.list().orEmpty().map { it.substringBefore(ENDING) }
+        val stored = names().map { it.substringBefore(ENDING) }
         synchronized(files) { files.keys + stored }.filter(concerns).map(::valuesOf)
     }.thenCompose { all ->
         CompletableFuture.allOf(*all.map { it.erase() }.toTypedArray())
@@ -83,13 +89,37 @@ class DeviceStorage(
         return values.whenItsTurnComes {
             try {
                 work(values.database())
-            } catch (full: SQLiteFullException) {
-                throw StorageFullException(full)
             } catch (failure: Exception) {
+                if (failure is SQLiteFullException || (failure is SQLiteDiskIOException || failure is IOException) && !hasRoom()) {
+                    throw StorageFullException(failure)
+                }
                 if (failure is SQLiteDatabaseCorruptException) values.damage = failure
                 tell(partition, failure)
                 throw failure
             }
+        }
+    }
+
+    /** All files. That the directory cannot be read does not mean that there are none. */
+    private fun names(): List<String> =
+        directory.list()?.asList() ?: if (directory.exists()) throw IOException("the values cannot be listed") else emptyList()
+
+    /** On a full device SQLite does not always say so: that depends on which of its files it cannot enlarge. */
+    private fun hasRoom(): Boolean {
+        val trial = File(root, "moonpool-room")
+        return try {
+            val opened = Os.open(trial.path, OsConstants.O_CREAT or OsConstants.O_RDWR, OsConstants.S_IRUSR or OsConstants.S_IWUSR)
+            try {
+                Os.posix_fallocate(opened, 0, ROOM_OCTETS)
+            } finally {
+                Os.close(opened)
+            }
+            true
+        } catch (failure: ErrnoException) {
+            // The second is the limit of the device for one app.
+            failure.errno != OsConstants.ENOSPC && failure.errno != OsConstants.EDQUOT
+        } finally {
+            trial.delete()
         }
     }
 
@@ -108,17 +138,25 @@ class DeviceStorage(
         generateSequence(directory.parentFile) { it.parentFile }.take(2).forEach(::flush)
     }
 
-    /** One file. Everything but [whenItsTurnComes] runs in its queue. */
+    /** One file. Only [whenItsTurnComes] and [erase] are called outside of its queue. */
     private inner class Values(private val file: File) {
         private val queue = ThreadPoolExecutor(1, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { Thread(it, "MoonpoolStorage") }
             .apply { allowCoreThreadTimeOut(true) }
         private var opened: SQLiteDatabase? = null
 
+        /** How often the file was to be erased. A mini app that asks without pause must not hold that up. */
+        private val erasings = AtomicInteger()
+
         /** Set once SQLite has found the file damaged. */
         var damage: SQLiteDatabaseCorruptException? = null
 
-        /** Whatever gets here is carried out, also if its document has ended (SPEC §5.2). */
+        /** Whatever gets here is carried out, also if its document has ended (SPEC §5.2), but not after an [erase]. */
         fun <T> whenItsTurnComes(work: () -> T): CompletableFuture<T> {
+            val before = erasings.get()
+            return enqueue { if (erasings.get() == before) work() else throw CancellationException("the values are erased") }
+        }
+
+        private fun <T> enqueue(work: () -> T): CompletableFuture<T> {
             val answer = CompletableFuture<T>()
             queue.execute {
                 try {
@@ -136,9 +174,17 @@ class DeviceStorage(
             made
             val database = SQLiteDatabase.openDatabase(file, PARAMETERS)
             try {
-                // SQLite keeps this limit for one connection only, and Android opens several.
-                database.execPerConnectionSQL("PRAGMA max_page_count = ${FILE_OCTETS / database.pageSize}", null)
-                database.execSQL("CREATE TABLE IF NOT EXISTS entries (key BLOB PRIMARY KEY NOT NULL, value BLOB NOT NULL) WITHOUT ROWID")
+                val pages = FILE_OCTETS / database.pageSize
+                database.beginTransactionNonExclusive()
+                try {
+                    // SQLite keeps this limit for one connection only. Android opens several, but it writes with the one of
+                    // a transaction. `execPerConnectionSQL` refuses a statement with an answer before Android 13.
+                    DatabaseUtils.longForQuery(database, "PRAGMA max_page_count = $pages", null)
+                    database.execSQL("CREATE TABLE IF NOT EXISTS entries (key BLOB PRIMARY KEY NOT NULL, value BLOB NOT NULL) WITHOUT ROWID")
+                    database.setTransactionSuccessful()
+                } finally {
+                    database.endTransaction()
+                }
             } catch (failure: Exception) {
                 database.close()
                 throw failure
@@ -147,13 +193,16 @@ class DeviceStorage(
             return database
         }
 
-        fun erase(): CompletableFuture<Unit> = whenItsTurnComes {
-            opened?.close()
-            opened = null
-            damage = null
-            SQLiteDatabase.deleteDatabase(file)
-            // It answers whether there was anything to delete.
-            if (directory.list().orEmpty().any { it.startsWith(file.name) }) throw IOException("the values are still there")
+        fun erase(): CompletableFuture<Unit> {
+            erasings.incrementAndGet()
+            return enqueue {
+                opened?.close()
+                opened = null
+                damage = null
+                SQLiteDatabase.deleteDatabase(file)
+                // It answers whether there was anything to delete.
+                if (names().any { it.startsWith(file.name) }) throw IOException("the values are still there")
+            }
         }
     }
 
@@ -162,6 +211,9 @@ class DeviceStorage(
 
         /** ADR 0053: provisional, until T53 sets the limits. */
         const val FILE_OCTETS = 10L * 1024 * 1024
+
+        /** Enough for the largest change with everything that SQLite needs beside it. */
+        const val ROOM_OCTETS = 4L * 1024 * 1024
 
         val PARAMETERS: SQLiteDatabase.OpenParams = SQLiteDatabase.OpenParams.Builder()
             .addOpenFlags(SQLiteDatabase.CREATE_IF_NECESSARY)

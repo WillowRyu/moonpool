@@ -20,6 +20,8 @@ class Profile(val displayName: String, val avatarUrl: String? = null)
  * until it returns. So it starts its work, returns at once and never waits for
  * another thread. The stage may complete later and on any thread. Whatever fails,
  * the mini app learns only that the call failed.
+ *
+ * Answer for the account that the Portal was prepared for, also if the host app has another one meanwhile.
  */
 fun interface ProfileProvider {
     fun get(): CompletionStage<Profile>
