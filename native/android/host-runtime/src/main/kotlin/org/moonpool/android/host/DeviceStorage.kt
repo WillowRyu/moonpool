@@ -1,9 +1,9 @@
 package org.moonpool.android.host
 
 import android.content.Context
+import android.database.sqlite.SQLiteCursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseCorruptException
-import android.database.sqlite.SQLiteDoneException
 import android.database.sqlite.SQLiteFullException
 import android.system.Os
 import android.system.OsConstants
@@ -21,7 +21,8 @@ import java.util.concurrent.TimeUnit
  * The library's own [StorageProvider]. What a mini app was told is stored stays on this device until the mini app
  * replaces or deletes it, or the host app erases it (SPEC §6.3, ADR 0053). A process has one instance.
  *
- * Each [StoragePartition] has a SQLite file and a queue of its own, so an app that writes without pause, or whose
+ * Keys and values are octets there, because SQLite changes some characters of a text when it reads it.
+ * Each [StoragePartition] has a file and a queue of its own, so an app that writes without pause, or whose
  * file is damaged, does not hold up another one. A file has room for 10 MiB. No backup contains it.
  *
  * @param onFailure hears of each call that failed for another reason than a lack of room, on the thread of its
@@ -38,13 +39,13 @@ class DeviceStorage(
     private val files = HashMap<String, Values>()
 
     override fun get(partition: StoragePartition, key: String): CompletionStage<String?> = call(partition) { database ->
-        database.compileStatement("SELECT value FROM entries WHERE key = ?1").use {
-            it.bindBlob(1, octets(key))
-            try {
-                it.simpleQueryForString()
-            } catch (_: SQLiteDoneException) {
-                null
-            }
+        // Only a query that is made here can be asked for octets.
+        val bound = SQLiteDatabase.CursorFactory { _, driver, table, query ->
+            query.bindBlob(1, octets(key))
+            SQLiteCursor(driver, table, query)
+        }
+        database.rawQueryWithFactory(bound, "SELECT value FROM entries WHERE key = ?1", null, "entries").use {
+            if (it.moveToFirst()) String(it.getBlob(0)) else null
         }
     }
 
@@ -52,7 +53,7 @@ class DeviceStorage(
         val statement = "INSERT INTO entries VALUES (?1, ?2) ON CONFLICT (key) DO UPDATE SET value = excluded.value"
         database.compileStatement(statement).use {
             it.bindBlob(1, octets(key))
-            it.bindString(2, value)
+            it.bindBlob(2, value.toByteArray())
             it.executeUpdateDelete()
         }
     }
@@ -137,7 +138,7 @@ class DeviceStorage(
             try {
                 // SQLite keeps this limit for one connection only, and Android opens several.
                 database.execPerConnectionSQL("PRAGMA max_page_count = ${FILE_OCTETS / database.pageSize}", null)
-                database.execSQL("CREATE TABLE IF NOT EXISTS entries (key BLOB PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID")
+                database.execSQL("CREATE TABLE IF NOT EXISTS entries (key BLOB PRIMARY KEY NOT NULL, value BLOB NOT NULL) WITHOUT ROWID")
             } catch (failure: Exception) {
                 database.close()
                 throw failure
