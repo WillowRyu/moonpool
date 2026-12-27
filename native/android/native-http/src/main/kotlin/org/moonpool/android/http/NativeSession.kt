@@ -88,6 +88,9 @@ class NativeSession internal constructor(
     private var lasting = emptyList<Cookie>()
     private var written: CompletableFuture<Void> = CompletableFuture.completedFuture(null)
 
+    /** The [lasting] that the file has. Null if that is not certain. Only the [keeper] uses it. */
+    private var onDevice: List<Cookie>? = null
+
     /** Everything that happens to the file, in order. */
     private val keeper = threads(1, "MoonpoolCookies")
 
@@ -103,6 +106,7 @@ class NativeSession internal constructor(
             loaded = reading
             keeper.execute {
                 val left = runCatching(file::read).getOrNull()
+                onDevice = left
                 synchronized(lock) {
                     // Nobody wants them any more if the session has started anew meanwhile.
                     if (left != null && loaded === reading) {
@@ -134,10 +138,12 @@ class NativeSession internal constructor(
         if (now == lasting) return written
         lasting = now
         written = CompletableFuture.runAsync({
-            // If other changes have come since, one write is enough for all of them.
+            // One write is enough for all the changes that have come since, so an app cannot pile them up.
             val latest = synchronized(lock) { lasting }
+            if (latest === onDevice) return@runAsync
             try {
                 file.write(latest)
+                onDevice = latest
             } catch (_: Exception) {
                 // An old file must not come back. Until a write succeeds the cookies last as long as the process.
                 discard()
@@ -148,6 +154,7 @@ class NativeSession internal constructor(
 
     /** On the [keeper]: deletes the file. If that fails there is no session any more. */
     private fun discard() = try {
+        onDevice = null
         file.delete()
         true
     } catch (_: Exception) {

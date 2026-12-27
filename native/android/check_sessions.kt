@@ -5,6 +5,7 @@ import java.nio.file.Files
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlin.system.measureNanoTime
 
 /**
  * For check_sessions.py: the native session of one app on the real files of this computer, over several processes.
@@ -82,6 +83,14 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         List(8) { of -> thread { for (number in 0..20) host.receive("n$of-$number=1; Max-Age=600") } }.forEach(Thread::join)
         expect(8 * 21, host.entries().size, "cookies")
         expect(host.entries(), Host(directory).entries(), "in the next process")
+    },
+    "changes that nobody waits for share their writes" to { directory ->
+        val host = Host(directory)
+        fun change(value: String) = host.session.onCookies { jar, now -> "ok".also { jar.receive(listOf("n=$value; Max-Age=600"), SITE, now) } }
+        val alone = measureNanoTime { repeat(20) { change("a$it").result() } } / 20
+        val together = measureNanoTime { List(2_000) { change("b$it") }.forEach { it.result() } }
+        expect(true, together < 500 * alone, "2000 changes take less than 500 writes")
+        expect(true, "\"value\":\"b1999\"" in host.text(), "the last one")
     },
     "a cookie that ends with the process ends one of the file" to { directory ->
         val host = Host(directory)
