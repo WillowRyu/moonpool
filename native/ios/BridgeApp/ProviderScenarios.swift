@@ -358,8 +358,8 @@ final class ProviderScenarios: PortalScenarios {
         try send(first, 2, "storage.get", ["key": "first"])
         let next = try await wait(for: "the other replacement") { host.seen.other }
         try send(next, 1, "portal.initialize", handshake)
-        // Reading these takes the kernel much longer than this thread needs to see that it has begun.
-        let long = (0..<200_000).map { ["\($0)": $0] }
+        // Reading these takes the kernel much longer than this thread needs to see that it has begun. They still fit in one entry.
+        let long = Array(repeating: [Int](), count: 300_000)
         try send(next, 2, "storage.set", ["key": "second", "value": long])
         _ = try await wait(for: "the long request", every: .microseconds(200)) { runtime.counters.receiveEvaluations == 4 ? true : nil }
         let last = runtime.admitDocument()

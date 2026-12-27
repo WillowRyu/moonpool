@@ -114,7 +114,7 @@ class Fixture(t42_fixture.Fixture):
         try:
             goes_on = super().exchange(received, sent, listener, connection)
         finally:
-            (self.open.add if goes_on else self.open.discard)(connection)
+            (self.open.add if goes_on else self.open.discard)(connection['connection'])
         return goes_on
 
     def answer(self, sent, method, case, step):
