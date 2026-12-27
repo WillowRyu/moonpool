@@ -20,6 +20,6 @@ android {
 dependencies {
     // SPEC §8.2: the named WebView Profile API (MULTI_PROFILE).
     implementation("androidx.webkit:webkit:1.14.0")
-    // SPEC §8.5: the image client.
-    implementation(project(":native-http"))
+    // SPEC §8.5: the image client. SPEC §8.2: a registry erases an app's native session together with its store.
+    api(project(":native-http"))
 }

@@ -6,6 +6,8 @@ import android.os.Looper
 import android.util.Log
 import android.webkit.WebView
 import androidx.webkit.WebViewFeature
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionStage
 import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.host.HostProviders
@@ -14,9 +16,14 @@ import org.moonpool.android.host.LifecycleState
 import org.moonpool.android.host.MoonpoolHostEngine
 import org.moonpool.android.host.PortalHostListener
 import org.moonpool.android.host.PortalHostRuntime
+import org.moonpool.android.host.ProfileProvider
+import org.moonpool.android.host.StoragePartition
+import org.moonpool.android.host.StorageProvider
 import org.moonpool.android.http.NativeServices
 import org.moonpool.android.http.NativeSessions
 import org.moonpool.android.http.ServiceOrigins
+import org.moonpool.android.portal.Erasing
+import org.moonpool.android.portal.HostAccount
 import org.moonpool.android.portal.InspectedPackage
 import org.moonpool.android.portal.Inspection
 import org.moonpool.android.portal.MiniAppRegistration
@@ -68,8 +75,12 @@ sealed interface Preparation {
  * Makes Portals whose guests can reach the host: each has its own private host
  * runtime and authenticated guest channel. An app that is granted `http` or
  * `cookies` has one native session with its registered services, whichever
- * Portal asks, until the process ends or the app resets it (SPEC §6.5).
+ * Portal asks, until the app resets it (SPEC §6.5) or opens for another account.
  *
+ * What an earlier process should have erased and has not is erased from here on.
+ *
+ * @param storage keeps what mini apps store with `storage.*`, such as [org.moonpool.android.host.DeviceStorage]. Null
+ *   if this host app does not have the capability in any of its Portals.
  * @param service what answers an app's `http.*` and `cookies.*`; a test may give another.
  * @param features whether WebView supports a feature; a test may deny one.
  */
@@ -77,26 +88,37 @@ class BridgedPortals(
     context: Context,
     private val engine: MoonpoolHostEngine,
     private val web: PortalWeb,
-    private val service: (Context, InspectedPackage) -> HostService? = ::nativeService,
+    private val storage: StorageProvider?,
+    private val service: (InspectedPackage) -> HostService? = { nativeService(web.sessions, it) },
     private val features: (String) -> Boolean = WebViewFeature::isFeatureSupported,
 ) {
     private val context = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
 
+    init {
+        main.post(::resumeErasings)
+    }
+
     /**
      * Checks everything that needs no store, starts the Portal's host runtime,
      * so that a guest loads only once its host is ready, and prepares the app's
      * store. The shared kernel checks the whole manifest before that (SPEC §7),
-     * so an app that it refuses gets no store. [providers] are the
-     * capabilities this Portal's host has; the scopes of [configuration] say what
-     * the mini app may use of them. [onCloseRequested] dismisses the Portal when
+     * so an app that it refuses gets no store.
+     *
+     * [account] is the one that is signed in to the host app, or [HostAccount.NONE] if the host app has no accounts. If
+     * another one has used the mini app before, everything that its pages and its native session have stored is
+     * deleted first. While the app is open for that one, it is refused as [Refusal.OTHER_ACCOUNT_OPEN].
+     *
+     * The scopes of [configuration] say what the mini app may use of the host's capabilities. Without a [profile]
+     * `profile.get` is unavailable. [onCloseRequested] dismisses the Portal when
      * the mini app asks, and without it `portal.close` is unavailable. Call on the UI
      * thread. [result] runs there exactly once, after this call has returned.
      */
     fun prepare(
         registration: MiniAppRegistration,
+        account: HostAccount,
         configuration: HostConfiguration,
-        providers: HostProviders = HostProviders(),
+        profile: ProfileProvider? = null,
         onCloseRequested: CloseRequestHandler? = null,
         result: (Preparation) -> Unit,
     ) {
@@ -110,16 +132,39 @@ class BridgedPortals(
             is Inspection.Refused -> return refuse(inspection.refusal)
             is Inspection.Accepted -> inspection.app
         }
+        resumeErasings()
         val portal = BridgedPortal(
-            web, app, script, kernelConfig(app, configuration), providers, service(context, app), onCloseRequested, main,
-            result,
+            web, app, account, script, kernelConfig(app, configuration), HostProviders(profile, storage), service(app),
+            onCloseRequested, main, result,
         )
+        portal.reservation.refusal?.let { return refuse(it) }
         try {
             engine.createPortalRuntime(portal.events)
         } catch (failure: RuntimeException) {
             // The engine is closed, or its sandbox cannot start another isolate.
+            portal.reservation.close()
             refuse(Refusal.HOST_RUNTIME_FAILED)
         }
+    }
+
+    /**
+     * Erases everything that one mini app has stored, or everything that all of them have stored for one account. Every
+     * Portal concerned ends as [Refusal.DATA_ERASED], also those that are being prepared. An app that is refused because its store is
+     * missing, unsuitable or holds cookies can be used again after that.
+     *
+     * Call on the UI thread. [result] runs there exactly once, after this call has returned. Null means that
+     * everything is gone. Otherwise nothing that is concerned opens before the erasing has succeeded. It
+     * is tried again with every [prepare] and in the next process.
+     */
+    fun erase(erasing: Erasing, result: (Refusal?) -> Unit) = web.erase(erasing, { eraseValues(erasing) }, result)
+
+    private fun eraseValues(erasing: Erasing): CompletionStage<*> = when (erasing) {
+        is Erasing.App -> storage?.eraseApp(erasing.id)
+        is Erasing.Account -> storage?.eraseAccount(erasing.key)
+    } ?: CompletableFuture.completedFuture(null)
+
+    private fun resumeErasings() = web.unfinishedErasings().forEach { erasing ->
+        erase(erasing) { refusal -> if (refusal != null) Log.e("Moonpool", "data of mini apps is still to be erased: $refusal") }
     }
 
     /** The manifest has been parsed as one JSON value, so its text goes in unchanged. */
@@ -131,10 +176,10 @@ class BridgedPortals(
     }
 }
 
-/** The one session that the app has in this process, with the services that its registration approves. */
-private fun nativeService(context: Context, app: InspectedPackage): HostService {
+/** The one session that the app has, with the services that its registration approves. */
+private fun nativeService(sessions: NativeSessions, app: InspectedPackage): HostService {
     val origins = checkNotNull(ServiceOrigins.of(app.services))
-    return HostService(NativeServices(NativeSessions.shared(context).of(app.identity.id), origins)::start)
+    return HostService(NativeServices(sessions.of(app.identity.id), origins)::start)
 }
 
 /**
@@ -145,6 +190,7 @@ private fun nativeService(context: Context, app: InspectedPackage): HostService 
 class BridgedPortal internal constructor(
     private val web: PortalWeb,
     private val app: InspectedPackage,
+    private val account: HostAccount,
     script: String,
     private val config: String,
     private val providers: HostProviders,
@@ -165,6 +211,9 @@ class BridgedPortal internal constructor(
     )
 
     private lateinit var runtime: PortalHostRuntime
+
+    /** If the app's data is erased before [open], the runtime is not needed any more. Before there is one, [events] ends it. */
+    internal val reservation = web.reserve(app, account) { if (answered) runtime.retire() }
     private var answered = false
     private var opened = false
     private var lateCloseRequests = 0
@@ -192,12 +241,14 @@ class BridgedPortal internal constructor(
     /** Runs on the runtime's executor, so everything here is handed over and nothing waits. */
     internal val events = object : PortalHostListener {
         override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) =
-            runtime.configure(config, app.identity.id, providers, service, dismisses = onCloseRequested != null)
+            runtime.configure(
+                config, StoragePartition(app.identity.id, account.key), providers, service, dismisses = onCloseRequested != null,
+            )
 
         override fun onConfigured(runtime: PortalHostRuntime) {
             main.post {
                 this@BridgedPortal.runtime = runtime
-                web.prepareStore(app) { refusal ->
+                web.prepareStore(reservation) { refusal ->
                     // Otherwise the runtime ended meanwhile, and the host has been told.
                     if (!answered) {
                         answered = true
@@ -223,6 +274,7 @@ class BridgedPortal internal constructor(
                     PortalHostRuntime.RetireCause.MEMORY_EXCEEDED -> Refusal.HOST_MEMORY_EXCEEDED
                     else -> Refusal.HOST_RUNTIME_FAILED
                 }
+                reservation.close()
                 if (answered) {
                     // Nothing happens if the Portal ended first and retired its runtime.
                     portal?.fail(refusal)
@@ -245,9 +297,13 @@ class BridgedPortal internal constructor(
     ): PortalOpening {
         check(!opened) { "a prepared Portal opens once" }
         opened = true
-        if (runtime.phase == PortalHostRuntime.Phase.RETIRED) return PortalOpening.Refused(Refusal.HOST_RUNTIME_FAILED)
+        reservation.refusal?.let { return PortalOpening.Refused(it) }
+        if (runtime.phase == PortalHostRuntime.Phase.RETIRED) {
+            reservation.close()
+            return PortalOpening.Refused(Refusal.HOST_RUNTIME_FAILED)
+        }
         try {
-            return web.open(webView, app, channel, client).also { portal = (it as? PortalOpening.Opened)?.portal }
+            return web.open(webView, reservation, channel, client).also { portal = (it as? PortalOpening.Opened)?.portal }
         } finally {
             if (portal == null) runtime.retire()
         }
@@ -294,6 +350,7 @@ class BridgedPortal internal constructor(
     /** Ends the Portal, or gives up a prepared one that was never opened. */
     fun close() {
         opened = true
+        reservation.close()
         portal?.close() ?: runtime.retire()
     }
 }

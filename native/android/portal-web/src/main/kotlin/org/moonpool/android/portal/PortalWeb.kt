@@ -3,6 +3,7 @@ package org.moonpool.android.portal
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
 import android.os.Looper
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -18,6 +19,8 @@ import java.nio.ByteBuffer
 import java.nio.CharBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
+import java.util.concurrent.CompletionStage
+import org.moonpool.android.http.NativeSessions
 import org.moonpool.android.http.ServiceOrigins
 
 /**
@@ -114,7 +117,7 @@ private object UnopenedClient : WebViewClient() {
 }
 
 /**
- * Admits registered mini apps into fresh WebViews: [inspect] the package,
+ * Admits registered mini apps into fresh WebViews: [inspect] the package, [reserve] a Portal for an account,
  * [prepareStore], then [open], which binds the WebView to the app's store, passes
  * the store gate and loads the entry (SPEC §8.2–§8.4).
  *
@@ -175,20 +178,60 @@ class PortalWeb(
         return Inspection.Accepted(InspectedPackage(identity, text, registration.services.toList(), entryUrl, registration))
     }
 
+    /** The native sessions that are erased together with the app's stores, and so the ones to use. */
+    val sessions: NativeSessions get() = registry.sessions
+
+    /**
+     * Begins an opening of [app] for [account]. If the app is open or being prepared for another one, the
+     * reservation is refused from the beginning. [onEnded] runs if the host app erases the data of the app or
+     * the account before [open]. Call on the UI thread.
+     */
+    fun reserve(app: InspectedPackage, account: HostAccount, onEnded: (Refusal) -> Unit = {}): PortalReservation {
+        check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.reserve runs on the UI thread" }
+        val gate = StoreGate.forProfile(app.identity.profileName)
+        val reservation = PortalReservation(app, account, gate, onEnded)
+        if (gate.isTakenByOtherThan(account)) reservation.refuse(Refusal.OTHER_ACCOUNT_OPEN) else gate.reservations += reservation
+        return reservation
+    }
+
     /**
      * Makes the app's store if this is its first start, and otherwise verifies
-     * it (SPEC §8.2). Every opening needs this first, because emptying a new store
+     * it (SPEC §8.2). If the last one to use it was another account, everything that the app's pages and its native
+     * session have stored is deleted first. Every opening needs this, because emptying a store
      * takes a moment. Call on the UI thread. [result] runs there exactly once,
-     * after this call has returned; null means that [open] may follow.
+     * after this call has returned; null means that [open] may follow, and otherwise the reservation has ended.
      */
-    fun prepareStore(app: InspectedPackage, result: (Refusal?) -> Unit) {
+    fun prepareStore(reservation: PortalReservation, result: (Refusal?) -> Unit) {
         check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.prepareStore runs on the UI thread" }
-        registry.prepare(app.identity) { outcome ->
-            val refusal = (outcome as? PortalRegistry.Outcome.Refused)?.refusal
-            refusal?.let { refuse(StoreGate.forProfile(app.identity.profileName), it) }
+        reservation.refusal?.let {
+            Handler(Looper.getMainLooper()).post { result(it) }
+            return
+        }
+        registry.prepare(reservation.app.identity, reservation.account) { outcome ->
+            val refusal = reservation.refusal ?: (outcome as? PortalRegistry.Outcome.Refused)?.refusal
+            if (refusal != null) {
+                reservation.close()
+                refuse(reservation.gate, refusal)
+            }
             result(refusal)
         }
     }
+
+    /**
+     * Erases data that mini apps have stored (SPEC §8.2, ADR 0054). Every Portal concerned ends as
+     * [Refusal.DATA_ERASED], also those that are being prepared. [values] deletes what `storage.*` has kept. This also
+     * repairs an app that is refused because its store is missing, unsuitable or holds cookies.
+     *
+     * Call on the UI thread. [result] runs there exactly once, after this call has returned. Null means that everything is gone.
+     * Otherwise what is concerned does not open until the erasing has been repeated with success. See [unfinishedErasings].
+     */
+    fun erase(erasing: Erasing, values: () -> CompletionStage<*>, result: (Refusal?) -> Unit) {
+        check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.erase runs on the UI thread" }
+        registry.erase(erasing, values, result)
+    }
+
+    /** What was to be erased and has not been, also in an earlier process. [erase] it again. */
+    fun unfinishedErasings(): Set<Erasing> = registry.unfinished()
 
     /**
      * [inspect]s the registered package and opens it without a bridge. An app
@@ -197,34 +240,52 @@ class PortalWeb(
     fun open(
         webView: WebView,
         registration: MiniAppRegistration,
+        account: HostAccount,
         client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
     ): PortalOpening = when (val inspection = inspect(webView.context, registration)) {
         is Inspection.Refused -> PortalOpening.Refused(inspection.refusal)
-        is Inspection.Accepted -> open(webView, inspection.app, null, client)
+        is Inspection.Accepted -> open(webView, reserve(inspection.app, account), null, client)
     }
 
     /**
+     * Opens the Portal of a [reservation], which ends here whatever comes of it.
      * Call on the UI thread, after [prepareStore], with a WebView that has not been used. Each step
      * must succeed before the next starts, and only the final step loads guest
      * content, so a refusal leaves the WebView empty. The whole sequence runs in
      * one call, so no other admission or store operation of this library can
      * come between the gate and the load.
      */
-    // The registry refuses UNSUPPORTED without MULTI_PROFILE before the Profile calls.
-    // JavaScript is the mini app's runtime; the policy and loader bound what it reaches.
-    // The switch of the back/forward cache is experimental in androidx.webkit 1.14.
-    @SuppressLint("RequiresFeature", "SetJavaScriptEnabled", "UnsafeOptInUsageError")
     fun open(
         webView: WebView,
-        app: InspectedPackage,
+        reservation: PortalReservation,
         bridge: PortalBridge?,
         client: (PackageLoader) -> PortalWebViewClient = ::PortalWebViewClient,
     ): PortalOpening {
         check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.open runs on the UI thread" }
+        reservation.refusal?.let { return PortalOpening.Refused(it) }
+        check(reservation in reservation.gate.reservations) { "a reservation opens one Portal" }
+        try {
+            return admit(webView, reservation, bridge, client)
+        } finally {
+            reservation.close()
+        }
+    }
+
+    // The registry refuses UNSUPPORTED without MULTI_PROFILE before the Profile calls.
+    // JavaScript is the mini app's runtime; the policy and loader bound what it reaches.
+    // The switch of the back/forward cache is experimental in androidx.webkit 1.14.
+    @SuppressLint("RequiresFeature", "SetJavaScriptEnabled", "UnsafeOptInUsageError")
+    private fun admit(
+        webView: WebView,
+        reservation: PortalReservation,
+        bridge: PortalBridge?,
+        client: (PackageLoader) -> PortalWebViewClient,
+    ): PortalOpening {
+        val app = reservation.app
         val identity = app.identity
+        val gate = reservation.gate
         val loader = loader(webView.context, identity, app.registration)
-        val gate = StoreGate.forProfile(identity.profileName)
-        val created = when (val outcome = registry.bind(identity)) {
+        val created = when (val outcome = registry.bind(identity, reservation.account)) {
             is PortalRegistry.Outcome.Refused -> return refuse(gate, outcome.refusal)
             is PortalRegistry.Outcome.Bound -> outcome.created
         }
@@ -254,7 +315,7 @@ class PortalWeb(
                 WebSettingsCompat.setBackForwardCacheEnabled(this, false)
             }
         }
-        val portal = Portal(identity, webView, app.entryUrl, loader, created, gate, listener, bridge)
+        val portal = Portal(identity, reservation.account, webView, app.entryUrl, loader, created, gate, listener, bridge)
         val guard = NavigationGuard(portal, links)
         portal.guard = guard
         webView.webViewClient = client(loader).also {

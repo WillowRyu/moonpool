@@ -1,10 +1,13 @@
 package org.moonpool.android.portal
 
 import android.annotation.SuppressLint
+import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.ViewGroup
 import android.webkit.WebView
+import android.webkit.WebViewRenderProcess
 import androidx.webkit.Profile
 
 /**
@@ -57,6 +60,7 @@ fun interface PortalRetirementListener {
  */
 class Portal internal constructor(
     val identity: MiniAppIdentity,
+    val account: HostAccount,
     val webView: WebView,
     val entryUrl: String,
     val loader: PackageLoader,
@@ -142,7 +146,43 @@ class Portal internal constructor(
     internal fun cleanUp() {
         attempt { webView.stopLoading() }
         attempt { (webView.parent as? ViewGroup)?.removeView(webView) }
+        gate.pageEnds(webView)
         attempt { webView.destroy() }
+    }
+}
+
+/**
+ * The right to open one Portal of an app for one account, from [PortalWeb.reserve] on. As long as it or its Portal
+ * is there, the app does not open for another account. Every reservation ends with [PortalWeb.open] or
+ * [close]. UI thread only.
+ */
+class PortalReservation internal constructor(
+    val app: InspectedPackage,
+    val account: HostAccount,
+    internal val gate: StoreGate,
+    private val onEnded: (Refusal) -> Unit,
+) {
+    /** Why this cannot be opened any more, or null. */
+    var refusal: Refusal? = null
+        private set
+
+    /** Gives the reservation up. Repeat calls do nothing, and neither do those after [PortalWeb.open]. */
+    fun close() {
+        gate.reservations.remove(this)
+    }
+
+    /** Refuses it from the beginning. */
+    internal fun refuse(refusal: Refusal) {
+        this.refusal = refusal
+    }
+
+    internal fun end(refusal: Refusal) {
+        refuse(refusal)
+        try {
+            onEnded(refusal)
+        } catch (failure: Exception) {
+            Log.e("Moonpool", "the listener of a reservation failed", failure)
+        }
     }
 }
 
@@ -153,6 +193,15 @@ class Portal internal constructor(
  */
 internal class StoreGate private constructor() {
     val live = ArrayList<Portal>()
+
+    /** The Portals that are being prepared, or wait to be opened. */
+    val reservations = ArrayList<PortalReservation>()
+
+    /** The processes that ran the pages that have ended here. */
+    private val processes = LinkedHashSet<WebViewRenderProcess>()
+
+    /** When the last of these pages ended, in the time of [SystemClock.uptimeMillis]. */
+    private var lastEnd: Long? = null
 
     /** Whether this process installed deny on the Profile and has seen it hold since. */
     private var denyInstalled = false
@@ -185,6 +234,36 @@ internal class StoreGate private constructor() {
         return if (present) Refusal.COOKIES_PRESENT else null
     }
 
+    fun isTakenByOtherThan(account: HostAccount) =
+        live.any { it.account != account } || reservations.any { it.account != account }
+
+    /** SPEC §8.2: ends everything that uses this store or is about to. */
+    fun end(refusal: Refusal) {
+        val waiting = reservations.toList()
+        reservations.clear()
+        waiting.forEach { it.end(refusal) }
+        retire(refusal)
+    }
+
+    /** [webView] is about to be destroyed. */
+    fun pageEnds(webView: WebView) {
+        attempt { webView.webViewRenderProcess?.let(processes::add) }
+        lastEnd = SystemClock.uptimeMillis()
+    }
+
+    /**
+     * Runs [then] once none of the pages that have ended here can write into the store any more. Their process goes with
+     * the last of them, but not at once, and not while a request of theirs goes on. What it has sent may still be on
+     * its way after that (ADR 0055).
+     */
+    fun whenPagesAreGone(then: () -> Unit) {
+        val now = SystemClock.uptimeMillis()
+        // It answers whether there was still a process to end.
+        if (processes.count { it.terminate() } > 0) lastEnd = now else processes.clear()
+        val wait = (lastEnd ?: (now - AFTERLIFE_MS)) + AFTERLIFE_MS - now
+        if (wait <= 0) then() else Handler(Looper.getMainLooper()).postDelayed({ whenPagesAreGone(then) }, wait)
+    }
+
     /** SPEC §8.2.2: retires every live Portal on this store. */
     fun retire(refusal: Refusal) = retire(live.toList(), refusal)
 
@@ -208,6 +287,9 @@ internal class StoreGate private constructor() {
     }
 
     companion object {
+        /** Ten times the longest that was measured on a busy device. */
+        private const val AFTERLIFE_MS = 500L
+
         private val gates = HashMap<String, StoreGate>()
 
         fun forProfile(name: String): StoreGate = gates.getOrPut(name) { StoreGate() }

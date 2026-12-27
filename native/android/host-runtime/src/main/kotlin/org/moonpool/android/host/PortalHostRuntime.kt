@@ -140,7 +140,7 @@ class PortalHostRuntime internal constructor(
     private var port: MessagePort? = null
 
     /** Set on the executor by [configure]. */
-    private var miniAppId = ""
+    private lateinit var partition: StoragePartition
     private var providers = HostProviders()
     private var service: HostService? = null
 
@@ -250,8 +250,8 @@ class PortalHostRuntime internal constructor(
      * Gives this runtime its host configuration: public JSON text from the
      * trusted registration. Allowed once, after [PortalHostListener.onLoaded].
      * A configuration the kernel cannot use retires the runtime, and so does a
-     * manifest that breaks SPEC §7. [miniAppId] is the registered app, for which
-     * the [providers] act. So does [service], which knows it already. If the host
+     * manifest that breaks SPEC §7. [partition] names the registered app and the
+     * account, for which the [providers] act. So does [service], which knows the app already. If the host
      * [dismisses] this Portal when the mini app asks, the listener hears of it;
      * otherwise the kernel answers `portal.close` with -32001 (SPEC §6.2).
      */
@@ -260,7 +260,7 @@ class PortalHostRuntime internal constructor(
     @SuppressLint("RequiresFeature")
     fun configure(
         config: String,
-        miniAppId: String,
+        partition: StoragePartition,
         providers: HostProviders = HostProviders(),
         service: HostService? = null,
         dismisses: Boolean = false,
@@ -270,7 +270,7 @@ class PortalHostRuntime internal constructor(
         }
         executor.execute {
             if (phaseRef.get() != Phase.CONFIGURING) return@execute
-            this.miniAppId = miniAppId
+            this.partition = partition
             this.providers = providers
             this.service = service
             // Besides IllegalStateException, a failed binder call surfaces as
@@ -600,7 +600,7 @@ class PortalHostRuntime internal constructor(
             when (asked.method.substringBefore('.')) {
                 "http", "cookies" ->
                     checkNotNull(service).start(asked.method, asked.arguments.single()) { isCurrent(asked.generation) }
-                else -> providers.start(miniAppId, asked.method, asked.arguments)
+                else -> providers.start(partition, asked.method, asked.arguments)
             }
         } catch (failure: Exception) {
             CompletableFuture.failedFuture(failure)
