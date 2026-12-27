@@ -2,8 +2,8 @@ import MoonpoolGuestBridge
 import MoonpoolHostRuntime
 import UIKit
 
-/// The bridge app of T41, T43, T45 and T47. Their run scripts launch it with
-/// `--task t41|t43|t43-services|t45|t47` and `--run first|repeat`. It opens Portals with and
+/// The bridge app of T41, T43, T45, T47 and T50. Their run scripts launch it with
+/// `--task t41|t43|t43-services|t45|t47|t50` and `--run first|repeat`. It opens Portals with and
 /// without a real kernel behind them and writes `Documents/<task>-report.json`. Only the
 /// services reach a server, which is the fixture on the development machine.
 @main
@@ -23,7 +23,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let scene = scene as? UIWindowScene else { return }
         guard let run = argument("--run"), run == "first" || run == "repeat" else { preconditionFailure("unknown run") }
-        guard let task = argument("--task"), ["t41", "t43", "t43-services", "t45", "t47"].contains(task) else { preconditionFailure("unknown task") }
+        guard let task = argument("--task"), ["t41", "t43", "t43-services", "t45", "t47", "t50"].contains(task) else { preconditionFailure("unknown task") }
         let stage = StageController()
         window = stage.window(in: scene)
         Task { await execute(task, run, on: stage) }
@@ -101,6 +101,7 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
             ("background", processes.background), ("suspended", processes.suspended),
         ]
     }
+    if task == "t50" { return durability(DurabilityScenarios(stage: stage, engine: engine, site: argument("--site")!)) }
     let channel = ChannelScenarios(stage: stage, startScript: script)
     let kernel = KernelScenarios(stage: stage, engine: engine)
     return [
@@ -113,4 +114,28 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
         ("swapped", channel.swapped), ("released", channel.released), ("notifications", kernel.notifications),
         ("runtimeLoss", kernel.runtimeLoss),
     ]
+}
+
+/// One process of T50. Its run script starts one after the other.
+@MainActor
+private func durability(_ kept: DurabilityScenarios) -> [(String, @MainActor () async throws -> Section)] {
+    switch argument("--process") {
+    case "store": [("values", kept.values), ("order", kept.order), ("room", kept.room), ("left", kept.leave)]
+    case "count": [("counter", kept.count)]
+    case "accounts": [
+        ("counter", kept.counter), ("kept", kept.kept), ("taken", kept.taken), ("change", kept.change), ("accounts", kept.accounts),
+        // Last: what this begins never ends.
+        ("held", kept.held), ("changeHalted", kept.changeHalted),
+    ]
+    case "erase": [
+        ("changeResumed", kept.changeResumed), ("app", kept.app), ("account", kept.account), ("failing", kept.failing),
+        ("forLater", kept.leaveForLater), ("eraseHalted", kept.eraseHalted),
+    ]
+    case "repair": [
+        ("eraseResumed", kept.eraseResumed), ("damaged", kept.damaged), ("lost", kept.loseStore), ("repairs", kept.repairs),
+        // Last: what this begins never ends.
+        ("stuck", kept.stuck),
+    ]
+    default: preconditionFailure("unknown process")
+    }
 }
