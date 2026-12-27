@@ -260,11 +260,10 @@ def account_model(report, label):
             steps.append(f'CONFIRMED {app} {now}')
         return steps, {step: 'STORE_UNAVAILABLE' if step.split()[0] in ['create', 'empty'] else 'NOT_RECORDED' for step in steps if 'gone' not in step}
 
-    def erasing(what, apps, records):
-        steps = [f'begin {what}', *(f'retire {app} DATA_ERASED' for app in apps), 'values',
-                 *(f'{step} {app}' for app in records for step in ['pages gone', 'empty']),
-                 f'end {what}: ' + ', '.join(f'NEW {app} nobody' for app in records)]
-        return steps, {step: 'NOT_RECORDED' if step in [steps[0], steps[-1]] else 'ERASING_UNFINISHED'
+    def erasing(what, apps, records, everyone=()):
+        steps = [f'begin {what}', *(f'retire {app} DATA_ERASED' for app in apps), *everyone, 'values',
+                 *(step for app in records for step in [f'pages gone {app}', f'empty {app}', f'NEW {app} nobody']), f'end {what}']
+        return steps, {step: 'NOT_RECORDED' if step == steps[0] else 'ERASING_UNFINISHED'
                        for step in steps if 'gone' not in step and 'retire' not in step}
 
     empty = with_values(*new)
@@ -277,9 +276,10 @@ def account_model(report, label):
     log, failures = erasing('a', ['a'], ['a'])
     scenario('app', log, untouched, with_values(*ab), (erased | b_untouched, erased), failures,
              ('ERASING_UNFINISHED', visits(a_anna=unfinished, a_ben=unfinished)))
-    log, failures = erasing('anna', ['a', 'b'], ['a', 'b'])
+    log, failures = erasing('anna', ['a', 'b'], ['a', 'b'], everyone=['retire all of anna DATA_ERASED'])
     scenario('account', log, untouched, with_values(*ab), (anna_erased, anna_erased), failures,
-             ('ERASING_UNFINISHED', visits(**dict.fromkeys(ab, unfinished))), freely=log[4:8])
+             # The other app has ended its part, so Ben can open it.
+             ('ERASING_UNFINISHED', visits(a_anna=unfinished, a_ben=unfinished, b_anna=unfinished)), freely=log[5:11])
     log, failures = erasing('new', ['new'], [])
     scenario('unregistered', log, empty, empty, (empty, empty), failures,
              ('ERASING_UNFINISHED', visits(**dict.fromkeys(new, unfinished))))
@@ -287,14 +287,22 @@ def account_model(report, label):
     # The native session has a thread of its own, so when the pages are asked for can change between two runs.
     together = {name: [step for step in log if not step.startswith('pages gone')] for name, log in model.pop('together').items()}
     begun = ['begin a', 'retire a DATA_ERASED', 'values']
-    ended = ['empty a', 'end a: NEW a nobody']
+    ended = ['empty a', 'NEW a nobody', 'end a']
+    opened = ['NEW a nobody', 'empty a', 'UNCONFIRMED a anna', 'CONFIRMED a anna', 'open: done']
+    all_of_anna = ['begin anna', *(f'retire {app} DATA_ERASED' for app in ['a', 'b', 'all of anna']), 'values']
     require(together == {
-        'opened while erased': [*begun, 'CONFIRMED other ben', 'other app: done', *ended, 'erase: done',
-                                'NEW a nobody', 'empty a', 'UNCONFIRMED a anna', 'CONFIRMED a anna', 'open: done'],
-        # The emptying for Ben still comes to its end, but nobody waits for it.
-        'erased while prepared': ['NEW a anna', 'begin a', 'open: DATA_ERASED', *begun[1:], 'empty a', *ended, 'erase: done'],
-        'two at once': [*begun, 'begin anna', *ended, 'retire b DATA_ERASED', 'values', 'app: done', 'app again: done',
-                        'empty b', 'end anna: NEW b nobody', 'account: done'],
+        'opened while erased': [*begun, 'CONFIRMED other ben', 'other app: done', *ended, 'erase: done', *opened],
+        # The erasing takes over the emptying that was to be for Ben.
+        'erased while prepared': ['NEW a anna', 'begin a', 'open: DATA_ERASED', *begun[1:], *ended, 'erase: done'],
+        # They share the emptying of the first app.
+        'two at once': [*begun, *all_of_anna, 'retire a DATA_ERASED', *ended, 'app: done', 'app again: done',
+                        'empty b', 'NEW b nobody', 'end anna', 'account: done'],
+        # Ben needs one app only, and does not wait for the other one. Anna does, because the erasing is hers.
+        'one app takes long': [*all_of_anna, 'empty b', 'NEW b nobody', 'NEW b nobody', 'empty b', 'UNCONFIRMED b ben', 'CONFIRMED b ben',
+                               'open: done', 'bind anna: ERASING_UNFINISHED', 'empty a', 'NEW a nobody', 'end anna', 'account: done'],
+        # The first emptying was for Ben, so Anna needs another one.
+        'another account': ['NEW a anna', 'given up: STORE_UNAVAILABLE', 'empty a', 'UNCONFIRMED a ben', 'NEW a ben', 'empty a',
+                            'UNCONFIRMED a anna', 'CONFIRMED a anna', 'open: done'],
         'late': [*begun, 'erase: ERASING_UNFINISHED', 'bind: ERASING_UNFINISHED', *ended, 'bind: STORE_NOT_PREPARED'],
     }, at + ' whoever comes meanwhile waits, and the work is done once and in order')
     closed = dict.fromkeys([*ab, 'other_anna', 'new_anna'], 'ERASING_UNFINISHED')
@@ -320,12 +328,12 @@ def records(report, label):
             label + ' L26 a record without a readable stage counts as confirmed')
     require(seen['unreadable'] == read('', '', ''), label + ' L26 an unreadable record matches no app')
 
-    def marks(app, account, ended=False):
-        return {'erasings': [app, account], 'all': app + account, 'ended': ended}
+    def marks(app, account):
+        return {'erasings': [app, account], 'all': app + account}
 
     require(seen['erasings'] == [marks(False, False), False, marks(False, False), True, marks(True, True), False, marks(True, True),
-                                 True, marks(False, True, ended=True)],
-            label + ' L28 the end of an erasing and the record that it leaves are written together or not at all')
+                                 True, marks(False, True)],
+            label + ' L28 the note of an erasing stands until its end is written')
     require(seen['bindings'] == ['com.example.records.first', 'com.example.records.third'], label + ' L28 the records of all apps')
 
 

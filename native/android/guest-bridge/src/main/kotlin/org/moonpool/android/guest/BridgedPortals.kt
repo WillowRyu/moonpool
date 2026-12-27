@@ -96,7 +96,7 @@ class BridgedPortals(
     private val main = Handler(Looper.getMainLooper())
 
     init {
-        main.post(::resumeErasings)
+        main.post { web.resumeErasings(::eraseValues) }
     }
 
     /**
@@ -132,7 +132,7 @@ class BridgedPortals(
             is Inspection.Refused -> return refuse(inspection.refusal)
             is Inspection.Accepted -> inspection.app
         }
-        resumeErasings()
+        web.resumeErasings(::eraseValues)
         val portal = BridgedPortal(
             web, app, account, script, kernelConfig(app, configuration), HostProviders(profile, storage), service(app),
             onCloseRequested, main, result,
@@ -149,12 +149,13 @@ class BridgedPortals(
 
     /**
      * Erases everything that one mini app has stored, or everything that all of them have stored for one account. Every
-     * Portal concerned ends as [Refusal.DATA_ERASED], also those that are being prepared. An app that is refused because its store is
-     * missing, unsuitable or holds cookies can be used again after that.
+     * Portal concerned ends at once as [Refusal.DATA_ERASED], also those that are being prepared. An app that is refused
+     * because its store is missing, unsuitable or holds cookies can be used again after that.
      *
      * Call on the UI thread. [result] runs there exactly once, after this call has returned. Null means that
-     * everything is gone. Otherwise nothing that is concerned opens before the erasing has succeeded. It
-     * is tried again with every [prepare] and in the next process.
+     * everything is gone. After [Refusal.ERASING_UNFINISHED] nothing that is concerned opens before the erasing has
+     * succeeded, and it is tried again with every [prepare] and in the next process. After any other refusal
+     * nothing has begun: no Portal has ended, and nothing is tried again.
      */
     fun erase(erasing: Erasing, result: (Refusal?) -> Unit) = web.erase(erasing, { eraseValues(erasing) }, result)
 
@@ -162,10 +163,6 @@ class BridgedPortals(
         is Erasing.App -> storage?.eraseApp(erasing.id)
         is Erasing.Account -> storage?.eraseAccount(erasing.key)
     } ?: CompletableFuture.completedFuture(null)
-
-    private fun resumeErasings() = web.unfinishedErasings().forEach { erasing ->
-        erase(erasing) { refusal -> if (refusal != null) Log.e("Moonpool", "data of mini apps is still to be erased: $refusal") }
-    }
 
     /** The manifest has been parsed as one JSON value, so its text goes in unchanged. */
     private fun kernelConfig(app: InspectedPackage, host: HostConfiguration): String {

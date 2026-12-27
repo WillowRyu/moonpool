@@ -248,9 +248,11 @@ class BridgeActivity : Activity() {
             }
             "t49-count" -> section("counter") { kept.count() }
             "t49-accounts" -> {
+                section("fullDevice") { kept.fullDevice() }
                 section("counter") { kept.counter() }
                 section("kept") { kept.kept() }
                 section("taken") { kept.taken() }
+                section("pagesEnded") { kept.pagesEnded() }
                 section("change") { kept.change() }
                 // Last: WebView never finishes what this begins.
                 section("changeHalted") { kept.changeHalted() }
@@ -259,6 +261,7 @@ class BridgeActivity : Activity() {
                 section("changeResumed") { kept.changeResumed() }
                 section("app") { kept.app() }
                 section("account") { kept.account() }
+                section("backlog") { kept.backlog() }
                 section("failing") { kept.failing() }
                 section("forLater") { kept.leaveForLater() }
                 section("eraseHalted") { kept.eraseHalted() }
@@ -268,6 +271,8 @@ class BridgeActivity : Activity() {
                 section("damaged") { kept.damaged() }
                 section("lost") { kept.loseStore() }
                 section("repairs") { kept.repairs() }
+                // Last: WebView never finishes what this begins.
+                section("stuck") { kept.stuck() }
             }
         }
     }

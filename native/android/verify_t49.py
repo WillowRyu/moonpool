@@ -140,6 +140,9 @@ def counted(reports, label):
 
 def accounts(report, earlier, model):
     label, kept = model.label, report['kept']
+    changes = [f'{file}: {change}' for file in ['used', 'new'] for change in ['set', 'delete']]
+    require(report['fullDevice'] == {'full': dict.fromkeys(changes, 'StorageFullException'), 'room again': dict.fromkeys(changes, 'done'),
+                                     'kept': '"anna"', 'told': []}, label + ' D04 on a full device a change finds no room, and changes nothing')
     require(kept['read'] == {'value': entries()} and kept['order'] == {'value': 99} and kept['deleted'] == {'value': None},
             label + ' D02 D03 all values are there in a later process')
     require(kept['other app'] == {'value': [None] * len(entries())}, label + ' D02 another app sees none of them')
@@ -149,6 +152,9 @@ def accounts(report, earlier, model):
     require(report['taken'] == {'while prepared': TAKEN, 'while open': TAKEN, 'while the last one is open': TAKEN,
                                 'goes on': {'value': 'anna'}, 'endings': []},
             label + ' D09 an app that is open or prepared for one account is refused for another, and goes on')
+    require(set(report['pagesEnded']) == {'stores', 'hangs'}
+            and all(page['gone'] is True and page['waited'] >= 500 for page in report['pagesEnded'].values()),
+            label + ' D07 a store is emptied half a second after the end of its last page, whose process is gone')
     change = report['change']
     nothing = {'value': dict.fromkeys(KINDS)}
     require(change['atOnce'] == nothing and change['later'] == nothing, label + ' D07 nothing of a page that stored until its end is left')
@@ -179,13 +185,19 @@ def erase(report, model):
     model.visit(app['b'], B, 'anna', 'D11')
 
     account = report['account']
+    model.visit(account['c for ben'], C, 'ben', 'D11')
     model.erase_account('anna')
     require(account['result'] is None and account['endings'] == [{'app': B, 'refusal': ERASED}] and account['theirs'] is True
             and account['goes on'] == {'value': 'ben'}, label + ' D11 the Portals of the account end, and the others go on')
+    require(account['preparing']['outcomes'] == [ERASED], label + ' D11 nor does an app open that was being prepared for the account')
     model.files(account['files'], 'D11')
     model.visit(account['a for ben'], A, 'ben', 'D11')
     for name, app in {'a': A, 'b': B, 'c': C}.items():
         model.visit(account[name], app, 'anna', 'D11')
+
+    backlog = report['backlog']
+    require(backlog.pop('refused') > 0 and backlog == {'answered': 5000, 'told': 0, 'files': [], 'first': None, 'next': '2'},
+            label + ' D11 an erasing does not wait for the changes that a mini app has piled up')
 
     failing = report['failing']
     require({name: failing[name] for name in ['result', 'unfinished', 'directly', 'prepared', 'still']}
@@ -231,6 +243,10 @@ def repair(report, model):
         require(seen['refused'] == refusal and seen['erased'] is None, f'{label} D15 {name}: {refusal} until the data is erased')
         model.erase_app(app)
         model.visit(seen['then'], app, 'anna', 'D15')
+
+    require(report['stuck'] == {'ended at once': True, 'b for ben': {'value': dict.fromkeys(KINDS)}, 'result': UNFINISHED,
+                                'a for ben': UNFINISHED, 'b for anna': UNFINISHED, 'unfinished': ['an account']},
+            label + ' D11 an app whose store does not get empty holds up nobody who has another app')
 
 
 def verify(report, label):

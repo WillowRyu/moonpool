@@ -161,6 +161,8 @@ internal class StoreActivity : ScenarioActivity() {
 
             override fun retire(name: String, refusal: Refusal) = WebViewProfiles.retire(name, refusal)
 
+            override fun retireAccount(key: String, refusal: Refusal) = WebViewProfiles.retireAccount(key, refusal)
+
             override fun whenPagesAreGone(name: String, then: () -> Unit) = WebViewProfiles.whenPagesAreGone(name, then)
 
             override fun empty(name: String, done: () -> Unit) = Unit

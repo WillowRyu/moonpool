@@ -264,11 +264,13 @@ internal class RegistryModel(private val harness: Harness) {
 
         override fun begin(erasing: Erasing) = true
 
-        override fun end(erasing: Erasing, bindings: List<StoredBinding>) = true
+        override fun end(erasing: Erasing) = true
 
         override fun supported() = supported
 
         override fun retire(name: String, refusal: Refusal) = Unit
+
+        override fun retireAccount(key: String, refusal: Refusal) = Unit
 
         override fun whenPagesAreGone(name: String, then: () -> Unit) = then()
 

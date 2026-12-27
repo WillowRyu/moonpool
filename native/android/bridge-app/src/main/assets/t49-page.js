@@ -50,6 +50,18 @@ window.__t49 = (() => {
       };
       again();
     },
+    /** The same with a script that never ends. It leaves a millisecond between two changes, so that they do not pile up. */
+    storeAndHang() {
+      setTimeout(() => {
+        for (let last = 0; ; ) {
+          const now = performance.now();
+          if (now - last >= 1) {
+            localStorage.setItem('mark', String(now));
+            last = now;
+          }
+        }
+      });
+    },
     /** What belongs to the number `count`, so that a half-written value is seen. */
     text: (count) => 'x'.repeat(20000 + ((count * 7) % 5000)),
     /** Values that a careless store changes, and names that it takes for the same one. */

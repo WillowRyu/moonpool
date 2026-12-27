@@ -2,6 +2,10 @@ package org.moonpool.android.bridge
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import android.util.Log
 import android.webkit.WebView
 import androidx.webkit.ProfileStore
@@ -9,6 +13,7 @@ import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import org.json.JSONArray
@@ -18,6 +23,7 @@ import org.moonpool.android.guest.Preparation
 import org.moonpool.android.host.DeviceStorage
 import org.moonpool.android.host.HostProviders
 import org.moonpool.android.host.MoonpoolHostEngine
+import org.moonpool.android.host.StoragePartition
 import org.moonpool.android.host.StorageProvider
 import org.moonpool.android.http.NativeSessions
 import org.moonpool.android.portal.Erasing
@@ -185,6 +191,35 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
         return result.put("endings", JSONArray(endings.toString()))
     }
 
+    /**
+     * D07: whether the process of a page had ended when the library deleted what the page had stored, and how long that
+     * was after the end of its Portal. One page stores without pause, and the other one also never returns from its script.
+     */
+    fun pagesEnded(): JSONObject {
+        val report = JSONObject()
+        fun watch(what: String, account: HostAccount, next: HostAccount, code: String) {
+            val opened = opened(A, account)
+            opened.page.read("($code, null)")
+            settle()
+            val process = harness.onUi { checkNotNull(opened.webView.webViewRenderProcess) { "no process" } }
+            val closed = SystemClock.uptimeMillis()
+            opened.close()
+            val watched = object : Profiles() {
+                override fun empty(name: String, done: () -> Unit) {
+                    // It answers whether there was still a process to end.
+                    report.put(what, JSONObject().put("gone", !process.terminate()).put("waited", SystemClock.uptimeMillis() - closed))
+                    super.empty(name, done)
+                }
+            }
+            val portals = BridgedPortals(context, engine, PortalWeb(PortalRegistry(store, web.sessions, watched)), storage)
+            val prepared = ready(registration(A, services = listOf(site)), SCOPES, HostProviders(storage = storage), portals, next)
+            harness.onUi { prepared.close() }
+        }
+        watch("stores", ANNA, BEN, "__t49.leaveWithoutPause('${markOf("anna")}')")
+        watch("hangs", BEN, ANNA, "__t49.storeAndHang()")
+        return report
+    }
+
     /** D07: a page that stores without pause until its Portal closes, and the next account at once. */
     fun change(): JSONObject {
         val a = opened(A, ANNA)
@@ -216,37 +251,128 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
         val prepared = prepared(A, BEN)
         val other = opened(B, ANNA)
         val before = endings.length()
-        var preparing: Answers? = null
-        val erased = CompletableFuture<Refusal?>()
-        harness.onUi {
-            // One task, so that the preparation has no time to end.
-            preparing = Answers().also { answers ->
-                library.prepare(registration(A, services = listOf(site)), BEN, SCOPES) { answers.outcomes += it }
-            }
-            library.erase(Erasing.App(A)) { erased.complete(it) }
-        }
-        val result = JSONObject().put("result", name(erased.get(SECONDS, TimeUnit.SECONDS)))
-        awaitAnswer(A, preparing!!)
+        val result = erasedWhilePreparing(Erasing.App(A), A, BEN)
         settle()
         return result.put("endings", JSONArray(List(endings.length() - before) { endings[before + it] }))
             .put("open", harness.onUi { JSONObject().put("destroyed", open.webView.destroyed).put("retiredBy", open.bridged.portal?.retiredBy?.name) })
-            .put("prepared", refusal(prepared::open)).put("preparing", described(preparing!!))
+            .put("prepared", refusal(prepared::open))
             .put("other app", other.run(get("kept"))).put("files", files()).put("record", record(A))
             .also { other.close() }
             .put("anna", visit(A, ANNA)).put("ben", visit(A, BEN)).put("b", visit(B, ANNA))
     }
 
-    /** D11: all data of one account, while one app is open for it and another for somebody else. */
+    /** What becomes of a preparation that has just begun when the host app erases something. */
+    private fun erasedWhilePreparing(erasing: Erasing, app: String, account: HostAccount): JSONObject {
+        val preparing = Answers()
+        val erased = CompletableFuture<Refusal?>()
+        harness.onUi {
+            // One task, so that the preparation has no time to end.
+            library.prepare(registration(app, services = listOf(site)), account, SCOPES) { preparing.outcomes += it }
+            library.erase(erasing) { erased.complete(it) }
+        }
+        val result = JSONObject().put("result", name(erased.get(SECONDS, TimeUnit.SECONDS)))
+        awaitAnswer(app, preparing)
+        return result.put("preparing", described(preparing))
+    }
+
+    /**
+     * D11: all data of one account, while one app is open for it, another is being prepared for it and still has the
+     * data of somebody else, and a third is open for somebody else.
+     */
     fun account(): JSONObject {
         val theirs = opened(B, ANNA)
         val other = opened(A, BEN)
+        val used = visit(C, BEN)
         val before = endings.length()
-        val result = JSONObject().put("result", name(erase(library, Erasing.Account(ANNA))))
+        val result = erasedWhilePreparing(Erasing.Account(ANNA), C, ANNA).put("c for ben", used)
         settle()
         result.put("endings", JSONArray(List(endings.length() - before) { endings[before + it] }))
             .put("theirs", harness.onUi { theirs.webView.destroyed }).put("goes on", other.run(get("kept"))).put("files", files())
         other.close()
         return result.put("a for ben", visit(A, BEN)).put("a", visit(A, ANNA)).put("b", visit(B, ANNA)).put("c", visit(C, ANNA))
+    }
+
+    /**
+     * D04: the device is full, before this process has used any file. SQLite says so in one way for a file that is there, and in
+     * another for a new one.
+     */
+    fun fullDevice(): JSONObject {
+        fun outcome(stage: CompletionStage<*>) = try {
+            stage.toCompletableFuture().get(SECONDS, TimeUnit.SECONDS).let { if (it is String) it else "done" }
+        } catch (failure: ExecutionException) {
+            checkNotNull(failure.cause).javaClass.simpleName
+        }
+
+        fun steps() = JSONObject().apply {
+            for ((what, app) in listOf("used" to C, "new" to BUSY)) {
+                val partition = StoragePartition(app, ANNA.key)
+                put("$what: set", outcome(storage.set(partition, "more", "1"))).put("$what: delete", outcome(storage.delete(partition, "more")))
+            }
+        }
+        // SQLite makes this file when it opens the values. A process that was killed has left it, one that ended well has not.
+        val memory = File(directory("values"), "${NativeSessions.fileName(C)}-${NativeSessions.fileName(ANNA.key)}.db-shm")
+        check(memory.delete()) { "no values of an earlier process" }
+        val filler = File(context.filesDir, "filler")
+        val opened = Os.open(filler.path, OsConstants.O_CREAT or OsConstants.O_RDWR, OsConstants.S_IRUSR or OsConstants.S_IWUSR)
+        val report = JSONObject()
+        try {
+            var size = 0L
+            var step = 1L shl 32
+            while (step >= 4096) {
+                try {
+                    Os.posix_fallocate(opened, size, step)
+                    size += step
+                } catch (_: ErrnoException) {
+                    step /= 2
+                }
+            }
+            report.put("full", steps())
+        } finally {
+            Os.close(opened)
+            filler.delete()
+        }
+        report.put("room again", steps()).put("kept", outcome(storage.get(StoragePartition(C, ANNA.key), "kept"))).put("told", JSONArray(told))
+        storage.eraseApp(BUSY).toCompletableFuture().get(SECONDS, TimeUnit.SECONDS)
+        return report
+    }
+
+    /** D11: a mini app has asked for changes without pause when its data is erased. They are not carried out first. */
+    fun backlog(): JSONObject {
+        val partition = StoragePartition(BUSY, ANNA.key)
+        val changes = List(5_000) { storage.set(partition, "k$it", "1").toCompletableFuture() }
+        val erased = storage.eraseApp(BUSY).toCompletableFuture()
+        erased.get(SECONDS, TimeUnit.SECONDS)
+        val report = JSONObject().put("answered", changes.count { it.isDone }).put("refused", changes.count { it.isCompletedExceptionally })
+            .put("told", told.size).put("files", JSONArray(directory("values").list().orEmpty().filter { it.startsWith(NativeSessions.fileName(BUSY)) }))
+        fun stored(key: String) = storage.get(partition, key).toCompletableFuture().get(SECONDS, TimeUnit.SECONDS) ?: JSONObject.NULL
+        report.put("first", stored("k0"))
+        storage.set(partition, "next", "2").toCompletableFuture().get(SECONDS, TimeUnit.SECONDS)
+        report.put("next", stored("next"))
+        storage.eraseApp(BUSY).toCompletableFuture().get(SECONDS, TimeUnit.SECONDS)
+        return report
+    }
+
+    /** D11: the store of one app never gets empty. The other app of the account ends at once, and does not wait for it. */
+    fun stuck(): JSONObject {
+        val open = opened(B, ANNA)
+        val stuck = object : Profiles() {
+            override fun empty(name: String, done: () -> Unit) {
+                if (name != MiniAppIdentity.of(A).profileName) super.empty(name, done)
+            }
+        }
+        val portals = BridgedPortals(context, engine, PortalWeb(PortalRegistry(store, web.sessions, stuck, limitMs = 2_000)), storage)
+        val ended = CompletableFuture<Refusal?>()
+        val report = JSONObject()
+        harness.onUi {
+            portals.erase(Erasing.Account(ANNA)) { ended.complete(it) }
+            report.put("ended at once", open.webView.destroyed)
+        }
+        val ben = open(ready(registration(B, services = listOf(site)), SCOPES, HostProviders(storage = storage), portals, BEN))
+        ben.page.awaitDocument()
+        report.put("b for ben", ben.page.run("return __t49.look();"))
+        ben.close()
+        return report.put("result", name(ended.get(SECONDS, TimeUnit.SECONDS))).put("a for ben", refused(A, BEN, portals))
+            .put("b for anna", refused(B, ANNA, portals)).put("unfinished", erasings())
     }
 
     /** D12: the values cannot be deleted at first. Nothing opens before a second attempt has succeeded. */
@@ -409,17 +535,7 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
 
     /** Does [work] with a WebView that never says that a store is empty, as if the process ended before. */
     private fun halted(work: (BridgedPortals) -> Any): JSONObject {
-        val silent = object : ProfileDirectory() {
-            override fun supported() = WebViewProfiles.supported()
-
-            override fun exists(name: String) = WebViewProfiles.exists(name)
-
-            override fun create(name: String) = WebViewProfiles.create(name)
-
-            override fun retire(name: String, refusal: Refusal) = WebViewProfiles.retire(name, refusal)
-
-            override fun whenPagesAreGone(name: String, then: () -> Unit) = WebViewProfiles.whenPagesAreGone(name, then)
-
+        val silent = object : Profiles() {
             override fun empty(name: String, done: () -> Unit) = Unit
         }
         val portals = BridgedPortals(context, engine, PortalWeb(PortalRegistry(store, web.sessions, silent, limitMs = 1_500)), storage)
@@ -457,11 +573,29 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
     private val request = "const request = (step) => client.call('http.request', " +
         "{ url: '$site/shop/?case=T49&step=' + step, method: 'GET', credentials: 'include' });"
 
+    /** WebView's own, for a test that changes one member. */
+    private abstract class Profiles : ProfileDirectory() {
+        override fun supported() = WebViewProfiles.supported()
+
+        override fun exists(name: String) = WebViewProfiles.exists(name)
+
+        override fun create(name: String) = WebViewProfiles.create(name)
+
+        override fun retire(name: String, refusal: Refusal) = WebViewProfiles.retire(name, refusal)
+
+        override fun retireAccount(key: String, refusal: Refusal) = WebViewProfiles.retireAccount(key, refusal)
+
+        override fun whenPagesAreGone(name: String, then: () -> Unit) = WebViewProfiles.whenPagesAreGone(name, then)
+
+        override fun empty(name: String, done: () -> Unit) = WebViewProfiles.empty(name, done)
+    }
+
     private companion object {
         const val A = "com.example.kept.a"
         const val B = "com.example.kept.b"
         const val C = "com.example.kept.c"
         const val LOST = "com.example.kept.lost"
+        const val BUSY = "com.example.kept.busy"
         val ANNA = HostAccount.named("anna")
         val BEN = HostAccount.named("ben")
         val SCOPES = granting(listOf("storage", "http", "cookies"))

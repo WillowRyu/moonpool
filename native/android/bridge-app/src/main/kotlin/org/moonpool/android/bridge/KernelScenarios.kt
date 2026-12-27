@@ -318,6 +318,8 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
 
         override fun retire(name: String, refusal: Refusal) = error("nothing is erased")
 
+        override fun retireAccount(key: String, refusal: Refusal) = error("nothing is erased")
+
         override fun whenPagesAreGone(name: String, then: () -> Unit) = then()
 
         override fun empty(name: String, done: () -> Unit) {
@@ -339,7 +341,7 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
 
         override fun begin(erasing: Erasing) = error("nothing is erased")
 
-        override fun end(erasing: Erasing, bindings: List<StoredBinding>) = error("nothing is erased")
+        override fun end(erasing: Erasing) = error("nothing is erased")
     }
 
     private companion object {

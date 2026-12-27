@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebStorageCompat
 import androidx.webkit.WebViewFeature
@@ -93,6 +94,8 @@ enum class Refusal(val retiresStore: Boolean = false) {
     /** A store that a later process had found is gone. It is never made again. */
     STORE_MISSING(retiresStore = true),
     BINDING_CONFLICT(retiresStore = true),
+
+    /** The record of the store, or that of an erasing that was to begin, cannot be written. Nothing has been done without it. */
     NOT_RECORDED(retiresStore = true),
 
     /** SPEC §8.4: the record does not show that the store only ever ran under the loader's policy. */
@@ -154,8 +157,14 @@ sealed interface Erasing {
     }
 
     /** Everything that all mini apps have stored for the account with this [HostAccount.key]. */
-    data class Account(val key: String) : Erasing {
+    @ConsistentCopyVisibility
+    data class Account internal constructor(val key: String) : Erasing {
         constructor(account: HostAccount) : this(account.key)
+
+        companion object {
+            /** For a [RegistrationStore] that reads what it has recorded. The name of an account is no key. */
+            fun ofKey(key: String) = Account(key)
+        }
     }
 }
 
@@ -186,8 +195,8 @@ interface RegistrationStore {
     /** Records that [erasing] has begun. False if that was not written. */
     fun begin(erasing: Erasing): Boolean
 
-    /** Records in one step that [erasing] has ended and has left [bindings]. False if nothing of it was written. */
-    fun end(erasing: Erasing, bindings: List<StoredBinding>): Boolean
+    /** Records that [erasing] has ended. False if that was not written. */
+    fun end(erasing: Erasing): Boolean
 }
 
 /** A [RegistrationStore] in the host app's private SharedPreferences. */
@@ -220,12 +229,11 @@ class SharedPreferencesRegistrationStore(
     override fun record(binding: StoredBinding) = commit(entriesOf(binding))
 
     override fun erasings(): Set<Erasing> =
-        named(ERASING_APP).mapTo(HashSet<Erasing>(), Erasing::App) + named(ERASING_ACCOUNT).map(Erasing::Account)
+        named(ERASING_APP).mapTo(HashSet<Erasing>(), Erasing::App) + named(ERASING_ACCOUNT).map(Erasing.Account::ofKey)
 
     override fun begin(erasing: Erasing) = commit(mapOf(nameOf(erasing) to "begun"))
 
-    override fun end(erasing: Erasing, bindings: List<StoredBinding>) =
-        commit(bindings.fold(mapOf(nameOf(erasing) to null)) { entries, binding -> entries + entriesOf(binding) })
+    override fun end(erasing: Erasing) = commit(mapOf(nameOf(erasing) to null))
 
     private fun entriesOf(binding: StoredBinding): Map<String, String?> {
         // `put` leaves out a member whose value is null.
@@ -260,6 +268,20 @@ class SharedPreferencesRegistrationStore(
 }
 
 /**
+ * One emptying of a store. Everybody who needs it shares it, because a second one could end after a guest of the first one
+ * has stored something.
+ *
+ * @property account for whom the store is ready then, or null if it is emptied for an erasing
+ */
+internal class Emptying(var account: HostAccount?) {
+    /** Who waits to open the app. They hear why it cannot be opened, or null. */
+    val openings = ArrayList<(Refusal?) -> Unit>()
+
+    /** They hear whether the store is empty. */
+    val erasings = ArrayList<(Boolean) -> Unit>()
+}
+
+/**
  * The WebView Profiles of this app. One instance stands for one process,
  * because WebView keeps a new Profile in memory at first. UI thread only.
  */
@@ -267,10 +289,10 @@ abstract class ProfileDirectory {
     /** The Profiles this process made. If it dies soon, the next one may not find them. */
     internal val made = HashSet<String>()
 
-    /** Who waits for each Profile that is being emptied. They hear why it cannot be used, or null. */
-    internal val emptying = HashMap<String, ArrayList<(Refusal?) -> Unit>>()
+    /** The emptyings under way, by the names of the Profiles. */
+    internal val emptying = HashMap<String, Emptying>()
 
-    /** The same for the erasings, in the order in which they are carried out. Only the first is under way. */
+    /** The erasings under way, with those who wait for their end. */
     internal val erasing = LinkedHashMap<Erasing, ArrayList<(Refusal?) -> Unit>>()
 
     abstract fun supported(): Boolean
@@ -281,6 +303,9 @@ abstract class ProfileDirectory {
 
     /** Ends every Portal that uses the Profile, also those that are being prepared. */
     abstract fun retire(name: String, refusal: Refusal)
+
+    /** Ends every Portal for the account with this [HostAccount.key], also those that are being prepared. */
+    abstract fun retireAccount(key: String, refusal: Refusal)
 
     /** Runs [then] on the UI thread once no page of an ended Portal can write into the Profile any more. */
     abstract fun whenPagesAreGone(name: String, then: () -> Unit)
@@ -308,6 +333,8 @@ object WebViewProfiles : ProfileDirectory() {
     }
 
     override fun retire(name: String, refusal: Refusal) = StoreGate.forProfile(name).end(refusal)
+
+    override fun retireAccount(key: String, refusal: Refusal) = StoreGate.endAccount(key, refusal)
 
     override fun whenPagesAreGone(name: String, then: () -> Unit) = StoreGate.forProfile(name).whenPagesAreGone(then)
 
@@ -398,8 +425,12 @@ class PortalRegistry(
     fun prepare(identity: MiniAppIdentity, account: HostAccount, result: (Outcome) -> Unit) {
         val stored = store.bindingFor(identity.id)
         // An erasing that failed, or that an earlier process has left, is not under way.
-        profiles.erasing.entries.find { it.key.concerns(identity, account, stored) }?.let { (_, waiters) ->
-            waiters += Waiter(Refusal.ERASING_UNFINISHED) { refusal ->
+        val erasing = profiles.erasing.entries.find { it.key.concerns(identity, account, stored) }
+        // This app can be empty before the whole erasing has ended. And an emptying can be for another account, whose
+        // opening has been given up.
+        val others = profiles.emptying[identity.profileName]?.openings ?: erasing?.value
+        if (others != null) {
+            others += Waiter(if (erasing == null) Refusal.STORE_UNAVAILABLE else Refusal.ERASING_UNFINISHED) { refusal ->
                 if (refusal == null) prepare(identity, account, result) else result(Outcome.Refused(refusal))
             }
             return
@@ -409,105 +440,127 @@ class PortalRegistry(
             if (outcome is Outcome.Refused) main.post { result(outcome) } else loaded(identity) { result(bind(identity, account)) }
             return
         }
-        val name = identity.profileName
-        val waiter = Waiter(Refusal.STORE_UNAVAILABLE) { refusal ->
-            if (refusal == null) loaded(identity) { result(bind(identity, account)) } else result(Outcome.Refused(refusal))
-        }
-        // A second emptying could end after a guest of the first one has stored something.
-        profiles.emptying[name]?.let {
-            it += waiter
-            return
-        }
-        val waiters = arrayListOf<(Refusal?) -> Unit>(waiter)
-        profiles.emptying[name] = waiters
-        fun finish(refusal: () -> Refusal?) {
-            // Only the end of this emptying counts, and only once.
-            if (profiles.emptying[name] !== waiters) return
-            val reason = refusal()
-            profiles.emptying -= name
-            waiters.forEach { it(reason) }
-        }
         // The record comes first, so that no Profile exists that nothing accounts for. Until the end it names
         // whose data is still there. In a new Profile that is unknown.
         if (!store.record(binding(identity, StoreStage.NEW, stored?.account))) {
-            main.post { finish { Refusal.NOT_RECORDED } }
+            main.post { result(Outcome.Refused(Refusal.NOT_RECORDED)) }
             return
         }
-        empty(identity) { emptied ->
-            finish {
-                when {
-                    // The record still says NEW, so the next attempt starts over.
-                    !emptied -> Refusal.STORE_UNAVAILABLE
-                    store.record(binding(identity, StoreStage.UNCONFIRMED, account.key)) -> null
-                    else -> Refusal.NOT_RECORDED
-                }
-            }
+        beginEmptying(identity, account).openings += Waiter(Refusal.STORE_UNAVAILABLE) { refusal ->
+            if (refusal == null) loaded(identity) { result(bind(identity, account)) } else result(Outcome.Refused(refusal))
         }
     }
 
     /**
-     * Erases what the host app names, also if the app's store is missing, unsuitable or in conflict with its record. An app
-     * that it concerns does not open from here on until all is done, also not in a later process. [values] deletes
-     * the stored values. [result] runs exactly once, after this call has returned: null means that everything is gone.
+     * Erases what the host app names, also if the app's store is missing, unsuitable or in conflict with its record. What
+     * it concerns ends at once and does not open before all is done, also not in a later process. [values] deletes
+     * the stored values. [result] runs exactly once, after this call has returned: null means that everything is gone, and
+     * [Refusal.ERASING_UNFINISHED] that it is not yet. After any other refusal nothing has begun.
      */
     fun erase(erasing: Erasing, values: () -> CompletionStage<*>, result: (Refusal?) -> Unit) {
-        if (!profiles.supported()) {
-            main.post { result(Refusal.UNSUPPORTED) }
+        // Durable first: whatever happens from here on, a later process knows it.
+        val refusal = when {
+            !profiles.supported() -> Refusal.UNSUPPORTED
+            erasing in profiles.erasing || store.begin(erasing) -> null
+            else -> Refusal.NOT_RECORDED
+        }
+        if (refusal != null) {
+            main.post { result(refusal) }
             return
         }
-        val waiter = Waiter(Refusal.ERASING_UNFINISHED, result)
+        start(erasing, values, Waiter(Refusal.ERASING_UNFINISHED, result)) {
+            for (identity in concernedBy(erasing)) {
+                val name = identity.profileName
+                // Whoever waits for the store of one of them hears that it goes away.
+                profiles.emptying[name]?.run {
+                    account = null
+                    openings.toList().also { openings.clear() }.forEach { it(Refusal.DATA_ERASED) }
+                }
+                profiles.retire(name, Refusal.DATA_ERASED)
+            }
+            // They may be about to get the store of an app that holds nothing of this account yet.
+            if (erasing is Erasing.Account) profiles.retireAccount(erasing.key, Refusal.DATA_ERASED)
+        }
+    }
+
+    /**
+     * Goes on with the erasings that have begun and are not under way, because a part failed or a process ended. What they
+     * concern has been closed since they began.
+     */
+    fun resume(values: (Erasing) -> CompletionStage<*>) {
+        if (!profiles.supported()) return
+        for (erasing in store.erasings() - profiles.erasing.keys) start(erasing, { values(erasing) }, waiter = {}, begin = {})
+    }
+
+    /** [begin] can call back into this registry, which has to know of [erasing] then. */
+    private fun start(erasing: Erasing, values: () -> CompletionStage<*>, waiter: (Refusal?) -> Unit, begin: () -> Unit) {
         profiles.erasing[erasing]?.let {
             it += waiter
+            begin()
             return
         }
-        // Two at a time could empty the same store, one of them after a guest has come back.
-        val before = profiles.erasing.values.lastOrNull()
-        val waiters = arrayListOf<(Refusal?) -> Unit>(waiter)
+        val waiters = arrayListOf(waiter)
         profiles.erasing[erasing] = waiters
-        fun finish(refusal: Refusal?) {
+        begin()
+        carryOut(erasing, values) { refusal ->
             profiles.erasing -= erasing
             waiters.forEach { it(refusal) }
         }
-        // Durable first: whatever happens from here on, a later process knows it.
-        if (!store.begin(erasing)) {
-            main.post { finish(Refusal.NOT_RECORDED) }
-            return
-        }
-        if (before == null) carryOut(erasing, values, ::finish) else before.add(0) { carryOut(erasing, values, ::finish) }
     }
 
-    /** The erasings that have begun and are not under way, because a part failed or a process ended. */
-    fun unfinished(): Set<Erasing> = store.erasings() - profiles.erasing.keys
+    private fun concernedBy(erasing: Erasing) = when (erasing) {
+        is Erasing.App -> listOf(MiniAppIdentity.of(erasing.id))
+        is Erasing.Account -> store.bindings().filter { it.mayHoldDataOf(erasing.key) }.map { MiniAppIdentity.of(it.id) }
+    }
 
+    /**
+     * Deletes everything. None of it is in use since the erasing began. An app whose part has ended can be opened again if it
+     * does not belong to the account, because a mini app can make its own part last long.
+     */
     private fun carryOut(erasing: Erasing, values: () -> CompletionStage<*>, finish: (Refusal?) -> Unit) {
-        val concerned = when (erasing) {
-            is Erasing.App -> listOf(MiniAppIdentity.of(erasing.id))
-            is Erasing.Account -> store.bindings().filter { it.mayHoldDataOf(erasing.key) }.map { MiniAppIdentity.of(it.id) }
-        }
+        val concerned = concernedBy(erasing)
         val (known, unknown) = concerned.partition { store.bindingFor(it.id) != null || profiles.exists(it.profileName) }
-        for (identity in concerned) {
-            val name = identity.profileName
-            // Whoever waits for the store of one of them hears that it goes away.
-            profiles.emptying.remove(name)?.toList()?.forEach { it(Refusal.DATA_ERASED) }
-            profiles.retire(name, Refusal.DATA_ERASED)
-        }
         var open = concerned.size + 1
         var complete = true
         fun ended(success: Boolean) {
             complete = complete && success
             open -= 1
-            if (open > 0) return
-            finish(
-                when {
-                    !complete -> Refusal.ERASING_UNFINISHED
-                    store.end(erasing, known.map { binding(it, StoreStage.NEW, StoredBinding.NOBODY) }) -> null
-                    else -> Refusal.NOT_RECORDED
-                },
-            )
+            if (open == 0) finish(if (complete && store.end(erasing)) null else Refusal.ERASING_UNFINISHED)
         }
-        for (identity in known) empty(identity, ::ended)
+        val valuesGone = CompletableFuture<Boolean>()
+        for (identity in known) {
+            val emptying = profiles.emptying[identity.profileName] ?: beginEmptying(identity, account = null)
+            emptying.erasings += { emptied -> valuesGone.thenAccept { ended(emptied && it && release(identity, erasing)) } }
+        }
         for (identity in unknown) onMain(sessions.of(identity.id)::erase, ::ended)
-        onMain(values, ::ended)
+        valuesGone.thenAccept(::ended)
+        onMain(values) { valuesGone.complete(it) }
+    }
+
+    /** Records that the app holds nothing any more, unless another erasing has done that and somebody else uses the app now. */
+    private fun release(identity: MiniAppIdentity, erasing: Erasing) =
+        (erasing is Erasing.Account && store.bindingFor(identity.id)?.mayHoldDataOf(erasing.key) != true) ||
+            store.record(binding(identity, StoreStage.NEW, StoredBinding.NOBODY))
+
+    private fun beginEmptying(identity: MiniAppIdentity, account: HostAccount?): Emptying {
+        val name = identity.profileName
+        val begun = Emptying(account)
+        profiles.emptying[name] = begun
+        empty(identity) { emptied ->
+            // WebView could tell it twice.
+            if (profiles.emptying[name] !== begun) return@empty
+            profiles.emptying -= name
+            val next = begun.account
+            val refusal = when {
+                // The record or the erasing still says so, and the next attempt starts over.
+                !emptied -> if (next == null) Refusal.ERASING_UNFINISHED else Refusal.STORE_UNAVAILABLE
+                next == null || store.record(binding(identity, StoreStage.UNCONFIRMED, next.key)) -> null
+                else -> Refusal.NOT_RECORDED
+            }
+            begun.erasings.forEach { it(emptied) }
+            begun.openings.forEach { it(refusal) }
+        }
+        return begun
     }
 
     /**
@@ -525,7 +578,8 @@ class PortalRegistry(
                     profiles.create(name)
                 }
                 profiles.empty(name) { done(true) }
-            } catch (_: RuntimeException) {
+            } catch (failure: RuntimeException) {
+                Log.e("Moonpool", "a store cannot be emptied", failure)
                 done(false)
             }
         }
@@ -540,7 +594,10 @@ class PortalRegistry(
         } catch (failure: Exception) {
             CompletableFuture.failedFuture<Any?>(failure)
         }
-        stage.thenRun { }.whenComplete { _, failure -> main.post { done(failure == null) } }
+        stage.thenRun { }.whenComplete { _, failure ->
+            if (failure != null) Log.e("Moonpool", "the data of a mini app cannot be loaded or erased", failure)
+            main.post { done(failure == null) }
+        }
     }
 
     /**

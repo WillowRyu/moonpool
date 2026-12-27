@@ -244,16 +244,14 @@ internal class LoaderActivity : ScenarioActivity() {
                 for (stage in StoreStage.entries) put(stage.name, "\"${stage.name}\"".replace("\"", "&quot;") in file)
                 put("second", second.id in file)
             })
-            // Two erasings: their marks, and the one write that ends the first and leaves its app without a store.
+            // Two erasings: their marks, and the write that ends the first.
             val erasings = listOf(Erasing.App(first.id), Erasing.Account(HostAccount.named("anna")))
-            val ended = listOf(binding(first, StoreStage.NEW).copy(account = StoredBinding.NOBODY))
             fun open() = JSONObject().put("erasings", JSONArray(erasings.map { it in store.erasings() })).put("all", store.erasings().size)
-                .put("ended", store.bindingFor(first.id) == ended.single())
             result.put("erasings", JSONArray().put(open())
                 .put(failing { store.begin(erasings[0]) }).put(open())
                 .put(erasings.all(store::begin)).put(open())
-                .put(failing { store.end(erasings[0], ended) }).put(open())
-                .put(store.end(erasings[0], ended)).put(open()))
+                .put(failing { store.end(erasings[0]) }).put(open())
+                .put(store.end(erasings[0])).put(open()))
             result.put("bindings", JSONArray(store.bindings().map { it.id }.sorted()))
             // What an earlier version of the library, or a damaged file, has.
             val texts = getSharedPreferences(name, MODE_PRIVATE)

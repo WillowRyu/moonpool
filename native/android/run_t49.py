@@ -89,9 +89,12 @@ def collect_all(adb, run, ports):
 
     adb('logcat', '-c')
     process('store', written_down(3))
+    stored = time.monotonic()
     for times in range(4):
         process('count', while_counting(times))
         processes[-1]['answered'] = answered()
+    # The cookie for ten seconds has to be over.
+    time.sleep(max(0, stored + 11 - time.monotonic()))
     process('accounts', written_down(3))
     process('erase', written_down(4))
     process('repair')

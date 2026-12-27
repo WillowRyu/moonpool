@@ -119,7 +119,12 @@ class Portal internal constructor(
      * SPEC §9.2: whether [ticket] is that of a main document which this Portal's loader has
      * served. Each is good once: a [PortalBridge] admits no document without it.
      */
-    fun redeem(ticket: String): Boolean = isActive && guard?.redeem(ticket) == true
+    fun redeem(ticket: String): Boolean {
+        val good = isActive && guard?.redeem(ticket) == true
+        // The host app may destroy the WebView before this Portal ends, and then nobody can tell any more.
+        if (good) gate.pageRuns(webView)
+        return good
+    }
 
     /** Installs the bridge. If that fails, this Portal ends before it has loaded anything. */
     internal fun connect(): Boolean = try {
@@ -197,7 +202,7 @@ internal class StoreGate private constructor() {
     /** The Portals that are being prepared, or wait to be opened. */
     val reservations = ArrayList<PortalReservation>()
 
-    /** The processes that ran the pages that have ended here. */
+    /** The processes that run the pages of this store, or have run them. */
     private val processes = LinkedHashSet<WebViewRenderProcess>()
 
     /** When the last of these pages ended, in the time of [SystemClock.uptimeMillis]. */
@@ -245,9 +250,11 @@ internal class StoreGate private constructor() {
         retire(refusal)
     }
 
+    fun pageRuns(webView: WebView) = attempt { webView.webViewRenderProcess?.let(processes::add) }
+
     /** [webView] is about to be destroyed. */
     fun pageEnds(webView: WebView) {
-        attempt { webView.webViewRenderProcess?.let(processes::add) }
+        pageRuns(webView)
         lastEnd = SystemClock.uptimeMillis()
     }
 
@@ -293,6 +300,13 @@ internal class StoreGate private constructor() {
         private val gates = HashMap<String, StoreGate>()
 
         fun forProfile(name: String): StoreGate = gates.getOrPut(name) { StoreGate() }
+
+        /** Ends everything that is open for the account with this [HostAccount.key] or is about to be. */
+        fun endAccount(key: String, refusal: Refusal) {
+            // A store is there for one account at a time.
+            gates.values.filter { gate -> gate.live.any { it.account.key == key } || gate.reservations.any { it.account.key == key } }
+                .forEach { it.end(refusal) }
+        }
     }
 }
 

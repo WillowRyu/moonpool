@@ -218,20 +218,21 @@ class PortalWeb(
     }
 
     /**
-     * Erases data that mini apps have stored (SPEC §8.2, ADR 0054). Every Portal concerned ends as
+     * Erases data that mini apps have stored (SPEC §8.2, ADR 0054). Every Portal concerned ends at once as
      * [Refusal.DATA_ERASED], also those that are being prepared. [values] deletes what `storage.*` has kept. This also
      * repairs an app that is refused because its store is missing, unsuitable or holds cookies.
      *
      * Call on the UI thread. [result] runs there exactly once, after this call has returned. Null means that everything is gone.
-     * Otherwise what is concerned does not open until the erasing has been repeated with success. See [unfinishedErasings].
+     * After [Refusal.ERASING_UNFINISHED] nothing concerned opens until the erasing has ended, for which [resumeErasings]
+     * tries it again. After any other refusal nothing has begun: no Portal has ended, and nothing is tried again.
      */
     fun erase(erasing: Erasing, values: () -> CompletionStage<*>, result: (Refusal?) -> Unit) {
         check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.erase runs on the UI thread" }
         registry.erase(erasing, values, result)
     }
 
-    /** What was to be erased and has not been, also in an earlier process. [erase] it again. */
-    fun unfinishedErasings(): Set<Erasing> = registry.unfinished()
+    /** Goes on with what was to be erased and has not been, also in an earlier process. Call on the UI thread. */
+    fun resumeErasings(values: (Erasing) -> CompletionStage<*>) = registry.resume(values)
 
     /**
      * [inspect]s the registered package and opens it without a bridge. An app

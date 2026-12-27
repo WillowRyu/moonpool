@@ -129,6 +129,19 @@ internal class AccountModel(private val harness: Harness) {
                 hear("app again", erase(Erasing.App(A)))
                 release()
             })
+            .put("one app takes long", case {
+                hold()
+                hear("account", erase(Erasing.Account(ANNA)))
+                release(B, hear("open", prepare(B, BEN)))
+                log += "bind anna: " + bind(B, ANNA)
+                release()
+            })
+            .put("another account", case {
+                hold()
+                hear("given up", prepare(A, BEN, SHORT_MS)).get(SECONDS, TimeUnit.SECONDS)
+                hear("open", prepare(A, ANNA))
+                release()
+            })
             .put("late", case {
                 hold()
                 hear("erase", erase(Erasing.App(A), SHORT_MS)).get(SECONDS, TimeUnit.SECONDS)
@@ -191,15 +204,15 @@ internal class AccountModel(private val harness: Harness) {
         val fallible = LinkedHashSet<String>()
         private val sessions = NativeSessions(publicSuffixes, world.cookies)
         private val hearing = ArrayList<CompletableFuture<*>>()
-        private var held: ArrayList<() -> Unit>? = null
+        private var held: ArrayList<Pair<String, () -> Unit>>? = null
 
         private fun registry(limitMs: Long = LONG_MS) = PortalRegistry(this, sessions, this, limitMs)
 
         fun bind(app: String, account: HostAccount) = harness.onUi { describe(registry().bind(MiniAppIdentity.of(app), account)) }
 
-        fun prepare(app: String, account: HostAccount) = CompletableFuture<Refusal?>().also { answer ->
+        fun prepare(app: String, account: HostAccount, limitMs: Long = LONG_MS) = CompletableFuture<Refusal?>().also { answer ->
             harness.onUi {
-                registry().prepare(MiniAppIdentity.of(app), account) { answer.complete((it as? PortalRegistry.Outcome.Refused)?.refusal) }
+                registry(limitMs).prepare(MiniAppIdentity.of(app), account) { answer.complete((it as? PortalRegistry.Outcome.Refused)?.refusal) }
             }
         }
 
@@ -209,7 +222,7 @@ internal class AccountModel(private val harness: Harness) {
 
         /** As [org.moonpool.android.guest.BridgedPortals] does it: what is unfinished first. The guest looks, and leaves its own. */
         fun open(app: String, account: HostAccount): JSONObject {
-            harness.onUi { registry().unfinished() }.forEach(::erase)
+            harness.onUi { registry().resume(::eraseValues) }
             prepare(app, account).get(SECONDS, TimeUnit.SECONDS)?.let { return JSONObject().put("refused", it.name) }
             val name = nameOf(account.key)
             val profile = MiniAppIdentity.of(app).profileName
@@ -241,14 +254,21 @@ internal class AccountModel(private val harness: Harness) {
 
         /** Lets go of the work one by one, until everybody has heard. */
         fun release() {
+            letGo({ true }) { hearing.all { it.isDone } && world.erasings.isEmpty() }
+            harness.onUi { held = null }
+        }
+
+        /** Lets go of the work for one app only, until [answer] is there. */
+        fun release(app: String, answer: CompletableFuture<*>) = letGo({ it == short(app) }) { answer.isDone }
+
+        private fun letGo(which: (String) -> Boolean, enough: () -> Boolean) {
             val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(SECONDS)
             while (true) {
-                val next = harness.onUi { held!!.removeFirstOrNull()?.also { it() } }
-                if (next == null && hearing.all { it.isDone } && world.erasings.isEmpty()) break
+                val next = harness.onUi { held!!.find { which(it.first) }?.also { held!!.remove(it) }?.also { it.second() } }
+                if (next == null && enough()) break
                 check(System.nanoTime() < deadline) { "nobody heard" }
                 if (next == null) Thread.sleep(5)
             }
-            harness.onUi { held = null }
         }
 
         /** Writes down when the caller [who] hears its [answer], and what. */
@@ -296,11 +316,7 @@ internal class AccountModel(private val harness: Harness) {
 
         override fun begin(erasing: Erasing) = step("begin ${described(erasing)}") { world.erasings += erasing }
 
-        override fun end(erasing: Erasing, bindings: List<StoredBinding>) =
-            step("end ${described(erasing)}: " + bindings.joinToString { "${it.stage} ${short(it.id)} ${nameOf(it.account)}" }) {
-                world.erasings -= erasing
-                bindings.forEach(::put)
-            }
+        override fun end(erasing: Erasing) = step("end ${described(erasing)}") { world.erasings -= erasing }
 
         override fun supported() = true
 
@@ -314,6 +330,10 @@ internal class AccountModel(private val harness: Harness) {
             step("retire ${of(name)} $refusal", canFail = false) {}
         }
 
+        override fun retireAccount(key: String, refusal: Refusal) {
+            step("retire all of ${nameOf(key)} $refusal", canFail = false) {}
+        }
+
         override fun whenPagesAreGone(name: String, then: () -> Unit) {
             step("pages gone ${of(name)}", canFail = false) {}
             then()
@@ -325,7 +345,7 @@ internal class AccountModel(private val harness: Harness) {
                 main.post(done)
                 Unit
             }
-            held?.add(work) ?: work()
+            held?.add(of(name) to work) ?: work()
         }
 
         /** Which app has this Profile. A test knows it, WebView does not. */
