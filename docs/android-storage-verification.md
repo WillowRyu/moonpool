@@ -121,7 +121,7 @@ by itself soon after the last view, so D07 now keeps it alive with another view.
 pnpm run build:native
 python3 native/android/check_sessions.py      # the cookie files alone; no device
 python3 native/android/build_t40.py
-python3 native/android/run_t49.py --run first --install
+python3 native/android/run_t49.py --run first
 python3 native/android/run_t49.py --run repeat
 python3 native/android/verify_t49.py
 ```

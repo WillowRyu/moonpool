@@ -157,7 +157,7 @@ python3 native/android/build_t40.py
 python3 native/android/verify_t40.py
 ```
 
-`run_t40.py --run first --install` and `--run repeat` collect new reports. They
+`run_t40.py --run first` and `--run repeat` collect new reports. They
 need the ownership record described in the
 [T36 verification](android-host-runtime-verification.md#reproduce). Verifying the
 retained reports needs no device.

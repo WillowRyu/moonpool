@@ -16,8 +16,8 @@ document an authenticated channel to its Portal's private runtime, and the
 
 T42 adds the providers: `host-runtime` starts a provider of the host app when the
 shared kernel asks for one. The `native-http` library sends the requests of a mini
-app and keeps its cookies. The `bridge-app` module also drives the T42 scenarios, those of T44 (navigation) and those
-of T46 (lost processes).
+app and keeps its cookies. The `bridge-app` module also drives the T42 scenarios and those of T44 (navigation),
+T46 (lost processes), T49 (lasting data) and T51 (a hostile mini app).
 
 ## T36 criteria
 
@@ -818,6 +818,60 @@ Limits:
 - The limits of 1 MiB and 10 MiB are provisional (T53).
 - Only Android 17 has run this. Android 12 to 16 have other versions of SQLite and WebView (T59).
 
+## T51 a hostile mini app
+
+T51 adds no feature. It runs what a mini app can try against the whole library, in the debug build and in a minified
+release build. It found three defects, all fixed:
+
+- A text with very many levels ended the process that all private runtimes share, and with it every Portal. The shared kernel now reads
+  such texts itself ([ADR 0057](../../docs/adr/0057-read-deeply-nested-texts-without-the-engines-parser.md)).
+- A file address of a million characters kept the loader busy for 1.6 seconds. A path of more than 8,192 characters now gets `414`.
+- A megabyte of member names like `"65536"` kept the app's own kernel busy for 7.6 seconds, because V8 gives such strings hashes that
+  everybody can work out. Its check for duplicate names now takes 0.15 seconds. Other Portals were never affected: each runtime has a thread of its own.
+
+What the library cannot do for a host app:
+
+- **No debugging in a release.** `WebView.setWebContentsDebuggingEnabled(true)` opens every page of the app, also those of the Portals, to
+  whoever has the device on a cable. A debuggable app has it on by itself. Leave both out of a release.
+- **No objects of the host in a Portal's page.** Never call `addJavascriptInterface` or `addWebMessageListener` on the WebView of a Portal. What
+  they add gets past the kernel and its grants. The same goes for `evaluateJavascript` with anything private in it.
+- **Errors stay in the host.** A mini app gets only the fixed text of the kernel when a provider fails. What a listener or handler of the host itself
+  throws is in the log of the device under the tag `Moonpool`, with its message. So keep private data out of the messages of exceptions.
+- **R8 needs no rules** for the library.
+
+What a page can still do without its host, measured on Android 17 with WebView 145:
+
+- **Reach other machines.** SPEC §8.6 closes five APIs, and they are closed. A page can still load images, scripts and styles from any server and
+  prefetch from it. It can open an empty connection with `preconnect`, and use WebRTC. The address of an image is enough to send
+  something away. So a mini app can tell anybody what it knows: give it only what it may know.
+  For WebRTC the library has no means: WebView has no setting for it, Chromium does not know the `webrtc` directive of the policy, and a script that removes the API
+  does not reach the empty documents of frames.
+- **Use some features of the device.** It can ask for MIDI devices, read how the device moves and how it is held, keep the screen on, and after a tap put a text on
+  the clipboard. The other features of S06 are refused, also right after a tap. The test app has no permission for the camera, the microphone or the location.
+- **Use up the memory of the host app.** Nothing limits how long a text of a page is. By the code, one text of a few million control characters can
+  end the host app: each becomes six characters on the way to the kernel, and several copies exist at once. This was calculated with a copy of
+  the code on a Mac, not tried on a device. T53 decides the limit. Until then, open only mini apps that you trust not to do this.
+
+### T51 criteria
+
+| Case | Required evidence |
+| --- | --- |
+| S01 | The build record, the packaged files and the device, as in G01, for the debug build in the first run and the release build in the repeat run. Only the first is debuggable and lets the shell act as the app. The release build has other names for the classes of the library. Neither has a backup, cleartext traffic, an open component besides the activity of the test, or a permission besides those for the network. |
+| S02 | The settings of a Portal's WebView: no files, no content providers, no other windows, no mixed content, safe browsing. No code in either package names the method that turns web debugging on. The one debugging socket is that of the test image, on which WebView always opens it. |
+| S03 | A page sends 28 texts past its client, 11 with very many levels or broken in other ways, 4 after a reload and 3 in a Portal with fewer grants. Each gets exactly the answer that SPEC §4, §5 and §9 give it, with the fixed text of its error, or none. Grants, an app id, a scope or a generation in a message or in the address change nothing. Only five calls reach a provider, all for the app itself. The Portal answers after every text, and the one of another app at the end. 65,000 names with alike hashes get their answer within two seconds, and another app that asks meanwhile gets its own within one. A manifest of 500 levels opens. |
+| S04 | A page asks for 16 addresses in six ways: files of the host app and its package, a content provider of the host app that has them, other origins, and eight spellings that climb out of the package. It gets only its own files. The loader answers `200` to no other address. A path of 8,192 characters is looked up, and longer ones are not. Seven storage keys that look like paths or statements are plain names: no file with such a name appears anywhere in the data of the app, and the entry of another app stays. |
+| S05 | In a Portal with the network open, Fetch, XHR, `sendBeacon`, WebSocket and EventSource do not reach a port of the device. Each has a port of its own. Of eleven other ways, images, scripts, styles, prefetch, `preconnect` and WebRTC do, and the other three do not. |
+| S06 | Of 26 features of the device, each asked for right after a tap, a page gets MIDI, motion, orientation, acceleration, the wake lock and writing to the clipboard. `vibrate` answers `true`, though the app may not vibrate. It learns no name of a camera, and the rest is refused or not there. |
+| S07 | A provider throws, its answer fails, and a listener of the host throws, each with a private text. The page gets the fixed text of the kernel and goes on. The log of the device has only the failure of the listener. |
+
+Limits:
+
+- The debugging socket of a release build on a device for users is looked at in T59. The emulator runs a test image.
+- One text at a time. Many of them, and texts of many megabytes, are T53.
+- S05 counts connections. The other side never answers. Names that a page only looks up (`dns-prefetch`) were not tried.
+- S06 does not show what a host app with a permission for the camera, the microphone or the location would let through.
+- Whether a password manager offers the logins of the host app to a form in a Portal was not tried. The library leaves Android's autofill on.
+
 ## Build, collect and verify
 
 Run from the workspace root with Node 22.19.0 and pnpm 11.1.3. The build uses
@@ -837,26 +891,29 @@ python3 native/android/run_t38_stores.py --run repeat
 python3 native/android/verify_t38.py
 node --test native/android/guest-adapter.test.mjs
 python3 native/android/build_t40.py           # offline; --online resolves new dependencies
-python3 native/android/run_t40.py --run first --install
-python3 native/android/run_t40.py --run repeat
+python3 native/android/run_t40.py --run first      # installs the debug build
+python3 native/android/run_t40.py --run repeat     # installs the release build
 python3 native/android/verify_t40.py
-python3 native/android/run_t42.py --run first --install  # the app of build_t40.py
+python3 native/android/run_t42.py --run first  # the app of build_t40.py
 python3 native/android/run_t42.py --run repeat
 python3 native/android/verify_t42.py
 python3 native/android/check_cookies.py       # the cookie jar alone; no device
-python3 native/android/run_t42_services.py --run first --install  # the app of build_t40.py
+python3 native/android/run_t42_services.py --run first  # the app of build_t40.py
 python3 native/android/run_t42_services.py --run repeat
 python3 native/android/verify_t42_services.py
-python3 native/android/run_t44.py --run first --install  # the app of build_t40.py
+python3 native/android/run_t44.py --run first  # the app of build_t40.py
 python3 native/android/run_t44.py --run repeat
 python3 native/android/verify_t44.py
-python3 native/android/run_t46.py --run first --install  # the app of build_t40.py
+python3 native/android/run_t46.py --run first  # the app of build_t40.py
 python3 native/android/run_t46.py --run repeat
 python3 native/android/verify_t46.py
 python3 native/android/check_sessions.py      # the cookie files alone; no device
-python3 native/android/run_t49.py --run first --install  # the app of build_t40.py; clears its data each time
+python3 native/android/run_t49.py --run first  # the app of build_t40.py; clears its data each time
 python3 native/android/run_t49.py --run repeat
 python3 native/android/verify_t49.py
+python3 native/android/run_t51.py --run first  # the app of build_t40.py; clears its data each time
+python3 native/android/run_t51.py --run repeat
+python3 native/android/verify_t51.py
 ```
 
 `build.py` rebuilds the native bundles, assembles and lints both modules and
@@ -874,8 +931,11 @@ the same ones. `run_t40.py` also uses the record, and its first run clears only
 the bridge app's data. Verifying `results/bridge-*.json` needs no device. T42
 uses the same app, build record and device; `run_t42.py` exports
 `results/providers-*.json` and `run_t42_services.py` `results/services-*.json`. So does T44, with
-`run_t44.py` and `results/navigation-*.json`, T46, with `run_t46.py` and `results/processes-*.json`, and T49, with `run_t49.py` and
-`results/durability-*.json`.
+`run_t44.py` and `results/navigation-*.json`, T46, with `run_t46.py` and `results/processes-*.json`, T49, with `run_t49.py` and
+`results/durability-*.json`, and T51, with `run_t51.py` and `results/security-*.json`.
+Since T51 the first run of each of them uses the debug build and the repeat run a release build of the same sources, minified by R8 and
+signed with the debug key. `bridge-app/names-for-tests.pro` keeps the names that the scenarios look up. The collectors
+read the files of the app as root, which only a test image allows.
 `run_t42_services.py` and `run_t49.py` start the service of `t42_fixture.py` themselves. `check_cookies.py` and
 `check_sessions.py` need the Kotlin compiler of Android Studio and a JDK.
 

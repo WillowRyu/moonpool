@@ -124,7 +124,7 @@ and catching only unchecked exceptions.
 ```bash
 pnpm run build:native
 python3 native/android/build_t40.py
-python3 native/android/run_t46.py --run first --install
+python3 native/android/run_t46.py --run first
 python3 native/android/run_t46.py --run repeat
 python3 native/android/verify_t46.py
 ```

@@ -125,7 +125,7 @@ with user info, a ticket for every response, or a shared client. The reports sho
 ```bash
 pnpm run build:native
 python3 native/android/build_t40.py
-python3 native/android/run_t44.py --run first --install
+python3 native/android/run_t44.py --run first
 python3 native/android/run_t44.py --run repeat
 python3 native/android/verify_t44.py
 ```
