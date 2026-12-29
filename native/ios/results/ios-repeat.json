@@ -529,7 +529,7 @@
   },
   "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
-    "executableSha256": "48cc138031d924d0e0e7204c9b261120b8ea6926280fabc15968667b3416e3ab",
+    "executableSha256": "c3e22cf37f9f0793df092653fe964cfa9474506438b9ff984e9963085e1c40b2",
     "packaged": {
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c22bdce8d3d95ed6c70d52f5497978a83c7e954eed9d2072a7855c382433b0e7",
@@ -539,17 +539,19 @@
     "sources": {
       "Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
       "ReferenceApp/ReferenceApp.swift": "5b2158d942f376802bc753e60303f04a7c348658fa0227b6133439fe85f91757",
-      "ReferenceApp/Scenario.swift": "56d92bcfb80ac0f47dac1013283a0b1d958e90530d2d51a8137e2007f4eb4cbd",
+      "ReferenceApp/Scenario.swift": "c6da3c7fcf9fdfa551fea0ee7677a9a59cf9e1d2bf14d30c7ff4bc39b97aa749",
       "Shared/Stage.swift": "b8d28e35ccd509b851032565da091064a59ee88f9a0b60c7bf42515ee6f5ce9d",
-      "Sources/MoonpoolHostRuntime/HostProviders.swift": "ec43b955c540f5d9d26ff94989b9f60af996c200e76ce694d62fc9ee2c0daa91",
+      "Sources/MoonpoolHostRuntime/DeviceStorage.swift": "64fecf24028261f9f302f6072382a32c8d9b5f8697a792d3e1dbb9e3b210daa8",
+      "Sources/MoonpoolHostRuntime/HostProviders.swift": "76de3cc8cf96fa46c26e33e6470b4196f155c408ee3b57ccaefe3af131c65209",
       "Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
       "Sources/MoonpoolHostRuntime/HostService.swift": "2199140b97fe202145ac0da57f8b946582778d4a9113debc29ac8b5255c4d8de",
       "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
-      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "492d3a55a2c04088b7c2932d5bec565b31913e8e98bc40f121cc42839ce68199",
+      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "241b4c8d6aaffeac90bb983b70472dbc80b38d51b18fd5bb91c453eb3ec83db8",
       "Sources/MoonpoolHostRuntime/Resources/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
+      "Sources/MoonpoolHostRuntime/ValueDatabase.swift": "06fd49e2d75630917b3f2c48aa43d4bd98717fbc4886ce39e6708ba79918eb19",
       "build.py": "e087f6aa4adc33f616c35602bdc0ae9aa17b9add04bab766c3c5147c31353199",
       "run_t37.py": "97499622c357b275cbbe049ea781addbea4db1c775a724128c224f3448cc1410",
-      "simulator.py": "18d95f1def23718f067bfec5b12f2b7e5b76b91b8e6a2ab0e2182c81d049b157",
+      "simulator.py": "e5a61659b7e20e078989b3fb80424b76b295f3e3e261cf37ef962e5ccc67d2ec",
       "verify_t37.py": "a6fd56f9b5ae563ead9d24caa36071d336fa8e1335c81eb5cfb2b3e0cba5aac4"
     },
     "warnings": {
@@ -564,7 +566,7 @@
     }
   },
   "installed": {
-    "executable": "48cc138031d924d0e0e7204c9b261120b8ea6926280fabc15968667b3416e3ab",
+    "executable": "c3e22cf37f9f0793df092653fe964cfa9474506438b9ff984e9963085e1c40b2",
     "packaged": {
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c22bdce8d3d95ed6c70d52f5497978a83c7e954eed9d2072a7855c382433b0e7",

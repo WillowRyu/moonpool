@@ -1,0 +1,3201 @@
+{
+  "run": "repeat",
+  "device": {
+    "model": "iPhone18,1",
+    "name": "Moonpool C10 Retirement",
+    "os": "26.4.1"
+  },
+  "simulator": "Moonpool C10 Retirement",
+  "complete": true,
+  "buildMetadata": {
+    "executableSha256": "92dc59147ce71048829a5fbbef2107698a9566fc62856ab121730e0f276a3b9d",
+    "packaged": {
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c22bdce8d3d95ed6c70d52f5497978a83c7e954eed9d2072a7855c382433b0e7",
+      "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
+      "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
+      "Packages/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
+      "Packages/com.example.bridge.a/child.js": "b84d309353e23664e4bdcf49af8953a609d09e873edab4561e41234dafefaa9b",
+      "Packages/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
+      "Packages/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
+      "Packages/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "Packages/com.example.bridge.a/named.html": "2f66301136550d35c9ebb827126ca0c1c6b336e58e7f60d0fcd42f1e5adbb082",
+      "Packages/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
+      "Packages/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "Packages/com.example.bridge.fresh/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.fresh/moonpool.json": "e11ab1f0156cd2ab1eb843427c86fb7eb3f05ab9c6c8fd8620abfb0f48a5bddd",
+      "Packages/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
+      "Packages/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
+      "Packages/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
+      "Packages/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "Packages/com.example.bridge.page/page.js": "e5ab2fe9d38b1487b2b0130dd4ac5d3d1506711a20bcd89cce70381e799aad3f",
+      "Packages/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
+      "Packages/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
+      "Packages/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
+      "Packages/com.example.kept.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.kept.a/moonpool.json": "bbb2f9ef060bf7a29ffaec97b5a1c27205a530b42547a9eb0805733e0e8f2561",
+      "Packages/com.example.kept.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.kept.b/moonpool.json": "93fec290e3d09e3d43ba63ecea996ff56b33998ce4a7c8fe3faef22a53cebf13",
+      "Packages/com.example.kept.c/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.kept.c/moonpool.json": "5c747bb948e0b7cf29a04a1a5817fd731b80a3cea34411c69bed018380084784",
+      "Packages/com.example.kept.lost/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.kept.lost/moonpool.json": "fb6cf955ee4671dbf49a7f3c129c09ab38adabf5195b8f7482acd4223c3ec628",
+      "Packages/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
+      "Packages/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.b/moonpool.json": "7c46b8899692cc15be8cebefdb9b557d7bd0801814ae38f91fbb6fc12123779e",
+      "Packages/com.example.provider.notes/index.html": "6bf70f81c41a786b98350558de59908c173180df63dd64ea085662d44cb0f52b",
+      "Packages/com.example.provider.notes/moonpool.json": "e9a8ef7f078bf576c0e3dec381109fa6f0bbeab174d9f6041b71e48609c5c881",
+      "Packages/com.example.provider.notes/notes.js": "6e4d7023b24181d7a5d6df1bb4ac8792d36a173398c5a1ede42f5852339267d7",
+      "Packages/com.example.refused.name/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.name/moonpool.json": "84da55d7a456454d66e7b78bd66a934274c63abcc5fc160147e01e7863cca16f",
+      "Packages/com.example.refused.scope/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
+      "Packages/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "Packages/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "Packages/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "Packages/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "Packages/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "Packages/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "Packages/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
+      "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "t41-hook.js": "c573aa9377e3d42cad1fa596be8358186ff55acf92720fc2e6c5b3b1cb7673c3",
+      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "t45-page.js": "719a250e453681820d72767d72811f438309780b6017aae5295897233c319bc7",
+      "t45-ways.json": "f13885b1539507527d3e5d9a55dd41a54073be818b875f12955dea6056f7e51e",
+      "t49-page.js": "636a3b06c0ceb849906c862d55fe5f46f6d1ccfc761ac5dd3843dbeee3d5181f",
+      "t50-hook.js": "c58afa3333de39104c47e1fb1a1a17f133cd892d146285426ff2b8da5e9c3140"
+    },
+    "sources": {
+      "BridgeApp/BridgeApp.swift": "698a54290b26aec2083e475625d2da4a8ba6f80d4e6a8e4b127b6fda8a3f3436",
+      "BridgeApp/ChannelScenarios.swift": "7cb73f6035a548362d6324a14d389b359b6abee8b94caaceb62b0b6d55d18822",
+      "BridgeApp/CookieReplay.swift": "c43da488567d8013694748dcc5efc78e2d3bc54f1a8635bb23b9638a787b7d6f",
+      "BridgeApp/DurabilityScenarios.swift": "7d1920abe663ef29ae5b57289c45789907930d4d5f0d580565f37813b2afd815",
+      "BridgeApp/Finger.swift": "e38ddc0532100377419740920b5bab8f152eb9102d2134e81ec39c530bb7fd55",
+      "BridgeApp/Harness.swift": "b044f09f86c8e1cc93aee3a52d4d57795c229b22496f287fb57c3800a648bf3c",
+      "BridgeApp/HostClients.swift": "1f4c706c98537c23f82d259021ecfb5a2a2467bca6f5e39ac3836dacb45b7b4b",
+      "BridgeApp/KernelScenarios.swift": "d20338f9a14137e4107048d63d67f1e44969c73f09ae31b29e011f1732aa8a7e",
+      "BridgeApp/NavigationScenarios.swift": "a568e11e6a34dfea5eb9c1a3e8c741c5ac5efea43ba41ef69988297531f00eae",
+      "BridgeApp/PortalScenarios.swift": "8aa2bde52d9b9275d8fe73eecc3cded39b3d7487db3374a7ab6cc677e03dfb28",
+      "BridgeApp/ProcessScenarios.swift": "a3fe5cb1d2e02dc3f93286b76f561b1ed23f585b1d3bb7ee036a443b74789e92",
+      "BridgeApp/ProviderScenarios.swift": "e6eaa7bee6a39a1e636d4c003a2f2d6d5d625be656d00043e4f2791cf40bb84d",
+      "BridgeApp/SampleProviders.swift": "fd95be987e64e77d9d25634fbf9f0d156ab9ce2866c2697cb3f4033fd1a484c8",
+      "BridgeApp/ServiceCases.swift": "6bc52d3b3f2999320d31e5ee7b0dfe7983ed08e05a29b3316d570f22e9ebe93e",
+      "BridgeApp/ServiceScenarios.swift": "a22f69f69e14d2d395cd8d41db40cff4984572942c7ecd9d3d037771e26c3d74",
+      "BridgeApp/t43-services.json": "414334d9801c1b697ebcda30ea8ff3e6fa9e79bd4be0bf6479072def692e8ba2",
+      "GuestBridge/Package.swift": "96a121bdc20b23acc03141b27a43a8094c8990ff299e0dddf49369e39a2634be",
+      "GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift": "b1905daea0962a8b1a6f20136eacadc7829eb5e8c4f0729e805b6f6043acf303",
+      "GuestBridge/Sources/MoonpoolGuestBridge/GuestChannel.swift": "349a919304830c2c10f8d7ccc28f549f0a9db3286f98dd72f25c7d8889ad4bcd",
+      "GuestBridge/Sources/MoonpoolGuestBridge/GuestScripts.swift": "d66a00aab978df6afc319bbc38c5e39a2afd751369264cbb5841f8d2e3690224",
+      "NativeHTTP/Package.swift": "4aba6ba429ab345802816fb487a2342db85fcaa363f3b06a1d2861cb62f7094f",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieDate.swift": "d3dccb69f37397bd8bfecebda37ec326819eac27614d7895919b855ec199ec89",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieJar.swift": "8f57b8b0739d1f12beedf730c9d49765548ccb9fd3e8bcae9e528bb5fedea159",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CredentialFreeClient.swift": "70c24c85ecf32033bd63ce70d0fa39152cf50ce52e650015bcb1ad5885d4beff",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/DurableFile.swift": "62e7d596f2ce5c8ff0ea31dd4b0e21fa6fd260d54dd05857a2c1765072c2ba82",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeServices.swift": "bb13d217f3881628421593223949c7058061ac41d3d235cebc4eefafc272fe5a",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeSession.swift": "242b560b3753fc3c6d01160fa35b4d08b3358d0e65d669870a7ede42a13490f6",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/PublicSuffixList.swift": "4115bf977206ade6f19d10ee18f4be4fc66de3f1f55672d601b2a4c0b1653324",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceExchange.swift": "10ce526dd0b6e43658b650e8461fd58a4ced01b3e8a0b83a4f13b803bdf93c42",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceURL.swift": "260845bcb8291b227159f5d8c95a0c03be3318c8f869379ac65ba8b15255ac8a",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/SessionFile.swift": "0c444350f63daf66d58ba7ca0e6668545ec15df943331286898d7f73e52bc4f3",
+      "Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
+      "PortalWeb/Package.swift": "f9834264ef921c08f3c1689ef0fe5a7eb4158999c39d5eee6dc482c4597f0242",
+      "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "bd6af87fcadd622628fc38a7fb783bce619602a52f71c970583df573329e533e",
+      "PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "fcdbf2a39918afbf91617d603b97b4fac67d6a2e8d17a5973387b5f0a5c4c666",
+      "PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "ff1afab042912d5b72bd42b9872062a8481f7d8d1acff37c5cf5cd23e36b7b4c",
+      "PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "3c9050edcdec0a9ee319fbefa93a69be04a38c32f58d754c14c39e07db7fd44d",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "ddc748a2ff6e811358b2476c1e50af3dd01c858447417abf93c88b29d8277ef2",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "b89c76b5f0d764c6097e19dcf3c79439e4a1089c71a07d0fd9306cd7fbe0ccbc",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "d76c950e0eba23d0db6082b0ab69341c212db3a70b8941ed4869d14e1fd3909f",
+      "PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "1aa1bdd60524a098c970ca17efffb96f5fc39b0d00b71f56c96a2ef7a3bc4f1f",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "f261f1830b3d5f04f8f64a61812ab75763db214d2d8ada0e34d4ccc76d45615f",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalReservation.swift": "3b39c0a524d7cc2535a876cce2e6462403bdfe1ef4df9283b0a5e63e806bb5d7",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "84f130315f5f9859673380bcd2f7d192c4b454eddd95b8712ff29572968bf575",
+      "PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "0f56e28f7368a8e7f54a72b19d4288c354846a27745146157692c5a7e8e5bdec",
+      "PortalWeb/Sources/MoonpoolPortalWeb/RemoteImages.swift": "32690d3099b81a6085cebce71ff80ba5bcc35e9824d1b090ccf30abafe0f599b",
+      "PortalWeb/Sources/MoonpoolPortalWeb/StoreGate.swift": "83bc3e8c55f066e226165b85a698ff3b2129e6d9290f57d8e5b393c0f8a6c274",
+      "PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "f27cf35bc1ac46910109bdbff1d325fc888993ae714da3d1a9fee5ac7b7762f0",
+      "Shared/Stage.swift": "b8d28e35ccd509b851032565da091064a59ee88f9a0b60c7bf42515ee6f5ce9d",
+      "Sources/MoonpoolHostRuntime/DeviceStorage.swift": "64fecf24028261f9f302f6072382a32c8d9b5f8697a792d3e1dbb9e3b210daa8",
+      "Sources/MoonpoolHostRuntime/HostProviders.swift": "76de3cc8cf96fa46c26e33e6470b4196f155c408ee3b57ccaefe3af131c65209",
+      "Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
+      "Sources/MoonpoolHostRuntime/HostService.swift": "2199140b97fe202145ac0da57f8b946582778d4a9113debc29ac8b5255c4d8de",
+      "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
+      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "241b4c8d6aaffeac90bb983b70472dbc80b38d51b18fd5bb91c453eb3ec83db8",
+      "Sources/MoonpoolHostRuntime/ValueDatabase.swift": "06fd49e2d75630917b3f2c48aa43d4bd98717fbc4886ce39e6708ba79918eb19",
+      "build.py": "e087f6aa4adc33f616c35602bdc0ae9aa17b9add04bab766c3c5147c31353199",
+      "build_t41.py": "d7f8b0ba4404d82fa13d14cdec504b820411289ef8b0ebd2bcba94c566062775",
+      "check_t43_cookies.py": "239c4dac30be906d70942d86657d89b6c1f0a932f369ff7ba0d8a34288a19b61",
+      "check_t43_cookies.swift": "4b533da75283a42f1fa6878e8941c03e2335f6c87eebdde3196fb3e7fa8d2ce8",
+      "run_t41.py": "3f07623aa721cc223c645f0f6877d46c4ce14c30438ed560e60cb94a48e3dc78",
+      "run_t43.py": "680481a32ec85eb7d917af08c42d3656d6fedec0bafa3648acef767bc5aa96e0",
+      "run_t43_services.py": "08718a03a1630b39267ca43fef1e23672a3e981d0fd214547143ebbb16414bcb",
+      "run_t45.py": "6363afc3e7e91b56b85d75bd89dad39a8fb242bd0ab7c3fa89b45db9ae6bb32c",
+      "run_t47.py": "312b0e5537a340cb9d85a7e2e450dd24362fd7d1100a05413beedead203fdd35",
+      "run_t50.py": "7e71ee50c59afdcc097ae0ecb685c4c64de3fbcc712670a298e7fcf0989b045f",
+      "simulator.py": "e5a61659b7e20e078989b3fb80424b76b295f3e3e261cf37ef962e5ccc67d2ec",
+      "t43_http2.mjs": "0c2852efb7ef82f09232d87da68de9f7168feb4d6d46a585d06205273a53cd14",
+      "t43_services.py": "6b17d70c523609589cc1636a08713bf61c4c7ba62fad8cf9374515d038ef5627",
+      "verify_t41.py": "bba9768101faa91847b6e2b1d5c1501fcbd0d9773d7d241cf14d41f292f56f0e",
+      "verify_t43.py": "3b1206f37d0b4c9138195ea13324c17b26a9f8b8cdfa71c6da08dae2628e531f",
+      "verify_t43_services.py": "a4e4062b1c4c4f88f9e4d12650114445bdb71b631985faff81cfc0825ed056b6",
+      "verify_t45.py": "637154d6dd50edc0a21e5cbadd02fce5a243f9ae790e4500ba7da102f7d45c2d",
+      "verify_t47.py": "df6682eb982d57183ce5e470451f0576ca17b73aae0858047ac10410655e37a2",
+      "verify_t50.py": "80aff72f1dc13b4475c895c09bd17fca674adacb4aa2deba5e0356b420c153e7",
+      "../android/bridge-app/src/main/assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
+      "../android/t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
+      "../android/t42_fixture.py": "53de2ec11a67f75fe490e2eddfb1e7b7e1934bf430ef4b3e590229fa666f3d3b",
+      "../android/check_cookies.py": "dcecdf9a80dcd127d01c973c66c1538e6137ecf73345f30ba7145bec1d7c8097",
+      "../android/verify_t42_services.py": "231d21a9cda1c72975e7139b4b14f9e4435ff6f7c24c08839d6445511733580d"
+    },
+    "warnings": {
+      "library": [],
+      "app": []
+    },
+    "toolchain": {
+      "xcode": "Xcode 27.0 / Build version 27A266a",
+      "swift": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)",
+      "simulatorSdk": "27.0",
+      "target": "arm64-apple-ios17.0-simulator"
+    }
+  },
+  "installed": {
+    "executable": "92dc59147ce71048829a5fbbef2107698a9566fc62856ab121730e0f276a3b9d",
+    "packaged": {
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c22bdce8d3d95ed6c70d52f5497978a83c7e954eed9d2072a7855c382433b0e7",
+      "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
+      "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
+      "Packages/com.example.bridge.a/child.html": "98fd3d12eeb505b9b5d3eaff2644d0b3971f3d53322246850c13eb90f2c2a5db",
+      "Packages/com.example.bridge.a/child.js": "b84d309353e23664e4bdcf49af8953a609d09e873edab4561e41234dafefaa9b",
+      "Packages/com.example.bridge.a/form.html": "4a8027b4cb29487d2fd455e4f15fc6c0f5016292ab8a47b2c58329b688fa44b7",
+      "Packages/com.example.bridge.a/index.html": "1c830ae34813cda035865e0fc4bd3fac0a4ead31061112835c545b1ea5647b01",
+      "Packages/com.example.bridge.a/moonpool.json": "476de6eb8f0b31f577c0927c2954f23ce8b4a4937552153959dce2ccfc73f602",
+      "Packages/com.example.bridge.a/named.html": "2f66301136550d35c9ebb827126ca0c1c6b336e58e7f60d0fcd42f1e5adbb082",
+      "Packages/com.example.bridge.a/second.html": "401dfba19863125dd40dc8317e80b6302e4e703121e52d123a05398539f7930b",
+      "Packages/com.example.bridge.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.b/moonpool.json": "e74906777e56f0363707418d9c1f1a96016db17255cee77dbda992c1122f9a3d",
+      "Packages/com.example.bridge.fresh/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.fresh/moonpool.json": "e11ab1f0156cd2ab1eb843427c86fb7eb3f05ab9c6c8fd8620abfb0f48a5bddd",
+      "Packages/com.example.bridge.legacy/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.legacy/moonpool.json": "0afde506788834f0f8fbd3e35edca8f732ba1f9f780e430e6a3833f5dc11e492",
+      "Packages/com.example.bridge.p/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.p/moonpool.json": "909ca3377c22f9895cdd21d6f6f9a5750d812ecec42a7e7f197a950c02c672aa",
+      "Packages/com.example.bridge.page/index.html": "65b62b7454f484148cd2745403841824435ffbe90e13ca600ba134e0f927d70d",
+      "Packages/com.example.bridge.page/moonpool.json": "2016e498294f2a6aec8aec0572c2333f0cff6c13163c87160d2b5a30d141c149",
+      "Packages/com.example.bridge.page/page.js": "e5ab2fe9d38b1487b2b0130dd4ac5d3d1506711a20bcd89cce70381e799aad3f",
+      "Packages/com.example.bridge.refused/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.refused/moonpool.json": "24a5337aa70c4523b20ad2e0a399414530a543d964aa171234f6eab32cc9d4bb",
+      "Packages/com.example.bridge.unusable/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unusable/moonpool.json": "e2f2642e17ce4f777840b73cfd283965e4ae09b5a362924f2e35b3fa9c330ecc",
+      "Packages/com.example.bridge.unversioned/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.bridge.unversioned/moonpool.json": "b8870e1bb781a3bc310c7a2e5be42855a2d046f71ba412c4521cdbaf5a3c2ee8",
+      "Packages/com.example.kept.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.kept.a/moonpool.json": "bbb2f9ef060bf7a29ffaec97b5a1c27205a530b42547a9eb0805733e0e8f2561",
+      "Packages/com.example.kept.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.kept.b/moonpool.json": "93fec290e3d09e3d43ba63ecea996ff56b33998ce4a7c8fe3faef22a53cebf13",
+      "Packages/com.example.kept.c/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.kept.c/moonpool.json": "5c747bb948e0b7cf29a04a1a5817fd731b80a3cea34411c69bed018380084784",
+      "Packages/com.example.kept.lost/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.kept.lost/moonpool.json": "fb6cf955ee4671dbf49a7f3c129c09ab38adabf5195b8f7482acd4223c3ec628",
+      "Packages/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
+      "Packages/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.provider.b/moonpool.json": "7c46b8899692cc15be8cebefdb9b557d7bd0801814ae38f91fbb6fc12123779e",
+      "Packages/com.example.provider.notes/index.html": "6bf70f81c41a786b98350558de59908c173180df63dd64ea085662d44cb0f52b",
+      "Packages/com.example.provider.notes/moonpool.json": "e9a8ef7f078bf576c0e3dec381109fa6f0bbeab174d9f6041b71e48609c5c881",
+      "Packages/com.example.provider.notes/notes.js": "6e4d7023b24181d7a5d6df1bb4ac8792d36a173398c5a1ede42f5852339267d7",
+      "Packages/com.example.refused.name/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.name/moonpool.json": "84da55d7a456454d66e7b78bd66a934274c63abcc5fc160147e01e7863cca16f",
+      "Packages/com.example.refused.scope/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.scope/moonpool.json": "e17b2d01e489e0f87464570b3cc74358d5bd639b133f5ae38c23e84e9cf6232a",
+      "Packages/com.example.refused.version/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.refused.version/moonpool.json": "cc5e02a83c9cfb05383d26798a29f8a04c0efe871356aad325c72afeb856641f",
+      "Packages/com.example.service.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.a/moonpool.json": "582fec550e3531ff39d81faee61b2e3b02e8d87dd5c012765a509d66e8fc7a6a",
+      "Packages/com.example.service.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "Packages/com.example.service.b/moonpool.json": "ee473b62227c6f0eebaabc9c8fc0fa5b7b12ed2c9afadb55f3acf5f5e0ba3d82",
+      "Packages/com.example.service.shop/index.html": "5982098127b5baf86fd836e6ddc640c48c9186bec9e9d0e1689c58604de804aa",
+      "Packages/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
+      "Packages/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
+      "Packages/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
+      "native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
+      "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
+      "t41-hook.js": "c573aa9377e3d42cad1fa596be8358186ff55acf92720fc2e6c5b3b1cb7673c3",
+      "t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
+      "t45-page.js": "719a250e453681820d72767d72811f438309780b6017aae5295897233c319bc7",
+      "t45-ways.json": "f13885b1539507527d3e5d9a55dd41a54073be818b875f12955dea6056f7e51e",
+      "t49-page.js": "636a3b06c0ceb849906c862d55fe5f46f6d1ccfc761ac5dd3843dbeee3d5181f",
+      "t50-hook.js": "c58afa3333de39104c47e1fb1a1a17f133cd892d146285426ff2b8da5e9c3140"
+    }
+  },
+  "processes": [
+    {
+      "process": "store",
+      "left": {
+        "a": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "at": 1798510815.4946342,
+        "b": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "c": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "files": {
+          "cookies": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ],
+          "values": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal"
+          ]
+        }
+      },
+      "order": {
+        "deleted": {
+          "value": null
+        },
+        "last": {
+          "value": 99
+        },
+        "other": {
+          "value": 99
+        }
+      },
+      "room": {
+        "seen": {
+          "value": {
+            "after": ["b", null, "a", "a", "a", "a", "a", "a", "a", "c"],
+            "again": {
+              "value": {}
+            },
+            "count": 9,
+            "deleted": {
+              "value": {}
+            },
+            "full": ["a", "a", "a", "a", "a", "a", "a", "a", "a", null],
+            "kept": "fits",
+            "refusal": {
+              "code": -32007,
+              "data": {
+                "reason": "storageFull"
+              },
+              "message": "there is no room for this change",
+              "name": "MoonpoolError"
+            },
+            "replaced": {
+              "value": {}
+            },
+            "small": {
+              "value": {}
+            }
+          }
+        },
+        "told": []
+      },
+      "values": {
+        "read": {
+          "value": [
+            "e4f60d0aa6d7f3d3b6a6494b1c861b99f649c6f9ec51abaf201b20f297327c95",
+            "176e565940546fe7fa78ddbb142632169f22d447c6277521d43ac70320c3fb40",
+            "9c105a750cd76609b4b27cbdc530b49603f7253a176f15289119178390af0542",
+            "3989cb8a0a610e3f2903964ebfee6f6dea1ea35703a1cb1346053203efe781fb",
+            "6e586cbee3390ce73582f487f39ed8139079194c26c5fed5f748ec2adf236c4d",
+            "5ee9173b1b564e61afd2359a897c180b5ea83875a91a28537df4202aad4b3aa7",
+            "bbaa971bc41901db6f76aea6ec5f59b97567aa1fcae8b7abc2533f1375bc61be",
+            "f9d2f456b5f8a9d669465dc570a0a96cb00b6051e496847a23e6623a6d9a225b",
+            "0e20d4587364998100ce179d2ad177e1a1f1a9506f3dbc7fe20fe8e9569cae27",
+            "db4b8cdff2f21c10c66c5400686e7c2b27464f63bda2800f7a7cf4b6875b3bb5",
+            "8e66a5d03e2fb1eef1717ae9e9fa1c806e13393c65b38f74f2d267e9ef7a3aeb",
+            "bf643c18c35ce30b92b3d1fabc8daed86f28a22e535607c2d66a8ee4194b881b",
+            "e819c6e45b0b4cdd5b9392e0243d6f4fde0b9277ed640158944d6b6f51976d6f",
+            "a558895851f4811ac4c38636cbb275f80f071c42995b79224c8bbfec49c1946d",
+            "d9e4a8448c05f4dfb8915036c47f2a299b64fefd2adebfc724350f0e003bb20e",
+            "cee178d2a13a2a70ff27bd13fdd0358d31e47036b44cd5b879c80e49e342e7fd",
+            "be6087a0467627fa0d93d5f6661678bef5d9c5510cee0440811410b77772e2a0",
+            "2e3d158c3b99e60a880f2db5a351202bb93b7ef7e1c5f72013be0a6fdb4463c2",
+            "bb887fdf7cdb0bc32625bfe4eea7e2b9d479aac612bbde355ab9fd25c04c15b1",
+            "703313c0ab021fadcf6164be3f6df2da60ac568d518f10bb7e412a59b523d057",
+            "707776fbb18134d3939016efa4f5ed8bc997a6973c87f96242f858ea5e40e6d6"
+          ]
+        }
+      },
+      "onDisk": {
+        "LocalStorage": 3,
+        "IndexedDB": 3,
+        "CacheStorage": 3,
+        "FileSystem": 3
+      }
+    },
+    {
+      "process": "count",
+      "counter": {
+        "value": null
+      },
+      "answered": 101
+    },
+    {
+      "process": "count",
+      "counter": {
+        "value": {
+          "count": 102,
+          "whole": true
+        }
+      },
+      "answered": 195
+    },
+    {
+      "process": "count",
+      "counter": {
+        "value": {
+          "count": 201,
+          "whole": true
+        }
+      },
+      "answered": 321
+    },
+    {
+      "process": "count",
+      "counter": {
+        "value": {
+          "count": 323,
+          "whole": true
+        }
+      },
+      "answered": 443
+    },
+    {
+      "process": "accounts",
+      "accounts": {
+        "anna": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "anna again": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "ben": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "ben again": {
+          "value": {
+            "browser": {
+              "cache": "c5d154d05c7e540e",
+              "file": "c5d154d05c7e540e",
+              "indexedDB": "c5d154d05c7e540e",
+              "localStorage": "c5d154d05c7e540e"
+            },
+            "status": 200,
+            "value": "ben"
+          }
+        },
+        "named none": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "nobody": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        }
+      },
+      "change": {
+        "hangs": {
+          "after": 0,
+          "atOnce": {
+            "value": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            }
+          },
+          "before": 3,
+          "later": {
+            "value": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            }
+          }
+        },
+        "stores": {
+          "after": 0,
+          "atOnce": {
+            "value": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            }
+          },
+          "before": 4,
+          "later": {
+            "value": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            }
+          }
+        }
+      },
+      "changeHalted": {
+        "record": "new anna",
+        "result": "storeUnavailable"
+      },
+      "comesBack": {
+        "after": false,
+        "again": true,
+        "before": true
+      },
+      "counter": {
+        "value": {
+          "count": 450,
+          "whole": true
+        }
+      },
+      "held": {
+        "anna": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "record": "new anna",
+        "then": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "view": true,
+        "while held": "storeUnavailable"
+      },
+      "kept": {
+        "a": {
+          "value": {
+            "browser": {
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "localStorage": "5fba5d16c9c78bce"
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "at": 1798510828.65055,
+        "b": {
+          "value": {
+            "browser": {
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "localStorage": "5fba5d16c9c78bce"
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "deleted": {
+          "value": null
+        },
+        "order": {
+          "value": 99
+        },
+        "other app": {
+          "value": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "read": {
+          "value": [
+            "e4f60d0aa6d7f3d3b6a6494b1c861b99f649c6f9ec51abaf201b20f297327c95",
+            "176e565940546fe7fa78ddbb142632169f22d447c6277521d43ac70320c3fb40",
+            "9c105a750cd76609b4b27cbdc530b49603f7253a176f15289119178390af0542",
+            "3989cb8a0a610e3f2903964ebfee6f6dea1ea35703a1cb1346053203efe781fb",
+            "6e586cbee3390ce73582f487f39ed8139079194c26c5fed5f748ec2adf236c4d",
+            "5ee9173b1b564e61afd2359a897c180b5ea83875a91a28537df4202aad4b3aa7",
+            "bbaa971bc41901db6f76aea6ec5f59b97567aa1fcae8b7abc2533f1375bc61be",
+            "f9d2f456b5f8a9d669465dc570a0a96cb00b6051e496847a23e6623a6d9a225b",
+            "0e20d4587364998100ce179d2ad177e1a1f1a9506f3dbc7fe20fe8e9569cae27",
+            "db4b8cdff2f21c10c66c5400686e7c2b27464f63bda2800f7a7cf4b6875b3bb5",
+            "8e66a5d03e2fb1eef1717ae9e9fa1c806e13393c65b38f74f2d267e9ef7a3aeb",
+            "bf643c18c35ce30b92b3d1fabc8daed86f28a22e535607c2d66a8ee4194b881b",
+            "e819c6e45b0b4cdd5b9392e0243d6f4fde0b9277ed640158944d6b6f51976d6f",
+            "a558895851f4811ac4c38636cbb275f80f071c42995b79224c8bbfec49c1946d",
+            "d9e4a8448c05f4dfb8915036c47f2a299b64fefd2adebfc724350f0e003bb20e",
+            "cee178d2a13a2a70ff27bd13fdd0358d31e47036b44cd5b879c80e49e342e7fd",
+            "be6087a0467627fa0d93d5f6661678bef5d9c5510cee0440811410b77772e2a0",
+            "2e3d158c3b99e60a880f2db5a351202bb93b7ef7e1c5f72013be0a6fdb4463c2",
+            "bb887fdf7cdb0bc32625bfe4eea7e2b9d479aac612bbde355ab9fd25c04c15b1",
+            "703313c0ab021fadcf6164be3f6df2da60ac568d518f10bb7e412a59b523d057",
+            "707776fbb18134d3939016efa4f5ed8bc997a6973c87f96242f858ea5e40e6d6"
+          ]
+        }
+      },
+      "taken": {
+        "endings": [],
+        "goes on": {
+          "value": "anna"
+        },
+        "while open": "otherAccountOpen",
+        "while reserved": "otherAccountOpen",
+        "while the last one is open": "otherAccountOpen"
+      },
+      "onDisk": {
+        "LocalStorage": 3,
+        "IndexedDB": 3,
+        "CacheStorage": 3,
+        "FileSystem": 3
+      }
+    },
+    {
+      "process": "erase",
+      "account": {
+        "a": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "a for ben": {
+          "value": {
+            "browser": {
+              "cache": "c5d154d05c7e540e",
+              "file": "c5d154d05c7e540e",
+              "indexedDB": "c5d154d05c7e540e",
+              "localStorage": "c5d154d05c7e540e"
+            },
+            "status": 200,
+            "value": "ben"
+          }
+        },
+        "active": [false, true],
+        "b": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "c": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "c for ben": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "endings": [
+          {
+            "active": false,
+            "app": "com.example.kept.b",
+            "refusal": "dataErased"
+          }
+        ],
+        "files": {
+          "cookies": [
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ],
+          "values": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-wal"
+          ]
+        },
+        "goes on": {
+          "value": "ben"
+        },
+        "opening": "dataErased",
+        "result": "erased"
+      },
+      "app": {
+        "active": false,
+        "anna": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "b": {
+          "value": {
+            "browser": {
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "localStorage": "5fba5d16c9c78bce"
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "ben": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "endings": [
+          {
+            "active": false,
+            "app": "com.example.kept.a",
+            "refusal": "dataErased"
+          }
+        ],
+        "files": {
+          "cookies": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ],
+          "values": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal"
+          ]
+        },
+        "on the disk": 0,
+        "opening": "dataErased",
+        "other app": {
+          "value": "anna"
+        },
+        "record": "new empty",
+        "reserved": "dataErased",
+        "result": "erased"
+      },
+      "changeResumed": {
+        "anna": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "ben": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": "ben"
+          }
+        },
+        "files": {
+          "cookies": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ],
+          "values": [
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-wal",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-e179ea5f657fb13af89fa738a00f7030da92d634396ac4a9723ad4eb2cfe225f.db",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-e179ea5f657fb13af89fa738a00f7030da92d634396ac4a9723ad4eb2cfe225f.db-shm",
+            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-e179ea5f657fb13af89fa738a00f7030da92d634396ac4a9723ad4eb2cfe225f.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal"
+          ]
+        },
+        "record": "new anna"
+      },
+      "eraseHalted": {
+        "result": "erasingUnfinished",
+        "unfinished": ["com.example.kept.a"]
+      },
+      "failing": {
+        "anna": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "left": [],
+        "opened": "erasingUnfinished",
+        "result": "erasingUnfinished",
+        "still": ["com.example.kept.a"],
+        "then": "opened",
+        "unfinished": ["com.example.kept.a"]
+      },
+      "forLater": {
+        "value": {
+          "browser": {
+            "cache": null,
+            "file": null,
+            "indexedDB": null,
+            "localStorage": null
+          },
+          "status": 200,
+          "value": null
+        }
+      },
+      "onDisk": {
+        "LocalStorage": 4,
+        "IndexedDB": 4,
+        "CacheStorage": 4,
+        "FileSystem": 4
+      }
+    },
+    {
+      "process": "repair",
+      "damaged": {
+        "c": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "c again": {
+          "value": {
+            "browser": {
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "localStorage": "5fba5d16c9c78bce"
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "erased": "erased",
+        "left as it was": true,
+        "octets": 4096,
+        "other app": {
+          "value": "anna"
+        },
+        "seen": {
+          "value": {
+            "cookies": {
+              "code": -32007,
+              "data": {
+                "reason": "sessionReset"
+              },
+              "message": "Host unavailable",
+              "name": "MoonpoolError"
+            },
+            "delete": {
+              "code": -32603,
+              "message": "storage.delete failed inside the host",
+              "name": "MoonpoolError"
+            },
+            "get": {
+              "code": -32603,
+              "message": "storage.get failed inside the host",
+              "name": "MoonpoolError"
+            },
+            "request": {
+              "code": -32007,
+              "data": {
+                "reason": "sessionReset"
+              },
+              "message": "Host unavailable",
+              "name": "MoonpoolError"
+            },
+            "requestAfterReset": 200,
+            "reset": {
+              "value": {}
+            },
+            "set": {
+              "code": -32603,
+              "message": "storage.set failed inside the host",
+              "name": "MoonpoolError"
+            }
+          }
+        },
+        "told": [
+          "com.example.kept.c anna DatabaseError",
+          "com.example.kept.c anna DatabaseError",
+          "com.example.kept.c anna DatabaseError"
+        ]
+      },
+      "eraseResumed": {
+        "anna": {
+          "value": {
+            "browser": {
+              "cache": null,
+              "file": null,
+              "indexedDB": null,
+              "localStorage": null
+            },
+            "status": 200,
+            "value": null
+          }
+        },
+        "b": {
+          "value": {
+            "browser": {
+              "cache": "5fba5d16c9c78bce",
+              "file": "5fba5d16c9c78bce",
+              "indexedDB": "5fba5d16c9c78bce",
+              "localStorage": "5fba5d16c9c78bce"
+            },
+            "status": 200,
+            "value": "anna"
+          }
+        },
+        "files": {
+          "cookies": [
+            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
+          ],
+          "values": [
+            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-shm",
+            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-4584bbf4afa2c24a3632e5e8548aed367973092671fb3d4fc7243dc3ff690233.db-wal",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-shm",
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-bd22f079486c53114daa63681b43d1d6b777d073065325cc98ccff70b65b1f77.db-wal"
+          ]
+        },
+        "record": "new empty",
+        "unfinished": ["com.example.kept.a"]
+      },
+      "lost": {
+        "after": false,
+        "before": true,
+        "gone": false,
+        "named by WebKit": 0
+      },
+      "repairs": {
+        "cookie in the browser store": {
+          "erased": "erased",
+          "refused": "cookiesPresent",
+          "then": {
+            "value": {
+              "browser": {
+                "cache": null,
+                "file": null,
+                "indexedDB": null,
+                "localStorage": null
+              },
+              "status": 200,
+              "value": null
+            }
+          }
+        },
+        "record lost": {
+          "erased": "erased",
+          "refused": "unverifiedStore",
+          "then": {
+            "value": {
+              "browser": {
+                "cache": null,
+                "file": null,
+                "indexedDB": null,
+                "localStorage": null
+              },
+              "status": 200,
+              "value": null
+            }
+          }
+        },
+        "record of another origin": {
+          "erased": "erased",
+          "refused": "bindingConflict",
+          "then": {
+            "value": {
+              "browser": {
+                "cache": null,
+                "file": null,
+                "indexedDB": null,
+                "localStorage": null
+              },
+              "status": 200,
+              "value": null
+            }
+          }
+        },
+        "records unreadable": {
+          "erased": "erased",
+          "refused": "unverifiedStore",
+          "then": {
+            "value": {
+              "browser": {
+                "cache": null,
+                "file": null,
+                "indexedDB": null,
+                "localStorage": null
+              },
+              "status": 200,
+              "value": null
+            }
+          }
+        },
+        "store lost": {
+          "erased": "erased",
+          "refused": "storeMissing",
+          "then": {
+            "value": {
+              "browser": {
+                "cache": null,
+                "file": null,
+                "indexedDB": null,
+                "localStorage": null
+              },
+              "status": 200,
+              "value": null
+            }
+          }
+        },
+        "store of another rule": {
+          "erased": "erased",
+          "refused": "storeIneligible",
+          "then": {
+            "value": {
+              "browser": {
+                "cache": null,
+                "file": null,
+                "indexedDB": null,
+                "localStorage": null
+              },
+              "status": 200,
+              "value": null
+            }
+          }
+        },
+        "while the records are unreadable": {
+          "erased": "notRecorded",
+          "refused": "recordsUnreadable",
+          "unchanged": true
+        }
+      },
+      "stuck": {
+        "a for ben": "erasingUnfinished",
+        "b for anna": "erasingUnfinished",
+        "b for ben": {
+          "value": {
+            "cache": null,
+            "file": null,
+            "indexedDB": null,
+            "localStorage": null
+          }
+        },
+        "result": "erasingUnfinished",
+        "unfinished": ["an account"]
+      }
+    }
+  ],
+  "fixture": {
+    "receipts": [
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 1,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 2,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 3,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 4,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 5,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 6,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 7,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 8,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 9,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "soon",
+        "listener": "main",
+        "connection": 10,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=soon",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "withSoon",
+        "listener": "main",
+        "connection": 11,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=withSoon",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna; soon=1"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 12,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 13,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 14,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 15,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 16,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 17,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 18,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 19,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 20,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 21,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 22,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 23,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 24,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 25,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 26,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 27,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-nobody",
+        "listener": "main",
+        "connection": 28,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-nobody",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 29,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=nobody; sid=secret-nobody; seen=nobody"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 30,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-none",
+        "listener": "main",
+        "connection": 31,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-none",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 32,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=none; sid=secret-none; seen=none"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 33,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 34,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 35,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 36,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 37,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 38,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 39,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 40,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 41,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 42,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 43,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 44,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 45,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 46,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 47,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 48,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 49,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 50,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 51,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 52,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 53,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 54,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 55,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 56,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 57,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 58,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 59,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 60,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-ben",
+        "listener": "main",
+        "connection": 61,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-ben",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 62,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=ben; sid=secret-ben; seen=ben"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 63,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 64,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 65,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 66,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 67,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 68,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 69,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 70,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 71,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 72,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 73,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 74,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 75,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 76,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 77,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 78,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 79,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 80,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 81,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 82,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 83,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "afterReset",
+        "listener": "main",
+        "connection": 84,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=afterReset",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 85,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 86,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 87,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 88,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 89,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 90,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 91,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 92,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 93,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 94,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 95,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 96,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 97,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 98,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 99,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 100,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 101,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 102,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 103,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 104,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 105,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "look",
+        "listener": "main",
+        "connection": 106,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=look",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signIn-anna",
+        "listener": "main",
+        "connection": 107,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signIn-anna",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Connection", " keep-alive"],
+          ["Accept-Encoding", " identity"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"]
+        ],
+        "body": ""
+      },
+      {
+        "case": "T50",
+        "step": "signedIn",
+        "listener": "main",
+        "connection": 108,
+        "resumed": false,
+        "method": "GET",
+        "target": "/shop/?case=T50&step=signedIn",
+        "headers": [
+          ["Host", " localhost:50318"],
+          ["Accept", " */*"],
+          ["Cookie", " theme=anna; sid=secret-anna; seen=anna"],
+          ["User-Agent", " Moonpool%20bridge/1 CFNetwork/3860.500.112 Darwin/27.0.0"],
+          ["Accept-Language", " ko-KR,ko;q=0.9"],
+          ["Accept-Encoding", " identity"],
+          ["Connection", " keep-alive"]
+        ],
+        "body": ""
+      }
+    ]
+  }
+}
