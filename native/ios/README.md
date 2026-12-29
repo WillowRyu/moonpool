@@ -150,6 +150,7 @@ and `HEAD` at the exact origin are served. The checks run in this order:
 | --- | --- |
 | The URL starts with exactly `moonpool://<id>`, followed by its path, query or fragment or by nothing | 403 |
 | The method is `GET` or `HEAD` | 405 |
+| The path has at most 8,192 bytes, as it is written in the URL | 414 |
 | Each path segment decodes once as strict UTF-8, without a separator or control character | 400 |
 | Dot segments stay inside the package | 403 |
 | The process has a free file descriptor | 503 |
@@ -538,8 +539,13 @@ it bind the store, pass the T39 gate, install the bridge and load the entry. So 
 guest code runs before its host side is ready. A refusal ends the runtime too.
 
 **Channel.** The bridge registers one `WKScriptMessageHandlerWithReply`
-(SPEC §3.1) and one script, the shared client with `guest-adapter.js`, which WebKit
-runs at the start of every main document. The host never evaluates a script to
+(SPEC §3.1) and two scripts, which WebKit runs at the start of every main document:
+the shared client with `guest-adapter.js` in the page, and `guest-relay.js` in a script
+world of the library. Only that world has the handler. The adapter gives its texts to the
+relay by events of an element that both know, and the relay passes on text and nothing
+else. What tells of a tap has a second such world ([ADR 0058](../../docs/adr/0058-keep-the-ios-message-handler-out-of-the-page.md)).
+A text leaves at the page's next `await`, or when its code has ended.
+The host never evaluates a script to
 send something: it would run in whatever document is there by then. But the answer
 to a message can only reach the document that sent it. So the document asks:
 
@@ -578,7 +584,7 @@ waits for that document's next request.
 later handshake answers the new values.
 
 **Ending.** All Portals that end together become inactive first. Then each bridge
-ends: its runtime retires, the document's open request is refused, and the script
+ends: its runtime retires, the document's open request is refused, and the scripts
 and the handler are removed. The WebViews are cleaned up last. If a runtime ends on
 its own, its Portal ends as `hostRuntimeFailed`. A Portal that its owner just
 releases ends in the same order, but nobody is told.
@@ -594,9 +600,8 @@ releases ends in the same order, but nobody is told.
   whose generation has ended. In `pageshow` the adapter closes the old client and
   starts again (SPEC §4.9), before any `pageshow` listener of the page. The mini
   app then has to call `connect()` and `initialize()` again.
-- **Frames.** WebKit gives the handler to every frame of the page, also to a
-  sandboxed one. Their messages are refused, and the script runs only in main
-  documents.
+- **Frames.** They have neither the handler nor the scripts of the bridge, which run only
+  in main documents. The host refuses messages of a frame all the same.
 - **Text.** Guest text stays an `NSString`, so an unpaired surrogate reaches the
   kernel as it was sent, and the kernel decides. Host text is a Swift string,
   because the host adapter has checked it.
@@ -616,13 +621,13 @@ WebView are the real ones.
 
 | Case | Required evidence |
 | --- | --- |
-| IG01 | The three libraries and the app build without warnings in the Swift 6 language mode, which the packages and `build.py` set. No source changed during the build. The app packages the shared client and host bundles and both adapters byte for byte. The installed app is the recorded build on the owned simulator, and every stage completed. |
+| IG01 | The three libraries and the app build without warnings in the Swift 6 language mode, which the packages and `build.py` set. No source changed during the build. The app packages the shared client and host bundles and both adapters and the relay byte for byte. The installed app is the recorded build on the owned simulator, and every stage completed. The first run takes the debug build and the repeat run the release build of the same files, which comes as an update over the data of the first. |
 | IG02 | Refused before anything is bound, with no record, store or scheme handler: a manifest for `0.1` or without a version (`protocolUnsupported`), one the kernel refuses (`manifestInvalid` since T43), and a closed engine (`hostRuntimeFailed`). |
-| IG03 | The WebView's initial empty document and a main document of another scheme have no API, and what they send is dropped. In a package document the API is there before the page's first script and is the one global that the bridge adds; the client bundle is not there. The runtime was configured before the first guest request. |
+| IG03 | The WebView's initial empty document and a main document of another scheme have no API. The first cannot send anything, and what the second sends is dropped. No page finds the message handler. In a package document the API is there before the page's first script and is the one global that the bridge adds; the client bundle is not there. A page may later have classes of its own under the names of what the adapter uses. The runtime was configured before the first guest request. |
 | IG04 | The page's own script connects, initializes and pings, and pings again after a garbage collection. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The answer to a document's start text is exactly its generation, `"1"` in the first, and a key that no other document has had. Every later text is a kernel frame of that generation. |
 | IG05 | From the page to the host the channel keeps each of the 65,536 UTF-16 code units, and from the host to the page every Unicode scalar. In both directions it keeps the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. One with two names that differ only in an unpaired surrogate gets one answer, because nothing on the way has made them equal. 500 requests are answered in order, and so is one of 4 MiB. |
-| IG06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type or the key is another one. This holds for a text, for a request for host text and for the start of a document. A start text that comes without a new document is refused too, and it ends the admitted document: its open request is refused and its key opens nothing more. |
-| IG07 | WebKit gives the handler to every frame. Whatever a same-origin subframe (a package document, `srcdoc`, a loaded `about:blank` and an initial empty document) or a sandboxed one posts is dropped, also the start text, and none of them has an API. |
+| IG06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type or the key is another one. This holds for a text, for a request for host text and for the start of a document. A value of a page that is no text does not get to the host app at all. A start text that comes without a new document is refused too, and it ends the admitted document: its open request is refused and its key opens nothing more. |
+| IG07 | No subframe has an API, the message handler or the relay: neither one of the same origin (a package document, `srcdoc`, a loaded `about:blank` and an initial empty document) nor a sandboxed one. A frame that a test gives the handler and the document's key is refused with its text, its request, its start text and a value that is no text, because of where WebKit says it is. |
 | IG08 | A reload, a link, `location.replace`, a form, history and a load by the host each give the new document the next generation, uninitialized, with id 1 free and the same grants. Malformed text is answered in that generation. The previous one has ended by then, although each time the host still had calls of its document. The new document gets none of their answers. `pushState`, a fragment and `document.open` keep the generation, the client and a pending call. |
 | IG09 | A main document that the loader has not served gets no generation. T45 ends a Portal before it shows one of another address, so a test double without that guard shows `blob:`, `about:blank` and one of another origin. That is also so while WebKit already loads the next package document, and while the replaced page goes on saying the start text from another process, which the report shows. The previous generation ends, and the kernel has no document. The next package document gets the next generation. WebKit does not report the document of a `javascript:` URL as a new one. It gets no generation either, and its start text ends that of the document it replaced. |
 | IG10 | Host text for an ended generation is dropped on the main thread even if it was sent while that generation was current, and so is text that its document had not asked for yet. |
@@ -645,7 +650,7 @@ The scenarios ran on one iOS 26.4.1 simulator. Limits of this bridge:
   ended: a call made there rejects with `-32008` as soon as `pageshow` comes. A page
   that has called `document.open` has lost the adapter's `pageshow` listener with
   all its own, so it keeps the old client, which then closes.
-- Page code of one app can post to the handler on its own, and WebKit may let a
+- Page code of one app can send texts through the relay on its own, and WebKit may let a
   replaced page run on for a while. Such a page can say the start text in the place
   of its successor or after it, and then the successor has no bridge. The key
   separates documents, not the code of one origin (ADR 0044).
@@ -873,7 +878,7 @@ ends alone, as `navigationForbidden`
   marks as trusted, so WebKit must also take the user to be active.
 - **Long press.** WebKit would show the page behind a link in a Safari view of the host app. Link previews are off.
 - **Documents made by scripts.** WebKit does not report them, so each main document announces itself before any page code
-  runs. A page that does this once more loses its bridge. The page cache can give back a made one. After such a document no page from the cache has a bridge in this
+  runs, from a script world that no page can reach. The page cache can give back a made one. After such a document no page from the cache has a bridge in this
   Portal. One that is loaded again has.
 - **The end of a page.** When a Portal has ended, its page is off the screen and cannot reach the host. A script that
   does not return can go on for a second on iOS 27.3, and on 26.5.2 to 27.2 until the host app ends
@@ -894,7 +899,7 @@ touch events.
 | IN04 | A fragment, `pushState`, frames of the package, empty and `srcdoc` frames, a remote image, one of another mini app (403), a refused `fetch` or worker, and what WebKit itself refuses change nothing. The page did each of them, its document is the same one and has its host. The remote image is the control: the other site hears of it. |
 | IN05 | With `links`, a tapped link, a new window and a move out of a frame are handed over once, after WebKit has its answer. The document and its pending call go on. If the host refuses, at once or later, the Portal ends. A second address after the same tap ends it too. Each of two taps is good for one address. Without a tap, with one that is too old, was in an earlier document or was made up by the page, also with a label, for another scheme or one with user info, for a frame or a form, the host is not asked and the Portal ends. A Portal that has closed meanwhile hands nothing over. A long press opens nothing; with WebKit's link previews it would. |
 | IN06 | When a Portal ends with calls under way and others still waiting, no provider is called and no answer is sent afterwards. A new Portal of the app has a new runtime, starts from its first document and finds the stored data. If something still holds the WebView, it goes nowhere. |
-| IN07 | A `javascript:` document gets no generation, although it has the URL of the page. The next page does. When the page cache gives the made document back it gets none either. Nor does one that a page made which had no host itself, which has a `moonpool` of its own, or which the page cache had given back without its listeners. A page that says it is new has no host any more, and its frames cannot say so. A made document that tries to leave ends its Portal. Without such a document a page from the cache has its host. |
+| IN07 | A `javascript:` document gets no generation, although it has the URL of the page. The next page does. When the page cache gives the made document back it gets none either. Nor does one that a page made which had no host itself, which has a `moonpool` of its own, or which the page cache had given back without its listeners. Neither a page nor its frames can say that there is a new document. A made document that tries to leave ends its Portal. Without such a document a page from the cache has its host. |
 | IN08 | A missing page and a `POST` to the app show an empty page without a bridge. The Portal stays, and the host can load the app again. |
 | IN09 | `portal.close` is refused before the handshake (`-32005`), with bad parameters (`-32602`) and without a handler (`-32001`). Otherwise the host gets it once, with its reason, after the page has taken the answer. A page that is too busy to take it delays the host by about a second, for each request anew. A host that closes at once hears nothing of the page's other requests, and the page has its answer. A late dismissal closes the Portal that asked and not a newer one of the same app. A request whose document or Portal has ended is dropped. |
 | IN10 | A foreign page that the host itself loads, from an address, a text or data, ends the Portal and is not asked for elsewhere. So does one that has passed the first question. A Portal without a bridge is guarded in the same way. Scripts cannot open windows. |
@@ -1026,7 +1031,52 @@ Limits, besides those of Android:
 - The records are written on the main actor, two flushes for each. An erasing of an account writes one for each app (T53, T60).
 - The evidence is one iOS 26.4.1 simulator.
 
-## Build, collect and verify T41, T43, T45, T47 and T50
+## T52 a hostile mini app
+
+T52 is [T51](../android/README.md#t51-a-hostile-mini-app) on iOS: the same mini apps send the same texts and ask for the same things, and the
+answers have to be the same. An empty text is sent as a space, because on iOS the key alone asks for host texts. T52 found two defects, both fixed:
+
+- WebKit makes objects of whatever a page gives to a message handler, inside the host app. By calculation, an array of about 7,000 levels would have
+  ended an app on an iPhone. The handler is out of the page's reach now, and only text gets to it
+  ([ADR 0058](../../docs/adr/0058-keep-the-ios-message-handler-out-of-the-page.md)).
+- The loader looked up file addresses of any length. A path of more than 8,192 characters now gets `414`, as on Android.
+
+What the library cannot do for a host app:
+
+- **No inspection in a release.** Pages and kernels can be inspected with Safari only if somebody sets `isInspectable`. The library never does.
+- **No handler of the host in the page's script world.** `addScriptMessageHandler` on the WebView of a Portal gets past the kernel and its grants, and
+  opens the way for nested values again.
+- **Usage descriptions count for every page.** If the host app has one for the camera, the microphone or motion, iOS can ask the user on behalf of a mini
+  app, without a scope of it. The test app has none.
+- **One process.** The kernels of all Portals run inside the host app. A mini app that uses up the memory of its kernel ends the host app and not only
+  itself (T53).
+
+What a page can still do without its host differs a little from Android: see S05 and S06.
+
+### T52 criteria
+
+S01–S07 follow [those of T51](../android/README.md#t51-criteria).
+
+| Case | Required evidence |
+| --- | --- |
+| S01 | The build record, the packaged files and the device, as in IG01, for the debug build in the first run and the release build in the repeat run. The app shares no files, claims no addresses and has no usage description. |
+| S02 | The settings of a Portal: no message handler of any name in the page's world, also if the host opens links, no inspection, no windows without a tap, no link previews, no detectors, warnings of fraud on. No code in the app names the method that turns inspection on. |
+| S03 | As on Android, with the same texts and answers. A page that asks for the texts of its host itself gets those of its own document. Values that are no text, up to 100,000 levels, do not get to the library, while a handler that a test puts into the page's world does get up to 3,000. A page finds no way into the script world of the handler: not by elements whose methods are hidden, by events without a line or a text, by getters that ask who reads them or by sending where its stack ends. It sees no rejected promise of that world. A careless script that a test runs there does lead a page in, by a promise that it leaves alone and by its name as a caller, though not to the handler of the taps. 16,000 names with alike hashes take more than ten times as long as ordinary ones and get their answer, and another app that asks meanwhile gets its own within a second. |
+| S04 | As on Android, for the files that iOS has: those of the host app and its package, other origins, also with a port, a user or none, and the spellings that climb out of the package. A path of 8,192 characters is looked up, and longer ones are not. Names of entries that look like paths or statements make no file. Each app has its one database, which the update of the repeat run keeps. |
+| S05 | In a Portal with the network open, Fetch, XHR, `sendBeacon`, WebSocket and EventSource do not reach a port of the Mac. Of 13 other ways, images, scripts, styles, fonts, videos, `preconnect` and WebRTC do. The other four do not. |
+| S06 | Of 34 features of the device, each asked for right after a tap, a page gets the wake lock, writing to the clipboard and speaking without a question that shows in a window of the app. For choosing a file, sharing, listening and motion the user has to answer first. The rest is refused or not there. |
+| S07 | As on Android. The log of the device has none of the private texts. |
+
+Limits, besides those of Android:
+
+- No test ends an app on purpose. The 7,000 levels are calculated from what up to 4,000 levels used in a trial.
+- What is known of the two script worlds was seen on iOS 26.4.1 and 27.3. The library also runs on iOS 17 (T60).
+- The path of an address is limited, but WebKit and the library still read a longer one once on the main thread. A million characters take about 10 ms on a Mac (T53).
+- A simulator has no camera, no motion sensors and no AR, and does not show what a host app with usage descriptions would let through (T60). It asks for the
+  microphone although the test app has no description for it. By WebKit's code, an iPhone refuses that without a question.
+- 16,000 chosen names take a second, and the time grows with the square of their number. JavaScriptCore has no secret in its hashes. T53 sets a limit.
+
+## Build, collect and verify the bridge app
 
 ```sh
 python3 native/ios/build_t41.py
@@ -1052,6 +1102,9 @@ python3 native/ios/check_t50_sessions.py       # the cookie files alone
 python3 native/ios/run_t50.py --run first      # the app of build_t41.py
 python3 native/ios/run_t50.py --run repeat
 python3 native/ios/verify_t50.py
+python3 native/ios/run_t52.py --run first      # the app of build_t41.py
+python3 native/ios/run_t52.py --run repeat
+python3 native/ios/verify_t52.py
 ```
 
 `build_t41.py` builds the four packages and the bridge app like the other build

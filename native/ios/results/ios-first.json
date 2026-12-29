@@ -529,6 +529,7 @@
   },
   "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
+    "configuration": "debug",
     "executableSha256": "5b25ace9cf880d0e058d030e904068b9c7b1d852501ab9486bd64e34af4a6030",
     "packaged": {
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
@@ -536,6 +537,7 @@
       "t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
       "t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323"
     },
+    "named": [],
     "sources": {
       "Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
       "ReferenceApp/ReferenceApp.swift": "5b2158d942f376802bc753e60303f04a7c348658fa0227b6133439fe85f91757",
@@ -549,9 +551,9 @@
       "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "241b4c8d6aaffeac90bb983b70472dbc80b38d51b18fd5bb91c453eb3ec83db8",
       "Sources/MoonpoolHostRuntime/Resources/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
       "Sources/MoonpoolHostRuntime/ValueDatabase.swift": "06fd49e2d75630917b3f2c48aa43d4bd98717fbc4886ce39e6708ba79918eb19",
-      "build.py": "e087f6aa4adc33f616c35602bdc0ae9aa17b9add04bab766c3c5147c31353199",
-      "run_t37.py": "97499622c357b275cbbe049ea781addbea4db1c775a724128c224f3448cc1410",
-      "simulator.py": "e5a61659b7e20e078989b3fb80424b76b295f3e3e261cf37ef962e5ccc67d2ec",
+      "build.py": "d719b7375b825ca337a60bc030c3da5c8664dc5d928748bd3770d48568886558",
+      "run_t37.py": "1b7e0c7a205d68df07f73d8894c01aa8d45f8b838b6648d088a631be5dec98fb",
+      "simulator.py": "9cc422c6c9f58f73fd4b85d7e01ebe69a096a5276cbb04419dd1b6b83bb056b6",
       "verify_t37.py": "a6fd56f9b5ae563ead9d24caa36071d336fa8e1335c81eb5cfb2b3e0cba5aac4"
     },
     "warnings": {
