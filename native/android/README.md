@@ -949,7 +949,8 @@ Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T42 services](../../docs/android-service-verification.md),
 [T44](../../docs/android-navigation-verification.md),
 [T46](../../docs/android-process-loss-verification.md),
-[T49](../../docs/android-storage-verification.md).
+[T49](../../docs/android-storage-verification.md),
+[T51](../../docs/android-security-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
 [ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
@@ -962,4 +963,5 @@ Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-ha
 [ADR 0051](../../docs/adr/0051-end-the-android-portals-of-a-lost-process.md),
 [ADR 0053](../../docs/adr/0053-keep-what-a-mini-app-was-told-is-stored.md),
 [ADR 0054](../../docs/adr/0054-keep-one-accounts-data-from-the-next.md),
-[ADR 0055](../../docs/adr/0055-erase-an-android-store-after-its-last-page.md).
+[ADR 0055](../../docs/adr/0055-erase-an-android-store-after-its-last-page.md),
+[ADR 0057](../../docs/adr/0057-read-deeply-nested-texts-without-the-engines-parser.md).
