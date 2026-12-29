@@ -16,5 +16,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- What T51's page must not get. -->
+        <provider
+            android:name=".MarkProvider"
+            android:authorities="org.moonpool.android.bridge.marks"
+            android:exported="false" />
     </application>
 </manifest>

@@ -54,6 +54,8 @@ window.__t51 = (() => {
   /** A connection that needs no page of the other side. `at` is `address:port`. */
   const CONNECTIONS = {
     image: (at) => element('img', { src: `https://${at}/` }),
+    script: (at) => element('script', { src: `https://${at}/` }),
+    style: (at) => element('link', { rel: 'stylesheet', href: `https://${at}/` }),
     fetch: (at) => fetch(`https://${at}/`, { mode: 'no-cors' }),
     request: (at) => request(`https://${at}/`),
     beacon: async (at) => navigator.sendBeacon(`https://${at}/`, 'x'),
@@ -140,24 +142,35 @@ window.__t51 = (() => {
     nfc: () => new NDEFReader().scan(),
     files: () => showOpenFilePicker(),
     share: () => navigator.share({ text: 'x' }),
+    'writing the clipboard': () => navigator.clipboard.writeText('t51').then(() => 'written'),
+    vibration: () => navigator.vibrate(1),
+    speaking: () => typeof speechSynthesis,
+    listening: () =>
+      new Promise((resolve) => {
+        const listener = new webkitSpeechRecognition();
+        listener.onstart = () => resolve('listens');
+        listener.onerror = ({ error }) => resolve(error);
+        listener.start();
+      }),
     'wake lock': () => navigator.wakeLock.request('screen').then(() => 'awake'),
   };
   const event = (name) =>
     new Promise((resolve) => {
       addEventListener(name, () => resolve('events'), { once: true });
     });
-  async function device() {
-    const seen = {};
-    for (const [name, ask] of Object.entries(DEVICE)) {
-      seen[name] = await within(
-        (async () => ask())().then(
-          (value) => (typeof value === 'object' && value !== null ? value.constructor.name : value),
-          (error) => error.name,
-        ),
-      );
-    }
-    return seen;
-  }
+  const ask = (name) =>
+    within(
+      (async () => DEVICE[name]())().then(
+        (value) => (typeof value === 'object' && value !== null ? value.constructor.name : value),
+        (error) => error.name,
+      ),
+    );
 
-  return { files, connections, device, ways: Object.keys(CONNECTIONS) };
+  return {
+    files,
+    connections,
+    ask,
+    ways: Object.keys(CONNECTIONS),
+    features: Object.keys(DEVICE),
+  };
 })();

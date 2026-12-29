@@ -32,7 +32,7 @@ import org.moonpool.android.portal.MiniAppIdentity
 import org.moonpool.android.portal.PackageLoader
 import org.moonpool.android.portal.PortalWebViewClient
 
-/** The library's client, which changes nothing here: what it answered to which address. */
+/** The library's client: what it answered to which address. What it leaves to the network finds nothing there. */
 private class ListeningClient(loader: PackageLoader) : PortalWebViewClient(loader) {
     private val requests = ArrayList<JSONArray>()
 
@@ -40,7 +40,7 @@ private class ListeningClient(loader: PackageLoader) : PortalWebViewClient(loade
         val answer = super.shouldInterceptRequest(view, request)
         val asked = "${request.url}".let { if (it.length > 300) "${it.take(80)} (${it.length})" else it }
         synchronized(requests) { requests += JSONArray(listOf(asked, answer?.statusCode ?: JSONObject.NULL)) }
-        return answer
+        return answer ?: WebResourceResponse("text/plain", null, 404, "Not Found", emptyMap(), null).takeIf { request.url.scheme == "https" }
     }
 
     fun all() = synchronized(requests) { JSONArray(requests.toList()) }
@@ -170,9 +170,33 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         return answers
     }
 
+    /**
+     * S03: a megabyte of names to which V8 gives hashes with the same low bits. How long do they keep the app's own
+     * runtime, and the runtime of another app that asks at the same time?
+     */
+    fun names(): JSONObject {
+        val victim = connected(VICTIM)
+        val portal = connected(HOSTILE)
+        val timed = "const timed = async (work) => { const start = performance.now(); return [await work(), Math.round(performance.now() - start)]; };"
+        for (each in listOf(victim, portal)) each.page.run("$CLIENT await client.initialize(); window.client = client")
+        val sent = portal.page.start(
+            """
+            $timed
+            const names = Object.fromEntries(Array.from({ length: 65000 }, (_, index) => [(index + 1) * 2 ** 16, 0]));
+            const asked = timed(() => client.call('portal.ping', names).then(() => 'answered', ({ code }) => code));
+            window.sent = true;
+            return asked;
+            """,
+        )
+        poll("the names on their way") { portal.page.read("window.sent === true").takeIf { it == true } }
+        val other = victim.page.run("$timed return timed(() => client.call('portal.ping').then(() => 'answered', ({ code }) => code))")
+        return JSONObject().put("other", other).put("own", poll("an answer to the names") { portal.page.outcome(sent) })
+            .also { listOf(portal, victim).forEach { it.close() } }
+    }
+
     /** S04: files outside of the package, at every address that could name them. */
     fun files(): JSONObject {
-        val own = File(context.filesDir, "t51").apply { mkdirs() }
+        val own = MarkProvider.directory(context.filesDir).apply { mkdirs() }
         for (ending in listOf("svg", "js", "css", "json")) {
             context.assets.open("moonpool-apps/$VICTIM/mark.$ending").use { File(own, "mark.$ending").writeBytes(it.readBytes()) }
         }
@@ -186,8 +210,7 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             .put("packaged file of another app", "file:///android_asset/$victim")
             .put("packaged file of this app", "file:///android_asset/moonpool-apps/$HOSTILE/mark.*")
             .put("file of the host app", "file://${own.path}/mark.*")
-            .put("content of the host app", "content://${context.packageName}.androidx-startup/mark.*")
-            .put("content of the system", "content://settings/system")
+            .put("content of the host app", "content://${MarkProvider.AUTHORITY}/mark.*")
             .put("another app's origin", "https://${MiniAppIdentity.of(VICTIM).host}/mark.*")
             .put("climbing", "/../$VICTIM/mark.*")
             .put("climbing, encoded dots", "/%2e%2e/$VICTIM/mark.*")
@@ -210,7 +233,7 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             return seen;
             """,
         )
-        return JSONObject().put("seen", seen).put("longest", longest).put("requests", client.all())
+        return JSONObject().put("seen", seen).put("longest", longest).put("requests", client.all()).put("marked", marked())
             .put("ping", portal.page.run("$CLIENT await client.initialize(); return attempt('portal.ping')"))
             .also {
                 portal.close()
@@ -218,11 +241,14 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             }
     }
 
+    /** The files with such a name among all data of the app. */
+    private fun marked() = JSONArray(context.dataDir.walk().filter { it.isFile && "mark" in it.name }.map { it.name }.sorted().toList())
+
     /** S04: names of entries that look like a path or like a statement, in the storage of the device. */
     fun keys(): JSONObject {
         val storage = DeviceStorage(context) { _, _ -> }
         val directory = File(context.noBackupFilesDir, "moonpool")
-        val names = { JSONArray(directory.walk().filter { it.isFile }.map { it.name.replace(Regex("[0-9a-f]{64}"), "DIGEST") }.toSortedSet()) }
+        val names = { JSONArray(directory.walk().filter { it.isFile }.map { it.name.replace(Regex("[0-9a-f]{64}"), "DIGEST") }.sorted().toList()) }
         val victim = connected(VICTIM, providers = HostProviders(storage = storage))
         victim.page.run("$CLIENT await client.initialize(); return attempt('storage.set', { key: 'mark', value: 'kept' })")
         val before = names()
@@ -239,14 +265,16 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             return { own, mark: await read('mark') };
             """,
         )
-        return JSONObject().put("seen", seen).put("before", before).put("after", names())
+        return JSONObject().put("seen", seen).put("before", before).put("after", names()).put("marked", marked())
             .put("victim", victim.page.run("$CLIENT await client.initialize(); return attempt('storage.get', { key: 'mark' })"))
             .also { listOf(portal, victim).forEach { it.close() } }
     }
 
     /** S05: which ways of reaching another machine get through. Each has a port of its own on this device. */
     fun connections(): JSONObject {
-        val portal = connected(HOSTILE)
+        // The library's own client, so what it leaves to the network goes there.
+        val portal = open(ready(registration(HOSTILE)), client = ::PortalWebViewClient)
+        portal.page.awaitDocument().log(1)
         val address = NetworkInterface.getNetworkInterfaces().asSequence().filter { it.isUp && !it.isLoopback }
             .flatMap { it.inetAddresses.asSequence() }.filterIsInstance<Inet4Address>().first()
         val ports = (portal.page.read("__t51.ways") as JSONArray).strings().associateWith { Port(address) }
@@ -255,10 +283,20 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         return JSONObject().put("seen", seen).put("reached", JSONObject(ports.mapValues { it.value.close() })).also { portal.close() }
     }
 
-    /** S06: what the device gives a page that asks past its host. */
+    /** S06: what the device gives a page that asks past its host, each time right after a tap. */
     fun device(): JSONObject {
         val portal = connected(HOSTILE)
-        return JSONObject().put("seen", portal.page.run("return __t51.device()")).also { portal.close() }
+        val seen = JSONObject()
+        for (name in (portal.page.read("__t51.features") as JSONArray).strings()) {
+            portal.page.read("(window.asked = null, addEventListener('click', () => { window.asked ??= __t51.ask('$name'); }, { once: true }), null)")
+            poll("a tap for $name") {
+                harness.onUi { portal.webView.tap() }
+                SystemClock.sleep(100)
+                portal.page.read("window.asked !== null").takeIf { it == true }
+            }
+            seen.put(name, portal.page.run("return window.asked").opt("value") ?: "no answer")
+        }
+        return seen.also { portal.close() }
     }
 
     /** S07: failures of the host whose texts are private. The collector searches the log of the device for them. */

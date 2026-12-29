@@ -2,6 +2,9 @@ package org.moonpool.android.bridge
 
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -94,6 +97,17 @@ internal const val TO_SCRIPTED = "location.href = \"javascript:'<!doctype html><
 
 /** Long enough for a text that must not arrive to have arrived. */
 internal fun settle() = Thread.sleep(400)
+
+/** UI thread: a finger in the middle of the page. */
+internal fun WebView.tap() {
+    val now = SystemClock.uptimeMillis()
+    for ((at, action) in listOf(now to MotionEvent.ACTION_DOWN, now + 60 to MotionEvent.ACTION_UP)) {
+        val event = MotionEvent.obtain(now, at, action, width / 2f, height / 2f, 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        dispatchTouchEvent(event)
+        event.recycle()
+    }
+}
 
 /** A WebView that records whether it was destroyed. */
 internal class TrackedWebView(context: Context) : WebView(context) {

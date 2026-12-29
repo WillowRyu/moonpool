@@ -26,7 +26,7 @@ import org.moonpool.android.host.MoonpoolHostEngine
  * Reference scenarios of T40, T42, T44, T46, T49 and T51. A driver thread opens bridged Portals in
  * real WebViews and writes `files/<task>-report.json`; `verify_<task>.py` checks
  * the criteria. Only the services of T42 and T49 reach the network, and of that only the
- * fixture's loopback ports, given as intent extras.
+ * fixture's loopback ports, given as intent extras. The page of T51 reaches ports of this device.
  */
 class BridgeActivity : Activity() {
     private lateinit var status: TextView
@@ -243,6 +243,7 @@ class BridgeActivity : Activity() {
         section("settings") { security.settings() }
         section("manifest") { security.manifest() }
         section("forged") { security.forged() }
+        section("names") { security.names() }
         section("files") { security.files() }
         section("keys") { security.keys() }
         section("connections") { security.connections() }

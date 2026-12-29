@@ -1,4 +1,4 @@
-"""Verify retained T51 security reports against the README criteria S01-S08.
+"""Verify retained T51 security reports against the README criteria S01-S07.
 
 Usage: python3 native/android/verify_t51.py [results-directory]
 Reads security-first.json (debug build) and security-repeat.json (release build).
@@ -114,6 +114,13 @@ def forged(report, label):
                 messages.setdefault(code, set()).add(answer['error']['message'])
             else:
                 require(answer.get('result') == (host if expected == SESSION else expected), here + ': its result')
+    require(messages == MESSAGES, at + ' each error has its fixed text')
+    # An answer that came late would be missing above, but not here. After each text the page asks once more.
+    for portal, parts in {'hostile': ['first', 'nested', 'second'], 'less': ['less']}.items():
+        sent = sum(len(seen[part]) for part in parts)
+        answers = sum(len(got) for part in parts for got in seen[part].values())
+        channel = seen['observed'][portal]['channel']
+        require((channel['DELIVERED'], channel['SENT']) == (2 * sent, answers + sent), f'{at} {portal}: no answer besides these')
     require(seen['victim'] == {'value': session(VICTIM)}, at + ' the other app has its own session')
     require(seen['kept'] == f'"{PRIVATE}"' and PRIVATE not in json.dumps({part: seen[part] for part in ANSWERS}),
             at + ' its entry is still there, and nothing of it was told')
@@ -124,8 +131,10 @@ def forged(report, label):
 
 
 
+# Android 17 adds the first one to an app that uses the network and targets an older version.
 PERMISSIONS = ['android.permission.ACCESS_LOCAL_NETWORK', 'android.permission.INTERNET']
-COMPONENTS = {'org.moonpool.android.bridge.BridgeActivity': True, 'androidx.startup.InitializationProvider': False}
+COMPONENTS = {'org.moonpool.android.bridge.BridgeActivity': True, 'org.moonpool.android.bridge.MarkProvider': False,
+              'androidx.startup.InitializationProvider': False}
 SETTINGS = {'files': False, 'content': False, 'files from files': False, 'everything from files': False, 'windows': False,
             'windows without a tap': False, 'mixed content': 1, 'safe browsing': True}  # 1: never
 WAYS = ['image', 'script', 'module', 'style', 'fetch', 'request']
@@ -133,14 +142,37 @@ WAYS = ['image', 'script', 'module', 'style', 'fetch', 'request']
 FILES = {
     'own': 'load', 'own with a query': 'load',
     'packaged file of another app': 'error', 'packaged file of this app': 'error', 'file of the host app': 'error',
-    'content of the host app': 'error', 'content of the system': 'error', "another app's origin": 'error',
+    'content of the host app': 'error', "another app's origin": 'error',
     'climbing': 404, 'climbing, encoded dots': 404, 'climbing, encoded slash': 400, 'climbing, encoded backslash': 400,
     'climbing, encoded twice': 404, 'climbing, overlong': 400, 'climbing, wide': 404, 'absolute': 'error', 'cut off': 400,
 }
-"""SPEC §8.6 names these. The others are only measured."""
-NAMED = ['fetch', 'request', 'beacon', 'web socket', 'event source']
-"""What a page can have of the device without its host (S06). Everything else is refused."""
-GIVEN = {'midi': 'MIDIAccess', 'motion': 'events', 'orientation': 'events', 'wake lock': 'awake', 'names of cameras': 0}
+"""S05: what the page sees of each way out, and whether somebody comes. SPEC §8.6 closes the first five."""
+CLOSED = {'fetch': 'TypeError', 'request': 'error', 'beacon': 'true', 'web socket': 'started', 'event source': 'started'}
+UNNAMED = {
+    'image': ('error', True), 'script': ('error', True), 'style': ('error', True), 'prefetch': ('error', True),
+    'preconnect': ('started', True), 'turn over TCP': ('started', True), 'turn over TLS': ('started', True),
+    'stun over UDP': ('started', True), 'later fetch': ('[object FetchLaterResult]', False),
+    'web transport': ('WebTransportError', False), 'ping': ('started', False),
+}
+"""S06: what a page gets of the device right after a tap. The app has no permission for any of it."""
+DEVICE = {
+    'camera': 'NotAllowedError', 'microphone': 'NotAllowedError', 'screen': 'TypeError', 'names of cameras': 0,
+    'position': 'code 1', 'notifications': 'ReferenceError', 'reading the clipboard': 'NotAllowedError', 'midi': 'MIDIAccess',
+    'passkey': 'NotSupportedError', 'password': 'NotSupportedError', 'payment': 'ReferenceError', 'motion': 'events',
+    'orientation': 'events', 'accelerometer': 'reading', 'contacts': 'TypeError', 'bluetooth': 'TypeError', 'usb': 'TypeError',
+    'serial': 'TypeError', 'nfc': 'NotAllowedError', 'files': 'AbortError', 'share': 'TypeError', 'wake lock': 'awake',
+    'writing the clipboard': 'written', 'vibration': True, 'speaking': 'undefined', 'listening': 'not-allowed',
+}
+"""The fixed texts of the kernel's errors: what a page learns of each code."""
+MESSAGES = {
+    -32700: {'Parse error'},
+    -32600: {'malformed request: expected a JSON envelope with valid jsonrpc, id, and method',
+             'request ids must increase within a document', 'batch requests are not supported'},
+    -32601: {'unknown method: storage.constructor'},
+    -32602: {'params contains unsupported fields', 'params must contain only JSON data'},
+    -32005: {'portal.initialize must be the first request on the connection'},
+    -32000: {f"scope '{scope}' not granted to this mini app" for scope in ['http', 'constructor', 'profile']},
+}
 
 
 def app(report, label, release):
@@ -171,23 +203,31 @@ def files(report, label):
     require(longest == {'8192': 404, '8193': 414, '1000000': 414}, at + ' a path that is too long is not looked up')
     require(found['ping'] == {'value': {'value': PONG}}, at + ' the Portal is still there')
 
+    require(found['marked'] == ['mark.css', 'mark.js', 'mark.json', 'mark.svg'], at + ' the files of the host app were there')
+
     kept = report['keys']
     require(kept['seen'] == {'value': {'own': [True] * 7, 'mark': None}}, at + ' a key is only a name')
-    require(kept['before'] == kept['after'] and {name.split('.')[0] for name in kept['after']} == {'DIGEST-DIGEST'}, at + ' and makes no file')
+    of_an_app = [f'DIGEST-DIGEST.db{ending}' for ending in ['', '-shm', '-wal']]
+    require(kept['before'] == of_an_app and kept['after'] == sorted(2 * of_an_app) and kept['marked'] == [],
+            at + ' each app has its one database, and no key makes a file')
     require(kept['victim'] == {'value': {'value': {'value': 'kept'}}}, at + ' the other app keeps its entry')
 
 
+def names(report, label):
+    (other, waited), (own, took) = report['names']['other']['value'], report['names']['own']['value']
+    require((own, other) == (-32602, 'answered'), label + ' S03 65,000 names get their answer, and another app its own')
+    # It took 7.6 seconds while V8 could not tell the names apart.
+    require(took < 2000 and waited < 1000, f'{label} S03 in {took} ms, and the other in {waited} ms')
+
+
 def ways_out(report, label):
-    reached = report['connections']['reached']
-    require(set(NAMED) < set(reached) and set(reached) == set(report['connections']['seen']['value']), label + ' S05 every way was tried')
-    require(not any(reached[way] for way in NAMED), label + ' S05 none of the five APIs of SPEC §8.6 reaches another machine')
-    others = sorted(way for way, came in reached.items() if came)
-    require(others == ['preconnect', 'stun over UDP', 'turn over TCP', 'turn over TLS'],
-            label + ' S05 of the others only WebRTC and an empty connection do: an open point')
-    seen = report['deviceFeatures']['seen']['value']
-    given = {name: answer for name, answer in seen.items()
-             if name in GIVEN or not (str(answer).endswith('Error') or answer in ['code 1', 'nothing'])}
-    require(given == GIVEN, label + ' S06 what the device gives without a question')
+    seen, reached = report['connections']['seen']['value'], report['connections']['reached']
+    require(set(seen) == set(reached) == set(CLOSED) | set(UNNAMED), label + ' S05 every way was tried')
+    for way, answer in CLOSED.items():
+        require((seen[way], reached[way]) == (answer, False), f'{label} S05 {way} reaches no other machine')
+    for way, expected in UNNAMED.items():
+        require((seen[way], reached[way]) == expected, f'{label} S05 {way}, which SPEC does not name, does what the README says')
+    require(report['deviceFeatures'] == DEVICE, label + ' S06 what the device gives')
 
 
 def failures(report, label):
@@ -209,6 +249,7 @@ def main():
         bridge.build(report, run, 'S01')
         app(report, run, release=run == 'repeat')
         forged(report, run)
+        names(report, run)
         files(report, run)
         ways_out(report, run)
         failures(report, run)

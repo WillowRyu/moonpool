@@ -3,9 +3,6 @@ package org.moonpool.android.bridge
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.Looper
-import android.os.SystemClock
-import android.view.InputDevice
-import android.view.MotionEvent
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -130,16 +127,6 @@ internal class NavigationScenarios(harness: Harness, engine: MoonpoolHostEngine,
 
     private fun filled(code: String) = code.replace("{away}", AWAY).replace("{host}", MiniAppIdentity.of(A).host)
         .replace("{other}", MiniAppIdentity.of(B).host)
-
-    private fun WebView.tap() {
-        val now = SystemClock.uptimeMillis()
-        for ((at, action) in listOf(now to MotionEvent.ACTION_DOWN, now + 60 to MotionEvent.ACTION_UP)) {
-            val event = MotionEvent.obtain(now, at, action, width / 2f, height / 2f, 0)
-            event.source = InputDevice.SOURCE_TOUCHSCREEN
-            dispatchTouchEvent(event)
-            event.recycle()
-        }
-    }
 
     /** Takes every way of [group] in a Portal of its own, next to another Portal of the same app and one of another. */
     private fun each(group: String, outcome: (Watched, JSONObject) -> JSONObject): JSONObject {
