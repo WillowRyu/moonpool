@@ -48,6 +48,9 @@ public final class PackageLoader: Sendable {
     private let root: PackageRoot
     private let images: RemoteImages
 
+    /// In the encoded form. A page can ask for any address, and every part of one costs time.
+    private static let longestPath = 8 * 1024
+
     /// Refuses a `packageRoot` that is no directory on this device, and `images` that are
     /// malformed or have the path of something in the package. The package must not change
     /// from then on.
@@ -128,6 +131,7 @@ public final class PackageLoader: Sendable {
 
     private func open(_ method: String, _ path: Substring.UTF8View) throws(Refused) -> (FileHandle, type: String) {
         guard method == "GET" || method == "HEAD" else { throw Refused(405) }
+        guard path.count <= Self.longestPath else { throw Refused(414) }
 
         var segments: [String] = []
         for encoded in path.dropFirst().split(separator: UInt8(ascii: "/"), omittingEmptySubsequences: false) {
