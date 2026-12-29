@@ -58,12 +58,15 @@ Host text leaves the isolate through one named message channel
 before configuration, and the adapter looks up its end during `configure`. The
 engine documents ordered, reliable delivery once the channel exists, so no timer
 or polling is involved. Port strings must be valid Unicode, so each host text
-travels as an escaped JSON string value with only ASCII characters, next to the
-generation of the document it belongs to.
+travels as a JSON string value, in which half of a surrogate pair is escaped,
+next to the generation of the document it belongs to.
 
-Kotlin delivers guest text by evaluating `receive` with an ASCII-only
-JavaScript string literal. Every other UTF-16 code unit is escaped, so building
-the source cannot change the code units, including an unpaired surrogate.
+Kotlin delivers guest text by evaluating `receive` with a JavaScript string
+literal. The engine gets the script as UTF-8, so an unpaired surrogate is escaped,
+and so are quotes, backslashes and control characters. Other letters stay as they
+are: until T54 each one outside ASCII took six characters, in both directions, and
+Korean texts several times the memory of English ones. `check_calls.py` checks
+every UTF-16 code unit on the development machine, and P08 in the engine.
 
 The host kernel calls `queueMicrotask` to report provider failures on the host.
 The adapter always installs its own `queueMicrotask`. It runs callbacks as
@@ -497,7 +500,7 @@ is refused as `MANIFEST_INVALID`, like one that the package check refuses.
 **Size.** The engine passes texts of up to 20 MiB out of an isolate. It answers a
 longer one with an exception inside the sandbox process, which would end the
 runtimes of all Portals. So the adapter does not send it, and the request it
-belongs to fails with `-32603`. A character outside ASCII takes six bytes there.
+belongs to fails with `-32603`. The size is that in UTF-8: three bytes for a Korean letter.
 
 ### T42 criteria
 
@@ -897,6 +900,7 @@ python3 native/android/verify_t40.py
 python3 native/android/run_t42.py --run first  # the app of build_t40.py
 python3 native/android/run_t42.py --run repeat
 python3 native/android/verify_t42.py
+python3 native/android/check_calls.py         # how texts reach the engine; no device
 python3 native/android/check_cookies.py       # the cookie jar alone; no device
 python3 native/android/run_t42_services.py --run first  # the app of build_t40.py
 python3 native/android/run_t42_services.py --run repeat
@@ -936,8 +940,8 @@ uses the same app, build record and device; `run_t42.py` exports
 Since T51 the first run of each of them uses the debug build and the repeat run a release build of the same sources, minified by R8 and
 signed with the debug key. `bridge-app/names-for-tests.pro` keeps the names that the scenarios look up. The collectors
 read the files of the app as root, which only a test image allows.
-`run_t42_services.py` and `run_t49.py` start the service of `t42_fixture.py` themselves. `check_cookies.py` and
-`check_sessions.py` need the Kotlin compiler of Android Studio and a JDK.
+`run_t42_services.py` and `run_t49.py` start the service of `t42_fixture.py` themselves. `check_calls.py`, `check_cookies.py`
+and `check_sessions.py` need the Kotlin compiler of Android Studio and a JDK.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T38 part 1](../../docs/android-loader-verification.md),

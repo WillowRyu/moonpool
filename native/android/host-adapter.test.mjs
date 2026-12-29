@@ -12,7 +12,7 @@ const hostSource = await read('../../native-runtime/dist/host/host.js');
 
 const BRIDGE = './bridge-app/src/main/assets';
 const PORT = 'moonpool.host.outbound';
-/** The engine's own limit for one text. */
+/** The engine's own limit for one text, in bytes of UTF-8. */
 const LONGEST = String(20 * 1024 * 1024);
 
 /** Stands in for the engine's named ports; Kotlin creates the channel first. */
@@ -28,8 +28,8 @@ function fakeEngine() {
   const port = {
     postMessage(message) {
       assert.equal(typeof message, 'string');
-      assert.match(message, /^[\x20-\x7e]*$/u, 'port messages are ASCII-only');
-      longest = Math.max(longest, message.length);
+      assert.ok(message.isWellFormed(), 'the port carries UTF-8, which has no half of a pair');
+      longest = Math.max(longest, Buffer.byteLength(message));
       const { documentGeneration, text, ...call } = JSON.parse(message);
       if (call.close !== undefined) {
         assert.equal(text, undefined);
@@ -710,15 +710,25 @@ test('P08: every UTF-16 code unit crosses the port unchanged, in a call and in i
   assert.equal(JSON.parse((await engine.until(3)).at(-1)).result.value, everyUnit);
 });
 
+test('P08: a letter outside ASCII costs the port no more than its own bytes', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'] });
+  adapter.receive('1', initialize('1'));
+  await engine.until(1);
+  const before = engine.longest;
+  adapter.receive('1', frame('1', 2, 'storage.set', { key: 'k', value: '가'.repeat(1000) }));
+  assert.ok(engine.longest > 3000 && engine.longest < 3000 + before);
+});
+
 test('P08: a text that is too long for the port is not sent, and only its call fails', async () => {
   const { adapter, engine } = loadRuntime();
   const longest = 1000;
   await start(adapter, 'b', { providers: ['storage'], longest: String(longest) });
   adapter.receive('1', initialize('1'));
-  /** The value with which the port's text for it, as `carry` writes it, has exactly `length` characters. */
+  /** The value with which the port's text for it, as `carry` writes it, has exactly `length` bytes. */
   const valueFor = (length, carry) => {
-    const value = '\uac00'; // Six characters in the port's text.
-    return value + 'x'.repeat(length - 5 - JSON.stringify(carry(value)).length);
+    const value = 'é가😀\ud800'; // 2, 3 and 4 bytes, and an escape for half of a pair.
+    return value + 'x'.repeat(length - Buffer.byteLength(JSON.stringify(carry(value))));
   };
   const call = (value) => ({
     documentGeneration: '1',

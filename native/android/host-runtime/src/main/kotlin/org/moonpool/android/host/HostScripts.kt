@@ -38,36 +38,8 @@ fun readPackagedScript(context: Context, name: String, expectedSha256: String): 
     return if (sha256Hex(bytes) == expectedSha256) bytes.toString(Charsets.UTF_8) else null
 }
 
-private const val HEX = "0123456789abcdef"
-
-private fun StringBuilder.appendHex(value: Int, digits: Int) {
-    for (index in digits - 1 downTo 0) {
-        append(HEX[(value shr (index * 4)) and 0xf])
-    }
-}
-
 internal fun sha256Hex(bytes: ByteArray): String = buildString(64) {
     for (byte in MessageDigest.getInstance("SHA-256").digest(bytes)) {
         appendHex(byte.toInt(), 2)
     }
-}
-
-/**
- * An ASCII-only JavaScript string literal. Printable ASCII other than quote and
- * backslash stays as is; every other UTF-16 code unit becomes `\uXXXX`, so the
- * evaluated string has exactly the code units of [text].
- */
-internal fun jsStringLiteral(text: String): String = buildString(text.length + 2) {
-    append('"')
-    for (unit in text) {
-        when (unit) {
-            '"', '\\' -> append('\\').append(unit)
-            in ' '..'~' -> append(unit)
-            else -> {
-                append("\\u")
-                appendHex(unit.code, 4)
-            }
-        }
-    }
-    append('"')
 }

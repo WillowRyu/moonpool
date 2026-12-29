@@ -329,8 +329,7 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     }
 
     /**
-     * P08: an entry of exactly 1 MiB, and one of an octet more. A letter such as é takes two octets there
-     * and six in the text between the runtime and Kotlin, so this makes the longest text of all entries.
+     * P08: an entry of exactly 1 MiB, and one of an octet more. A letter such as é takes two octets.
      */
     fun longest(): JSONObject {
         val host = WatchedHost()

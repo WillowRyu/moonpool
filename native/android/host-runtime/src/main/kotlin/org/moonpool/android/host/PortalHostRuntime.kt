@@ -235,7 +235,7 @@ class PortalHostRuntime internal constructor(
     private fun load() {
         evaluate(scripts.adapter, RetireCause.LOAD_FAILED) {
             evaluate(scripts.bundle, RetireCause.LOAD_FAILED) {
-                evaluate(call("loadCheck"), RetireCause.LOAD_FAILED) { report ->
+                evaluate(adapterCall("loadCheck"), RetireCause.LOAD_FAILED) { report ->
                     if (!isExpectedLoad(report)) {
                         retire(RetireCause.LOAD_FAILED)
                         return@evaluate
@@ -282,7 +282,7 @@ class PortalHostRuntime internal constructor(
                 return@execute
             }
             val names = JSONArray(providers.names + listOfNotNull("nativeService".takeIf { service != null })).toString()
-            val script = call("configure", config, PORT_NAME, names, LONGEST_TEXT, "$dismisses")
+            val script = adapterCall("configure", config, PORT_NAME, names, LONGEST_TEXT, "$dismisses")
             evaluate(script, RetireCause.CONFIGURE_FAILED) { result ->
                 when (result) {
                     "configured" -> advance(Phase.CONFIGURING, Phase.CONFIGURED) { listener.onConfigured(this) }
@@ -307,7 +307,7 @@ class PortalHostRuntime internal constructor(
         executor.execute {
             // A document that has already been replaced is never started.
             if (!isCurrent(generation)) return@execute
-            evaluate(call("admitDocument", generation), RetireCause.ADMISSION_FAILED) { result ->
+            evaluate(adapterCall("admitDocument", generation), RetireCause.ADMISSION_FAILED) { result ->
                 if (result != "admitted") retire(RetireCause.ADMISSION_FAILED)
             }
         }
@@ -323,7 +323,7 @@ class PortalHostRuntime internal constructor(
         executor.execute {
             // Retirement or a later admission closes the document's endpoint itself.
             if (phaseRef.get() != Phase.CONFIGURED || document != null) return@execute
-            evaluate(call("endDocument"), RetireCause.ADMISSION_FAILED) { result ->
+            evaluate(adapterCall("endDocument"), RetireCause.ADMISSION_FAILED) { result ->
                 if (result != "ended") retire(RetireCause.ADMISSION_FAILED)
             }
         }
@@ -361,7 +361,7 @@ class PortalHostRuntime internal constructor(
                 return@execute
             }
             receiveEvaluations.incrementAndGet()
-            evaluate(call("receive", documentGeneration, text), RetireCause.INBOUND_FAILED) { result ->
+            evaluate(adapterCall("receive", documentGeneration, text), RetireCause.INBOUND_FAILED) { result ->
                 if (result != "delivered") retire(RetireCause.INBOUND_FAILED)
             }
         }
@@ -374,7 +374,7 @@ class PortalHostRuntime internal constructor(
      * document and it has initialized.
      */
     fun notifyLifecycle(documentGeneration: String, state: LifecycleState) = executor.execute {
-        if (isCurrent(documentGeneration)) notifyAdapter(call("notifyLifecycle", documentGeneration, state.value))
+        if (isCurrent(documentGeneration)) notifyAdapter(adapterCall("notifyLifecycle", documentGeneration, state.value))
     }
 
     /**
@@ -386,7 +386,7 @@ class PortalHostRuntime internal constructor(
     fun notifyEnvironment(changes: String) {
         check(phaseRef.get() >= Phase.CONFIGURED) { "the environment changes only after configuration" }
         executor.execute {
-            if (phaseRef.get() == Phase.CONFIGURED) notifyAdapter(call("notifyEnvironment", changes))
+            if (phaseRef.get() == Phase.CONFIGURED) notifyAdapter(adapterCall("notifyEnvironment", changes))
         }
     }
 
@@ -395,10 +395,6 @@ class PortalHostRuntime internal constructor(
     }
 
     private fun isCurrent(generation: String) = phaseRef.get() == Phase.CONFIGURED && document == generation
-
-    /** A call of the adapter with string arguments only. */
-    private fun call(function: String, vararg arguments: String) =
-        "__moonpoolAndroidHost.$function(${arguments.joinToString(", ", transform = ::jsStringLiteral)})"
 
     /**
      * Reads the adapter's public state JSON. [callback] always runs exactly
@@ -421,7 +417,7 @@ class PortalHostRuntime internal constructor(
                 return@execute
             }
             val future = try {
-                isolate.evaluateJavaScriptAsync(call("state"))
+                isolate.evaluateJavaScriptAsync(adapterCall("state"))
             } catch (_: RuntimeException) {
                 answer(null)
                 return@execute
@@ -621,7 +617,7 @@ class PortalHostRuntime internal constructor(
         }
         if (text == null) failedProviderCalls.incrementAndGet()
         val arguments = listOfNotNull(asked.generation, asked.id, text).toTypedArray()
-        evaluate(call("answerCall", *arguments), RetireCause.INBOUND_FAILED) { result ->
+        evaluate(adapterCall("answerCall", *arguments), RetireCause.INBOUND_FAILED) { result ->
             if (result != "answered") retire(RetireCause.INBOUND_FAILED)
         }
     }
@@ -652,7 +648,7 @@ class PortalHostRuntime internal constructor(
         const val PORT_NAME = "moonpool.host.outbound"
         const val PROTOCOL_VERSION = "0.2"
 
-        /** The engine limits the port's texts like the results of an evaluation. The adapter's are ASCII. */
+        /** The engine limits the port's texts like the results of an evaluation: in bytes of UTF-8. */
         const val LONGEST_TEXT = "${IsolateStartupParameters.DEFAULT_MAX_EVALUATION_RETURN_SIZE_BYTES}"
     }
 }

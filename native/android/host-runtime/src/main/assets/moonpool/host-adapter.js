@@ -47,14 +47,22 @@
   });
 
   /**
-   * JSON text with every non-ASCII UTF-16 code unit escaped. Port strings must
-   * be valid Unicode, so the host text travels as an escaped JSON string value.
+   * Whether [text] has at most [limit] bytes in UTF-8, in which the port carries it.
+   * Half of a pair counts two: JSON.stringify leaves whole pairs only, four bytes each.
    */
-  const ascii = (value) =>
-    JSON.stringify(value).replace(
-      /[^ -~]/g,
-      (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`,
-    );
+  function fits(text, limit) {
+    if (text.length * 3 <= limit) {
+      return true;
+    }
+    let bytes = text.length;
+    for (let index = 0; index < text.length && bytes <= limit; index += 1) {
+      const unit = text.charCodeAt(index);
+      if (unit >= 0x80) {
+        bytes += unit < 0x800 || (unit >= 0xd800 && unit < 0xe000) ? 1 : 2;
+      }
+    }
+    return bytes <= limit;
+  }
 
   let phase = 'loaded';
   /** What the kernel is told about the host. Every endpoint reads this one object. */
@@ -66,7 +74,7 @@
   /** An endpoint that is never active, for what the kernel has to check without a document. */
   let idle = null;
   let port = null;
-  /** The length of the longest text that the app accepts from the port. */
+  /** The size of the longest text that the app accepts from the port, in bytes. */
   let longest = 0;
   /** The admitted guest document: its generation, its own kernel endpoint and its unanswered calls. */
   let current = null;
@@ -76,13 +84,15 @@
   /**
    * P04, N09: host text, provider calls and requests to close take this one port, so
    * Kotlin sees them in the kernel's order: the answer to `portal.close` comes first.
+   * Port strings must be valid Unicode, so a host text travels as a JSON string value:
+   * JSON.stringify escapes each half of a pair and leaves other letters as they are.
    * P08: on a longer text the app would throw back into the sandbox, and that ends
    * the runtimes of all Portals. So it is not sent, and the kernel fails the one
    * request it belongs to.
    */
   function post(message) {
-    const text = ascii(message);
-    if (text.length > longest) {
+    const text = JSON.stringify(message);
+    if (!fits(text, longest)) {
       throw new RangeError('the text is too long for the port');
     }
     port.postMessage(text);
@@ -270,7 +280,7 @@
   }
 
   function state() {
-    return ascii({
+    return JSON.stringify({
       phase,
       document: current?.documentGeneration ?? null,
       port: port !== null,
@@ -294,7 +304,7 @@
     await Promise.resolve();
     order.push(3);
     const host = root.MoonpoolNativeHost;
-    return ascii({
+    return JSON.stringify({
       protocolVersion: host?.NATIVE_PROTOCOL_VERSION ?? null,
       endpointFactory: typeof host?.createNativeHostEndpoint,
       namedPorts: getNamedPort !== null,

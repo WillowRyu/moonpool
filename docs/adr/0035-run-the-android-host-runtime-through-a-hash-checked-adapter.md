@@ -28,10 +28,11 @@ isolate: a small Android adapter, then the shared host bundle. Both must match
 SHA-256 values compiled into the library, or the engine refuses to connect.
 
 - **Outbound:** Kotlin creates one named message channel per runtime before
-  configuration. The adapter posts each host text as an ASCII-only JSON
-  string value, because port strings must be valid Unicode.
-- **Inbound:** Kotlin evaluates `receive` with an ASCII-only string literal
-  that escapes every other UTF-16 code unit, so code units survive exactly.
+  configuration. The adapter posts each host text as a JSON string value,
+  because port strings must be valid Unicode.
+- **Inbound:** Kotlin evaluates `receive` with a string literal that escapes
+  what UTF-8 or a literal cannot hold, so code units survive exactly. Until T54
+  both directions were ASCII only, and a Korean letter took six characters.
 - **Microtasks:** the adapter always installs its own `queueMicrotask` using
   Promise jobs. Thrown errors only increment a host-only counter. Messages are
   not kept, because a provider error may contain private data.
