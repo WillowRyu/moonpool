@@ -1,0 +1,1392 @@
+{
+  "run": "repeat",
+  "device": {
+    "os": "17",
+    "api": 37,
+    "model": "sdk_gphone16k_arm64",
+    "webView": "145.0.7632.218",
+    "mostJavaHeap": 192,
+    "memory": 3967.625,
+    "avd": "Moonpool_C10_Retirement_API37"
+  },
+  "build": {
+    "sources": {
+      "experiments/native-capacity-probe/build_android.py": "6aa697a0022d517d5b879c0e7f33b9ca3f3240267430b2f3304612e5c939f9cb",
+      "experiments/native-capacity-probe/build_ios.py": "e37189a236193532d1559b2c87a39ba5d344c1c2878e9fec0ebb33c17a06b261",
+      "experiments/native-capacity-probe/settings.gradle.kts": "d55c6bafbd149003ec4d829e72d202c566949be4f2afcb0ff2468aaaa34f28d0",
+      "experiments/native-capacity-probe/build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
+      "experiments/native-capacity-probe/gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "experiments/native-capacity-probe/android/build.gradle.kts": "645fffde4b01481d7aea03b2e4fea5d3aa972dcaea0f8a42d975776b00078bab",
+      "experiments/native-capacity-probe/page/index.html": "a3a48c850e443e47a9b2f4802d3c4aade4d8d8e63d0f9dceb9771c135e04bb75",
+      "experiments/native-capacity-probe/page/names.js": "cbb098fc0bbd98702c2c22c3e909a42618c66615ba8f35b19aa1147c6adc3894",
+      "experiments/native-capacity-probe/page/page.css": "20fe77420f1c5271115f54a39722925f02c5d3968d88b5752c0fa4792c045970",
+      "experiments/native-capacity-probe/page/page.js": "7ff23c94a0b777cd6aaacbcc5a454c4a4b21abdfe11d71de7674821b9daac6bb",
+      "experiments/native-capacity-probe/android/src/main/AndroidManifest.xml": "08d792c8b57f3de2197ed45562982e95139ba1b28ff2185cc1afdb705f45ae6a",
+      "experiments/native-capacity-probe/android/src/main/kotlin/org/moonpool/android/capacity/CapacityActivity.kt": "a161d9faabe6a96e02ec614f7196208e90784b81631464ee5f75260648d07d17",
+      "experiments/native-capacity-probe/android/src/main/kotlin/org/moonpool/android/capacity/Watch.kt": "fde723e016ae114b9f5dc02939e53b7a0b69aa7294b1ebb3443b78a01d3c82dd",
+      "native/android/guest-bridge/build.gradle.kts": "ea9a1215a74bf22efe8393b6a0df122ec723719bf38369dbd331baefda828cb3",
+      "native/android/guest-bridge/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native/android/guest-bridge/src/main/assets/moonpool/guest-adapter.js": "5e4196723fad8829b369352ee7e3c9cdf35eec0f43966dce0cb819ac9d8439d0",
+      "native/android/guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "7981dc65b053131eb6eee777b590a4c6641c5b9b8ae523ce43b815ccdc0e7eb0",
+      "native/android/guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestChannel.kt": "cb20e2235f953373b53d4f7b881373597b843b6091083337ffbb80423b6e3cf4",
+      "native/android/guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestScripts.kt": "f761bb384a961696913af7f686fdd7e6713096a137721654a84a99c5f8c7d630",
+      "native/android/host-runtime/build.gradle.kts": "3d5d488de3df23aeac6d8a091447d69cd4343e0da74d43b5072082ec02410fff",
+      "native/android/host-runtime/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native/android/host-runtime/src/main/assets/moonpool/host-adapter.js": "d222767105aca23c66d765da737a09dd5a81a9ebf802ad643a3ac626f5ed3c77",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/DeviceStorage.kt": "782fdf305ef28b683044b330e1f676faff7efdc0725bded1919afed1c0af7444",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "4477cc8f102cb99362b68ee6e456710e2d0c16ede11a2a07131a9238be346acf",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "36e0fce00f85ea06d649542f6b7f431ff92f45f0672f4b02ceb3438d44280350",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/HostService.kt": "aa88fb16847436c525b78da19fd44999741c033248225b3a2fedf54ec047b23f",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "735c523f189ebd6d13f8108ff0590688caa3adf658e873c45e21c1b22813dfc7",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "6ed331984de272e4a5df8ff39c5682df652b7e7009895a1d1f70e2eab40583ce",
+      "native/android/native-http/build.gradle.kts": "411ab638f39d41f655a9bad2a36340035c746443b978ba9edfad6a0abc9f103f",
+      "native/android/native-http/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "31579bc9d3cb639a251d0d423c6825c5692f2fdf0e0eb48630cd34735176a21f",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "26d9cc344a34c6b00e23b9940bb8754c2666fa6d248fe9716a691eeb8a8950a6",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "8adaf21fe441369c040ac475306439b8815e48d438b17dcdae67b6142dda56cd",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "84cced079b4b6965ae08eb4e7dcaaa7a4679de182dc77f72610597d803a2f6d9",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "fa2d4d433f286e9eda7645b333d3e052eb9caa979c6ebcfbf1d9b463623684ba",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "39b8f4004b172cd5c109ff43750fde2bb20c74a376c5746ecec4a772256dd964",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "49c450062fc60f923bd9fe9208b0d8daf8970560a10536d4ab82918068633338",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/SessionFile.kt": "1b471ce7835d93e007cb5360ab338d879e32527de6da94659563e58ed52028f5",
+      "native/android/portal-web/build.gradle.kts": "c172b3ee84155725eb557b7655f1a91f516c924db9ab5592193d8a14b907b0ad",
+      "native/android/portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "e2c1126805913183b600c7a2fa2f68f421da8a8e989a34a9b3fc95a0cefb50f4",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "4743f46e869598759cf2c888096bf8dc82efcd0c7a996273ceb6a8e458b6b726",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "a73f367df96e20786bc27fcbb5d7de19e6eab8005acf2e618690ec19fb46a6c4",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "48a91cac0db4445f41648555140034ab10c67b226c0a337fba15deeb14e4799e",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "54b399eaebf4d6cac42e95e8d3b36feecc87daf30314b2f0b11fcc916c44827b"
+    },
+    "configuration": "release",
+    "apkSha256": "b9edcd3b8bb03941dc5d71204fb8630a03b0ccec3e2673684fece904e913d5ad"
+  },
+  "scripts": {
+    "host.py": "c15b05d35fd2a30066a8781b0879739685d9aed26da2b202954e4f4cf5dc4b9e",
+    "run_android.py": "67536302248711694c9cc71c834bf27e5421bdc1ad58498de6deb4b3f3fae1f2"
+  },
+  "capacity": {
+    "1": {
+      "empty": {
+        "host": 17.0,
+        "pages": [],
+        "spare": [],
+        "kernels": [],
+        "javaHeap": 3.0,
+        "nativeHeap": 14.7
+      },
+      "open": {
+        "host": 78.0,
+        "pages": [61.9],
+        "spare": [],
+        "kernels": [21.0],
+        "service": [8.7],
+        "javaHeap": 7.8,
+        "nativeHeap": 25.9
+      },
+      "afterTenSeconds": {
+        "host": 85.7,
+        "pages": [],
+        "spare": [],
+        "kernels": [26.5],
+        "service": [3.6],
+        "javaHeap": 3.3,
+        "nativeHeap": 25.7
+      },
+      "shownAfter": [357.7],
+      "pagesLeft": 0,
+      "processes": 1
+    },
+    "2": {
+      "empty": {
+        "host": 17.1,
+        "pages": [],
+        "spare": [],
+        "kernels": [],
+        "javaHeap": 3.0,
+        "nativeHeap": 14.7
+      },
+      "open": {
+        "host": 81.0,
+        "pages": [44.4, 44.4],
+        "spare": [],
+        "kernels": [20.7],
+        "javaHeap": 8.8,
+        "nativeHeap": 26.1
+      },
+      "afterTenSeconds": {
+        "host": 95.3,
+        "pages": [],
+        "spare": [],
+        "kernels": [27.6],
+        "javaHeap": 8.9,
+        "nativeHeap": 25.9
+      },
+      "shownAfter": [168.2, 129.1],
+      "pagesLeft": 0,
+      "processes": 2
+    },
+    "4": {
+      "empty": {
+        "host": 17.1,
+        "pages": [],
+        "spare": [],
+        "kernels": [],
+        "javaHeap": 3.0,
+        "nativeHeap": 14.7
+      },
+      "open": {
+        "host": 84.4,
+        "pages": [33.8, 33.7, 33.6, 33.7],
+        "spare": [],
+        "kernels": [21.0],
+        "javaHeap": 11.0,
+        "nativeHeap": 26.5
+      },
+      "afterTenSeconds": {
+        "host": 101.6,
+        "pages": [],
+        "spare": [],
+        "kernels": [29.1],
+        "javaHeap": 11.2,
+        "nativeHeap": 26.0
+      },
+      "shownAfter": [168.4, 84.3, 139.8, 149.3],
+      "pagesLeft": 0,
+      "processes": 4
+    },
+    "8": {
+      "empty": {
+        "host": 17.1,
+        "pages": [],
+        "spare": [],
+        "kernels": [],
+        "javaHeap": 3.0,
+        "nativeHeap": 14.7
+      },
+      "open": {
+        "host": 95.9,
+        "pages": [27.4, 27.1, 27.3, 27.3, 27.3, 27.3, 27.1, 26.8],
+        "spare": [],
+        "kernels": [24.3],
+        "javaHeap": 15.4,
+        "nativeHeap": 26.8
+      },
+      "afterTenSeconds": {
+        "host": 114.1,
+        "pages": [],
+        "spare": [],
+        "kernels": [31.7],
+        "javaHeap": 15.8,
+        "nativeHeap": 26.2
+      },
+      "shownAfter": [161.5, 99.9, 104.5, 108.5, 129.9, 163.7, 265.1, 222.5],
+      "pagesLeft": 0,
+      "processes": 8
+    },
+    "12": {
+      "empty": {
+        "host": 17.1,
+        "pages": [],
+        "spare": [],
+        "kernels": [],
+        "javaHeap": 3.0,
+        "nativeHeap": 14.7
+      },
+      "open": {
+        "host": 106.8,
+        "pages": [25.1, 25.0, 24.7, 24.7, 25.1, 25.2, 24.8, 24.9, 25.0, 24.5, 24.6, 24.7],
+        "spare": [],
+        "kernels": [28.6],
+        "javaHeap": 19.4,
+        "nativeHeap": 27.2
+      },
+      "afterTenSeconds": {
+        "host": 114.3,
+        "pages": [],
+        "spare": [],
+        "kernels": [34.0],
+        "javaHeap": 5.5,
+        "nativeHeap": 26.0
+      },
+      "shownAfter": [177.5, 86.3, 111, 107.7, 105.5, 81.6, 197.5, 246.3, 152.5, 109.1, 276, 199.9],
+      "pagesLeft": 0,
+      "processes": 12
+    }
+  },
+  "kernels": {
+    "0": {
+      "memory": {
+        "host": 17.1,
+        "pages": [],
+        "spare": [],
+        "kernels": [],
+        "javaHeap": 3.0,
+        "nativeHeap": 14.7
+      }
+    },
+    "1": {
+      "milliseconds": 5.0,
+      "memory": {
+        "host": 18.1,
+        "pages": [],
+        "spare": [],
+        "kernels": [32.2],
+        "javaHeap": 3.5,
+        "nativeHeap": 14.7
+      }
+    },
+    "2": {
+      "milliseconds": 5.1,
+      "memory": {
+        "host": 18.2,
+        "pages": [],
+        "spare": [],
+        "kernels": [33.5],
+        "javaHeap": 3.7,
+        "nativeHeap": 14.7
+      }
+    },
+    "4": {
+      "milliseconds": 5.6,
+      "memory": {
+        "host": 18.5,
+        "pages": [],
+        "spare": [],
+        "kernels": [36.3],
+        "javaHeap": 4.0,
+        "nativeHeap": 14.7
+      }
+    },
+    "8": {
+      "milliseconds": 11.4,
+      "memory": {
+        "host": 19.4,
+        "pages": [],
+        "spare": [],
+        "kernels": [40.5],
+        "javaHeap": 4.5,
+        "nativeHeap": 14.8
+      }
+    },
+    "12": {
+      "milliseconds": 10.3,
+      "memory": {
+        "host": 19.9,
+        "pages": [],
+        "spare": [],
+        "kernels": [45.5],
+        "javaHeap": 5.0,
+        "nativeHeap": 14.8
+      }
+    }
+  },
+  "opening": {
+    "cold": [
+      {
+        "engine": 24.1,
+        "prepared": 73.1,
+        "webView": 81.3,
+        "opened": 95.0,
+        "script": 146,
+        "connected": 146,
+        "initialized": 167.6,
+        "shown": 168
+      },
+      {
+        "engine": 23.2,
+        "prepared": 70.5,
+        "webView": 78.9,
+        "opened": 86.6,
+        "script": 143.6,
+        "connected": 143.6,
+        "initialized": 151,
+        "shown": 162.9
+      },
+      {
+        "engine": 20.3,
+        "prepared": 71.4,
+        "webView": 82.2,
+        "opened": 93.8,
+        "script": 143.6,
+        "connected": 143.7,
+        "initialized": 145.6,
+        "shown": 151.4
+      },
+      {
+        "engine": 29.5,
+        "prepared": 80.6,
+        "webView": 91.4,
+        "opened": 100.8,
+        "script": 169.1,
+        "connected": 169.2,
+        "initialized": 172.7,
+        "shown": 178.8
+      },
+      {
+        "engine": 29.0,
+        "prepared": 84.9,
+        "webView": 100.3,
+        "opened": 109.2,
+        "script": 150.3,
+        "connected": 154.1,
+        "initialized": 163.2,
+        "shown": 185.5
+      }
+    ],
+    "other": [
+      {
+        "engine": 0.0,
+        "prepared": 4.3,
+        "webView": 5.3,
+        "opened": 9.8,
+        "script": 76.6,
+        "connected": 76.6,
+        "initialized": 80.9,
+        "shown": 82.8
+      },
+      {
+        "engine": 0.0,
+        "prepared": 4.3,
+        "webView": 5.4,
+        "opened": 10.0,
+        "script": 100.2,
+        "connected": 100.2,
+        "initialized": 102.8,
+        "shown": 112.1
+      },
+      {
+        "engine": 0.0,
+        "prepared": 5.2,
+        "webView": 6.2,
+        "opened": 10.3,
+        "script": 77.7,
+        "connected": 77.7,
+        "initialized": 79.9,
+        "shown": 81.8
+      },
+      {
+        "engine": 0.0,
+        "prepared": 4.3,
+        "webView": 5.3,
+        "opened": 8.7,
+        "script": 82.8,
+        "connected": 82.8,
+        "initialized": 86.6,
+        "shown": 87.9
+      },
+      {
+        "engine": 0.0,
+        "prepared": 4.2,
+        "webView": 5.2,
+        "opened": 9.2,
+        "script": 76,
+        "connected": 79,
+        "initialized": 83.2,
+        "shown": 89.6
+      }
+    ],
+    "again": [
+      {
+        "engine": 0.0,
+        "prepared": 12.8,
+        "webView": 14.5,
+        "opened": 18.9,
+        "script": 89.3,
+        "connected": 89.4,
+        "initialized": 93.1,
+        "shown": 109.9
+      },
+      {
+        "engine": 0.0,
+        "prepared": 13.5,
+        "webView": 15.4,
+        "opened": 18.9,
+        "script": 82,
+        "connected": 82,
+        "initialized": 116,
+        "shown": 126.3
+      },
+      {
+        "engine": 0.0,
+        "prepared": 13.1,
+        "webView": 15.1,
+        "opened": 19.4,
+        "script": 100.9,
+        "connected": 100.9,
+        "initialized": 104.4,
+        "shown": 113.5
+      },
+      {
+        "engine": 0.0,
+        "prepared": 10.3,
+        "webView": 11.8,
+        "opened": 15.7,
+        "script": 85.2,
+        "connected": 85.3,
+        "initialized": 87.5,
+        "shown": 109.9
+      },
+      {
+        "engine": 0.0,
+        "prepared": 13.1,
+        "webView": 15.0,
+        "opened": 19.7,
+        "script": 92.2,
+        "connected": 92.2,
+        "initialized": 94.8,
+        "shown": 96.6
+      }
+    ],
+    "warmWebView": [
+      {
+        "engine": 35.9,
+        "prepared": 43.8,
+        "webView": 44.7,
+        "opened": 51.9,
+        "script": 111.1,
+        "connected": 111.1,
+        "initialized": 113.9,
+        "shown": 130.2
+      },
+      {
+        "engine": 35.5,
+        "prepared": 42.5,
+        "webView": 43.4,
+        "opened": 50.3,
+        "script": 109.8,
+        "connected": 109.8,
+        "initialized": 114.1,
+        "shown": 129.6
+      },
+      {
+        "engine": 29.2,
+        "prepared": 40.2,
+        "webView": 41.3,
+        "opened": 49.6,
+        "script": 115.9,
+        "connected": 115.9,
+        "initialized": 118.4,
+        "shown": 131.4
+      },
+      {
+        "engine": 31.3,
+        "prepared": 42.0,
+        "webView": 42.8,
+        "opened": 50.5,
+        "script": 116,
+        "connected": 116,
+        "initialized": 118.6,
+        "shown": 124.1
+      },
+      {
+        "engine": 31.3,
+        "prepared": 40.2,
+        "webView": 41.2,
+        "opened": 50.4,
+        "script": 115,
+        "connected": 115,
+        "initialized": 119.2,
+        "shown": 121.2
+      }
+    ],
+    "warmBoth": [
+      {
+        "engine": 0.0,
+        "prepared": 12.5,
+        "webView": 13.6,
+        "opened": 24.9,
+        "script": 91,
+        "connected": 91,
+        "initialized": 94.3,
+        "shown": 109.5
+      },
+      {
+        "engine": 0.0,
+        "prepared": 17.4,
+        "webView": 18.7,
+        "opened": 30.9,
+        "script": 98.1,
+        "connected": 98.1,
+        "initialized": 100.8,
+        "shown": 108.6
+      },
+      {
+        "engine": 0.0,
+        "prepared": 18.0,
+        "webView": 19.2,
+        "opened": 31.9,
+        "script": 106,
+        "connected": 106,
+        "initialized": 108.6,
+        "shown": 118
+      },
+      {
+        "engine": 0.0,
+        "prepared": 18.1,
+        "webView": 19.3,
+        "opened": 32.4,
+        "script": 102.2,
+        "connected": 102.2,
+        "initialized": 103.9,
+        "shown": 111.5
+      },
+      {
+        "engine": 0.0,
+        "prepared": 18.9,
+        "webView": 20.3,
+        "opened": 33.9,
+        "script": 104.9,
+        "connected": 105,
+        "initialized": 107.7,
+        "shown": 124.2
+      }
+    ]
+  },
+  "hidden": {
+    "hidden": {
+      "shown": {
+        "load": [2.9, 2.9, 2.9, 2.9],
+        "scores": [0, 1, 1, 1, 1]
+      },
+      "load": [2.9, 0.0, 0.0, 0.0],
+      "worked": [
+        {
+          "beats": 70,
+          "frames": 193,
+          "visibility": "visible"
+        },
+        {
+          "beats": 4,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 3,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 3,
+          "frames": 0,
+          "visibility": "hidden"
+        }
+      ],
+      "loadLater": [3.6, 0.0, 0.0, 0.0],
+      "scores": [0, 1, 1, 1, 1]
+    },
+    "told": {
+      "shown": {
+        "load": [2.9, 2.6, 2.6, 2.6],
+        "scores": [0, 1, 1, 1, 1]
+      },
+      "load": [3.9, 0.0, 0.0, 0.0],
+      "worked": [
+        {
+          "beats": 70,
+          "frames": 195,
+          "visibility": "visible"
+        },
+        {
+          "beats": 4,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 4,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 4,
+          "frames": 0,
+          "visibility": "hidden"
+        }
+      ],
+      "loadLater": [4.5, 0.0, 0.0, 0.0],
+      "scores": [0, 1, 1, 1, 1]
+    },
+    "told and polite": {
+      "shown": {
+        "load": [3.6, 2.9, 2.9, 2.9],
+        "scores": [0, 1, 1, 1, 1]
+      },
+      "load": [3.5, 0.0, 0.0, 0.0],
+      "worked": [
+        {
+          "beats": 67,
+          "frames": 184,
+          "visibility": "visible"
+        },
+        {
+          "beats": 0,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 0,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 0,
+          "frames": 0,
+          "visibility": "hidden"
+        }
+      ],
+      "loadLater": [3.2, 0.0, 0.0, 0.0],
+      "scores": [0, 1, 1, 1, 1]
+    },
+    "told and waived": {
+      "shown": {
+        "load": [2.3, 2.6, 2.3, 3.2],
+        "scores": [0, 1, 1, 1, 1]
+      },
+      "load": [3.9, 0.0, 0.0, 0.0],
+      "worked": [
+        {
+          "beats": 70,
+          "frames": 193,
+          "visibility": "visible"
+        },
+        {
+          "beats": 4,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 4,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 4,
+          "frames": 0,
+          "visibility": "hidden"
+        }
+      ],
+      "loadLater": [4.2, 0.0, 0.0, 0.0],
+      "scores": [0, 1, 900, 900, 900]
+    }
+  },
+  "pressure": {
+    "before": {
+      "host": 81.2,
+      "pages": [33.8, 33.5, 33.5, 33.6],
+      "spare": [],
+      "kernels": [20.9],
+      "javaHeap": 9.8,
+      "nativeHeap": 26.2
+    },
+    "after": {
+      "host": 80.9,
+      "pages": [33.3, 32.6, 32.9, 33.0],
+      "spare": [],
+      "kernels": [20.8],
+      "javaHeap": 9.8,
+      "nativeHeap": 26.1
+    },
+    "warned": {
+      "warnings": [15],
+      "said": ""
+    },
+    "pagesLeft": [true, true, true, true],
+    "answered": [2.8, 1.1, 1.4, 1.4]
+  },
+  "texts": {
+    "plain 64 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 33.5,
+          "code": null
+        },
+        "host": {
+          "before": 7.5,
+          "highest": 8.8,
+          "after": 8.8,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.0,
+          "milliseconds": 67.5,
+          "mainBusy": 1,
+          "mainLongest": 16.1
+        },
+        "page": [187.0, 186.9]
+      },
+      "down": {
+        "value": {
+          "milliseconds": 25.8,
+          "code": null,
+          "length": 65472
+        },
+        "host": {
+          "before": 8.8,
+          "highest": 10.4,
+          "after": 10.4,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.0,
+          "milliseconds": 30.0,
+          "mainBusy": 1,
+          "mainLongest": 16.1
+        },
+        "page": [186.9, 187.1]
+      },
+      "memory": {
+        "host": 81.4,
+        "pages": [60.6],
+        "spare": [],
+        "kernels": [25.0],
+        "javaHeap": 10.5,
+        "nativeHeap": 26.0
+      },
+      "afterwards": 1.1
+    },
+    "plain 256 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 84.6,
+          "code": null
+        },
+        "host": {
+          "before": 7.4,
+          "highest": 12.1,
+          "after": 12.1,
+          "most": 192,
+          "nativeBefore": 30.6,
+          "nativeHighest": 30.6,
+          "milliseconds": 98.6,
+          "mainBusy": 4,
+          "mainLongest": 19.7
+        },
+        "page": [187.2, 188.2]
+      },
+      "down": {
+        "value": {
+          "milliseconds": 15.4,
+          "code": null,
+          "length": 262080
+        },
+        "host": {
+          "before": 12.1,
+          "highest": 18.2,
+          "after": 18.2,
+          "most": 192,
+          "nativeBefore": 30.5,
+          "nativeHighest": 30.6,
+          "milliseconds": 22.9,
+          "mainBusy": 1,
+          "mainLongest": 0.4
+        },
+        "page": [188.2, 188.8]
+      },
+      "memory": {
+        "host": 92.0,
+        "pages": [61.7],
+        "spare": [],
+        "kernels": [28.5],
+        "javaHeap": 18.2,
+        "nativeHeap": 30.5
+      },
+      "afterwards": 1.6
+    },
+    "plain 1024 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 83.5,
+          "code": null
+        },
+        "host": {
+          "before": 7.5,
+          "highest": 25.7,
+          "after": 25.7,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.1,
+          "milliseconds": 134.0,
+          "mainBusy": 4,
+          "mainLongest": 18.2
+        },
+        "page": [187.4, 199.3]
+      },
+      "down": {
+        "value": {
+          "milliseconds": 37.6,
+          "code": null,
+          "length": 1048512
+        },
+        "host": {
+          "before": 25.7,
+          "highest": 40.8,
+          "after": 8.1,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 27.9,
+          "milliseconds": 38.3,
+          "mainBusy": 2,
+          "mainLongest": 1.6
+        },
+        "page": [199.3, 199.3]
+      },
+      "memory": {
+        "host": 74.9,
+        "pages": [64.7],
+        "spare": [],
+        "kernels": [38.2],
+        "javaHeap": 3.2,
+        "nativeHeap": 25.9
+      },
+      "afterwards": 1.3
+    },
+    "plain 4096 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 140.2,
+          "code": -32602
+        },
+        "host": {
+          "before": 7.4,
+          "highest": 55.6,
+          "after": 23.4,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.1,
+          "milliseconds": 183.0,
+          "mainBusy": 10,
+          "mainLongest": 21.2
+        },
+        "page": [187.0, 231.0]
+      },
+      "down": {
+        "value": {
+          "milliseconds": 102.8,
+          "code": null,
+          "length": 4194240
+        },
+        "host": {
+          "before": 23.4,
+          "highest": 63.2,
+          "after": 55.3,
+          "most": 192,
+          "nativeBefore": 25.8,
+          "nativeHighest": 33.9,
+          "milliseconds": 103.9,
+          "mainBusy": 6,
+          "mainLongest": 3.8
+        },
+        "page": [231.0, 231.0]
+      },
+      "memory": {
+        "host": 120.1,
+        "pages": [78.1],
+        "spare": [],
+        "kernels": [66.9],
+        "javaHeap": 55.3,
+        "nativeHeap": 25.8
+      },
+      "afterwards": 1.4,
+      "stopped": "the next size could be too much"
+    },
+    "control 64 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 33.4,
+          "code": null
+        },
+        "host": {
+          "before": 7.4,
+          "highest": 8.7,
+          "after": 8.7,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.0,
+          "milliseconds": 67.3,
+          "mainBusy": 2,
+          "mainLongest": 16.8
+        },
+        "page": [186.7, 186.6]
+      },
+      "down": {
+        "value": {
+          "milliseconds": 23.7,
+          "code": null,
+          "length": 10858
+        },
+        "host": {
+          "before": 8.7,
+          "highest": 10.3,
+          "after": 10.3,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.0,
+          "milliseconds": 27.7,
+          "mainBusy": 1,
+          "mainLongest": 14.3
+        },
+        "page": [186.6, 187.0]
+      },
+      "memory": {
+        "host": 81.3,
+        "pages": [60.4],
+        "spare": [],
+        "kernels": [24.8],
+        "javaHeap": 10.3,
+        "nativeHeap": 26.0
+      },
+      "afterwards": 1
+    },
+    "control 256 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 68.1,
+          "code": null
+        },
+        "host": {
+          "before": 7.2,
+          "highest": 12.1,
+          "after": 12.1,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.0,
+          "milliseconds": 120.0,
+          "mainBusy": 3,
+          "mainLongest": 26.3
+        },
+        "page": [187.3, 188.8]
+      },
+      "down": {
+        "value": {
+          "milliseconds": 10.7,
+          "code": null,
+          "length": 43626
+        },
+        "host": {
+          "before": 12.1,
+          "highest": 18.2,
+          "after": 18.2,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.6,
+          "milliseconds": 12.2,
+          "mainBusy": 1,
+          "mainLongest": 0.2
+        },
+        "page": [188.8, 189.1]
+      },
+      "memory": {
+        "host": 88.3,
+        "pages": [62.4],
+        "spare": [],
+        "kernels": [28.5],
+        "javaHeap": 18.3,
+        "nativeHeap": 26.0
+      },
+      "afterwards": 1.2
+    },
+    "control 1024 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 80.5,
+          "code": null
+        },
+        "host": {
+          "before": 7.4,
+          "highest": 26.5,
+          "after": 26.5,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 28.4,
+          "milliseconds": 117.4,
+          "mainBusy": 3,
+          "mainLongest": 16.6
+        },
+        "page": [187.4, 197.3]
+      },
+      "down": {
+        "value": {
+          "milliseconds": 32.4,
+          "code": null,
+          "length": 174698
+        },
+        "host": {
+          "before": 26.5,
+          "highest": 45.0,
+          "after": 12.3,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 28.2,
+          "milliseconds": 33.2,
+          "mainBusy": 2,
+          "mainLongest": 1.1
+        },
+        "page": [197.3, 197.3]
+      },
+      "memory": {
+        "host": 86.0,
+        "pages": [64.7],
+        "spare": [],
+        "kernels": [38.5],
+        "javaHeap": 12.3,
+        "nativeHeap": 25.9
+      },
+      "afterwards": 0.9
+    },
+    "control 4096 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 165.9,
+          "code": -32602
+        },
+        "host": {
+          "before": 7.5,
+          "highest": 60.9,
+          "after": 26.0,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 26.1,
+          "milliseconds": 199.4,
+          "mainBusy": 8,
+          "mainLongest": 24.2
+        },
+        "page": [187.1, 226.9]
+      },
+      "down": {
+        "value": {
+          "milliseconds": 130.7,
+          "code": null,
+          "length": 698986
+        },
+        "host": {
+          "before": 26.0,
+          "highest": 69.9,
+          "after": 62.4,
+          "most": 192,
+          "nativeBefore": 25.9,
+          "nativeHighest": 35.2,
+          "milliseconds": 131.6,
+          "mainBusy": 6,
+          "mainLongest": 6.3
+        },
+        "page": [226.9, 226.9]
+      },
+      "memory": {
+        "host": 129.3,
+        "pages": [72.4],
+        "spare": [],
+        "kernels": [63.5],
+        "javaHeap": 62.4,
+        "nativeHeap": 25.9
+      },
+      "afterwards": 1.3,
+      "stopped": "the next size could be too much"
+    }
+  },
+  "waiting": {
+    "100 of 16": {
+      "before": {
+        "host": 77.7,
+        "pages": [44.0, 44.3],
+        "spare": [],
+        "kernels": [20.7],
+        "javaHeap": 8.5,
+        "nativeHeap": 26.1
+      },
+      "sent": 100,
+      "milliseconds": 43.6,
+      "mainLongest": 1.0,
+      "mainBusy": 4,
+      "memory": {
+        "host": 78.5,
+        "pages": [45.8, 43.9],
+        "spare": [],
+        "kernels": [23.9],
+        "javaHeap": 9.6,
+        "nativeHeap": 26.2
+      },
+      "otherAlone": 1.1,
+      "otherMeanwhile": 1,
+      "own": 1,
+      "afterClosing": {
+        "host": 84.7,
+        "pages": [61.0],
+        "spare": [],
+        "kernels": [27.5],
+        "javaHeap": 10.4,
+        "nativeHeap": 26.1
+      }
+    },
+    "1000 of 16": {
+      "before": {
+        "host": 78.6,
+        "pages": [44.6, 44.4],
+        "spare": [],
+        "kernels": [20.7],
+        "javaHeap": 8.5,
+        "nativeHeap": 26.1
+      },
+      "sent": 1000,
+      "milliseconds": 355.9,
+      "mainLongest": 4.7,
+      "mainBusy": 16,
+      "memory": {
+        "host": 77.6,
+        "pages": [49.6, 43.7],
+        "spare": [],
+        "kernels": [30.9],
+        "javaHeap": 5.0,
+        "nativeHeap": 26.3
+      },
+      "otherAlone": 1.1,
+      "otherMeanwhile": 1.4,
+      "own": 3.5,
+      "afterClosing": {
+        "host": 83.8,
+        "pages": [60.1],
+        "spare": [],
+        "kernels": [34.8],
+        "javaHeap": 5.9,
+        "nativeHeap": 26.3
+      }
+    },
+    "10000 of 16": {
+      "before": {
+        "host": 77.8,
+        "pages": [44.3, 44.3],
+        "spare": [],
+        "kernels": [20.7],
+        "javaHeap": 8.6,
+        "nativeHeap": 26.1
+      },
+      "sent": 10000,
+      "milliseconds": 2836.7,
+      "mainLongest": 2.5,
+      "mainBusy": 122,
+      "memory": {
+        "host": 87.5,
+        "pages": [64.8, 43.6],
+        "spare": [],
+        "kernels": [68.7],
+        "javaHeap": 14.2,
+        "nativeHeap": 28.1
+      },
+      "otherAlone": 1,
+      "otherMeanwhile": 1.2,
+      "own": 1.2,
+      "afterClosing": {
+        "host": 93.8,
+        "pages": [59.7],
+        "spare": [],
+        "kernels": [71.5],
+        "javaHeap": 15.0,
+        "nativeHeap": 28.1
+      }
+    },
+    "100 of 16384": {
+      "before": {
+        "host": 78.6,
+        "pages": [44.6, 44.4],
+        "spare": [],
+        "kernels": [20.7],
+        "javaHeap": 8.5,
+        "nativeHeap": 26.1
+      },
+      "sent": 100,
+      "milliseconds": 68.5,
+      "mainLongest": 0.7,
+      "mainBusy": 7,
+      "memory": {
+        "host": 79.1,
+        "pages": [47.0, 43.6],
+        "spare": [],
+        "kernels": [40.3],
+        "javaHeap": 6.5,
+        "nativeHeap": 26.0
+      },
+      "otherAlone": 1.1,
+      "otherMeanwhile": 1,
+      "own": 1,
+      "afterClosing": {
+        "host": 85.2,
+        "pages": [60.1],
+        "spare": [],
+        "kernels": [44.4],
+        "javaHeap": 7.4,
+        "nativeHeap": 25.9
+      }
+    },
+    "1000 of 16384": {
+      "before": {
+        "host": 78.4,
+        "pages": [44.5, 44.2],
+        "spare": [],
+        "kernels": [20.7],
+        "javaHeap": 8.7,
+        "nativeHeap": 26.1
+      },
+      "sent": 1000,
+      "milliseconds": 623.3,
+      "mainLongest": 3.4,
+      "mainBusy": 38,
+      "memory": {
+        "host": 113.3,
+        "pages": [51.7, 43.4],
+        "spare": [],
+        "kernels": [111.5],
+        "javaHeap": 40.1,
+        "nativeHeap": 26.2
+      },
+      "otherAlone": 1.1,
+      "otherMeanwhile": 1.1,
+      "own": 1.2,
+      "afterClosing": {
+        "host": 119.3,
+        "pages": [59.9],
+        "spare": [],
+        "kernels": [115.3],
+        "javaHeap": 41.0,
+        "nativeHeap": 26.1
+      }
+    },
+    "10000 of 16384": {
+      "before": {
+        "host": 78.0,
+        "pages": [44.5, 44.5],
+        "spare": [],
+        "kernels": [20.7],
+        "javaHeap": 8.8,
+        "nativeHeap": 26.1
+      },
+      "sent": 3000,
+      "milliseconds": 1813.0,
+      "mainLongest": 6.4,
+      "mainBusy": 100,
+      "memory": {
+        "host": 173.2,
+        "pages": [60.3, 43.5],
+        "spare": [],
+        "kernels": [185.2],
+        "javaHeap": 100.0,
+        "nativeHeap": 26.1
+      },
+      "otherAlone": 0.9,
+      "otherMeanwhile": 1,
+      "own": 1,
+      "afterClosing": {
+        "host": 177.2,
+        "pages": [59.8],
+        "spare": [],
+        "kernels": [189.2],
+        "javaHeap": 100.9,
+        "nativeHeap": 26.1
+      }
+    }
+  },
+  "closing": [
+    {
+      "host": 77.6,
+      "pages": [62.0],
+      "spare": [],
+      "kernels": [21.6],
+      "javaHeap": 7.3,
+      "nativeHeap": 26.0
+    },
+    {
+      "host": 120.5,
+      "pages": [59.5],
+      "spare": [],
+      "kernels": [120.2],
+      "javaHeap": 43.0,
+      "nativeHeap": 26.1
+    },
+    {
+      "host": 132.0,
+      "pages": [59.5],
+      "spare": [],
+      "kernels": [88.9],
+      "javaHeap": 55.1,
+      "nativeHeap": 26.0
+    },
+    {
+      "host": 122.8,
+      "pages": [59.6],
+      "spare": [],
+      "kernels": [92.4],
+      "javaHeap": 45.6,
+      "nativeHeap": 26.0
+    },
+    {
+      "host": 122.3,
+      "pages": [59.6],
+      "spare": [],
+      "kernels": [93.3],
+      "javaHeap": 44.7,
+      "nativeHeap": 26.0
+    },
+    {
+      "host": 119.2,
+      "pages": [60.9],
+      "spare": [],
+      "kernels": [91.8],
+      "javaHeap": 42.6,
+      "nativeHeap": 26.0
+    }
+  ],
+  "members": {
+    "ordinary": {
+      "1000": {
+        "milliseconds": 8.2,
+        "code": -32602,
+        "count": 1000
+      },
+      "2000": {
+        "milliseconds": 6.1,
+        "code": -32602,
+        "count": 2000
+      },
+      "4000": {
+        "milliseconds": 9.4,
+        "code": -32602,
+        "count": 4000
+      },
+      "8000": {
+        "milliseconds": 22.3,
+        "code": -32602,
+        "count": 8000
+      },
+      "16000": {
+        "milliseconds": 36.8,
+        "code": -32602,
+        "count": 16000
+      }
+    },
+    "numbers": {
+      "1000": {
+        "milliseconds": 2.4,
+        "code": -32602,
+        "count": 1000
+      },
+      "2000": {
+        "milliseconds": 3.5,
+        "code": -32602,
+        "count": 2000
+      },
+      "4000": {
+        "milliseconds": 6,
+        "code": -32602,
+        "count": 4000
+      },
+      "8000": {
+        "milliseconds": 13.6,
+        "code": -32602,
+        "count": 8000
+      },
+      "16000": {
+        "milliseconds": 25.3,
+        "code": -32602,
+        "count": 16000
+      }
+    }
+  }
+}

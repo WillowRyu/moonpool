@@ -1,0 +1,1285 @@
+{
+  "run": "first",
+  "device": {
+    "model": "iPhone18,1",
+    "os": "26.4.1",
+    "name": "Moonpool C10 Retirement"
+  },
+  "simulator": "Moonpool C10 Retirement",
+  "build": {
+    "sources": {
+      "experiments/native-capacity-probe/build_ios.py": "e37189a236193532d1559b2c87a39ba5d344c1c2878e9fec0ebb33c17a06b261",
+      "experiments/native-capacity-probe/ios/Probe.swift": "d8f76c794560cfdd97cb4228e19bd7ab0845fd4ec3764463ef3f137d89ba5135",
+      "experiments/native-capacity-probe/page/index.html": "a3a48c850e443e47a9b2f4802d3c4aade4d8d8e63d0f9dceb9771c135e04bb75",
+      "experiments/native-capacity-probe/page/names.js": "cbb098fc0bbd98702c2c22c3e909a42618c66615ba8f35b19aa1147c6adc3894",
+      "experiments/native-capacity-probe/page/page.css": "20fe77420f1c5271115f54a39722925f02c5d3968d88b5752c0fa4792c045970",
+      "experiments/native-capacity-probe/page/page.js": "7ff23c94a0b777cd6aaacbcc5a454c4a4b21abdfe11d71de7674821b9daac6bb",
+      "native/ios/GuestBridge/Package.swift": "96a121bdc20b23acc03141b27a43a8094c8990ff299e0dddf49369e39a2634be",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift": "40ee3082e1e4a7ae8825aa137f3cd69d49534e8c25c84f4c192ff977145126e6",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/GuestChannel.swift": "bc458499663a055ba5eeba82fb9ce09d59de90838f29d4bd1f768076aa36348b",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/GuestScripts.swift": "2a22a213833eef0cf80d94c97ed0a0b7b796d7169bc3aeaa664d4fbc5ffdebb2",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/guest-adapter.js": "c89695217a66dab305b58db417ba2ed1335edc2d6b56d0e05e1ab8695d06c278",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/guest-relay.js": "402a113745087fa9be4d8e3664a0eeff6d99cd4886752877a34e694c745cc2ee",
+      "native/ios/NativeHTTP/Package.swift": "4aba6ba429ab345802816fb487a2342db85fcaa363f3b06a1d2861cb62f7094f",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/CookieDate.swift": "d3dccb69f37397bd8bfecebda37ec326819eac27614d7895919b855ec199ec89",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/CookieJar.swift": "8f57b8b0739d1f12beedf730c9d49765548ccb9fd3e8bcae9e528bb5fedea159",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/CredentialFreeClient.swift": "70c24c85ecf32033bd63ce70d0fa39152cf50ce52e650015bcb1ad5885d4beff",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/DurableFile.swift": "62e7d596f2ce5c8ff0ea31dd4b0e21fa6fd260d54dd05857a2c1765072c2ba82",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/NativeServices.swift": "bb13d217f3881628421593223949c7058061ac41d3d235cebc4eefafc272fe5a",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/NativeSession.swift": "242b560b3753fc3c6d01160fa35b4d08b3358d0e65d669870a7ede42a13490f6",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/PublicSuffixList.swift": "4115bf977206ade6f19d10ee18f4be4fc66de3f1f55672d601b2a4c0b1653324",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceExchange.swift": "10ce526dd0b6e43658b650e8461fd58a4ced01b3e8a0b83a4f13b803bdf93c42",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceURL.swift": "260845bcb8291b227159f5d8c95a0c03be3318c8f869379ac65ba8b15255ac8a",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/SessionFile.swift": "0c444350f63daf66d58ba7ca0e6668545ec15df943331286898d7f73e52bc4f3",
+      "native/ios/Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
+      "native/ios/PortalWeb/Package.swift": "f9834264ef921c08f3c1689ef0fe5a7eb4158999c39d5eee6dc482c4597f0242",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "bd6af87fcadd622628fc38a7fb783bce619602a52f71c970583df573329e533e",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "fcdbf2a39918afbf91617d603b97b4fac67d6a2e8d17a5973387b5f0a5c4c666",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "ff1afab042912d5b72bd42b9872062a8481f7d8d1acff37c5cf5cd23e36b7b4c",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "57ef726b41b2314f85237a7e02c201dc3256dd9e6936ee8f43d29a3be2d0805e",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "70343d24e57e3f7d913d252fb713038eb9ced26eed89a02fef78e88a181ce3ba",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "b89c76b5f0d764c6097e19dcf3c79439e4a1089c71a07d0fd9306cd7fbe0ccbc",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "d76c950e0eba23d0db6082b0ab69341c212db3a70b8941ed4869d14e1fd3909f",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "41ae20dd8191425b5410da187f5bf09d4b926b86ddb7b4206b94bb73cb289759",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "f261f1830b3d5f04f8f64a61812ab75763db214d2d8ada0e34d4ccc76d45615f",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalReservation.swift": "3b39c0a524d7cc2535a876cce2e6462403bdfe1ef4df9283b0a5e63e806bb5d7",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "84f130315f5f9859673380bcd2f7d192c4b454eddd95b8712ff29572968bf575",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "0f56e28f7368a8e7f54a72b19d4288c354846a27745146157692c5a7e8e5bdec",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/RemoteImages.swift": "32690d3099b81a6085cebce71ff80ba5bcc35e9824d1b090ccf30abafe0f599b",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/StoreGate.swift": "83bc3e8c55f066e226165b85a698ff3b2129e6d9290f57d8e5b393c0f8a6c274",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "f27cf35bc1ac46910109bdbff1d325fc888993ae714da3d1a9fee5ac7b7762f0",
+      "native/ios/Shared/Stage.swift": "b8d28e35ccd509b851032565da091064a59ee88f9a0b60c7bf42515ee6f5ce9d",
+      "native/ios/Sources/MoonpoolHostRuntime/DeviceStorage.swift": "64fecf24028261f9f302f6072382a32c8d9b5f8697a792d3e1dbb9e3b210daa8",
+      "native/ios/Sources/MoonpoolHostRuntime/HostProviders.swift": "76de3cc8cf96fa46c26e33e6470b4196f155c408ee3b57ccaefe3af131c65209",
+      "native/ios/Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
+      "native/ios/Sources/MoonpoolHostRuntime/HostService.swift": "2199140b97fe202145ac0da57f8b946582778d4a9113debc29ac8b5255c4d8de",
+      "native/ios/Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
+      "native/ios/Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "241b4c8d6aaffeac90bb983b70472dbc80b38d51b18fd5bb91c453eb3ec83db8",
+      "native/ios/Sources/MoonpoolHostRuntime/ValueDatabase.swift": "06fd49e2d75630917b3f2c48aa43d4bd98717fbc4886ce39e6708ba79918eb19"
+    },
+    "configuration": "release",
+    "executableSha256": "eeae0f84bd6445cbc0efb3fc7bf6bdf3402cbeb456264ffecbdc63c7a43b8f62",
+    "warnings": [],
+    "xcode": "Xcode 27.0 / Build version 27A266a",
+    "target": "arm64-apple-ios17.0-simulator"
+  },
+  "scripts": {
+    "host.py": "c15b05d35fd2a30066a8781b0879739685d9aed26da2b202954e4f4cf5dc4b9e",
+    "run_ios.py": "f57941914f4b21057b9c874df19f129f203a40695f7bb3cfee3f35d7a26f6e24"
+  },
+  "mac": {
+    "memory": 25769803776,
+    "model": "Mac16,7"
+  },
+  "capacity": {
+    "1": {
+      "empty": {
+        "host": 19.6,
+        "pages": [],
+        "spare": []
+      },
+      "open": {
+        "host": 22.1,
+        "pages": [16.4],
+        "spare": [],
+        "GPU": 10.8,
+        "Networking": 17.3
+      },
+      "afterTenSeconds": {
+        "host": 18.2,
+        "pages": [],
+        "spare": [],
+        "GPU": 10.0
+      },
+      "shownAfter": [1282.2],
+      "pagesLeft": 0,
+      "processes": 1
+    },
+    "2": {
+      "empty": {
+        "host": 19.5,
+        "pages": [],
+        "spare": []
+      },
+      "open": {
+        "host": 25.2,
+        "pages": [16.3, 16.4],
+        "spare": [],
+        "GPU": 11.1,
+        "Networking": 17.9
+      },
+      "afterTenSeconds": {
+        "host": 18.4,
+        "pages": [],
+        "spare": [],
+        "GPU": 10.3
+      },
+      "shownAfter": [655.8, 979.2],
+      "pagesLeft": 0,
+      "processes": 2
+    },
+    "4": {
+      "empty": {
+        "host": 19.6,
+        "pages": [],
+        "spare": []
+      },
+      "open": {
+        "host": 30.9,
+        "pages": [16.5, 16.4, 16.5, 16.5],
+        "spare": [],
+        "GPU": 11.6,
+        "Networking": 17.6
+      },
+      "afterTenSeconds": {
+        "host": 19.0,
+        "pages": [],
+        "spare": [],
+        "GPU": 10.5
+      },
+      "shownAfter": [636.9, 317.4, 1019.7, 1029.7],
+      "pagesLeft": 0,
+      "processes": 4
+    },
+    "8": {
+      "empty": {
+        "host": 19.5,
+        "pages": [],
+        "spare": []
+      },
+      "open": {
+        "host": 39.9,
+        "pages": [16.5, 16.3, 16.2, 16.3, 16.3, 16.3, 16.2, 16.9],
+        "spare": [],
+        "GPU": 12.7,
+        "Networking": 19.0
+      },
+      "afterTenSeconds": {
+        "host": 19.8,
+        "pages": [],
+        "spare": [],
+        "GPU": 10.8
+      },
+      "shownAfter": [634.1, 285.6, 274.7, 270.9, 945.2, 985.1, 1026.6, 1022.8],
+      "pagesLeft": 0,
+      "processes": 8
+    },
+    "12": {
+      "empty": {
+        "host": 19.7,
+        "pages": [],
+        "spare": []
+      },
+      "open": {
+        "host": 48.9,
+        "pages": [16.4, 16.3, 16.3, 16.2, 16.3, 16.2, 16.3, 16.4, 16.2, 16.3, 16.5, 16.7],
+        "spare": [],
+        "GPU": 13.2,
+        "Networking": 19.5
+      },
+      "afterTenSeconds": {
+        "host": 20.5,
+        "pages": [],
+        "spare": [],
+        "GPU": 11.0
+      },
+      "shownAfter": [
+        620.2, 263.3, 267.6, 269.1, 279.7, 275.5, 261.1, 269.7, 1002.4, 1022.7, 1029.3, 1018.2
+      ],
+      "pagesLeft": 0,
+      "processes": 12
+    }
+  },
+  "kernels": {
+    "0": {
+      "memory": {
+        "host": 19.5,
+        "pages": [],
+        "spare": []
+      }
+    },
+    "1": {
+      "milliseconds": 11.0,
+      "memory": {
+        "host": 23.5,
+        "pages": [],
+        "spare": []
+      }
+    },
+    "2": {
+      "milliseconds": 9.8,
+      "memory": {
+        "host": 25.1,
+        "pages": [],
+        "spare": []
+      }
+    },
+    "4": {
+      "milliseconds": 7.8,
+      "memory": {
+        "host": 30.0,
+        "pages": [],
+        "spare": []
+      }
+    },
+    "8": {
+      "milliseconds": 11.2,
+      "memory": {
+        "host": 38.7,
+        "pages": [],
+        "spare": []
+      }
+    },
+    "12": {
+      "milliseconds": 10.6,
+      "memory": {
+        "host": 45.0,
+        "pages": [],
+        "spare": []
+      }
+    }
+  },
+  "opening": {
+    "cold": [
+      {
+        "script": 598.8,
+        "initialized": 600.8,
+        "created": false,
+        "shown": 631.8,
+        "opened": 558.3,
+        "connected": 598.8
+      },
+      {
+        "connected": 607.6,
+        "initialized": 610.6,
+        "script": 607.6,
+        "created": false,
+        "opened": 566.4,
+        "shown": 638.6
+      },
+      {
+        "opened": 557.3,
+        "connected": 596.1,
+        "shown": 615.1,
+        "initialized": 598.1,
+        "script": 596.1,
+        "created": false
+      },
+      {
+        "initialized": 606.6,
+        "shown": 627.6,
+        "script": 604.6,
+        "connected": 604.6,
+        "opened": 565.7,
+        "created": false
+      },
+      {
+        "shown": 619.9,
+        "opened": 562.8,
+        "connected": 600.9,
+        "initialized": 602.9,
+        "created": false,
+        "script": 600.9
+      }
+    ],
+    "other": [
+      {
+        "script": 259.4,
+        "created": false,
+        "initialized": 262.4,
+        "shown": 274.4,
+        "opened": 13.2,
+        "connected": 259.4
+      },
+      {
+        "created": false,
+        "connected": 266.3,
+        "script": 266.3,
+        "opened": 12.6,
+        "initialized": 268.3,
+        "shown": 268.3
+      },
+      {
+        "opened": 14.0,
+        "connected": 264.9,
+        "shown": 266.9,
+        "initialized": 266.9,
+        "script": 264.9,
+        "created": false
+      },
+      {
+        "initialized": 264.5,
+        "shown": 274.5,
+        "script": 261.5,
+        "connected": 261.5,
+        "opened": 13.4,
+        "created": false
+      },
+      {
+        "connected": 255.9,
+        "opened": 12.2,
+        "initialized": 258.9,
+        "created": false,
+        "shown": 262.9,
+        "script": 255.9
+      }
+    ],
+    "again": [
+      {
+        "created": false,
+        "shown": 288.9,
+        "connected": 286.9,
+        "opened": 23.3,
+        "initialized": 288.9,
+        "script": 286.9
+      },
+      {
+        "created": false,
+        "connected": 283.2,
+        "script": 283.2,
+        "opened": 23.2,
+        "initialized": 285.2,
+        "shown": 285.2
+      },
+      {
+        "opened": 11.2,
+        "connected": 264.5,
+        "shown": 274.5,
+        "script": 264.5,
+        "initialized": 267.5,
+        "created": false
+      },
+      {
+        "connected": 283.4,
+        "created": false,
+        "shown": 285.4,
+        "initialized": 285.4,
+        "script": 283.4,
+        "opened": 24.6
+      },
+      {
+        "connected": 289.6,
+        "opened": 24.3,
+        "initialized": 291.6,
+        "created": false,
+        "shown": 291.6,
+        "script": 289.6
+      }
+    ],
+    "warmWebView": [
+      {
+        "shown": 416.3,
+        "script": 397.3,
+        "created": false,
+        "opened": 39.2,
+        "initialized": 399.3,
+        "connected": 397.3
+      },
+      {
+        "initialized": 393.1,
+        "opened": 41.5,
+        "shown": 421.1,
+        "connected": 379.1,
+        "created": false,
+        "script": 379.1
+      },
+      {
+        "connected": 392.0,
+        "shown": 414.0,
+        "initialized": 394.0,
+        "created": false,
+        "script": 392.0,
+        "opened": 44.9
+      },
+      {
+        "shown": 414.7,
+        "opened": 44.5,
+        "created": false,
+        "script": 395.7,
+        "initialized": 397.7,
+        "connected": 395.7
+      },
+      {
+        "initialized": 393.7,
+        "opened": 42.0,
+        "connected": 391.7,
+        "script": 391.7,
+        "created": false,
+        "shown": 422.7
+      }
+    ],
+    "warmBoth": [
+      {
+        "shown": 418.2,
+        "created": false,
+        "connected": 378.2,
+        "initialized": 393.2,
+        "script": 378.2,
+        "opened": 44.1
+      },
+      {
+        "opened": 41.2,
+        "created": false,
+        "connected": 377.1,
+        "script": 377.1,
+        "shown": 423.1,
+        "initialized": 391.1
+      },
+      {
+        "shown": 410.8,
+        "script": 386.8,
+        "initialized": 388.8,
+        "connected": 386.8,
+        "opened": 40.2,
+        "created": false
+      },
+      {
+        "script": 375.6,
+        "connected": 375.6,
+        "shown": 417.6,
+        "initialized": 390.6,
+        "opened": 42.3,
+        "created": false
+      },
+      {
+        "opened": 43.1,
+        "shown": 420.9,
+        "connected": 383.9,
+        "created": false,
+        "initialized": 397.9,
+        "script": 383.9
+      }
+    ]
+  },
+  "hidden": {
+    "hidden": {
+      "shown": {
+        "load": [5.9, 5.6, 5.2, 5.2]
+      },
+      "load": [8.2, 0.3, 0.0, 0.3],
+      "worked": [
+        {
+          "beats": 60,
+          "frames": 188,
+          "visibility": "visible"
+        },
+        {
+          "beats": 3,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 3,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 3,
+          "frames": 0,
+          "visibility": "hidden"
+        }
+      ],
+      "loadLater": [10.2, 0.0, 0.3, 0.0]
+    },
+    "told": {
+      "shown": {
+        "load": [5.6, 5.2, 4.9, 4.9]
+      },
+      "load": [10.2, 0.3, 0.0, 0.3],
+      "worked": [
+        {
+          "beats": 60,
+          "frames": 188,
+          "visibility": "visible"
+        },
+        {
+          "beats": 3,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 3,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 3,
+          "frames": 0,
+          "visibility": "hidden"
+        }
+      ],
+      "loadLater": [7.6, 0.0, 0.3, 0.0]
+    },
+    "told and polite": {
+      "shown": {
+        "load": [6.2, 6.2, 5.9, 5.2]
+      },
+      "load": [8.6, 0.0, 0.0, 0.3],
+      "worked": [
+        {
+          "beats": 61,
+          "frames": 188,
+          "visibility": "visible"
+        },
+        {
+          "beats": 0,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 0,
+          "frames": 0,
+          "visibility": "hidden"
+        },
+        {
+          "beats": 0,
+          "frames": 0,
+          "visibility": "hidden"
+        }
+      ],
+      "loadLater": [10.5, 0.0, 0.0, 0.0]
+    }
+  },
+  "pressure": {
+    "before": {
+      "host": 30.3,
+      "pages": [16.4, 15.7, 15.5, 15.5],
+      "spare": [],
+      "GPU": 11.8,
+      "Networking": 18.5
+    },
+    "after": {
+      "host": 29.9,
+      "pages": [15.5, 15.5, 15.4, 15.4],
+      "spare": [],
+      "GPU": 11.4,
+      "Networking": 18.2
+    },
+    "warned": 1,
+    "pagesLeft": [true, true, true, true],
+    "answered": [6, 4, 4.0, 85]
+  },
+  "texts": {
+    "plain 64 KiB": {
+      "up": {
+        "host": {
+          "milliseconds": 8.1,
+          "after": 23.1,
+          "mainBusy": 0.9,
+          "before": 22.6,
+          "highest": 23.1,
+          "mainLongest": 0.2
+        },
+        "value": {
+          "milliseconds": 6,
+          "code": null
+        },
+        "page": [22.0, 22.0]
+      },
+      "down": {
+        "value": {
+          "code": null,
+          "milliseconds": 5,
+          "length": 65472
+        },
+        "host": {
+          "milliseconds": 5.7,
+          "after": 23.5,
+          "mainBusy": 0.7,
+          "before": 23.1,
+          "highest": 23.5,
+          "mainLongest": 0.1
+        },
+        "page": [22.0, 22.0]
+      },
+      "memory": {
+        "host": 23.5,
+        "pages": [17.0],
+        "spare": [],
+        "GPU": 10.9,
+        "Networking": 17.2
+      },
+      "afterwards": 5
+    },
+    "plain 256 KiB": {
+      "up": {
+        "host": {
+          "mainLongest": 0.9,
+          "after": 23.7,
+          "mainBusy": 1.2,
+          "highest": 23.5,
+          "milliseconds": 8.3,
+          "before": 21.9
+        },
+        "value": {
+          "milliseconds": 7,
+          "code": null
+        },
+        "page": [21.9, 21.9]
+      },
+      "down": {
+        "value": {
+          "length": 262080,
+          "milliseconds": 8,
+          "code": null
+        },
+        "host": {
+          "mainLongest": 0.3,
+          "after": 26.5,
+          "mainBusy": 0.9,
+          "highest": 26.3,
+          "milliseconds": 11.4,
+          "before": 24.9
+        },
+        "page": [21.9, 21.9]
+      },
+      "memory": {
+        "host": 25.9,
+        "pages": [17.4],
+        "spare": [],
+        "GPU": 11.0,
+        "Networking": 17.3
+      },
+      "afterwards": 1
+    },
+    "plain 1024 KiB": {
+      "up": {
+        "host": {
+          "mainBusy": 1.8,
+          "mainLongest": 0.4,
+          "milliseconds": 14.1,
+          "after": 28.5,
+          "before": 22.6,
+          "highest": 28.6
+        },
+        "value": {
+          "milliseconds": 12,
+          "code": null
+        },
+        "page": [21.9, 21.9]
+      },
+      "down": {
+        "value": {
+          "length": 1048512,
+          "milliseconds": 21,
+          "code": null
+        },
+        "host": {
+          "mainBusy": 1.4,
+          "mainLongest": 0.3,
+          "milliseconds": 23.9,
+          "after": 33.0,
+          "before": 28.5,
+          "highest": 33.0
+        },
+        "page": [21.9, 24.7]
+      },
+      "memory": {
+        "host": 32.9,
+        "pages": [24.6],
+        "spare": [],
+        "GPU": 10.9,
+        "Networking": 17.1
+      },
+      "afterwards": 2
+    },
+    "plain 4096 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 10,
+          "code": -32602
+        },
+        "host": {
+          "mainLongest": 2.2,
+          "highest": 42.8,
+          "after": 38.8,
+          "milliseconds": 13.0,
+          "before": 22.5,
+          "mainBusy": 3.4
+        },
+        "page": [21.8, 36.7]
+      },
+      "down": {
+        "host": {
+          "mainLongest": 0.8,
+          "highest": 61.0,
+          "after": 59.1,
+          "milliseconds": 63.2,
+          "before": 38.8,
+          "mainBusy": 2.5
+        },
+        "value": {
+          "length": 4194240,
+          "milliseconds": 62,
+          "code": null
+        },
+        "page": [36.7, 40.9]
+      },
+      "memory": {
+        "host": 59.0,
+        "pages": [40.9],
+        "spare": [],
+        "GPU": 10.9,
+        "Networking": 17.2
+      },
+      "afterwards": 1
+    },
+    "plain 16384 KiB": {
+      "up": {
+        "host": {
+          "mainBusy": 6.3,
+          "highest": 87.5,
+          "mainLongest": 4.6,
+          "before": 23.1,
+          "after": 71.4,
+          "milliseconds": 30.7
+        },
+        "value": {
+          "milliseconds": 26,
+          "code": -32602
+        },
+        "page": [21.8, 96.6]
+      },
+      "down": {
+        "value": {
+          "length": 16777152,
+          "milliseconds": 187,
+          "code": null
+        },
+        "host": {
+          "mainBusy": 6.2,
+          "highest": 199.4,
+          "mainLongest": 4.0,
+          "before": 71.4,
+          "after": 167.7,
+          "milliseconds": 187.6
+        },
+        "page": [96.6, 112.5]
+      },
+      "memory": {
+        "host": 167.6,
+        "pages": [112.3],
+        "spare": [],
+        "GPU": 10.8,
+        "Networking": 17.2
+      },
+      "afterwards": 1
+    },
+    "control 64 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 5,
+          "code": null
+        },
+        "host": {
+          "mainLongest": 0.2,
+          "before": 22.4,
+          "after": 22.9,
+          "milliseconds": 6.8,
+          "mainBusy": 1.0,
+          "highest": 22.9
+        },
+        "page": [22.0, 22.0]
+      },
+      "down": {
+        "host": {
+          "mainLongest": 0.1,
+          "before": 22.8,
+          "after": 23.4,
+          "milliseconds": 3.3,
+          "mainBusy": 0.6,
+          "highest": 23.3
+        },
+        "value": {
+          "code": null,
+          "milliseconds": 3,
+          "length": 10858
+        },
+        "page": [22.0, 22.0]
+      },
+      "memory": {
+        "host": 23.2,
+        "pages": [16.7],
+        "spare": [],
+        "GPU": 10.8,
+        "Networking": 17.2
+      },
+      "afterwards": 3
+    },
+    "control 256 KiB": {
+      "up": {
+        "host": {
+          "before": 22.5,
+          "highest": 24.4,
+          "after": 24.8,
+          "mainBusy": 1.3,
+          "milliseconds": 8.9,
+          "mainLongest": 0.3
+        },
+        "value": {
+          "milliseconds": 8,
+          "code": null
+        },
+        "page": [22.0, 22.0]
+      },
+      "down": {
+        "value": {
+          "length": 43626,
+          "milliseconds": 8,
+          "code": null
+        },
+        "host": {
+          "before": 25.0,
+          "highest": 26.0,
+          "after": 26.0,
+          "mainBusy": 0.9,
+          "milliseconds": 9.3,
+          "mainLongest": 0.1
+        },
+        "page": [22.0, 22.0]
+      },
+      "memory": {
+        "host": 25.5,
+        "pages": [18.1],
+        "spare": [],
+        "GPU": 10.8,
+        "Networking": 17.2
+      },
+      "afterwards": 2
+    },
+    "control 1024 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 14.0,
+          "code": null
+        },
+        "host": {
+          "milliseconds": 14.8,
+          "mainLongest": 0.5,
+          "after": 28.7,
+          "highest": 28.6,
+          "mainBusy": 1.8,
+          "before": 22.2
+        },
+        "page": [22.0, 22.0]
+      },
+      "down": {
+        "value": {
+          "length": 174698,
+          "milliseconds": 14,
+          "code": null
+        },
+        "host": {
+          "milliseconds": 14.5,
+          "mainLongest": 0.1,
+          "after": 34.1,
+          "highest": 34.1,
+          "mainBusy": 1.2,
+          "before": 28.4
+        },
+        "page": [22.0, 24.1]
+      },
+      "memory": {
+        "host": 34.1,
+        "pages": [23.6],
+        "spare": [],
+        "GPU": 10.8,
+        "Networking": 17.1
+      },
+      "afterwards": 2
+    },
+    "control 4096 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 19,
+          "code": -32602
+        },
+        "host": {
+          "after": 35.2,
+          "mainLongest": 2.2,
+          "mainBusy": 3.2,
+          "milliseconds": 20.1,
+          "before": 22.4,
+          "highest": 39.2
+        },
+        "page": [21.9, 33.9]
+      },
+      "down": {
+        "value": {
+          "length": 698986,
+          "milliseconds": 35,
+          "code": null
+        },
+        "host": {
+          "after": 58.8,
+          "mainLongest": 1.3,
+          "mainBusy": 2.4,
+          "milliseconds": 35.8,
+          "before": 35.1,
+          "highest": 63.1
+        },
+        "page": [33.9, 46.6]
+      },
+      "memory": {
+        "host": 58.8,
+        "pages": [45.8],
+        "spare": [],
+        "GPU": 10.8,
+        "Networking": 16.9
+      },
+      "afterwards": 2
+    },
+    "control 16384 KiB": {
+      "up": {
+        "value": {
+          "milliseconds": 50,
+          "code": -32602
+        },
+        "host": {
+          "milliseconds": 51.3,
+          "highest": 87.9,
+          "mainLongest": 5.1,
+          "before": 23.1,
+          "mainBusy": 6.5,
+          "after": 71.9
+        },
+        "page": [21.8, 83.3]
+      },
+      "down": {
+        "value": {
+          "code": null,
+          "milliseconds": 97,
+          "length": 2796138
+        },
+        "host": {
+          "milliseconds": 97.7,
+          "highest": 170.5,
+          "mainLongest": 4.2,
+          "before": 71.3,
+          "mainBusy": 6.0,
+          "after": 140.9
+        },
+        "page": [83.3, 102.5]
+      },
+      "memory": {
+        "host": 140.8,
+        "pages": [101.8],
+        "spare": [],
+        "GPU": 10.9,
+        "Networking": 17.3
+      },
+      "afterwards": 1
+    }
+  },
+  "waiting": {
+    "100 of 16": {
+      "before": {
+        "host": 26.8,
+        "pages": [16.4, 17.0],
+        "spare": [],
+        "GPU": 11.4,
+        "Networking": 18.0
+      },
+      "sent": 100,
+      "milliseconds": 52.1,
+      "mainLongest": 0.6,
+      "mainBusy": 8.8,
+      "memory": {
+        "host": 29.1,
+        "pages": [17.8, 16.8],
+        "spare": [],
+        "GPU": 11.4,
+        "Networking": 18.0
+      },
+      "otherAlone": 1,
+      "otherMeanwhile": 1,
+      "own": 1,
+      "afterClosing": {
+        "host": 24.9,
+        "pages": [16.6],
+        "spare": [],
+        "GPU": 11.0,
+        "Networking": 17.3
+      }
+    },
+    "1000 of 16": {
+      "before": {
+        "host": 26.3,
+        "pages": [16.3, 17.1],
+        "spare": [],
+        "GPU": 11.3,
+        "Networking": 17.7
+      },
+      "sent": 1000,
+      "milliseconds": 135.0,
+      "mainLongest": 2.5,
+      "mainBusy": 30.4,
+      "memory": {
+        "host": 34.5,
+        "pages": [20.0, 17.0],
+        "spare": [],
+        "GPU": 11.3,
+        "Networking": 17.7
+      },
+      "otherAlone": 0,
+      "otherMeanwhile": 1.0,
+      "own": 1,
+      "afterClosing": {
+        "host": 26.9,
+        "pages": [17.0],
+        "spare": [],
+        "GPU": 11.0,
+        "Networking": 17.2
+      }
+    },
+    "10000 of 16": {
+      "before": {
+        "host": 26.8,
+        "pages": [16.5, 17.0],
+        "spare": [],
+        "GPU": 11.4,
+        "Networking": 18.0
+      },
+      "sent": 10000,
+      "milliseconds": 676.4,
+      "mainLongest": 0.7,
+      "mainBusy": 123.0,
+      "memory": {
+        "host": 86.0,
+        "pages": [39.6, 16.8],
+        "spare": [],
+        "GPU": 11.3,
+        "Networking": 18.0
+      },
+      "otherAlone": 1.0,
+      "otherMeanwhile": 1,
+      "own": 1,
+      "afterClosing": {
+        "host": 38.7,
+        "pages": [16.5],
+        "spare": [],
+        "GPU": 11.0,
+        "Networking": 17.2
+      }
+    },
+    "100 of 16384": {
+      "before": {
+        "host": 27.1,
+        "pages": [16.3, 17.1],
+        "spare": [],
+        "GPU": 11.3,
+        "Networking": 18.0
+      },
+      "sent": 100,
+      "milliseconds": 84.3,
+      "mainLongest": 1.1,
+      "mainBusy": 16.8,
+      "memory": {
+        "host": 32.8,
+        "pages": [17.6, 16.9],
+        "spare": [],
+        "GPU": 11.3,
+        "Networking": 18.0
+      },
+      "otherAlone": 1,
+      "otherMeanwhile": 1,
+      "own": 1,
+      "afterClosing": {
+        "host": 25.2,
+        "pages": [16.9],
+        "spare": [],
+        "GPU": 11.0,
+        "Networking": 17.2
+      }
+    },
+    "1000 of 16384": {
+      "before": {
+        "host": 25.9,
+        "pages": [16.2, 17.2],
+        "spare": [],
+        "GPU": 11.3,
+        "Networking": 18.0
+      },
+      "sent": 1000,
+      "milliseconds": 184.0,
+      "mainLongest": 2.3,
+      "mainBusy": 43.7,
+      "memory": {
+        "host": 67.8,
+        "pages": [23.0, 16.9],
+        "spare": [],
+        "GPU": 11.3,
+        "Networking": 18.0
+      },
+      "otherAlone": 0,
+      "otherMeanwhile": 2,
+      "own": 1,
+      "afterClosing": {
+        "host": 26.4,
+        "pages": [16.6],
+        "spare": [],
+        "GPU": 11.0,
+        "Networking": 17.3
+      }
+    },
+    "10000 of 16384": {
+      "before": {
+        "host": 26.7,
+        "pages": [16.3, 17.0],
+        "spare": [],
+        "GPU": 11.3,
+        "Networking": 17.9
+      },
+      "sent": 10000,
+      "milliseconds": 920.2,
+      "mainLongest": 1.7,
+      "mainBusy": 182.2,
+      "memory": {
+        "host": 488.0,
+        "pages": [28.6, 16.8],
+        "spare": [],
+        "GPU": 11.2,
+        "Networking": 17.9
+      },
+      "otherAlone": 1,
+      "otherMeanwhile": 1,
+      "own": 1,
+      "afterClosing": {
+        "host": 40.1,
+        "pages": [16.8],
+        "spare": [],
+        "GPU": 10.9,
+        "Networking": 17.2
+      }
+    }
+  },
+  "closing": [
+    {
+      "host": 22.7,
+      "pages": [16.3],
+      "spare": [],
+      "GPU": 10.9,
+      "Networking": 17.1
+    },
+    {
+      "host": 25.3,
+      "pages": [16.1],
+      "spare": [],
+      "GPU": 11.0,
+      "Networking": 17.1
+    },
+    {
+      "host": 25.4,
+      "pages": [16.0],
+      "spare": [],
+      "GPU": 11.0,
+      "Networking": 17.0
+    },
+    {
+      "host": 26.1,
+      "pages": [16.0],
+      "spare": [],
+      "GPU": 11.0,
+      "Networking": 17.0
+    },
+    {
+      "host": 26.4,
+      "pages": [15.8],
+      "spare": [],
+      "GPU": 11.0,
+      "Networking": 16.9
+    },
+    {
+      "host": 27.0,
+      "pages": [15.8],
+      "spare": [],
+      "GPU": 11.1,
+      "Networking": 16.9
+    }
+  ],
+  "members": {
+    "ordinary": {
+      "1000": {
+        "count": 1000,
+        "milliseconds": 3,
+        "code": -32602
+      },
+      "2000": {
+        "count": 2000,
+        "milliseconds": 3.0,
+        "code": -32602
+      },
+      "4000": {
+        "count": 4000,
+        "milliseconds": 4,
+        "code": -32602
+      },
+      "8000": {
+        "count": 8000,
+        "milliseconds": 8,
+        "code": -32602
+      },
+      "16000": {
+        "count": 16000,
+        "milliseconds": 15.0,
+        "code": -32602
+      }
+    },
+    "chosen for iOS 26": {
+      "1000": {
+        "count": 1000,
+        "milliseconds": 7.0,
+        "code": -32602
+      },
+      "2000": {
+        "count": 2000,
+        "milliseconds": 23,
+        "code": -32602
+      },
+      "4000": {
+        "count": 4000,
+        "milliseconds": 81,
+        "code": -32602
+      },
+      "8000": {
+        "count": 8000,
+        "milliseconds": 348.0,
+        "code": -32602
+      },
+      "16000": {
+        "count": 16000,
+        "milliseconds": 1036,
+        "code": -32602
+      }
+    },
+    "chosen for iOS 27": {
+      "1000": {
+        "count": 1000,
+        "milliseconds": 2,
+        "code": -32602
+      },
+      "2000": {
+        "count": 2000,
+        "milliseconds": 23,
+        "code": -32602
+      },
+      "4000": {
+        "count": 4000,
+        "milliseconds": 3,
+        "code": -32602
+      },
+      "8000": {
+        "count": 8000,
+        "milliseconds": 33.0,
+        "code": -32602
+      },
+      "16000": {
+        "count": 16000,
+        "milliseconds": 50,
+        "code": -32602
+      }
+    }
+  }
+}
