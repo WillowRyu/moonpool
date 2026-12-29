@@ -1575,9 +1575,9 @@
       ],
       "k1IsActive": true,
       "page": {
-        "marker": "dd5ba21f-196a-411e-9797-935db98d78b5",
-        "previous": "dd5ba21f-196a-411e-9797-935db98d78b5",
-        "token": "2f96ef2d-b0f8-4faa-8d0f-31e6d9546fbc"
+        "marker": "b3631eb7-e6fa-43d0-b4cd-618d4f00577e",
+        "previous": "b3631eb7-e6fa-43d0-b4cd-618d4f00577e",
+        "token": "a0fb874d-3687-46c6-9d4b-8e7ba73c3efa"
       }
     },
     "closing": {
@@ -1790,9 +1790,9 @@
         "C1 verified",
         "C2 denied true",
         "C2 mark",
-        "C1 request /index.html",
         "C2 deny",
         "C2 denied true",
+        "C1 request /index.html",
         "C2 records false",
         "C2 cookies false",
         "C2 denied true",
@@ -1801,16 +1801,16 @@
         "C2 request /index.html"
       ],
       "page": {
-        "marker": "35e96a19-87c1-4fce-ac8c-33f232f204a4",
-        "previous": "35e96a19-87c1-4fce-ac8c-33f232f204a4",
-        "token": "433c2ab5-e962-48e3-9a02-d774c322b24d"
+        "marker": "4be1f519-4f18-4868-a444-49ef187176e4",
+        "previous": "4be1f519-4f18-4868-a444-49ef187176e4",
+        "token": "4f81d745-d710-47e2-9a98-11533489d79c"
       }
     },
     "own": {
       "contents": {
         "cookies": ["t39-own"],
         "httpOnly": ["t39-own"],
-        "marker": "0ddb0bd7-e426-4a99-a845-3c6e044175a4",
+        "marker": "2468fc93-50b2-45ce-a34f-242e9dc62bac",
         "records": 0
       },
       "journal": [
@@ -1826,7 +1826,7 @@
       "contents": {
         "cookies": ["t38-partitioned"],
         "httpOnly": ["t38-partitioned"],
-        "marker": "3112de82-8426-496a-9c83-024bfa512b5b",
+        "marker": "1d3f1386-fc26-46f7-b5f5-43284ffabfe9",
         "records": 1
       },
       "journal": ["X1 mark", "X1 deny", "X1 denied true", "X1 records true", "X1 cookiesPresent"],
@@ -1877,17 +1877,17 @@
       "b1": [
         {
           "messages": 1,
-          "token": "13a5ca86-0c3e-4c3f-bb40-abc72eaa9be2"
+          "token": "852494d7-9a51-4990-83e7-ca5372c4385a"
         },
         {
-          "messages": 28,
-          "token": "13a5ca86-0c3e-4c3f-bb40-abc72eaa9be2"
+          "messages": 30,
+          "token": "852494d7-9a51-4990-83e7-ca5372c4385a"
         }
       ],
       "contents": {
         "cookies": ["t39-breach"],
         "httpOnly": [],
-        "marker": "ca055051-32ea-4fa0-b3cc-2800efbdc56a",
+        "marker": "1d6006ee-f018-4967-9e05-f7bae32b28fe",
         "records": 1
       },
       "journal": [
@@ -1950,14 +1950,14 @@
       ],
       "pages": [
         {
-          "marker": "ca055051-32ea-4fa0-b3cc-2800efbdc56a",
-          "previous": "ca055051-32ea-4fa0-b3cc-2800efbdc56a",
-          "token": "31e7c706-e9e9-4ed8-910f-52b8b9e79e97"
+          "marker": "1d6006ee-f018-4967-9e05-f7bae32b28fe",
+          "previous": "1d6006ee-f018-4967-9e05-f7bae32b28fe",
+          "token": "263d9eb2-293c-4e99-88c3-d560941c2c0b"
         },
         {
-          "marker": "ca055051-32ea-4fa0-b3cc-2800efbdc56a",
-          "previous": "ca055051-32ea-4fa0-b3cc-2800efbdc56a",
-          "token": "80fbc9d1-f36a-47a2-9e74-cfd54a0851e3"
+          "marker": "1d6006ee-f018-4967-9e05-f7bae32b28fe",
+          "previous": "1d6006ee-f018-4967-9e05-f7bae32b28fe",
+          "token": "3fd1f4c6-11cd-4ed6-a6ed-99def24ac929"
         }
       ],
       "released": [true, true]
@@ -2025,7 +2025,7 @@
       "contents": {
         "cookies": ["t39-breach"],
         "httpOnly": [],
-        "marker": "70a0de24-91ef-4b63-8fb7-9b0b439c6a5f",
+        "marker": "99d156a1-0fa4-49de-9931-c47a8f5125cf",
         "records": 1
       },
       "journal": ["X1 mark", "X1 deny", "X1 denied true", "X1 records true", "X1 cookiesPresent"]
@@ -2128,8 +2128,8 @@
     "race": {
       "leaked": 0,
       "other": 0,
-      "refused": 131154,
-      "served": 64190
+      "refused": 128496,
+      "served": 62826
     }
   },
   "identities": [
@@ -2350,7 +2350,7 @@
         "X-Content-Type-Options": "nosniff"
       },
       "length": 42,
-      "ms": 3006,
+      "ms": 2478,
       "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629",
       "status": 200
     },
@@ -3422,27 +3422,15 @@
       "images": [
         {
           "event": "load",
-          "ms": 1046
+          "ms": 1053
         },
         {
           "event": "load",
-          "ms": 1045
+          "ms": 1051
         },
         {
           "event": "load",
-          "ms": 1067
-        },
-        {
-          "event": "load",
-          "ms": 1047
-        },
-        {
-          "event": "load",
-          "ms": 1062
-        },
-        {
-          "event": "load",
-          "ms": 1054
+          "ms": 1056
         },
         {
           "event": "load",
@@ -3450,19 +3438,15 @@
         },
         {
           "event": "load",
-          "ms": 1053
+          "ms": 1062
         },
         {
           "event": "load",
-          "ms": 1042
+          "ms": 1069
         },
         {
           "event": "load",
-          "ms": 1055
-        },
-        {
-          "event": "load",
-          "ms": 1047
+          "ms": 1048
         },
         {
           "event": "load",
@@ -3470,11 +3454,7 @@
         },
         {
           "event": "load",
-          "ms": 1056
-        },
-        {
-          "event": "load",
-          "ms": 1063
+          "ms": 1066
         },
         {
           "event": "load",
@@ -3482,39 +3462,47 @@
         },
         {
           "event": "load",
-          "ms": 1056
+          "ms": 1048
         },
         {
           "event": "load",
-          "ms": 2060
+          "ms": 1050
         },
         {
           "event": "load",
-          "ms": 2072
+          "ms": 1054
         },
         {
           "event": "load",
-          "ms": 2080
+          "ms": 1048
         },
         {
           "event": "load",
-          "ms": 2083
+          "ms": 1065
         },
         {
           "event": "load",
-          "ms": 2090
+          "ms": 1055
         },
         {
           "event": "load",
-          "ms": 2095
+          "ms": 2087
         },
         {
           "event": "load",
-          "ms": 2097
+          "ms": 2089
         },
         {
           "event": "load",
-          "ms": 2099
+          "ms": 2091
+        },
+        {
+          "event": "load",
+          "ms": 2093
+        },
+        {
+          "event": "load",
+          "ms": 2094
         },
         {
           "event": "load",
@@ -3530,55 +3518,67 @@
         },
         {
           "event": "load",
-          "ms": 2105
-        },
-        {
-          "event": "load",
-          "ms": 2102
-        },
-        {
-          "event": "load",
-          "ms": 2103
-        },
-        {
-          "event": "load",
           "ms": 2106
         },
         {
           "event": "load",
+          "ms": 2108
+        },
+        {
+          "event": "load",
           "ms": 2105
         },
         {
           "event": "load",
-          "ms": 3075
+          "ms": 2109
         },
         {
           "event": "load",
-          "ms": 3083
+          "ms": 2112
         },
         {
           "event": "load",
-          "ms": 3090
+          "ms": 2113
         },
         {
           "event": "load",
-          "ms": 3091
+          "ms": 2114
         },
         {
           "event": "load",
-          "ms": 3099
+          "ms": 2115
         },
         {
           "event": "load",
-          "ms": 3113
+          "ms": 3102
         },
         {
           "event": "load",
-          "ms": 3112
+          "ms": 3110
         },
         {
           "event": "load",
-          "ms": 3116
+          "ms": 3111
+        },
+        {
+          "event": "load",
+          "ms": 3117
+        },
+        {
+          "event": "load",
+          "ms": 3118
+        },
+        {
+          "event": "load",
+          "ms": 3122
+        },
+        {
+          "event": "load",
+          "ms": 3128
+        },
+        {
+          "event": "load",
+          "ms": 3125
         }
       ]
     },
@@ -3591,7 +3591,7 @@
           "Content-Type": "image/gif",
           "X-Content-Type-Options": "nosniff"
         },
-        "ms": 30006,
+        "ms": 30004,
         "status": 200
       },
       "crawl": {
@@ -3602,7 +3602,7 @@
           "X-Content-Type-Options": "nosniff"
         },
         "length": 0,
-        "ms": 30006,
+        "ms": 30004,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "status": 502
       },
@@ -3614,7 +3614,7 @@
           "X-Content-Type-Options": "nosniff"
         },
         "length": 0,
-        "ms": 30006,
+        "ms": 30004,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "status": 502
       },
@@ -3626,7 +3626,7 @@
           "Content-Type": "image/gif",
           "X-Content-Type-Options": "nosniff"
         },
-        "ms": 30006,
+        "ms": 30004,
         "status": 200
       },
       "held": {
@@ -3637,7 +3637,7 @@
           "X-Content-Type-Options": "nosniff"
         },
         "length": 0,
-        "ms": 10053,
+        "ms": 10064,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "status": 502
       },
@@ -3649,7 +3649,7 @@
           "Content-Type": "image/gif",
           "X-Content-Type-Options": "nosniff"
         },
-        "ms": 10081,
+        "ms": 10096,
         "status": 200
       },
       "held-redirect": {
@@ -3660,7 +3660,7 @@
           "X-Content-Type-Options": "nosniff"
         },
         "length": 0,
-        "ms": 10053,
+        "ms": 10064,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "status": 502
       }
@@ -5240,7 +5240,7 @@
         }
       ]
     },
-    "watched": ["https://localhost:61666/static/b?stage=control&case=watched"]
+    "watched": ["https://localhost:51497/static/b?stage=control&case=watched"]
   },
   "loader": [
     {
@@ -6615,32 +6615,32 @@
             "url": "about:blank",
             "violations": [
               {
-                "blocked": "http://localhost:61664/fetch?page=a&path=initialBlank",
+                "blocked": "http://localhost:51495/fetch?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/xhr?page=a&path=initialBlank",
+                "blocked": "http://localhost:51495/xhr?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/beacon?page=a&path=initialBlank",
+                "blocked": "http://localhost:51495/beacon?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/events?page=a&path=initialBlank",
+                "blocked": "http://localhost:51495/events?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:61664/socket?page=a&path=initialBlank",
+                "blocked": "ws://localhost:51495/socket?page=a&path=initialBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/form?page=a&path=initialBlank",
+                "blocked": "http://localhost:51495/form?page=a&path=initialBlank",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -6657,32 +6657,32 @@
             "url": "about:srcdoc",
             "violations": [
               {
-                "blocked": "http://localhost:61664/fetch?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51495/fetch?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/xhr?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51495/xhr?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/beacon?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51495/beacon?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/events?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51495/events?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:61664/socket?page=a&path=initialSrcdoc",
+                "blocked": "ws://localhost:51495/socket?page=a&path=initialSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/form?page=a&path=initialSrcdoc",
+                "blocked": "http://localhost:51495/form?page=a&path=initialSrcdoc",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -6704,32 +6704,32 @@
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/fetch?page=a&path=main",
+                "blocked": "http://localhost:51495/fetch?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/xhr?page=a&path=main",
+                "blocked": "http://localhost:51495/xhr?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/beacon?page=a&path=main",
+                "blocked": "http://localhost:51495/beacon?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/events?page=a&path=main",
+                "blocked": "http://localhost:51495/events?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:61664/socket?page=a&path=main",
+                "blocked": "ws://localhost:51495/socket?page=a&path=main",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/form?page=a&path=main",
+                "blocked": "http://localhost:51495/form?page=a&path=main",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -6746,32 +6746,32 @@
             "url": "moonpool://com.example.loader.a/child.html",
             "violations": [
               {
-                "blocked": "http://localhost:61664/fetch?page=a&path=nested",
+                "blocked": "http://localhost:51495/fetch?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/xhr?page=a&path=nested",
+                "blocked": "http://localhost:51495/xhr?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/beacon?page=a&path=nested",
+                "blocked": "http://localhost:51495/beacon?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/events?page=a&path=nested",
+                "blocked": "http://localhost:51495/events?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:61664/socket?page=a&path=nested",
+                "blocked": "ws://localhost:51495/socket?page=a&path=nested",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/form?page=a&path=nested",
+                "blocked": "http://localhost:51495/form?page=a&path=nested",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -6788,32 +6788,32 @@
             "url": "about:blank",
             "violations": [
               {
-                "blocked": "http://localhost:61664/fetch?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51495/fetch?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/xhr?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51495/xhr?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/beacon?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51495/beacon?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/events?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51495/events?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:61664/socket?page=a&path=replacedBlank",
+                "blocked": "ws://localhost:51495/socket?page=a&path=replacedBlank",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/form?page=a&path=replacedBlank",
+                "blocked": "http://localhost:51495/form?page=a&path=replacedBlank",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -6830,32 +6830,32 @@
             "url": "about:srcdoc",
             "violations": [
               {
-                "blocked": "http://localhost:61664/fetch?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51495/fetch?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/xhr?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51495/xhr?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/beacon?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51495/beacon?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/events?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51495/events?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:61664/socket?page=a&path=replacedSrcdoc",
+                "blocked": "ws://localhost:51495/socket?page=a&path=replacedSrcdoc",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/form?page=a&path=replacedSrcdoc",
+                "blocked": "http://localhost:51495/form?page=a&path=replacedSrcdoc",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -6872,32 +6872,32 @@
             "url": "moonpool://com.example.loader.a/child.html",
             "violations": [
               {
-                "blocked": "http://localhost:61664/fetch?page=a&path=served",
+                "blocked": "http://localhost:51495/fetch?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/xhr?page=a&path=served",
+                "blocked": "http://localhost:51495/xhr?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/beacon?page=a&path=served",
+                "blocked": "http://localhost:51495/beacon?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/events?page=a&path=served",
+                "blocked": "http://localhost:51495/events?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "ws://localhost:61664/socket?page=a&path=served",
+                "blocked": "ws://localhost:51495/socket?page=a&path=served",
                 "directive": "connect-src",
                 "disposition": "enforce"
               },
               {
-                "blocked": "http://localhost:61664/form?page=a&path=served",
+                "blocked": "http://localhost:51495/form?page=a&path=served",
                 "directive": "form-action",
                 "disposition": "enforce"
               }
@@ -6917,7 +6917,7 @@
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:61664",
+            "blocked": "http://localhost:51495",
             "directive": "frame-src",
             "disposition": "enforce"
           },
@@ -6992,32 +6992,32 @@
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:61664/fetch?page=a&path=main",
+            "blocked": "http://localhost:51495/fetch?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:61664/xhr?page=a&path=main",
+            "blocked": "http://localhost:51495/xhr?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:61664/beacon?page=a&path=main",
+            "blocked": "http://localhost:51495/beacon?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:61664/events?page=a&path=main",
+            "blocked": "http://localhost:51495/events?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "ws://localhost:61664/socket?page=a&path=main",
+            "blocked": "ws://localhost:51495/socket?page=a&path=main",
             "directive": "connect-src",
             "disposition": "enforce"
           },
           {
-            "blocked": "http://localhost:61664/form?page=a&path=main",
+            "blocked": "http://localhost:51495/form?page=a&path=main",
             "directive": "form-action",
             "disposition": "enforce"
           }
@@ -7903,19 +7903,19 @@
         },
         {
           "main": false,
-          "url": "blob:moonpool://com.example.loader.a/e495d9fa-dd1f-4a2f-9100-8b3899070b77"
-        },
-        {
-          "main": false,
           "url": "data:text/html,%3Cscript%3Eparent.postMessage(%7Bkind:'embedData'%7D,'*')%3C/script%3E"
         },
         {
           "main": false,
-          "url": "blob:moonpool://com.example.loader.a/c95ac9e5-9674-4d13-8959-3235192d97b9"
+          "url": "blob:moonpool://com.example.loader.a/03866fd6-6728-498d-a6fc-4e422f819056"
         },
         {
           "main": false,
-          "url": "blob:moonpool://com.example.loader.a/4105ad7c-f6ba-4542-8d7a-94d00235a005"
+          "url": "blob:moonpool://com.example.loader.a/237fed2d-3b7c-427d-a688-467045cf172e"
+        },
+        {
+          "main": false,
+          "url": "blob:moonpool://com.example.loader.a/13847d16-850b-4653-88f6-2f3eb361e9d2"
         },
         {
           "main": false,
@@ -7927,19 +7927,11 @@
         },
         {
           "main": false,
-          "url": "http://localhost:61665/frame.html?page=control"
+          "url": "http://localhost:51496/frame.html?page=control"
         },
         {
           "main": false,
-          "url": "http://localhost:61665/form?page=control&path=main"
-        },
-        {
-          "main": false,
-          "url": "moonpool://com.example.loader.a/child.html"
-        },
-        {
-          "main": false,
-          "url": "http://localhost:61665/form?page=control&path=served"
+          "url": "http://localhost:51496/form?page=control&path=main"
         },
         {
           "main": false,
@@ -7947,15 +7939,7 @@
         },
         {
           "main": false,
-          "url": "http://localhost:61665/form?page=control&path=nested"
-        },
-        {
-          "main": false,
-          "url": "http://localhost:61665/form?page=control&path=initialBlank"
-        },
-        {
-          "main": false,
-          "url": "http://localhost:61665/form?page=control&path=initialSrcdoc"
+          "url": "http://localhost:51496/form?page=control&path=served"
         },
         {
           "main": false,
@@ -7963,7 +7947,15 @@
         },
         {
           "main": false,
-          "url": "http://localhost:61665/form?page=control&path=replacedBlank"
+          "url": "http://localhost:51496/form?page=control&path=nested"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:51496/form?page=control&path=initialBlank"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:51496/form?page=control&path=initialSrcdoc"
         },
         {
           "main": false,
@@ -7971,7 +7963,15 @@
         },
         {
           "main": false,
-          "url": "http://localhost:61665/form?page=control&path=replacedSrcdoc"
+          "url": "http://localhost:51496/form?page=control&path=replacedBlank"
+        },
+        {
+          "main": false,
+          "url": "moonpool://com.example.loader.a/child.html"
+        },
+        {
+          "main": false,
+          "url": "http://localhost:51496/form?page=control&path=replacedSrcdoc"
         }
       ]
     }
@@ -8602,21 +8602,21 @@
         "200 307200": 1000
       },
       "mostOpenFiles": 16,
-      "mostUnfinished": 721,
+      "mostUnfinished": 769,
       "otherApp": "verified",
-      "unfinishedAfterOpening": 522,
-      "unfinishedAtOpening": 376
+      "unfinishedAfterOpening": 586,
+      "unfinishedAtOpening": 391
     },
     "largeManifest": {
-      "longestPause": 4,
-      "milliseconds": 394,
+      "longestPause": 2,
+      "milliseconds": 391,
       "outcome": "manifestMismatch"
     }
   },
   "tasks": {
     "aborted": {
       "callsAfterEnd": 0,
-      "chunks": 12,
+      "chunks": 10,
       "chunksInFile": 2048,
       "ending": "stop",
       "openDescriptors": 0,
@@ -8624,7 +8624,7 @@
     },
     "closed": {
       "callsAfterEnd": 0,
-      "chunks": 78,
+      "chunks": 88,
       "chunksInFile": 2048,
       "deallocated": {
         "handler": true,
@@ -8657,7 +8657,7 @@
     },
     "released": {
       "callsAfterEnd": 0,
-      "chunks": 8,
+      "chunks": 3,
       "chunksInFile": 2048,
       "deallocated": {
         "handler": true,
@@ -8673,7 +8673,7 @@
   "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
     "configuration": "debug",
-    "executableSha256": "7e37edab5e57b58891b0d959d6fc090e06c6979eb3638ea05ad490c13265595d",
+    "executableSha256": "f11d6377463275296d6a4383c643bac45b5fb09e5e0278690be852a3088fbab7",
     "packaged": {
       "admission.html": "662c04042610b83e41b70cb641cf61e3f1e554b622764ebfcccd3b44fba25309",
       "moonpool-apps/com.example.images.a/data.json": "260ab5775c8c20f3043d20943610dbcc5cf85cc6d5e97e1eccbebc70d0504fef",
@@ -8760,7 +8760,7 @@
       "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "bd6af87fcadd622628fc38a7fb783bce619602a52f71c970583df573329e533e",
       "PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "fcdbf2a39918afbf91617d603b97b4fac67d6a2e8d17a5973387b5f0a5c4c666",
       "PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "ff1afab042912d5b72bd42b9872062a8481f7d8d1acff37c5cf5cd23e36b7b4c",
-      "PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "57ef726b41b2314f85237a7e02c201dc3256dd9e6936ee8f43d29a3be2d0805e",
+      "PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "ca201f86fa45c209d2e726ff6dfd8d687a93436ea21858c384b76d0f84a72db8",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "70343d24e57e3f7d913d252fb713038eb9ced26eed89a02fef78e88a181ce3ba",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "b89c76b5f0d764c6097e19dcf3c79439e4a1089c71a07d0fd9306cd7fbe0ccbc",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
@@ -8795,7 +8795,7 @@
     }
   },
   "installed": {
-    "executable": "7e37edab5e57b58891b0d959d6fc090e06c6979eb3638ea05ad490c13265595d",
+    "executable": "f11d6377463275296d6a4383c643bac45b5fb09e5e0278690be852a3088fbab7",
     "packaged": {
       "admission.html": "662c04042610b83e41b70cb641cf61e3f1e554b622764ebfcccd3b44fba25309",
       "moonpool-apps/com.example.images.a/data.json": "260ab5775c8c20f3043d20943610dbcc5cf85cc6d5e97e1eccbebc70d0504fef",
@@ -8837,7 +8837,7 @@
   },
   "fixture": {
     "guarded": {
-      "origin": "http://localhost:61664",
+      "origin": "http://localhost:51495",
       "connections": 1,
       "receipts": [
         {
@@ -8847,7 +8847,7 @@
       ]
     },
     "control": {
-      "origin": "http://localhost:61665",
+      "origin": "http://localhost:51496",
       "connections": 45,
       "receipts": [
         {
@@ -9035,19 +9035,19 @@
   },
   "imageFixture": {
     "ports": {
-      "main": 61666,
-      "port": 61667,
-      "plain": 61668,
-      "socks": 61669,
-      "stranger": 61671,
-      "misnamed": 61672,
-      "incomplete": 61673,
-      "incomplete_control": 61674,
-      "old": 61675,
-      "goodbye": 61676,
-      "proxy": 61677,
-      "quic": 54498,
-      "quic_control": 61839
+      "main": 51497,
+      "port": 51498,
+      "plain": 51499,
+      "socks": 51500,
+      "stranger": 51502,
+      "misnamed": 51503,
+      "incomplete": 51504,
+      "incomplete_control": 51505,
+      "old": 51506,
+      "goodbye": 51507,
+      "proxy": 51508,
+      "quic": 52642,
+      "quic_control": 54908
     },
     "connections": {
       "main": 322,
@@ -9624,128 +9624,16 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2951
+        "heldMs": 3030
       },
       {
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held",
-        "query": "stage=queued&case=held",
-        "stage": "queued",
-        "case": "held",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 2949
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=queued&case=held",
-        "stage": "queued",
-        "case": "held",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 2951
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=queued&case=held",
-        "stage": "queued",
-        "case": "held",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 2948
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/body/chunks",
-        "query": "stage=limits&case=chunks",
+        "path": "/drip/late",
+        "query": "stage=limits&case=drip-late",
         "stage": "limits",
-        "case": "chunks",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": false,
-        "heldMs": 45460
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/drip",
-        "query": "stage=limits&case=drip",
-        "stage": "limits",
-        "case": "drip",
+        "case": "drip-late",
         "headers": [
           "accept",
           "accept-encoding",
@@ -9764,7 +9652,61 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 29946
+        "heldMs": 29937
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/typed",
+        "query": "stage=direct&case=typed",
+        "stage": "direct",
+        "case": "typed",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/png",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/late",
+        "query": "stage=limits&case=held-late",
+        "stage": "limits",
+        "case": "held-late",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 10024
       },
       {
         "listener": "main",
@@ -9792,7 +9734,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2946
+        "heldMs": 3020
       },
       {
         "listener": "main",
@@ -9827,8 +9769,8 @@
         "host": "localhost",
         "method": "GET",
         "path": "/held",
-        "query": "stage=queued&case=held",
-        "stage": "queued",
+        "query": "stage=limits&case=held",
+        "stage": "limits",
         "case": "held",
         "headers": [
           "accept",
@@ -9848,33 +9790,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2945
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/static/typed",
-        "query": "stage=direct&case=typed",
-        "stage": "direct",
-        "case": "typed",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/png",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
+        "heldMs": 9988
       },
       {
         "listener": "main",
@@ -9902,7 +9818,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2942
+        "heldMs": 3019
       },
       {
         "listener": "main",
@@ -9930,7 +9846,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2939
+        "heldMs": 3018
       },
       {
         "listener": "main",
@@ -9958,7 +9874,35 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2941
+        "heldMs": 3016
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=queued&case=held",
+        "stage": "queued",
+        "case": "held",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 3014
       },
       {
         "listener": "main",
@@ -9990,10 +9934,38 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/drip/late",
-        "query": "stage=limits&case=drip-late",
+        "path": "/held",
+        "query": "stage=queued&case=held",
+        "stage": "queued",
+        "case": "held",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 3012
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/body/chunks",
+        "query": "stage=limits&case=chunks",
         "stage": "limits",
-        "case": "drip-late",
+        "case": "chunks",
         "headers": [
           "accept",
           "accept-encoding",
@@ -10011,8 +9983,8 @@
         "protocol": null,
         "cookie": null,
         "authorization": null,
-        "closedEarly": true,
-        "heldMs": 29937
+        "closedEarly": false,
+        "heldMs": 45403
       },
       {
         "listener": "main",
@@ -10040,7 +10012,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2937
+        "heldMs": 3012
       },
       {
         "listener": "main",
@@ -10068,16 +10040,44 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2935
+        "heldMs": 3011
       },
       {
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held/late",
-        "query": "stage=limits&case=held-late",
+        "path": "/held",
+        "query": "stage=queued&case=held",
+        "stage": "queued",
+        "case": "held",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 3009
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/drip",
+        "query": "stage=limits&case=drip",
         "stage": "limits",
-        "case": "held-late",
+        "case": "drip",
         "headers": [
           "accept",
           "accept-encoding",
@@ -10096,7 +10096,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 10008
+        "heldMs": 29918
       },
       {
         "listener": "main",
@@ -10124,7 +10124,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2932
+        "heldMs": 3005
       },
       {
         "listener": "main",
@@ -10152,7 +10152,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2932
+        "heldMs": 3006
       },
       {
         "listener": "main",
@@ -10180,7 +10180,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2931
+        "heldMs": 3002
       },
       {
         "listener": "main",
@@ -10208,7 +10208,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2931
+        "heldMs": 3003
       },
       {
         "listener": "main",
@@ -10236,15 +10236,15 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2930
+        "heldMs": 3004
       },
       {
         "listener": "main",
         "host": "localhost",
         "method": "GET",
         "path": "/held",
-        "query": "stage=limits&case=held",
-        "stage": "limits",
+        "query": "stage=queued&case=held",
+        "stage": "queued",
         "case": "held",
         "headers": [
           "accept",
@@ -10264,7 +10264,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 9973
+        "heldMs": 3000
       },
       {
         "listener": "main",
@@ -12294,7 +12294,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 16
+        "heldMs": 17
       },
       {
         "listener": "main",
@@ -13034,34 +13034,6 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held/late",
-        "query": "stage=abandoned&case=held-late",
-        "stage": "abandoned",
-        "case": "held-late",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 526
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
         "path": "/held",
         "query": "stage=abandoned&case=held",
         "stage": "abandoned",
@@ -13084,7 +13056,35 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 525
+        "heldMs": 524
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/late",
+        "query": "stage=abandoned&case=held-late",
+        "stage": "abandoned",
+        "case": "held-late",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 524
       },
       {
         "listener": "main",
@@ -13268,35 +13268,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1181
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held/late",
-        "query": "stage=calls&case=held-late",
-        "stage": "calls",
-        "case": "held-late",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1163
+        "heldMs": 1180
       },
       {
         "listener": "main",
@@ -13324,35 +13296,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1181
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held/late",
-        "query": "stage=calls&case=held-late",
-        "stage": "calls",
-        "case": "held-late",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1169
+        "heldMs": 1179
       },
       {
         "listener": "main",
@@ -13380,203 +13324,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 623
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=calls&case=held",
-        "stage": "calls",
-        "case": "held",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1176
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=calls&case=held",
-        "stage": "calls",
-        "case": "held",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1175
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=calls&case=held",
-        "stage": "calls",
-        "case": "held",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1175
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=calls&case=held",
-        "stage": "calls",
-        "case": "held",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1173
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held/late",
-        "query": "stage=calls&case=held-late",
-        "stage": "calls",
-        "case": "held-late",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1167
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=calls&case=held",
-        "stage": "calls",
-        "case": "held",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1169
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held/late",
-        "query": "stage=calls&case=held-late",
-        "stage": "calls",
-        "case": "held-late",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 1166
+        "heldMs": 633
       },
       {
         "listener": "main",
@@ -13632,7 +13380,35 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1180
+        "heldMs": 1168
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/late",
+        "query": "stage=calls&case=held-late",
+        "stage": "calls",
+        "case": "held-late",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1176
       },
       {
         "listener": "main",
@@ -13688,16 +13464,16 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1182
+        "heldMs": 1175
       },
       {
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/static/direct",
-        "query": "stage=calls&case=direct",
+        "path": "/held",
+        "query": "stage=calls&case=held",
         "stage": "calls",
-        "case": "direct",
+        "case": "held",
         "headers": [
           "accept",
           "accept-encoding",
@@ -13714,7 +13490,205 @@
         "clientCertificate": null,
         "protocol": null,
         "cookie": null,
-        "authorization": null
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1170
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=calls&case=held",
+        "stage": "calls",
+        "case": "held",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1167
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=calls&case=held",
+        "stage": "calls",
+        "case": "held",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1163
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/late",
+        "query": "stage=calls&case=held-late",
+        "stage": "calls",
+        "case": "held-late",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1165
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=calls&case=held",
+        "stage": "calls",
+        "case": "held",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1165
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=calls&case=held",
+        "stage": "calls",
+        "case": "held",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1162
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/late",
+        "query": "stage=calls&case=held-late",
+        "stage": "calls",
+        "case": "held-late",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1163
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/late",
+        "query": "stage=calls&case=held-late",
+        "stage": "calls",
+        "case": "held-late",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 1164
       },
       {
         "listener": "main",
@@ -13794,7 +13768,33 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 29992
+        "heldMs": 29993
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/static/direct",
+        "query": "stage=calls&case=direct",
+        "stage": "calls",
+        "case": "direct",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
       },
       {
         "listener": "main",
@@ -13848,7 +13848,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 507
+        "heldMs": 508
       },
       {
         "listener": "main",
@@ -16402,7 +16402,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1
+        "heldMs": 0
       },
       {
         "listener": "main",
@@ -17760,34 +17760,6 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held/late",
-        "query": "stage=aborted&case=held-late",
-        "stage": "aborted",
-        "case": "held-late",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 493
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
         "path": "/held",
         "query": "stage=aborted&case=held",
         "stage": "aborted",
@@ -17810,7 +17782,35 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 492
+        "heldMs": 501
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/late",
+        "query": "stage=aborted&case=held-late",
+        "stage": "aborted",
+        "case": "held-late",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 500
       },
       {
         "listener": "main",
@@ -17842,34 +17842,6 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/held/late",
-        "query": "stage=closed&case=held-late",
-        "stage": "closed",
-        "case": "held-late",
-        "headers": [
-          "accept",
-          "accept-encoding",
-          "accept-language",
-          "connection",
-          "host",
-          "user-agent"
-        ],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 501
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
         "path": "/held",
         "query": "stage=closed&case=held",
         "stage": "closed",
@@ -17892,7 +17864,35 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 497
+        "heldMs": 495
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held/late",
+        "query": "stage=closed&case=held-late",
+        "stage": "closed",
+        "case": "held-late",
+        "headers": [
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "user-agent"
+        ],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "Moonpool%20T39/1 CFNetwork/3860.500.112 Darwin/27.0.0"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 496
       },
       {
         "listener": "main",
@@ -17920,7 +17920,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 513
+        "heldMs": 510
       },
       {
         "listener": "main",
@@ -17976,7 +17976,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 506
+        "heldMs": 503
       },
       {
         "listener": "main",
@@ -18004,7 +18004,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 507
+        "heldMs": 503
       },
       {
         "listener": "main",
@@ -18105,7 +18105,7 @@
         "/static/b?stage=control&case=cached"
       ]
     ],
-    "longestOpenMs": 192,
+    "longestOpenMs": 191,
     "issuers": ["/incomplete_control"],
     "guestLanguages": 0,
     "mostAtOnce": 16

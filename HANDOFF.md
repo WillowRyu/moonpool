@@ -273,6 +273,9 @@ Defects, all fixed:
 
 Two collections on iOS 26.4.1 pass 636 checks, and all other iOS tasks were collected again. The Android library did not change.
 
+Later the same day the library got the refusal of the camera, the microphone and motion (ADR 0059, touches §9). All iOS tasks that depend on it were collected once more, with
+the same number of checks.
+
 Lesson for the checks: "the page has no handler" was true and proved nothing. The test has to look for a way in, with a control that finds one.
 
 Open for the maintainer:

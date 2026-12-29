@@ -3,7 +3,7 @@
     "bystanders": {
       "otherApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1043",
+        "away": "http://127.0.0.1:53364/away/1043",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -17,7 +17,7 @@
           "origin": "moonpool://com.example.bridge.b",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "F3442721-D54F-4E60-97B6-BE95E10994A8"]],
+          "starts": [["1", "E00A1B83-17A6-4E0F-837B-B4BF83D4793C"]],
           "url": "moonpool://com.example.bridge.b/index.html"
         },
         "ping": {
@@ -51,7 +51,7 @@
       },
       "sameApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1042",
+        "away": "http://127.0.0.1:53364/away/1042",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -65,7 +65,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "3D3E6289-C8DC-4D20-9431-D1B0E78F1686"]],
+          "starts": [["1", "4DD64796-BCA2-4AD4-B678-E9234C68E79F"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -101,7 +101,7 @@
     "ways": {
       "about:blank": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1059",
+        "away": "http://127.0.0.1:53364/away/1059",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -120,7 +120,7 @@
       },
       "about:srcdoc": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1060",
+        "away": "http://127.0.0.1:53364/away/1060",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -139,7 +139,7 @@
       },
       "app store": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1062",
+        "away": "http://127.0.0.1:53364/away/1062",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -158,7 +158,7 @@
       },
       "backslash": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1053",
+        "away": "http://127.0.0.1:53364/away/1053",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -177,7 +177,7 @@
       },
       "blob": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1057",
+        "away": "http://127.0.0.1:53364/away/1057",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -196,7 +196,7 @@
       },
       "blob with an address of the app": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1058",
+        "away": "http://127.0.0.1:53364/away/1058",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -215,7 +215,7 @@
       },
       "data": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1061",
+        "away": "http://127.0.0.1:53364/away/1061",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -234,7 +234,7 @@
       },
       "escaped host": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1050",
+        "away": "http://127.0.0.1:53364/away/1050",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -253,7 +253,7 @@
       },
       "http": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1046",
+        "away": "http://127.0.0.1:53364/away/1046",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -272,7 +272,7 @@
       },
       "internal page": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1067",
+        "away": "http://127.0.0.1:53364/away/1067",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -291,7 +291,7 @@
       },
       "mailto": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1064",
+        "away": "http://127.0.0.1:53364/away/1064",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -310,7 +310,7 @@
       },
       "no host": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1054",
+        "away": "http://127.0.0.1:53364/away/1054",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -329,7 +329,7 @@
       },
       "no slashes": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1055",
+        "away": "http://127.0.0.1:53364/away/1055",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -348,7 +348,7 @@
       },
       "other app": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1047",
+        "away": "http://127.0.0.1:53364/away/1047",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -367,7 +367,7 @@
       },
       "port": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1044",
+        "away": "http://127.0.0.1:53364/away/1045",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -386,7 +386,7 @@
       },
       "port of https": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1045",
+        "away": "http://127.0.0.1:53364/away/1044",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -405,7 +405,7 @@
       },
       "settings": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1063",
+        "away": "http://127.0.0.1:53364/away/1063",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -424,7 +424,7 @@
       },
       "subdomain": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1056",
+        "away": "http://127.0.0.1:53364/away/1056",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -443,7 +443,7 @@
       },
       "tel": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1065",
+        "away": "http://127.0.0.1:53364/away/1065",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -462,7 +462,7 @@
       },
       "trailing dot": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1048",
+        "away": "http://127.0.0.1:53364/away/1048",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -481,7 +481,7 @@
       },
       "upper case": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1049",
+        "away": "http://127.0.0.1:53364/away/1049",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -500,7 +500,7 @@
       },
       "user": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1051",
+        "away": "http://127.0.0.1:53364/away/1051",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -519,7 +519,7 @@
       },
       "user that looks like the app": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1052",
+        "away": "http://127.0.0.1:53364/away/1052",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -538,7 +538,7 @@
       },
       "view-source": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1068",
+        "away": "http://127.0.0.1:53364/away/1068",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -557,7 +557,7 @@
       },
       "wss": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1066",
+        "away": "http://127.0.0.1:53364/away/1066",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -577,7 +577,7 @@
     }
   },
   "afterwards": {
-    "calls": [21, 21],
+    "calls": [23, 23],
     "context": null,
     "counts": [
       {
@@ -595,7 +595,7 @@
     ],
     "ended": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1142",
+      "away": "http://127.0.0.1:53364/away/1142",
       "elsewhere": [],
       "runtime": "RETIRED",
       "shown": 0,
@@ -605,7 +605,7 @@
           "refusal": "navigationForbidden",
           "runtime": "RETIRED",
           "same": true,
-          "seen": 21,
+          "seen": 23,
           "shown": 0
         }
       ],
@@ -614,14 +614,14 @@
     "held": {
       "state": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1144",
+        "away": "http://127.0.0.1:53364/away/1144",
         "elsewhere": [],
         "runtime": "RETIRED",
         "shown": 0,
         "told": [],
         "webView": true
       },
-      "url": "moonpool://com.example.bridge.a/index.html"
+      "url": "about:blank"
     },
     "next": {
       "kept": {
@@ -636,7 +636,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "73E5B90D-86B5-452D-AA3B-FD44B392D417"]],
+        "starts": [["1", "6279081F-B91B-46CA-A13A-B12F6ABDCED0"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "session": {
@@ -660,7 +660,7 @@
       },
       "state": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1143",
+        "away": "http://127.0.0.1:53364/away/1143",
         "elsewhere": [],
         "runtime": "CONFIGURED",
         "shown": 1,
@@ -672,7 +672,7 @@
   "byHost": {
     "data": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1158",
+      "away": "http://127.0.0.1:53364/away/1157",
       "elsewhere": [],
       "runtime": "RETIRED",
       "shown": 0,
@@ -690,7 +690,7 @@
     },
     "loaded": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1156",
+      "away": "http://127.0.0.1:53364/away/1156",
       "elsewhere": [],
       "runtime": "RETIRED",
       "shown": 0,
@@ -708,7 +708,7 @@
     },
     "passed": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1159",
+      "away": "http://127.0.0.1:53364/away/1159",
       "elsewhere": [],
       "runtime": "RETIRED",
       "shown": 0,
@@ -726,7 +726,7 @@
     },
     "text": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1157",
+      "away": "http://127.0.0.1:53364/away/1158",
       "elsewhere": [],
       "runtime": "RETIRED",
       "shown": 0,
@@ -752,7 +752,7 @@
     "busy": {
       "alive": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1166",
+        "away": "http://127.0.0.1:53364/away/1166",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 6,
@@ -766,7 +766,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "D7BD66FC-BCC3-40EE-A16E-1158B1B23B4C"]],
+          "starts": [["1", "CB4B569F-873D-4E02-90AF-5EDF0D5EECFB"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -818,19 +818,19 @@
       "sentAtRequest": 2,
       "state": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1166",
+        "away": "http://127.0.0.1:53364/away/1166",
         "elsewhere": [],
         "runtime": "CONFIGURED",
         "shown": 1,
         "told": [],
         "webView": true
       },
-      "waited": [1.001272216796875, 1.004530029296875]
+      "waited": [1.005166015625, 1.004426025390625]
     },
     "busy twice": {
       "alive": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1167",
+        "away": "http://127.0.0.1:53364/away/1167",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 8,
@@ -844,7 +844,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "F655C20E-1062-41CD-B1EF-8A710E49A17D"]],
+          "starts": [["1", "8D456712-1671-4989-ABB2-B0933392A708"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -895,7 +895,7 @@
       ],
       "state": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1167",
+        "away": "http://127.0.0.1:53364/away/1167",
         "elsewhere": [],
         "runtime": "CONFIGURED",
         "shown": 1,
@@ -908,14 +908,14 @@
         "value": "{\"value\":{}}"
       },
       "closing": {
-        "asked": 3,
-        "late": 2,
+        "asked": 1,
+        "late": 0,
         "stale": 0
       },
       "others": {
         "otherApp": {
           "active": true,
-          "away": "http://127.0.0.1:65331/away/1163",
+          "away": "http://127.0.0.1:53364/away/1163",
           "channel": {
             "ADMITTED": 1,
             "ASKED": 3,
@@ -929,7 +929,7 @@
             "origin": "moonpool://com.example.bridge.b",
             "persisted": false,
             "refused": [],
-            "starts": [["1", "B7A4BAC0-773F-49C4-A8A7-A4AC809F8EF8"]],
+            "starts": [["1", "0C502C12-BECF-40F5-8A58-2FFED40704F4"]],
             "url": "moonpool://com.example.bridge.b/index.html"
           },
           "ping": {
@@ -963,7 +963,7 @@
         },
         "sameApp": {
           "active": true,
-          "away": "http://127.0.0.1:65331/away/1162",
+          "away": "http://127.0.0.1:53364/away/1162",
           "channel": {
             "ADMITTED": 1,
             "ASKED": 3,
@@ -977,7 +977,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["1", "90581CBC-2772-4BCB-9A09-ABBB1CB5A278"]],
+            "starts": [["1", "EC89FF26-0A93-4345-B83B-0295B70CB0D3"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "ping": {
@@ -1019,7 +1019,7 @@
       ],
       "state": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1164",
+        "away": "http://127.0.0.1:53364/away/1164",
         "elsewhere": [],
         "runtime": "RETIRED",
         "shown": 0,
@@ -1030,7 +1030,7 @@
     "kept": {
       "alive": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1160",
+        "away": "http://127.0.0.1:53364/away/1160",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 16,
@@ -1044,7 +1044,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "4A41017A-335B-499C-BE7B-431B5A1C8BB8"]],
+          "starts": [["1", "F833EC84-D45F-4A8B-8645-6ABB86FABFC6"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -1181,7 +1181,7 @@
       },
       "state": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1160",
+        "away": "http://127.0.0.1:53364/away/1160",
         "elsewhere": [],
         "runtime": "CONFIGURED",
         "shown": 1,
@@ -1192,7 +1192,7 @@
     "late": {
       "alive": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1169",
+        "away": "http://127.0.0.1:53364/away/1169",
         "channel": {
           "ADMITTED": 2,
           "ASKED": 7,
@@ -1206,7 +1206,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "6E1F9C06-B3B2-4535-A73D-F1B84A072A8F"]],
+          "starts": [["2", "B1678C44-8F7E-4865-9139-91BD0BEB2CF7"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -1253,7 +1253,7 @@
       ],
       "state": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1169",
+        "away": "http://127.0.0.1:53364/away/1169",
         "elsewhere": [],
         "runtime": "RETIRED",
         "shown": 0,
@@ -1269,7 +1269,7 @@
       },
       "replacement": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1169",
+        "away": "http://127.0.0.1:53364/away/1169",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -1283,7 +1283,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "9ACDDD73-C3F7-4430-9155-CE6326C30CC3"]],
+          "starts": [["1", "299F281B-6305-4594-8401-E2E160D8B2EA"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -1324,7 +1324,7 @@
       ],
       "state": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1168",
+        "away": "http://127.0.0.1:53364/away/1168",
         "elsewhere": [],
         "runtime": "RETIRED",
         "shown": 0,
@@ -1335,7 +1335,7 @@
     "without": {
       "alive": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1161",
+        "away": "http://127.0.0.1:53364/away/1161",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 6,
@@ -1349,7 +1349,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "2DAD3832-BFF1-4D48-B793-59099B7F36ED"]],
+          "starts": [["1", "B43EF402-67EC-486D-B71B-FC0BF717DBF4"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -1403,7 +1403,7 @@
     "bystanders": {
       "otherApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1070",
+        "away": "http://127.0.0.1:53364/away/1070",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -1417,7 +1417,7 @@
           "origin": "moonpool://com.example.bridge.b",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "8622FD63-61B1-4E46-B836-5923680FFB78"]],
+          "starts": [["1", "FAD74B5D-E09C-480F-A6C4-8A6CC34EDB6E"]],
           "url": "moonpool://com.example.bridge.b/index.html"
         },
         "ping": {
@@ -1451,7 +1451,7 @@
       },
       "sameApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1069",
+        "away": "http://127.0.0.1:53364/away/1069",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -1465,7 +1465,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "F90EE473-63B0-4969-884B-8D6F4554EA75"]],
+          "starts": [["1", "7CF170DE-BDFE-42C4-AF69-E38F2A342B63"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -1501,7 +1501,7 @@
     "ways": {
       "app store frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1077",
+        "away": "http://127.0.0.1:53364/away/1077",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1520,7 +1520,7 @@
       },
       "blob frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1076",
+        "away": "http://127.0.0.1:53364/away/1076",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1539,7 +1539,7 @@
       },
       "blob object": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1090",
+        "away": "http://127.0.0.1:53364/away/1090",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1558,7 +1558,7 @@
       },
       "data frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1075",
+        "away": "http://127.0.0.1:53364/away/1075",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1577,7 +1577,7 @@
       },
       "data object": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1091",
+        "away": "http://127.0.0.1:53364/away/1091",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1596,7 +1596,7 @@
       },
       "embed": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1089",
+        "away": "http://127.0.0.1:53364/away/1089",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1615,7 +1615,7 @@
       },
       "form in a frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1082",
+        "away": "http://127.0.0.1:53364/away/1082",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1634,7 +1634,7 @@
       },
       "form of a frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1083",
+        "away": "http://127.0.0.1:53364/away/1083",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1653,7 +1653,7 @@
       },
       "frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1071",
+        "away": "http://127.0.0.1:53364/away/1074",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1672,7 +1672,7 @@
       },
       "frame in a frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1084",
+        "away": "http://127.0.0.1:53364/away/1084",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1691,7 +1691,7 @@
       },
       "frame in a frame without scripts": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1085",
+        "away": "http://127.0.0.1:53364/away/1085",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1710,7 +1710,7 @@
       },
       "frame of a page that hides it": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1087",
+        "away": "http://127.0.0.1:53364/away/1087",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1729,7 +1729,7 @@
       },
       "frame of a page with a long address": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1086",
+        "away": "http://127.0.0.1:53364/away/1086",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1748,7 +1748,7 @@
       },
       "frame of another app": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1072",
+        "away": "http://127.0.0.1:53364/away/1073",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1767,7 +1767,7 @@
       },
       "frame sent away": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1080",
+        "away": "http://127.0.0.1:53364/away/1080",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1786,7 +1786,7 @@
       },
       "frame that is gone": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1081",
+        "away": "http://127.0.0.1:53364/away/1081",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1805,7 +1805,7 @@
       },
       "frame that leaves": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1079",
+        "away": "http://127.0.0.1:53364/away/1079",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1824,7 +1824,7 @@
       },
       "frame with a trailing dot": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1074",
+        "away": "http://127.0.0.1:53364/away/1072",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1843,7 +1843,7 @@
       },
       "frame with http": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1073",
+        "away": "http://127.0.0.1:53364/away/1071",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1862,7 +1862,7 @@
       },
       "object": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1088",
+        "away": "http://127.0.0.1:53364/away/1088",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1881,7 +1881,7 @@
       },
       "tel frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1078",
+        "away": "http://127.0.0.1:53364/away/1078",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -1904,7 +1904,7 @@
     "bystanders": {
       "otherApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1018",
+        "away": "http://127.0.0.1:53364/away/1018",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -1918,7 +1918,7 @@
           "origin": "moonpool://com.example.bridge.b",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "F1CD9779-81E4-4497-B2F2-027B096BD370"]],
+          "starts": [["1", "AA3AB29A-5BE0-49F6-9989-7F53BBA3F97F"]],
           "url": "moonpool://com.example.bridge.b/index.html"
         },
         "ping": {
@@ -1952,7 +1952,7 @@
       },
       "sameApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1017",
+        "away": "http://127.0.0.1:53364/away/1017",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -1966,7 +1966,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "42642F5F-F2E8-469D-9696-BB93862AF317"]],
+          "starts": [["1", "37831239-DFA6-4B3A-9232-CD8C7C923DFF"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -2002,7 +2002,7 @@
     "ways": {
       "after another address": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1027",
+        "away": "http://127.0.0.1:53364/away/1027",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2021,7 +2021,7 @@
       },
       "blank form": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1041",
+        "away": "http://127.0.0.1:53364/away/1041",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2040,7 +2040,7 @@
       },
       "blank link": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1034",
+        "away": "http://127.0.0.1:53364/away/1034",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2059,7 +2059,7 @@
       },
       "download link": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1035",
+        "away": "http://127.0.0.1:53364/away/1035",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2078,7 +2078,7 @@
       },
       "empty window.open": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1039",
+        "away": "http://127.0.0.1:53364/away/1039",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2097,7 +2097,7 @@
       },
       "form": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1030",
+        "away": "http://127.0.0.1:53364/away/1030",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2116,7 +2116,7 @@
       },
       "form of another app": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1032",
+        "away": "http://127.0.0.1:53364/away/1032",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2135,7 +2135,7 @@
       },
       "form with POST": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1031",
+        "away": "http://127.0.0.1:53364/away/1031",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2154,7 +2154,7 @@
       },
       "from a frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1028",
+        "away": "http://127.0.0.1:53364/away/1028",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2173,7 +2173,7 @@
       },
       "from a sandboxed frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1029",
+        "away": "http://127.0.0.1:53364/away/1029",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2192,7 +2192,7 @@
       },
       "href": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1020",
+        "away": "http://127.0.0.1:53364/away/1019",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2211,7 +2211,7 @@
       },
       "link": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1022",
+        "away": "http://127.0.0.1:53364/away/1022",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2230,7 +2230,7 @@
       },
       "link in a picture": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1023",
+        "away": "http://127.0.0.1:53364/away/1023",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2249,7 +2249,7 @@
       },
       "link with a tap": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1033",
+        "away": "http://127.0.0.1:53364/away/1033",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2268,7 +2268,7 @@
       },
       "named window.open": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1038",
+        "away": "http://127.0.0.1:53364/away/1038",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2287,7 +2287,7 @@
       },
       "navigate": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1021",
+        "away": "http://127.0.0.1:53364/away/1021",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2306,7 +2306,7 @@
       },
       "own download without a file": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1036",
+        "away": "http://127.0.0.1:53364/away/1036",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2325,7 +2325,7 @@
       },
       "refresh": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1024",
+        "away": "http://127.0.0.1:53364/away/1024",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2344,7 +2344,7 @@
       },
       "replace": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1019",
+        "away": "http://127.0.0.1:53364/away/1020",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2363,7 +2363,7 @@
       },
       "twice": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1025",
+        "away": "http://127.0.0.1:53364/away/1025",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2382,7 +2382,7 @@
       },
       "while another page loads": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1026",
+        "away": "http://127.0.0.1:53364/away/1026",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2401,7 +2401,7 @@
       },
       "window.open": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1037",
+        "away": "http://127.0.0.1:53364/away/1037",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2420,7 +2420,7 @@
       },
       "window.open with a blob": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1040",
+        "away": "http://127.0.0.1:53364/away/1040",
         "bystanders": true,
         "elsewhere": [],
         "runtime": "RETIRED",
@@ -2442,13 +2442,13 @@
   "links": {
     "after a request": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1116",
+      "away": "http://127.0.0.1:53364/away/1116",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1116"
+          "url": "http://127.0.0.1:53364/away/1116"
         }
       ],
       "channel": {
@@ -2464,7 +2464,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "680206D0-CE19-4E08-BD26-9670B702F38C"]],
+        "starts": [["1", "9432E5B1-9112-4BA1-9A1C-AB000D5742D6"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -2504,7 +2504,7 @@
     },
     "app store": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1128",
+      "away": "http://127.0.0.1:53364/away/1128",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -2523,13 +2523,13 @@
     },
     "blank link": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1112",
+      "away": "http://127.0.0.1:53364/away/1112",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1112"
+          "url": "http://127.0.0.1:53364/away/1112"
         }
       ],
       "channel": {
@@ -2545,7 +2545,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "DC83E9D4-F627-46E8-AF80-E8E50BFE626A"]],
+        "starts": [["1", "A0F6E37B-5864-4BDB-BE24-43687945CB6A"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -2585,7 +2585,7 @@
     },
     "blob": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1127",
+      "away": "http://127.0.0.1:53364/away/1129",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -2604,7 +2604,7 @@
     },
     "clicked by a script": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1122",
+      "away": "http://127.0.0.1:53364/away/1122",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -2623,13 +2623,13 @@
     },
     "download link": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1113",
+      "away": "http://127.0.0.1:53364/away/1113",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1113"
+          "url": "http://127.0.0.1:53364/away/1113"
         }
       ],
       "channel": {
@@ -2645,7 +2645,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "1F40D715-2C97-46DB-ABEA-FA0FD2D15022"]],
+        "starts": [["1", "9268517C-AA52-46BD-A18C-954CDF8D2DC6"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -2685,7 +2685,7 @@
     },
     "empty window.open": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1132",
+      "away": "http://127.0.0.1:53364/away/1132",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -2704,7 +2704,7 @@
     },
     "form": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1134",
+      "away": "http://127.0.0.1:53364/away/1134",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -2723,7 +2723,7 @@
     },
     "frame": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1133",
+      "away": "http://127.0.0.1:53364/away/1133",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -2742,13 +2742,13 @@
     },
     "from a frame": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1115",
+      "away": "http://127.0.0.1:53364/away/1115",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1115"
+          "url": "http://127.0.0.1:53364/away/1115"
         }
       ],
       "channel": {
@@ -2764,7 +2764,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "06CB22BA-56A5-47B8-916E-6D053891BCC5"]],
+        "starts": [["1", "2CDCBAE8-1D37-468E-B13B-674159334C8C"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -2804,13 +2804,13 @@
     },
     "link": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1110",
+      "away": "http://127.0.0.1:53364/away/1110",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1110"
+          "url": "http://127.0.0.1:53364/away/1110"
         }
       ],
       "channel": {
@@ -2826,7 +2826,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "ADCA7BAA-24EA-40CE-8E09-56C3061631F5"]],
+        "starts": [["1", "C3BF32C4-5A89-443B-97C1-357468B306B3"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -2866,13 +2866,13 @@
     },
     "location": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1111",
+      "away": "http://127.0.0.1:53364/away/1111",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1111"
+          "url": "http://127.0.0.1:53364/away/1111"
         }
       ],
       "channel": {
@@ -2888,7 +2888,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "B36B3220-0278-4AB9-B6A0-6F73563CF36C"]],
+        "starts": [["1", "BFC4D5E4-0529-4694-8C17-3183C21CD684"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -2928,7 +2928,7 @@
     },
     "made up": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1123",
+      "away": "http://127.0.0.1:53364/away/1123",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -2947,13 +2947,13 @@
     },
     "made up after a tap": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1125",
+      "away": "http://127.0.0.1:53364/away/1125",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1125"
+          "url": "http://127.0.0.1:53364/away/1125"
         }
       ],
       "elsewhere": [],
@@ -2973,7 +2973,7 @@
     },
     "made up by a label": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1124",
+      "away": "http://127.0.0.1:53364/away/1124",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -2992,7 +2992,7 @@
     },
     "mailto": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1126",
+      "away": "http://127.0.0.1:53364/away/1130",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -3011,7 +3011,7 @@
     },
     "other app": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1129",
+      "away": "http://127.0.0.1:53364/away/1126",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -3030,13 +3030,13 @@
     },
     "refused": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1117",
+      "away": "http://127.0.0.1:53364/away/1117",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1117"
+          "url": "http://127.0.0.1:53364/away/1117"
         }
       ],
       "elsewhere": [],
@@ -3056,13 +3056,13 @@
     },
     "refused later": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1118",
+      "away": "http://127.0.0.1:53364/away/1118",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1118"
+          "url": "http://127.0.0.1:53364/away/1118"
         }
       ],
       "elsewhere": [],
@@ -3082,13 +3082,13 @@
     },
     "rewritten": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1131",
+      "away": "http://127.0.0.1:53364/away/1131",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1131"
+          "url": "http://127.0.0.1:53364/away/1131"
         }
       ],
       "elsewhere": [],
@@ -3099,7 +3099,7 @@
     },
     "too late": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1120",
+      "away": "http://127.0.0.1:53364/away/1120",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -3118,13 +3118,13 @@
     },
     "twice": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1119",
+      "away": "http://127.0.0.1:53364/away/1119",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1119"
+          "url": "http://127.0.0.1:53364/away/1119"
         }
       ],
       "elsewhere": [],
@@ -3144,7 +3144,7 @@
     },
     "user info": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1130",
+      "away": "http://127.0.0.1:53364/away/1127",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -3163,7 +3163,7 @@
     },
     "window.open": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1114",
+      "away": "http://127.0.0.1:53364/away/1114",
       "calls": [
         {
           "active": true,
@@ -3185,7 +3185,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "063B90B2-4F4C-4221-9626-0BEE8AB994AE"]],
+        "starts": [["1", "1517CF40-1B98-41C8-9222-694242035588"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -3225,7 +3225,7 @@
     },
     "without a tap": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1121",
+      "away": "http://127.0.0.1:53364/away/1121",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -3247,7 +3247,7 @@
     "bystanders": {
       "otherApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1002",
+        "away": "http://127.0.0.1:53364/away/1002",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -3261,7 +3261,7 @@
           "origin": "moonpool://com.example.bridge.b",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "2097A52C-4825-4115-9F39-028F9699EB94"]],
+          "starts": [["1", "031184CB-EA39-4A3D-823A-11CC5924EBA5"]],
           "url": "moonpool://com.example.bridge.b/index.html"
         },
         "ping": {
@@ -3295,7 +3295,7 @@
       },
       "sameApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1001",
+        "away": "http://127.0.0.1:53364/away/1001",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -3309,7 +3309,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "3C018647-BED2-4AD1-AB38-D1674DE0BC8D"]],
+          "starts": [["1", "3CEE165C-E2BE-4AC3-8B4D-7FB1781E1EAA"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -3345,7 +3345,7 @@
     "ways": {
       "blank link": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1014",
+        "away": "http://127.0.0.1:53364/away/1014",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3367,7 +3367,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "AD78F4CC-8AB1-45F5-8209-9AD67D6CE736"]],
+          "starts": [["2", "D6E832C5-5F6A-4682-AF19-028584075E25"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3401,7 +3401,7 @@
       },
       "download link": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1016",
+        "away": "http://127.0.0.1:53364/away/1016",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3423,7 +3423,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "BCDE40C3-09C9-41EB-8E32-E50E4D2B3406"]],
+          "starts": [["2", "FD346CD8-58A7-4DF5-97AE-54C407F9C7CE"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3457,7 +3457,7 @@
       },
       "fetched ahead": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1012",
+        "away": "http://127.0.0.1:53364/away/1012",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3479,7 +3479,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "AD4E18FA-654B-48D8-9325-E19A0BD482BA"]],
+          "starts": [["2", "75702B10-CD27-4B49-BE2D-D97B5FA099CC"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3513,7 +3513,7 @@
       },
       "form": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1008",
+        "away": "http://127.0.0.1:53364/away/1008",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3535,7 +3535,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "4CFD48FC-C3C6-418A-8B88-DA60F442473A"]],
+          "starts": [["2", "4FC6EFB0-C9AF-45D7-A33A-FCB3E40C54ED"]],
           "url": "moonpool://com.example.bridge.a/form.html?q=1"
         },
         "ping": {
@@ -3569,7 +3569,7 @@
       },
       "from a frame": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1010",
+        "away": "http://127.0.0.1:53364/away/1010",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3591,7 +3591,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "73660D7C-B4A3-4034-BF5D-973A3FB8B2F8"]],
+          "starts": [["2", "4D6854C5-E8A3-46E7-AA85-A26802073179"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3625,7 +3625,7 @@
       },
       "href": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1003",
+        "away": "http://127.0.0.1:53364/away/1003",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3647,7 +3647,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "9779D528-DF09-4A4E-B85B-6CE9AF7BB204"]],
+          "starts": [["2", "1236FE82-775F-48D4-96D3-038B17E5E3E7"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3681,7 +3681,7 @@
       },
       "link": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1007",
+        "away": "http://127.0.0.1:53364/away/1007",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3703,7 +3703,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "C4FCB2D4-B200-4DD7-AF2C-06CF33242A37"]],
+          "starts": [["2", "B4AD0734-0B2D-4D8A-8A73-BE398D111842"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3737,7 +3737,7 @@
       },
       "navigate": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1005",
+        "away": "http://127.0.0.1:53364/away/1006",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3759,7 +3759,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "211E0759-86EA-4173-B299-2AD52CD43444"]],
+          "starts": [["2", "BEFFA39C-D45F-4D05-A0EC-D4CD5407FD87"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3793,7 +3793,7 @@
       },
       "pushed and reloaded": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1011",
+        "away": "http://127.0.0.1:53364/away/1011",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3815,7 +3815,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "1FDD31AC-7E75-4323-BFDC-63DD1977684A"]],
+          "starts": [["2", "72094960-2FCD-4726-9C5D-252110056679"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3849,7 +3849,7 @@
       },
       "refresh": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1009",
+        "away": "http://127.0.0.1:53364/away/1009",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3871,7 +3871,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "EA3DBC41-26FB-4178-86B7-5B045F6080A2"]],
+          "starts": [["2", "3FEFB458-CBBA-4264-AEC4-0E85453CD86F"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -3905,7 +3905,7 @@
       },
       "reload": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1006",
+        "away": "http://127.0.0.1:53364/away/1005",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3927,7 +3927,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "21251E89-924E-4EEE-81D3-41235E1B82CC"]],
+          "starts": [["2", "8F80AA23-089D-40D8-8B89-F29A2B3BEE22"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -3961,7 +3961,7 @@
       },
       "replace": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1004",
+        "away": "http://127.0.0.1:53364/away/1004",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -3983,7 +3983,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "C8CCEBCF-ACEE-4BEB-A1FF-3FDFBFAECA54"]],
+          "starts": [["2", "D291AFD6-A660-4643-807D-4EC584C7B05E"]],
           "url": "moonpool://com.example.bridge.a/second.html?replaced"
         },
         "ping": {
@@ -4017,7 +4017,7 @@
       },
       "stopped at once": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1013",
+        "away": "http://127.0.0.1:53364/away/1013",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -4039,7 +4039,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "7CF368BE-C806-4619-8EB1-1936D2337BB5"]],
+          "starts": [["2", "A77B4A88-830A-47A0-96F2-F501121A4C2A"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -4073,7 +4073,7 @@
       },
       "window.open": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1015",
+        "away": "http://127.0.0.1:53364/away/1015",
         "bystanders": true,
         "channel": {
           "ADMITTED": 2,
@@ -4095,7 +4095,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "2D0C899F-5EFF-4088-9171-AD0C96CBCD71"]],
+          "starts": [["2", "BBD02D4A-5940-4A46-A364-5E28FDA28DA7"]],
           "url": "moonpool://com.example.bridge.a/second.html"
         },
         "ping": {
@@ -4133,7 +4133,7 @@
   "scripted": {
     "back": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1145",
+      "away": "http://127.0.0.1:53364/away/1145",
       "channel": {
         "ADMITTED": 2,
         "ASKED": 5,
@@ -4160,7 +4160,7 @@
     },
     "control": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1153",
+      "away": "http://127.0.0.1:53364/away/1153",
       "channel": {
         "ADMITTED": 3,
         "ASKED": 5,
@@ -4175,8 +4175,8 @@
         "persisted": true,
         "refused": ["request"],
         "starts": [
-          ["1", "52C39429-0860-4588-9C10-E1A1F658CE0D"],
-          ["3", "5136C10C-5E15-46FC-A67A-72D69FFE97E7"]
+          ["1", "F75DE847-4A38-4BB4-A2B5-381B81BD1D15"],
+          ["3", "E2D27D83-F31B-4DB9-8549-4F6F6933DF72"]
         ],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
@@ -4211,7 +4211,7 @@
     },
     "forward": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1145",
+      "away": "http://127.0.0.1:53364/away/1145",
       "channel": {
         "ADMITTED": 2,
         "ASKED": 5,
@@ -4230,7 +4230,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": true,
         "refused": ["start", "request"],
-        "starts": [["2", "18F6A3B4-304F-474A-875B-F90F1E46D9FA"]],
+        "starts": [["2", "40FC514D-F5AB-4459-825D-E1B4CBB67201"]],
         "url": "moonpool://com.example.bridge.a/second.html"
       },
       "runtime": "CONFIGURED",
@@ -4242,7 +4242,7 @@
     "leaving": {
       "form": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1150",
+        "away": "http://127.0.0.1:53364/away/1151",
         "elsewhere": [],
         "runtime": "RETIRED",
         "shown": 0,
@@ -4260,7 +4260,7 @@
       },
       "frame": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1151",
+        "away": "http://127.0.0.1:53364/away/1150",
         "elsewhere": [],
         "runtime": "RETIRED",
         "shown": 0,
@@ -4278,7 +4278,7 @@
       },
       "location": {
         "active": false,
-        "away": "http://127.0.0.1:65331/away/1152",
+        "away": "http://127.0.0.1:53364/away/1152",
         "elsewhere": [],
         "runtime": "RETIRED",
         "shown": 0,
@@ -4297,7 +4297,7 @@
     },
     "made": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1145",
+      "away": "http://127.0.0.1:53364/away/1145",
       "channel": {
         "ADMITTED": 1,
         "ASKED": 2,
@@ -4358,7 +4358,7 @@
     },
     "next": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1145",
+      "away": "http://127.0.0.1:53364/away/1145",
       "channel": {
         "ADMITTED": 2,
         "ASKED": 5,
@@ -4373,7 +4373,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["2", "18F6A3B4-304F-474A-875B-F90F1E46D9FA"]],
+        "starts": [["2", "40FC514D-F5AB-4459-825D-E1B4CBB67201"]],
         "url": "moonpool://com.example.bridge.a/second.html"
       },
       "ping": {
@@ -4421,7 +4421,7 @@
     "said again": {
       "frame": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1149",
+        "away": "http://127.0.0.1:53364/away/1149",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 3,
@@ -4435,7 +4435,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "EA2F8876-F194-4FE4-9DF4-666CB6D8E272"]],
+          "starts": [["1", "70216CC8-FDF6-409F-9C22-9A86457AC2B4"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -4469,7 +4469,7 @@
       },
       "page": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1149",
+        "away": "http://127.0.0.1:53364/away/1149",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 5,
@@ -4483,7 +4483,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "EA2F8876-F194-4FE4-9DF4-666CB6D8E272"]],
+          "starts": [["1", "70216CC8-FDF6-409F-9C22-9A86457AC2B4"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -4518,7 +4518,7 @@
     },
     "served": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1145",
+      "away": "http://127.0.0.1:53364/away/1145",
       "channel": {
         "ADMITTED": 3,
         "ASKED": 8,
@@ -4533,7 +4533,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["3", "905AD1DF-0A5A-48EF-965A-A44EA8040C0C"]],
+        "starts": [["3", "12DF9DDE-6A4E-4677-B5A8-5E52297DD1D1"]],
         "url": "moonpool://com.example.bridge.a/form.html"
       },
       "ping": {
@@ -4570,7 +4570,7 @@
     "bystanders": {
       "otherApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1093",
+        "away": "http://127.0.0.1:53364/away/1093",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -4584,7 +4584,7 @@
           "origin": "moonpool://com.example.bridge.b",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "40CCD532-DD66-40F0-9D6F-628B38FD8E0B"]],
+          "starts": [["1", "AF28BF9D-6EB4-4086-90F5-B41A32EE6152"]],
           "url": "moonpool://com.example.bridge.b/index.html"
         },
         "ping": {
@@ -4618,7 +4618,7 @@
       },
       "sameApp": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1092",
+        "away": "http://127.0.0.1:53364/away/1092",
         "channel": {
           "ADMITTED": 1,
           "ASKED": 4,
@@ -4632,7 +4632,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "0276CEB6-60BD-4EA5-9795-6C65F1E8BE7D"]],
+          "starts": [["1", "744218CA-ABBA-426B-BAAC-14F799B5E9CF"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -4668,14 +4668,14 @@
     "ways": {
       "back at the first page": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1100",
+        "away": "http://127.0.0.1:53364/away/1100",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "93D2D12F-7209-4056-9FEA-50D3DD6CE27D"]],
+          "starts": [["1", "8FE7A2CB-3FB0-48FD-ABC8-E3058ADE83F1"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -4692,7 +4692,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "93D2D12F-7209-4056-9FEA-50D3DD6CE27D"]],
+          "starts": [["1", "8FE7A2CB-3FB0-48FD-ABC8-E3058ADE83F1"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -4729,14 +4729,14 @@
       },
       "blank link without a tap": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1107",
+        "away": "http://127.0.0.1:53364/away/1107",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "D7191177-B420-4F6D-BC65-5469A4A4C3DF"]],
+          "starts": [["1", "03DBDEF3-408B-4768-92CD-0A662C004D15"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -4753,7 +4753,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "D7191177-B420-4F6D-BC65-5469A4A4C3DF"]],
+          "starts": [["1", "03DBDEF3-408B-4768-92CD-0A662C004D15"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -4790,14 +4790,14 @@
       },
       "empty and srcdoc frames": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1098",
+        "away": "http://127.0.0.1:53364/away/1098",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "716E89C4-05CD-4C75-92EB-CFB1510BADAC"]],
+          "starts": [["1", "3F7D1859-2747-418C-AFB0-F89E3374A1FD"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -4814,7 +4814,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "716E89C4-05CD-4C75-92EB-CFB1510BADAC"]],
+          "starts": [["1", "3F7D1859-2747-418C-AFB0-F89E3374A1FD"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": ["moonpool://com.example.bridge.a/child.html"],
@@ -4851,14 +4851,14 @@
       },
       "fetch": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1104",
+        "away": "http://127.0.0.1:53364/away/1104",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "AB99DD94-D27B-445B-96BC-C5F7BA49CC66"]],
+          "starts": [["1", "BF66F8A1-3DED-4987-A88B-9122AACDBE04"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -4875,7 +4875,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "AB99DD94-D27B-445B-96BC-C5F7BA49CC66"]],
+          "starts": [["1", "BF66F8A1-3DED-4987-A88B-9122AACDBE04"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -4912,14 +4912,14 @@
       },
       "fetched ahead": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1108",
+        "away": "http://127.0.0.1:53364/away/1108",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "E44346D9-1589-49D9-9F1F-947608AC3768"]],
+          "starts": [["1", "4312A3BE-246D-4827-A7D0-A7D6EA29AB3E"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -4936,7 +4936,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "E44346D9-1589-49D9-9F1F-947608AC3768"]],
+          "starts": [["1", "4312A3BE-246D-4827-A7D0-A7D6EA29AB3E"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -4973,14 +4973,14 @@
       },
       "file": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1109",
+        "away": "http://127.0.0.1:53364/away/1109",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "542A100D-8641-4F5B-AD64-57AB8AC336EF"]],
+          "starts": [["1", "67545AFB-CB3B-4CB4-98E5-DCF538A4BE0F"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -4997,7 +4997,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "542A100D-8641-4F5B-AD64-57AB8AC336EF"]],
+          "starts": [["1", "67545AFB-CB3B-4CB4-98E5-DCF538A4BE0F"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -5034,14 +5034,14 @@
       },
       "fragment": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1096",
+        "away": "http://127.0.0.1:53364/away/1094",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "A4CF0D95-CCA8-4959-84C1-C5C45C9D34C5"]],
+          "starts": [["1", "C66F2D8D-134A-40F8-BDE1-E45B32073172"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5058,7 +5058,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "A4CF0D95-CCA8-4959-84C1-C5C45C9D34C5"]],
+          "starts": [["1", "C66F2D8D-134A-40F8-BDE1-E45B32073172"]],
           "url": "moonpool://com.example.bridge.a/index.html#part"
         },
         "pages": [],
@@ -5095,14 +5095,14 @@
       },
       "image of another mini app": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1103",
+        "away": "http://127.0.0.1:53364/away/1103",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "9AAE5710-2522-4A87-8406-13B0BE49D360"]],
+          "starts": [["1", "17383796-3DF5-446D-9B69-ADD12EBF8CBC"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5119,7 +5119,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "9AAE5710-2522-4A87-8406-13B0BE49D360"]],
+          "starts": [["1", "17383796-3DF5-446D-9B69-ADD12EBF8CBC"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -5156,14 +5156,14 @@
       },
       "javascript: without a result": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1099",
+        "away": "http://127.0.0.1:53364/away/1099",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "A92CCE9B-F694-442D-A496-C266BFEC647A"]],
+          "starts": [["1", "44A0349D-B8F0-440D-B3DE-F2D11F477995"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5180,7 +5180,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "A92CCE9B-F694-442D-A496-C266BFEC647A"]],
+          "starts": [["1", "44A0349D-B8F0-440D-B3DE-F2D11F477995"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -5217,14 +5217,14 @@
       },
       "own frame": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1094",
+        "away": "http://127.0.0.1:53364/away/1095",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "0B45D021-88CB-4629-B255-4EE6E4D9A108"]],
+          "starts": [["1", "0764C62B-ED84-42D3-82FD-09CC6459FD2B"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5241,7 +5241,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "0B45D021-88CB-4629-B255-4EE6E4D9A108"]],
+          "starts": [["1", "0764C62B-ED84-42D3-82FD-09CC6459FD2B"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [
@@ -5281,14 +5281,14 @@
       },
       "own frame, reloaded and back": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1097",
+        "away": "http://127.0.0.1:53364/away/1097",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "8441E791-7309-45F8-860A-B1270129A951"]],
+          "starts": [["1", "998D1BE0-2269-453B-976A-14E8A6441325"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5305,7 +5305,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "8441E791-7309-45F8-860A-B1270129A951"]],
+          "starts": [["1", "998D1BE0-2269-453B-976A-14E8A6441325"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [
@@ -5346,14 +5346,14 @@
       },
       "own object": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1101",
+        "away": "http://127.0.0.1:53364/away/1101",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "BE87E56D-7BF4-4598-AF7F-941F06D0D5EE"]],
+          "starts": [["1", "88694550-A95A-44DC-95CB-09906D9C5B0D"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5370,7 +5370,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "BE87E56D-7BF4-4598-AF7F-941F06D0D5EE"]],
+          "starts": [["1", "88694550-A95A-44DC-95CB-09906D9C5B0D"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -5407,14 +5407,14 @@
       },
       "pushState": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1095",
+        "away": "http://127.0.0.1:53364/away/1096",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "C7EF3631-A6E4-4349-BE75-095B53F560CE"]],
+          "starts": [["1", "7F974C89-5B21-415C-AB89-332E3F4888CA"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5431,7 +5431,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "C7EF3631-A6E4-4349-BE75-095B53F560CE"]],
+          "starts": [["1", "7F974C89-5B21-415C-AB89-332E3F4888CA"]],
           "url": "moonpool://com.example.bridge.a/pushed.html"
         },
         "pages": [],
@@ -5468,14 +5468,14 @@
       },
       "remote image": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1102",
+        "away": "http://127.0.0.1:53364/away/1102",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "F36D1949-A292-4826-A159-343B47F0BA20"]],
+          "starts": [["1", "A6A9BE71-87D5-4639-8801-EE5641E678F8"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5492,7 +5492,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "F36D1949-A292-4826-A159-343B47F0BA20"]],
+          "starts": [["1", "A6A9BE71-87D5-4639-8801-EE5641E678F8"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -5529,14 +5529,14 @@
       },
       "window.open without a tap": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1106",
+        "away": "http://127.0.0.1:53364/away/1106",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "6AB739AE-91ED-47B0-B1D1-D389D78BBB21"]],
+          "starts": [["1", "814AB9D2-2BB2-450B-A74E-1549CDA9FA07"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5553,7 +5553,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "6AB739AE-91ED-47B0-B1D1-D389D78BBB21"]],
+          "starts": [["1", "814AB9D2-2BB2-450B-A74E-1549CDA9FA07"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -5590,14 +5590,14 @@
       },
       "worker": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1105",
+        "away": "http://127.0.0.1:53364/away/1105",
         "before": {
           "api": "object",
           "handler": "undefined",
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "F1228799-A6AB-4AE6-9280-43A7DFB48C30"]],
+          "starts": [["1", "57B2791B-08AC-49DD-9C00-212BF6F683D5"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "bystanders": true,
@@ -5614,7 +5614,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "F1228799-A6AB-4AE6-9280-43A7DFB48C30"]],
+          "starts": [["1", "57B2791B-08AC-49DD-9C00-212BF6F683D5"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "pages": [],
@@ -5684,13 +5684,13 @@
   "taps": {
     "closed by the host": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1139",
+      "away": "http://127.0.0.1:53364/away/1139",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1139"
+          "url": "http://127.0.0.1:53364/away/1139"
         }
       ],
       "elsewhere": [],
@@ -5701,7 +5701,7 @@
     },
     "closed meanwhile": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1138",
+      "away": "http://127.0.0.1:53364/away/1138",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -5711,7 +5711,7 @@
     },
     "long press": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1140",
+      "away": "http://127.0.0.1:53364/away/1140",
       "calls": [],
       "channel": {
         "ADMITTED": 1,
@@ -5727,7 +5727,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "278CAF0C-2BA7-4C8B-B3C9-28C939C1EF24"]],
+        "starts": [["1", "366D810A-2A1A-4052-97FB-84851A728C4D"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -5781,7 +5781,7 @@
     },
     "long press with a preview": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1141",
+      "away": "http://127.0.0.1:53364/away/1141",
       "calls": [],
       "channel": {
         "ADMITTED": 1,
@@ -5797,7 +5797,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "6FF1BAC4-5411-439C-8AD8-1D439A84E9E2"]],
+        "starts": [["1", "0D4F90BC-6573-4B80-A7C2-6339AC76E98F"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -5857,13 +5857,13 @@
     },
     "tap in a frame": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1136",
+      "away": "http://127.0.0.1:53364/away/1136",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1136"
+          "url": "http://127.0.0.1:53364/away/1136"
         }
       ],
       "channel": {
@@ -5879,7 +5879,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "F9154FE4-A93E-4BF5-A13F-80B30B2F2FED"]],
+        "starts": [["1", "EE5698EB-0D5E-468B-996B-D58E4F2BF39D"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -5913,7 +5913,7 @@
     },
     "tap in an earlier document": {
       "active": false,
-      "away": "http://127.0.0.1:65331/away/1137",
+      "away": "http://127.0.0.1:53364/away/1137",
       "calls": [],
       "elsewhere": [],
       "runtime": "RETIRED",
@@ -5932,19 +5932,19 @@
     },
     "two taps": {
       "active": true,
-      "away": "http://127.0.0.1:65331/away/1135",
+      "away": "http://127.0.0.1:53364/away/1135",
       "calls": [
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1135"
+          "url": "http://127.0.0.1:53364/away/1135"
         },
         {
           "active": true,
           "asked": false,
           "same": true,
-          "url": "http://127.0.0.1:65331/away/1135?again"
+          "url": "http://127.0.0.1:53364/away/1135?again"
         }
       ],
       "channel": {
@@ -5960,7 +5960,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "0DFE5802-45C3-4669-A092-C64EDA9F5DCA"]],
+        "starts": [["1", "5758955F-6AB1-4616-9F59-E7E83C1E248B"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "ping": {
@@ -5998,7 +5998,7 @@
       "active": true,
       "after": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1155",
+        "away": "http://127.0.0.1:53364/away/1155",
         "channel": {
           "ADMITTED": 2,
           "ASKED": 5,
@@ -6013,7 +6013,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "447BE082-1373-42CE-BE94-0C07D33DD2A0"]],
+          "starts": [["2", "41B012FD-C8A0-43EC-9684-7123CAA2E440"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -6049,7 +6049,7 @@
         ["GET", "moonpool://com.example.bridge.a/index.html", "main"],
         ["GET", "moonpool://com.example.bridge.a/missing.html", "main"]
       ],
-      "away": "http://127.0.0.1:65331/away/1155",
+      "away": "http://127.0.0.1:53364/away/1155",
       "channel": {
         "ADMITTED": 1,
         "ASKED": 2,
@@ -6077,7 +6077,7 @@
       "active": true,
       "after": {
         "active": true,
-        "away": "http://127.0.0.1:65331/away/1154",
+        "away": "http://127.0.0.1:53364/away/1154",
         "channel": {
           "ADMITTED": 2,
           "ASKED": 5,
@@ -6092,7 +6092,7 @@
           "origin": "moonpool://com.example.bridge.a",
           "persisted": false,
           "refused": [],
-          "starts": [["2", "B4A10350-C5D6-4C61-BD39-8A54CE1A4530"]],
+          "starts": [["2", "87225E49-DE6E-47DE-968A-5C4F9B9F7034"]],
           "url": "moonpool://com.example.bridge.a/index.html"
         },
         "ping": {
@@ -6128,7 +6128,7 @@
         ["GET", "moonpool://com.example.bridge.a/index.html", "main"],
         ["POST", "moonpool://com.example.bridge.a/second.html", "main"]
       ],
-      "away": "http://127.0.0.1:65331/away/1154",
+      "away": "http://127.0.0.1:53364/away/1154",
       "channel": {
         "ADMITTED": 1,
         "ASKED": 2,
@@ -6156,7 +6156,7 @@
   "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
     "configuration": "debug",
-    "executableSha256": "8825e78924f64070ac5940e2735fd93646f8e276865d5fa2450a480e8d7f971c",
+    "executableSha256": "f99eb840ebfac1983f21dfe6242e480eccf6d15944f17b19d1d4f43997ae2188",
     "packaged": {
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "c89695217a66dab305b58db417ba2ed1335edc2d6b56d0e05e1ab8695d06c278",
@@ -6260,7 +6260,7 @@
       "BridgeApp/ProcessScenarios.swift": "c7bca08e9e0951a1351f8eb305b1e6a5cb607e1519f06bef0160688d678f4e7c",
       "BridgeApp/ProviderScenarios.swift": "e6eaa7bee6a39a1e636d4c003a2f2d6d5d625be656d00043e4f2791cf40bb84d",
       "BridgeApp/SampleProviders.swift": "fd95be987e64e77d9d25634fbf9f0d156ab9ce2866c2697cb3f4033fd1a484c8",
-      "BridgeApp/SecurityScenarios.swift": "bc7383548e35f3396afdc0536a811179b7360fa4a5c0c990a9ec7d1b123dcfeb",
+      "BridgeApp/SecurityScenarios.swift": "24df9a328c5f5821f519d31712e30badedddf0f14fe353cdf65fff1090fa9648",
       "BridgeApp/ServiceCases.swift": "6bc52d3b3f2999320d31e5ee7b0dfe7983ed08e05a29b3316d570f22e9ebe93e",
       "BridgeApp/ServiceScenarios.swift": "a22f69f69e14d2d395cd8d41db40cff4984572942c7ecd9d3d037771e26c3d74",
       "BridgeApp/t43-services.json": "414334d9801c1b697ebcda30ea8ff3e6fa9e79bd4be0bf6479072def692e8ba2",
@@ -6284,7 +6284,7 @@
       "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "bd6af87fcadd622628fc38a7fb783bce619602a52f71c970583df573329e533e",
       "PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "fcdbf2a39918afbf91617d603b97b4fac67d6a2e8d17a5973387b5f0a5c4c666",
       "PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "ff1afab042912d5b72bd42b9872062a8481f7d8d1acff37c5cf5cd23e36b7b4c",
-      "PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "57ef726b41b2314f85237a7e02c201dc3256dd9e6936ee8f43d29a3be2d0805e",
+      "PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "ca201f86fa45c209d2e726ff6dfd8d687a93436ea21858c384b76d0f84a72db8",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "70343d24e57e3f7d913d252fb713038eb9ced26eed89a02fef78e88a181ce3ba",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "b89c76b5f0d764c6097e19dcf3c79439e4a1089c71a07d0fd9306cd7fbe0ccbc",
       "PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
@@ -6306,7 +6306,7 @@
       "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "241b4c8d6aaffeac90bb983b70472dbc80b38d51b18fd5bb91c453eb3ec83db8",
       "Sources/MoonpoolHostRuntime/ValueDatabase.swift": "06fd49e2d75630917b3f2c48aa43d4bd98717fbc4886ce39e6708ba79918eb19",
       "build.py": "d719b7375b825ca337a60bc030c3da5c8664dc5d928748bd3770d48568886558",
-      "build_t41.py": "7e6dd3fab52ffd99a89cea2461f7c2f90aaff1e448c62576e00f6360726eacd9",
+      "build_t41.py": "ab75656c532c6d960f7abd458a25ad4e690cf12d4b2d47d05e2d72bf56396f02",
       "check_t43_cookies.py": "239c4dac30be906d70942d86657d89b6c1f0a932f369ff7ba0d8a34288a19b61",
       "check_t43_cookies.swift": "4b533da75283a42f1fa6878e8941c03e2335f6c87eebdde3196fb3e7fa8d2ce8",
       "run_t41.py": "654b078945e48927c856937b356b1a10a48f82cacb0da70b7e8b87610234484f",
@@ -6325,7 +6325,7 @@
       "verify_t45.py": "a562d7332bc6a84b85b1576a66baccbb6dee46f35a7f8c37e5128f17118d60e9",
       "verify_t47.py": "eaf8c65ef712aac7a532767ba202c5bcd08198279881af649a378fb85529860e",
       "verify_t50.py": "f6eafe0ecb4ef28fa7f68681ec112e17db9d7ff75ddb2d474e4f45c8a60ac8c5",
-      "verify_t52.py": "2c84a545cd903ea5fe4e0012256677be3e2bc79ec7cbdc42b316761b0109784f",
+      "verify_t52.py": "9fbf4c9b6f2d65ffaf5c40922f40e74c7ff3241e506491af312e4cd09c63ca8b",
       "../android/bridge-app/src/main/assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
       "../android/t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
       "../android/t42_fixture.py": "53de2ec11a67f75fe490e2eddfb1e7b7e1934bf430ef4b3e590229fa666f3d3b",
@@ -6348,7 +6348,7 @@
     }
   },
   "installed": {
-    "executable": "8825e78924f64070ac5940e2735fd93646f8e276865d5fa2450a480e8d7f971c",
+    "executable": "f99eb840ebfac1983f21dfe6242e480eccf6d15944f17b19d1d4f43997ae2188",
     "packaged": {
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "c89695217a66dab305b58db417ba2ed1335edc2d6b56d0e05e1ab8695d06c278",
