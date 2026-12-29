@@ -21,12 +21,12 @@
             "workers": 0,
             "cookie": ""
           },
-          "mark": "877a1bfb-451c-4b73-bbc9-dd2f00922b93",
+          "mark": "ddb01f3c-9d31-4b8d-9c91-5a39ae043958",
           "after": {
-            "localStorage": "877a1bfb-451c-4b73-bbc9-dd2f00922b93",
-            "indexedDB": "877a1bfb-451c-4b73-bbc9-dd2f00922b93",
-            "cache": "877a1bfb-451c-4b73-bbc9-dd2f00922b93",
-            "file": "877a1bfb-451c-4b73-bbc9-dd2f00922b93",
+            "localStorage": "ddb01f3c-9d31-4b8d-9c91-5a39ae043958",
+            "indexedDB": "ddb01f3c-9d31-4b8d-9c91-5a39ae043958",
+            "cache": "ddb01f3c-9d31-4b8d-9c91-5a39ae043958",
+            "file": "ddb01f3c-9d31-4b8d-9c91-5a39ae043958",
             "workers": 0,
             "cookie": ""
           }
@@ -74,7 +74,7 @@
         "halted": null
       },
       "complete": true,
-      "seconds": 2.5,
+      "seconds": 2.6,
       "directories": ["Profile 1", "Profile 2"],
       "written": ["Default"],
       "filesWithMarkOf": {
@@ -106,12 +106,12 @@
             "workers": 0,
             "cookie": ""
           },
-          "mark": "4a07113d-c6f5-4465-b032-323bf1b0984a",
+          "mark": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
           "after": {
-            "localStorage": "4a07113d-c6f5-4465-b032-323bf1b0984a",
-            "indexedDB": "4a07113d-c6f5-4465-b032-323bf1b0984a",
-            "cache": "4a07113d-c6f5-4465-b032-323bf1b0984a",
-            "file": "4a07113d-c6f5-4465-b032-323bf1b0984a",
+            "localStorage": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
+            "indexedDB": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
+            "cache": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
+            "file": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
             "workers": 0,
             "cookie": ""
           }
@@ -201,12 +201,12 @@
             "workers": 0,
             "cookie": ""
           },
-          "mark": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
+          "mark": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
           "after": {
-            "localStorage": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
-            "indexedDB": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
-            "cache": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
-            "file": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
+            "localStorage": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
+            "indexedDB": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
+            "cache": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
+            "file": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
             "workers": 0,
             "cookie": ""
           }
@@ -285,19 +285,19 @@
         "page": {
           "origin": "https://mp-yfg6o4nuafhqkp6y2rjd5mfp42yhnkzg4v2rgeblyjliz2lmpuma.invalid",
           "before": {
-            "localStorage": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
-            "indexedDB": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
-            "cache": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
-            "file": "5f7a759c-afc3-4530-bb77-12da6f3d2b1b",
+            "localStorage": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
+            "indexedDB": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
+            "cache": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
+            "file": "c33ca842-237c-4430-bd9a-2c1fd1cc9e56",
             "workers": 0,
             "cookie": ""
           },
-          "mark": "870a4ce8-2549-4384-ae60-5c2921089625",
+          "mark": "9a496ec0-de45-4e09-a693-24b49270b9a4",
           "after": {
-            "localStorage": "870a4ce8-2549-4384-ae60-5c2921089625",
-            "indexedDB": "870a4ce8-2549-4384-ae60-5c2921089625",
-            "cache": "870a4ce8-2549-4384-ae60-5c2921089625",
-            "file": "870a4ce8-2549-4384-ae60-5c2921089625",
+            "localStorage": "9a496ec0-de45-4e09-a693-24b49270b9a4",
+            "indexedDB": "9a496ec0-de45-4e09-a693-24b49270b9a4",
+            "cache": "9a496ec0-de45-4e09-a693-24b49270b9a4",
+            "file": "9a496ec0-de45-4e09-a693-24b49270b9a4",
             "workers": 0,
             "cookie": ""
           }
@@ -308,19 +308,19 @@
         "page": {
           "origin": "https://mp-wephbihwjyrefid4p5j2divk2dempfcuskvph6wuepjpu2ugdbga.invalid",
           "before": {
-            "localStorage": "4a07113d-c6f5-4465-b032-323bf1b0984a",
-            "indexedDB": "4a07113d-c6f5-4465-b032-323bf1b0984a",
-            "cache": "4a07113d-c6f5-4465-b032-323bf1b0984a",
-            "file": "4a07113d-c6f5-4465-b032-323bf1b0984a",
+            "localStorage": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
+            "indexedDB": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
+            "cache": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
+            "file": "d9b01fe3-2de4-482a-bc04-34f2c3ad5517",
             "workers": 0,
             "cookie": ""
           },
-          "mark": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
+          "mark": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
           "after": {
-            "localStorage": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
-            "indexedDB": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
-            "cache": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
-            "file": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
+            "localStorage": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
+            "indexedDB": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
+            "cache": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
+            "file": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
             "workers": 0,
             "cookie": ""
           }
@@ -343,12 +343,12 @@
             "workers": 0,
             "cookie": ""
           },
-          "mark": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
+          "mark": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
           "after": {
-            "localStorage": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "indexedDB": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "cache": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "file": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
+            "localStorage": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "indexedDB": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "cache": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "file": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
             "workers": 0,
             "cookie": ""
           }
@@ -359,19 +359,19 @@
         "marks": {
           "origin": "https://mp-2tqkpuspx3pux5semguswcrqasb57uqdarntybqi6avmt5v6j6rq.invalid",
           "before": {
-            "localStorage": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "indexedDB": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "cache": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "file": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
+            "localStorage": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "indexedDB": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "cache": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "file": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
             "workers": 0,
             "cookie": ""
           },
           "mark": null,
           "after": {
-            "localStorage": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "indexedDB": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "cache": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
-            "file": "2a66019a-be3b-4c2d-9e69-fe81160e9a6d",
+            "localStorage": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "indexedDB": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "cache": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
+            "file": "cb379b07-50d7-4d5d-9c95-cd585cdcc64c",
             "workers": 0,
             "cookie": ""
           }
@@ -391,7 +391,7 @@
         "halted": "CONFIRMED"
       },
       "complete": true,
-      "seconds": 2.6,
+      "seconds": 2.8,
       "directories": ["Profile 1", "Profile 2", "Profile 3", "Profile 4"],
       "written": [
         "Default",
@@ -431,19 +431,19 @@
         "page": {
           "origin": "https://mp-wephbihwjyrefid4p5j2divk2dempfcuskvph6wuepjpu2ugdbga.invalid",
           "before": {
-            "localStorage": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
-            "indexedDB": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
-            "cache": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
-            "file": "ccb99c3a-8dc6-4d25-9ef6-e160930a35c0",
+            "localStorage": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
+            "indexedDB": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
+            "cache": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
+            "file": "f27e6940-b216-4b1d-b9be-a4fea8baf646",
             "workers": 0,
             "cookie": ""
           },
-          "mark": "3acab799-1b06-4a75-8fce-0a52140c009a",
+          "mark": "004fb5b9-ecc6-438b-a6bc-ae4200a25ff9",
           "after": {
-            "localStorage": "3acab799-1b06-4a75-8fce-0a52140c009a",
-            "indexedDB": "3acab799-1b06-4a75-8fce-0a52140c009a",
-            "cache": "3acab799-1b06-4a75-8fce-0a52140c009a",
-            "file": "3acab799-1b06-4a75-8fce-0a52140c009a",
+            "localStorage": "004fb5b9-ecc6-438b-a6bc-ae4200a25ff9",
+            "indexedDB": "004fb5b9-ecc6-438b-a6bc-ae4200a25ff9",
+            "cache": "004fb5b9-ecc6-438b-a6bc-ae4200a25ff9",
+            "file": "004fb5b9-ecc6-438b-a6bc-ae4200a25ff9",
             "workers": 0,
             "cookie": ""
           }
@@ -462,7 +462,7 @@
         "halted": "CONFIRMED"
       },
       "complete": true,
-      "seconds": 1.2,
+      "seconds": 1.4,
       "directories": ["Profile 1", "Profile 2", "Profile 4"],
       "written": [
         "Default",
@@ -477,10 +477,10 @@
       }
     }
   ],
-  "installedApkSha256": "809ace8dcb5cc4a2298cd2696d1a97a34f2fcbf00db736a753cf1f2f259db29b",
+  "installedApkSha256": "174d3cac7b2d7eabdca8c809ca1378bdd32a45f32d0cfa2674f705d2c123d97f",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
-    "apkSha256": "809ace8dcb5cc4a2298cd2696d1a97a34f2fcbf00db736a753cf1f2f259db29b",
+    "apkSha256": "174d3cac7b2d7eabdca8c809ca1378bdd32a45f32d0cfa2674f705d2c123d97f",
     "fixtureCaSha256": "5e0b66f2d34ac1f24920c0c7bf568245a33e46cd8ddd76665d1ee8a73584c90c",
     "packaged": {
       "assets/moonpool-apps/com.example.admission.a/index.html": "7adaa88d8875deee02284ab63845fccb4b359ef2ff3605ea4dd340894d808e84",
@@ -531,19 +531,19 @@
       "assets/moonpool-apps/com.example.loader.b/index.html": "dda4b48ae9ec7f466be7e737ecb77163df0c2fb1843526510b78ed482838734d",
       "assets/moonpool-apps/com.example.loader.b/moonpool.json": "18b5459ed7a74d192cba048841e3c769087ead1869bbffd0f559b30c5d384717",
       "assets/moonpool-apps/com.example.loader.broken/moonpool.json": "73f5063ac8e497ee1e16b0f69f990ab905b2fcc53a244bd5ed5473e980e0cc68",
+      "assets/moonpool-apps/com.example.store.first/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "assets/moonpool-apps/com.example.store.first/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
+      "assets/moonpool-apps/com.example.store.first/moonpool.json": "429bc245c10fa48ef26d39f05890bd3421e3159fcb2f49e6d9b96a18fa21942a",
+      "assets/moonpool-apps/com.example.store.halted/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "assets/moonpool-apps/com.example.store.halted/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
+      "assets/moonpool-apps/com.example.store.halted/moonpool.json": "7b892ec19696ae1905b17b643a80835c3a7551c9833781bc52cb3ebd0358a8e4",
+      "assets/moonpool-apps/com.example.store.second/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
+      "assets/moonpool-apps/com.example.store.second/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
+      "assets/moonpool-apps/com.example.store.second/moonpool.json": "7314cde8e3051e1ca5518ed950fe17df68c8c98d7c11b16c816ee7c3c671633f",
       "assets/moonpool-apps/outside.txt": "8beb86c1e5a6629800724c5ba27bbc90e47fe75ccf96f35d6094f08cec96c103",
       "assets/t38-android-images.json": "ac76d950f9dc929a3838c6fc0b3d5f4e6345c424dddc178c15d3c389d5ebce82",
       "assets/t38-images.json": "2d0ef86c6cbd550402fdaedb0f48399d005084078ebd4ab53bf51e746e8f6fd2",
-      "assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903",
-      "assets/moonpool-apps/com.example.store.first/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
-      "assets/moonpool-apps/com.example.store.first/moonpool.json": "429bc245c10fa48ef26d39f05890bd3421e3159fcb2f49e6d9b96a18fa21942a",
-      "assets/moonpool-apps/com.example.store.halted/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
-      "assets/moonpool-apps/com.example.store.halted/moonpool.json": "7b892ec19696ae1905b17b643a80835c3a7551c9833781bc52cb3ebd0358a8e4",
-      "assets/moonpool-apps/com.example.store.second/index.html": "85e18e5d12c12efdbe99d07454701e6e462480b72ddcb6a94bb5227acc80d273",
-      "assets/moonpool-apps/com.example.store.second/moonpool.json": "7314cde8e3051e1ca5518ed950fe17df68c8c98d7c11b16c816ee7c3c671633f",
-      "assets/moonpool-apps/com.example.store.first/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
-      "assets/moonpool-apps/com.example.store.halted/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e",
-      "assets/moonpool-apps/com.example.store.second/marks.js": "a52c3b8c44776a544d38622fdc694bf82d05367e814865cf12a97566cd4eb74e"
+      "assets/t38-vectors.json": "d360407be1c8be66a4bfb9a3999292f8573fe55a99068c94bcf2a7ac24497903"
     },
     "libraryAssets": {
       "assets/PublicSuffixDatabase.list": "c75ab827afd7ffff59a51b14729c25dbfc3b45237eb40ccf02bec7b7d44304a4",
@@ -648,7 +648,7 @@
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "e2c1126805913183b600c7a2fa2f68f421da8a8e989a34a9b3fc95a0cefb50f4",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "63c1bbc2786af60f1562a57be9d690afe654d7c64199e59e021ffb86dd5d617c",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "4743f46e869598759cf2c888096bf8dc82efcd0c7a996273ceb6a8e458b6b726",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "a73f367df96e20786bc27fcbb5d7de19e6eab8005acf2e618690ec19fb46a6c4",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "48a91cac0db4445f41648555140034ab10c67b226c0a337fba15deeb14e4799e",
