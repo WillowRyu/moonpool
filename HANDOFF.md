@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T49 complete (26/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; next T50, the same on iOS. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T50 complete (27/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; next T51, the security cases on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,30 +256,23 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
-## 2026-12-28 checkpoint — T50 paused at the maintainer's request
+## 2026-12-29 checkpoint — T50 lasting data on iOS, verified
 
-T50 (iOS: lasting values and cookies, accounts, erasing) is on `feat/t50-ios-durable-storage`, not in `master`. The library code and its checks are
-written, two independent reviews are judged and their findings fixed (last code commit `75b279c`). **It carries out SPEC §6.3 and §8.2 and touches
-§9.4.** No SPEC rule changed. [ADR 0056](docs/adr/0056-remove-an-ios-store-until-it-stays-away.md) is proposed.
+What mini apps store on iOS outlives the host app: values in SQLite, cookies with an expiry in one file for each app. An app opens for one account,
+and the data of the last one is gone before. The host can erase an app or an account, also over the end of its process. **This carries out SPEC §6.3
+and §8.2 and touches §9.4**, as T49 did on Android. No SPEC rule changed. Design:
+[ADR 0056](docs/adr/0056-remove-an-ios-store-until-it-stays-away.md), proposed. Results: [verification](docs/ios-storage-verification.md).
 
-Passed once with the final library code on iOS 26.4.1: T50 and T39. T37, T41, T43, T45 and T47 passed once before the review fixes. No final
-collection exists, so every iOS verifier fails on its source pins until step 3.
+- A store is removed as a whole. WebKit can bring its directory back afterwards, so the library removes it until it stays away for half a second.
+- SQLite on iOS does not flush to the medium, whatever its settings say. The library does it itself after each change.
+- An answer that failed never counts as "there is nothing": WebKit names no store at all if the process can open no more files.
+- Two collections on iOS 26.4.1 pass 656 checks, and one trial on iOS 27.3 passes too. All iOS reports were collected again.
 
-The build outputs of `native/ios` and `native/android` were removed at the pause. Run the build script of a task before its run script
-(`build.py`, `build_t39.py` or `build_t41.py`, and on Android `build.py`, `build_t38.py` or `build_t40.py`). The virtual devices, their
-ownership files and the certificates of the fixtures are still on the Mac.
+Lessons for the checks: give every wait an end, and run only one test app at a time on a simulator, because iOS suspends the one behind.
 
-Next, in this order:
+Not tried: a real iPhone (T60) and a loss of power. For T53: files that stay open for each app and account, and flushes on the main thread.
 
-1. Planted defects (`native/ios/unfinished-t50/defects.py`). All 14 of `storage` were noticed. Of `sessions` number 0 was noticed. Number 1 ("the
-   mark of an ended session is not read") made `check_t50_sessions.py` wait for ever, for nine hours: give both `while` loops of the case "a reset
-   or an erasing wins over a reading that has begun" an end that fails. Then `sessions:2` to `sessions:12` on the Mac, and `model` (11) and `app` (7)
-   on the owned simulator. Close the gaps that they show.
-2. Try T50 once on the iOS 27.3 simulator.
-3. Collect first and repeat on iOS 26.4.1: T37, T39, T41, T43, its services, T45, T47 and T50. Then run all iOS and Android verifiers.
-4. Documents: [the verification record](docs/ios-storage-verification.md) and `study/70-ios-storage.html` are drafts with open places (`@…@`,
-   `<!-- DEFECTS -->`, `<!-- NEXT -->`). Then the plan, the study index, the roadmap and this file.
-5. Remove `native/ios/unfinished-t50/`, run `pnpm run check`, merge into `master`, push. Then T51.
+Next: T51, the security cases on Android. Its builds are debug builds so far.
 
 ## 2026-12-27 checkpoint — T49 lasting data on Android, verified
 

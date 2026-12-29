@@ -1,8 +1,7 @@
 # T50 — Lasting data, accounts and erasing on iOS
 
-Date: 2026-12-27 (Asia/Seoul)
-Status: **draft, not verified yet.** The final collections are missing. Places like `@T50@` wait for their numbers, and the results below are those expected
-from one trial. [HANDOFF.md](../HANDOFF.md) has the open steps. Then: two collections pass @T50@ checks on iOS 26.4.1.
+Date: 2026-12-29 (Asia/Seoul)
+Status: verified. Two collections pass 656 checks on iOS 26.4.1.
 Design: [ADR 0053](adr/0053-keep-what-a-mini-app-was-told-is-stored.md) and
 [ADR 0054](adr/0054-keep-one-accounts-data-from-the-next.md) (accepted),
 [ADR 0056](adr/0056-remove-an-ios-store-until-it-stays-away.md) (proposed). It carries out SPEC §6.3 and §8.2 and touches §9.4.
@@ -23,7 +22,7 @@ The kernel's limit of 1 MiB for an entry and the error `storageFull` came with T
 ## Configuration
 
 As for [T41](ios-guest-bridge-verification.md#configuration): the owned simulator "Moonpool C10 Retirement" with iOS 26.4.1. Its SQLite is part of iOS. A trial
-on the iOS 27.3 simulator @TRIAL27@.
+on the iOS 27.3 simulator passes the same checks, apart from those of the retained reports themselves.
 
 ## What the platform does
 
@@ -47,8 +46,8 @@ Two collections, each over eight processes that were ended from outside, and eac
 | ID02, ID03 | Every value and name came back as it was, for another Portal and in the next process. |
 | ID04 | Nine entries of exactly 1 MiB fit into the 10 MiB. The tenth got `storageFull` and changed nothing. |
 | ID05, ID08 | The data of the pages, the values and the cookies with an expiry were there after the end, in files with digests as names. |
-| ID06 | Eight ends while a page stored without pause, after @COUNTS@ answered changes. Each time every answered change was there and whole. |
-| ID07 | @FILES@ files had the mark of a page that stored until its end, and none had it afterwards. The next account found nothing. With the view of a closed Portal held, the app did not open. While the process could open no file, WebKit named no store, and the library went on until the store was gone. |
+| ID06 | Eight ends while a page stored without pause, after 101 to 525 answered changes. Each time every answered change was there and whole. |
+| ID07 | Three to five files had the mark of a page that stored until its end, and none had it afterwards. The next account found nothing. With the view of a closed Portal held, the app did not open. A store that came back right after its removal was removed once more. While the process could open no file, WebKit named no store, and the library went on until the store was gone. |
 | ID09, ID10 | An open or reserved Portal of one account kept the app from another. A process that ended before the removal did left the record `new anna`, and the next one removed first. |
 | ID11 | All that belonged to the app or the account ended once as `dataErased`, also an opening that had just asked WebKit for its stores, and nothing of it was left. With one store that never got empty, the other app of the account opened for the next one. |
 | ID12, ID13 | An erasing that failed, and one whose process ended, were finished without a request from the host, and before the app opened. |
@@ -58,17 +57,17 @@ These collections used the final code, also for everything that shares it:
 
 | Task | Checks | Before |
 | --- | --- | --- |
-| [T37](ios-host-runtime-verification.md) | @T37@ | 331 |
-| [T39](ios-loader-verification.md), with the steps of accounts and erasings (IL29) | @T39@ | @T39B@ |
-| [T41](ios-guest-bridge-verification.md) | @T41@ | 823 |
-| [T43 part 1](ios-provider-verification.md) | @T43@ | 207 |
-| [T43 part 2](ios-service-verification.md) | @T43S@ | 3,329 |
-| [T45](ios-navigation-verification.md) | @T45@ | 1,486 |
-| [T47](ios-process-loss-verification.md) | @T47@ | 342 |
+| [T37](ios-host-runtime-verification.md) | 331 | 331 |
+| [T39](ios-loader-verification.md), with the steps of accounts and erasings (IL29) | 5,693 | 5,569 |
+| [T41](ios-guest-bridge-verification.md) | 823 | 823 |
+| [T43 part 1](ios-provider-verification.md) | 207 | 207 |
+| [T43 part 2](ios-service-verification.md) | 3,329 | 3,329 |
+| [T45](ios-navigation-verification.md) | 1,486 | 1,486 |
+| [T47](ios-process-loss-verification.md) | 342 | 342 |
 
-On the Mac, `check_t50_storage.py` passes @CS@ and `check_t50_sessions.py` @CC@, both with the library's own sources. A full disk, a device
+On the Mac, `check_t50_storage.py` passes 453 checks and `check_t50_sessions.py` 505, both with the library's own sources. A full disk, a device
 that does not write its cache and files that cannot be read are cases there. The Android library did not change.
-`pnpm run check` passes with @PNPM@ tests.
+`pnpm run check` passes with 1,443 tests.
 
 ## Defects found and fixed
 
@@ -86,7 +85,13 @@ By two independent reviews of the code. Neither found a way for a mini app to re
 
 While the scenarios were built, the test itself held closed views, and accounts could not change. That is a rule for host apps now, with a case of its own (ID07).
 
-@DEFECTS@
+45 defects were planted one at a time, 27 for the two checks on the Mac and 18 for the simulator. The checks notice 44 of them now:
+
+- Without another look at the stores after a removal, everything passed at first. A page brings its store back only now and then. A case of its own does it
+  each time now (ID07).
+- With one, `check_t50_sessions.py` never ended. Every wait of the two checks has an end now.
+- Without the question to the store of a closed page (ADR 0056) nothing fails. The store is removed all the same, only after more rounds. No check
+  counts them.
 
 ## Not established
 

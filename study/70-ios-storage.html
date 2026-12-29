@@ -27,7 +27,6 @@
     <div class="eyebrow">T50 · Durable storage on iOS</div>
     <h1>지웠는데,<br>폴더가 돌아왔다.</h1>
     <p class="lead">T49의 약속을 iOS에서 지킵니다. 규칙은 똑같습니다. 그런데 iOS의 WebKit은 저장소를 <strong>지운 다음에</strong> 옛 파일을 다시 만들기도 합니다.</p>
-    <p class="small"><strong>초안입니다.</strong> T50의 마지막 검증이 끝나면 완성합니다.</p>
     <div class="meta"><span class="pill">T50 · iOS</span><span class="pill">ADR 0053 · 0054 구현</span><span class="pill warm">SPEC §9.4 (보안) 관련</span></div>
   </header>
 
@@ -136,7 +135,12 @@ try records.bindings().filter { $0.account == account.key }</code></pre>
     <p>리뷰는 시험 둘도 찾아냈습니다. 하나는 이런 모양이었습니다.</p>
     <pre><code>if seen == "[n=5]" { expect(파일에 5가 있다) }     // 그런데 seen은 언제나 "[n=4]"였다</code></pre>
     <p>조건이 한 번도 참이 되지 않으니 아무것도 확인하지 않고 초록불이 켜졌습니다. 초록불이 많을수록 좋은 것이 아니라, <strong>빨간불이 켜질 수 있어야</strong> 시험입니다. 그래서 고친 뒤에는 결함을 일부러 넣어 정말 빨간불이 켜지는지 봅니다.</p>
-    <!-- DEFECTS -->
+    <h3>영원히 기다리는 시험</h3>
+    <p>결함 하나를 넣자 시험이 떨어지지 않고 <strong>아홉 시간 동안 멈춰 있었습니다.</strong> 시험에 이런 줄이 있었기 때문입니다.</p>
+    <pre><code>while !System.hasHeldReading { try await Task.sleep(for: .milliseconds(1)) }   // 그 일이 영영 안 일어나면?</code></pre>
+    <p>코드가 맞을 때는 1 ms 만에 지나가는 줄이라 눈에 띄지 않았습니다. 그런데 시험은 <em>코드가 틀렸을 때</em> 쓰려고 만드는 것입니다. 이제 기다리는 줄마다 끝이 있습니다.</p>
+    <pre><code>try await wait(until: "the reading has begun") { System.hasHeldReading }   // 10초가 지나면 실패</code></pre>
+    <p>같은 이유로 "한도까지 계속 저장한다"는 시험에도 스무 번이라는 끝을 두었습니다. 한도가 고장 났다면 컴퓨터의 디스크를 다 채울 때까지 저장했을 테니까요.</p>
   </section>
 
   <section class="section" id="next">
@@ -155,7 +159,7 @@ try records.bindings().filter { $0.account == account.key }</code></pre>
       </ul></div>
     </div>
     <p class="small">근거: <a href="../docs/ios-storage-verification.md">검증 기록</a> · <a href="../docs/adr/0056-remove-an-ios-store-until-it-stays-away.md">ADR 0056</a> · <a href="../docs/adr/0054-keep-one-accounts-data-from-the-next.md">ADR 0054</a> · <a href="../native/ios/README.md#t50-storage-and-accounts">사용법과 기준</a></p>
-    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T51</div><h3>다음 작업 →</h3><p><!-- NEXT --></p></a>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T51</div><h3>다음 작업 →</h3><p>남의 화면, 위조한 권한, 망가진 메시지, 이미 끝난 문서의 요청. 지금까지의 방어를 Android에서 한꺼번에 공격해 봅니다.</p></a>
   </section>
   <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="69-android-storage.html">이전 Android의 저장소</a><br>근거: iOS 26.4.1 시뮬레이터에서 여덟 번 강제 종료한 시험 두 번, 독립 리뷰 두 개.</footer>
 </main>
