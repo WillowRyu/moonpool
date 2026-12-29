@@ -139,7 +139,8 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
     "a file has room for ten mebibytes": { directory in
         let host = Host(directory)
         var count = 0
-        while await host.set("\(count)", mebibyte) == "done" { count += 1 }
+        // Without the limit this would otherwise go on until the disk of this computer is full.
+        while count < 20, await host.set("\(count)", mebibyte) == "done" { count += 1 }
         expect(9, count, "large values")
         expect("StorageFull", await host.set("0", mebibyte + mebibyte), "a larger value in the place of another")
         expect(true, await host.get("0") == mebibyte, "the old value stays")

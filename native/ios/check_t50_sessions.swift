@@ -19,6 +19,18 @@ private func expect<Value: Equatable>(_ expected: Value, _ actual: Value, _ what
     if expected != actual { failures.append("\(what): expected \(expected), got \(actual)") }
 }
 
+private struct NeverHappened: Error { let what: String }
+
+/// Without an end, a defect would keep the whole check waiting instead of failing it.
+@MainActor
+private func wait(until what: String, _ isSo: () async -> Bool) async throws {
+    let end = ContinuousClock.now + .seconds(10)
+    while !(await isSo()) {
+        guard ContinuousClock.now < end else { throw NeverHappened(what: what) }
+        try await Task.sleep(for: .milliseconds(1))
+    }
+}
+
 @MainActor
 private struct Host {
     let directory: URL
@@ -245,10 +257,12 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
             let host = Host(directory)
             System.holdReadings(true)
             async let reading: Void = host.session.load()
-            while !System.hasHeldReading { try await Task.sleep(for: .milliseconds(1)) }
+            // Before `reading` is awaited at the end of this scope, also if the case fails.
+            defer { System.holdReadings(false) }
+            try await wait(until: "the reading has begun") { System.hasHeldReading }
             let end = Task { number.isMultiple(of: 2) ? await host.reset() : await host.eraseFails() ? "fails" : Outcome.done }
             // The session starts anew at once, and answers when the old file is gone.
-            while await host.isWithoutSession() { try await Task.sleep(for: .milliseconds(1)) }
+            try await wait(until: "a new session is there") { await !host.isWithoutSession() }
             System.holdReadings(false)
             await reading
             expect(Outcome.done, await end.value, "the end of the old session")

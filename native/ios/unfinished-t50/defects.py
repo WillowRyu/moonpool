@@ -123,7 +123,7 @@ def main():
                 if kind in ('storage', 'sessions'):
                     code, text = run(str(A / f'check_t50_{kind}.py'))
                     lines = [line for line in text.splitlines() if 'FAILED' in line or 'failed' in line or 'error' in line]
-                    result = lines[:4] if code or lines else ['NOT NOTICED']
+                    result = lines[:4] or (['STOPPED ' + text.strip()[-300:]] if code else ['NOT NOTICED'])
                 else:
                     script = {'model': ('build_t39.py', 'run_t39.py'), 'app': ('build_t41.py', 'run_t50.py')}[kind]
                     code, text = run(str(A / script[0]))
