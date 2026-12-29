@@ -13,6 +13,7 @@ import re
 import sys
 
 from build_t40 import MODULES, packaged_digests, source_files
+from run_t40 import VARIANTS
 
 ROOT = Path(__file__).resolve().parent
 APPS = ROOT / 'bridge-app/src/main/assets/moonpool-apps'
@@ -120,7 +121,9 @@ def build(report, label, case='G01'):
     at = f'{label} {case}'
     require(report.get('complete') is True and 'error' not in report, at + ' every stage completed')
     meta = report['buildMetadata']
-    require(report['installedApkSha256'] == meta['apkSha256'], at + ' the installed APK is the build')
+    variant = VARIANTS[report['run']]
+    require(report['variant'] == variant and report['installedApkSha256'] == meta['apkSha256'][variant],
+            f'{at} the installed APK is the {variant} build')
     require(set(meta['sources']) == {str(path.relative_to(ROOT)) for path in source_files()},
             at + ' every source is recorded')
     for name, digest in meta['sources'].items():

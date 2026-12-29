@@ -15,6 +15,17 @@ android {
         versionName = "0.0.1-t40"
     }
 
+    buildTypes {
+        release {
+            // T51: what a host app ships. R8 removes and renames code, also that of the Moonpool libraries.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "names-for-tests.pro")
+            // Only the owned emulator installs it.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

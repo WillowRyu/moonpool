@@ -1,11 +1,11 @@
-"""Build the bridge reference app of T40, T42 and T44 and record what it packages.
+"""Build the bridge reference app of T40 to T51 and record what it packages.
 
 Runs `pnpm run build:native` and writes what the app takes from elsewhere: the
 CA of the T42 fixture and the cases of the cookie profile. Then follows a Gradle
-debug build and lint of the bridge app and the libraries under test, offline
-unless given --online. Writes local-results/t40-build-metadata.json with the APK
-hash, the hash of every packaged asset, the lint counts and the hashes of every
-source the app contains.
+debug build and lint of the bridge app and the libraries under test, and a release
+build of the app, offline unless given --online. Writes local-results/t40-build-metadata.json
+with the hashes of both APKs, the hash of every packaged asset, the lint counts and the
+hashes of every source the app contains.
 """
 from pathlib import Path
 import argparse
@@ -22,7 +22,7 @@ from t38_fixture import certificates
 ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT.parents[1]
 JAVA_HOME = '/Applications/Android Studio.app/Contents/jbr/Contents/Home'
-APK = ROOT / 'bridge-app/build/outputs/apk/debug/bridge-app-debug.apk'
+APKS = {variant: ROOT / f'bridge-app/build/outputs/apk/{variant}/bridge-app-{variant}.apk' for variant in ['debug', 'release']}
 MODULES = ['native-http', 'host-runtime', 'guest-bridge', 'bridge-app']
 # bridge-app/build.gradle.kts names both folders below it.
 GENERATED = ROOT / 'bridge-app/build/t42'
@@ -54,11 +54,11 @@ def packaged_digests():
 
 
 def source_files():
-    patterns = ['*.gradle.kts', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties',
+    patterns = ['*.gradle.kts', 'bridge-app/names-for-tests.pro', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties',
                 'build_t40.py', 'run_t40.py', 'verify_t40.py', 'run_t42.py', 'verify_t42.py',
                 'run_t42_services.py', 'verify_t42_services.py', 'run_t44.py', 'verify_t44.py', 'run_t46.py', 'verify_t46.py',
-                'run_t49.py', 'verify_t49.py', 't42_fixture.py', 't38_fixture.py', 'check_cookies.py', 'check_sessions.*',
-                'guest-adapter.test.mjs', 'host-adapter.test.mjs']
+                'run_t49.py', 'verify_t49.py', 'run_t51.py', 'verify_t51.py', 't42_fixture.py', 't38_fixture.py',
+                'check_cookies.py', 'check_sessions.*', 'guest-adapter.test.mjs', 'host-adapter.test.mjs']
     # The app contains the loader library too, so its evidence depends on those sources as well.
     for module in ['portal-web', *MODULES]:
         patterns += [f'{module}/build.gradle.kts', f'{module}/src/main/AndroidManifest.xml',
@@ -76,6 +76,13 @@ def lint_counts(module):
     return counts
 
 
+def assets(path):
+    with zipfile.ZipFile(path) as apk:
+        # The build tools add profiles for the compiler of the device to a release build.
+        return {info.filename: sha256(apk.read(info)) for info in apk.infolist()
+                if info.filename.startswith('assets/') and not info.filename.startswith('assets/dexopt/')}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--online', action='store_true', help='allow Gradle dependency resolution')
@@ -90,20 +97,21 @@ def main():
     env['JAVA_HOME'] = JAVA_HOME
     command = [str(ROOT / 'gradlew'), '-p', str(ROOT), '--no-daemon']
     command += [f':{module}:{task}' for module in MODULES for task in ['assembleDebug', 'lintDebug']]
+    command.append(':bridge-app:assembleRelease')
     if not args.online:
         command.append('--offline')
     subprocess.run(command, env=env, check=True)
 
-    with zipfile.ZipFile(APK) as apk:
-        packaged = {info.filename: sha256(apk.read(info)) for info in apk.infolist()
-                    if info.filename.startswith('assets/')}
+    packaged = assets(APKS['debug'])
+    if assets(APKS['release']) != packaged:
+        raise SystemExit('the two APKs have different assets')
     # OkHttp packages its public suffix list as an asset, outside every package root.
     library = {'assets/PublicSuffixDatabase.list': packaged.pop('assets/PublicSuffixDatabase.list')}
     if packaged != packaged_digests():
         raise SystemExit('the APK assets differ from their sources')
 
     metadata = {
-        'apkSha256': sha256(APK.read_bytes()),
+        'apkSha256': {variant: sha256(apk.read_bytes()) for variant, apk in APKS.items()},
         'packaged': packaged,
         'libraryAssets': library,
         'fixtureCaSha256': sha256(ca),

@@ -4,8 +4,9 @@ Requires local-results/android-ownership.json naming the emulator this task
 booted ({"owned": serial, "avd": name, "protected": [...]}) and the build
 metadata from build_t40.py. Never targets a device the record does not own.
 
-The first run starts from cleared app data, so its Portals create their stores;
-the repeat run keeps that data and verifies them.
+The first run installs the debug build and starts from cleared app data, so its
+Portals create their stores. The repeat run installs the release build of the same
+sources, keeps that data and verifies the stores.
 """
 from pathlib import Path
 import argparse
@@ -14,11 +15,20 @@ import json
 import subprocess
 import time
 
-from build_t40 import APK, source_files
+from build_t40 import APKS, source_files
 from t38_fixture import certificates
 
 ROOT = Path(__file__).resolve().parent
 PACKAGE = 'org.moonpool.android.bridge'
+VARIANTS = {'first': 'debug', 'repeat': 'release'}
+
+
+def inside(adb, *command, check=False):
+    """
+    Runs a command whose last part is a path in the app's data directory. `run-as` works for a debug build only,
+    so this takes the root account of the owned emulator.
+    """
+    return adb('shell', 'su', '0', *command[:-1], f'/data/data/{PACKAGE}/{command[-1]}', check=check)
 
 
 def collect(adb, task, run, ports, meanwhile=lambda adb: None):
@@ -26,14 +36,14 @@ def collect(adb, task, run, ports, meanwhile=lambda adb: None):
     Runs the scenarios of the task and returns the finished report. The device reaches each of `ports` as its own.
     `meanwhile` is called again and again until then.
     """
-    adb('shell', 'run-as', PACKAGE, 'rm', '-f', f'files/{task}-report.json')
+    inside(adb, 'rm', '-f', f'files/{task}-report.json', check=True)
     extras = [part for name, port in ports.items() for part in ['--ei', f'{name}Port', str(port)]]
     for port in ports.values():
         adb('reverse', f'tcp:{port}', f'tcp:{port}')
     adb('shell', 'am', 'start', '-n', f'{PACKAGE}/.BridgeActivity', '--es', 'task', task, '--es', 'run', run, *extras)
     deadline = time.monotonic() + 420
     while time.monotonic() < deadline:
-        result = adb('exec-out', 'run-as', PACKAGE, 'cat', f'files/{task}-report.json', check=False)
+        result = inside(adb, 'cat', f'files/{task}-report.json')
         # Until the app renames its finished report into place, `cat` prints an error.
         try:
             report = json.loads(result.stdout)
@@ -53,8 +63,8 @@ def main(task, name, description, fixture=None, meanwhile=lambda adb: None, coll
     """
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--run', choices=['first', 'repeat'], required=True)
-    parser.add_argument('--install', action='store_true', help='install the built APK first')
     args = parser.parse_args()
+    variant = VARIANTS[args.run]
 
     ownership = json.loads((ROOT / 'local-results/android-ownership.json').read_text(encoding='utf-8'))
     serial = ownership['owned']
@@ -75,13 +85,12 @@ def main(task, name, description, fixture=None, meanwhile=lambda adb: None, coll
             raise SystemExit(f'{source} changed after the build')
     if fixture and hashlib.sha256((certificates() / 'ca.pem').read_bytes()).hexdigest() != metadata['fixtureCaSha256']:
         raise SystemExit('the fixture has new certificates; build the app again')
-    if args.install:
-        adb('install', '-r', str(APK))
+    adb('install', '-r', str(APKS[variant]))
     paths = adb('shell', 'pm', 'path', PACKAGE).stdout.split()
     if len(paths) != 1:
         raise SystemExit('expected one installed APK for the bridge app')
     installed_sha = adb('shell', 'sha256sum', paths[0].removeprefix('package:')).stdout.split()[0]
-    if installed_sha != metadata['apkSha256']:
+    if installed_sha != metadata['apkSha256'][variant]:
         raise SystemExit('the installed APK is not the recorded build')
 
     adb('shell', 'am', 'force-stop', PACKAGE)
@@ -99,6 +108,7 @@ def main(task, name, description, fixture=None, meanwhile=lambda adb: None, coll
     if fixture:
         report['fixture'] = {'ports': ports, 'events': fixture.receipts}
 
+    report['variant'] = variant
     report['installedApkSha256'] = installed_sha
     report['avd'] = ownership['avd']
     report['buildMetadata'] = metadata

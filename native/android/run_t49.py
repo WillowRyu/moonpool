@@ -9,7 +9,7 @@ from hashlib import sha256
 import re
 import time
 
-from run_t40 import PACKAGE, collect, main
+from run_t40 import PACKAGE, collect, inside, main
 from t42_fixture import Fixture
 
 # Where WebView writes down its Profiles.
@@ -36,10 +36,6 @@ def steps():
 
 
 def collect_all(adb, run, ports):
-    def inside(*command):
-        """What a command prints that runs as the app, in its data directory."""
-        return adb('exec-out', 'run-as', PACKAGE, *command, check=False).stdout
-
     def await_(what, read, seconds=60):
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
@@ -50,8 +46,8 @@ def collect_all(adb, run, ports):
 
     def marked():
         """How many Profiles have the mark on the disk, in each kind of storage."""
-        files = inside('grep', '-rlF', MARK, 'app_webview').splitlines()
-        return {kind: len({name.split('/')[1] for name in files if f'/{kind}/' in name}) for kind in KINDS}
+        files = inside(adb, 'grep', '-rlF', MARK, 'app_webview').stdout.splitlines()
+        return {kind: len({name.split('/app_webview/')[1].split('/')[0] for name in files if f'/{kind}/' in name}) for kind in KINDS}
 
     def written_down(count):
         """
@@ -59,7 +55,7 @@ def collect_all(adb, run, ports):
         process shall find both, for `count` apps.
         """
         def on_disk(report):
-            await_('list of Profiles', lambda: len(set(re.findall('moonpool-v1-[a-z2-7]+', inside('cat', STATE)))) >= count)
+            await_('list of Profiles', lambda: len(set(re.findall('moonpool-v1-[a-z2-7]+', inside(adb, 'cat', STATE).stdout))) >= count)
             await_('marks on the disk', lambda: min(marked().values()) >= count)
             report['onDisk'] = marked()
         return on_disk
