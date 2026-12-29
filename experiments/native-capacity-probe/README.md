@@ -44,5 +44,7 @@ only one that is booted, and the emulator the one that `native/android` owns. No
 ```sh
 python3 build_ios.py && python3 run_ios.py <udid> --run first && python3 run_ios.py <udid> --run repeat
 python3 build_android.py && python3 run_android.py --run first && python3 run_android.py --run repeat
+python3 afterwards.py <udid> --run first && python3 afterwards.py <udid> --run repeat
+python3 afterwards.py android --run first && python3 afterwards.py android --run repeat
 python3 verify_results.py
 ```

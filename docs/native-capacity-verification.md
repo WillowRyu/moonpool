@@ -4,7 +4,7 @@ Date: 2026-12-29 (Asia/Seoul)
 Status: measured on both platforms, two collections each. The limits that follow from it are **proposed** and wait for the maintainer. Nothing of them is
 built.
 Design: [ADR 0060](adr/0060-end-hidden-portals-first-and-keep-three.md) (Portals) and [ADR 0061](adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md)
-(texts and calls), both proposed.
+(texts and calls) and [ADR 0062](adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md) (cookies, files and databases), all proposed.
 Code, criteria and results: [the probe](../experiments/native-capacity-probe/README.md).
 
 A host app can keep several Portals open, and a mini app can send it as much as it likes. SPEC and ADR 0002 left the numbers for both open until they could be
@@ -55,7 +55,8 @@ probably the store that is made then.
   sent. By [its documentation](https://developer.android.com/reference/android/content/ComponentCallbacks2) Android 14 to 17 do not send such levels
   themselves.
 - **What the system would take first.** Android gives the page of a hidden Portal the score 1, next to the 0 of the host app in front. If the view gives up
-  its priority while hidden, with `setRendererPriorityPolicy`, it is 900. The scores were read half a minute after the Portals had been hidden.
+  its priority while hidden, with `setRendererPriorityPolicy(RENDERER_PRIORITY_BOUND, true)`, it is 900. The scores were read half a minute after the Portals
+  had been hidden.
 - **One after the other.** Five Portals that each left 1,000 calls of 16 KiB waiting did not add up. The iOS app grew from 23 to 27 MB. On Android host and
   kernels went from 99 to 238 MB with the first, and stayed between 210 and 217 MB.
 
@@ -66,17 +67,17 @@ The most that was in use at one moment, above what it was before. That includes 
 | Size | iOS: to the host | iOS: back | Android: to the host | Android: back |
 | --- | --- | --- | --- | --- |
 | 256 KiB | +2 MB | +1 MB | +5 MB | +6 MB |
-| 1 MiB | +6 MB | +4 to 6 MB | +19 MB | +18 MB |
-| 4 MiB | +20 MB | +22 to 35 MB | +53 MB | +46 MB |
-| 16 MiB | +65 MB | +98 to 128 MB | not sent | not sent |
+| 1 MiB | +6 MB | +6 MB | +19 MB | +18 MB |
+| 4 MiB | +20 MB | +28 to 35 MB | +53 MB | +46 MB |
+| 16 MiB | +65 MB | +128 MB | not sent | not sent |
 
 These are plain letters and control characters, the larger of the two. Both are ASCII in JSON, one or six characters each, and the size is that of the text.
-The kernel refused the values of 1 MiB and more after it had read them, so they never reached a provider. On Android the numbers are those of the Java heap,
+The kernel refused the values of 4 and 16 MiB after it had read them, so they never reached a provider. On Android the numbers are those of the Java heap,
 which has 192 MB. The next size could have filled it, so the probe stopped there. The process of the kernels grew from 25 to 67 MB. The main thread was busy
 for 5 ms at most on iOS and for up to 33 ms on Android, two frames.
 
-**Korean letters.** Added after the review. JSON keeps them as they are, and Android's library writes six characters for each when it hands a text to the
-engine.
+**Korean letters.** Added after the review. On Android this and the next table have only the Java heap, not the process of the kernels. The kernel refused the
+values from 1 Mi letters on. JSON keeps them as they are, and Android's library writes six characters for each when it hands a text to the engine.
 
 | Letters | iOS: to the host | Android: to the host | Android, in a trial that kept the letters |
 | --- | --- | --- | --- |
@@ -85,9 +86,9 @@ engine.
 | 2 Mi | +21 MB | +96 to 120 MB | +56 MB |
 | 4 Mi | +42 MB | not sent | +92 MB |
 
-The trial changed one line of the library, ran once and is not retained.
+The trial changed one line of the library, ran once and is not retained, so it is only an indication.
 
-**Many answers at once.** Also added after the review. A page asked for them with calls of less than a hundred letters each, and read them.
+**Many answers at once.** Also added after the review. A page asked for them with calls of about a hundred letters each, and read them.
 
 | Answers | iOS | Android |
 | --- | --- | --- |
@@ -99,7 +100,8 @@ The trial changed one line of the library, ran once and is not retained.
 | 6 of 2 MiB | +49 MB | +64 MB |
 | 6 of 4 MiB | +111 MB | +112 MB, only in one run |
 
-By the code nothing limits this today: a page that sends 1,000 such calls and does not read the answers leaves them all in the host app.
+By the code nothing limits this today. If a page sends 1,000 such calls, all the answers can be in the host app at once: on iOS until the page asks for them,
+on Android while they wait for the kernel.
 
 ## Calls that wait
 
@@ -132,7 +134,26 @@ The names were chosen for iOS 26. Those for iOS 27 did less on 26.4.1, as they s
 1. **At most three open Portals by default.** Hidden ones end first, visible ones never. A memory warning ends the hidden ones. Nothing is prepared ahead or
    used again (ADR 0060). SPEC does not change.
 2. **Limits for texts, names, waiting calls and running calls** (ADR 0061). These are rules for every mini app, so SPEC would get the text below.
-3. **The limits of ADR 0046 and 0053 stay** and stop being provisional.
+3. **Limits for cookies, for files on their way to a page, and for open databases** (ADR 0062). Only the one for cookies needs a sentence in SPEC.
+4. **The limits of ADR 0046 and 0053 stay** and stop being provisional.
+
+These also answer what earlier tasks had left to T53:
+
+| Left open by | Subject | Answer |
+| --- | --- | --- |
+| T36, T37, T40 to T43, T46, T47, T51, T52 | the size and number of texts and calls, and names | ADR 0061 |
+| T38 | images at a time on Android | no limit, for the reason in ADR 0062 |
+| T39 | 16 requests at a time, and what a page does not read | 16 stay, and a window of 32 MiB on iOS (ADR 0062) |
+| T39 | the size of `moonpool.json` | no limit while packages come with the host app |
+| T41, T52 | very long addresses | no limit. The library reads one once, and a million characters take about 10 ms |
+| T42, T43, C04 profile | the number of cookies and which go first | ADR 0062 |
+| T42, T43 | the head of a service's answer, and a client of our own | T59 and T60 weigh it, with real devices |
+| T43 | a new TLS connection for each request on iOS | stays |
+| T46, T47 | which hidden pages the system ends first | ADR 0060 |
+| T47 | whether a page can end the GPU process, and a page that hangs | still open, T60 |
+| T48, T50 | 1 MiB for an entry, 10 MiB for a file | stay |
+| T50 | open files | ADR 0062 |
+| T50 | flushes on the main thread | T60, on a device |
 
 ### Text for SPEC
 
@@ -140,25 +161,27 @@ At the end of §4.8, under the heading "Limits":
 
 > Lengths here are UTF-16 code units of a whole guest or host text. A text MUST NOT be longer than 4,194,304. No object in a guest text may have more than
 > 4,096 members. A document MUST NOT have more than 1,000 unanswered requests, and the texts of these MUST NOT be longer than 8,388,608 together. A request is
-> unanswered until its response arrives, even if the client has given it up (§4.5). Requests of the `portal` namespace do not count.
+> unanswered until its response arrives, even if the client has given it up (§4.5). Requests of the `portal` namespace count separately, with at most 100
+> unanswered and 1,048,576 code units. A request whose sending failed (§4.7) does not count. This is a limit for a document and no rate limit under §5.1.
 >
-> The client MUST check a request against these limits before it calls `transport.send`. If the request is beyond one of the first two, the client MUST reject
-> the call with `-32602`, and otherwise, if it is beyond one of the others, with `-32006`. Such a call consumes no id, starts no timer and is no send failure
-> (§4.7). The messages are fixed. These checks come before all checks of the host.
+> The guest side MUST check a request against these limits before it sends it. It MUST reject the call with `-32602` and the message "the request is too
+> large" if the request is beyond one of the first two, and otherwise with `-32006` and "too many requests are waiting" if it is beyond one of the others.
+> Such a call sends nothing, leaves no timer and is no send failure (§4.7). A closed client still rejects with `-32008` first (§4.6).
 >
 > The host MUST NOT rely on the client for this. It MUST drop a guest text that is too long before it copies, queues or decodes it, and one with a larger
 > object before it builds a value from it. For each Portal, over all of its documents, it MUST NOT hold more than 1,100 texts, nor more than 9,437,184 code
-> units, of these kinds: guest texts that it has not decoded, calls that wait, and responses that no provider was called for and that have not left the host.
-> It MUST drop guest texts beyond that. It sends no reply to a dropped text. This is an exception to the rule above on whole-value gates.
+> units, of these kinds: guest texts that it has not decoded, calls that wait, each with the length of its guest text, and responses that no provider was
+> called for and that have not left the host. It MUST drop guest texts beyond that. It sends no reply to a dropped text, even if the text is malformed as
+> well. This is an exception to the rule above on whole-value gates. When a document ends, the host MUST at once drop all of these, and stop counting them.
 >
-> For each Portal the host MUST NOT run more than six provider calls at a time, and six of `http.request` besides them, whose texts MUST NOT be longer than
-> 8,388,608 together. A call runs from the start of its provider until the provider has ended and the response has left the host or was dropped. A call that
-> has passed all checks and finds no place waits. Calls MUST start in the order of their arrival, except that others MAY overtake an `http.request` that waits
-> for a place. When a document ends, the host MUST drop its waiting calls at once. Running calls keep their places across a repeat handshake and a new
-> document.
+> For each Portal the host MUST NOT run more than six provider calls at a time, and six of `http.request` besides them. The texts of each of the two groups
+> MUST NOT be longer than 8,388,608 together. A call runs from the start of its provider until the provider has ended and the response was dropped or has left
+> the host, which means that it was handed to the web view. A call that has passed all checks and finds no place waits. Calls MUST start in the order of their
+> arrival, except that an `http.request` that waits for a place MUST NOT hold up other calls. `http.resetSession` MUST first end every `http.request` of the
+> app that waits, with `-32007` and `{ "reason": "sessionReset" }`. Running calls keep their places across a repeat handshake and a new document.
 >
 > If a response would be longer than the limit, the host MUST send a fixed error in its place: `-32007` with `{ "reason": "network" }` for `http.request` and
-> `-32603` for any other. The call may have taken effect.
+> `-32603` for any other. The call may have taken effect. An error MUST NOT repeat a name from the request that is longer than 100 code units.
 
 In §4.2, the sentence "This adds no size/depth limit or protection against arbitrary Proxy trap effects" becomes:
 
@@ -168,6 +191,11 @@ In §6.5, before the paragraph on fixed errors:
 
 > The host MAY limit the URL and the header fields of a request, the size of a response and the time that a request takes. It MUST reject a request beyond the
 > first two with `-32602` before provider work, and fail one beyond the others as `network`.
+
+In §6.5, after the sentence that ends with "under the C04 profile":
+
+> A jar MUST NOT hold more than 180 cookies for one domain, nor more than 1,000 in all. The host makes room by the C04 profile. `cookies.set` MUST NOT remove
+> a protected cookie for this. If nothing else can go, it MUST fail with `-32007` and `{ "reason": "storageFull" }`.
 
 In §11, "Rate limiting" becomes:
 
