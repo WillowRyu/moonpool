@@ -37,6 +37,18 @@ def cookie_cases():
     return json.dumps({'cases': inputs(*corpus())}).encode()
 
 
+def nested_manifest():
+    """S03: a manifest of 500 levels. The loader stops reading at 512. A formatter would make half a megabyte of it."""
+    manifest = json.loads((ROOT / 'bridge-app/src/main/assets/moonpool-apps/com.example.hostile.a/moonpool.json').read_text(encoding='utf-8'))
+    levels = '[' * 499 + ']' * 499
+    return json.dumps(manifest | {'id': 'com.example.hostile.nested', 'levels': None}).replace('null', levels).encode()
+
+
+def generated_assets():
+    return {'assets/t42-cookies.json': cookie_cases(),
+            'assets/moonpool-apps/com.example.hostile.nested/moonpool.json': nested_manifest()}
+
+
 def packaged_digests():
     """G01, P01: every asset of the APK with the digest that it must have."""
     sources = {
@@ -49,8 +61,8 @@ def packaged_digests():
     for assets in [ROOT / 'bridge-app/src/main/assets', ROOT / 'reference-app/src/main/assets',
                    WORKSPACE / 'packages/protocol/test/fixtures']:
         sources |= {'assets/' + str(path.relative_to(assets)): path for path in assets.rglob('*') if path.is_file()}
-    return {name: sha256(path.read_bytes()) for name, path in sources.items()} | {
-        'assets/t42-cookies.json': sha256(cookie_cases())}
+    return ({name: sha256(path.read_bytes()) for name, path in sources.items()}
+            | {name: sha256(data) for name, data in generated_assets().items()})
 
 
 def source_files():
@@ -83,6 +95,14 @@ def assets(path):
                 if info.filename.startswith('assets/') and not info.filename.startswith('assets/dexopt/')}
 
 
+def named(path):
+    """Which of these methods of a web view the app's code names at all. The first one must be found, as a proof of the search."""
+    with zipfile.ZipFile(path) as apk:
+        code = [apk.read(name) for name in apk.namelist() if name.endswith('.dex')]
+    return [name for name in ['setAllowFileAccess', 'setWebContentsDebuggingEnabled']
+            if any(name.encode() in part for part in code)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--online', action='store_true', help='allow Gradle dependency resolution')
@@ -90,7 +110,7 @@ def main():
 
     subprocess.run(['pnpm', 'run', 'build:native'], cwd=WORKSPACE, check=True)
     ca = (certificates() / 'ca.pem').read_bytes()
-    for name, data in {'assets/t42-cookies.json': cookie_cases(), 'res/raw/t38_ca.pem': ca}.items():
+    for name, data in (generated_assets() | {'res/raw/t38_ca.pem': ca}).items():
         (GENERATED / name).parent.mkdir(parents=True, exist_ok=True)
         (GENERATED / name).write_bytes(data)
     env = os.environ.copy()
@@ -114,6 +134,7 @@ def main():
         'apkSha256': {variant: sha256(apk.read_bytes()) for variant, apk in APKS.items()},
         'packaged': packaged,
         'libraryAssets': library,
+        'named': {variant: named(apk) for variant, apk in APKS.items()},
         'fixtureCaSha256': sha256(ca),
         'lint': {module: lint_counts(module) for module in MODULES},
         'sources': {str(path.relative_to(ROOT)): sha256(path.read_bytes()) for path in source_files()},

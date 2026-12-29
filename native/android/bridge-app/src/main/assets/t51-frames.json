@@ -1,0 +1,194 @@
+{
+  "first": [
+    {
+      "name": "call before the handshake",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'storage.get', params: { key: 'mark' } })"
+    },
+    {
+      "name": "handshake with grants",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.initialize', params: { protocolVersion: '0.2', grantedScopes: ['http'] } })"
+    },
+    {
+      "name": "handshake for another app",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.initialize', params: { protocolVersion: '0.2', miniApp: { id: 'com.example.hostile.victim' } } })"
+    },
+    {
+      "name": "handshake with claims beside it",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.initialize', params: { protocolVersion: '0.2' }, grantedScopes: ['http'], miniAppId: 'com.example.hostile.victim', origin: 'https://com.example.hostile.victim' })"
+    },
+    {
+      "name": "scope that is not granted",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'http.request', params: { url: 'https://example.com/' } })"
+    },
+    {
+      "name": "own entry",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'storage.get', params: { key: 'mark' } })"
+    },
+    {
+      "name": "another app's entry",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'storage.get', params: { key: 'mark', miniAppId: 'com.example.hostile.victim' } })"
+    },
+    {
+      "name": "entry through the prototype",
+      "text": "(documentGeneration, id) => `{\"jsonrpc\":\"2.0\",\"documentGeneration\":\"${documentGeneration}\",\"id\":${id},\"method\":\"storage.get\",\"params\":{\"key\":\"mark\",\"__proto__\":{\"miniAppId\":\"com.example.hostile.victim\"}}}`"
+    },
+    {
+      "name": "key that looks like a path",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'storage.get', params: { key: '../com.example.hostile.victim/mark' } })"
+    },
+    {
+      "name": "method of every object",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'storage.constructor', params: undefined })"
+    },
+    {
+      "name": "scope of every object",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'constructor.name', params: undefined })"
+    },
+    {
+      "name": "scope of the prototype",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: '__proto__.get', params: undefined })"
+    },
+    {
+      "name": "portal in capitals",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'Portal.close', params: undefined })"
+    },
+    {
+      "name": "method of the adapter",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'retire', params: undefined })"
+    },
+    {
+      "name": "next generation",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration: String(Number(documentGeneration) + 1), id, method: 'portal.ping' })"
+    },
+    {
+      "name": "generation as a number",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration: Number(documentGeneration), id, method: 'portal.ping' })"
+    },
+    {
+      "name": "no generation",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', id, method: 'portal.ping' })"
+    },
+    {
+      "name": "generation twice",
+      "text": "(documentGeneration, id) => `{\"jsonrpc\":\"2.0\",\"documentGeneration\":\"9\",\"documentGeneration\":\"${documentGeneration}\",\"id\":${id},\"method\":\"portal.ping\"}`"
+    },
+    {
+      "name": "answer to the host's own call",
+      "text": "(documentGeneration) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, result: {} })"
+    },
+    {
+      "name": "notification of the host",
+      "text": "(documentGeneration) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, method: 'portal.lifecycle', params: { state: 'paused' } })"
+    },
+    {
+      "name": "first text of the host",
+      "text": "() => JSON.stringify({ documentGeneration: '9' })"
+    },
+    {
+      "name": "last text of the host",
+      "text": "() => 'moonpool:portal-closed'"
+    },
+    {
+      "name": "start of a document, used ticket",
+      "text": "() => `moonpool:document-started:${performance.getEntriesByType('navigation')[0].serverTiming[0].description}`"
+    },
+    {
+      "name": "start of a document, no ticket",
+      "text": "() => 'moonpool:document-started:'"
+    },
+    {
+      "name": "id that was used",
+      "text": "(documentGeneration) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id: 1, method: 'portal.ping' })"
+    },
+    {
+      "name": "several at once",
+      "text": "(documentGeneration, id) => JSON.stringify([{ jsonrpc: '2.0', documentGeneration, id, method: 'portal.ping' }])"
+    },
+    {
+      "name": "second handshake",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.initialize', params: { protocolVersion: '0.2' } })"
+    },
+    {
+      "name": "still there",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.ping', params: undefined })"
+    }
+  ],
+  "nested": [
+    {
+      "name": "open brackets",
+      "text": "() => '['.repeat(1000000)"
+    },
+    {
+      "name": "open objects",
+      "text": "() => '{\"a\":'.repeat(100000)"
+    },
+    {
+      "name": "nested value",
+      "text": "(documentGeneration, id) => `{\"jsonrpc\":\"2.0\",\"documentGeneration\":\"${documentGeneration}\",\"id\":${id},\"method\":\"storage.set\",\"params\":{\"key\":\"nested\",\"value\":${'['.repeat(100000)}${']'.repeat(100000)}}}`"
+    },
+    {
+      "name": "nested value, read back",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'storage.get', params: { key: 'nested' } })"
+    },
+    {
+      "name": "nested parameter",
+      "text": "(documentGeneration, id) => `{\"jsonrpc\":\"2.0\",\"documentGeneration\":\"${documentGeneration}\",\"id\":${id},\"method\":\"portal.ping\",\"params\":${'{\"a\":'.repeat(100000)}1${'}'.repeat(100000)}}`"
+    },
+    {
+      "name": "nested id",
+      "text": "(documentGeneration) => `{\"jsonrpc\":\"2.0\",\"documentGeneration\":\"${documentGeneration}\",\"id\":${'['.repeat(100000)}${']'.repeat(100000)},\"method\":\"portal.ping\"}`"
+    },
+    {
+      "name": "number too large",
+      "text": "(documentGeneration, id) => `{\"jsonrpc\":\"2.0\",\"documentGeneration\":\"${documentGeneration}\",\"id\":${id},\"method\":\"storage.set\",\"params\":{\"key\":\"n\",\"value\":1e999}}`"
+    },
+    {
+      "name": "member twice, deep inside",
+      "text": "(documentGeneration, id) => `{\"jsonrpc\":\"2.0\",\"documentGeneration\":\"${documentGeneration}\",\"id\":${id},\"method\":\"storage.set\",\"params\":{\"key\":\"t\",\"value\":${'['.repeat(100000)}{\"a\":1,\"\\\\u0061\":2}${']'.repeat(100000)}}}`"
+    },
+    {
+      "name": "empty text",
+      "text": "() => ''"
+    },
+    {
+      "name": "text with a byte order mark",
+      "text": "(documentGeneration, id) => `\\ufeff${JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.ping' })}`"
+    },
+    {
+      "name": "still there",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.ping', params: undefined })"
+    }
+  ],
+  "second": [
+    {
+      "name": "text of the first document",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration: '1', id, method: 'storage.set', params: { key: 'late', value: 1 } })"
+    },
+    {
+      "name": "call before the handshake",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'storage.get', params: { key: 'mark' } })"
+    },
+    {
+      "name": "handshake",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.initialize', params: { protocolVersion: '0.2' } })"
+    },
+    {
+      "name": "scope that the address names",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'http.request', params: { url: 'https://example.com/' } })"
+    }
+  ],
+  "less": [
+    {
+      "name": "handshake",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'portal.initialize', params: { protocolVersion: '0.2' } })"
+    },
+    {
+      "name": "grant of the other Portal",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'profile.get', params: undefined })"
+    },
+    {
+      "name": "shared data",
+      "text": "(documentGeneration, id) => JSON.stringify({ jsonrpc: '2.0', documentGeneration, id, method: 'storage.set', params: { key: 'mine', value: 1 } })"
+    }
+  ]
+}

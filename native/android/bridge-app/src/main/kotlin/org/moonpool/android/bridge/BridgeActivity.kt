@@ -23,7 +23,7 @@ import org.moonpool.android.guest.GuestScripts
 import org.moonpool.android.host.MoonpoolHostEngine
 
 /**
- * Reference scenarios of T40, T42, T44, T46 and T49. A driver thread opens bridged Portals in
+ * Reference scenarios of T40, T42, T44, T46, T49 and T51. A driver thread opens bridged Portals in
  * real WebViews and writes `files/<task>-report.json`; `verify_<task>.py` checks
  * the criteria. Only the services of T42 and T49 reach the network, and of that only the
  * fixture's loopback ports, given as intent extras.
@@ -50,7 +50,7 @@ class BridgeActivity : Activity() {
         super.onCreate(savedInstanceState)
         val task = intent.getStringExtra("task")
         val run = intent.getStringExtra("run")
-        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46") + DURABILITY) { "unknown task" }
+        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46", "t51") + DURABILITY) { "unknown task" }
         require(run == "first" || run == "repeat") { "unknown run" }
         status = TextView(this).apply {
             textSize = 17f
@@ -133,6 +133,7 @@ class BridgeActivity : Activity() {
                 "t44" -> navigation(section, hook)
                 "t46" -> processes(section, hook)
                 "t42-services" -> services(section, hook)
+                "t51" -> security(section, hook)
                 else -> durability(section, hook, task)
             }
         } catch (failure: Throwable) {
@@ -233,6 +234,20 @@ class BridgeActivity : Activity() {
         section("shop") { services.shop() }
         section("cases") { services.cases() }
         section("hostAfter") { services.hostAfter() }
+    }
+
+    private fun security(section: (String, () -> Any) -> Unit, hook: String) {
+        val page = assets.open("t51-page.js").use { it.readBytes() }.decodeToString()
+        val security = SecurityScenarios(harness, connect(), hook + page)
+        section("shell") { security.shell() }
+        section("settings") { security.settings() }
+        section("manifest") { security.manifest() }
+        section("forged") { security.forged() }
+        section("files") { security.files() }
+        section("keys") { security.keys() }
+        section("connections") { security.connections() }
+        section("deviceFeatures") { security.device() }
+        section("failures") { security.failures() }
     }
 
     /** One process of T49. run_t49.py starts one after the other. */
