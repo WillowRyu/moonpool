@@ -251,8 +251,9 @@ final class ProcessScenarios: PortalScenarios {
         // Of the requests some are being answered and others wait for their turn.
         first.handler.atRequest = (100, { [weak webView = first.handler.webView] in webView?.endProcess() })
         try await first.page.begin("""
-            window.moonpool.connect().then((client) => {
+            window.moonpool.connect().then(async (client) => {
               for (let n = 0; n < 200; n += 1) client.call('storage.set', { key: 'k' + n, value: n }).catch(() => {});
+              await null;
               for (let n = 0; n < 200; n += 1) fetch('index.html?' + n).catch(() => {});
             });
             """)
@@ -524,7 +525,11 @@ final class ProcessScenarios: PortalScenarios {
         try await leaving.page.next()
         _ = try await leaving.connect()
         try await leaving.page.begin("""
-            window.moonpool.connect().then((client) => { client.call('portal.ping'); client.call('portal.close'); while (true) {} });
+            window.moonpool.connect().then(async (client) => {
+              client.call('portal.ping'); client.call('portal.close');
+              await null;
+              while (true) {}
+            });
             """)
         _ = try await wait(for: "the request to close") { leaving.bridged.observations().runtime.closeRequests == 1 ? true : nil }
         leaving.handler.webView?.endProcess()

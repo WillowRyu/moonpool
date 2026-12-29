@@ -26,10 +26,11 @@ GUEST_BUNDLE = 'MoonpoolGuestBridge_MoonpoolGuestBridge.bundle'
 HTTP_BUNDLE = 'MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle'
 CLIENT = WORKSPACE / 'native-runtime/dist/client/client.js'
 PACKAGES = ROOT / 'BridgeApp/Packages'
-# T43 uses the mini apps, the request vectors, the service cases and the service of T42.
+# T43 uses the mini apps, the request vectors, the service cases and the service of T42. T52 expects the answers of T51.
 ANDROID = ROOT.parent / 'android/bridge-app/src/main/assets'
 SHARED_SOURCES = [ANDROID / 't42-services.json', *(ROOT.parent / 'android' / name for name in [
-    't38_fixture.py', 't42_fixture.py', 'check_cookies.py', 'verify_t42_services.py'])]
+    't38_fixture.py', 't42_fixture.py', 'check_cookies.py', 'verify_t42_services.py', 'build_t40.py', 'run_t40.py', 'verify_t40.py',
+    'verify_t51.py'])]
 SHARED_PACKAGES = [path for path in (ANDROID / 'moonpool-apps').glob('com.example.*/*')
                    if path.parent.name.split('.')[2] in ('hostile', 'kept', 'provider', 'refused', 'service')]
 LIBRARY_FILES = HOST_SCRIPTS | {

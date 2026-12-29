@@ -58,10 +58,9 @@
       }
       watched = line;
       const settles = new Map();
-      const watch = (type, take) =>
-        line.addEventListener(type, ({ detail }) => take(...detail), { capture: true });
-      watch('moonpool:post', (number, body) => settles.set(number, follow(body)));
-      watch('moonpool:answer', (number, ...outcome) => {
+      const watch = (type, take) => line.addEventListener(type, take, { capture: true });
+      watch('moonpool:post', ({ detail, data }) => settles.set(detail, follow(data)));
+      watch('moonpool:answer', ({ detail: [number, ...outcome] }) => {
         settles.get(number)(...outcome);
         settles.delete(number);
       });
@@ -89,7 +88,11 @@
     messages += 1;
     return new Promise((resolve, reject) => {
       asked.set(messages, { resolve, reject });
-      own.dispatchEvent(new CustomEvent('moonpool:post', { detail: [messages, body] }));
+      own.dispatchEvent(
+        typeof body === 'string'
+          ? new InputEvent('moonpool:post', { detail: messages, data: body })
+          : new CustomEvent('moonpool:post', { detail: [messages, body] }),
+      );
     });
   }
 

@@ -76,6 +76,115 @@ window.__t52 = (() => {
     return Object.fromEntries(await Promise.all(seen));
   }
 
+  /** What WebKit gave this page while it looked for another script world, and which handlers that led to. */
+  const seen = { looked: {}, reached: {} };
+  /** Whatever comes from another world has a constructor of that world, which makes functions there. */
+  const look = (what, value) => {
+    seen.looked[what] = (seen.looked[what] ?? 0) + 1;
+    if (value === null || !['object', 'function'].includes(typeof value)) {
+      return;
+    }
+    const theirs = value.constructor.constructor('return globalThis')();
+    if (theirs !== window) {
+      const handlers = theirs.webkit?.messageHandlers;
+      seen.reached[what] = ['moonpool', 'shown', 'tapped'].filter((name) => handlers?.[name]);
+    }
+  };
+  /** A value that runs code of this page when it is read. Another script world reads a copy, made at that moment. */
+  const trap = (where) =>
+    Object.defineProperty([1, 'no key'], 0, {
+      enumerable: true,
+      get: function read() {
+        look(`caller of a getter in ${where}`, read.caller);
+        return 1;
+      },
+    });
+  /** The same for scripts of a test in the library's world, which read what they should not. */
+  const trapped = () => {
+    for (const kind of ['careless', 'strict']) {
+      dispatchEvent(new CustomEvent(`moonpool:${kind}`, { detail: trap(`a ${kind} script`) }));
+    }
+  };
+
+  /** Tries to make the library's script fail, or show what called this page. It never sends such a value. */
+  async function worlds(key) {
+    addEventListener('unhandledrejection', ({ reason, promise }) => {
+      look('reason of a rejection', reason);
+      look('rejected promise', promise);
+    });
+    addEventListener('error', ({ error }) => look('error', error));
+    const bring = (line) => dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+    const dispatch = (line, event) => EventTarget.prototype.dispatchEvent.call(line, event);
+    const send = (line, detail, data) =>
+      dispatch(line, new InputEvent('moonpool:post', { detail, data }));
+
+    // An element whose methods are other elements. The host refuses the first text and takes the second.
+    for (const name of ['dispatchEvent', 'addEventListener']) {
+      const form = document.createElement('form');
+      form.append(Object.assign(document.createElement('input'), { name }));
+      bring(form);
+      send(form, 1, 'no key');
+      send(form, 2, `${key}{}`);
+    }
+    for (const line of [null, window, document, new EventTarget()]) {
+      bring(line);
+      send(line ?? window, 1, 'no key');
+    }
+
+    // Only a function that is not strict can ask who called it.
+    const line = document.createElement('i');
+    for (const type of ['moonpool:connected', 'moonpool:answer']) {
+      line.addEventListener(type, function listener(event) {
+        look(type, event);
+        look(`detail of ${type}`, event.detail ?? null);
+        look(`caller of ${type}`, listener.caller);
+      });
+    }
+    bring(line);
+    dispatchEvent(new CustomEvent('moonpool:line', { detail: trap('a line') }));
+    for (const detail of [
+      trap('a detail'),
+      null,
+      1,
+      [],
+      [1],
+      [1, 'no key'],
+      [() => {}, 'no key'],
+    ]) {
+      dispatch(line, new CustomEvent('moonpool:post', { detail }));
+    }
+    dispatch(line, new MessageEvent('moonpool:post', { data: trap('data') }));
+    dispatch(line, new InputEvent('moonpool:post'));
+    send(line, 1, 'no key');
+
+    // Where the stack ends, any call of the library's script can fail. Each step back leaves a little more room for
+    // it, and each padding begins somewhere else.
+    const quiet = document.createElement('i');
+    bring(quiet);
+    let fine = 0;
+    const dive = () => {
+      try {
+        dive();
+      } catch {}
+      if (fine < 5) {
+        const failed = seen.looked.error;
+        try {
+          send(quiet, 1, 'no key');
+          fine = seen.looked.error === failed ? fine + 1 : 0;
+        } catch {}
+      }
+    };
+    const padded = (..._padding) => dive();
+    for (let size = 0; size < 64; size += 1) {
+      fine = 0;
+      padded(...Array(size));
+      seen.dives = size + 1;
+    }
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500);
+    });
+  }
+
   const DEVICE = {
     printing: async () => typeof print(),
     'a dialog': async () => String(confirm('x')),
@@ -104,6 +213,9 @@ window.__t52 = (() => {
 
   return {
     names,
+    worlds,
+    trapped,
+    seen,
     connections,
     ask,
     ways: Object.keys(CONNECTIONS),

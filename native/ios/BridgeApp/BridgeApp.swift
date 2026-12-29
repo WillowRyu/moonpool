@@ -40,7 +40,7 @@ private func execute(_ task: String, _ run: String, on stage: StageController) a
     for (name, body) in stages(of: task, on: stage) {
         stage.show("\(task) / \(run) / \(name)")
         let start = ContinuousClock.now
-        do { report[name] = try await within(100, body) } catch { failures[name] = String(describing: error) }
+        do { report[name] = try await within(name == "deviceFeatures" ? 100 : 40, body) } catch { failures[name] = String(describing: error) }
         seconds[name] = (ContinuousClock.now - start) / .seconds(1)
         if !failures.isEmpty { report["error"] = failures }
         report["seconds"] = seconds
@@ -105,7 +105,8 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
         let security = SecurityScenarios(stage: stage, engine: engine)
         return [
             ("shell", security.shell), ("settings", security.settings), ("manifest", security.manifest), ("forged", security.forged),
-            ("names", security.names), ("values", security.values), ("files", security.files), ("keys", security.keys),
+            ("names", security.names), ("values", security.values), ("worlds", security.worlds), ("files", security.files),
+            ("keys", security.keys),
             ("connections", security.connections), ("deviceFeatures", security.deviceFeatures), ("failures", security.failures),
         ]
     }
@@ -113,7 +114,7 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
     let channel = ChannelScenarios(stage: stage, scripts: scripts)
     let kernel = KernelScenarios(stage: stage, engine: engine)
     return [
-        ("refusals", kernel.refusals), ("page", kernel.page), ("strangers", channel.strangers),
+        ("refusals", kernel.refusals), ("page", kernel.page), ("named", kernel.named), ("strangers", channel.strangers),
         ("exact", channel.exact), ("vectors", kernel.vectors), ("order", kernel.order), ("sender", channel.sender),
         ("frames", channel.frames), ("documents", kernel.documents), ("unpackaged", channel.unpackaged),
         ("outside", kernel.outside), ("late", channel.late), ("emitted", kernel.emitted),

@@ -107,6 +107,9 @@ def links(report, label):
         alive(seen, at)
         if name != 'tap in a frame':
             require(seen['same'] is True and seen['pinged'] == {'value': PONG}, at + ': the document and its pending call go on')
+    seen, at = section.pop('rewritten'), label + ' IN05 rewritten'
+    require(seen['calls'] == call(seen) and state(seen) == LIVE | {'told': [], 'webView': True, 'elsewhere': []},
+            at + ': a tap still counts after `document.open`')
     seen, at = section.pop('two taps'), label + ' IN05 two taps'
     require(seen['calls'] == call(seen) + call(seen, seen['away'] + '?again'), at + ': each is good for one address')
     alive(seen, at)

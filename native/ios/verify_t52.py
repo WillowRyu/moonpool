@@ -18,8 +18,9 @@ HOSTILE, VICTIM, PRIVATE = android.HOSTILE, android.VICTIM, android.PRIVATE
 SETTINGS = {
     'inspectable page': False, 'inspectable kernel': False, 'files from files': False, 'everything from files': False,
     'windows without a tap': False, 'full screen': False, 'fraud warning': True, 'link preview': False, 'detectors': 0,
-    # No message handler is in the world of the page (ADR 0058). The fourth script is that of the tests.
-    'handlers': [], 'scripts': 4,
+    # No message handler is in the world of the page (ADR 0058). Three scripts are those of the tests, and one more is
+    # there if the host opens links.
+    'handlers': ['undefined', 'undefined'], 'scripts': [6, 7],
 }
 """What `fetch` and XHR get for each address of S04. Every other way gets the file or an error."""
 FILES = {name: answer for name, answer in android.FILES.items() if name != 'content of the host app'} | {
@@ -82,12 +83,18 @@ def forged(report, label):
 
 def names(report, label):
     seen = report['names']
-    require(set(seen) == {'numbers', 'ordinary', 'chosen for iOS 26', 'chosen for iOS 27'}, label + ' S03 all kinds of names')
+    require({kind: portals['count'] for kind, portals in seen.items()}
+            == {'numbers': 65000, 'ordinary': 16000, 'chosen for iOS 26': 16000, 'chosen for iOS 27': 16000}, label + ' S03 all kinds of names')
+    times = {}
     for kind, portals in seen.items():
         (other, waited), (own, took) = portals['other']['value'], portals['own']['value']
         require((own, other) == (-32602, 'answered'), f'{label} S03 {kind} get their answer, and another app its own')
         # Chosen names take a second, and longer if there are more of them. T53 sets a limit.
         require(took < 5000 and waited < 1000, f'{label} S03 {kind} in {took} ms, and the other in {waited} ms')
+        times[kind] = took
+    slowest = max((kind for kind in times if 'chosen' in kind), key=times.get)
+    require(times[slowest] > 10 * times['ordinary'] and seen[slowest]['other first'] is True,
+            label + ' S03 one set does have alike hashes on this iOS, and the other app does not wait for it')
 
 
 def values(report, label):
@@ -96,6 +103,19 @@ def values(report, label):
     require(seen['seen'] == {'value': {'answered': [], 'text': REFUSED}}, at + ' the relay takes a text and nothing else')
     bridge.counted(seen['observed']['channel'], at + ' no value but the text reached the library', ADMITTED=1, UNKNOWN_SENDER=1)
     require(seen['ping'] == {'value': {'value': PONG}}, at + ' the Portal goes on')
+
+
+def worlds(report, label):
+    section, at = report['worlds'], label + ' S03'
+    seen = section['seen']['value']
+    tried = {'error', *(f'{what}{event}' for event in ['moonpool:connected', 'moonpool:answer'] for what in ['', 'detail of ', 'caller of '])}
+    require(set(seen['looked']) == tried and seen['dives'] == 64,
+            at + ' the page looked at all that WebKit gave it: no rejected promise, and nobody had read its getters')
+    require(seen['reached'] == {}, at + ' nothing of that leads into the world of a message handler')
+    require(section['ping'] == {'value': {'value': PONG}}, at + ' the Portal goes on')
+    leaks = {'reason of a rejection', 'rejected promise', 'caller of a getter in a careless script'}
+    require(section['control']['reached'] == dict.fromkeys(leaks, ['moonpool', 'shown']),
+            at + ' careless scripts there do, but not to the handler of the taps')
 
 
 def files(report, label):
@@ -141,7 +161,7 @@ def failures(report, label):
                 f'{label} S07 {call}: the fixed answer')
     require(outcomes['close'] == {'value': {}} and outcomes['ping'] == {'value': PONG}, label + ' S07 the Portal goes on')
     require(len(seen['log']) == 7 and PRIVATE not in json.dumps(seen), label + ' S07 the page got no private text')
-    require(report['logged'] == [], label + ' S07 none is in the log of the device')
+    require(report['logged'] == {PRIVATE: 0, 't52-control': 1}, label + ' S07 none is in the log of the device, but a text of the app is')
 
 
 def main():
@@ -151,7 +171,7 @@ def main():
     for run, report in reports.items():
         require(report['run'] == run, run + ' is its own run')
         bridge.build(report, run, 'S01')
-        for check in [forged, names, values, files, ways_out, failures]:
+        for check in [forged, names, values, worlds, files, ways_out, failures]:
             check(report, run)
         app(report, run, release=run == 'repeat')
     bridge.both_builds(*reports.values())

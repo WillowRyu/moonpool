@@ -184,6 +184,8 @@ def surfaces(report, label):
     require(section['page'].get('value') == {'session': session(PAGE), 'ping': PONG, 'collected': True, 'later': PONG},
             label + ' IG04 the page connected, initialized, pinged, and pinged again after a garbage collection')
     kernel(section['observed'], label + ' IG04 one document, three requests and three answers', 3, 3, ADMITTED=1)
+    require(report['named'] == {'value': {'session': session(A), 'ping': PONG}},
+            label + ' IG03 a page with its own classes under the names of what the adapter uses keeps its client')
 
 
 def exactness(report, label):
@@ -271,7 +273,10 @@ def subframes(report, label):
     require(section['frames'] == {} and section['texts'] == ['from the main frame'] and section['calls'] == ['admit 1']
             and section['log'] == ['to the main frame'], label + ' IG07 only the main frame sent and received')
     page(section['page'], [1], label + ' IG07 the main document')
-    counted(section['counts'], label + ' IG07', ADMITTED=1, DELIVERED=1, SENT=1)
+    closed = 'Error: closed'
+    require(section['spoken'] == {'value': [closed] * 4} and json.loads(section['value']) == [closed],
+            label + ' IG07 a frame that has the key and the handler is refused, and so is a value of the main frame that is no text')
+    counted(section['counts'], label + ' IG07', ADMITTED=1, DELIVERED=1, SENT=1, SUBFRAME=4, NOT_PLAIN_TEXT=1)
 
 
 def documents(report, label):

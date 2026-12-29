@@ -450,6 +450,16 @@ final class NavigationScenarios: PortalScenarios {
         ] {
             try await attempt(name, "location.href = '\(url)'", stays: false)
         }
+        // The window stays, but it loses every listener.
+        let rewritten = Policy()
+        let portal = try await watched(links: rewritten)
+        try await portal.take("document.open(); document.write('<body>'); document.close()")
+        try await settle()
+        try await portal.take(link, tap: true)
+        _ = try? await wait(for: "the link of a rewritten document") { rewritten.calls.isEmpty && portal.isActive ? nil : true }
+        try await settle()
+        result["rewritten"] = portal.report().merging(["calls": rewritten.calls]) { $1 }
+        portal.close()
         try await attempt("empty window.open", "window.open('')", stays: false)
         try await attempt("frame", "frame({ src: '{away}' })", stays: false)
         try await attempt("form", "form({ action: '{away}' })", stays: false)
@@ -872,14 +882,14 @@ final class NavigationScenarios: PortalScenarios {
         next.close()
         result["closed"] = requests(closed, prompt).merging(["others": others, "answer": answer]) { $1 }
 
-        // The page is too busy to take its answers, and says when it asked.
+        // The page is too busy to take its answers, and says when it asked. A text leaves at the page's next `await`.
         let waiting = Asked(), busy = try await watched(asked: waiting)
         _ = try await busy.page.run(initialize)
         try await busy.take("""
             const client = await window.moonpool.connect(), start = performance.now();
             const busy = (until) => { while (performance.now() < start + until); };
             const close = (reason) => { client.call('portal.close', { reason }); asked.push(Date.now()); };
-            window.asked = []; client.call('portal.ping'); close('busy'); busy(700); close('still busy'); busy(3000);
+            window.asked = []; client.call('portal.ping'); close('busy'); await null; busy(700); close('still busy'); await null; busy(3000);
             """)
         _ = try await wait(for: "the busy page's requests") { waiting.requests.count == 2 ? true : nil }
         let sentAtRequest = busy.counts()["SENT"] ?? 0
@@ -897,9 +907,9 @@ final class NavigationScenarios: PortalScenarios {
         try await again.take("""
             const client = await window.moonpool.connect(), start = performance.now();
             const busy = (until) => { while (performance.now() < start + until); };
-            client.call('portal.ping'); client.call('portal.close', { reason: 'first' }); busy(400);
+            client.call('portal.ping'); client.call('portal.close', { reason: 'first' }); await null; busy(400);
             await new Promise((resolve) => setTimeout(resolve, 500));
-            client.call('portal.ping'); client.call('portal.close', { reason: 'second' }); busy(1500);
+            client.call('portal.ping'); client.call('portal.close', { reason: 'second' }); await null; busy(1500);
             """)
         _ = try await wait(for: "both requests") { each.requests.count == 2 ? true : nil }
         try await settle()

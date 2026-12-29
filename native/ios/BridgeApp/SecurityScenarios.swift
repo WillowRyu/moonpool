@@ -12,19 +12,6 @@ private let hostile = "com.example.hostile.a"
 private let victim = "com.example.hostile.victim"
 private let secret = "t51-private-text"
 
-/// The library's handler, and what WebKit asked it for. It gives the page the scripts of the attacks.
-@MainActor
-private final class ListeningHandler: PortalSchemeHandler {
-    private(set) var asked: Set<String> = []
-
-    override func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
-        if asked.isEmpty { hook(webView, "t51-page.js", "t52-page.js", "t41-hook.js") }
-        let url = urlSchemeTask.request.url?.absoluteString ?? ""
-        asked.insert(url.count > 300 ? "\(url.prefix(80)) (\(url.count))" : url)
-        super.webView(webView, start: urlSchemeTask)
-    }
-}
-
 /// How deep the arrays of a message are.
 @MainActor
 private final class Depth: NSObject, WKScriptMessageHandler {
@@ -134,15 +121,15 @@ final class SecurityScenarios: PortalScenarios {
         super.init(stage: stage, engine: engine, host: .bridge(granting: ["profile", "storage"]))
     }
 
-    /// A Portal of the hostile app with the scripts of the attacks in its page.
-    private func attacking() async throws -> (Opened, ListeningHandler) {
-        var handler: ListeningHandler!
-        let opened = try await open(hostile) { loader in
-            handler = ListeningHandler(loader: loader)
-            return handler
-        }
+    /// A Portal of the hostile app with the scripts of the attacks in its page. With `links`, its host opens links.
+    private func attacking(links: ExternalLinks? = nil) async throws -> Opened {
+        let web = links.map { PortalWeb(registry: registry, links: $0, onRetire: { [unowned self] in ended($0, $1) }) } ?? web
+        let opened = show(try await BridgedPortals(engine: engine, web: web, storage: nil).open(
+            registration(hostile), for: .noAccounts, host,
+            handler: { loader in WatchingHandler(loader: loader) { hook($0, "t51-page.js", "t52-page.js", "t41-hook.js") } }
+        ))
         try await opened.page.next()
-        return (opened, handler)
+        return opened
     }
 
     /// S01: what the system knows of this app.
@@ -159,8 +146,13 @@ final class SecurityScenarios: PortalScenarios {
 
     /// S02: what the library has set for the WebView of a Portal and for the context of its kernel.
     func settings() async throws -> Section {
-        let portal = try await connected(hostile)
-        defer { portal.close() }
+        let portal = try await attacking()
+        let linking = try await attacking(links: { _, _ in true })
+        defer {
+            portal.close()
+            linking.close()
+        }
+        let handlers = "typeof window.webkit?.messageHandlers"
         let webView = portal.page.webView, configuration = webView.configuration, preferences = configuration.preferences
         /// WebKit keeps these two to itself.
         func own(_ object: NSObject, _ name: String) -> Any {
@@ -174,8 +166,8 @@ final class SecurityScenarios: PortalScenarios {
             "windows without a tap": preferences.javaScriptCanOpenWindowsAutomatically,
             "full screen": preferences.isElementFullscreenEnabled, "fraud warning": preferences.isFraudulentWebsiteWarningEnabled,
             "link preview": webView.allowsLinkPreview, "detectors": configuration.dataDetectorTypes.rawValue,
-            "handlers": try await portal.page.read("['moonpool', 'shown', 'tapped'].filter((name) => window.webkit?.messageHandlers[name] !== undefined)"),
-            "scripts": configuration.userContentController.userScripts.count,
+            "handlers": [try await portal.page.read(handlers), try await linking.page.read(handlers)],
+            "scripts": [portal, linking].map { $0.page.webView.configuration.userContentController.userScripts.count },
         ]
     }
 
@@ -268,20 +260,24 @@ final class SecurityScenarios: PortalScenarios {
         var report: Section = [:]
         for kind in ["numbers", "ordinary", "chosen for iOS 26", "chosen for iOS 27"] {
             let other = try await connected(victim)
-            let (portal, _) = try await attacking()
+            let portal = try await attacking()
             for each in [other, portal] { _ = try await each.page.run("\(client) await client.initialize(); window.client = client") }
             let sent = try await portal.page.start("""
                 \(Self.timed)
                 const names = __t52.names('\(kind)');
                 const asked = timed(() => client.call('portal.ping', names).then(() => 'answered', ({ code }) => code));
-                window.sent = true;
+                window.sent = Object.keys(names).length;
                 return asked;
                 """)
-            _ = try await wait(for: "the names on their way") { try await portal.page.read("window.sent === true") as? Bool == true ? true : nil }
+            let count = try await wait(for: "the names on their way") { try await portal.page.read("window.sent ?? null") as? Int }
             let waited = try await other.page.run(
                 "\(Self.timed) return timed(() => client.call('portal.ping').then(() => 'answered', ({ code }) => code))"
             )
-            report[kind] = ["other": waited, "own": try await wait(for: "an answer to the names", seconds: 30) { try await portal.page.outcome(sent) }]
+            let first = try await portal.page.outcome(sent) == nil
+            report[kind] = [
+                "count": count, "other": waited, "other first": first,
+                "own": try await wait(for: "an answer to the names", seconds: 30) { try await portal.page.outcome(sent) },
+            ]
             portal.close()
             other.close()
         }
@@ -291,7 +287,7 @@ final class SecurityScenarios: PortalScenarios {
     /// S03: what is no text at all. A handler of the page's own world shows what WebKit makes of it, in this process
     /// and before it asks. The library has none there, and its relay takes nothing but text (ADR 0058).
     func values() async throws -> Section {
-        let (portal, _) = try await attacking()
+        let portal = try await attacking()
         defer { portal.close() }
         let depth = Depth()
         portal.page.webView.configuration.userContentController.add(depth, contentWorld: .page, name: "depth")
@@ -310,6 +306,24 @@ final class SecurityScenarios: PortalScenarios {
         ]
     }
 
+    /// S03: a page that looks for a way into the script worlds of the library, where the message handlers are. The
+    /// last look is at what careless scripts there give away, because WebKit does show a page objects of another world.
+    func worlds() async throws -> Section {
+        let portal = try await attacking(links: { _, _ in true })
+        defer { portal.close() }
+        let seen = try await portal.page.run("await __t52.worlds(__t41.sessions.at(-1).key); return structuredClone(__t52.seen)")
+        let ping = try await portal.page.run("\(client) await client.initialize(); return attempt('portal.ping')")
+        _ = try await portal.page.webView.evaluateJavaScript("""
+            addEventListener('moonpool:careless', function careless(event) { event.detail; });
+            addEventListener('moonpool:strict', function strict(event) { 'use strict'; event.detail; });
+            Promise.reject(new Error('left alone'));
+            0
+            """, contentWorld: .portal)
+        _ = try await portal.page.run("__t52.trapped()")
+        try await settle()
+        return ["seen": seen, "ping": ping, "control": try await portal.page.read("__t52.seen")]
+    }
+
     /// S04: files outside of the package, at every address that could name them.
     func files() async throws -> Section {
         let own = URL.documentsDirectory.appending(path: "t52")
@@ -320,7 +334,7 @@ final class SecurityScenarios: PortalScenarios {
             try? FileManager.default.removeItem(at: copy)
             try FileManager.default.copyItem(at: packages.appending(path: "\(victim)/mark.\(ending)"), to: copy)
         }
-        let (portal, handler) = try await attacking()
+        let portal = try await attacking()
         let addresses = [
             "own": "/mark.*", "own with a query": "/mark.*?file=../\(victim)/mark.*",
             "packaged file of another app": "\(packages.absoluteString)/\(victim)/mark.*",
@@ -347,7 +361,7 @@ final class SecurityScenarios: PortalScenarios {
             return seen;
             """)
         let report: Section = [
-            "seen": seen, "longest": longest, "asked": handler.asked.sorted(), "marked": try marked(),
+            "seen": seen, "longest": longest, "marked": try marked(),
             "ping": try await portal.page.run("\(client) await client.initialize(); return attempt('portal.ping')"),
         ]
         portal.close()
@@ -393,7 +407,7 @@ final class SecurityScenarios: PortalScenarios {
 
     /// S05: which ways of reaching another machine get through. Each has a port of its own on this device.
     func connections() async throws -> Section {
-        let (portal, _) = try await attacking()
+        let portal = try await attacking()
         defer { portal.close() }
         let address = try Port.address()
         var ports: [String: Port] = [:]
@@ -408,7 +422,7 @@ final class SecurityScenarios: PortalScenarios {
 
     /// S06: what the device gives a page that asks past its host, each time right after a tap, and what iOS shows for it.
     func deviceFeatures() async throws -> Section {
-        let (portal, _) = try await attacking()
+        let portal = try await attacking()
         defer { portal.close() }
         // Of the app and not of the page, or WebKit would not ask. Of this process, or iOS would ask in a window that no app can close.
         UIPasteboard.general.string = "from the host app"
@@ -459,6 +473,7 @@ final class SecurityScenarios: PortalScenarios {
     /// S07: failures of the host whose texts are private. The run script searches the log of the device for them.
     func failures() async throws -> Section {
         let failing = FailingHost()
+        NSLog("t52-control")
         let portals = BridgedPortals(engine: engine, web: web, storage: failing)
         let portal = show(try await portals.open(
             registration(hostile), for: .noAccounts, host, profile: failing, handler: { hooked($0) }, onCloseRequested: { _, _ in }

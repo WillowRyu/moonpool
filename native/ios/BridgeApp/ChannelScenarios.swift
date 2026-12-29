@@ -103,7 +103,7 @@ final class ChannelScenarios {
             line.addEventListener('moonpool:connected', () => { relay = true; });
             line.addEventListener('moonpool:answer', ({ detail }) => answers.push(detail));
             dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
-            for (const detail of [[1, '\(Relay.started)'], [2, 'a text']]) line.dispatchEvent(new CustomEvent('moonpool:post', { detail }));
+            for (const [detail, data] of [[1, '\(Relay.started)'], [2, 'a text']]) line.dispatchEvent(new InputEvent('moonpool:post', { detail, data }));
             const handler = typeof window.webkit?.messageHandlers?.moonpool;
             const seen = { url: location.href, origin: self.origin, handler, relay, api: typeof window.moonpool };
             """
@@ -253,7 +253,7 @@ final class ChannelScenarios {
 
     /// IG07: the page looks for a way to the host in every frame that it can reach.
     func frames() async throws -> Section {
-        let portal = try await open(appA)
+        let portal = try await open(appA, relayed: true)
         let frames = try await portal.page.run("""
             const told = new Promise((resolve) => addEventListener('message', ({ data }) => resolve(data), { once: true }));
             const kinds = {
@@ -282,7 +282,33 @@ final class ChannelScenarios {
             return result;
             """)
         portal.channel.send("to the main frame", to: "1")
+        // The library speaks for no frame. So a script of this test does, in the library's world, and WebKit says where it is.
+        let webView = portal.page.webView
+        let send = """
+            Promise.all(bodies.map((body) => webkit.messageHandlers.moonpool.postMessage(body).then((value) => value ?? 'taken', String)))
+            """
+        let key = portal.relay!.keys.keys.first!
+        let bodies = String(decoding: try JSONSerialization.data(withJSONObject: ["\(key)text", key, Relay.started, ["text"]]), as: UTF8.self)
+        webView.configuration.userContentController.addUserScript(WKUserScript(source: """
+            if (window !== top) {
+              const bodies = \(bodies);
+              \(send).then((answers) => { document.body.dataset.answers = JSON.stringify(answers); });
+            }
+            """, injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: .portal))
+        let spoken = try await portal.page.run("""
+            const frame = Object.assign(document.createElement('iframe'), { src: 'child.html' });
+            document.body.append(frame);
+            for (;;) {
+              const answers = frame.contentDocument?.body?.dataset.answers;
+              if (answers) return JSON.parse(answers);
+              await new Promise((next) => { setTimeout(next, 10); });
+            }
+            """)
+        let value = try await webView.callAsyncJavaScript(
+            "return JSON.stringify(await \(send))", arguments: ["bodies": [["text"]]], contentWorld: .portal
+        ) as! String
         let result: Section = [
+            "spoken": spoken, "value": value,
             "frames": frames["value"] ?? NSNull(), "log": try await portal.page.log(1), "page": try await portal.page.describe(),
             "texts": portal.host.texts.map { $0.text as String }, "calls": portal.host.calls, "counts": portal.channel.report,
         ]

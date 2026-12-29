@@ -73,6 +73,22 @@ final class KernelScenarios: PortalScenarios {
         ]
     }
 
+    /// IG03: a page may have things of its own under the names of what the adapter uses. Such a class hides the
+    /// browser's from every script of the page.
+    func named() async throws -> Section {
+        let portal = try await connected(appA)
+        let seen = try await portal.page.run("""
+            const script = document.createElement('script');
+            script.textContent = 'class InputEvent {} class Event {} class MouseEvent {} EventTarget.prototype.dispatchEvent = null;';
+            document.head.append(script);
+            const client = await window.moonpool.connect();
+            const session = await client.initialize();
+            return { session, ping: await client.call('portal.ping') };
+            """)
+        portal.close()
+        return seen
+    }
+
     /// IG05: the shared vectors through the real kernel.
     func vectors() async throws -> Section {
         struct Granted: Decodable { let grantedScopes: [String] }
