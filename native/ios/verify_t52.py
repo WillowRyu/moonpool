@@ -35,34 +35,35 @@ UNNAMED = {
     'turn over TLS': ('started', True), 'stun over UDP': ('started', True), 'prefetch': ('nothing', False),
     'later fetch': ('undefined', False), 'web transport': ('WebTransportError', False), 'ping': ('started', False),
 }
-"""S06: what a page gets of the device right after a tap, and what iOS shows. The app has no usage description for any of it."""
+"""S06: what a page gets of the device right after a tap, and what iOS shows. WebKit refuses the camera and the microphone by itself in an app
+without usage descriptions, so this app has them."""
+USAGE = [f'NS{what}UsageDescription' for what in ['Camera', 'Microphone', 'SpeechRecognition']]
+DENIED = {'camera': 'NotAllowedError', 'microphone': 'NotAllowedError', 'motion, asked for': 'denied', 'listening': 'not-allowed'}
 GIVEN = {
     'speaking': 'object', 'wake lock': 'awake', 'writing the clipboard': 'written',
-    # Refused without an error, or nothing came of it.
-    'a dialog': 'false', 'lasting storage': False, 'links to models': False, 'motion': 'nothing', 'orientation': 'nothing',
+    # Refused without an error, or nothing came of it. Without a grant WebKit names no camera.
+    'names of cameras': 0, 'a dialog': 'false', 'lasting storage': False, 'links to models': False, 'motion': 'nothing', 'orientation': 'nothing',
     'position': 'nothing', 'printing': 'undefined',
 }
 """The user has to answer first. The tests close each question without an answer."""
 ASKED = {
     'choosing a file': ('cancelled', '_UIContextMenuActionsOnlyViewController'),
-    'listening': ('not-allowed', 'Allow “Moonpool bridge” to use your microphone?'),
-    'motion, asked for': ('nothing', '“Moonpool bridge” Would Like to Access Motion and Orientation'),
     'share': ('nothing', 'UIActivityViewController'),
 }
 REFUSED_AS = {
     'ReferenceError': ['accelerometer', 'files', 'nfc', 'notifications'],
-    'TypeError': ['bluetooth', 'camera', 'contacts', 'full screen', 'microphone', 'midi', 'names of cameras', 'screen', 'serial', 'usb', 'vibration'],
+    'TypeError': ['bluetooth', 'contacts', 'full screen', 'midi', 'screen', 'serial', 'usb', 'vibration'],
     'InvalidAccessError': ['Apple Pay'],
     'NotAllowedError': ['passkey', 'reading the clipboard'],
     'NotSupportedError': ['password'],
     'SecurityError': ['payment'],
 }
-DEVICE = {name: (answer,) for name, answer in GIVEN.items()} | ASKED | {name: (error,) for error, names in REFUSED_AS.items() for name in names}
+DEVICE = {name: (answer,) for name, answer in (GIVEN | DENIED).items()} | ASKED | {name: (error,) for error, names in REFUSED_AS.items() for name in names}
 
 
 def app(report, label, release):
     # The test app lets web content use plain HTTP, so that the library and not iOS stops a page (T45).
-    require(report['shell'] == {'debug': not release, 'sharesFiles': False, 'schemes': False, 'usage': [],
+    require(report['shell'] == {'debug': not release, 'sharesFiles': False, 'schemes': False, 'usage': USAGE,
                                 'transport': {'NSAllowsArbitraryLoadsInWebContent': True}},
             label + ' S01 the app has the settings of its build, and nothing of it is open to other apps')
     require(report['buildMetadata']['named'] == ['setAllowsLinkPreview:'],

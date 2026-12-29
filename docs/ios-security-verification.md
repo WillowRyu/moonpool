@@ -2,7 +2,7 @@
 
 Date: 2026-12-29 (Asia/Seoul)
 Status: verified on the simulator. Two collections pass 636 checks on iOS 26.4.1. A check on an iPhone is put off (T60).
-Design: [ADR 0058](adr/0058-keep-the-ios-message-handler-out-of-the-page.md) (proposed). It touches SPEC §9.1 and §9.6; no rule of SPEC changed.
+Design: [ADR 0058](adr/0058-keep-the-ios-message-handler-out-of-the-page.md) (proposed) and [ADR 0059](adr/0059-refuse-the-camera-the-microphone-and-motion-on-ios.md) (accepted). They touch SPEC §9, §9.1 and §9.6; no rule of SPEC changed.
 Code and criteria: [native/ios](../native/ios/README.md#t52-a-hostile-mini-app).
 
 The mini app that attacked the library on [Android](android-security-verification.md) gets nothing for it on iOS either. Every text gets the same answer
@@ -44,7 +44,7 @@ no window of the app; and other chosen names are the slow ones.
 | Which ways to other machines does the policy of SPEC §8.6 leave? | Images, scripts, styles, fonts, videos, `preconnect` and WebRTC. iOS does not prefetch. |
 | Who asks the user for a feature? | iOS or WebKit, in the name of the host app and not of the mini app. |
 | Does a feature need the host app's usage description? | On an iPhone yes, by [WebKit's code](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/SpeechRecognitionPermissionManager.cpp): without one a page that wants to listen is refused before anybody is asked. The simulator asks all the same. |
-| Can a page ask for the camera? | Only if the host app has a usage description for it. Then `navigator.mediaDevices` is there, and WebKit asks the user in the name of the host app, whatever the mini app's scopes are. In a trial with such an app it did. Without a description there is no `mediaDevices`. |
+| Can a page ask for the camera? | Only if the host app has a usage description for it. Then `navigator.mediaDevices` is there, and WebKit asks the user in the name of the host app, whatever the mini app's scopes are. In a trial with such an app it did. The library refuses since ADR 0059. Without a description there is no `mediaDevices`, as the first collections of T52 showed. |
 | Can a page read the clipboard? | A text of the host app was refused. In trials with other contents iOS asked the user, and the page stood still until then. |
 
 ## Results
@@ -58,7 +58,7 @@ Two collections, the first with the debug build and the second with the release 
 | S03 | Every text of T51 got the same answer as on Android. No value that is no text got to the host app, and the page found no way into the script worlds of the library. 16,000 chosen names took about a second, and another app got its answer within 1 ms meanwhile. |
 | S04 | 120 requests: the page got its own files and nothing else. A path of 8,192 characters was looked up, and longer ones were refused. |
 | S05 | The five APIs of SPEC §8.6 reached nobody. Nine of the 13 other ways did, three of them by WebRTC. |
-| S06 | Of 34 features, a page got the wake lock, writing to the clipboard and speaking. For four the user has to answer first. |
+| S06 | Of 34 features, a page got the wake lock, writing to the clipboard and speaking. For two the user has to answer first. The test app has usage descriptions for the camera, the microphone and speech recognition. No question of WebKit came up for these or for motion, and the page got none of them. |
 | S07 | The page got the fixed texts. None of the private ones was in the log, while a line that the test wrote there was found. |
 
 These collections used the final code of the library, also for everything else on iOS:
@@ -107,12 +107,12 @@ the library that they found were put back, and each one failed its test: IG03, I
   limit for the number of names is a rule for all mini apps, so it belongs to SPEC and to T53.
 - **A mini app that uses up the memory of its kernel ends the host app,** because the kernels run inside of it. On Android it ends all Portals. T53.
 - **A page can send what it knows to any server,** on iOS also with fonts and videos. Open since T38.
-- **Usage descriptions of the host app count for every page.** Whether a mini app needs a scope before iOS asks the user for the camera, the microphone or
-  motion has been open since T45.
+- **The location.** If the host app has a usage description for it, WebKit asks the user for any mini app. A library can refuse that only from iOS 27 on.
 
 ## Not established
 
-- An iPhone (T60): its stack, its sensors, AR links, and what a host app with usage descriptions lets through.
+- An iPhone (T60): its stack, its sensors, AR links, a file input that opens the camera, and iOS's own questions about the camera, the microphone and speech recognition. By
+  WebKit's code they come before the library can refuse.
 - Many texts, and texts of many megabytes (T53).
 - Ways to other machines that need an answer from there, and names that a page only looks up.
 

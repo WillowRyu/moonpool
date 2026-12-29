@@ -1046,8 +1046,12 @@ What the library cannot do for a host app:
 - **No inspection in a release.** Pages and kernels can be inspected with Safari only if somebody sets `isInspectable`. The library never does.
 - **No handler of the host in the page's script world.** `addScriptMessageHandler` on the WebView of a Portal gets past the kernel and its grants, and
   opens the way for nested values again.
-- **Usage descriptions count for every page.** If the host app has one for the camera, the microphone or motion, iOS can ask the user on behalf of a mini
-  app, without a scope of it. The test app has none.
+- **Usage descriptions count for every page.** The library refuses the camera, the microphone and the motion sensors
+  ([ADR 0059](../../docs/adr/0059-refuse-the-camera-the-microphone-and-motion-on-ios.md)). But by WebKit's code iOS asks its own question
+  before that, if the host app has a usage description for the camera, the microphone or speech recognition and the user has never answered. The page gets nothing, but a no
+  also counts for the host app. So ask the user yourself before you open the first Portal. For the location a page can bring up the question of WebKit, and gets
+  the location if the user agrees. The library can refuse that only from iOS 27 on.
+- **The delegates of a Portal's WebView.** Never replace them. They keep the page in its package and refuse the features above.
 - **One process.** The kernels of all Portals run inside the host app. A mini app that uses up the memory of its kernel ends the host app and not only
   itself (T53).
 
@@ -1059,12 +1063,12 @@ S01–S07 follow [those of T51](../android/README.md#t51-criteria).
 
 | Case | Required evidence |
 | --- | --- |
-| S01 | The build record, the packaged files and the device, as in IG01, for the debug build in the first run and the release build in the repeat run. The app shares no files, claims no addresses and has no usage description. |
+| S01 | The build record, the packaged files and the device, as in IG01, for the debug build in the first run and the release build in the repeat run. The app shares no files, claims no addresses, and has usage descriptions for the camera, the microphone and speech recognition, so that not iOS but the library has to refuse them. |
 | S02 | The settings of a Portal: no message handler of any name in the page's world, also if the host opens links, no inspection, no windows without a tap, no link previews, no detectors, warnings of fraud on. No code in the app names the method that turns inspection on. |
 | S03 | As on Android, with the same texts and answers. A page that asks for the texts of its host itself gets those of its own document. Values that are no text, up to 100,000 levels, do not get to the library, while a handler that a test puts into the page's world does get up to 3,000. A page finds no way into the script world of the handler: not by elements whose methods are hidden, by events without a line or a text, by getters that ask who reads them or by sending where its stack ends. It sees no rejected promise of that world. A careless script that a test runs there does lead a page in, by a promise that it leaves alone and by its name as a caller, though not to the handler of the taps. 16,000 names with alike hashes take more than ten times as long as ordinary ones and get their answer, and another app that asks meanwhile gets its own within a second. |
 | S04 | As on Android, for the files that iOS has: those of the host app and its package, other origins, also with a port, a user or none, and the spellings that climb out of the package. A path of 8,192 characters is looked up, and longer ones are not. Names of entries that look like paths or statements make no file. Each app has its one database, which the update of the repeat run keeps. |
 | S05 | In a Portal with the network open, Fetch, XHR, `sendBeacon`, WebSocket and EventSource do not reach a port of the Mac. Of 13 other ways, images, scripts, styles, fonts, videos, `preconnect` and WebRTC do. The other four do not. |
-| S06 | Of 34 features of the device, each asked for right after a tap, a page gets the wake lock, writing to the clipboard and speaking without a question that shows in a window of the app. For choosing a file, sharing, listening and motion the user has to answer first. The rest is refused or not there. |
+| S06 | Of 34 features of the device, each asked for right after a tap, a page gets the wake lock, writing to the clipboard and speaking without a question that shows in a window of the app. For choosing a file and sharing the user has to answer first. The rest is refused or not there, and nobody is asked for the camera, the microphone, listening or motion. |
 | S07 | As on Android. The log of the device has none of the private texts. |
 
 Limits, besides those of Android:
@@ -1072,8 +1076,8 @@ Limits, besides those of Android:
 - No test ends an app on purpose. The 7,000 levels are calculated from what up to 4,000 levels used in a trial.
 - What is known of the two script worlds was seen on iOS 26.4.1 and 27.3. The library also runs on iOS 17 (T60).
 - The path of an address is limited, but WebKit and the library still read a longer one once on the main thread. A million characters take about 10 ms on a Mac (T53).
-- A simulator has no camera, no motion sensors and no AR, and does not show what a host app with usage descriptions would let through (T60). It asks for the
-  microphone although the test app has no description for it. By WebKit's code, an iPhone refuses that without a question.
+- A simulator has no camera, no motion sensors and no AR. It does not show the questions of iOS about the camera, the microphone and
+  speech recognition that by WebKit's code come before the library is asked (T60).
 - 16,000 chosen names take a second, and the time grows with the square of their number. JavaScriptCore has no secret in its hashes. T53 sets a limit.
 
 ## Build, collect and verify the bridge app

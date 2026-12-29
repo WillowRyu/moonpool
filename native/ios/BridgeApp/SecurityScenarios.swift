@@ -422,13 +422,19 @@ final class SecurityScenarios: PortalScenarios {
 
     /// S06: what the device gives a page that asks past its host, each time right after a tap, and what iOS shows for it.
     func deviceFeatures() async throws -> Section {
-        let portal = try await attacking()
-        defer { portal.close() }
         // Of the app and not of the page, or WebKit would not ask. Of this process, or iOS would ask in a window that no app can close.
         UIPasteboard.general.string = "from the host app"
         defer { UIPasteboard.general.items = [] }
+        // WebKit remembers for a page that the microphone was refused, and then refuses to listen without asking the library.
+        let alone = "listening"
+        return try await features { $0 == alone }.merging(features { $0 != alone }) { first, _ in first }
+    }
+
+    private func features(where isAsked: (String) -> Bool) async throws -> Section {
+        let portal = try await attacking()
+        defer { portal.close() }
         var report: Section = [:]
-        for name in try await portal.page.read("[...__t51.features, ...__t52.features]") as! [String] {
+        for name in try await portal.page.read("[...__t51.features, ...__t52.features]") as! [String] where isAsked(name) {
             // iOS sends a click only to what can be clicked, and two taps that are close to each other are one double tap.
             // A page can wait for the user inside of its question, so only its title tells that it has asked.
             _ = try await portal.page.run("""

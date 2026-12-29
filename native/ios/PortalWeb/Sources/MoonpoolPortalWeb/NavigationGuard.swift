@@ -26,6 +26,9 @@ public typealias ExternalLinks = @MainActor (Portal, URL) async -> Bool
 /// scheme handler hears of it (`PackageLoader.violationURL`). WebKit runs a `javascript:`
 /// address without asking and without a word of the document that it makes. So each document
 /// announces itself, before any page code runs in it.
+///
+/// WebKit also asks this delegate before a page gets the camera, the microphone or the motion
+/// sensors. The answer is always no.
 @MainActor
 final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private struct Message {
@@ -186,6 +189,19 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
         if serves(action.request.url) { webView.load(action.request) } else { leaves(by: action) }
         return nil
     }
+
+    /// SPEC has no scope for the camera, the microphone or the motion sensors. Without this method and
+    /// the next, WebKit would ask the user in the name of the host app, for a mini app that was granted nothing.
+    /// By WebKit's code, iOS asks its own question about the camera and the microphone before, unless it has the user's answer.
+    func webView(
+        _ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
+        type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void
+    ) { decisionHandler(.deny) }
+
+    func webView(
+        _ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void
+    ) { decisionHandler(.deny) }
 
     /// WebKit loads nothing for `action`.
     private func leaves(by action: WKNavigationAction) {

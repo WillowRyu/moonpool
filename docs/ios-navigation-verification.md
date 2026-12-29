@@ -127,7 +127,7 @@ because the package's policy stops both before WebKit asks.
 - What the system browser does with a link. The tests stand in for the host's answer.
 - `mailto:` and `tel:` links, which end the Portal like any other way out. A host may want to open them, and SPEC §9.2
   speaks only of the system browser.
-- What WebKit can show without any navigation: the prompts for the camera, the microphone and the motion sensors, video
+- What WebKit can show without any navigation: the prompts for the camera, the microphone and the motion sensors (refused since [ADR 0059](adr/0059-refuse-the-camera-the-microphone-and-motion-on-ios.md)), video
   in full screen or in a window of its own, and native screens for files, sharing and the location. SPEC leaves the consent for
   these open. The host app's own usage descriptions decide what can be asked for.
 - A web process that ends, and a Portal in the background. [T47](ios-process-loss-verification.md) did that later.

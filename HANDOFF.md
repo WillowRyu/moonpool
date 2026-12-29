@@ -277,8 +277,9 @@ Lesson for the checks: "the page has no handler" was true and proved nothing. Th
 
 Open for the maintainer:
 
-- **A host app with a usage description for the camera, the microphone or motion lets iOS ask the user on behalf of any mini app,** in the name of the host app and
-  without a scope. Tried in T52 with such an app. The library could refuse these requests; recommended until SPEC has a scope for them.
+- ~~WebKit asks the user for the camera, the microphone or motion on behalf of any mini app.~~ The library refuses all three since
+  2026-12-29: the maintainer chose it with "막는쪽으로 가자" ([ADR 0059](docs/adr/0059-refuse-the-camera-the-microphone-and-motion-on-ios.md)). By WebKit's code iOS itself can still ask once in a host app
+  with usage descriptions whose user has never answered (T60). The location stays open, because a library can refuse it only from iOS 27 on.
 - **A mini app that uses up the memory of its kernel ends the host app on iOS,** because the kernels run inside of it. T53.
 - **Chosen names hold up an app's own kernel:** 16,000 of them for a second. JavaScriptCore has no secret in its hashes, so this needs a limit. T53.
 - A page can send what it knows to any server, on iOS also by fonts and videos.
@@ -461,7 +462,7 @@ What the maintainer can still decide:
 
 - ADR 0049 and ADR 0050 are proposed. `mailto:` and `tel:` links end the Portal on both platforms.
 - On iOS a guest can make WebKit ask the user for the camera, the microphone or the motion sensors without a
-  scope, if the host app has the usage descriptions. Android's WebView refuses by itself. SPEC leaves runtime consent open.
+  scope, if the host app has the usage descriptions. Android's WebView refuses by itself. SPEC leaves runtime consent open. (Refused since ADR 0059.)
 
 Next was T46, see the checkpoint above.
 

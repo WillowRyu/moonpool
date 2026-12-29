@@ -67,9 +67,11 @@ def main():
     prepare_host_runtime()
     copy_suffix_list()
     copy_script(TARGET, 'client.js', CLIENT, {'clientBundle': 'client.js', 'guestAdapter': 'guest-adapter.js', 'guestRelay': 'guest-relay.js'})
-    # Without this, iOS and not the library would stop a page's way to the other site of T45.
+    # Without the first, iOS and not the library would stop a page's way to the other site of T45. Without the others,
+    # it and not the library would refuse a page the camera and the microphone (T52).
     plist = info_plist(EXECUTABLE, BUNDLE_ID, 'Moonpool bridge', 'MoonpoolBridgeSceneDelegate') | {
-        'NSAppTransportSecurity': {'NSAllowsArbitraryLoadsInWebContent': True}}
+        'NSAppTransportSecurity': {'NSAllowsArbitraryLoadsInWebContent': True},
+        **{f'NS{what}UsageDescription': 'For the host app alone.' for what in ['Camera', 'Microphone', 'SpeechRecognition']}}
     for run, configuration in CONFIGURATIONS.items():
         app, metadata = BUILDS[run]
         archive, modules, library = build_library(PACKAGE, 'MoonpoolGuestBridge', limit, configuration)
