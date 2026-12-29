@@ -272,6 +272,20 @@ final class DurabilityScenarios: PortalScenarios {
         return result
     }
 
+    /// ID07: a store that is there again right after WebKit has removed it. The late work of a page does so too, but not each time.
+    func comesBack() async throws -> Section {
+        let stores = WebKitStores(), id = UUID()
+        var result: Section = ["before": await stores.create(id)]
+        let back = Task {
+            _ = try await wait(for: "the removal", every: .milliseconds(5)) { try await stores.identifiers().contains(id) ? nil : true }
+            return await stores.create(id)
+        }
+        await stores.remove(id)
+        result["again"] = try await back.value
+        result["after"] = try await stores.identifiers().contains(id)
+        return result
+    }
+
     /// ID07: every account in turn finds its own.
     func accounts() async throws -> Section {
         var result: Section = [:]

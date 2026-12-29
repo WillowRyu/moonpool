@@ -155,6 +155,8 @@ def accounts(report, earlier, model):
         require(change['before'] > 0, f'{label} ID07 {name}: the page has written before its end')
         require(change == {'before': change['before'], 'atOnce': NOTHING, 'later': NOTHING, 'after': 0},
                 f'{label} ID07 {name}: nothing of a page that stored until its end is left, neither for the next one nor in a file')
+    require(report['comesBack'] == {'before': True, 'again': True, 'after': False},
+            label + ' ID07 a store that comes back after its removal is removed again')
     model.lose(A)
     for name, account in {'ben': 'ben', 'ben again': 'ben', 'anna': 'anna', 'nobody': 'nobody', 'named none': 'none', 'anna again': 'anna'}.items():
         model.visit(report['accounts'][name], A, account, 'ID07')

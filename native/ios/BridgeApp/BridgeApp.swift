@@ -125,7 +125,7 @@ private func durability(_ kept: DurabilityScenarios) -> [(String, @MainActor () 
     case "accounts": [
         ("counter", kept.counter), ("kept", kept.kept), ("taken", kept.taken), ("change", kept.change), ("accounts", kept.accounts),
         // Last: what this begins never ends.
-        ("held", kept.held), ("changeHalted", kept.changeHalted),
+        ("comesBack", kept.comesBack), ("held", kept.held), ("changeHalted", kept.changeHalted),
     ]
     case "erase": [
         ("changeResumed", kept.changeResumed), ("app", kept.app), ("account", kept.account), ("failing", kept.failing),
