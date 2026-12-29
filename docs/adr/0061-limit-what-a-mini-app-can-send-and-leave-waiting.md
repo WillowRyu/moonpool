@@ -50,9 +50,10 @@ The numbers of the table are fixed and no setting, so that a mini app which work
 
 ## Consequences
 
-- **Android has to hand letters outside ASCII to the engine as they are,** except single surrogates. In one trial that halved the need, and 4 Mi Korean
-  letters took 92 MB. T54 begins with it, and with a text of 4 Mi control characters or single surrogates, which stay six each. If the worst text then costs
-  more than about 100 MB, the limit has to come down before anything is released.
+- **Android has to hand letters outside ASCII to the engine as they are,** except single surrogates. T54 began with it. 4 Mi Korean letters then took 40 MB,
+  and the worst text, 4 Mi control characters or single surrogates, which stay six each, took 76 MB. These are single trials, which the final measurement of
+  T54 replaces. Above about 100 MB the limit would have to come down.
+- **One text at a time goes to the engine.** Otherwise several of the worst ones could be in the host's memory as scripts together.
 - One Portal can then make its host hold about 25 Mi units of calls and 30 Mi units of answers. That is a calculation. T54 and T55 measure it, with several
   hostile Portals, and look at what piles up between a page and the host's main thread, which is up to the web views.
 - Native code has to learn which answer belongs to which call, and on Android that a request ends with its worker and not with a reset.

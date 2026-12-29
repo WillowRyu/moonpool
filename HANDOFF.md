@@ -256,6 +256,18 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-29 checkpoint — paused at the start of T54
+
+The maintainer asked for a break. T53 is finished except for the decision below. Branch `feat/android-pool-and-limits`, on top of T53's, has one finished piece of T54 that needs no decision,
+and nothing of the pool or the limits.
+
+- **Letters outside ASCII cross Android's engine as they are, in both directions.** Each took six characters before. A text of 2 Mi Korean letters now needs 20 MB of the host app where it
+  needed 96 to 120, and 4 Mi need 40. The worst text, 4 Mi control characters or halves of surrogate pairs, needs 76, so the proposed limit can stay. These are single trials.
+- `check_calls.py`, the adapter's tests and `pnpm run check` pass. **Nothing has run in the real engine except the capacity probe:** the first run of `run_t42.py` was stopped for the break.
+- The retained Android reports pin the old library, so their verifiers fail on this branch until all of them are collected again. That is due once, at the end of T54. Do not merge before.
+
+Next: the maintainer's answer about T53. Then `build_t40.py`, `run_t42.py` and `run_t40.py` for the letters, and the pool and the limits of ADR 0060 to 0062.
+
 ## 2026-12-29 checkpoint — T53 how much a host app can carry, waits for a decision
 
 Measured on both platforms, twice each, and proposed. **It needs new text in SPEC §4.8 and small changes in §4.2, §6.5 and §11, and touches §9.** Nothing of it is built, and
