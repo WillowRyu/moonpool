@@ -79,7 +79,8 @@ function parseLevels(text: string): unknown {
       if (token !== container.end) {
         throw new SyntaxError('neither another part nor the end');
       }
-      value = container.value;
+      // The first part of an array makes V8 set aside room for 17. A copy has only the room that it needs.
+      value = Array.isArray(container.value) ? container.value.slice() : container.value;
       open.pop();
     }
   }

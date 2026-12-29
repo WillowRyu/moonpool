@@ -25,7 +25,8 @@ process ended, and V8 had not changed over yet. Node reads the same text without
 ## Consequences
 
 - Nothing changes for a mini app. A value of 100,000 levels can be stored and read again.
-- A deep text takes longer: 115 ms instead of 6 ms for a million numbers in Node. An ordinary message pays only for the count.
+- A deep text takes longer: 115 ms instead of 6 ms for a million numbers in Node. It takes no more memory for arrays, and half as much again for
+  objects. An ordinary message pays only for the count.
 - The host's own configuration still goes to `JSON.parse`. The loader refuses a manifest with more than 512 levels before that.
 - iOS gets the same bundle. No crash was seen there. T52 sends the same texts to it.
 - A test makes sure that no text with more than 100 levels reaches `JSON.parse`. Without it, a later change could bring the crash back unnoticed.
