@@ -22,6 +22,9 @@
     return;
   }
   const line = document.createElement('i');
+  // A page may use these names for things of its own later.
+  const { InputEvent } = window;
+  const dispatch = line.dispatchEvent.bind(line);
   /** How to settle each message that has no answer yet. */
   const asked = new Map();
   let messages = 0;
@@ -31,7 +34,7 @@
     messages += 1;
     return new Promise((resolve, reject) => {
       asked.set(messages, { resolve, reject });
-      line.dispatchEvent(new CustomEvent('moonpool:post', { detail: [messages, text] }));
+      dispatch(new InputEvent('moonpool:post', { detail: messages, data: text }));
     });
   }
 

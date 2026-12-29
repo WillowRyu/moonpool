@@ -19,9 +19,15 @@ public enum MainDocument: Sendable {
 
 extension WKContentWorld {
     /// The script world of the library. A page's own scripts reach neither its variables nor its message
-    /// handlers, so every handler of a Portal belongs here. WebKit runs the scripts of one world in the
-    /// order in which they were added, but the worlds in any order.
+    /// handlers, so every handler of a Portal belongs here or in `taps`. WebKit runs the scripts of one
+    /// world in the order in which they were added, but the worlds in any order.
+    ///
+    /// A script of this world must be strict, and must not leave a promise that can be rejected. Either would
+    /// show a page an object of this world, and with it the way in (ADR 0058).
     @MainActor public static let portal = world(name: "moonpool.portal")
+
+    /// What tells of the user's taps stays out of reach even of a page that has found a way into the other world.
+    @MainActor static let taps = world(name: "moonpool.taps")
 }
 
 /// The channel between one Portal's guest and its host (SPEC §3.1 and §9.1).

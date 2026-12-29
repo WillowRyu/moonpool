@@ -9,21 +9,45 @@
 // The two worlds share the nodes of the document. An adapter in the page brings an element of
 // its own, and both sides send their messages as events of that element. A page can bring more
 // of them, but none of them gets more than the adapter's.
+//
+// No object of this world may get to the page, because its constructor makes functions that run
+// here, next to the handler. WebKit lets two kinds through. One is a rejected promise that nobody
+// takes, so nothing in this file may fail because of what a page does. The other is a function
+// that is not strict, which `caller` names if it reads something that runs a getter of the page.
+// So this file is strict, and it reads only what holds no objects of a page: `detail` of a
+// CustomEvent does, but that of an InputEvent is a number.
 (() => {
+  // biome-ignore lint/suspicious/noRedundantUseStrict: WebKit runs this file as a script and not as a module.
+  'use strict';
   const handler = window.webkit.messageHandlers.moonpool;
+  // An element of the page can have a child whose name hides its own methods.
+  const { addEventListener: listen, dispatchEvent: dispatch } = EventTarget.prototype;
 
-  /** Answers each `[number, text]` with `[number, value]` or with `[number, null, why it was refused]`. */
+  /** Sends one text to the host, and its answer `[number, value]` or `[number, null, why it was refused]` to the page. */
+  function pass(line, number, text) {
+    const answer = (...outcome) => {
+      try {
+        dispatch.call(line, new CustomEvent('moonpool:answer', { detail: [number, ...outcome] }));
+      } catch {}
+    };
+    handler.postMessage(text).then(answer, (error) => answer(null, String(error)));
+  }
+
   function connect({ relatedTarget: line }) {
-    line.addEventListener('moonpool:post', ({ detail }) => {
-      const [number, text] = detail;
-      if (typeof number !== 'number' || typeof text !== 'string') {
+    if (!(line instanceof HTMLElement)) {
+      return;
+    }
+    listen.call(line, 'moonpool:post', (event) => {
+      if (!(event instanceof InputEvent)) {
         return;
       }
-      const answer = (...outcome) =>
-        line.dispatchEvent(new CustomEvent('moonpool:answer', { detail: [number, ...outcome] }));
-      handler.postMessage(text).then(answer, (error) => answer(null, String(error)));
+      const { detail: number, data: text } = event;
+      if (typeof text === 'string') {
+        // Not now: a page that has used up its stack would let the host's answer find nobody.
+        queueMicrotask(() => pass(line, number, text));
+      }
     });
-    line.dispatchEvent(new Event('moonpool:connected'));
+    dispatch.call(line, new Event('moonpool:connected'));
   }
 
   // `document.open` keeps the window without its listeners, and WebKit then runs this file in it

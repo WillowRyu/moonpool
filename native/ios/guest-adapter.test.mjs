@@ -14,11 +14,19 @@ const startScript = `(() => {\n${clientSource}\n${adapterSource}\n})();`;
 
 const STARTED = 'moonpool:document-started';
 
+class HTMLElement extends EventTarget {}
 /** An event whose detail another script world gets as a copy, like in WebKit. */
 class CustomEvent extends Event {
   constructor(type, { detail }) {
     super(type);
     this.detail = structuredClone(detail);
+  }
+}
+class InputEvent extends Event {
+  constructor(type, { detail = 0, data = null } = {}) {
+    super(type);
+    this.detail = Math.trunc(Number(detail)) || 0;
+    this.data = data === null ? null : String(data);
   }
 }
 class MouseEvent extends Event {
@@ -32,14 +40,16 @@ class MouseEvent extends Event {
  * One main document with its two script worlds: the page's, and the library's, which alone has
  * the message handler. They share the events of the window and the elements. WebKit runs the
  * start scripts of the worlds in any order. The test plays the host: `posted` has each message
- * with the two ways to answer it, and `posting` is called with each one before it leaves.
+ * with the two ways to answer it, and `posting` is called with each one before it leaves. Each
+ * step of a test stands for a whole turn of page code, so what waits for the end of that runs at
+ * once, unless the test replaces `atEnd`.
  */
 function openDocument({ protocol = 'moonpool:', relayFirst = false } = {}) {
   const window = vm.createContext({ setTimeout, clearTimeout, queueMicrotask });
   const world = vm.createContext({});
   const listeners = [];
   const posted = [];
-  const page = { posting: () => {} };
+  const page = { posting: () => {}, atEnd: (work) => work() };
   const handler = {
     postMessage(body) {
       assert.equal(this, handler, 'WebKit refuses the call on any other object');
@@ -52,6 +62,7 @@ function openDocument({ protocol = 'moonpool:', relayFirst = false } = {}) {
   const shared = {
     CustomEvent,
     Event,
+    InputEvent,
     MouseEvent,
     addEventListener(type, listener, options) {
       const capture = options === true || options?.capture === true;
@@ -69,9 +80,12 @@ function openDocument({ protocol = 'moonpool:', relayFirst = false } = {}) {
       }
     },
   };
-  const document = { createElement: () => new EventTarget() };
+  const document = { createElement: () => new HTMLElement() };
   Object.assign(window, shared, { window, location: { protocol }, document });
   Object.assign(world, shared, {
+    EventTarget,
+    HTMLElement,
+    queueMicrotask: (work) => page.atEnd(work),
     window: world,
     webkit: { messageHandlers: { moonpool: handler } },
   });
@@ -87,6 +101,7 @@ function openDocument({ protocol = 'moonpool:', relayFirst = false } = {}) {
   run();
   return Object.assign(page, {
     window,
+    handler,
     posted,
     /** The message with this position; negative ones count from the last. */
     message: (index) => posted.at(index),
@@ -141,8 +156,8 @@ async function admit(page, generation, key = `key ${generation}:`) {
 const closedError = (error) => error.name === 'MoonpoolError' && error.code === -32008;
 
 test('IG03: page code finds the API and not the bundle', () => {
-  const before = ['CustomEvent', 'Event', 'MouseEvent', 'addEventListener', 'dispatchEvent'];
-  before.push('document', 'location', 'removeEventListener');
+  const before = ['CustomEvent', 'Event', 'InputEvent', 'MouseEvent', 'addEventListener'];
+  before.push('dispatchEvent', 'document', 'location', 'removeEventListener');
   const known = Object.getOwnPropertyNames(vm.createContext({ setTimeout: 0, window: 0 }));
   const { window, bodies } = openDocument();
 
@@ -186,21 +201,22 @@ test('IG04: it makes no difference which world WebKit runs first', async () => {
 test('S03: whatever a page brings to the relay, only its texts get to the host', async () => {
   const page = openDocument();
   const { window } = page;
-  const line = new EventTarget();
+  const line = window.document.createElement('i');
   window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
   const answers = [];
   line.addEventListener('moonpool:answer', ({ detail }) => answers.push(detail));
-  const post = (...detail) => line.dispatchEvent(new CustomEvent('moonpool:post', { detail }));
+  const post = (event) => line.dispatchEvent(event);
 
-  const others = [1, true, null, undefined, ['text'], { text: 'text' }, new Uint8Array(4)];
-  for (const body of others) {
-    post(1, body);
+  for (const body of ['text', 1, null, ['text'], { text: 'text' }, new Uint8Array(4)]) {
+    post(new CustomEvent('moonpool:post', { detail: [1, body] }));
+    post(new CustomEvent('moonpool:post', { detail: body }));
   }
-  post(['1'], 'text');
+  post(new Event('moonpool:post'));
+  post(new InputEvent('moonpool:post', { detail: 1 }));
   assert.deepEqual(page.bodies(), [STARTED]);
 
-  post(1, 'taken');
-  post(2, 'refused');
+  post(new InputEvent('moonpool:post', { detail: 1, data: 'taken' }));
+  post(new InputEvent('moonpool:post', { detail: 2, data: 'refused' }));
   assert.deepEqual(page.bodies(), [STARTED, 'taken', 'refused']);
   page.posted[1].answer('value');
   page.posted[2].refuse();
@@ -209,6 +225,109 @@ test('S03: whatever a page brings to the relay, only its texts get to the host',
     [1, 'value'],
     [2, null, 'Error: closed'],
   ]);
+});
+
+test('S03: the relay reads nothing that could run code of the page', () => {
+  const { window } = openDocument();
+  const line = window.document.createElement('i');
+  const read = [];
+  // WebKit copies these for another script world at the moment when they are read, and asks the getters in them.
+  const trap = (type) => {
+    const event = new Event(type);
+    for (const name of ['data', 'detail', 'state', 'error', 'reason']) {
+      Object.defineProperty(event, name, { get: () => read.push(name) });
+    }
+    return event;
+  };
+  window.dispatchEvent(trap('moonpool:line'));
+  window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+  line.dispatchEvent(trap('moonpool:post'));
+
+  assert.deepEqual(read, []);
+});
+
+test('S03: the relay is strict, so no function can say that the relay called it', () => {
+  const page = openDocument();
+  const callers = [];
+  const ask = 'return function ask() { callers.push(ask.caller); return Promise.resolve(); }';
+  page.handler.postMessage = new Function('callers', ask)(callers);
+  const line = page.window.document.createElement('i');
+  page.window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+  line.dispatchEvent(new InputEvent('moonpool:post', { detail: 1, data: 'text' }));
+
+  assert.deepEqual(callers, [null]);
+});
+
+test('S03: nothing that a page brings makes the relay fail', async () => {
+  const page = openDocument();
+  const { window } = page;
+  const failures = [];
+  const failed = (error) => failures.push(error);
+  process.on('unhandledRejection', failed);
+  process.on('uncaughtException', failed);
+  const bring = (line) =>
+    window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+  const send = (line, event) => EventTarget.prototype.dispatchEvent.call(line, event);
+
+  // An element of the page can have a child whose name hides its own methods.
+  const form = window.document.createElement('form');
+  Object.assign(form, { addEventListener: {}, dispatchEvent: {} });
+  bring(form);
+  for (const detail of [null, 1, 'text', {}, [], [1], [1, 'text']]) {
+    send(form, new CustomEvent('moonpool:post', { detail }));
+  }
+  send(form, new InputEvent('moonpool:post', { detail: 1, data: 'taken' }));
+  send(form, new InputEvent('moonpool:post', { detail: 2, data: 'refused' }));
+  assert.deepEqual(page.bodies(), [STARTED, 'taken', 'refused']);
+  page.posted[1].answer('value');
+  page.posted[2].refuse();
+  // Only an element can be a line.
+  for (const line of [null, window, new EventTarget()]) {
+    bring(line);
+  }
+  await settle();
+  await settle();
+  process.off('unhandledRejection', failed);
+  process.off('uncaughtException', failed);
+  assert.deepEqual(failures, []);
+});
+
+test('S03: a text leaves when the code of the page has ended, with the whole stack', () => {
+  const page = openDocument();
+  const line = page.window.document.createElement('i');
+  page.window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+  const waiting = [];
+  page.atEnd = (work) => waiting.push(work);
+
+  line.dispatchEvent(new InputEvent('moonpool:post', { detail: 1, data: 'text' }));
+  assert.deepEqual(page.bodies(), [STARTED]);
+  for (const work of waiting) {
+    work();
+  }
+  assert.deepEqual(page.bodies(), [STARTED, 'text']);
+});
+
+test('IG03: a page may have things of its own under the names of what the adapter uses', async () => {
+  const page = openDocument();
+  const client = await admit(page, '1');
+  vm.runInContext('InputEvent = class {}; MouseEvent = null; Event = null;', page.window);
+  const call = client.call('portal.ping');
+
+  assert.deepEqual(page.bodies(), [STARTED, 'key 1:', `key 1:${ping(1, '1')}`]);
+  page.posted[1].answer([pong(1, '1')]);
+  assert.equal((await call).pong, true);
+});
+
+test('IG04: an adapter brings its element once, whatever the page says', async () => {
+  const page = openDocument();
+  await admit(page, '1');
+  page.window.dispatchEvent(new Event('moonpool:relay'));
+  const client = await page.window.moonpool.connect();
+  const call = client.call('portal.ping');
+
+  assert.deepEqual(page.bodies(), [STARTED, 'key 1:', `key 1:${ping(1, '1')}`]);
+  page.posted[1].answer([pong(1, '1')]);
+  assert.equal((await call).pong, true);
 });
 
 test('IG04: connect waits for the generation, then always gives the same client', async () => {
