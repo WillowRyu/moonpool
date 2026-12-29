@@ -42,6 +42,21 @@ it.each([
   expect(decodeNativeText(`{${long}:1,${long}:2}`).kind).toBe('duplicate-member');
 });
 
+// V8 gives a string that is an array index a hash that everybody can work out. These all share their low bits,
+// so a set of them compares each one with all before it. The text below then took ten seconds instead of 50 ms.
+const alike = Array.from({ length: 65_000 }, (_, index) => `"${(index + 1) * 2 ** 16}":0`).join();
+
+it.each([
+  ['an object', `{${alike}}`],
+  ['an object far inside', `${'['.repeat(200)}{${alike}}${']'.repeat(200)}`],
+])('reads %s with many names that the engine cannot tell apart quickly', (_name, text) => {
+  const started = performance.now();
+  const { kind } = decodeNativeText(text);
+
+  expect(kind).toBe('value');
+  expect(performance.now() - started).toBeLessThan(2000);
+});
+
 it('encodes signed zero and escaped code units without normalization', () => {
   const text = encodeNativeText({ number: -0, words: ['\ud800', 'draft'] });
 

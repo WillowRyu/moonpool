@@ -45,7 +45,9 @@ function hasDuplicateMemberNames(text: string): boolean {
     if (names === undefined || !memberSeparator.test(text)) {
       continue;
     }
-    const name: string = JSON.parse(text.slice(match.index, end));
+    // V8's hash of a string like "65536" is no secret, so a sender could choose names that are slow to tell apart.
+    // With a point before them they are strings like all others.
+    const name: string = JSON.parse(`".${text.slice(match.index + 1, end)}`);
     if (names.has(name)) {
       return true;
     }
