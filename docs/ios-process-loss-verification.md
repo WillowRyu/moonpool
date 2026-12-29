@@ -1,7 +1,7 @@
 # T47 — Lost processes and hidden Portals on iOS
 
 Date: 2026-12-26 (Asia/Seoul)
-Status: verified on the simulator. Two collections pass 342 checks on iOS 26.4.1. A check on an iPhone is put off (T60).
+Status: verified on the simulator. Two collections pass 345 checks on iOS 26.4.1. A check on an iPhone is put off (T60).
 Design: [ADR 0052](adr/0052-end-an-ios-portal-whose-page-is-lost.md) (proposed). It carries out SPEC §4.9, §6.4 and §9.2 and
 changes no rule.
 Code and criteria: [native/ios](../native/ios/README.md#t47-lost-processes-and-hidden-portals).
@@ -130,4 +130,4 @@ python3 native/ios/verify_t47.py
 ```
 
 The runs need the simulator of `local-results/ios-ownership.json`, as
-[described for T41](../native/ios/README.md#build-collect-and-verify-t41-t43-t45-and-t47). Verifying the retained reports needs no device.
+[described for T41](../native/ios/README.md#build-collect-and-verify-the-bridge-app). Verifying the retained reports needs no device.

@@ -1,7 +1,7 @@
 # T50 — Lasting data, accounts and erasing on iOS
 
 Date: 2026-12-29 (Asia/Seoul)
-Status: verified. Two collections pass 656 checks on iOS 26.4.1.
+Status: verified. Two collections pass 659 checks on iOS 26.4.1.
 Design: [ADR 0053](adr/0053-keep-what-a-mini-app-was-told-is-stored.md) and
 [ADR 0054](adr/0054-keep-one-accounts-data-from-the-next.md) (accepted),
 [ADR 0056](adr/0056-remove-an-ios-store-until-it-stays-away.md) (proposed). It carries out SPEC §6.3 and §8.2 and touches §9.4.
@@ -118,5 +118,5 @@ python3 native/ios/run_t50.py --run repeat
 python3 native/ios/verify_t50.py
 ```
 
-The runs need the simulator of `local-results/ios-ownership.json`, as [described for T41](../native/ios/README.md#build-collect-and-verify-t41-t43-t45-t47-and-t50).
+The runs need the simulator of `local-results/ios-ownership.json`, as [described for T41](../native/ios/README.md#build-collect-and-verify-the-bridge-app).
 Both remove the app with its data first. Verifying the retained reports needs no simulator.

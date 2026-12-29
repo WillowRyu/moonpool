@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T51 complete (28/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; T51 (a hostile mini app on Android, and a release build) verified, merged into master and pushed, ADR 0057 proposed; next T52, the security cases on iOS. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T52 complete (29/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; T51 (a hostile mini app on Android, and a release build) verified, merged into master and pushed, ADR 0057 proposed; T52 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0058 proposed; next T53, the measurements and limits for pools and resources. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,6 +256,37 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
+## 2026-12-29 checkpoint — T52 a hostile mini app on iOS, verified
+
+The mini app of T51 gets nothing on iOS either, and every text gets the same answer on both platforms. The second collection of T41 to T52 now runs a
+release build. **This touches §9.1, §9.2 and §9.6**, because the way of a page's texts to the host is a new one. No SPEC rule changed. Design:
+[ADR 0058](docs/adr/0058-keep-the-ios-message-handler-out-of-the-page.md), proposed. Results: [verification](docs/ios-security-verification.md).
+
+Defects, all fixed:
+
+- A page could send values that are no text. WebKit made them inside the host app, and by calculation one array of about 7,000 levels would have ended an app
+  on an iPhone. The message handler is now in a script world of the library, and a relay there passes on nothing but text.
+- The security review found a back door in the first version of that relay: a rejected promise of the library's world gave a page the whole world. A second one,
+  by `caller`, turned up while it was reproduced. ADR 0058 has the rules for scripts in such a world. What tells of taps has a world of its own.
+- After `document.open` the library noticed no more taps, since T45.
+- A file address of a million characters kept a thread of the loader busy for half a second.
+
+Two collections on iOS 26.4.1 pass 636 checks, and all other iOS tasks were collected again. The Android library did not change.
+
+Lesson for the checks: "the page has no handler" was true and proved nothing. The test has to look for a way in, with a control that finds one.
+
+Open for the maintainer:
+
+- **A host app with a usage description for the camera, the microphone or motion lets iOS ask the user on behalf of any mini app,** in the name of the host app and
+  without a scope. Tried in T52 with such an app. The library could refuse these requests; recommended until SPEC has a scope for them.
+- **A mini app that uses up the memory of its kernel ends the host app on iOS,** because the kernels run inside of it. T53.
+- **Chosen names hold up an app's own kernel:** 16,000 of them for a second. JavaScriptCore has no secret in its hashes, so this needs a limit. T53.
+- A page can send what it knows to any server, on iOS also by fonts and videos.
+- ADR 0049 to 0052 and 0055 to 0058 are proposed.
+
+Next: T53. Measure how many Portals and how large texts the platforms carry, and propose the limits. They are rules for all mini apps, so SPEC needs the
+maintainer's yes before anything of it is built.
+
 ## 2026-12-29 checkpoint — T51 a hostile mini app on Android, verified
 
 A mini app that lies about itself, breaks the format of the bridge or asks for files outside of its package gets nothing for it. All Android tasks
@@ -282,7 +313,7 @@ Open for the maintainer:
 - MIDI, motion and the wake lock need no grant, and Android's autofill is on in a Portal.
 - ADR 0049 to 0052 and 0055 to 0057 are proposed.
 
-Next: T52, the same cases on iOS: deep texts and chosen names in JavaScriptCore, and long paths in its loader.
+Next: T52, the same cases on iOS (done, above).
 
 ## 2026-12-29 checkpoint — T50 lasting data on iOS, verified
 

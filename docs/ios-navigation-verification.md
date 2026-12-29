@@ -1,7 +1,7 @@
 # T45 — iOS navigation and closing verification
 
 Date: 2026-12-26 (Asia/Seoul)
-Status: verified on the simulator. Two collections pass 1,486 checks on iOS 26.4.1. The maintainer put the check on
+Status: verified on the simulator. Two collections pass 1,483 checks on iOS 26.4.1. The maintainer put the check on
 an iPhone off, because none is at hand. It is open until T60 at the latest.
 Design: [ADR 0050](adr/0050-end-an-ios-portal-that-tries-to-leave.md) (proposed). It touches SPEC §9 and changes no
 rule of it.
@@ -107,7 +107,7 @@ below were found by the tests, the others by the reviews. Each was a failing che
 - **That fix was right only half of the time.** The script first ran in a world of its own, and WebKit runs the scripts of
   different worlds in an order that changes from process to process. When the bridge's script came first, a made document
   was admitted and ended again before its first request. The repeated collection showed it. In 5 of 8 further runs a check
-  failed, and in none of 12 since both scripts share a world.
+  failed, and in none of 12 since both scripts share a world. Until T52 that was the page's, and since then it is the library's.
 - **A second request to close waited too little.** All requests shared the timer of the first.
 - **The guard left with the Portal.** If something else still held the WebView, its page had no guard any more.
 - **Checks that proved less than they said.** Made-up taps were tried only with events that WebKit does not trust. Nothing
@@ -144,5 +144,5 @@ python3 native/ios/verify_t45.py
 ```
 
 The runs need the simulator of `local-results/ios-ownership.json`, as
-[described for T41](../native/ios/README.md#build-collect-and-verify-t41-t43-t45-and-t47). Verifying the retained reports
+[described for T41](../native/ios/README.md#build-collect-and-verify-the-bridge-app). Verifying the retained reports
 needs no device.

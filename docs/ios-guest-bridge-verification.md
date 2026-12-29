@@ -6,6 +6,7 @@ T42 changed the shared host bundle, so its reports and those of T37 were collect
 again, with Xcode 27.0 ([T42 evidence](android-service-verification.md#results)). T43
 connected providers and native services to this bridge and collected them once more
 ([T43 evidence](ios-service-verification.md#results)). The numbers below are those of T41.
+[T52](ios-security-verification.md) moved the message handler out of the page's script world. What that changed is marked below.
 Design: [ADR 0044](adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md) (accepted).
 Code and criteria: [native/ios](../native/ios/README.md#t41-guest-bridge).
 
@@ -45,7 +46,7 @@ showed.
 
 | Question | Observation |
 | --- | --- |
-| Who gets the handler? | Every frame of the page, also a sandboxed one, and every document that the WebView shows later. |
+| Who gets the handler? | Every frame of the page, also a sandboxed one, and every document that the WebView shows later. This is so for a handler in the page's script world, where it was until T52. |
 | What names a document? | Nothing. A message brings its frame, that frame's origin and its URL. Only the answer belongs to the document that sent it. A script that the host evaluates runs in whatever document the frame has by then. * |
 | Does the order of messages separate two documents? | Only if both run in one process: then the last message of the old one comes before `didCommit`, and the first of the new one after it. WebKit changed the process after a `blob:` document and with `history.go(-2)`. Then messages of the old document arrived after the new one had started, also when both had the same URL. |
 | What does the page cache give back? | The same window, without running the start script again. `didCommit` comes before anything that the document sends. The page is told `visibilitychange`, then `pageshow`; answers that were given meanwhile settle after that. |
@@ -61,17 +62,17 @@ showed.
 
 The first collection installs the app anew, so its Portals create their stores.
 The repeat collection keeps that data and runs in a new process. `verify_t41.py`
-passes 823 checks over both reports.
+passes 823 checks over both reports, and 830 since T52.
 
 | Case | Result |
 | --- | --- |
 | IG01 | The three libraries and the app built without warnings in the Swift 6 language mode, and no source changed meanwhile. The client and host bundles and both adapters are packaged byte for byte. The installed app is the recorded build. |
 | IG02 | A manifest for `0.1` and one without a version gave `protocolUnsupported`, an unusable configuration and a closed engine `hostRuntimeFailed`. No record or store existed before or afterwards, and no scheme handler was made. |
-| IG03 | The initial empty document and a page at `other.example` had the handler but no API, and what they sent was refused. The first script of a package page found `window.moonpool` with `connect` and nothing else. It was the only global that the same page lacked without a bridge. The runtime was configured before the page was requested. |
+| IG03 | The initial empty document and a page at `other.example` had the handler but no API, and what they sent was refused. The first script of a package page found `window.moonpool` with `connect` and nothing else. It was the only global that the same page lacked without a bridge. The runtime was configured before the page was requested. Since T52 no page has the handler. |
 | IG04 | The page connected, initialized and pinged, and pinged again after a garbage collection. Its session was exactly the registered one, with a quote, a backslash and an emoji in the host's name. Every start text was answered with a generation and a key that no other document had. |
 | IG05 | All 65,536 code units from the page and every Unicode scalar from the host arrived unchanged, and so did 1,000 texts in order and one text of 4 MiB in both directions. The T34 and T36 vectors gave their exact answers. The request that names its `id` twice gave none, and the one whose names differ only in an unpaired surrogate gave one. 500 calls and then a request of 4 MiB were answered in order. |
-| IG06 | A text, a request for host text and a start text were each repeated with one of 17 details changed: the WebView, the scheme, the host, the port, the frame or the type. Every one was refused and counted under its own reason, and the unchanged one was accepted. The keys of a second Portal of the app, of another app's Portal, of a replaced document and of an ended Portal opened nothing. A start text without a new document ended the admitted one. |
-| IG07 | Five subframes had the handler: a package document, `srcdoc`, a loaded and an initial `about:blank`, and a sandboxed one. All that they sent was refused, also with the key of the main document, and none had the API. |
+| IG06 | A text, a request for host text and a start text were each repeated with one of 17 details changed: the WebView, the scheme, the host, the port, the frame or the type. Every one was refused and counted under its own reason, and the unchanged one was accepted. The keys of a second Portal of the app, of another app's Portal, of a replaced document and of an ended Portal opened nothing. A start text without a new document ended the admitted one. Since T52 the changed types do not get to the host. |
+| IG07 | Five subframes had the handler: a package document, `srcdoc`, a loaded and an initial `about:blank`, and a sandboxed one. All that they sent was refused, also with the key of the main document, and none had the API. Since T52 none of them has a way to send anything. |
 | IG08 | Seven documents followed each other: the entry, a reload, a link, `location.replace`, a form, history and a load by the host. Each got the next generation, was uninitialized and could use id 1 again. The six that were left had 50 calls each under way; no later document received an answer to them. `pushState`, a fragment and `document.open` kept the generation, the client and a pending call. |
 | IG09 | `blob:` and `about:blank` got no generation, also while the next package document was loading, and the kernel then had no document. A page that went on saying its start text did so 80 times while the `blob:` document was shown, and got nothing. The next package document got the next generation. The `javascript:` document got none, and the generation before it ended. |
 | IG10 | A text that the document had not asked for yet, one that the host sent after the replacement, and one that the kernel had spoken before it were dropped on the main thread. |
@@ -179,4 +180,4 @@ python3 native/ios/verify_t41.py
 
 `verify_t41.py` compares the retained reports with the current sources, so it fails
 after any of them changed. To collect new reports, see the
-[README](../native/ios/README.md#build-collect-and-verify-t41-t43-t45-and-t47).
+[README](../native/ios/README.md#build-collect-and-verify-the-bridge-app).
