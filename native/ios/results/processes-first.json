@@ -15,7 +15,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "411F84BB-51CE-4FBB-A68E-F6A1C9A92D98"]],
+        "starts": [["1", "E6C358FA-3FED-4DE8-A1D3-9B50E9D1342A"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -72,7 +72,7 @@
         "origin": "moonpool://com.example.provider.b",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "FC4535A6-3123-43EE-977F-6124E6D3C6FB"]],
+        "starts": [["1", "728AAD19-D0FC-44DB-9A83-622794EDE7E7"]],
         "url": "moonpool://com.example.provider.b/index.html"
       },
       "ping": {
@@ -113,7 +113,7 @@
         "origin": "moonpool://com.example.provider.b",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "FC4535A6-3123-43EE-977F-6124E6D3C6FB"]],
+        "starts": [["1", "728AAD19-D0FC-44DB-9A83-622794EDE7E7"]],
         "url": "moonpool://com.example.provider.b/index.html"
       },
       "ping": {
@@ -159,7 +159,7 @@
           "origin": "moonpool://com.example.provider.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "2FB56A95-CA84-4B3B-953D-D32BAA09A28E"]],
+          "starts": [["1", "DF60E259-C3C9-4EAA-BFFE-B822BC6DDB28"]],
           "url": "moonpool://com.example.provider.a/index.html"
         },
         "ping": {
@@ -394,13 +394,6 @@
         "active": false,
         "runtime": "RETIRED",
         "shown": 0,
-        "told": [],
-        "webView": false
-      },
-      {
-        "active": false,
-        "runtime": "RETIRED",
-        "shown": 0,
         "told": [
           {
             "active": false,
@@ -411,6 +404,13 @@
             "shown": 0
           }
         ],
+        "webView": false
+      },
+      {
+        "active": false,
+        "runtime": "RETIRED",
+        "shown": 0,
+        "told": [],
         "webView": false
       }
     ],
@@ -503,7 +503,7 @@
           "origin": "moonpool://com.example.provider.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "BF7534A7-DBFF-46FA-82B0-D38D5926E150"]],
+          "starts": [["1", "F9EFA4B1-8D13-468A-B5E7-F5362BA515C0"]],
           "url": "moonpool://com.example.provider.a/index.html"
         },
         "ping": {
@@ -544,7 +544,7 @@
           "origin": "moonpool://com.example.provider.b",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "17A85900-572D-4067-96E6-E1403DE18DB3"]],
+          "starts": [["1", "3AEB6C89-9771-4929-8D84-B08BCF030CE1"]],
           "url": "moonpool://com.example.provider.b/index.html"
         },
         "ping": {
@@ -618,7 +618,7 @@
         "value": null
       }
     },
-    "beats": 3,
+    "beats": 2,
     "hidden": {
       "active": true,
       "documents": 1,
@@ -628,7 +628,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "7D9A2047-EB25-4BAA-8F76-86E6E96A4791"]],
+        "starts": [["1", "2E2D909F-8C27-4B6D-B69E-D25843723C76"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -669,7 +669,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "CA04A645-1497-4418-A17C-F7A7C73E9214"]],
+        "starts": [["1", "6C5FE685-B718-4673-B9F3-B80C0F3229B9"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -715,7 +715,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["2", "90BE3F5F-C346-4821-846A-46CA435BACC6"]],
+        "starts": [["2", "7BB72541-C04A-4732-AE9F-19EFD0E19956"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -767,7 +767,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "4914D14C-A7B3-4C5E-BA1D-3EE07DA8DA0D"]],
+        "starts": [["1", "E5D2F175-18B1-45C9-994C-0DC5AFD3A2A1"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -813,7 +813,7 @@
         "origin": "moonpool://com.example.provider.b",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "4C5B81A7-DAD3-4E41-977D-022B86AE2797"]],
+        "starts": [["1", "FEF8CC04-500D-4D96-AA6E-9B2567F0D9D3"]],
         "url": "moonpool://com.example.provider.b/index.html"
       },
       "ping": {
@@ -855,7 +855,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "25CD2612-E994-460B-9BBE-E9E9893231D3"]],
+        "starts": [["1", "0E244D6E-A5EB-479F-A0CD-1D04A773DE98"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -932,7 +932,7 @@
           "origin": "moonpool://com.example.provider.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "02F40435-71F5-476B-9C00-538E0420F10C"]],
+          "starts": [["1", "EA9B78B0-CDB6-465F-9040-C14E54DEADC9"]],
           "url": "moonpool://com.example.provider.a/index.html"
         },
         "ping": {
@@ -988,7 +988,7 @@
         "origin": "moonpool://com.example.provider.b",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "0CA351ED-7664-4943-B025-88AF76AF4892"]],
+        "starts": [["1", "35536B15-3070-48AF-83DB-FBF6693E6B46"]],
         "url": "moonpool://com.example.provider.b/index.html"
       },
       "ping": {
@@ -1030,7 +1030,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "5E6CA1BB-0FEF-476F-8D66-3202ED04A5FA"]],
+        "starts": [["1", "07F29D61-B31D-415A-A1FD-59782B74B4C0"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -1063,7 +1063,7 @@
       "webView": true
     },
     "sentLater": false,
-    "takenBack": 153
+    "takenBack": 128
   },
   "moments": {
     "bare": {
@@ -1086,7 +1086,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "17ED8F96-AC81-4118-A646-6EF254E4DFB7"]],
+        "starts": [["1", "77894689-1F7A-4AEF-A216-5EE92FB3FAA7"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -1155,7 +1155,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "B6355623-2911-41F5-8466-FC05B16AB615"]],
+        "starts": [["1", "5F06F360-4659-4719-9FB7-4FD2B28E17D6"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -1196,7 +1196,7 @@
         "origin": "moonpool://com.example.provider.b",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "34C75CA2-CFDC-4B9A-AE5A-81FC62CD3CC8"]],
+        "starts": [["1", "2EE2D001-AEEC-41FD-A5A6-84E26C6F572F"]],
         "url": "moonpool://com.example.provider.b/index.html"
       },
       "ping": {
@@ -1237,7 +1237,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "F05039E0-4AE8-4763-BB36-0CAAC2392CB7"]],
+        "starts": [["1", "2D84F4CC-28C1-4A39-93AD-2DEFD2896FD8"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -1278,7 +1278,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["2", "932EA727-769D-48FB-9FD5-0D66D22173C5"]],
+        "starts": [["2", "AC6CFEEA-98BF-40F0-97A8-491B9D8426A5"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -1324,7 +1324,7 @@
           "origin": "moonpool://com.example.provider.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "7DFFAECD-F944-454C-A13B-310C26F80924"]],
+          "starts": [["1", "CDE5A0B1-6BE9-4F2F-8D6C-AD38C6C6328D"]],
           "url": "moonpool://com.example.provider.a/index.html"
         },
         "ping": {
@@ -1384,7 +1384,7 @@
           "origin": "moonpool://com.example.provider.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "60408CE4-18A8-4A3E-A2A4-3B00843748E2"]],
+          "starts": [["1", "0350D173-6F55-4FC6-8E8A-D8F7C019C9EB"]],
           "url": "moonpool://com.example.provider.a/index.html"
         },
         "ping": {
@@ -1443,7 +1443,7 @@
           "origin": "moonpool://com.example.provider.a",
           "persisted": false,
           "refused": [],
-          "starts": [["1", "3DF70835-8348-4754-90B8-91BFF252CA36"]],
+          "starts": [["1", "022C77AD-AF82-48CA-A3B2-1F73305F6880"]],
           "url": "moonpool://com.example.provider.a/index.html"
         },
         "ping": {
@@ -1520,7 +1520,7 @@
         "origin": "moonpool://com.example.provider.b",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "58D4FAC2-F019-40E7-AB12-0532F08724BC"]],
+        "starts": [["1", "C95CA607-665E-4009-B599-EA7329795CFC"]],
         "url": "moonpool://com.example.provider.b/index.html"
       },
       "ping": {
@@ -1561,7 +1561,7 @@
         "origin": "moonpool://com.example.provider.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "D7C7C04C-2346-4E6A-9153-F303394A14C6"]],
+        "starts": [["1", "FCCBC514-3E25-4E70-8F38-7378840F7A33"]],
         "url": "moonpool://com.example.provider.a/index.html"
       },
       "ping": {
@@ -1593,16 +1593,16 @@
       "told": [],
       "webView": true
     },
-    "secondsWithoutRunning": 5.127462459
+    "secondsWithoutRunning": 5.110096042
   },
   "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
-    "executableSha256": "92dc59147ce71048829a5fbbef2107698a9566fc62856ab121730e0f276a3b9d",
+    "executableSha256": "6e5d1d5a5e80e70700849562e7919449a3a5dc5aa0a17f3c3066b0dc571b64ab",
     "packaged": {
-      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c22bdce8d3d95ed6c70d52f5497978a83c7e954eed9d2072a7855c382433b0e7",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c547db9eed75dcd174d5c2f665835c7455aa57f28edc98425219977c3e4d88d7",
       "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
       "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
@@ -1763,12 +1763,12 @@
     }
   },
   "installed": {
-    "executable": "92dc59147ce71048829a5fbbef2107698a9566fc62856ab121730e0f276a3b9d",
+    "executable": "6e5d1d5a5e80e70700849562e7919449a3a5dc5aa0a17f3c3066b0dc571b64ab",
     "packaged": {
-      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "8f60f34d7b28e7325ab3d3a4fd5f27507a20a77d0d890dd3eba84fcefe9b7adb",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "bc6aa45bf3e971e68024608dd1d404592f05c7dd4dfa7df926f9d5365119ab0c",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c22bdce8d3d95ed6c70d52f5497978a83c7e954eed9d2072a7855c382433b0e7",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c547db9eed75dcd174d5c2f665835c7455aa57f28edc98425219977c3e4d88d7",
       "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
       "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
