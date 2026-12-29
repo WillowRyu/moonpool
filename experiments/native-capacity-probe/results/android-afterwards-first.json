@@ -1,0 +1,250 @@
+{
+  "run": "first",
+  "device": {
+    "os": "17",
+    "api": 37,
+    "model": "sdk_gphone16k_arm64",
+    "webView": "145.0.7632.218",
+    "mostJavaHeap": 192
+  },
+  "build": {
+    "sources": {
+      "experiments/native-capacity-probe/build_android.py": "6aa697a0022d517d5b879c0e7f33b9ca3f3240267430b2f3304612e5c939f9cb",
+      "experiments/native-capacity-probe/build_ios.py": "e37189a236193532d1559b2c87a39ba5d344c1c2878e9fec0ebb33c17a06b261",
+      "experiments/native-capacity-probe/settings.gradle.kts": "d55c6bafbd149003ec4d829e72d202c566949be4f2afcb0ff2468aaaa34f28d0",
+      "experiments/native-capacity-probe/build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
+      "experiments/native-capacity-probe/gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+      "experiments/native-capacity-probe/android/build.gradle.kts": "645fffde4b01481d7aea03b2e4fea5d3aa972dcaea0f8a42d975776b00078bab",
+      "experiments/native-capacity-probe/page/index.html": "a3a48c850e443e47a9b2f4802d3c4aade4d8d8e63d0f9dceb9771c135e04bb75",
+      "experiments/native-capacity-probe/page/names.js": "cbb098fc0bbd98702c2c22c3e909a42618c66615ba8f35b19aa1147c6adc3894",
+      "experiments/native-capacity-probe/page/page.css": "20fe77420f1c5271115f54a39722925f02c5d3968d88b5752c0fa4792c045970",
+      "experiments/native-capacity-probe/page/page.js": "7ff23c94a0b777cd6aaacbcc5a454c4a4b21abdfe11d71de7674821b9daac6bb",
+      "experiments/native-capacity-probe/android/src/main/AndroidManifest.xml": "08d792c8b57f3de2197ed45562982e95139ba1b28ff2185cc1afdb705f45ae6a",
+      "experiments/native-capacity-probe/android/src/main/kotlin/org/moonpool/android/capacity/CapacityActivity.kt": "a161d9faabe6a96e02ec614f7196208e90784b81631464ee5f75260648d07d17",
+      "experiments/native-capacity-probe/android/src/main/kotlin/org/moonpool/android/capacity/Watch.kt": "fde723e016ae114b9f5dc02939e53b7a0b69aa7294b1ebb3443b78a01d3c82dd",
+      "native/android/guest-bridge/build.gradle.kts": "ea9a1215a74bf22efe8393b6a0df122ec723719bf38369dbd331baefda828cb3",
+      "native/android/guest-bridge/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native/android/guest-bridge/src/main/assets/moonpool/guest-adapter.js": "5e4196723fad8829b369352ee7e3c9cdf35eec0f43966dce0cb819ac9d8439d0",
+      "native/android/guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "7981dc65b053131eb6eee777b590a4c6641c5b9b8ae523ce43b815ccdc0e7eb0",
+      "native/android/guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestChannel.kt": "cb20e2235f953373b53d4f7b881373597b843b6091083337ffbb80423b6e3cf4",
+      "native/android/guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestScripts.kt": "f761bb384a961696913af7f686fdd7e6713096a137721654a84a99c5f8c7d630",
+      "native/android/host-runtime/build.gradle.kts": "3d5d488de3df23aeac6d8a091447d69cd4343e0da74d43b5072082ec02410fff",
+      "native/android/host-runtime/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native/android/host-runtime/src/main/assets/moonpool/host-adapter.js": "d222767105aca23c66d765da737a09dd5a81a9ebf802ad643a3ac626f5ed3c77",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/DeviceStorage.kt": "782fdf305ef28b683044b330e1f676faff7efdc0725bded1919afed1c0af7444",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "4477cc8f102cb99362b68ee6e456710e2d0c16ede11a2a07131a9238be346acf",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "36e0fce00f85ea06d649542f6b7f431ff92f45f0672f4b02ceb3438d44280350",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/HostService.kt": "aa88fb16847436c525b78da19fd44999741c033248225b3a2fedf54ec047b23f",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "735c523f189ebd6d13f8108ff0590688caa3adf658e873c45e21c1b22813dfc7",
+      "native/android/host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "6ed331984de272e4a5df8ff39c5682df652b7e7009895a1d1f70e2eab40583ce",
+      "native/android/native-http/build.gradle.kts": "411ab638f39d41f655a9bad2a36340035c746443b978ba9edfad6a0abc9f103f",
+      "native/android/native-http/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "31579bc9d3cb639a251d0d423c6825c5692f2fdf0e0eb48630cd34735176a21f",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "26d9cc344a34c6b00e23b9940bb8754c2666fa6d248fe9716a691eeb8a8950a6",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "8adaf21fe441369c040ac475306439b8815e48d438b17dcdae67b6142dda56cd",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "84cced079b4b6965ae08eb4e7dcaaa7a4679de182dc77f72610597d803a2f6d9",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "fa2d4d433f286e9eda7645b333d3e052eb9caa979c6ebcfbf1d9b463623684ba",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "39b8f4004b172cd5c109ff43750fde2bb20c74a376c5746ecec4a772256dd964",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "49c450062fc60f923bd9fe9208b0d8daf8970560a10536d4ab82918068633338",
+      "native/android/native-http/src/main/kotlin/org/moonpool/android/http/SessionFile.kt": "1b471ce7835d93e007cb5360ab338d879e32527de6da94659563e58ed52028f5",
+      "native/android/portal-web/build.gradle.kts": "c172b3ee84155725eb557b7655f1a91f516c924db9ab5592193d8a14b907b0ad",
+      "native/android/portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "e2c1126805913183b600c7a2fa2f68f421da8a8e989a34a9b3fc95a0cefb50f4",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "4743f46e869598759cf2c888096bf8dc82efcd0c7a996273ceb6a8e458b6b726",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "a73f367df96e20786bc27fcbb5d7de19e6eab8005acf2e618690ec19fb46a6c4",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "48a91cac0db4445f41648555140034ab10c67b226c0a337fba15deeb14e4799e",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
+      "native/android/portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "54b399eaebf4d6cac42e95e8d3b36feecc87daf30314b2f0b11fcc916c44827b"
+    },
+    "configuration": "release",
+    "apkSha256": "b9edcd3b8bb03941dc5d71204fb8630a03b0ccec3e2673684fece904e913d5ad"
+  },
+  "scripts": {
+    "afterwards.py": "6059ba577c52e2a714d797c12adcbb536a117afc31c66204eca4ae67d7fd18b4"
+  },
+  "korean": {
+    "262144": {
+      "value": {
+        "milliseconds": 91.8,
+        "code": null
+      },
+      "host": {
+        "before": 7.8,
+        "highest": 34.8,
+        "after": 34.8,
+        "most": 192,
+        "nativeBefore": 26.0,
+        "nativeHighest": 29.0,
+        "milliseconds": 126.8,
+        "mainBusy": 4,
+        "mainLongest": 25.0
+      }
+    },
+    "1048576": {
+      "value": {
+        "milliseconds": 113.5,
+        "code": -32602
+      },
+      "host": {
+        "before": 7.4,
+        "highest": 60.4,
+        "after": 35.3,
+        "most": 192,
+        "nativeBefore": 26.0,
+        "nativeHighest": 26.1,
+        "milliseconds": 166.3,
+        "mainBusy": 3,
+        "mainLongest": 21.0
+      }
+    },
+    "2097152": {
+      "value": {
+        "milliseconds": 204.3,
+        "code": -32602
+      },
+      "host": {
+        "before": 7.1,
+        "highest": 127.2,
+        "after": 67.3,
+        "most": 192,
+        "nativeBefore": 26.0,
+        "nativeHighest": 26.1,
+        "milliseconds": 214.5,
+        "mainBusy": 5,
+        "mainLongest": 16.3
+      },
+      "stopped": "4194304 could be too much"
+    }
+  },
+  "answers": {
+    "1048576": {
+      "1": {
+        "value": {
+          "milliseconds": 137.8,
+          "whole": 1
+        },
+        "host": {
+          "before": 7.2,
+          "highest": 28.5,
+          "after": 28.5,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 28.1,
+          "milliseconds": 156.7,
+          "mainBusy": 5,
+          "mainLongest": 28.3
+        }
+      },
+      "6": {
+        "value": {
+          "milliseconds": 246.7,
+          "whole": 6
+        },
+        "host": {
+          "before": 7.2,
+          "highest": 69.2,
+          "after": 13.4,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 28.1,
+          "milliseconds": 251.6,
+          "mainBusy": 11,
+          "mainLongest": 27.3
+        }
+      },
+      "12": {
+        "value": {
+          "milliseconds": 343.5,
+          "whole": 12
+        },
+        "host": {
+          "before": 7.2,
+          "highest": 106.7,
+          "after": 17.4,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 30.0,
+          "milliseconds": 348.4,
+          "mainBusy": 15,
+          "mainLongest": 27.1
+        },
+        "stopped": "24 could be too much"
+      }
+    },
+    "2097152": {
+      "1": {
+        "value": {
+          "milliseconds": 123.5,
+          "whole": 1
+        },
+        "host": {
+          "before": 7.2,
+          "highest": 37.4,
+          "after": 3.2,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 29.9,
+          "milliseconds": 149.6,
+          "mainBusy": 5,
+          "mainLongest": 33.2
+        }
+      },
+      "3": {
+        "value": {
+          "milliseconds": 263.5,
+          "whole": 3
+        },
+        "host": {
+          "before": 7.2,
+          "highest": 63.7,
+          "after": 33.4,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 29.9,
+          "milliseconds": 264.6,
+          "mainBusy": 10,
+          "mainLongest": 28.7
+        }
+      },
+      "6": {
+        "value": {
+          "milliseconds": 301.7,
+          "whole": 6
+        },
+        "host": {
+          "before": 7.3,
+          "highest": 73.9,
+          "after": 27.4,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 33.9,
+          "milliseconds": 302.4,
+          "mainBusy": 13,
+          "mainLongest": 30.6
+        }
+      }
+    },
+    "4194304": {
+      "1": {
+        "value": {
+          "milliseconds": 169.5,
+          "whole": 1
+        },
+        "host": {
+          "before": 7.2,
+          "highest": 67.5,
+          "after": 23.3,
+          "most": 192,
+          "nativeBefore": 26.0,
+          "nativeHighest": 33.9,
+          "milliseconds": 170.3,
+          "mainBusy": 6,
+          "mainLongest": 27.5
+        },
+        "stopped": "3 could be too much"
+      }
+    }
+  }
+}

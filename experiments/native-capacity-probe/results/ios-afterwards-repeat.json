@@ -1,0 +1,290 @@
+{
+  "run": "repeat",
+  "device": {
+    "name": "Moonpool C10 Retirement",
+    "os": "26.4.1",
+    "model": "iPhone18,1"
+  },
+  "build": {
+    "sources": {
+      "experiments/native-capacity-probe/build_ios.py": "e37189a236193532d1559b2c87a39ba5d344c1c2878e9fec0ebb33c17a06b261",
+      "experiments/native-capacity-probe/ios/Probe.swift": "d8f76c794560cfdd97cb4228e19bd7ab0845fd4ec3764463ef3f137d89ba5135",
+      "experiments/native-capacity-probe/page/index.html": "a3a48c850e443e47a9b2f4802d3c4aade4d8d8e63d0f9dceb9771c135e04bb75",
+      "experiments/native-capacity-probe/page/names.js": "cbb098fc0bbd98702c2c22c3e909a42618c66615ba8f35b19aa1147c6adc3894",
+      "experiments/native-capacity-probe/page/page.css": "20fe77420f1c5271115f54a39722925f02c5d3968d88b5752c0fa4792c045970",
+      "experiments/native-capacity-probe/page/page.js": "7ff23c94a0b777cd6aaacbcc5a454c4a4b21abdfe11d71de7674821b9daac6bb",
+      "native/ios/GuestBridge/Package.swift": "96a121bdc20b23acc03141b27a43a8094c8990ff299e0dddf49369e39a2634be",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift": "40ee3082e1e4a7ae8825aa137f3cd69d49534e8c25c84f4c192ff977145126e6",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/GuestChannel.swift": "bc458499663a055ba5eeba82fb9ce09d59de90838f29d4bd1f768076aa36348b",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/GuestScripts.swift": "2a22a213833eef0cf80d94c97ed0a0b7b796d7169bc3aeaa664d4fbc5ffdebb2",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/guest-adapter.js": "c89695217a66dab305b58db417ba2ed1335edc2d6b56d0e05e1ab8695d06c278",
+      "native/ios/GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/guest-relay.js": "402a113745087fa9be4d8e3664a0eeff6d99cd4886752877a34e694c745cc2ee",
+      "native/ios/NativeHTTP/Package.swift": "4aba6ba429ab345802816fb487a2342db85fcaa363f3b06a1d2861cb62f7094f",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/CookieDate.swift": "d3dccb69f37397bd8bfecebda37ec326819eac27614d7895919b855ec199ec89",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/CookieJar.swift": "8f57b8b0739d1f12beedf730c9d49765548ccb9fd3e8bcae9e528bb5fedea159",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/CredentialFreeClient.swift": "70c24c85ecf32033bd63ce70d0fa39152cf50ce52e650015bcb1ad5885d4beff",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/DurableFile.swift": "62e7d596f2ce5c8ff0ea31dd4b0e21fa6fd260d54dd05857a2c1765072c2ba82",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/NativeServices.swift": "bb13d217f3881628421593223949c7058061ac41d3d235cebc4eefafc272fe5a",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/NativeSession.swift": "242b560b3753fc3c6d01160fa35b4d08b3358d0e65d669870a7ede42a13490f6",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/PublicSuffixList.swift": "4115bf977206ade6f19d10ee18f4be4fc66de3f1f55672d601b2a4c0b1653324",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceExchange.swift": "10ce526dd0b6e43658b650e8461fd58a4ced01b3e8a0b83a4f13b803bdf93c42",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceURL.swift": "260845bcb8291b227159f5d8c95a0c03be3318c8f869379ac65ba8b15255ac8a",
+      "native/ios/NativeHTTP/Sources/MoonpoolNativeHTTP/SessionFile.swift": "0c444350f63daf66d58ba7ca0e6668545ec15df943331286898d7f73e52bc4f3",
+      "native/ios/Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
+      "native/ios/PortalWeb/Package.swift": "f9834264ef921c08f3c1689ef0fe5a7eb4158999c39d5eee6dc482c4597f0242",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "bd6af87fcadd622628fc38a7fb783bce619602a52f71c970583df573329e533e",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/ImageRequest.swift": "fcdbf2a39918afbf91617d603b97b4fac67d6a2e8d17a5973387b5f0a5c4c666",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/MiniAppIdentity.swift": "ff1afab042912d5b72bd42b9872062a8481f7d8d1acff37c5cf5cd23e36b7b4c",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/NavigationGuard.swift": "57ef726b41b2314f85237a7e02c201dc3256dd9e6936ee8f43d29a3be2d0805e",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageLoader.swift": "70343d24e57e3f7d913d252fb713038eb9ced26eed89a02fef78e88a181ce3ba",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageManifest.swift": "b89c76b5f0d764c6097e19dcf3c79439e4a1089c71a07d0fd9306cd7fbe0ccbc",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackagePath.swift": "b22534200e7a654100aa5ce7d33df6bf7b64e96e570de859d8883be6d450b7be",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PackageRoot.swift": "d76c950e0eba23d0db6082b0ab69341c212db3a70b8941ed4869d14e1fd3909f",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/Portal.swift": "41ae20dd8191425b5410da187f5bf09d4b926b86ddb7b4206b94bb73cb289759",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalRegistry.swift": "f261f1830b3d5f04f8f64a61812ab75763db214d2d8ada0e34d4ccc76d45615f",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalReservation.swift": "3b39c0a524d7cc2535a876cce2e6462403bdfe1ef4df9283b0a5e63e806bb5d7",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalSchemeHandler.swift": "84f130315f5f9859673380bcd2f7d192c4b454eddd95b8712ff29572968bf575",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/PortalWeb.swift": "0f56e28f7368a8e7f54a72b19d4288c354846a27745146157692c5a7e8e5bdec",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/RemoteImages.swift": "32690d3099b81a6085cebce71ff80ba5bcc35e9824d1b090ccf30abafe0f599b",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/StoreGate.swift": "83bc3e8c55f066e226165b85a698ff3b2129e6d9290f57d8e5b393c0f8a6c274",
+      "native/ios/PortalWeb/Sources/MoonpoolPortalWeb/WebKitStores.swift": "f27cf35bc1ac46910109bdbff1d325fc888993ae714da3d1a9fee5ac7b7762f0",
+      "native/ios/Shared/Stage.swift": "b8d28e35ccd509b851032565da091064a59ee88f9a0b60c7bf42515ee6f5ce9d",
+      "native/ios/Sources/MoonpoolHostRuntime/DeviceStorage.swift": "64fecf24028261f9f302f6072382a32c8d9b5f8697a792d3e1dbb9e3b210daa8",
+      "native/ios/Sources/MoonpoolHostRuntime/HostProviders.swift": "76de3cc8cf96fa46c26e33e6470b4196f155c408ee3b57ccaefe3af131c65209",
+      "native/ios/Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
+      "native/ios/Sources/MoonpoolHostRuntime/HostService.swift": "2199140b97fe202145ac0da57f8b946582778d4a9113debc29ac8b5255c4d8de",
+      "native/ios/Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
+      "native/ios/Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "241b4c8d6aaffeac90bb983b70472dbc80b38d51b18fd5bb91c453eb3ec83db8",
+      "native/ios/Sources/MoonpoolHostRuntime/ValueDatabase.swift": "06fd49e2d75630917b3f2c48aa43d4bd98717fbc4886ce39e6708ba79918eb19"
+    },
+    "configuration": "release",
+    "executableSha256": "eeae0f84bd6445cbc0efb3fc7bf6bdf3402cbeb456264ffecbdc63c7a43b8f62",
+    "warnings": [],
+    "xcode": "Xcode 27.0 / Build version 27A266a",
+    "target": "arm64-apple-ios17.0-simulator"
+  },
+  "scripts": {
+    "afterwards.py": "6059ba577c52e2a714d797c12adcbb536a117afc31c66204eca4ae67d7fd18b4"
+  },
+  "korean": {
+    "262144": {
+      "value": {
+        "milliseconds": 4,
+        "code": null
+      },
+      "host": {
+        "highest": 25.5,
+        "mainLongest": 0.1,
+        "before": 22.4,
+        "after": 25.5,
+        "milliseconds": 4.8,
+        "mainBusy": 0.5
+      }
+    },
+    "1048576": {
+      "value": {
+        "milliseconds": 6,
+        "code": -32602
+      },
+      "host": {
+        "before": 22.9,
+        "milliseconds": 6.5,
+        "highest": 32.0,
+        "mainLongest": 0.1,
+        "mainBusy": 0.9,
+        "after": 32.0
+      }
+    },
+    "2097152": {
+      "value": {
+        "milliseconds": 19,
+        "code": -32602
+      },
+      "host": {
+        "mainBusy": 2.7,
+        "milliseconds": 20.7,
+        "before": 23.2,
+        "mainLongest": 1.6,
+        "after": 41.4,
+        "highest": 45.3
+      }
+    },
+    "4194304": {
+      "host": {
+        "mainBusy": 3.2,
+        "before": 22.8,
+        "after": 59.0,
+        "highest": 67.0,
+        "mainLongest": 2.1,
+        "milliseconds": 23.6
+      },
+      "value": {
+        "milliseconds": 21,
+        "code": -32602
+      }
+    }
+  },
+  "answers": {
+    "1048576": {
+      "1": {
+        "host": {
+          "highest": 29.5,
+          "before": 22.2,
+          "after": 29.5,
+          "mainBusy": 1.9,
+          "milliseconds": 28.2,
+          "mainLongest": 0.2
+        },
+        "value": {
+          "whole": 1,
+          "milliseconds": 27
+        }
+      },
+      "6": {
+        "value": {
+          "whole": 6,
+          "milliseconds": 21
+        },
+        "host": {
+          "before": 22.6,
+          "after": 40.5,
+          "milliseconds": 21.7,
+          "mainBusy": 1.6,
+          "highest": 41.0,
+          "mainLongest": 0.3
+        }
+      },
+      "12": {
+        "host": {
+          "highest": 49.0,
+          "mainBusy": 6.1,
+          "milliseconds": 54.4,
+          "after": 45.0,
+          "mainLongest": 2.8,
+          "before": 22.9
+        },
+        "value": {
+          "whole": 12,
+          "milliseconds": 52
+        }
+      },
+      "24": {
+        "host": {
+          "highest": 56.3,
+          "after": 49.3,
+          "mainBusy": 8.1,
+          "mainLongest": 12.0,
+          "milliseconds": 81.2,
+          "before": 22.4
+        },
+        "value": {
+          "whole": 24,
+          "milliseconds": 79
+        }
+      },
+      "48": {
+        "value": {
+          "whole": 48,
+          "milliseconds": 129
+        },
+        "host": {
+          "after": 61.8,
+          "mainBusy": 17.4,
+          "mainLongest": 10.5,
+          "milliseconds": 129.0,
+          "before": 22.5,
+          "highest": 90.4
+        }
+      }
+    },
+    "2097152": {
+      "1": {
+        "host": {
+          "mainLongest": 0.7,
+          "highest": 40.8,
+          "before": 22.9,
+          "after": 37.1,
+          "mainBusy": 2.2,
+          "milliseconds": 45.4
+        },
+        "value": {
+          "whole": 1,
+          "milliseconds": 44
+        }
+      },
+      "3": {
+        "value": {
+          "whole": 3,
+          "milliseconds": 51
+        },
+        "host": {
+          "mainLongest": 0.8,
+          "highest": 54.2,
+          "before": 22.6,
+          "milliseconds": 52.6,
+          "after": 49.1,
+          "mainBusy": 3.7
+        }
+      },
+      "6": {
+        "host": {
+          "highest": 72.0,
+          "before": 22.4,
+          "milliseconds": 61.3,
+          "mainBusy": 5.7,
+          "mainLongest": 1.4,
+          "after": 61.0
+        },
+        "value": {
+          "whole": 6,
+          "milliseconds": 60
+        }
+      }
+    },
+    "4194304": {
+      "1": {
+        "value": {
+          "whole": 1,
+          "milliseconds": 45
+        },
+        "host": {
+          "after": 50.8,
+          "mainBusy": 1.7,
+          "mainLongest": 0.3,
+          "highest": 56.1,
+          "milliseconds": 45.6,
+          "before": 22.7
+        }
+      },
+      "3": {
+        "value": {
+          "whole": 3,
+          "milliseconds": 81
+        },
+        "host": {
+          "mainBusy": 5.4,
+          "mainLongest": 2.1,
+          "after": 79.8,
+          "milliseconds": 82.7,
+          "highest": 95.3,
+          "before": 23.1
+        }
+      },
+      "6": {
+        "host": {
+          "highest": 127.6,
+          "after": 103.5,
+          "mainLongest": 3.6,
+          "before": 22.5,
+          "milliseconds": 98.3,
+          "mainBusy": 8.2
+        },
+        "value": {
+          "whole": 6,
+          "milliseconds": 98
+        }
+      }
+    }
+  }
+}

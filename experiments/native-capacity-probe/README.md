@@ -19,6 +19,7 @@ a list, because what a real one costs is its own (ADR 0002).
 | `texts` | one text of 64 KiB, 256 KiB, 1, 4 and 16 MiB from the page to the host and back, of plain letters and of control characters | time on the host's main thread, time until the answer, highest memory of the host | the size of one text |
 | `waiting` | 100, 1,000 and 10,000 calls that a provider does not answer, small ones and ones of 16 KiB | memory of the host app and of the kernel, time of another app's call meanwhile | how many calls may wait, and how much they may hold |
 | `closing` | five times one after the other: open a Portal, let 1,000 calls of 16 KiB wait, end it | memory five seconds after each end | whether what a Portal has used comes back, or adds up |
+| `korean`, `answers` | in [`afterwards.py`](afterwards.py), added after the review of the proposal: a text of Korean letters to the host, and 1 to 48 answers of 1, 2 and 4 MiB at once | highest memory of the host | whether the limits hold for letters outside ASCII, and how many calls may run at a time |
 | `members` | objects with 1,000 to 16,000 ordinary and chosen names | time in the kernel | the number of names, together with T51 and T52 |
 
 A case counts only if its control holds: every page has answered a call before it is measured and after it, except those that are closed. A number is retained

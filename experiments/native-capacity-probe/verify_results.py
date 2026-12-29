@@ -102,7 +102,7 @@ def show(platform, runs):
         if case not in repeat['texts']:
             print(f'texts {case}: only in one run')
             continue
-        grown = lambda run, way: run['texts'][case][way]['host']['highest'] - run['texts'][case]['up']['host']['before']
+        grown = lambda run, way: run['texts'][case][way]['host']['highest'] - run['texts'][case][way]['host']['before']
         page = lambda run: run['texts'][case]['down']['page'][1] - run['texts'][case]['up']['page'][0]
         entry = lambda run, way: run['texts'][case][way]
         print(f"texts {case}: up {both(lambda r: entry(r, 'up')['value']['milliseconds'])} ms, host +{both(lambda r: grown(r, 'up'))} MB, "
@@ -121,12 +121,39 @@ def show(platform, runs):
         print(f'names, {kind}:', ', '.join(f"{count}: {both(lambda r: r['members'][kind][count]['milliseconds'])} ms" for count in first['members'][kind]))
 
 
+def afterwards(platform, runs, build):
+    """The measurements that the review asked for. A series may stop earlier in one run than in the other."""
+    problems = []
+    for run in runs:
+        held = run['build'] == build and run['scripts']['afterwards.py'] == hashlib.sha256((ROOT / 'afterwards.py').read_bytes()).hexdigest()
+        # The kernel has read the text, and refuses an entry of more than 1 MiB. Each of these letters has three octets.
+        fits = all(entry['value']['code'] == (None if int(units) < 1 << 20 else -32602) for units, entry in run['korean'].items())
+        whole = all(entry['value']['whole'] == int(count) for series in run['answers'].values() for count, entry in series.items())
+        if not (held and fits and whole):
+            problems.append(f"{platform}: afterwards, {run['run']}")
+
+    def line(name, series):
+        for step in dict.fromkeys(step for one in series for step in one):
+            entries = [one[step] for one in series if step in one]
+            both = lambda values: of(values[0], values[-1])
+            stopped = [entry['stopped'] for entry in entries if 'stopped' in entry]
+            print(f"{name(int(step))}: {both([entry['value']['milliseconds'] for entry in entries])} ms, "
+                  f"host +{both([entry['host']['highest'] - entry['host']['before'] for entry in entries])} MB"
+                  + (f" in {len(entries)} of {len(series)} runs" if len(entries) < len(series) else '') + (f"; stopped, {stopped[0]}" if stopped else ''))
+
+    line(lambda units: f'{units / (1 << 20):g} Mi Korean letters', [run['korean'] for run in runs])
+    for units in runs[0]['answers']:
+        line(lambda count: f'{count} of {int(units) >> 20} MiB back at once', [run['answers'][units] for run in runs])
+    return problems
+
+
 def main():
     problems = []
     for platform in ['ios', 'android']:
         runs = [json.loads((ROOT / f'results/{platform}-{run}.json').read_text()) for run in ['first', 'repeat']]
         problems += check(platform, runs)
         show(platform, runs)
+        problems += afterwards(platform, [json.loads((ROOT / f'results/{platform}-afterwards-{run}.json').read_text()) for run in ['first', 'repeat']], runs[0]['build'])
     if problems:
         raise SystemExit('\n'.join(['', *problems]))
     print('\nboth platforms: complete, one build each, every control held')
