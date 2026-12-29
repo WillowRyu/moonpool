@@ -1,0 +1,4 @@
+build/
+local-results/
+.gradle/
+__pycache__/
