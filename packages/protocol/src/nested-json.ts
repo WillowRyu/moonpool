@@ -1,0 +1,132 @@
+import { endOfString } from './json-string';
+
+/**
+ * No engine has trouble with this many levels. `JSON.parse` of V8 calls itself for each one, and where the
+ * stack of its thread is smaller than V8 believes, a deep text ends the whole process (ADR 0057).
+ */
+const PLAIN_LEVELS = 100;
+
+type Container = { end: string; value: unknown; name?: string };
+
+/** `JSON.parse`, with any number of levels. */
+export function parseJson(text: string): unknown {
+  return isDeep(text) ? parseLevels(text) : JSON.parse(text);
+}
+
+/** Counts at least the levels that a parser sees before it finds the first mistake. */
+function isDeep(text: string): boolean {
+  const tokens = /["{}[\]]/gu;
+  let level = 0;
+  for (let match = tokens.exec(text); match !== null; match = tokens.exec(text)) {
+    if (match[0] === '"') {
+      tokens.lastIndex = endOfString(text, match.index);
+      if (tokens.lastIndex === 0) {
+        return false;
+      }
+    } else {
+      level += match[0] === '{' || match[0] === '[' ? 1 : -1;
+      if (level > PLAIN_LEVELS) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Keeps the open levels in a list. The engine still reads each name and each value without parts. */
+function parseLevels(text: string): unknown {
+  const next = tokensOf(text);
+  const open: Container[] = [];
+  let token = next();
+  for (;;) {
+    let value: unknown;
+    if (token === '[' || token === '{') {
+      const container: Container =
+        token === '[' ? { end: ']', value: [] } : { end: '}', value: {} };
+      const isObject = token === '{';
+      token = next();
+      if (token !== container.end) {
+        if (isObject) {
+          container.name = nameOf(token, next);
+          token = next();
+        }
+        open.push(container);
+        continue;
+      }
+      value = container.value;
+    } else {
+      value = JSON.parse(token);
+    }
+
+    // The value is complete, and with it perhaps the one that it belongs to.
+    for (;;) {
+      const container = open.at(-1);
+      token = next();
+      if (container === undefined) {
+        if (token !== '') {
+          throw new SyntaxError('text after the value');
+        }
+        return value;
+      }
+      add(container, value);
+      if (token === ',') {
+        if (container.name !== undefined) {
+          container.name = nameOf(next(), next);
+        }
+        token = next();
+        break;
+      }
+      if (token !== container.end) {
+        throw new SyntaxError('neither another part nor the end');
+      }
+      value = container.value;
+      open.pop();
+    }
+  }
+}
+
+function nameOf(token: string, next: () => string): string {
+  if (!token.startsWith('"') || next() !== ':') {
+    throw new SyntaxError('no name');
+  }
+  return JSON.parse(token);
+}
+
+function add({ value: container, name }: Container, value: unknown) {
+  if (name === undefined) {
+    (container as unknown[]).push(value);
+  } else {
+    // An assignment to `__proto__` would not make a member.
+    Object.defineProperty(container, name, {
+      value,
+      configurable: true,
+      enumerable: true,
+      writable: true,
+    });
+  }
+}
+
+/** Each call gives the next bracket, comma, colon, string or other word, and an empty text at the end. */
+function tokensOf(text: string): () => string {
+  // Each finds one character. A pattern for many of them can fail on a long text.
+  const visible = /[^ \t\r\n]/gu;
+  const delimiter = /[ \t\r\n{}[\]:,"]/gu;
+  let at = 0;
+  const seek = (pattern: RegExp, start: number) => {
+    pattern.lastIndex = start;
+    return pattern.exec(text)?.index ?? text.length;
+  };
+  return () => {
+    const start = seek(visible, at);
+    const first = text.charAt(start);
+    if (first === '"') {
+      at = endOfString(text, start);
+      if (at === 0) {
+        throw new SyntaxError('a string without its end');
+      }
+    } else {
+      at = '{}[]:,'.includes(first) ? start + 1 : seek(delimiter, start);
+    }
+    return text.slice(start, at);
+  };
+}

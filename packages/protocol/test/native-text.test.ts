@@ -1,6 +1,6 @@
 import { TextDecoder } from 'node:util';
 import { decodeNativeText, encodeNativeText } from '@moonpool/protocol';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import vectors from './fixtures/native-text-vectors.json';
 
 it('decodes the JSON value domain used by the native text profile', () => {
@@ -67,3 +67,128 @@ it('rejects an accessor without evaluating it', () => {
   expect(() => encodeNativeText(value)).toThrow(TypeError);
   expect(reads).toBe(0);
 });
+
+/** How deeply the brackets of a text without strings are nested. */
+function depthOf(text: string): number {
+  let depth = 0;
+  let deepest = 0;
+  for (const character of text) {
+    depth += '[{'.includes(character) ? 1 : ']}'.includes(character) ? -1 : 0;
+    deepest = Math.max(deepest, depth);
+  }
+  return deepest;
+}
+
+it.each([
+  ['arrays', '['.repeat(100_000) + ']'.repeat(100_000), 'value'],
+  ['objects', `${'{"a":'.repeat(100_000)}1${'}'.repeat(100_000)}`, 'value'],
+  ['arrays that never end', '['.repeat(1_000_000), 'malformed'],
+  ['objects that never end', '{"a":'.repeat(100_000), 'malformed'],
+  [
+    'a duplicate far inside',
+    `${'['.repeat(100_000)}{"a":1,"\\u0061":2}${']'.repeat(100_000)}`,
+    'duplicate-member',
+  ],
+])('keeps deeply nested text from the parser of the engine: %s', (_name, text, kind) => {
+  const parse = vi.spyOn(JSON, 'parse');
+  try {
+    expect(decodeNativeText(text).kind).toBe(kind);
+
+    // That parser calls itself for each level, and in some engines nothing stops it at the end of its stack.
+    expect(parse.mock.calls.filter(([given]) => depthOf(given) > 100)).toEqual([]);
+  } finally {
+    parse.mockRestore();
+  }
+});
+
+const deep = (inside: string) =>
+  `${'[ '.repeat(60)}${'{"a" :\n'.repeat(60)}${inside}${'}\t'.repeat(60)}${']'.repeat(60)}`;
+const shallow = (value: unknown) => {
+  let inside = value;
+  for (let level = 0; level < 60; level += 1) {
+    inside = (inside as unknown[])[0];
+  }
+  for (let level = 0; level < 60; level += 1) {
+    inside = (inside as { a: unknown }).a;
+  }
+  return inside;
+};
+
+it.each([
+  ...[
+    '0',
+    '-0',
+    '1e400',
+    '-12.5E+3',
+    '"\\ud800\\n\\""',
+    '"[{"',
+    'true',
+    'false',
+    'null',
+    '[]',
+    '{}',
+    ' [ ] ',
+    ' { } ',
+  ],
+  ...[
+    '[1,2 , 3]',
+    '{"b":1,"a":{"b":2}}',
+    '{"__proto__":{"x":1},"constructor":2,"":3}',
+    '{"2":0,"1":0,"b":0,"a":0}',
+  ],
+  ...[
+    '',
+    ',',
+    ':',
+    '[1,]',
+    '[,1]',
+    '[1 2]',
+    '{"a"}',
+    '{"a":}',
+    '{"a":1,}',
+    '{,}',
+    '{a:1}',
+    '{1:1}',
+    '{"a" 1}',
+    '{"a"::1}',
+    '{"a":1:2}',
+  ],
+  ...[
+    '[1}',
+    '{"a":1]',
+    '[1:2]',
+    '01',
+    '+1',
+    '.5',
+    '1.',
+    '1e',
+    '--1',
+    'nul',
+    'nulll',
+    'undefined',
+    'NaN',
+    '"a',
+    '"\\x"',
+    '"\n"',
+    "'a'",
+  ],
+  ...['\u00a01', '\ufeff1', '1/**/', '1 1', '"a""b"', '[]]', '[[]', '"a"b'],
+])('reads %j far inside as it does alone', (inside) => {
+  const alone = decodeNativeText(inside);
+  const within = decodeNativeText(deep(inside));
+
+  expect(within.kind).toBe(alone.kind);
+  if (within.kind === 'value' && alone.kind === 'value') {
+    expect(shallow(within.value)).toStrictEqual(alone.value);
+    expect(Object.is(shallow(within.value), alone.value) || typeof alone.value === 'object').toBe(
+      true,
+    );
+  }
+});
+
+it.each(['', ' ', ' 1', ']', ',', '[]', ' x'])(
+  'allows only white space after deeply nested text: %j',
+  (end) => {
+    expect(decodeNativeText(deep('1') + end).kind).toBe(end.trim() === '' ? 'value' : 'malformed');
+  },
+);

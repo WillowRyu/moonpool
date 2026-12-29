@@ -1,3 +1,7 @@
+import { endOfString } from './json-string';
+import { type JsonValue, snapshotJson } from './json-value';
+import { parseJson } from './nested-json';
+
 export type NativeTextDecodeResult =
   | { kind: 'value'; value: unknown }
   | { kind: 'malformed' }
@@ -11,7 +15,7 @@ export function decodeNativeText(text: unknown): NativeTextDecodeResult {
 
   let value: unknown;
   try {
-    value = JSON.parse(text);
+    value = parseJson(text);
   } catch {
     return { kind: 'malformed' };
   }
@@ -49,29 +53,6 @@ function hasDuplicateMemberNames(text: string): boolean {
   }
   return false;
 }
-
-/**
- * The index after the string that starts at the given quote. One pattern for a whole string would
- * not do: on a long one V8 throws, and JavaScriptCore reports no match, which would end the scan.
- */
-function endOfString(text: string, start: number): number {
-  let quote = text.indexOf('"', start + 1);
-  while (isEscaped(text, quote)) {
-    quote = text.indexOf('"', quote + 1);
-  }
-  return quote + 1;
-}
-
-/** An odd number of backslashes before a character escapes it. */
-function isEscaped(text: string, index: number): boolean {
-  let first = index;
-  while (text[first - 1] === '\\') {
-    first -= 1;
-  }
-  return (index - first) % 2 === 1;
-}
-
-import { type JsonValue, snapshotJson } from './json-value';
 
 type TextPart = { value: JsonValue } | { literal: string };
 
