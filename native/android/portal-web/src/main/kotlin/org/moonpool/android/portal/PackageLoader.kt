@@ -44,6 +44,7 @@ class LoaderResponse internal constructor(
             403 to "Forbidden",
             404 to "Not Found",
             405 to "Method Not Allowed",
+            414 to "URI Too Long",
             415 to "Unsupported Media Type",
             502 to "Bad Gateway",
         )
@@ -114,6 +115,8 @@ class PackageLoader(
         val host = url.host?.lowercase(Locale.ROOT) ?: return null
         if (!isReserved(host)) return null
         if (!serves(url)) return failure(403)
+        // Reading a path of millions of short segments takes seconds and tens of megabytes of the host app.
+        if (url.encodedPath.orEmpty().length > MAX_PATH) return failure(414)
         images.route(url.encodedPath)?.let { route ->
             if (method != "GET") return failure(405)
             return try {
@@ -199,6 +202,9 @@ class PackageLoader(
          * guarantee changes. Rule 1 did not empty the store.
          */
         const val STORE_RULE = "worker-src-none/2"
+
+        /** The length of an encoded path that is still looked up, as for the URL of a service request (ADR 0046). */
+        private const val MAX_PATH = 8 * 1024
 
         /**
          * Whether [host], in lower case, can only name an app of Moonpool. A trailing dot
