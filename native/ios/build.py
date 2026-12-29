@@ -94,10 +94,10 @@ def copy_suffix_list():
     shutil.copyfile(SUFFIX_LIST, resources / SUFFIX_LIST.name)
 
 
-def build_library(package, product, limit):
+def build_library(package, product, limit, configuration='debug'):
     """Builds a library from a clean state. Returns its archive, the folder of its module and the warnings."""
     shutil.rmtree(package / '.build', ignore_errors=True)
-    command = ['swift', 'build', '--package-path', str(package), '--triple', TRIPLE,
+    command = ['swift', 'build', '--package-path', str(package), '--triple', TRIPLE, '--configuration', configuration,
                '--sdk', simulator_sdk('--show-sdk-path')]
     result = run([*command, '--product', product, *(['--jobs', str(limit)] if limit else [])])
     # Swift 6.4 puts the module beside the archive, earlier versions into a folder of its own.
@@ -106,10 +106,15 @@ def build_library(package, product, limit):
     return products / f'lib{product}.a', modules, warnings(result)
 
 
+def content(source):
+    """What an app packages: a file, or bytes that a build script has made."""
+    return source if isinstance(source, bytes) else source.read_bytes()
+
+
 def copy_files(files, app):
     for name, source in files.items():
         (app / name).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, app / name)
+        (app / name).write_bytes(content(source))
 
 
 def info_plist(executable, bundle_id, name, delegate):
@@ -136,10 +141,14 @@ def info_plist(executable, bundle_id, name, delegate):
     }
 
 
-def build_app(app, plist, sources, archive, modules):
-    """Links an app whose other files are in its folder already, then signs and checks it. Returns the warnings."""
+def build_app(app, plist, sources, archive, modules, configuration='debug'):
+    """
+    Links an app whose other files are in its folder already, then signs and checks it. A release build is optimized as
+    Xcode does it. Returns the warnings.
+    """
     executable = app / plist['CFBundleExecutable']
-    result = run(['xcrun', '--sdk', 'iphonesimulator', 'swiftc', '-swift-version', '6', '-parse-as-library',
+    optimized = ['-O', '-whole-module-optimization'] if configuration == 'release' else []
+    result = run(['xcrun', '--sdk', 'iphonesimulator', 'swiftc', *optimized, '-swift-version', '6', '-parse-as-library',
                   '-module-name', executable.name, '-sdk', simulator_sdk('--show-sdk-path'), '-target', TRIPLE,
                   '-I', str(modules), *map(str, sorted(sources)), str(archive), '-o', str(executable)])
     with (app / 'Info.plist').open('wb') as file:
@@ -168,12 +177,13 @@ def digests(sources):
     return {os.path.relpath(source, ROOT): sha256(source.read_bytes()) for source in sources}
 
 
-def write_metadata(path, app, executable, sources, build_warnings):
+def write_metadata(path, app, executable, sources, build_warnings, configuration='debug'):
     """`sources` has the digests from before the build."""
     if digests(ROOT / name for name in sources) != sources:
         raise SystemExit('a source file changed during the build')
     swift = run(['swift', '--version'])
     metadata = {
+        'configuration': configuration,
         'executableSha256': sha256((app / executable).read_bytes()),
         'packaged': packaged(app, executable),
         'sources': sources,
@@ -188,7 +198,7 @@ def write_metadata(path, app, executable, sources, build_warnings):
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + '\n')
     counts = {key: len(value) for key, value in build_warnings.items()}
-    print(f'Built {app.relative_to(ROOT)}; warnings {counts}')
+    print(f'Built {app.relative_to(ROOT)} ({configuration}); warnings {counts}')
 
 
 def source_files():

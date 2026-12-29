@@ -4,12 +4,12 @@ They run in the bridge app of build_t41.py, and the two runs differ as in
 run_t41.py: `first` starts without any data of the app, and `repeat` with what the
 last run left. Never targets a simulator the record does not own.
 """
-from build_t41 import APP, METADATA
+from build_t41 import BUILDS
 from simulator import InstalledApp, requested_run
 
 
 def main():
-    app = InstalledApp(APP, METADATA, requested_run(__doc__))
+    app = InstalledApp(BUILDS, requested_run(__doc__))
     app.export(app.collect('t45-report.json', '--task', 't45'), 'navigation')
 
 

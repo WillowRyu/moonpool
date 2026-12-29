@@ -12,7 +12,7 @@ import plistlib
 import subprocess
 import time
 
-from build import ROOT, packaged, sha256
+from build import ROOT, content, packaged, sha256
 
 
 def requested_run(description):
@@ -60,9 +60,13 @@ def is_running(pid):
 class InstalledApp:
     """A recorded build on the owned simulator, for one run."""
 
-    def __init__(self, app, metadata, run):
-        """`first` removes the app with its data and installs the build. `repeat` keeps the installation."""
+    def __init__(self, builds, run, keeps_data=True):
+        """
+        `builds` has the app and its metadata for each run. `first` removes the app with its data and installs the build.
+        `repeat` keeps the data, and the installation too unless it has a build of its own: that one then comes as an update.
+        """
         self.run = run
+        app, metadata = builds[run]
         self.metadata = json.loads(metadata.read_text())
         for name, digest in self.metadata['sources'].items():
             if sha256((ROOT / name).read_bytes()) != digest:
@@ -71,8 +75,9 @@ class InstalledApp:
         self.bundle_id, self.executable = info['CFBundleIdentifier'], info['CFBundleExecutable']
         self.simctl, self.simulator = owned_simulator()
         self.simctl('terminate', self.bundle_id, check=False)
-        if run == 'first':
+        if run == 'first' or not keeps_data:
             self.simctl('uninstall', self.bundle_id, check=False)
+        if run == 'first' or not keeps_data or app != builds['first'][0]:
             self.simctl('install', str(app))
         self.documents = Path(self.simctl('get_app_container', self.bundle_id, 'data')) / 'Documents'
 
@@ -117,16 +122,17 @@ class InstalledApp:
         print(f'{prefix}/{self.run}: {state}; exported {out.relative_to(ROOT)}.', f'Stages over a second: {stages}' if stages else '')
 
 
-def evidence(report, packages, sources):
+def evidence(report, packages, sources, configuration='debug'):
     """What every verifier checks of the build, the installation and the simulator: each check's name and result."""
     meta, device, text = report['buildMetadata'], report['device'], json.dumps(report)
     return {
         'every stage completed': report.get('complete') is True and 'error' not in report,
+        'the build is the one of this run': meta['configuration'] == configuration,
         'every source is recorded': set(meta['sources']) == {os.path.relpath(path, ROOT) for path in sources},
         'the sources are the recorded ones': all(
             sha256((ROOT / name).read_bytes()) == digest for name, digest in meta['sources'].items()),
         'the app packages exactly these files': meta['packaged'] == {
-            name: sha256(path.read_bytes()) for name, path in packages.items()},
+            name: sha256(content(source)) for name, source in packages.items()},
         'the installed app is the build': report['installed'] == {
             'executable': meta['executableSha256'], 'packaged': meta['packaged']},
         'built without warnings': meta['warnings'] == {'library': [], 'app': []},

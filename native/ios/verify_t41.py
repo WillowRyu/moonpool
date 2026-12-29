@@ -11,7 +11,7 @@ import json
 import re
 import sys
 
-from build_t41 import FIXTURES, LIBRARY_FILES, PACKAGES, ROOT, source_files
+from build_t41 import CONFIGURATIONS, FIXTURES, LIBRARY_FILES, PACKAGES, ROOT, source_files
 from simulator import evidence
 
 VECTORS = json.loads(FIXTURES['t36-vectors.json'].read_text(encoding='utf-8'))
@@ -132,8 +132,15 @@ def accounted(seen, label):
 
 
 def build(report, label, case='IG01'):
-    for name, passed in evidence(report, LIBRARY_FILES | FIXTURES, source_files()).items():
+    for name, passed in evidence(report, LIBRARY_FILES | FIXTURES, source_files(), CONFIGURATIONS[label]).items():
         require(passed, f'{label} {case} {name}')
+
+
+def both_builds(first, repeat):
+    """The first run takes the debug build, and the repeat run the release build of the same files."""
+    debug, release = first['buildMetadata'], repeat['buildMetadata']
+    require(all(debug[name] == release[name] for name in ['sources', 'packaged', 'toolchain']), 'both builds have the same files')
+    require(debug['executableSha256'] != release['executableSha256'], 'the release build is another one')
 
 
 def refusals(report, label):
@@ -556,7 +563,7 @@ def main():
         require(report['run'] == run, run + ' is its own run')
         verify(report, run)
     first, repeat = reports.values()
-    require(first['buildMetadata'] == repeat['buildMetadata'], 'both runs used the same build')
+    both_builds(first, repeat)
     print(f"{checks} T41 checks passed on iOS {first['device']['os']} ({first['device']['model']}).")
 
 

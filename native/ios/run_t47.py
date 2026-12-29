@@ -13,7 +13,7 @@ import subprocess
 import threading
 import time
 
-from build_t41 import APP, METADATA
+from build_t41 import BUILDS
 from simulator import InstalledApp, requested_run
 
 
@@ -44,7 +44,7 @@ def follow(app, done):
 
 
 def main():
-    app = InstalledApp(APP, METADATA, requested_run(__doc__))
+    app = InstalledApp(BUILDS, requested_run(__doc__))
     done = threading.Event()
     follower = threading.Thread(target=follow, args=(app, done), daemon=True)
     follower.start()

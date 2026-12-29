@@ -276,7 +276,7 @@ def main():
         require(report['run'] == run, run + ' is its own run')
         verify(report, run)
     first, repeat = reports.values()
-    require(first['buildMetadata'] == repeat['buildMetadata'], 'both runs used the same build')
+    bridge.both_builds(first, repeat)
     require(first['device'] == repeat['device'], 'both runs used the same device')
     print(f"{bridge.checks} T50 checks passed on iOS {first['device']['os']}.")
 

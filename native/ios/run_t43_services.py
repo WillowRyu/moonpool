@@ -7,13 +7,13 @@ targets a simulator the record does not own.
 """
 import json
 
-from build_t41 import APP, METADATA
+from build_t41 import BUILDS
 from simulator import InstalledApp, requested_run
 from t43_services import Fixture, given, service_cases, t38_fixture
 
 
 def main():
-    app = InstalledApp(APP, METADATA, requested_run(__doc__))
+    app = InstalledApp(BUILDS, requested_run(__doc__))
     fixture = Fixture(service_cases()['cases'])
     app.simctl('keychain', 'add-root-cert', str(t38_fixture.TLS / 'ca.pem'))
     (app.documents / 't43-services.json').write_text(json.dumps(given(fixture.places)))

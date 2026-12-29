@@ -10,7 +10,7 @@ from simulator import InstalledApp, requested_run
 
 
 def main():
-    app = InstalledApp(APP, METADATA, requested_run(__doc__))
+    app = InstalledApp(dict.fromkeys(['first', 'repeat'], (APP, METADATA)), requested_run(__doc__))
     app.export(app.collect('t37-report.json'), 'ios')
 
 

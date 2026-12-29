@@ -16,7 +16,7 @@ from t39_image_fixture import IDENTITY, ImageFixture
 
 
 def main():
-    app = InstalledApp(APP, METADATA, requested_run(__doc__))
+    app = InstalledApp(dict.fromkeys(['first', 'repeat'], (APP, METADATA)), requested_run(__doc__))
     fixture, images = Fixture(), ImageFixture()
     app.simctl('keychain', 'add-root-cert', str(IDENTITY.with_name('ca.pem')))
     shutil.copyfile(IDENTITY, app.documents / 't39-client.p12')

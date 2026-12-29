@@ -9,7 +9,7 @@ from email.utils import formatdate
 from hashlib import sha256
 import time
 
-from build_t41 import APP, METADATA
+from build_t41 import BUILDS
 from simulator import InstalledApp, requested_run
 from t43_services import Fixture, t38_fixture
 
@@ -34,10 +34,7 @@ def steps():
 
 
 def main():
-    run = requested_run(__doc__)
-    # A run without any data installs the app, so the second one does so too.
-    app = InstalledApp(APP, METADATA, 'first')
-    app.run = run
+    app = InstalledApp(BUILDS, requested_run(__doc__), keeps_data=False)
     fixture = Fixture([{'id': 'T50', 'steps': list(steps())}])
     app.simctl('keychain', 'add-root-cert', str(t38_fixture.TLS / 'ca.pem'))
     data, counted = app.documents.parent, app.documents / 't50-answered'
