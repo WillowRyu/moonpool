@@ -138,7 +138,9 @@ def files(report, label):
     require(kept['seen'] == {'value': {'own': [True] * 7, 'mark': None}}, at + ' a key is only a name')
     require(kept['victim'] == {'value': {'value': {'value': 'kept'}}}, at + ' the other app keeps its entry')
     of_an_app = [f'DIGEST-DIGEST.db{ending}' for ending in ['', '-shm', '-wal']]
-    require(kept['before'] == of_an_app and kept['after'] == sorted(2 * of_an_app) and kept['marked'] == [],
+    # The repeat run is an update of the app, so the first one's data is still there.
+    apps_before = {'first': 1, 'repeat': 2}[label]
+    require(kept['before'] == sorted(apps_before * of_an_app) and kept['after'] == sorted(2 * of_an_app) and kept['marked'] == [],
             at + ' each app has its one database, and no key makes a file')
 
 
