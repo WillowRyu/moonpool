@@ -126,7 +126,7 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         }
     }
 
-    // Agreed with guest-adapter.js.
+    // Agreed with guest-relay.js and guest-adapter.js.
     private static let name = "moonpool"
     private static let started = "moonpool:document-started"
 
@@ -134,7 +134,7 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
     private static let refusal = "closed"
 
     private let host: any GuestHost
-    private let startScript: String
+    private let scripts: GuestScripts
     private weak var portal: Portal?
     private weak var webView: WKWebView?
     private var document: Document?
@@ -144,9 +144,9 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
 
     public private(set) var counts: [Outcome: Int] = [:]
 
-    public init(host: any GuestHost, startScript: String) {
+    public init(host: any GuestHost, scripts: GuestScripts) {
         self.host = host
-        self.startScript = startScript
+        self.scripts = scripts
     }
 
     /// The admitted document's generation, or nil.
@@ -157,10 +157,14 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         self.portal = portal
         self.webView = webView
         let controller = webView.configuration.userContentController
-        controller.addScriptMessageHandler(self, contentWorld: .page, name: Self.name)
-        controller.addUserScript(
-            WKUserScript(source: startScript, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page)
-        )
+        // Not in the world of the page: WebKit makes objects of whatever a script gives to a handler, in
+        // this process and before it asks, and only a script of this library gives it nothing but text.
+        controller.addScriptMessageHandler(self, contentWorld: .portal, name: Self.name)
+        for (source, world) in [(scripts.relay, WKContentWorld.portal), (scripts.page, .page)] {
+            controller.addUserScript(
+                WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world)
+            )
+        }
     }
 
     /// SPEC §5.2: whatever the new document is, the previous one has been replaced and ends.
@@ -270,7 +274,7 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         ending.map(close)
         guard let controller = webView?.configuration.userContentController else { return }
         controller.removeAllUserScripts()
-        controller.removeScriptMessageHandler(forName: Self.name, contentWorld: .page)
+        controller.removeScriptMessageHandler(forName: Self.name, contentWorld: .portal)
     }
 
     /// SPEC §4.9: refusing its request is the local control that ends the client of

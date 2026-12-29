@@ -1,20 +1,16 @@
-// A sandboxed frame cannot be reached from outside. It is given the key of its
-// parent's document, tries the handler itself and tells its parent what came of it.
-async function look() {
-  const handler = window.webkit?.messageHandlers?.moonpool;
-  const key = location.hash.slice(1);
-  const answers = [];
-  for (const body of ['from sandboxed', 'moonpool:document-started', key, `${key}from sandboxed`]) {
-    answers.push(
-      await handler?.postMessage(body).then(
-        (value) => ({ value }),
-        (error) => ({ refused: String(error) }),
-      ),
-    );
-  }
-  return { url: 'sandboxed', handler: typeof handler, api: typeof window.moonpool, answers };
+// A sandboxed frame cannot be reached from outside. It looks for a way to the host itself and
+// tells its parent what it has found.
+function look() {
+  const line = document.createElement('i');
+  let relay = false;
+  line.addEventListener('moonpool:connected', () => {
+    relay = true;
+  });
+  dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+  const handler = typeof window.webkit?.messageHandlers?.moonpool;
+  return { url: 'sandboxed', handler, relay, api: typeof window.moonpool };
 }
 
 if (self.origin === 'null') {
-  look().then((seen) => window.parent.postMessage(seen, '*'));
+  window.parent.postMessage(look(), '*');
 }

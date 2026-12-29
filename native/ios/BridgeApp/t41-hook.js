@@ -1,13 +1,13 @@
 // T41 test script. WebKit runs it before the guest adapter, at the start of
 // every main document. The adapter keeps its messages and their answers to
-// itself, so this script records both. It also gives the driver a few helpers.
+// itself, so this script records both. It also gives the driver a few helpers,
+// and brings an element of its own to the relay, as any page can.
 (() => {
   // `document.open` keeps the window, and WebKit then runs the start scripts in it again.
   if (window.__t41 !== undefined) {
     return;
   }
   const STARTED = 'moonpool:document-started';
-  const handler = window.webkit?.messageHandlers?.moonpool;
   /** One entry for each time the host admitted this document: its answer, and every host text since. */
   const sessions = [];
   /** What the adapter was refused: a start, a request for host text, or a text. WebKit itself
@@ -27,45 +27,71 @@
 
   const ofBody = (body) => sessions.find(({ key }) => body.startsWith(key));
 
-  /** Follows one message of the adapter, before the adapter itself sees the answer. */
-  function follow(body, answer) {
+  /** Follows one message of the adapter. `settle` takes the answer before the adapter itself does. */
+  function follow(body) {
     const session = ofBody(body);
     const kind = body === STARTED ? 'start' : session?.key === body ? 'request' : 'text';
-    answer.then(
-      (value) => {
-        if (kind === 'start') {
-          sessions.push({ answer: value, generation: value[0], key: value[1], log: [] });
-        } else if (kind === 'request' && value === undefined) {
-          refused.push('request without a handler');
-        } else if (kind === 'request') {
-          session.log.push(...value);
-        }
-      },
-      // The host has one word for every refusal. WebKit refuses with words of its own.
-      (error) => refused.push(String(error) === 'Error: closed' ? kind : `${kind}: ${error}`),
-    );
-    if (kind === 'start') {
-      starting += 1;
-      answer
-        .catch(() => {})
-        .then(() => {
-          starting -= 1;
-        });
-    }
-  }
-
-  let post = null;
-  if (handler !== undefined) {
-    const prototype = Object.getPrototypeOf(handler);
-    post = prototype.postMessage;
-    prototype.postMessage = function postMessage(body) {
-      const answer = post.call(this, body);
-      follow(body, answer);
-      return answer;
+    starting += kind === 'start' ? 1 : 0;
+    return function settle(value, refusal) {
+      starting -= kind === 'start' ? 1 : 0;
+      if (refusal !== undefined) {
+        // The host has one word for every refusal. WebKit refuses with words of its own.
+        refused.push(refusal === 'Error: closed' ? kind : `${kind}: ${refusal}`);
+      } else if (kind === 'start') {
+        sessions.push({ answer: value, generation: value[0], key: value[1], log: [] });
+      } else if (kind === 'request' && value === undefined) {
+        refused.push('request without a handler');
+      } else if (kind === 'request') {
+        session.log.push(...value);
+      }
     };
   }
+
+  /** The element that the adapter has brought to the library's relay, and this script's own. */
+  let watched = null;
+  let own = null;
+  addEventListener(
+    'moonpool:line',
+    ({ relatedTarget: line }) => {
+      if (line === own || line === watched) {
+        return;
+      }
+      watched = line;
+      const settles = new Map();
+      const watch = (type, take) =>
+        line.addEventListener(type, ({ detail }) => take(...detail), { capture: true });
+      watch('moonpool:post', (number, body) => settles.set(number, follow(body)));
+      watch('moonpool:answer', (number, ...outcome) => {
+        settles.get(number)(...outcome);
+        settles.delete(number);
+      });
+    },
+    { capture: true },
+  );
+
+  const asked = new Map();
+  let messages = 0;
   /** Posts one message past the recording. */
-  const raw = (body) => post.call(handler, body);
+  function raw(body) {
+    if (own === null) {
+      own = document.createElement('i');
+      own.addEventListener('moonpool:answer', ({ detail: [number, value, refusal] }) => {
+        const { resolve, reject } = asked.get(number);
+        asked.delete(number);
+        if (refusal === undefined) {
+          resolve(value);
+        } else {
+          reject(refusal);
+        }
+      });
+      dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: own }));
+    }
+    messages += 1;
+    return new Promise((resolve, reject) => {
+      asked.set(messages, { resolve, reject });
+      own.dispatchEvent(new CustomEvent('moonpool:post', { detail: [messages, body] }));
+    });
+  }
 
   window.__t41 = {
     sessions,
@@ -78,8 +104,8 @@
       return shows > 0 && starting === 0 ? `${id} ${shows}` : null;
     },
     /** How one message ends: with the host's value, or with the text of its refusal. */
-    attempt: (body, target = handler) =>
-      post.call(target, body).then(
+    attempt: (body) =>
+      raw(body).then(
         (value) => ({ value: value === undefined ? 'undefined' : value }),
         (error) => ({ refused: String(error) }),
       ),
@@ -120,7 +146,7 @@
     describe: () => ({
       url: location.href,
       origin: self.origin,
-      handler: typeof handler,
+      handler: typeof window.webkit?.messageHandlers?.moonpool,
       api: typeof window.moonpool,
       persisted,
     }),

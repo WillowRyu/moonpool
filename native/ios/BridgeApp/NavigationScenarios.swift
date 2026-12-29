@@ -430,7 +430,7 @@ final class NavigationScenarios: PortalScenarios {
         try await attempt("clicked by a script", link, tap: false, stays: false)
         try await attempt("made up", """
             for (const type of ['pointerdown', 'pointerup', 'click']) document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, detail: 0 }));
-            webkit.messageHandlers.tapped?.postMessage(null);
+            window.webkit?.messageHandlers?.tapped?.postMessage('click');
             await new Promise((next) => setTimeout(next, 100)); location.href = '{away}'
             """, tap: false, stays: false)
         // A label passes a script's click on, and WebKit before iOS 26.5 marks what arrives as trusted.
@@ -692,19 +692,16 @@ final class NavigationScenarios: PortalScenarios {
         result["rewritten"] = ["channel": rewritten.counts(), "state": rewritten.state(), "refused": try await rewritten.page.describe()["refused"] ?? []]
         rewritten.close()
 
-        // A page can say again what only a new document says, and then it has no host any more. Its frames cannot.
+        // Only the library's own script can say that there is a new document. Neither a page nor its frames reach that.
         let again = try await watched()
-        let sayAgain = "webkit.messageHandlers.moonpoolShown.postMessage(null)"
+        let sayAgain = "window.webkit?.messageHandlers?.shown?.postMessage(null)"
         try await again.take("frame({ srcdoc: '<script>\(sayAgain); parent.isSaid = true</script>' })")
         _ = try await wait(for: "the frame") { try await again.page.read("window.isSaid === true") as? Bool == true ? true : nil }
         try await settle()
         let said = try await again.alive()
         try await again.take(sayAgain)
         try await settle()
-        result["said again"] = ["frame": said, "page": try await again.page.describe(), "state": again.state(), "next": try await {
-            try await again.page.leave("location.href = 'second.html'")
-            return try await again.alive()
-        }()]
+        result["said again"] = ["frame": said, "page": try await again.alive()]
         again.close()
 
         // A made document cannot leave either.

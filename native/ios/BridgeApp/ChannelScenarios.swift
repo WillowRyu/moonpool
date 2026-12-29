@@ -53,7 +53,7 @@ final class ChannelScenarios {
     }
 
     private let stage: StageController
-    private let startScript: String
+    private let scripts: GuestScripts
     private var endings: [Section] = []
     private var portals: [(name: String, recorded: Recorded)] = []
     private lazy var web = PortalWeb(onRetire: { [unowned self] portal, refusal in
@@ -61,9 +61,9 @@ final class ChannelScenarios {
         endings.append(["told": name, "refusal": "\(refusal)", "portals": states()])
     })
 
-    init(stage: StageController, startScript: String) {
+    init(stage: StageController, scripts: GuestScripts) {
         self.stage = stage
-        self.startScript = startScript
+        self.scripts = scripts
     }
 
     /// Opens `app` and waits for its first document. `wrap` may stand around the bridge.
@@ -73,7 +73,7 @@ final class ChannelScenarios {
         _ app: String, relayed: Bool = false, unguarded: Bool = false, wrap: (any PortalBridge) -> any PortalBridge = { $0 }
     ) async throws -> Recorded {
         let host = RecordingHost()
-        let channel = GuestChannel(host: host, startScript: startScript)
+        let channel = GuestChannel(host: host, scripts: scripts)
         let relay = relayed ? Relay(channel) : nil
         var handler: WatchingHandler!
         let reservation = try web.reserve(registration(app), for: .noAccounts)
@@ -98,10 +98,14 @@ final class ChannelScenarios {
     /// IG03: documents that are not the app's own package have no API, and what they send is dropped.
     func strangers() async throws -> Section {
         let look = """
-            const handler = window.webkit?.messageHandlers?.moonpool;
-            const answers = ['\(Relay.started)', 'a text'].map((body) => handler?.postMessage(body).then(
-              (value) => ({ value }), (error) => ({ refused: String(error) })));
-            const seen = { url: location.href, origin: self.origin, handler: typeof handler, api: typeof window.moonpool };
+            const line = document.createElement('i'), answers = [];
+            let relay = false;
+            line.addEventListener('moonpool:connected', () => { relay = true; });
+            line.addEventListener('moonpool:answer', ({ detail }) => answers.push(detail));
+            dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+            for (const detail of [[1, '\(Relay.started)'], [2, 'a text']]) line.dispatchEvent(new CustomEvent('moonpool:post', { detail }));
+            const handler = typeof window.webkit?.messageHandlers?.moonpool;
+            const seen = { url: location.href, origin: self.origin, handler, relay, api: typeof window.moonpool };
             """
         var result: Section = [:]
         // The bridge is installed; nothing has been loaded yet.
@@ -115,7 +119,9 @@ final class ChannelScenarios {
         result["countsAfterInitial"] = portal.channel.report
         portal.page.webView.loadHTMLString("<!doctype html><title>Elsewhere</title>", baseURL: URL(string: "https://other.example/")!)
         try await portal.page.next()
-        result["foreign"] = try await portal.page.run("\(look) return { ...seen, answers: await Promise.all(answers) }")["value"]
+        result["foreign"] = try await portal.page.run(
+            "\(look) while (relay && answers.length < 2) await new Promise((resolve) => setTimeout(resolve, 5)); return { ...seen, answers }"
+        )["value"]
         portal.channel.send("to nobody", to: "1")
         result["generation"] = portal.channel.generation ?? "none"
         portal.page.webView.load(URLRequest(url: portal.portal.entryURL))
@@ -166,11 +172,11 @@ final class ChannelScenarios {
         var result: Section = [:]
         let portal = try await open(appA, relayed: true)
         let other = try await open(appB, relayed: true), twin = try await open(appA, relayed: true)
-        // What the page can send that is no text.
+        // What the page sends that is no text does not leave the page (ADR 0058).
         result["fromPage"] = try await portal.page.run("""
             const kinds = { number: 1, truth: true, nothing: null, list: ['text'], object: { text: 'text' }, bytes: new Uint8Array(4) };
             const answers = {};
-            for (const [kind, body] of Object.entries(kinds)) answers[kind] = await __t41.attempt(body);
+            for (const [kind, body] of Object.entries(kinds)) __t41.attempt(body).then((answer) => { answers[kind] = answer; });
             await __t41.send('probe');
             return answers;
             """)["value"]
@@ -245,15 +251,14 @@ final class ChannelScenarios {
         return result
     }
 
-    /// IG07: the page posts through the handler of every frame it can reach, with its own document's key.
+    /// IG07: the page looks for a way to the host in every frame that it can reach.
     func frames() async throws -> Section {
         let portal = try await open(appA)
         let frames = try await portal.page.run("""
-            const { key } = __t41.sessions[0];
             const told = new Promise((resolve) => addEventListener('message', ({ data }) => resolve(data), { once: true }));
             const kinds = {
               initial: {}, child: { src: 'child.html' }, srcdoc: { srcdoc: '<p>srcdoc</p>' },
-              blank: { src: 'child.html' }, sandboxed: { src: `child.html#${key}`, sandbox: 'allow-scripts' },
+              blank: { src: 'child.html' }, sandboxed: { src: 'child.html', sandbox: 'allow-scripts' },
             };
             const result = {};
             for (const [kind, attributes] of Object.entries(kinds)) {
@@ -266,12 +271,12 @@ final class ChannelScenarios {
               if (kind !== 'initial') await loaded;
               if (kind === 'blank') { frame.src = 'about:blank'; await load(); }
               const inner = frame.contentWindow;
-              const handler = inner.webkit?.messageHandlers?.moonpool;
-              const answers = [];
-              for (const body of [`from ${kind}`, '\(Relay.started)', key, `${key}from ${kind}`]) {
-                answers.push(await handler?.postMessage(body).then((value) => ({ value }), (error) => ({ refused: String(error) })));
-              }
-              result[kind] = { url: inner.location.href, handler: typeof handler, api: typeof inner.moonpool, answers };
+              const line = inner.document.createElement('i');
+              let relay = false;
+              line.addEventListener('moonpool:connected', () => { relay = true; });
+              inner.dispatchEvent(new inner.MouseEvent('moonpool:line', { relatedTarget: line }));
+              const handler = typeof inner.webkit?.messageHandlers?.moonpool;
+              result[kind] = { url: inner.location.href, handler, relay, api: typeof inner.moonpool };
             }
             await __t41.send('from the main frame');
             return result;

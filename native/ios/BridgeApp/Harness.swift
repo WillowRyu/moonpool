@@ -134,7 +134,7 @@ final class Unguarded: NSObject, WKNavigationDelegate {
         origin = portal.identity.origin
         super.init()
         portal.webView.navigationDelegate = self
-        portal.webView.configuration.userContentController.removeScriptMessageHandler(forName: "moonpoolShown", contentWorld: .page)
+        portal.webView.configuration.userContentController.removeScriptMessageHandler(forName: "shown", contentWorld: .portal)
     }
 
     func webView(
@@ -312,8 +312,8 @@ final class Relay: NSObject, PortalBridge, WKScriptMessageHandlerWithReply {
     func install(_ portal: Portal, in webView: WKWebView) {
         channel.install(portal, in: webView)
         let controller = webView.configuration.userContentController
-        controller.removeScriptMessageHandler(forName: Self.name, contentWorld: .page)
-        controller.addScriptMessageHandler(self, contentWorld: .page, name: Self.name)
+        controller.removeScriptMessageHandler(forName: Self.name, contentWorld: .portal)
+        controller.addScriptMessageHandler(self, contentWorld: .portal, name: Self.name)
     }
 
     func documentDidCommit(_ document: MainDocument) {

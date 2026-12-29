@@ -78,7 +78,10 @@ def owned(key, generation, label):
 
 
 def page(seen, generations, label, url=INDEX, refused=(), origin=None, api='object', persisted=False):
-    """A main document as it describes itself: one start text for each generation, each answered with a new key."""
+    """
+    A main document as it describes itself: one start text for each generation, each answered with a new key. The host's
+    message handler is not in the world of the page (ADR 0058).
+    """
     seen = dict(seen)
     starts = seen.pop('starts')
     require([start[0] for start in starts] == [str(generation) for generation in generations]
@@ -86,7 +89,7 @@ def page(seen, generations, label, url=INDEX, refused=(), origin=None, api='obje
             f'{label} IG04 its start was answered with exactly a generation and a key: {generations}')
     for generation, key in starts:
         owned(key, generation, label)
-    require(seen == {'url': url, 'origin': origin or '/'.join(url.split('/')[:3]), 'handler': 'object', 'api': api,
+    require(seen == {'url': url, 'origin': origin or '/'.join(url.split('/')[:3]), 'handler': 'undefined', 'api': api,
                      'persisted': persisted, 'refused': list(refused)}, label + ': the document itself')
 
 
@@ -154,24 +157,24 @@ def refusals(report, label):
 
 def surfaces(report, label):
     section = report['strangers']
-    nothing = {'handler': 'object', 'api': 'undefined'}
-    require(section['initial'] == {'url': 'about:blank', 'origin': 'null'} | nothing,
-            label + ' IG03 the initial empty document has no API')
-    counted(section['countsAfterInitial'], label + ' IG03 both its messages were dropped', ADMITTED=1, OTHER_ORIGIN=2)
-    require(section['foreign'] == {'url': 'https://other.example/', 'origin': 'https://other.example',
-                                   'answers': [REFUSED] * 2} | nothing,
+    nothing = {'handler': 'undefined', 'api': 'undefined'}
+    require(section['initial'] == {'url': 'about:blank', 'origin': 'null', 'relay': False} | nothing,
+            label + ' IG03 the initial empty document has no API and no way to the host')
+    counted(section['countsAfterInitial'], label + ' IG03 nothing came from it', ADMITTED=1)
+    require(section['foreign'] == {'url': 'https://other.example/', 'origin': 'https://other.example', 'relay': True,
+                                   'answers': [[number, None, REFUSED['refused']] for number in [1, 2]]} | nothing,
             label + ' IG03 a foreign main document has no API, and what it sends is refused')
     require(section['generation'] == 'none' and section['calls'] == ['admit 1', 'end', 'admit 2'],
             label + ' IG03 IG09 the foreign document ended the previous generation and got none')
     page(section['back'], [2], label + ' IG03 IG09 back in the package a new document is admitted')
-    counted(section['counts'], label + ' IG03 four messages of strangers', ADMITTED=2, OTHER_ORIGIN=4, STALE=1)
+    counted(section['counts'], label + ' IG03 two messages of a stranger', ADMITTED=2, OTHER_ORIGIN=2, STALE=1)
 
     section = report['page']
     require(section['created'] == [report['run'] == 'first', False],
             label + ' IG01 the first run made the store of this app, and nothing made it again')
     require(section['phaseAtFirstRequest'] == 'CONFIGURED', label + ' IG03 the runtime was ready at the first guest request')
     require(section['page']['atStart'] == {'readyState': 'loading', 'api': 'object', 'members': ['connect'],
-                                           'handler': 'object', 'bundle': 'undefined'},
+                                           'handler': 'undefined', 'bundle': 'undefined'},
             label + ' IG03 the first page script finds the API, and not the bundle')
     require(section['added'] == ['moonpool'] and section['missing'] == [] and section['globals'] > 500,
             label + ' IG03 the bridge adds one global to the page')
@@ -217,9 +220,8 @@ def admission(seen, label):
 
 def sender(report, label):
     section = report['sender']
-    require(section['fromPage'] == dict.fromkeys(['number', 'truth', 'nothing', 'list', 'object', 'bytes'], REFUSED),
-            label + ' IG06 what the page sends that is no text is refused')
-    counted(section['countsFromPage'], label + ' IG06', ADMITTED=1, NOT_PLAIN_TEXT=6, DELIVERED=1)
+    require(section['fromPage'] == {}, label + ' IG06 what the page sends that is no text gets no answer')
+    counted(section['countsFromPage'], label + ' IG06 and does not reach the host app', ADMITTED=1, DELIVERED=1)
     dropped = lambda reason: {'counted': [reason], 'answers': ['closed'], 'texts': [], 'calls': []}
     reasons = {'other WebView': 'OTHER_WEB_VIEW', 'no WebView': 'OTHER_WEB_VIEW', 'port': 'OTHER_ORIGIN', 'frame': 'SUBFRAME'}
     reasons |= {f'scheme {value}': 'OTHER_ORIGIN' for value in ['https', 'upper', 'none']}
@@ -264,12 +266,12 @@ def subframes(report, label):
     urls = {'initial': 'about:blank', 'child': origin(A) + '/child.html', 'srcdoc': 'about:srcdoc', 'blank': 'about:blank',
             'sandboxed': 'sandboxed'}
     for kind, url in urls.items():
-        require(section['frames'].pop(kind) == {'url': url, 'handler': 'object', 'api': 'undefined', 'answers': [REFUSED] * 4},
-                f'{label} IG07 {kind}: no API, and a text, the start text, the key and both are refused')
+        require(section['frames'].pop(kind) == {'url': url, 'handler': 'undefined', 'relay': False, 'api': 'undefined'},
+                f'{label} IG07 {kind}: no API and no way to the host')
     require(section['frames'] == {} and section['texts'] == ['from the main frame'] and section['calls'] == ['admit 1']
             and section['log'] == ['to the main frame'], label + ' IG07 only the main frame sent and received')
     page(section['page'], [1], label + ' IG07 the main document')
-    counted(section['counts'], label + ' IG07', ADMITTED=1, DELIVERED=1, SENT=1, SUBFRAME=16, OTHER_ORIGIN=4)
+    counted(section['counts'], label + ' IG07', ADMITTED=1, DELIVERED=1, SENT=1)
 
 
 def documents(report, label):
@@ -395,7 +397,7 @@ def closed(report, label):
                 at + ': the pending call and a later one end with -32008')
         require(section['log'] == texts and section['texts'] == 1 and section['calls'] == ['admit 1', 'retire'],
                 at + ': nothing passes in either direction after the end')
-        require(section['posted'] == {'refused': NO_HANDLER}, at + ': the handler is gone')
+        require(section['posted'] == {'refused': NO_HANDLER}, at + ': the handler is gone, also for the relay')
         # The bridge refuses an open request. The one that follows a last text comes too late for it. WebKit
         # then refuses that request, or answers it with nothing if it was on its way.
         refused = section['page']['refused']

@@ -9,6 +9,9 @@
 // one request at a time, for the next host texts. WebKit does not tell the host
 // which document sent a message, so each one starts with the key. The key alone
 // is such a request; otherwise one JSON-RPC text follows it.
+//
+// The page has no handler of the host. guest-relay.js has it, in another script world, and
+// takes messages as events of an element that this file brings.
 (() => {
   // Agreed with GuestChannel.swift. It is no JSON, so it cannot be taken for an RPC frame.
   const STARTED = 'moonpool:document-started';
@@ -18,8 +21,29 @@
   if (location.protocol !== 'moonpool:' || 'moonpool' in window) {
     return;
   }
-  const handler = window.webkit.messageHandlers.moonpool;
-  const post = handler.postMessage.bind(handler);
+  const line = document.createElement('i');
+  /** How to settle each message that has no answer yet. */
+  const asked = new Map();
+  let messages = 0;
+
+  /** Sends one message to the host. Resolves to its answer. */
+  function post(text) {
+    messages += 1;
+    return new Promise((resolve, reject) => {
+      asked.set(messages, { resolve, reject });
+      line.dispatchEvent(new CustomEvent('moonpool:post', { detail: [messages, text] }));
+    });
+  }
+
+  line.addEventListener('moonpool:answer', ({ detail: [number, value, refusal] }) => {
+    const { resolve, reject } = asked.get(number);
+    asked.delete(number);
+    if (refusal === undefined) {
+      resolve(value);
+    } else {
+      reject(refusal);
+    }
+  });
 
   /** Asks the host to admit this document. `client` settles only once it has. */
   function start() {
@@ -65,24 +89,37 @@
     return { client, end };
   }
 
-  let current = start();
+  /** The relay has taken the element. */
+  function begin() {
+    removeEventListener('moonpool:relay', bring);
+    let current = start();
 
-  // The page cache gives back the same window, but the host has ended its
-  // generation. SPEC §4.9: the old client closes before a new one can start.
-  // An event that page code makes up says nothing about the host.
-  addEventListener(
-    'pageshow',
-    ({ isTrusted, persisted }) => {
-      if (isTrusted && persisted) {
-        current.end();
-        current = start();
-      }
-    },
-    { capture: true },
-  );
+    // The page cache gives back the same window, but the host has ended its
+    // generation. SPEC §4.9: the old client closes before a new one can start.
+    // An event that page code makes up says nothing about the host.
+    addEventListener(
+      'pageshow',
+      ({ isTrusted, persisted }) => {
+        if (isTrusted && persisted) {
+          current.end();
+          current = start();
+        }
+      },
+      { capture: true },
+    );
 
-  window.moonpool = Object.freeze({
-    /** Resolves to this document's one client, after the host has admitted the document. */
-    connect: () => current.client,
-  });
+    window.moonpool = Object.freeze({
+      /** Resolves to this document's one client, after the host has admitted the document. */
+      connect: () => current.client,
+    });
+  }
+
+  function bring() {
+    dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+  }
+
+  line.addEventListener('moonpool:connected', begin, { once: true });
+  // The relay runs before any script of the page, but not always before this one.
+  addEventListener('moonpool:relay', bring);
+  bring();
 })();

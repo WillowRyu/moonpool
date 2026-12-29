@@ -36,6 +36,7 @@ gives a host other means than WebView. 154 ways to leave or to stay were measure
   script world, because WebKit runs the worlds in any order and it has to come before the bridge's script. A page can
   announce itself again and only loses its bridge. It cannot keep back an announcement. This replaces the look at the
   URL (ADR 0044).
+  *Since T52:* both scripts run in a world of the library, and a page cannot announce anything ([ADR 0058](0058-keep-the-ios-message-handler-out-of-the-page.md)).
 - **The library notices taps itself.** With `ExternalLinks` it listens in a script world that page code cannot reach.
   Before iOS 26.5 a page can make up a click that WebKit marks as trusted. So an event counts only while WebKit takes the user to be active, and a
   click soon after another event is no tap of its own. A tap is good for one navigation within five

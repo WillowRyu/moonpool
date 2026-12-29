@@ -1,21 +1,27 @@
 import MoonpoolHostRuntime
 
-/// IG01: the script that WebKit runs at the start of every main document. Both
-/// parts are this library's own resources and must match the digests compiled
-/// into it.
-public enum GuestScripts {
+/// IG01: what WebKit runs at the start of every main document. All parts are this
+/// library's own resources and must match the digests compiled into it.
+public struct GuestScripts: Sendable {
+    /// Runs in the page itself: the shared client and what connects it to `relay`.
+    let page: String
+
+    /// Runs in the library's own script world, where the message handler is.
+    let relay: String
+
     /// SwiftPM names a target's resource bundle `<package>_<target>.bundle`.
     private static let resourceBundle = "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle"
 
-    /// Returns nil when either part is missing or differs from its build.
-    public static func load() -> String? {
+    /// Returns nil when a part is missing or differs from its build.
+    public static func load() -> GuestScripts? {
         guard
             let client = readPackagedScript("client.js", in: resourceBundle, sha256: ScriptDigests.clientBundle),
-            let adapter = readPackagedScript("guest-adapter.js", in: resourceBundle, sha256: ScriptDigests.guestAdapter)
+            let adapter = readPackagedScript("guest-adapter.js", in: resourceBundle, sha256: ScriptDigests.guestAdapter),
+            let relay = readPackagedScript("guest-relay.js", in: resourceBundle, sha256: ScriptDigests.guestRelay)
         else {
             return nil
         }
         // One function around both keeps the bundle's variable off the page's window.
-        return "(() => {\n\(client)\n\(adapter)\n})();"
+        return GuestScripts(page: "(() => {\n\(client)\n\(adapter)\n})();", relay: relay)
     }
 }

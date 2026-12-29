@@ -17,6 +17,13 @@ public enum MainDocument: Sendable {
     case made
 }
 
+extension WKContentWorld {
+    /// The script world of the library. A page's own scripts reach neither its variables nor its message
+    /// handlers, so every handler of a Portal belongs here. WebKit runs the scripts of one world in the
+    /// order in which they were added, but the worlds in any order.
+    @MainActor public static let portal = world(name: "moonpool.portal")
+}
+
 /// The channel between one Portal's guest and its host (SPEC §3.1 and §9.1).
 @MainActor
 public protocol PortalBridge: AnyObject, Sendable {

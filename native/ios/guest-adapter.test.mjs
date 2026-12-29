@@ -4,22 +4,39 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const read = (relative) => readFile(new URL(relative, import.meta.url), 'utf8');
-const adapterSource = await read(
-  './GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/guest-adapter.js',
-);
+const resource = (name) =>
+  read(`./GuestBridge/Sources/MoonpoolGuestBridge/Resources/moonpool/${name}`);
+const adapterSource = await resource('guest-adapter.js');
+const relaySource = await resource('guest-relay.js');
 const clientSource = await read('../../native-runtime/dist/client/client.js');
-/** What GuestScripts.swift gives WebKit to run at the start of each main document. */
+/** What GuestScripts.swift gives WebKit to run in the page at the start of each main document. */
 const startScript = `(() => {\n${clientSource}\n${adapterSource}\n})();`;
 
 const STARTED = 'moonpool:document-started';
 
+/** An event whose detail another script world gets as a copy, like in WebKit. */
+class CustomEvent extends Event {
+  constructor(type, { detail }) {
+    super(type);
+    this.detail = structuredClone(detail);
+  }
+}
+class MouseEvent extends Event {
+  constructor(type, { relatedTarget }) {
+    super(type);
+    this.relatedTarget = relatedTarget;
+  }
+}
+
 /**
- * One main document. WebKit offers the message handler before any script runs.
- * The test plays the host: `posted` has each message with the two ways to answer it,
- * and `posting` is called with each one before it leaves.
+ * One main document with its two script worlds: the page's, and the library's, which alone has
+ * the message handler. They share the events of the window and the elements. WebKit runs the
+ * start scripts of the worlds in any order. The test plays the host: `posted` has each message
+ * with the two ways to answer it, and `posting` is called with each one before it leaves.
  */
-function openDocument({ protocol = 'moonpool:' } = {}) {
+function openDocument({ protocol = 'moonpool:', relayFirst = false } = {}) {
   const window = vm.createContext({ setTimeout, clearTimeout, queueMicrotask });
+  const world = vm.createContext({});
   const listeners = [];
   const posted = [];
   const page = { posting: () => {} };
@@ -32,16 +49,42 @@ function openDocument({ protocol = 'moonpool:' } = {}) {
       });
     },
   };
-  Object.assign(window, {
-    window,
-    location: { protocol },
-    webkit: { messageHandlers: { moonpool: handler } },
+  const shared = {
+    CustomEvent,
+    Event,
+    MouseEvent,
     addEventListener(type, listener, options) {
       const capture = options === true || options?.capture === true;
       listeners.push({ type, listener, capture, once: options?.once === true });
     },
+    removeEventListener(type, listener) {
+      const at = listeners.findIndex((entry) => entry.type === type && entry.listener === listener);
+      if (at >= 0) {
+        listeners.splice(at, 1);
+      }
+    },
+    dispatchEvent(event) {
+      for (const { listener } of listeners.filter(({ type }) => type === event.type)) {
+        listener(event);
+      }
+    },
+  };
+  const document = { createElement: () => new EventTarget() };
+  Object.assign(window, shared, { window, location: { protocol }, document });
+  Object.assign(world, shared, {
+    window: world,
+    webkit: { messageHandlers: { moonpool: handler } },
   });
-  vm.runInContext(startScript, window);
+  const run = () => {
+    const starts = [
+      () => vm.runInContext(startScript, window),
+      () => vm.runInContext(relaySource, world),
+    ];
+    for (const each of relayFirst ? starts.reverse() : starts) {
+      each();
+    }
+  };
+  run();
   return Object.assign(page, {
     window,
     posted,
@@ -63,7 +106,7 @@ function openDocument({ protocol = 'moonpool:' } = {}) {
     /** `document.open` keeps the window without its listeners, and WebKit runs the start script in it again. */
     rewrite() {
       listeners.length = 0;
-      vm.runInContext(startScript, window);
+      run();
     },
   });
 }
@@ -98,7 +141,8 @@ async function admit(page, generation, key = `key ${generation}:`) {
 const closedError = (error) => error.name === 'MoonpoolError' && error.code === -32008;
 
 test('IG03: page code finds the API and not the bundle', () => {
-  const before = ['addEventListener', 'location', 'webkit'];
+  const before = ['CustomEvent', 'Event', 'MouseEvent', 'addEventListener', 'dispatchEvent'];
+  before.push('document', 'location', 'removeEventListener');
   const known = Object.getOwnPropertyNames(vm.createContext({ setTimeout: 0, window: 0 }));
   const { window, bodies } = openDocument();
 
@@ -125,6 +169,46 @@ test('IG03: a main document of another scheme gets no API and says nothing', () 
     assert.equal('moonpool' in window, false);
     assert.deepEqual(bodies(), []);
   }
+});
+
+test('IG04: it makes no difference which world WebKit runs first', async () => {
+  for (const relayFirst of [false, true]) {
+    const page = openDocument({ relayFirst });
+    const client = await admit(page, '1');
+    const call = client.call('portal.ping');
+
+    page.posted[1].answer([pong(1, '1')]);
+    assert.equal((await call).pong, true);
+    assert.deepEqual(page.bodies().slice(0, 2), [STARTED, 'key 1:']);
+  }
+});
+
+test('S03: whatever a page brings to the relay, only its texts get to the host', async () => {
+  const page = openDocument();
+  const { window } = page;
+  const line = new EventTarget();
+  window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+  const answers = [];
+  line.addEventListener('moonpool:answer', ({ detail }) => answers.push(detail));
+  const post = (...detail) => line.dispatchEvent(new CustomEvent('moonpool:post', { detail }));
+
+  const others = [1, true, null, undefined, ['text'], { text: 'text' }, new Uint8Array(4)];
+  for (const body of others) {
+    post(1, body);
+  }
+  post(['1'], 'text');
+  assert.deepEqual(page.bodies(), [STARTED]);
+
+  post(1, 'taken');
+  post(2, 'refused');
+  assert.deepEqual(page.bodies(), [STARTED, 'taken', 'refused']);
+  page.posted[1].answer('value');
+  page.posted[2].refuse();
+  await settle();
+  assert.deepEqual(answers, [
+    [1, 'value'],
+    [2, null, 'Error: closed'],
+  ]);
 });
 
 test('IG04: connect waits for the generation, then always gives the same client', async () => {

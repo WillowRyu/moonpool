@@ -79,6 +79,9 @@ generation ends with `didCommit`, before the new document can say anything.
   back `visibilitychange` before `pageshow`. A page that has called
   `document.open` has lost the adapter's listener, and keeps the old client, which
   then closes.
+- **The handler is open to every value a page can make.** WebKit makes objects of it in the
+  host app before the library is asked. *Since T52:* it is out of the page's reach, and a script of
+  the library passes on nothing but text ([ADR 0058](0058-keep-the-ios-message-handler-out-of-the-page.md)).
 - **The key separates documents and not code.** Page code can post on its own. A
   page that goes on running after its replacement can say the start text in the
   place of the next one or after it, and that one then has no bridge. Both belong to

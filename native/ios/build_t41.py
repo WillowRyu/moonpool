@@ -31,7 +31,7 @@ SHARED_PACKAGES = [path for path in (ANDROID / 'moonpool-apps').glob('com.exampl
 LIBRARY_FILES = HOST_SCRIPTS | {
     f'{HTTP_BUNDLE}/moonpool/{SUFFIX_LIST.name}': SUFFIX_LIST,
     f'{GUEST_BUNDLE}/moonpool/client.js': CLIENT,
-    f'{GUEST_BUNDLE}/moonpool/guest-adapter.js': TARGET / 'Resources/moonpool/guest-adapter.js',
+    **{f'{GUEST_BUNDLE}/moonpool/{name}': TARGET / 'Resources/moonpool' / name for name in ['guest-adapter.js', 'guest-relay.js']},
 }
 FIXTURES = {
     **{name: ROOT / 'BridgeApp' / name for name in ['t41-hook.js', 't45-page.js', 't45-ways.json', 't50-hook.js']},
@@ -59,7 +59,7 @@ def main():
     sources = digests(source_files())
     prepare_host_runtime()
     copy_suffix_list()
-    copy_script(TARGET, 'client.js', CLIENT, {'clientBundle': 'client.js', 'guestAdapter': 'guest-adapter.js'})
+    copy_script(TARGET, 'client.js', CLIENT, {'clientBundle': 'client.js', 'guestAdapter': 'guest-adapter.js', 'guestRelay': 'guest-relay.js'})
     # Without this, iOS and not the library would stop a page's way to the other site of T45.
     plist = info_plist(EXECUTABLE, BUNDLE_ID, 'Moonpool bridge', 'MoonpoolBridgeSceneDelegate') | {
         'NSAppTransportSecurity': {'NSAllowsArbitraryLoadsInWebContent': True}}

@@ -83,7 +83,7 @@ public final class BridgedPortals {
         handler: (PackageLoader) -> PortalSchemeHandler = { PortalSchemeHandler(loader: $0) },
         onCloseRequested: CloseRequestHandler? = nil
     ) async throws(Refusal) -> BridgedPortal {
-        guard let script = GuestScripts.load() else { throw .bridgeUnsupported }
+        guard let scripts = GuestScripts.load() else { throw .bridgeUnsupported }
         web.resumeErasings(values: eraseValues)
         let reservation = try web.reserve(registration, for: account)
         defer { reservation.close() }
@@ -93,7 +93,7 @@ public final class BridgedPortals {
             providers: HostProviders(profile: profile, storage: storage), service: service(web.sessions, app), onCloseRequested: onCloseRequested
         )
         if let refusal = await host.start(engine) { throw refusal }
-        let channel = GuestChannel(host: host, startScript: script)
+        let channel = GuestChannel(host: host, scripts: scripts)
         host.channel = channel
         do throws(Refusal) {
             let portal = try await web.open(app, with: reservation, bridge: channel, handler: handler)

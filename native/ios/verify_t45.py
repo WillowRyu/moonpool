@@ -182,10 +182,8 @@ def scripted(report, label):
     require(seen['channel']['ADMITTED'] == 2 and seen['channel']['UNEXPECTED_START'] == 1 and seen['refused'] == ['start']
             and seen['state'] == LIVE, at + 'nor if the page cache gives back a page that makes one')
     seen = section['said again']
-    alive(seen['frame'], at + 'a frame that says it is new')
-    bridge.page(seen['page'], [1], at + 'a page that says so has no host any more', refused=['request'])
-    require(seen['state'] == LIVE, at + 'and its Portal stays')
-    alive(seen['next'], at + 'the page after it has', origin(A) + '/second.html', [2])
+    alive(seen['frame'], at + 'a frame that says it is new changes nothing')
+    alive(seen['page'], at + 'so does a page that says so, because it cannot reach the script that would be heard')
     require(set(section['leaving']) == {'location', 'frame', 'form'}, at + 'a made document tries to leave')
     for name, seen in section['leaving'].items():
         ended(seen, f'{at}a made document, {name}')

@@ -28,28 +28,19 @@ public typealias ExternalLinks = @MainActor (Portal, URL) async -> Bool
 /// announces itself, before any page code runs in it.
 @MainActor
 final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
-    private struct Message {
-        let name: String
-        let world: WKContentWorld
-    }
+    /// The names of its messages, which come from the library's own world.
+    private static let shown = "shown"
+    private static let tapped = "tapped"
 
-    /// WebKit runs the scripts of one world in the order in which they were added, but the worlds
-    /// in any order. So this one has to share the world of the bridge's script, which is the
-    /// page's. A page that says it again only loses its own bridge, and none can take it back.
-    private static let shown = Message(name: "moonpoolShown", world: .page)
-
-    /// Page code cannot reach what is in this world.
-    private static let tapped = Message(name: "tapped", world: .world(name: "moonpool.guard"))
-
-    /// Runs first in every main document. `document.open` keeps the window, and WebKit then
-    /// runs its scripts again. An element's `id` can look like a property of the window, but
-    /// never like a symbol.
+    /// Runs first in every main document, because the bridge adds its script to the same world later.
+    /// `document.open` keeps the window, and WebKit then runs its scripts again. An element's `id`
+    /// can look like a property of the window, but never like a symbol.
     private static let announce = """
         (() => {
           const isAnnounced = Symbol.for('moonpool.isAnnounced');
           if (window[isAnnounced]) return;
           Object.defineProperty(window, isAnnounced, { value: true });
-          webkit.messageHandlers.\(shown.name).postMessage(null);
+          webkit.messageHandlers.\(shown).postMessage(null);
         })();
         """
 
@@ -58,7 +49,7 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
     /// iOS 26.5, because a label passes on the click of a script, but not that the user is active.
     private static let watchTaps = """
         const tell = ({ isTrusted, type }) => {
-          if (isTrusted && navigator.userActivation.isActive) webkit.messageHandlers.\(tapped.name).postMessage(type);
+          if (isTrusted && navigator.userActivation.isActive) webkit.messageHandlers.\(tapped).postMessage(type);
         };
         addEventListener('pointerup', tell, true);
         addEventListener('click', tell, true);
@@ -114,10 +105,10 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
         // to open it or to copy and share its address.
         webView.allowsLinkPreview = false
         let controller = webView.configuration.userContentController
-        func run(_ script: String, _ message: Message, mainFrameOnly: Bool) {
-            controller.add(self, contentWorld: message.world, name: message.name)
+        func run(_ script: String, _ message: String, mainFrameOnly: Bool) {
+            controller.add(self, contentWorld: .portal, name: message)
             controller.addUserScript(WKUserScript(
-                source: script, injectionTime: .atDocumentStart, forMainFrameOnly: mainFrameOnly, in: message.world
+                source: script, injectionTime: .atDocumentStart, forMainFrameOnly: mainFrameOnly, in: .portal
             ))
         }
         run(Self.announce, Self.shown, mainFrameOnly: true)
@@ -127,14 +118,12 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate, WKScr
     /// WebKit can keep its message handlers for longer than the WebView.
     func end(in webView: WKWebView) {
         for message in [Self.shown, Self.tapped] {
-            webView.configuration.userContentController.removeScriptMessageHandler(
-                forName: message.name, contentWorld: message.world
-            )
+            webView.configuration.userContentController.removeScriptMessageHandler(forName: message, contentWorld: .portal)
         }
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        if message.name == Self.tapped.name {
+        if message.name == Self.tapped {
             userDid(message.body as? String)
         } else if !message.frameInfo.isMainFrame {
             // Frames have the handler too, and none of them is a main document.
