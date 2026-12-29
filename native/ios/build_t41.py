@@ -1,4 +1,4 @@
-"""Build the bridge app of T41, T43, T45, T47 and T50 and record what it packages.
+"""Build the bridge app of T41, T43, T45, T47, T50 and T52 and record what it packages.
 
 Runs `pnpm run build:native` and copies the client bundle into the
 MoonpoolGuestBridge package, the host bundle into the host runtime and the Public
@@ -10,10 +10,14 @@ build, and each writes local-results/t41-<configuration>-build-metadata.json wit
 hashes of what the app packages and of every source file.
 """
 import shutil
+import sys
 
 from build import (HOST_SCRIPTS, RESOURCE_BUNDLE, ROOT, SUFFIX_LIST, VECTORS, WORKSPACE, build_app, build_library,
                    copy_files, copy_script, copy_suffix_list, digests, info_plist, jobs, prepare_host_runtime,
                    write_metadata)
+
+sys.path.insert(0, str(ROOT.parent / 'android'))
+from build_t40 import nested_manifest  # noqa: E402
 
 CONFIGURATIONS = {'first': 'debug', 'repeat': 'release'}
 PACKAGE = ROOT / 'GuestBridge'
@@ -27,19 +31,21 @@ ANDROID = ROOT.parent / 'android/bridge-app/src/main/assets'
 SHARED_SOURCES = [ANDROID / 't42-services.json', *(ROOT.parent / 'android' / name for name in [
     't38_fixture.py', 't42_fixture.py', 'check_cookies.py', 'verify_t42_services.py'])]
 SHARED_PACKAGES = [path for path in (ANDROID / 'moonpool-apps').glob('com.example.*/*')
-                   if path.parent.name.split('.')[2] in ('kept', 'provider', 'refused', 'service')]
+                   if path.parent.name.split('.')[2] in ('hostile', 'kept', 'provider', 'refused', 'service')]
 LIBRARY_FILES = HOST_SCRIPTS | {
     f'{HTTP_BUNDLE}/moonpool/{SUFFIX_LIST.name}': SUFFIX_LIST,
     f'{GUEST_BUNDLE}/moonpool/client.js': CLIENT,
     **{f'{GUEST_BUNDLE}/moonpool/{name}': TARGET / 'Resources/moonpool' / name for name in ['guest-adapter.js', 'guest-relay.js']},
 }
 FIXTURES = {
-    **{name: ROOT / 'BridgeApp' / name for name in ['t41-hook.js', 't45-page.js', 't45-ways.json', 't50-hook.js']},
+    **{name: ROOT / 'BridgeApp' / name for name in ['t41-hook.js', 't45-page.js', 't45-ways.json', 't50-hook.js', 't52-page.js']},
     't36-vectors.json': VECTORS['t36-vectors.json'],
     'native-text-vectors.json': WORKSPACE / 'packages/protocol/test/fixtures/native-text-vectors.json',
     't42-vectors.json': ANDROID / 't42-vectors.json', 't49-page.js': ANDROID / 't49-page.js',
+    't51-page.js': ANDROID / 't51-page.js', 't51-frames.json': ANDROID / 't51-frames.json',
 } | {f'Packages/{path.relative_to(PACKAGES)}': path for path in PACKAGES.rglob('*') if path.is_file()} | {
-    f'Packages/{path.relative_to(ANDROID / "moonpool-apps")}': path for path in SHARED_PACKAGES}
+    f'Packages/{path.relative_to(ANDROID / "moonpool-apps")}': path for path in SHARED_PACKAGES} | {
+    'Packages/com.example.hostile.nested/moonpool.json': nested_manifest()}
 EXECUTABLE = 'MoonpoolBridge'
 BUNDLE_ID = 'org.moonpool.ios.bridge'
 """The first run of every task takes the debug build, and the second one the release build that a host app would ship."""
@@ -50,7 +56,7 @@ BUILDS = {run: (ROOT / f'build/{configuration}/{EXECUTABLE}.app', ROOT / f'local
 def source_files():
     patterns = ['Package.swift', '*/Package.swift', 'Sources/MoonpoolHostRuntime/*.swift',
                 '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'BridgeApp/t43-services.json', 'Shared/*.swift',
-                '*t41*.py', '*t43*.*', '*t45*.py', '*t47*.py', '*t50.py', 'build.py', 'simulator.py']
+                '*t41*.py', '*t43*.*', '*t45*.py', '*t47*.py', '*t50.py', '*t52.py', 'build.py', 'simulator.py']
     return [*sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()}), *SHARED_SOURCES]
 
 

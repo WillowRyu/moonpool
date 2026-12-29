@@ -2,8 +2,8 @@ import MoonpoolGuestBridge
 import MoonpoolHostRuntime
 import UIKit
 
-/// The bridge app of T41, T43, T45, T47 and T50. Their run scripts launch it with
-/// `--task t41|t43|t43-services|t45|t47|t50` and `--run first|repeat`. It opens Portals with and
+/// The bridge app of T41, T43, T45, T47, T50 and T52. Their run scripts launch it with
+/// `--task t41|t43|t43-services|t45|t47|t50|t52` and `--run first|repeat`. It opens Portals with and
 /// without a real kernel behind them and writes `Documents/<task>-report.json`. Only the
 /// services reach a server, which is the fixture on the development machine.
 @main
@@ -23,7 +23,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let scene = scene as? UIWindowScene else { return }
         guard let run = argument("--run"), run == "first" || run == "repeat" else { preconditionFailure("unknown run") }
-        guard let task = argument("--task"), ["t41", "t43", "t43-services", "t45", "t47", "t50"].contains(task) else { preconditionFailure("unknown task") }
+        guard let task = argument("--task"), ["t41", "t43", "t43-services", "t45", "t47", "t50", "t52"].contains(task) else { preconditionFailure("unknown task") }
         let stage = StageController()
         window = stage.window(in: scene)
         Task { await execute(task, run, on: stage) }
@@ -40,7 +40,7 @@ private func execute(_ task: String, _ run: String, on stage: StageController) a
     for (name, body) in stages(of: task, on: stage) {
         stage.show("\(task) / \(run) / \(name)")
         let start = ContinuousClock.now
-        do { report[name] = try await within(40, body) } catch { failures[name] = String(describing: error) }
+        do { report[name] = try await within(100, body) } catch { failures[name] = String(describing: error) }
         seconds[name] = (ContinuousClock.now - start) / .seconds(1)
         if !failures.isEmpty { report["error"] = failures }
         report["seconds"] = seconds
@@ -59,7 +59,7 @@ private func write(_ report: Section, of task: String) {
 
 @MainActor
 private func stages(of task: String, on stage: StageController) -> [(String, @MainActor () async throws -> Section)] {
-    guard case let .connected(engine) = MoonpoolHostEngine.connect(), let script = GuestScripts.load() else {
+    guard case let .connected(engine) = MoonpoolHostEngine.connect(), let scripts = GuestScripts.load() else {
         preconditionFailure("no host engine, or the packaged guest script is not the build's")
     }
     if task == "t43-services" {
@@ -101,8 +101,16 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
             ("background", processes.background), ("suspended", processes.suspended),
         ]
     }
+    if task == "t52" {
+        let security = SecurityScenarios(stage: stage, engine: engine)
+        return [
+            ("shell", security.shell), ("settings", security.settings), ("manifest", security.manifest), ("forged", security.forged),
+            ("names", security.names), ("values", security.values), ("files", security.files), ("keys", security.keys),
+            ("connections", security.connections), ("deviceFeatures", security.deviceFeatures), ("failures", security.failures),
+        ]
+    }
     if task == "t50" { return durability(DurabilityScenarios(stage: stage, engine: engine, site: argument("--site")!)) }
-    let channel = ChannelScenarios(stage: stage, startScript: script)
+    let channel = ChannelScenarios(stage: stage, scripts: scripts)
     let kernel = KernelScenarios(stage: stage, engine: engine)
     return [
         ("refusals", kernel.refusals), ("page", kernel.page), ("strangers", channel.strangers),

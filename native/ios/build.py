@@ -177,6 +177,12 @@ def digests(sources):
     return {os.path.relpath(source, ROOT): sha256(source.read_bytes()) for source in sources}
 
 
+def named(executable):
+    """Which of these messages the app's code names at all. An app with a Portal names the first, as a proof of the search."""
+    code = executable.read_bytes()
+    return [name for name in ['setAllowsLinkPreview:', 'setInspectable:'] if name.encode() in code]
+
+
 def write_metadata(path, app, executable, sources, build_warnings, configuration='debug'):
     """`sources` has the digests from before the build."""
     if digests(ROOT / name for name in sources) != sources:
@@ -186,6 +192,7 @@ def write_metadata(path, app, executable, sources, build_warnings, configuration
         'configuration': configuration,
         'executableSha256': sha256((app / executable).read_bytes()),
         'packaged': packaged(app, executable),
+        'named': named(app / executable),
         'sources': sources,
         'warnings': build_warnings,
         'toolchain': {
