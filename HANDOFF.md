@@ -265,7 +265,13 @@ collected again. That is due once, at the end of T54. Do not merge before.
   needed 96 to 120, and 4 Mi need 40. The worst text, 4 Mi control characters or halves of surrogate pairs, needs 76, so the limit for a text can stay. These are single trials.
   `run_t42.py` and `run_t40.py` have not run with it yet.
 
-Next: the limits of the shared kernel, then those of the Android library, then the pool (ADR 0060 to 0062).
+- **Built:** the limits of the shared kernel, those of the Android library, the pool with three open Portals, the limits for cookies on both platforms, and databases that close with the last
+  Portal. [ADR 0063](docs/adr/0063-keep-what-mini-apps-send-out-of-the-java-heap.md) and [ADR 0064](docs/adr/0064-look-at-large-values-without-copying-them.md) are proposed.
+- **Two independent reviews** found six security problems and seven small things. All are fixed but one: a hostile page can still get WebView's raw channel through a frame of its own
+  origin and send texts of any length. The host drops them, but only once they are in its memory. Only the script worlds of androidx.webkit 1.16 can close that, which needs the maintainer's yes.
+- **Waits for the maintainer:** a limit for the size of all cookies of an app in SPEC §6.5 (393,216 octets recommended). Nothing of it is in this branch.
+
+Next: collect every Android and iOS report again, twice, then the verification document, and merge.
 
 ## 2027-01-01 checkpoint — T53 how much a host app can carry, decided
 

@@ -394,7 +394,10 @@ restricted to the app's exact origin (SPEC §3.1). There is no
 `DOCUMENT_START_SCRIPT` the Portal is refused. At the start of every main
 document, before its scripts, `guest-adapter.js` takes the channel object off
 `window`, says that the document started, and leaves only `window.moonpool`. In a
-subframe of the same origin it leaves nothing.
+subframe of the same origin it leaves nothing. A hostile page can still get the object
+of such a frame, because it can reach into that window before the script runs there.
+The host drops what comes through it, as it is not the main frame's. That has
+[a cost](#what-a-mini-app-can-cost-its-host).
 
 **Sender.** For each message the bridge checks, in this order and before it looks
 at the text (SPEC §9.1): the Portal is active, the callback's WebView is the
@@ -960,7 +963,11 @@ numbers on every platform ([SPEC §4.8.1](../../SPEC.md#481-limits),
   much more.
 - **Places.** Six provider calls of a Portal run at a time, and six `http.request` besides them, each group with 4,194,304 units of guest
   texts, which is half of what SPEC allows. The others wait in their order. A call keeps its place until its provider has ended and WebView has the answer, also if its document
-  ends before that. A request to a service ends with its worker, so a reset of the session frees no place by itself.
+  ends before that. A request to a service ends with its worker, so a reset of the session frees no place by itself. An `http.request` that is too long for the place that is left lets
+  shorter ones behind it go first, as SPEC asks for. So it can wait for as long as its own mini app keeps sending those.
+
+The length and the pace of texts hold for the main document. Its page code cannot get around the packaged script, but
+[a frame can](#what-a-mini-app-can-cost-its-host).
 
 One call takes as long as it did without the limits. Many large ones at once take longer, because nothing is prepared for the engine while it
 reads: twelve answers of 512 KiB took 0.32 seconds instead of 0.16 on the emulator.
@@ -983,7 +990,13 @@ Android gives each app a Java heap of a fixed size, and ends an app that needs m
 - **A service** that the host has approved can send a chunked response with an endless line before a part of it. OkHttp keeps that line in the heap until the
   request is over, after two minutes at most. So approve only services that you trust with this.
 
-All of it is free again once the Portals have closed. What an app stores in its own providers is the host's own matter.
+All of it but the cookies is free again once the Portals have closed. What an app stores in its own providers is the host's own matter.
+
+**Not limited yet: what a hostile page sends from a frame.** WebView gives the channel to every document of the app's origin, also in a frame. A page
+can reach into the window of its frame before the packaged script runs there, and take the channel. The host drops all that comes from a frame
+(G07), but only after WebView has put it into the heap and into the queue of the UI thread. So a page that is made for this can fill the heap with one huge text
+or keep the UI thread busy with many. No script in a page can prevent that. Since version 1.16, androidx.webkit can keep the channel in a script world
+that no page code reaches, if the WebView has the feature `JS_INJECTION_IN_FRAME_AND_WORLD`. The library does not use it yet.
 
 `PortalWeb.warmUp(context)` and an early `MoonpoolHostEngine.connect` let the first mini app start sooner. Call both while the user still looks at something
 else. Neither is needed, and neither opens anything.

@@ -30,8 +30,9 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
   of. 34 MB is the most now. Nothing of the header is kept while the body arrives, and the text of `cookies.get` is written where it stays.
 - **The calls of a group that run at a time have 4,194,304 units together,** half of what SPEC allows.
 - **The library's script in the page sends two batches of texts ahead at most.** A batch is 64 texts or 1,048,576 units. The host says when the kernel has
-  read one, and the other texts wait in the page. Page code cannot get around this script, as its channel is taken off the page before that code runs
-  (ADR 0043). The checks of §9.1 stay as they are, and the host's word about a batch carries no data.
+  read one, and the other texts wait in the page. In the main document page code cannot get around this script, as its channel is taken off the page
+  before that code runs (ADR 0043). The script is strict, so its functions show nothing to page code that they call. The checks of §9.1 stay as they
+  are, and the host's word about a batch carries no data.
 
 ## Consequences
 
@@ -41,6 +42,9 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
   closed. A device without enough ends apps in the background first.
 - **Files that a page asks for and does not read cost about 2 MB each.** WebView fills a pipe for every answer, and no interface of it limits that. A page
   of many megabytes of images costs the same. The memory is free when the page has read them or its Portal has closed.
+- **A hostile page can still send from a frame.** WebView gives the channel to every document of the app's origin. A page can reach into the window of its
+  frame before the library's script runs there, and take it. The host drops what a frame sends, but only once it lies in the heap and in the queue of the
+  UI thread. So neither its length nor its pace has a limit.
 - **An answer of the kernel itself can be a few hundred units longer than the request whose room it takes.** So a Portal can hold slightly more than the
   9,437,184 units of SPEC §4.8.1.
 - **OkHttp reads the line before each part of a chunked response without a limit.** A service that the host has approved can fill the heap with such a line
@@ -52,6 +56,9 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 
 ## Not chosen
 
+- **The channel in a script world of its own,** as on iOS (ADR 0058), would close the way through a frame. It needs androidx.webkit 1.16 and a WebView
+  with `JS_INJECTION_IN_FRAME_AND_WORLD`. The library has 1.14.0, and the WebView of the emulator, version 145, has no such feature. This is a task of its own.
+- **Ending the Portal at the first text from a frame.** One text is enough to fill the heap, and it arrives before any check.
 - **Answers of the kernel in pieces.** WebView takes a text as one string. Putting it together again needed more memory than it saved.
 - **Fewer calls at a time, or one queue for all mini apps.** An honest app would wait for others, and the large texts are what costs. The same goes for the
   cookies of responses. One at a time for all apps would save 15 MB with three hostile ones.

@@ -116,6 +116,13 @@ reproduced as a failing check.
 The review of the library found no way for a foreign, replaced or subframe sender
 to reach the kernel, or for host text to reach another document.
 
+The reviews of T54 found two ways for page code to get WebView's raw channel, and so
+to send texts past the packaged script. The host still checks each of them like any other.
+One led over the call stack and is closed: the script is strict now, and G03 has a page
+that tries it. The other leads through a frame of the app's own origin and
+[stays open](../native/android/README.md#what-a-mini-app-can-cost-its-host). The host drops
+what comes through it, as G07 shows.
+
 Two tests of the tests followed:
 
 - 57 defects were planted in copies of the code, often several at a time: 27 in the
