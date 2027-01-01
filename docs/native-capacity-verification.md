@@ -1,10 +1,10 @@
 # T53 — How much a host app can carry
 
 Date: 2026-12-29 (Asia/Seoul)
-Status: measured on both platforms, two collections each. The limits that follow from it are **proposed** and wait for the maintainer. Nothing of them is
-built.
+Status: complete. Measured on both platforms, two collections each. The maintainer approved the limits that follow from it on 2027-01-01. T54 builds them on
+Android and T55 on iOS.
 Design: [ADR 0060](adr/0060-end-hidden-portals-first-and-keep-three.md) (Portals) and [ADR 0061](adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md)
-(texts and calls) and [ADR 0062](adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md) (cookies, files and databases), all proposed.
+(texts and calls) and [ADR 0062](adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md) (cookies, files and databases).
 Code, criteria and results: [the probe](../experiments/native-capacity-probe/README.md).
 
 A host app can keep several Portals open, and a mini app can send it as much as it likes. SPEC and ADR 0002 left the numbers for both open until they could be
@@ -131,10 +131,12 @@ The names were chosen for iOS 26. Those for iOS 27 did less on 26.4.1, as they s
 
 ## What is proposed
 
+Approved on 2027-01-01 as it stands here.
+
 1. **At most three open Portals by default.** Hidden ones end first, visible ones never. A memory warning ends the hidden ones. Nothing is prepared ahead or
    used again (ADR 0060). SPEC does not change.
-2. **Limits for texts, names, waiting calls and running calls** (ADR 0061). These are rules for every mini app, so SPEC would get the text below.
-3. **Limits for cookies, for files on their way to a page, and for open databases** (ADR 0062). Only the one for cookies needs a sentence in SPEC.
+2. **Limits for texts, names, waiting calls and running calls** (ADR 0061). These are rules for every mini app, so they are in SPEC.
+3. **Limits for cookies, for files on their way to a page, and for open databases** (ADR 0062). Only the one for cookies needed text in SPEC.
 4. **The limits of ADR 0046 and 0053 stay** and stop being provisional.
 
 These also answer what earlier tasks had left to T53:
@@ -155,54 +157,8 @@ These also answer what earlier tasks had left to T53:
 | T50 | open files | ADR 0062 |
 | T50 | flushes on the main thread | T60, on a device |
 
-### Text for SPEC
-
-At the end of §4.8, under the heading "Limits":
-
-> Lengths here are UTF-16 code units of a whole guest or host text. A text MUST NOT be longer than 4,194,304. No object in a guest text may have more than
-> 4,096 members. A document MUST NOT have more than 1,000 unanswered requests, and the texts of these MUST NOT be longer than 8,388,608 together. A request is
-> unanswered until its response arrives, even if the client has given it up (§4.5). Requests of the `portal` namespace count separately, with at most 100
-> unanswered and 1,048,576 code units. A request whose sending failed (§4.7) does not count. This is a limit for a document and no rate limit under §5.1.
->
-> The guest side MUST check a request against these limits before it sends it. It MUST reject the call with `-32602` and the message "the request is too
-> large" if the request is beyond one of the first two, and otherwise with `-32006` and "too many requests are waiting" if it is beyond one of the others.
-> Such a call sends nothing, leaves no timer and is no send failure (§4.7). A closed client still rejects with `-32008` first (§4.6).
->
-> The host MUST NOT rely on the client for this. It MUST drop a guest text that is too long before it copies, queues or decodes it, and one with a larger
-> object before it builds a value from it. For each Portal, over all of its documents, it MUST NOT hold more than 1,100 texts, nor more than 9,437,184 code
-> units, of these kinds: guest texts that it has not decoded, calls that wait, each with the length of its guest text, and responses that no provider was
-> called for and that have not left the host. It MUST drop guest texts beyond that. It sends no reply to a dropped text, even if the text is malformed as
-> well. This is an exception to the rule above on whole-value gates. When a document ends, the host MUST at once drop all of these, and stop counting them.
->
-> For each Portal the host MUST NOT run more than six provider calls at a time, and six of `http.request` besides them. The texts of each of the two groups
-> MUST NOT be longer than 8,388,608 together. A call runs from the start of its provider until the provider has ended and the response was dropped or has left
-> the host, which means that it was handed to the web view. A call that has passed all checks and finds no place waits. Calls MUST start in the order of their
-> arrival, except that an `http.request` that waits for a place MUST NOT hold up other calls. `http.resetSession` MUST first end every `http.request` of the
-> app that waits, with `-32007` and `{ "reason": "sessionReset" }`. Running calls keep their places across a repeat handshake and a new document.
->
-> If a response would be longer than the limit, the host MUST send a fixed error in its place: `-32007` with `{ "reason": "network" }` for `http.request` and
-> `-32603` for any other. The call may have taken effect. An error MUST NOT repeat a name from the request that is longer than 100 code units.
-
-In §4.2, the sentence "This adds no size/depth limit or protection against arbitrary Proxy trap effects" becomes:
-
-> This adds no depth limit, no size limit besides those of §4.8, and no protection against arbitrary Proxy trap effects.
-
-In §6.5, before the paragraph on fixed errors:
-
-> The host MAY limit the URL and the header fields of a request, the size of a response and the time that a request takes. It MUST reject a request beyond the
-> first two with `-32602` before provider work, and fail one beyond the others as `network`.
-
-In §6.5, after the sentence that ends with "under the C04 profile":
-
-> A jar MUST NOT hold more than 180 cookies for one domain, nor more than 1,000 in all. The host makes room by the C04 profile. `cookies.set` MUST NOT remove
-> a protected cookie for this. If nothing else can go, it MUST fail with `-32007` and `{ "reason": "storageFull" }`.
-
-In §11, "Rate limiting" becomes:
-
-> - **Rate limiting.** §4.8 limits how many calls wait and run. No limit for calls per second is defined. A later one uses `-32006`, and §5.1 already binds
->   it.
-
-and "Eviction policy" loses its last sentence, because ADR 0060 has the defaults.
+SPEC has the text since 2027-01-01: [§4.8.1](../SPEC.md#481-limits) is new, and §4.2, §6.5 and §11 changed a little. The
+[cookie profile](native-cookie-c04-profile.md#d10--how-many-cookies-a-jar-holds) says which cookies go first.
 
 ## Not established
 
