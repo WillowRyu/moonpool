@@ -295,6 +295,7 @@ class BridgeActivity : Activity() {
                 section("counter") { kept.counter() }
                 section("kept") { kept.kept() }
                 section("taken") { kept.taken() }
+                section("closed") { kept.closed() }
                 section("pagesEnded") { kept.pagesEnded() }
                 section("change") { kept.change() }
                 // Last: WebView never finishes what this begins.

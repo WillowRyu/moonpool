@@ -156,6 +156,11 @@ class PortalHostRuntime internal constructor(
     private var providers = HostProviders()
     private var service: HostService? = null
 
+    /** What its documents store and where, once it is configured. */
+    @Volatile
+    internal var values: Pair<StorageProvider, StoragePartition>? = null
+        private set
+
     /**
      * Held while a check of the phase or document and the listener or provider
      * call it guards run together, and while retirement or the end of a document
@@ -310,6 +315,7 @@ class PortalHostRuntime internal constructor(
             this.partition = partition
             this.providers = providers
             this.service = service
+            values = providers.storage?.to(partition)
             // Besides IllegalStateException, a failed binder call surfaces as
             // another RuntimeException after the engine closes the sandbox.
             port = try {

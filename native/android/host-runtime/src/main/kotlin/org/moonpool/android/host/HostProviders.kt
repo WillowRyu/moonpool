@@ -59,6 +59,12 @@ interface StorageProvider {
     fun delete(partition: StoragePartition, key: String): CompletionStage<*>
 
     /**
+     * No Portal of the app is there for this account any more. So whatever is open for the partition, such as a file, can be
+     * closed after the calls that have come before. Others can come later, and then this comes again.
+     */
+    fun release(partition: StoragePartition) = Unit
+
+    /**
      * Completes once everything that the mini app has stored is gone, for every account, and that has been flushed.
      * It must be possible to repeat it, because a process can end in the middle.
      */

@@ -31,6 +31,8 @@ Earlier tasks left some things to T53 that a mini app makes its host keep, besid
 - The window for files is a design from the documentation and source of WebKit, and was not tried. T55 begins with a test that a page which does not read
   holds no more than that. If the answer to a script does not show it, the design has to change.
 - On Android the web view reads files from a stream, piece by piece. T54 checks that nothing piles up there.
+- To open a closed database SQLite makes another file beside it. On a device without any room a mini app that is opened again cannot even read its
+  values until there is some. Nothing is lost, and every call says `storageFull`. Until now that was so once after each start of the host app.
 
 ## Not chosen
 

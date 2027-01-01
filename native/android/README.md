@@ -778,7 +778,9 @@ its native session. The host says for whom it opens the app, and there is no def
 - **Values.** `{}` for `storage.set` and `storage.delete` means that the change is on the device. `DeviceStorage` keeps one
   SQLite file for each app and account. An entry may have 1 MiB and a file 10 MiB. A change without room gets `-32007` with
   `storageFull` and changes nothing. A damaged file is neither deleted nor replaced: every call fails, and the host hears of it
-  each time. Only `erase` ends that.
+  each time. Only `erase` ends that. The file is open from the first call until the app's last Portal for the account has ended
+  ([ADR 0062](../../docs/adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md)). To open it again SQLite makes another file beside it, so on a
+  device without any room reading gets `storageFull` too, until there is some. A `StorageProvider` of your own is told of that end by `release`.
 - **Another account.** `prepare` for another name than the last one deletes the browser store and the native session first, and only then
   the app opens. The values stay, one file for each account. While a Portal of the app is open or prepared for the last name, the answer is
   `OTHER_ACCOUNT_OPEN`: close it first. Give a name that never changes and never belongs to somebody else, such as a user id.
@@ -808,7 +810,7 @@ service receives.
 | D01 | The build record, the packaged files and the device, as in G01. All eight processes ran. The data of the pages was on the disk when the first, the sixth and the seventh were killed. |
 | D02 | `0`, `-0`, `false`, `""`, empty and nested values with `null`, every UTF-16 code unit and 768 KiB of wide characters come back unchanged after the kill. Seven names that a careless store takes for the same one, such as `""`, two forms of `é` and halves of surrogate pairs, keep their own values. Another app sees none of them. |
 | D03 | Of a hundred changes that a page sends without waiting, the last one stands. Another Portal of the app sees it after the answer, and so does a later process. A deleted entry stays deleted. |
-| D04 | On a full device a change gets `storageFull`, in a file that is there and in a new one, and changes nothing. Entries of exactly 1 MiB fit until the file is full. The next one gets `storageFull`, and every earlier one is still there. A small entry and a replacement still fit, and a deletion makes room for another large one. |
+| D04 | On a full device every call gets `storageFull`, also one that reads, whether the file was closed, was in use when its process was killed or is new. Nothing changes, and with room again all is there. Entries of exactly 1 MiB fit until the file is full. The next one gets `storageFull`, and every earlier one is still there. A small entry and a replacement still fit, and a deletion makes room for another large one. |
 | D05 | After the kill each app finds its data. Cookies with an expiry are sent again. Those without one, and one whose ten seconds are over, are not. |
 | D06 | A process is killed four times while a page stores without pause. Every change that was answered is there, whole. |
 | D07 | A page stores without pause until its Portal closes. The next account finds nothing, neither at once nor a second later. When the library empties the store, the page's process is gone and half a second has passed, also if the page never returns from its script, and if the host app has destroyed the view itself and another view keeps the process. Nobody finds data of another account, also not with a host without accounts and an account named `none`. Whoever comes back finds the own value, and an empty browser store and session. |
@@ -820,6 +822,7 @@ service receives.
 | D13 | WebView does not finish an erasing, and the process ends. The next one finishes it without being asked, before the app opens. |
 | D14 | The files with the values and the cookies of one app are damaged. Its storage calls fail and the host hears of each. Requests get `sessionReset` until the app asks for a new session. The file is left as it was, and another app goes on. After an erasing the app starts empty. |
 | D15 | A lost store, a lost record, a record of another origin, a store of another rule and a cookie in the browser store are each refused as before. After an erasing the app opens, without any data. |
+| D16 | The file of an app's values is open while one of its Portals for the account is there, and closed once the last one has ended: because the host closes it, because its page loses its process, or because the next account comes. A Portal of another app keeps nothing open. The next call opens the file again. Of 500 changes that were asked for before, all are stored first. |
 
 `check_sessions.py` checks the cookie files on the development machine: every attribute and the order, answers only after the write, an interrupted write, files that
 cannot be read, written, replaced or deleted, changes that share a write, and a reset or an erasing that meets a reading. L28 covers the steps of a change of account and of an erasing.
@@ -829,7 +832,6 @@ Limits:
 - The kills end the app and not the device. What a loss of power leaves is tried on real devices (T59).
 - WebView reports the end of a deletion and not whether every part succeeded. The four kinds of storage above are checked.
 - D10 and D13 use a WebView that never reports the end, because no kill hits the right moment reliably. The data is still there then.
-- The limits of 1 MiB and 10 MiB are provisional (T53).
 - Only Android 17 has run this. Android 12 to 16 have other versions of SQLite and WebView (T59).
 
 ## T51 a hostile mini app

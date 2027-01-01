@@ -28,7 +28,8 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  * Keys and values are octets there, because SQLite changes some characters of a text when it reads it.
  * Each [StoragePartition] has a file and a queue of its own, so an app that writes without pause, or whose
- * file is damaged, does not hold up another one. A file has room for 10 MiB. No backup contains it.
+ * file is damaged, does not hold up another one. A file has room for 10 MiB. No backup contains it. It is open from
+ * the first call until the last Portal of the app that is there for the account has ended.
  *
  * @param onFailure hears of each call that failed for another reason than a lack of room, on the thread of its
  *   queue. The mini app learns only that the call failed. A damaged file is neither deleted nor replaced: all
@@ -71,6 +72,10 @@ class DeviceStorage(
         }
     }
 
+    override fun release(partition: StoragePartition) {
+        synchronized(files) { files[nameOf(partition)] }?.release()
+    }
+
     override fun eraseApp(miniAppId: String): CompletionStage<*> = "${digest(miniAppId)}-".let { app -> erase { it.startsWith(app) } }
 
     override fun eraseAccount(account: String): CompletionStage<*> = "-${digest(account)}".let { own -> erase { it.endsWith(own) } }
@@ -85,7 +90,7 @@ class DeviceStorage(
     }.thenRunAsync { if (directory.isDirectory) flush(directory) }
 
     private fun <T> call(partition: StoragePartition, work: (SQLiteDatabase) -> T): CompletionStage<T> {
-        val values = valuesOf("${digest(partition.miniAppId)}-${digest(partition.account)}")
+        val values = valuesOf(nameOf(partition))
         return values.whenItsTurnComes {
             try {
                 work(values.database())
@@ -129,6 +134,8 @@ class DeviceStorage(
         Log.e("Moonpool", "the host's listener failed", own)
     }
 
+    private fun nameOf(partition: StoragePartition) = "${digest(partition.miniAppId)}-${digest(partition.account)}"
+
     private fun valuesOf(name: String) = synchronized(files) { files.getOrPut(name) { Values(File(directory, name + ENDING)) } }
 
     /** The directory is there, and a loss of power cannot take it back. */
@@ -138,7 +145,7 @@ class DeviceStorage(
         generateSequence(directory.parentFile) { it.parentFile }.take(2).forEach(::flush)
     }
 
-    /** One file. Only [whenItsTurnComes] and [erase] are called outside of its queue. */
+    /** One file. Only [whenItsTurnComes], [release] and [erase] are called outside of its queue. */
     private inner class Values(private val file: File) {
         private val queue = ThreadPoolExecutor(1, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { Thread(it, "MoonpoolStorage") }
             .apply { allowCoreThreadTimeOut(true) }
@@ -193,11 +200,17 @@ class DeviceStorage(
             return database
         }
 
+        /** The next call opens the file again. */
+        fun release() {
+            enqueue(::close)
+        }
+
+        private fun close() = opened.also { opened = null }?.close()
+
         fun erase(): CompletableFuture<Unit> {
             erasings.incrementAndGet()
             return enqueue {
-                opened?.close()
-                opened = null
+                close()
                 damage = null
                 SQLiteDatabase.deleteDatabase(file)
                 // It answers whether there was anything to delete.

@@ -1,6 +1,7 @@
 package org.moonpool.android.host
 
 import android.content.Context
+import android.util.Log
 import androidx.javascriptengine.JavaScriptSandbox
 import java.util.concurrent.ExecutionException
 
@@ -60,9 +61,16 @@ class MoonpoolHostEngine private constructor(
 
     /** Called by each runtime as the last step of its retirement. */
     private fun forget(runtime: PortalHostRuntime) {
+        val unused: Pair<StorageProvider, StoragePartition>?
         val last = synchronized(lock) {
             runtimes -= runtime
+            unused = runtime.values.takeIf { values -> runtimes.none { it.values == values } }
             closed && runtimes.isEmpty()
+        }
+        try {
+            unused?.let { (storage, partition) -> storage.release(partition) }
+        } catch (failure: Exception) {
+            Log.e("Moonpool", "the host's storage failed to close", failure)
         }
         if (last) finishClose()
     }

@@ -1,4 +1,4 @@
-"""Verify retained T49 reports against the README criteria D01-D15.
+"""Verify retained T49 reports against the README criteria D01-D16.
 
 Usage: python3 native/android/verify_t49.py [results-directory]
 Reads durability-first.json and durability-repeat.json. What each guest may find comes from a model of the rules
@@ -140,9 +140,10 @@ def counted(reports, label):
 
 def accounts(report, earlier, model):
     label, kept = model.label, report['kept']
-    changes = [f'{file}: {change}' for file in ['used', 'new'] for change in ['set', 'delete']]
-    require(report['fullDevice'] == {'full': dict.fromkeys(changes, 'StorageFullException'), 'room again': dict.fromkeys(changes, 'done'),
-                                     'kept': '"anna"', 'told': []}, label + ' D04 on a full device a change finds no room, and changes nothing')
+    changes = dict.fromkeys([f'{file}: {change}' for file in ['closed', 'killed', 'new'] for change in ['set', 'delete']], 'done')
+    calls = changes | {'closed: get': '"anna"', 'killed: get': '"anna"', 'new: get': 'done'}
+    require(report['fullDevice'] == {'full': dict.fromkeys(calls, 'StorageFullException'), 'room again': calls, 'told': []},
+            label + ' D04 on a full device a change finds no room, and changes nothing')
     require(kept['read'] == {'value': entries()} and kept['order'] == {'value': 99} and kept['deleted'] == {'value': None},
             label + ' D02 D03 all values are there in a later process')
     require(kept['other app'] == {'value': [None] * len(entries())}, label + ' D02 another app sees none of them')
@@ -152,6 +153,12 @@ def accounts(report, earlier, model):
     require(report['taken'] == {'while prepared': TAKEN, 'while open': TAKEN, 'while the last one is open': TAKEN,
                                 'goes on': {'value': 'anna'}, 'endings': []},
             label + ' D09 an app that is open or prepared for one account is refused for another, and goes on')
+    closed = report['closed']
+    require({name: closed[name] for name in ['two', 'one', 'again']} == dict.fromkeys(['two', 'one', 'again'], True)
+            and closed['goes on'] == {'value': 'anna'}, label + ' D16 the values are open as long as a Portal of the app is there')
+    require({name: closed[name] for name in ['none', 'page lost', 'next account', 'released']}
+            == dict.fromkeys(['none', 'page lost', 'next account', 'released'], False), label + ' D16 and no longer, however the last one ends')
+    require('first' not in closed and closed['stored'] == 500 and closed['last'] == '499', label + ' D16 what was asked for before is carried out first')
     require(set(report['pagesEnded']) == {'stores', 'hangs', 'left alive'}
             and all(page['gone'] is True and page['waited'] >= 500 for page in report['pagesEnded'].values()),
             label + ' D07 a store is emptied half a second after the end of its last page, whose process is gone')

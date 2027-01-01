@@ -196,6 +196,66 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
     }
 
     /**
+     * D16: whether this process has the values of A open while Portals of A come and go beside one of B. The last one ends because
+     * the host app closes it, because its page has lost its process, and because the next account comes. Then what was asked for before.
+     */
+    fun closed(): JSONObject {
+        fun use() = opened(A, ANNA).also { it.run(get("kept")) }
+        val other = opened(B, ANNA)
+        val first = use()
+        val second = use()
+        val report = JSONObject().put("two", isOpen(A, ANNA))
+        first.close()
+        settle()
+        report.put("one", isOpen(A, ANNA)).put("goes on", second.run(get("kept")))
+        second.close()
+        report.put("none", staysOpen(A, ANNA))
+        val lost = use()
+        report.put("again", isOpen(A, ANNA))
+        harness.onUi { checkNotNull(lost.webView.webViewRenderProcess) { "no process" }.terminate() }
+        report.put("page lost", staysOpen(A, ANNA))
+        val last = use()
+        val next = Answers()
+        harness.onUi {
+            // One task, so that the next account is there before the host hears of the end.
+            last.bridged.close()
+            library.prepare(registration(A, services = listOf(site)), BEN, SCOPES) { next.outcomes += it }
+        }
+        report.put("next account", staysOpen(A, ANNA))
+        awaitAnswer(A, next).let { harness.onUi { (it as Preparation.Ready).portal.close() } }
+        other.close()
+
+        val partition = StoragePartition(BUSY, ANNA.key)
+        fun last() = storage.get(partition, "last").toCompletableFuture().get(SECONDS, TimeUnit.SECONDS)
+        report.put("first", last())
+        // The file is open, and most of these wait when it is to be closed.
+        val changes = List(500) { storage.set(partition, "last", "$it").toCompletableFuture() }
+        storage.release(partition)
+        val stored = changes.count { change -> change.handle { _, failure -> failure == null }.get(SECONDS, TimeUnit.SECONDS) }
+        report.put("stored", stored).put("released", staysOpen(BUSY, ANNA)).put("last", last())
+        storage.eraseApp(BUSY).toCompletableFuture().get(SECONDS, TimeUnit.SECONDS)
+        return report
+    }
+
+    private fun isOpen(app: String, account: HostAccount): Boolean {
+        val own = File("/proc/self/fd")
+        return own.list().orEmpty().any {
+            try {
+                "/${valuesOf(app, account).name}" in Os.readlink("$own/$it")
+            } catch (_: ErrnoException) {
+                false // It was closed meanwhile.
+            }
+        }
+    }
+
+    /** The runtime, the UI thread and the queue of the file have to get there first. */
+    private fun staysOpen(app: String, account: HostAccount): Boolean {
+        val end = SystemClock.uptimeMillis() + 5_000
+        while (isOpen(app, account)) if (SystemClock.uptimeMillis() < end) Thread.sleep(20) else return true
+        return false
+    }
+
+    /**
      * D07: whether the process of a page had ended when the library deleted what the page had stored, and how long that
      * was after the end of its Portal. One page stores without pause, and another one also never returns from its script. The host
      * app has destroyed the view of the third one itself, and keeps the process alive with a view of its own.
@@ -320,8 +380,8 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
     }
 
     /**
-     * D04: the device is full, before this process has used any file. SQLite says so in one way for a file that is there, and in
-     * another for a new one.
+     * D04: the device is full, before this process has used any file. SQLite says so in another way for a file that was closed, for
+     * one that was in use when its process was killed, and for a new one. It cannot even read a file without room beside it.
      */
     fun fullDevice(): JSONObject {
         fun outcome(stage: CompletionStage<*>) = try {
@@ -331,14 +391,14 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
         }
 
         fun steps() = JSONObject().apply {
-            for ((what, app) in listOf("used" to C, "new" to BUSY)) {
+            for ((what, app) in listOf("closed" to C, "killed" to A, "new" to BUSY)) {
                 val partition = StoragePartition(app, ANNA.key)
+                put("$what: get", outcome(storage.get(partition, "kept")))
                 put("$what: set", outcome(storage.set(partition, "more", "1"))).put("$what: delete", outcome(storage.delete(partition, "more")))
             }
         }
-        // SQLite makes this file when it opens the values. A process that was killed has left it, one that ended well has not.
-        val memory = File(directory("values"), "${NativeSessions.fileName(C)}-${NativeSessions.fileName(ANNA.key)}.db-shm")
-        check(memory.delete()) { "no values of an earlier process" }
+        // SQLite makes this file when it opens the values. The process that was killed while A used them has left it.
+        check(File("${valuesOf(A, ANNA)}-shm").delete()) { "no values that were in use" }
         val filler = File(context.filesDir, "filler")
         val opened = Os.open(filler.path, OsConstants.O_CREAT or OsConstants.O_RDWR, OsConstants.S_IRUSR or OsConstants.S_IWUSR)
         val report = JSONObject()
@@ -358,7 +418,7 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
             Os.close(opened)
             filler.delete()
         }
-        report.put("room again", steps()).put("kept", outcome(storage.get(StoragePartition(C, ANNA.key), "kept"))).put("told", JSONArray(told))
+        report.put("room again", steps()).put("told", JSONArray(told))
         storage.eraseApp(BUSY).toCompletableFuture().get(SECONDS, TimeUnit.SECONDS)
         return report
     }
@@ -433,7 +493,7 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
 
     /** D14: the file with the values of one app and the one with its cookies, before this process has used them. */
     fun damaged(): JSONObject {
-        val values = File(directory("values"), "${NativeSessions.fileName(C)}-${NativeSessions.fileName(ANNA.key)}.db")
+        val values = valuesOf(C, ANNA)
         val log = File("$values-wal")
         val cookies = File(directory("cookies"), NativeSessions.fileName(C))
         val damage = ByteArray(values.length().toInt()) { 'x'.code.toByte() }
@@ -576,6 +636,9 @@ internal class DurabilityScenarios(harness: Harness, engine: MoonpoolHostEngine,
     private fun name(refusal: Refusal?): Any = refusal?.name ?: JSONObject.NULL
 
     private fun directory(name: String) = File(context.noBackupFilesDir, "moonpool/$name")
+
+    private fun valuesOf(app: String, account: HostAccount) =
+        File(directory("values"), "${NativeSessions.fileName(app)}-${NativeSessions.fileName(account.key)}.db")
 
     /** The names of all files that the library has. */
     private fun files() = JSONObject().apply {
