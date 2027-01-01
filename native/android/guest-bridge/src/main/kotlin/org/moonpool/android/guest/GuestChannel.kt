@@ -35,6 +35,12 @@ interface GuestHost {
     /** Takes one text that the document admitted as [documentGeneration] sent. */
     fun deliver(documentGeneration: String, text: String)
 
+    /**
+     * SPEC §4.9: tells the document that it is hidden, if it has initialized and does not know. [told] runs on any thread,
+     * after the [GuestChannel.send] for that.
+     */
+    fun tellHidden(documentGeneration: String, told: () -> Unit)
+
     /** Ends this host side for good. */
     fun retire()
 }
@@ -188,6 +194,11 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
     private fun dropOutgoing() {
         val dropped = synchronized(outgoing) { outgoing.size.also { outgoing.clear() } }
         repeat(dropped) { count(Outcome.STALE) }
+    }
+
+    override fun tellHidden(told: () -> Unit) {
+        // The document gets its text in an earlier task of the UI thread.
+        generation?.let { host.tellHidden(it) { main.post(told) } } ?: told()
     }
 
     /** Attempts every step even if an earlier one fails. */

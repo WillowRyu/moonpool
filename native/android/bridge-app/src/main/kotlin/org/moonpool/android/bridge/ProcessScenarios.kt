@@ -497,6 +497,8 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
     private object FailingBridge : PortalBridge {
         override fun install(portal: Portal) = throw IllegalStateException("no bridge")
 
+        override fun tellHidden(told: () -> Unit) = told()
+
         override fun retire() = Unit
     }
 

@@ -228,6 +228,11 @@ internal class RecordingHost : GuestHost {
         texts += text
     }
 
+    override fun tellHidden(documentGeneration: String, told: () -> Unit) {
+        calls += "tell $documentGeneration"
+        told()
+    }
+
     /** Always fails, with a checked exception, so every scenario shows that the channel finishes its own end all the same. */
     override fun retire() {
         calls += "retire"
@@ -264,6 +269,8 @@ internal class Relay(private val channel: GuestChannel) : PortalBridge {
         }
         WebViewCompat.addWebMessageListener(portal.webView, "__t40Other", origin) { _, _, _, _, reply -> other = reply }
     }
+
+    override fun tellHidden(told: () -> Unit) = channel.tellHidden(told)
 
     override fun retire() = channel.retire()
 

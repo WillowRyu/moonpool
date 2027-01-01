@@ -234,6 +234,8 @@ class BridgedPortal internal constructor(
                 runtime.deliverVerifiedGuestText(documentGeneration, text)
             }
 
+            override fun tellHidden(documentGeneration: String, told: () -> Unit) = runtime.tellHidden(documentGeneration, told)
+
             override fun retire() = runtime.retire()
         },
         script,

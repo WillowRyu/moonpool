@@ -80,6 +80,12 @@ interface PortalBridge {
      */
     fun install(portal: Portal)
 
+    /**
+     * SPEC §4.9: the Portal, which is hidden, is going to end to make room. Tells its document that it is hidden, unless
+     * that knows or has not initialized, and then calls [told] on the UI thread. The Portal does not wait long for it.
+     */
+    fun tellHidden(told: () -> Unit)
+
     /** Ends the bridge for good. The Portal is already inactive and still has its WebView. */
     fun retire()
 }
@@ -298,6 +304,8 @@ class PortalWeb(
         if (profile.name != identity.profileName) return PortalOpening.Refused(Refusal.PROFILE_NOT_APPLIED)
         gate.admit({ cookies(ProfileCookies(profile)) }, webView)?.let { return refuse(gate, it) }
 
+        // ADR 0060: when memory is short, the system may end the process of a page that nobody sees before this app.
+        webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -326,6 +334,7 @@ class PortalWeb(
         if (!portal.connect()) return PortalOpening.Refused(Refusal.BRIDGE_UNSUPPORTED)
         webView.loadUrl(app.entryUrl)
         gate.live.add(portal)
+        OpenPortals.opened(portal)
         return PortalOpening.Opened(portal)
     }
 
@@ -367,8 +376,31 @@ class PortalWeb(
         return identity.origin + "/" + segments.joinToString("/") { Uri.encode(it) }
     }
 
-    private companion object {
+    companion object {
         /** SPEC §5.2: the one protocol profile a native host serves. */
-        const val PROTOCOL_VERSION = "0.2"
+        private const val PROTOCOL_VERSION = "0.2"
+        private var isWarm = false
+
+        /**
+         * Starts what WebView needs in this process, so that the first Portal opens a little sooner (ADR 0060). An empty
+         * view does that: it has no store of a mini app and no bridge, and it is destroyed once it has loaded. Nothing
+         * needs this. Call on the UI thread; only the first call of a process does anything.
+         */
+        fun warmUp(context: Context) {
+            check(Looper.myLooper() == Looper.getMainLooper()) { "PortalWeb.warmUp runs on the UI thread" }
+            if (isWarm) return
+            isWarm = true
+            val empty = WebView(context.applicationContext)
+            // Later, because a view must not be destroyed inside one of its callbacks.
+            val end = { Handler(Looper.getMainLooper()).post(empty::destroy) }
+            empty.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String?) {
+                    end()
+                }
+
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail) = end()
+            }
+            empty.loadDataWithBaseURL(null, "", "text/html", "utf-8", null)
+        }
     }
 }

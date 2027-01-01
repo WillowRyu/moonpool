@@ -90,6 +90,7 @@ class Portal internal constructor(
         if (!isActive) return
         isActive = false
         gate.live.remove(this)
+        OpenPortals.ended(this)
         endReach()
         cleanUp()
     }
@@ -106,13 +107,20 @@ class Portal internal constructor(
     /**
      * Whether anybody can see this Portal. A hidden page goes on and keeps its calls, but it knows
      * that it is hidden, and WebView slows its timers and stops its animations. WebView finds out by
-     * itself only when the whole app is hidden, or the view is detached. Call on the UI thread;
+     * itself only when the whole app is hidden, or the view is detached. A hidden Portal can end to make room
+     * ([OpenPortals]), and that not before this call has returned. Call on the UI thread;
      * after the end it does nothing.
      */
     fun setShown(shown: Boolean) {
         check(Looper.myLooper() == Looper.getMainLooper()) { "Portal.setShown runs on the UI thread" }
         if (!isActive) return
         if (shown) webView.onResume() else webView.onPause()
+        OpenPortals.shown(this, shown)
+    }
+
+    /** [told] runs on the UI thread, perhaps never. */
+    internal fun tellHidden(told: () -> Unit) {
+        if (bridge == null) told() else attempt { bridge.tellHidden(told) }
     }
 
     /**
@@ -139,6 +147,7 @@ class Portal internal constructor(
     internal fun invalidate(refusal: Refusal) {
         isActive = false
         retiredBy = refusal
+        OpenPortals.ended(this)
     }
 
     /** Ends what the guest could reach beyond its own package. The Portal is already inactive. */
