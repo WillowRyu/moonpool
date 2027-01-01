@@ -37,8 +37,8 @@ function setup() {
     );
     return outcome;
   };
-  const answer = (id: number) =>
-    receiveVerifiedText(`{"jsonrpc":"2.0","documentGeneration":"1","id":${id},"result":{}}`);
+  const answer = (id: number, result: JsonValue = {}) =>
+    receiveVerifiedText(JSON.stringify({ jsonrpc: '2.0', documentGeneration: '1', id, result }));
   return {
     client,
     sent,
@@ -117,14 +117,40 @@ it.each([
   const { call, sent } = setup();
   const quarter = together / 4;
 
-  for (const id of [1, 2, 3, 4]) {
+  for (const id of [1, 2, 3]) {
     call(method, paramsFor(quarter, id, method));
   }
-  const beyond = call(method, { key: '' });
+  const beyond = call(method, paramsFor(quarter + 1, 4, method));
+  const last = call(method, paramsFor(quarter, 5, method));
   await settle();
 
   expect(sent.map((text) => text.length)).toEqual(Array(4).fill(quarter));
   expect(beyond).toEqual({ error: TOO_MANY });
+  expect(last).toEqual({});
+});
+
+it('gives back the units of every request that was answered', async () => {
+  const { call, sent, answer } = setup();
+
+  for (const id of [1, 2, 3, 4, 5]) {
+    call('storage.set', paramsFor(4_000_000, id));
+    await settle();
+    answer(id);
+  }
+
+  expect(sent).toHaveLength(5);
+});
+
+it('takes an answer with more members than a request may have', async () => {
+  const { call, answer } = setup();
+  const value = Object.fromEntries(Array.from({ length: 4097 }, (_, index) => [`m${index}`, 0]));
+
+  const outcome = call('storage.get', { key: 'k' });
+  await settle();
+  answer(1, { value });
+  await settle();
+
+  expect(outcome).toEqual({ result: { value } });
 });
 
 it('says that a request is too large before it says that too many wait', async () => {

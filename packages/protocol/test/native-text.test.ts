@@ -97,6 +97,37 @@ it('rejects an accessor without evaluating it', () => {
   expect(reads).toBe(0);
 });
 
+it('refuses a value that holds itself', () => {
+  const cycle: unknown[] = [];
+  cycle.push([cycle]);
+
+  expect(() => encodeNativeText(cycle, { length: 1000 })).toThrow(TypeError);
+});
+
+/** Answers the first question, which comes from the check, in another way than the second one. */
+const changing = (first: unknown, second: unknown) => {
+  const answers = [second, first];
+  return () => answers.pop() as never;
+};
+
+it.each([
+  [
+    'a member that has gone',
+    {
+      getOwnPropertyDescriptor: changing(
+        { value: 1, enumerable: true, configurable: true },
+        undefined,
+      ),
+    },
+  ],
+  [
+    'a record that has become something else',
+    { getPrototypeOf: changing(Object.prototype, Array.prototype) },
+  ],
+])('ADR 0064: leaves out nothing that has changed since it was checked: %s', (_name, traps) => {
+  expect(() => encodeNativeText([0, new Proxy({ a: 1 }, traps)])).toThrow(TypeError);
+});
+
 /** How deeply the brackets of a text without strings are nested. */
 function depthOf(text: string): number {
   let depth = 0;

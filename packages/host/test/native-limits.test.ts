@@ -190,9 +190,10 @@ it('has sent every answer that needs no provider when the text has been received
   expect(answered(() => request('storage.get'))).toBe(1);
   expect(answered(() => request('storage.other'))).toBe(1);
   expect(answered(() => request('http.request', { url: 'http://a.example/' }))).toBe(1);
-  expect(answered(() => request('storage.set', { key: 'k', value: 'v'.repeat(1_048_576) }))).toBe(
-    1,
-  );
+  const tooLong = 'k'.repeat(1_048_576);
+  expect(answered(() => request('storage.get', { key: tooLong }))).toBe(1);
+  expect(answered(() => request('storage.delete', { key: tooLong }))).toBe(1);
+  expect(answered(() => request('storage.set', { key: 'k', value: tooLong }))).toBe(1);
   expect(calls).toEqual([]);
 
   request('storage.set', { key: 'k', value: 1 });
