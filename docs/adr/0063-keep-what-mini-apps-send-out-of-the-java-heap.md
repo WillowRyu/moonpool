@@ -16,6 +16,8 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 - **50,000 tiny texts kept the UI thread busy for 1.4 seconds.** WebView puts each text into the queue of that thread before the library can look at it.
 - **Responses with very many cookies filled the heap.** The header of one has room for 262,144 octets. The library made up to 90 MB of them on the way, for
   example of words that could be a date, and three apps can get 18 responses at a time.
+- **Six requests held 45 MB of cookies.** An app can have 1,000 cookies of 4,096 octets that all belong to one service, and the HTTP client has the
+  `Cookie` field of each request twice while it sends it. A service that does not read keeps them there until the request times out.
 
 ## Decision
 
@@ -28,6 +30,8 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 - **One long answer at a time is on its way to the page.** The engine gets the next one when WebView has the one before.
 - **The cookies of one response at a time are read for each app,** and the library no longer makes objects for everything that a header can have very much
   of. 34 MB is the most now. Nothing of the header is kept while the body arrives, and the text of `cookies.get` is written where it stays.
+- **One request with more than 65,536 octets of cookies at a time is under way for each app.** The others wait inside of the places that they have, and
+  requests with fewer cookies go on. Nothing of the cookies is kept after the request.
 - **The calls of a group that run at a time have 4,194,304 units together,** half of what SPEC allows.
 - **The library's script in the page sends two batches of texts ahead at most.** A batch is 64 texts or 1,048,576 units. The host says when the kernel has
   read one, and the other texts wait in the page. In the main document page code cannot get around this script, as its channel is taken off the page

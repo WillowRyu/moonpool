@@ -82,6 +82,9 @@ class NativeSession internal constructor(
     /** For the worker that reads the cookies of a response. It takes the [lock] inside of it, and nobody the other way round. */
     private val reading = Any()
 
+    /** For the worker whose request has very long cookies, until it is over. It takes the others inside of it. */
+    private val sending = Any()
+
     /** Null if there is no session: nothing may use what is left of an old one. */
     private var generation: Generation? = null
 
@@ -258,6 +261,13 @@ class NativeSession internal constructor(
     }
 
     private fun run(exchange: ServiceExchange, begun: Generation, isCurrent: () -> Boolean): List<CharSequence> {
+        // The client has the cookies of a request twice while it sends them, and that can be 8 MB. So requests with more
+        // than any usual service takes go one after another.
+        val isLong = exchange.credentials && synchronized(lock) { jar.headerLength(exchange.target) } > USUAL_COOKIES
+        return if (isLong) synchronized(sending) { send(exchange, begun, isCurrent) } else send(exchange, begun, isCurrent)
+    }
+
+    private fun send(exchange: ServiceExchange, begun: Generation, isCurrent: () -> Boolean): List<CharSequence> {
         // The jar needs the list, and nobody should wait for the file at the lock. The client reads the trusted
         // certificates. Both can take a while the first time, so the document is asked for only afterwards.
         publicSuffixes.value
@@ -305,6 +315,9 @@ class NativeSession internal constructor(
     }
 
     private companion object {
+        /** In octets. Most services refuse a header that is longer than 8 or 16 KiB. */
+        const val USUAL_COOKIES = 65_536
+
         /** Up to [count] threads, which end when there is nothing to do. */
         fun threads(count: Int, name: String) =
             ThreadPoolExecutor(count, count, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { Thread(it, name) }

@@ -965,6 +965,7 @@ numbers on every platform ([SPEC §4.8.1](../../SPEC.md#481-limits),
   texts, which is half of what SPEC allows. The others wait in their order. A call keeps its place until its provider has ended and WebView has the answer, also if its document
   ends before that. A request to a service ends with its worker, so a reset of the session frees no place by itself. An `http.request` that is too long for the place that is left lets
   shorter ones behind it go first, as SPEC asks for. So it can wait for as long as its own mini app keeps sending those.
+  Requests that have more than 65,536 octets of cookies go one after another for each app. Few services accept so many.
 
 The length and the pace of texts hold for the main document. Its page code cannot get around the packaged script, but
 [a frame can](#what-a-mini-app-can-cost-its-host).
@@ -985,8 +986,8 @@ Android gives each app a Java heap of a fixed size, and ends an app that needs m
   that is free already, as the engine collects late where there is room. Where there is not, the system can end that process, and with it
   [every Portal](#t46-lost-processes-and-hidden-portals).
 - **Files and images that a page asks for and does not read:** about 2 MB of memory outside of the heap for each. WebView has no way to limit that.
-- **Cookies** lie in the heap too: up to 12 MB for an app with 1,000 of the longest. A response can bring many more, or other things in its header. What the
-  library makes of those is free again at once, and it reads one such header of an app at a time.
+- **Cookies** lie in the heap too: up to 12 MB for an app with 1,000 of the longest, and 8 MB more while a request sends all of them. A response can bring
+  many more, or other things in its header. What the library makes of those is free again at once, and it reads one such header of an app at a time.
 - **A service** that the host has approved can send a chunked response with an endless line before a part of it. OkHttp keeps that line in the heap until the
   request is over, after two minutes at most. So approve only services that you trust with this.
 

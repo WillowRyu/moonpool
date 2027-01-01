@@ -60,11 +60,12 @@ internal class ServiceExchange(
 
     /**
      * Once the exchange has ended. OkHttp's timer holds on to a request, and so to all of this, until the time is over
-     * that it might have taken. The body can be long.
+     * that it might have taken. The body and the cookies can be long.
      */
     fun forget() {
         body = null
         content?.forget()
+        cookies = ""
     }
 
     private fun projectedHeaders(): JSONObject {

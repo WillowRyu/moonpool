@@ -85,8 +85,18 @@ class CookieJar(
     }
 
     /** The `Cookie` field of a request to [target], or an empty text without one. */
-    fun header(target: CookieTarget, now: Long) =
-        select(target, now) { true }.joinToString("; ") { "${it.identity.name}=${it.value}" }
+    fun header(target: CookieTarget, now: Long): String {
+        val field = StringBuilder(headerLength(target))
+        for ((identity, value) in select(target, now) { true }) {
+            if (field.isNotEmpty()) field.append("; ")
+            field.append(identity.name).append('=').append(value)
+        }
+        return field.toString()
+    }
+
+    /** How long that field is at most. */
+    internal fun headerLength(target: CookieTarget) =
+        cookies.values.sumOf { (identity, value) -> if (target.matches(identity)) identity.name.length + value.length + 3 else 0 }
 
     /** What the mini app may read. */
     fun readable(target: CookieTarget, now: Long) = select(target, now) { !it.httpOnly }

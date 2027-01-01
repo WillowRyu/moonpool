@@ -13,6 +13,8 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.system.measureNanoTime
@@ -113,18 +115,19 @@ private class Host(
     }
 }
 
-/** Sends a request with [body] to a port where nobody listens, and returns whoever still has the body then. */
-private fun Host.sendsInVain(body: String): WeakReference<String> {
+/** Sends a request with [body] to a port where nobody listens. Returns its exchange, and the body if somebody still has it. */
+private fun Host.sendsInVain(body: String): Pair<ServiceExchange, WeakReference<String>> {
     val port = ServerSocket(0).use { it.localPort }
     val exchange = ServiceExchange("http://127.0.0.1:$port/".toHttpUrl(), "POST", emptyMap(), body, credentials = true)
     expect(Outcome.NETWORK, session.request({ exchange }) { true }.result(), "the outcome")
-    return WeakReference(body)
+    return exchange to WeakReference(body)
 }
 
 /** Answers one request with these [fields], all of one [name], once [asked] has returned. Returns its call, which has not begun. */
-private fun Host.asks(fields: List<String>, name: String = "Set-Cookie", asked: () -> Unit = {}): ServiceCall {
+private fun Host.asks(fields: List<String>, name: String = "Set-Cookie", path: String = "/a/b", asked: () -> Unit = {}): ServiceCall {
     val server = ServerSocket(0)
-    thread {
+    // A request that is never sent leaves it waiting.
+    thread(isDaemon = true) {
         server.use { it.accept() }.use { connection ->
             val request = connection.getInputStream().bufferedReader()
             while (request.readLine().isNotEmpty()) Unit
@@ -136,7 +139,7 @@ private fun Host.asks(fields: List<String>, name: String = "Set-Cookie", asked: 
     // The library speaks to nobody without TLS.
     val client = ServiceExchange.CLIENT.newBuilder().connectionSpecs(listOf(ConnectionSpec.CLEARTEXT)).build()
     session.generation.run { field("client\$delegate").set(this, lazyOf(client)) }
-    val url = "http://localhost:${server.localPort}/a/b".toHttpUrl()
+    val url = "http://localhost:${server.localPort}$path".toHttpUrl()
     return session.request({ ServiceExchange(url, "GET", emptyMap(), null, credentials = true) }) { true }
 }
 
@@ -473,6 +476,26 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         expect(false, together, "both at the same time")
         expect(setOf("a", "b"), host.names(), "the cookies")
     },
+    "requests with very long cookies go one after another, and hold up no others" to { directory ->
+        val host = Host(directory)
+        // Twenty of the longest. Hardly any service would take as much.
+        host.receive(*Array(20) { "n$it=${"x".repeat(4_000)}; Path=/long" }, from = CookieTarget("localhost", "/long"))
+        val arrived = LinkedBlockingQueue<Int>()
+        val goOn = Semaphore(0)
+        val calls = List(3) { number -> host.asks(listOf("a$number=1"), path = "/long") { arrived += number; goOn.acquire() } }
+        val ends = calls.map { it.begin() }
+        val first = arrived.poll(20, TimeUnit.SECONDS)
+        expect(2, host.asks(listOf("b=1")).result().size, "the parts of another answer meanwhile")
+        expect(null, arrived.poll(300, TimeUnit.MILLISECONDS), "a second one")
+        goOn.release()
+        val second = arrived.poll(20, TimeUnit.SECONDS)
+        expect(true, second != null && second != first, "the next once the first has its answer")
+        host.session.reset().result()
+        expect(Outcome.SESSION_RESET, calls[3 - first - second!!].outcome.result(), "the last after a reset")
+        goOn.release(2)
+        ends.forEach { it.result() }
+        expect(null, arrived.poll(), "one that is sent after the reset")
+    },
     "the end of a document waits for no work on the cookies" to { directory ->
         val host = Host(directory)
         val begun = CountDownLatch(1)
@@ -624,15 +647,18 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
             expect(0, waiting.count { it.outcome.isDone }, "$method: those that wait")
         }
     },
-    "nothing keeps the body of a request that has ended" to { directory ->
-        // OkHttp's timer holds on to a request until the time is over that it would have had.
-        val body = Host(directory).sendsInVain("x".repeat(1_000_000))
+    "nothing keeps the body or the cookies of a request that has ended" to { directory ->
+        val host = Host(directory)
+        host.receive("a=1", from = CookieTarget("127.0.0.1", "/"))
+        // OkHttp's timer holds on to the exchange until the time is over that the request would have had.
+        val (exchange, body) = host.sendsInVain("x".repeat(1_000_000))
         for (attempt in 1..50) {
             System.gc()
             if (body.get() == null) break
             Thread.sleep(20)
         }
         expect(null, body.get()?.length, "units of the body that are left")
+        expect("", exchange.field("cookies").get(exchange), "the cookies that are left")
     },
     "a response in wrong UTF-8 fails, wherever it is wrong" to { _ ->
         val wrong = listOf("80", "c3", "c080", "eab0", "eab041", "eda080", "f09f98", "f0808080", "f4908080", "ff", "fe", "c328")
