@@ -44,8 +44,8 @@ function isIpv6(address: string): boolean {
 }
 
 /**
- * Provisional like the limits of the native client (ADR 0046). OkHttp takes ten seconds to read some URLs of a
- * million characters, and it has to read a URL before anybody can tell whether it is approved.
+ * ADR 0046. OkHttp takes ten seconds to read some URLs of a million characters, and it has to read a URL before
+ * anybody can tell whether it is approved.
  */
 const maxUrlLength = 8192;
 

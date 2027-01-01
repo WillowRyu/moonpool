@@ -90,12 +90,13 @@ function nativeStorage(call: NativeProviderCall): StorageProvider {
     async get(_miniAppId, key) {
       return decodeAnswer(await call(STORAGE_METHODS.GET, [key]));
     },
-    async set(_miniAppId, key, value) {
+    /** Not `async`, so that a refusal without a call is there at once. Native code counts on it (SPEC §4.8.1). */
+    set(_miniAppId, key, value) {
       const text = encodeNativeText(value);
       if (!isEntry(key, text)) {
         throw new StorageRefusal('entryTooLarge');
       }
-      checkChange(await call(STORAGE_METHODS.SET, [key, text]));
+      return call(STORAGE_METHODS.SET, [key, text]).then(checkChange);
     },
     async delete(_miniAppId, key) {
       checkChange(await call(STORAGE_METHODS.DELETE, [key]));
@@ -113,7 +114,7 @@ function checkChange(answer: string): void {
   }
 }
 
-/** ADR 0053, provisional: a value as JSON text in UTF-8, and two octets for each unit of its key. */
+/** ADR 0053: a value as JSON text in UTF-8, and two octets for each unit of its key. */
 const maxEntryOctets = 1024 * 1024;
 
 function isEntry(key: string, text: string): boolean {

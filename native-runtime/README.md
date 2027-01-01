@@ -50,6 +50,26 @@ and compares the calling document again (§5.2). An answer that is not one JSON
 value, or not a profile, fails the call.
 [Android use](../native/android/README.md#t42-providers)
 
+## Limits
+
+[SPEC §4.8.1](../SPEC.md#481-limits) limits texts and calls
+([ADR 0061](../docs/adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md)).
+The bundles do the part that needs to read a text:
+
+- The client refuses a request that is too large, or one too many, before it
+  calls `sendText`. It counts a request until its response arrives.
+- The host bundle drops a guest text that is too long or has an object with too
+  many members. It answers nothing and builds no value from it.
+- A response that would be too long becomes the fixed error of its method.
+
+The native host does the rest, because only it sees texts before they reach the
+bundle and answers after they have left it. It compares the length of a guest
+text before it copies or queues it, counts what it holds for each Portal, and
+runs few calls at a time. When `receiveVerifiedText` returns, the bundle has
+either asked for the one provider call of that text, or sent every answer that
+it has for it without one. So a host that gives it one text at a time knows
+which call and which answer belong to it.
+
 ## Native provider contract
 
 The private host supplies `HostCapabilities.nativeService`. The kernel checks
@@ -59,7 +79,7 @@ provider must prepare the exact HTTPS target, verify the trusted service
 registration, and apply the request policy before platform I/O.
 
 Return a public JSON `result` or a fixed outcome tag (`invalidParams`, `denied`,
-`unavailable`, `network`, `sessionReset`). As text, a result is
+`unavailable`, `network`, `sessionReset`, `storageFull`). As text, a result is
 `{"kind":"result","result":{…}}`, and every other outcome is its tag alone, such as
 `{"kind":"denied"}`. The kernel maps tags to SPEC §6.5 errors, projects the allowed
 HTTP result fields, and validates the public cookie identity. The native provider

@@ -21,12 +21,14 @@ import type {
 } from '@moonpool/protocol';
 import {
   ERROR_CODES,
+  HTTP_METHODS,
   hasOnlyParamKeys,
   isDocumentGeneration,
   isStorageDeleteParams,
   isStorageGetParams,
   isStorageSetParams,
   NATIVE_PROTOCOL_VERSION,
+  NativeTextLimitError,
   PORTAL_METHODS,
   PORTAL_NAMESPACE,
   PROFILE_METHODS,
@@ -159,6 +161,9 @@ export interface HostConnectionOptions {
   onCloseRequested?: (reason?: string) => Promise<void>;
 }
 
+/** SPEC §4.8.1 — whether an error may repeat this name. A long one would turn a large request into a large answer. */
+const isRepeatable = (name: string) => name.length <= 100;
+
 export function createHost(config: HostConfig): Host {
   return {
     connect(transport, options = {}) {
@@ -289,6 +294,15 @@ export function createHost(config: HostConfig): Host {
         } catch (error) {
           if (error instanceof StorageRefusal) {
             send({ jsonrpc: '2.0', id, error: storageRefusals[error.reason] });
+            return;
+          }
+          // SPEC §4.8.1: the service has answered, with more than one text may hold.
+          if (error instanceof NativeTextLimitError && method === HTTP_METHODS.REQUEST) {
+            send({
+              jsonrpc: '2.0',
+              id,
+              ...projectNativeServiceOutcome(method, { kind: 'network' }),
+            });
             return;
           }
           send({
@@ -477,8 +491,12 @@ export function createHost(config: HostConfig): Host {
             id,
             error: {
               code: ERROR_CODES.PERMISSION_DENIED,
-              message: `scope '${namespace}' not granted to this mini app`,
-              data: { scope: namespace },
+              ...(isRepeatable(namespace)
+                ? {
+                    message: `scope '${namespace}' not granted to this mini app`,
+                    data: { scope: namespace },
+                  }
+                : { message: 'scope not granted to this mini app' }),
             },
           });
           return;
@@ -740,7 +758,7 @@ export function createHost(config: HostConfig): Host {
           id,
           error: {
             code: ERROR_CODES.METHOD_NOT_FOUND,
-            message: `unknown method: ${method}`,
+            message: isRepeatable(method) ? `unknown method: ${method}` : 'unknown method',
           },
         });
       });

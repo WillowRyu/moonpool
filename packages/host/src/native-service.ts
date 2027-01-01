@@ -27,7 +27,9 @@ export type NativeServiceMethod = keyof typeof parameters;
 type CookieMethod = (typeof COOKIE_METHODS)[keyof typeof COOKIE_METHODS];
 export type NativeServiceOutcome =
   | { kind: 'result'; result: JsonValue }
-  | { kind: 'invalidParams' | 'denied' | 'unavailable' | 'network' | 'sessionReset' };
+  | {
+      kind: 'invalidParams' | 'denied' | 'unavailable' | 'network' | 'sessionReset' | 'storageFull';
+    };
 
 /** Trusted provider: verify the prepared target against the app registry before native I/O. */
 export interface NativeServiceProvider {
@@ -67,7 +69,7 @@ const maxCookiePathOctets = 1024;
 
 /**
  * Of all header fields of a request, each with 32 octets besides its name and value, as HTTP/2 counts them
- * (RFC 9113 §6.5.2). Provisional like the limits of the native client (ADR 0046).
+ * (RFC 9113 §6.5.2). The native client has the other limits (ADR 0046, 0061).
  */
 const maxHeaderListOctets = 64 * 1024;
 
@@ -300,6 +302,7 @@ export function projectNativeServiceOutcome(
       };
     case 'network':
     case 'sessionReset':
+    case 'storageFull':
       return {
         error: {
           code: ERROR_CODES.HOST_UNAVAILABLE,

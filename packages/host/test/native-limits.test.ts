@@ -1,0 +1,209 @@
+import type { JsonValue } from '@moonpool/protocol';
+import { afterEach, beforeEach, expect, it, type MockInstance, vi } from 'vitest';
+import { flush } from '../../../test-support/memory-transport';
+import {
+  createNativeHostEndpoint,
+  createNativeProviders,
+  type NativeProviderCall,
+} from '../src/native-entry';
+
+// SPEC §4.8.1: what the host side does with texts that are too large, in both directions.
+const LONGEST_TEXT = 4_194_304;
+const url = 'https://api.example.com/s';
+const scopes = ['profile', 'storage', 'http', 'cookies'];
+
+/** What the kernel reports on the host leaves through here. */
+let diagnostics: MockInstance<typeof queueMicrotask>;
+beforeEach(() => {
+  diagnostics = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
+});
+afterEach(() => {
+  diagnostics.mockRestore();
+});
+
+/** A mini app that has initialized on a host whose native side answers with `call`. */
+function connect(call: NativeProviderCall = async () => 'null', granted = scopes) {
+  const sent: string[] = [];
+  const endpoint = createNativeHostEndpoint(
+    {
+      hostInfo: { name: 'fixture-host', version: '1.0.0', platform: 'android' },
+      grantedScopes: granted,
+      environment: { locale: 'en', colorScheme: 'light' },
+      manifest: {
+        manifestVersion: 1,
+        id: 'com.example.notes',
+        name: 'Notes',
+        version: '1.0.0',
+        entry: 'index.html',
+        protocolVersion: '0.2',
+        permissions: scopes,
+      },
+      capabilities: createNativeProviders(['profile', 'storage', 'nativeService'], call),
+    },
+    { documentGeneration: '1', isActive: () => true, sendText: (text) => sent.push(text) },
+  );
+  let id = 0;
+  const receive = (text: string) => {
+    sent.length = 0;
+    endpoint.receiveVerifiedText(text);
+  };
+  const request = (method: string, params: Record<string, JsonValue> = {}) => {
+    id += 1;
+    receive(JSON.stringify({ jsonrpc: '2.0', id, documentGeneration: '1', method, params }));
+    return id;
+  };
+  request('portal.initialize', { protocolVersion: '0.2' });
+  return { sent, receive, request, replies: () => sent.map((text) => JSON.parse(text)) };
+}
+
+it('drops a guest text that is one unit too long, without a reply', () => {
+  const calls: string[] = [];
+  const { sent, receive, replies } = connect(async (method) => {
+    calls.push(method);
+    return 'null';
+  });
+  const request = (length: number) => {
+    const text =
+      '{"jsonrpc":"2.0","id":7,"documentGeneration":"1","method":"storage.get","params":{"key":""}}';
+    return text.replace('""', `"${'k'.repeat(length - text.length)}"`);
+  };
+
+  receive(request(LONGEST_TEXT + 1));
+  expect(sent).toEqual([]);
+  expect(calls).toEqual([]);
+  receive('['.repeat(LONGEST_TEXT + 1));
+  expect(sent).toEqual([]);
+
+  receive('['.repeat(LONGEST_TEXT));
+  expect(replies()).toMatchObject([{ id: null, error: { code: -32700 } }]);
+  receive(request(LONGEST_TEXT));
+  expect(calls).toEqual(['storage.get']);
+});
+
+it('drops a guest text with more than 4,096 members in one object, without a reply', async () => {
+  const { sent, request, receive, replies } = connect(async () => '');
+  const members = (count: number) =>
+    Object.fromEntries(Array.from({ length: count }, (_, index) => [`m${index}`, 0]));
+
+  const id = request('storage.set', { key: 'k', value: { inside: [members(4096)] } });
+  await flush();
+  expect(replies()).toMatchObject([{ id, result: {} }]);
+
+  request('storage.set', { key: 'k', value: { inside: [members(4097)] } });
+  await flush();
+  expect(sent).toEqual([]);
+
+  // It is no error of the text either, also if it is one besides.
+  receive(`${JSON.stringify(members(4097))}}`);
+  expect(sent).toEqual([]);
+});
+
+it('reads values of the native side that have more members than a guest may send', async () => {
+  const value = Object.fromEntries(Array.from({ length: 5000 }, (_, index) => [`m${index}`, 0]));
+  const { request, replies } = connect(async () => JSON.stringify(value));
+
+  const id = request('storage.get', { key: 'k' });
+  await flush();
+
+  expect(replies()).toEqual([{ jsonrpc: '2.0', id, documentGeneration: '1', result: { value } }]);
+});
+
+/** The native side answers so that the response to request 2 is this long. */
+function answering(method: string, length: number) {
+  const inner =
+    method === 'http.request' ? { status: 200, headers: {}, bodyText: '' } : { value: '' };
+  const frame = { jsonrpc: '2.0', id: 2, documentGeneration: '1', result: inner };
+  const text = 'a'.repeat(length - JSON.stringify(frame).length);
+  const answer =
+    method === 'http.request'
+      ? { kind: 'result', result: { status: 200, headers: {}, bodyText: text } }
+      : text;
+  return connect(async () => JSON.stringify(answer));
+}
+
+it.each([
+  [
+    'http.request',
+    { url },
+    { code: -32007, message: 'Host unavailable', data: { reason: 'network' } },
+    0,
+  ],
+  ['storage.get', { key: 'k' }, { code: -32603, message: 'storage.get failed inside the host' }, 1],
+])(
+  'answers %s with an error if the response would be too long',
+  async (method, params, error, reports) => {
+    const longest = answering(method, LONGEST_TEXT);
+    expect(longest.request(method, params)).toBe(2);
+    await flush();
+    expect(longest.sent.map((text) => text.length)).toEqual([LONGEST_TEXT]);
+
+    const longer = answering(method, LONGEST_TEXT + 1);
+    longer.request(method, params);
+    await flush();
+    expect(longer.replies()).toEqual([{ jsonrpc: '2.0', id: 2, documentGeneration: '1', error }]);
+    // The service did nothing wrong, and neither did the host.
+    expect(diagnostics).toHaveBeenCalledTimes(reports);
+  },
+);
+
+it('repeats no name of a request that has more than 100 units', () => {
+  const { request, replies } = connect(undefined, ['profile']);
+
+  request(`${'n'.repeat(100)}.get`);
+  expect(replies()).toMatchObject([{ error: { code: -32000, data: { scope: 'n'.repeat(100) } } }]);
+  request(`${'n'.repeat(101)}.get`);
+  expect(replies()[0].error).toEqual({
+    code: -32000,
+    message: 'scope not granted to this mini app',
+  });
+
+  request('profile.'.padEnd(100, 'x'));
+  expect(replies()[0].error.message).toContain('profile.'.padEnd(100, 'x'));
+  request('profile.'.padEnd(101, 'x'));
+  expect(replies()[0].error).toEqual({ code: -32601, message: 'unknown method' });
+});
+
+it('has sent every answer that needs no provider when the text has been received', () => {
+  const calls: string[] = [];
+  const { sent, receive, request } = connect(
+    async (method) => {
+      calls.push(method);
+      return 'null';
+    },
+    ['profile', 'storage', 'http'],
+  );
+  const answered = (action: () => void) => {
+    action();
+    return sent.length;
+  };
+
+  // Native code counts these answers by it, and a call that it was asked for is there by then as well.
+  expect(answered(() => receive('{'))).toBe(1);
+  expect(answered(() => receive('[]'))).toBe(1);
+  expect(answered(() => request('portal.initialize', { protocolVersion: '9' }))).toBe(1);
+  expect(answered(() => request('portal.ping'))).toBe(1);
+  expect(answered(() => request('portal.close'))).toBe(1);
+  expect(answered(() => request('cookies.get', { url }))).toBe(1);
+  expect(answered(() => request('storage.get'))).toBe(1);
+  expect(answered(() => request('storage.other'))).toBe(1);
+  expect(answered(() => request('http.request', { url: 'http://a.example/' }))).toBe(1);
+  expect(answered(() => request('storage.set', { key: 'k', value: 'v'.repeat(1_048_576) }))).toBe(
+    1,
+  );
+  expect(calls).toEqual([]);
+
+  request('storage.set', { key: 'k', value: 1 });
+  expect(calls).toEqual(['storage.set']);
+});
+
+it('SPEC §6.5: says that a jar has no room for a cookie', async () => {
+  const { request, replies } = connect(async () => '{"kind":"storageFull"}');
+
+  const id = request('cookies.set', { url, name: 'a', value: '1' });
+  await flush();
+
+  expect(replies()).toMatchObject([
+    { id, error: { code: -32007, data: { reason: 'storageFull' } } },
+  ]);
+  expect(diagnostics).not.toHaveBeenCalled();
+});
