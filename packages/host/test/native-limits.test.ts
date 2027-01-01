@@ -1,3 +1,5 @@
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import type { JsonValue } from '@moonpool/protocol';
 import { afterEach, beforeEach, expect, it, type MockInstance, vi } from 'vitest';
 import { flush } from '../../../test-support/memory-transport';
@@ -207,4 +209,33 @@ it('SPEC §6.5: says that a jar has no room for a cookie', async () => {
     { id, error: { code: -32007, data: { reason: 'storageFull' } } },
   ]);
   expect(diagnostics).not.toHaveBeenCalled();
+});
+
+setFlagsFromString('--expose_gc');
+const collect: () => void = runInNewContext('gc');
+
+/** Bytes that are still in use once nobody works any more. */
+async function used(): Promise<number> {
+  await new Promise((done) => setImmediate(done));
+  collect();
+  return process.memoryUsage().heapUsed;
+}
+
+it.each<[string, Record<string, JsonValue>]>([
+  ['storage.set', { key: 'k', value: Array.from({ length: 100_000 }, () => ({})) }],
+  ['storage.get', { key: 'k'.repeat(500_000) }],
+  ['storage.delete', { key: 'k'.repeat(500_000) }],
+  ['http.request', { url, method: 'POST', body: 'b'.repeat(1_000_000) }],
+])('ADR 0064: keeps nothing of a request that the native side has: %s', async (method, params) => {
+  const answers: ((text: string) => void)[] = [];
+  const { request } = connect(() => new Promise((answer) => answers.push(answer)));
+  request(method, params);
+  const before = await used();
+
+  for (let count = 0; count < 8; count += 1) {
+    request(method, params);
+  }
+
+  expect((await used()) - before).toBeLessThan(1_000_000);
+  expect(answers).toHaveLength(9);
 });

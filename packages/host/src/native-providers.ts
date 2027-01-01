@@ -90,13 +90,18 @@ function nativeProfile(call: NativeProviderCall): ProfileProvider {
   };
 }
 
-/** Stored values travel as JSON text, so the native side keeps them without reading them. */
+/**
+ * Stored values travel as JSON text, so the native side keeps them without reading them. None of this is `async`: such a
+ * function holds its arguments until the native side has answered (ADR 0064).
+ */
 function nativeStorage(call: NativeProviderCall): StorageProvider {
   return {
-    async get(_miniAppId, key) {
-      return isPossibleKey(key) ? decodeAnswer(await call(STORAGE_METHODS.GET, [key])) : null;
+    get(_miniAppId, key) {
+      return isPossibleKey(key)
+        ? call(STORAGE_METHODS.GET, [key]).then(decodeAnswer)
+        : Promise.resolve(null);
     },
-    /** Not `async`, so that a refusal without a call is there at once. Native code counts on it (SPEC §4.8.1). */
+    /** A refusal without a call is there at once. Native code counts on it (SPEC §4.8.1). */
     set(_miniAppId, key, value) {
       const text = encodeNativeText(value);
       if (!isEntry(key, text)) {
@@ -104,10 +109,10 @@ function nativeStorage(call: NativeProviderCall): StorageProvider {
       }
       return call(STORAGE_METHODS.SET, [key, text]).then(checkChange);
     },
-    async delete(_miniAppId, key) {
-      if (isPossibleKey(key)) {
-        checkChange(await call(STORAGE_METHODS.DELETE, [key]));
-      }
+    delete(_miniAppId, key) {
+      return isPossibleKey(key)
+        ? call(STORAGE_METHODS.DELETE, [key]).then(checkChange)
+        : Promise.resolve();
     },
   };
 }
@@ -145,20 +150,23 @@ function isEntry(key: string, text: string): boolean {
 
 /**
  * SPEC §6.5 — the cookie and HTTP methods. The kernel has checked their
- * parameters, and it reads and projects each outcome itself.
+ * parameters, and it reads and projects each outcome itself. Not `async` either.
  */
 function nativeService(call: NativeProviderCall): NativeServiceProvider {
   return {
-    async invoke(_appId, method, { body, ...params }) {
+    invoke(_appId, method, { body, ...params }) {
       const args = [encodeNativeText(params)];
       if (typeof body === 'string') {
         args.push(body);
       }
-      const answer = await call(method, args);
-      const outcome = typeof answer === 'string' ? decodeAnswer(answer) : decodeResponse(answer);
-      return outcome as NativeServiceOutcome;
+      return call(method, args).then(decodeOutcome);
     },
   };
+}
+
+function decodeOutcome(answer: NativeAnswer): NativeServiceOutcome {
+  const outcome = typeof answer === 'string' ? decodeAnswer(answer) : decodeResponse(answer);
+  return outcome as NativeServiceOutcome;
 }
 
 function decodeResponse({ text, bodyText }: Exclude<NativeAnswer, string>): JsonValue {

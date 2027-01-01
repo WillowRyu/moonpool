@@ -40,6 +40,8 @@ import { inspectIncomingRequest, isJsonParams } from './incoming-request';
 import {
   type CapabilityReply,
   isNativeServiceMethod,
+  type NativeServiceMethod,
+  type NativeServiceOutcome,
   type NativeServiceProvider,
   prepareNativeServiceParams,
   projectNativeServiceOutcome,
@@ -161,6 +163,24 @@ export interface HostConnectionOptions {
   onCloseRequested?: (reason?: string) => Promise<void>;
 }
 
+// The replies to what a provider has answered. They are made here and not at dispatch, where a function would hold the
+// params of its request for as long as the provider works (ADR 0064).
+const emptyReply = (): CapabilityReply => ({ result: {} });
+const storedValueReply = (value: JsonValue): CapabilityReply => ({
+  result: { value } satisfies StorageGetResult,
+});
+const serviceReply = (method: NativeServiceMethod) => (outcome: NativeServiceOutcome) =>
+  projectNativeServiceOutcome(method, outcome);
+
+function profileReply(profile: ProfileGetResult): CapabilityReply {
+  // Allowlist public fields; never forward the provider's full user record.
+  const result: ProfileGetResult = { displayName: profile.displayName };
+  if (profile.avatarUrl !== undefined) {
+    result.avatarUrl = profile.avatarUrl;
+  }
+  return { result };
+}
+
 /** SPEC §4.8.1 — whether an error may repeat this name. A long one would turn a large request into a large answer. */
 const isRepeatable = (name: string) => name.length <= 100;
 
@@ -275,50 +295,72 @@ export function createHost(config: HostConfig): Host {
        * SPEC §4.4 / §6.3: one awaited provider call, one projected reply, and
        * one host-only report on failure. Call through a closure so methods
        * retain their provider instance; grants/params stay in dispatch below.
+       * This function is not `async`, because it would hold the closure and
+       * with it the params until the provider has answered (ADR 0064).
        */
-      async function invokeCapability<T>(
+      function invokeCapability<T>(
         id: number,
         method: string,
         operation: () => Promise<T>,
         project: (value: T) => CapabilityReply,
-      ): Promise<void> {
+      ): void {
         if (!isActive()) {
           return;
         }
+        let answer: Promise<T>;
         try {
-          const value = await operation();
+          answer = operation();
+        } catch (error) {
+          replyToFailure(id, method, error);
+          return;
+        }
+        void replyToAnswer(id, method, answer, project);
+      }
+
+      async function replyToAnswer<T>(
+        id: number,
+        method: string,
+        answer: Promise<T>,
+        project: (value: T) => CapabilityReply,
+      ): Promise<void> {
+        try {
+          const value = await answer;
           if (!isActive()) {
             return;
           }
           send({ jsonrpc: '2.0', id, ...project(value) });
         } catch (error) {
-          if (error instanceof StorageRefusal) {
-            send({ jsonrpc: '2.0', id, error: storageRefusals[error.reason] });
-            return;
-          }
-          // SPEC §4.8.1: the service has answered, with more than one text may hold.
-          if (error instanceof NativeTextLimitError && method === HTTP_METHODS.REQUEST) {
-            send({
-              jsonrpc: '2.0',
-              id,
-              ...projectNativeServiceOutcome(method, { kind: 'network' }),
-            });
-            return;
-          }
+          replyToFailure(id, method, error);
+        }
+      }
+
+      function replyToFailure(id: number, method: string, error: unknown): void {
+        if (error instanceof StorageRefusal) {
+          send({ jsonrpc: '2.0', id, error: storageRefusals[error.reason] });
+          return;
+        }
+        // SPEC §4.8.1: the service has answered, with more than one text may hold.
+        if (error instanceof NativeTextLimitError && method === HTTP_METHODS.REQUEST) {
           send({
             jsonrpc: '2.0',
             id,
-            error: {
-              code: ERROR_CODES.INTERNAL_ERROR,
-              message: `${method} failed inside the host`,
-            },
+            ...projectNativeServiceOutcome(method, { kind: 'network' }),
           });
-          // The caller receives only a fixed error. Preserve the original
-          // failure on the host, after submitting the error response.
-          queueMicrotask(() => {
-            throw error;
-          });
+          return;
         }
+        send({
+          jsonrpc: '2.0',
+          id,
+          error: {
+            code: ERROR_CODES.INTERNAL_ERROR,
+            message: `${method} failed inside the host`,
+          },
+        });
+        // The caller receives only a fixed error. Preserve the original
+        // failure on the host, after submitting the error response.
+        queueMicrotask(() => {
+          throw error;
+        });
       }
 
       transport.onMessage((message: unknown) => {
@@ -580,11 +622,11 @@ export function createHost(config: HostConfig): Host {
             return;
           }
           const appId = config.manifest.id;
-          void invokeCapability(
+          invokeCapability(
             id,
             method,
             () => provider.invoke(appId, method, input),
-            (outcome) => projectNativeServiceOutcome(method, outcome),
+            serviceReply(method),
           );
           return;
         }
@@ -607,19 +649,7 @@ export function createHost(config: HostConfig): Host {
             });
             return;
           }
-          void invokeCapability(
-            id,
-            method,
-            () => provider.get(),
-            (profile) => {
-              // Allowlist public fields; never forward the provider's full user record.
-              const result: ProfileGetResult = { displayName: profile.displayName };
-              if (profile.avatarUrl !== undefined) {
-                result.avatarUrl = profile.avatarUrl;
-              }
-              return { result };
-            },
-          );
+          invokeCapability(id, method, () => provider.get(), profileReply);
           return;
         }
 
@@ -657,12 +687,12 @@ export function createHost(config: HostConfig): Host {
             return;
           }
 
-          void invokeCapability(
+          invokeCapability(
             id,
             method,
             // ADR 0003: identity stays host-selected and separate from the key.
             () => provider.get(config.manifest.id, params.key),
-            (value) => ({ result: { value } satisfies StorageGetResult }),
+            storedValueReply,
           );
           return;
         }
@@ -701,11 +731,11 @@ export function createHost(config: HostConfig): Host {
             return;
           }
 
-          void invokeCapability(
+          invokeCapability(
             id,
             method,
             () => provider.set(config.manifest.id, params.key, params.value),
-            () => ({ result: {} }),
+            emptyReply,
           );
           return;
         }
@@ -744,11 +774,11 @@ export function createHost(config: HostConfig): Host {
             return;
           }
 
-          void invokeCapability(
+          invokeCapability(
             id,
             method,
             () => provider.delete(config.manifest.id, params.key),
-            () => ({ result: {} }),
+            emptyReply,
           );
           return;
         }
