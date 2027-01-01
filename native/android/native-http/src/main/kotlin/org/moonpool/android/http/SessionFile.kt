@@ -99,7 +99,7 @@ internal class SessionFile(private val directory: File, private val name: String
     private companion object {
         const val VERSION = 1
 
-        /** ADR 0054: provisional, until T53 sets the limits. */
+        /** ADR 0054. Every change writes the whole file. */
         const val MAX_OCTETS = 1 shl 20
 
         /** Without this a loss of power could undo what has happened to the names in [directory]. */

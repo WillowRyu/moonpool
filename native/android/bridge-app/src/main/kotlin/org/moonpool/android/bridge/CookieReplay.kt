@@ -4,6 +4,7 @@ import java.net.URI
 import java.time.Instant
 import org.json.JSONArray
 import org.json.JSONObject
+import org.moonpool.android.http.CookieChange
 import org.moonpool.android.http.CookieIdentity
 import org.moonpool.android.http.CookieJar
 import org.moonpool.android.http.CookieTarget
@@ -18,7 +19,9 @@ internal object CookieReplay {
     fun run(publicSuffixes: Lazy<PublicSuffixList>, cases: JSONArray): JSONArray {
         val results = List(cases.length()) { index ->
             val case = cases.getJSONObject(index)
-            val jar = CookieJar(publicSuffixes)
+            // Only generated cases have limits of their own, which are small, so that they reach them often.
+            val limits = case.optJSONArray("limits")
+            val jar = if (limits == null) CookieJar(publicSuffixes) else CookieJar(publicSuffixes, limits.getInt(0), limits.getInt(1))
             val steps = case.getJSONArray("steps")
             val observations = List(steps.length()) { observe(jar, steps.getJSONObject(it)) }
             JSONObject().put("id", case.getString("id")).put("observations", JSONArray(observations))
@@ -42,7 +45,7 @@ internal object CookieReplay {
             })
             "set" -> step.getJSONObject("fields").run {
                 val maxAge = if (has("maxAge")) getLong("maxAge") else null
-                jar.set(target, getString("name"), getString("value"), optString("path", "/"), maxAge, now)
+                jar.set(target, getString("name"), getString("value"), optString("path", "/"), maxAge, now) == CookieChange.DONE
             }
             "delete" -> step.getJSONObject("fields").run {
                 val identity = CookieIdentity(
@@ -63,6 +66,7 @@ internal object CookieReplay {
                         SameSite.NONE -> "None"
                     })
             })
+            "count" -> jar.entries().size
             else -> error("unknown step $op")
         }
     }

@@ -174,6 +174,7 @@ class Fixture:
         body = content(serve, step)
         fields = [[name, value.format(**self.places)] for name, value in serve.get('headers', [])]
         fields += [['Set-Cookie', cookie] for cookie in serve.get('cookies', [])]
+        fields += [['Set-Cookie', f'n{number}=1; Path=/full; Secure; HttpOnly'] for number in range(serve.get('protected', 0))]
         if serve.get('gzip'):
             fields.append(['Content-Encoding', 'gzip'])
         framing = serve.get('framing', 'length')

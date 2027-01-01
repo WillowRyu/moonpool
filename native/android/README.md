@@ -585,7 +585,9 @@ counts 32 octets besides its name and value (RFC 9113 §6.5.2).
 **Cookies.** The jar follows the [cookie profile](../../docs/native-cookie-c04-profile.md)
 and uses the Public Suffix List of [native/shared](../shared/README.md). Cookies with an
 expiry are in a file too (T49). A cookie is shared only below the public suffix of the host that sent it, as in
-Chromium and Firefox.
+Chromium and Firefox. An app has at most 180 cookies for one domain and 1,000 in all. For a new one, the one goes that was
+not used for longest. A page cannot push out an `HttpOnly` cookie in this way: if there is no other, `cookies.set` gets
+`-32007` with the reason `storageFull` ([ADR 0062](../../docs/adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md)).
 
 **Turns.** Six requests of an app are under way at a time, in all its Portals together,
 and the others wait in their order. If the document of a waiting request ends, the
@@ -613,7 +615,7 @@ and what each of them must give.
 | C01 | Two Portals of an app share its session, and another app has its own. A grant belongs to one Portal and is checked before the method and the parameters. A page cannot name an app, a cookie jar or a context. A scheme, host or port that is not registered gives `-32000`, and a host without the service `-32001`. No refused call reaches a service or a cookie. |
 | C02 | The cookie of a login goes with the next requests of both Portals, and no page sees it. With `omit` no cookie goes out or comes in. The page's own `Authorization` is sent in both modes. `Cookie` and the other reserved names are refused. |
 | C03 | A page can neither read, replace, delete nor expire an `HttpOnly` cookie, and its value appears in no result. A response shows its seven fields and no other. |
-| C04 | The library's jar gives the expected results of every case of the profile. In pages: paths as they are sent, IPv6 hosts, and expiry by the clock of the device. |
+| C04 | The library's jar gives the expected results of every case of the profile. In pages: paths as they are sent, IPv6 hosts, and expiry by the clock of the device. If only protected cookies could make room, a page hears `storageFull`, and the service can still store a cookie. |
 | C05 | All kinds of `SameSite` are sent. Ports share cookies, but each needs its own registration. Of 33 registrations exactly the canonical ones are accepted. `cookies.delete` deletes the one cookie it names. |
 | C06 | Redirects and every status from 200 to 599 are answers to one request, and their cookies count. All seven methods work, with a body or without one. Text is strict UTF-8 of up to 2 MiB, before and after gzip, and a longer body ends the request at once. The longest URL and header fields arrive whole, and longer ones are refused. After a broken connection nothing is sent again. With only a SOCKS proxy a request fails at once. |
 | C07 | What a script changed is there for the next request of any Portal. Cookies are stored in the order in which the headers come. The login of a Portal that has closed counts. Six requests are under way at a time, and the others follow in their order. |

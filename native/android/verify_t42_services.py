@@ -34,6 +34,7 @@ def error(kind, method):
         'unavailable': (-32001, 'Capability unavailable', None),
         'network': (-32007, 'Host unavailable', {'reason': 'network'}),
         'sessionReset': (-32007, 'Host unavailable', {'reason': 'sessionReset'}),
+        'storageFull': (-32007, 'Host unavailable', {'reason': 'storageFull'}),
     }[kind]
     return {'name': 'MoonpoolError', 'code': code, 'message': message} | ({'data': data} if data else {})
 

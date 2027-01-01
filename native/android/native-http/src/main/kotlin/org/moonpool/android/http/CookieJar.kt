@@ -35,20 +35,40 @@ data class Cookie(
     val expiresAt: Long? = null,
 )
 
+/** How [CookieJar.set] ends: the cookie would replace a protected one, or only protected ones could make room for it. */
+enum class CookieChange { DONE, PROTECTED, FULL }
+
 /**
- * The cookies of one mini app under the profile c04-2 (docs/native-cookie-c04-profile.md, whose rule
+ * The cookies of one mini app under the profile c04-3 (docs/native-cookie-c04-profile.md, whose rule
  * names appear below). It decides which service gets a session cookie and what a mini app can read or plant
  * (SPEC §9.4). It has no clock, no I/O and no lock: its owner makes one call after the other.
+ *
+ * @param mostForDomain with [mostInAll] the limits of rule D10. Only tests pass others.
  */
-class CookieJar(private val publicSuffixes: Lazy<PublicSuffixList>) {
+class CookieJar(
+    private val publicSuffixes: Lazy<PublicSuffixList>,
+    private val mostForDomain: Int = 180,
+    private val mostInAll: Int = 1_000,
+) {
     /** In order of creation. Replacing a cookie keeps its place (rule D8). */
     private val cookies = LinkedHashMap<CookieIdentity, Cookie>()
+
+    /** Some of them in the order of their last use. There are never more than [most], and the first one goes first (rule D10). */
+    private class Group(val most: Int) {
+        val byUse = LinkedHashSet<CookieIdentity>()
+    }
+
+    private val all = Group(mostInAll)
+    private val domains = HashMap<String, Group>()
+
+    /** Those that a cookie counts in. The domain makes room first. */
+    private fun groups(identity: CookieIdentity) = listOf(domains.getOrPut(identity.domain) { Group(mostForDomain) }, all)
 
     /** All of them in order of creation, also those that have expired and that no call has removed yet. */
     fun entries() = cookies.values.toList()
 
-    /** Fills an empty jar with what [entries] once gave. */
-    internal fun restore(entries: List<Cookie>) = entries.forEach { cookies[it.identity] = it }
+    /** Fills an empty jar with what [entries] once gave. Every cookie to come is used later than these. */
+    internal fun restore(entries: List<Cookie>) = entries.forEach { put(it) }
 
     /** Takes the `Set-Cookie` fields of one response in their order. A line that breaks a rule is left out. */
     fun receive(fields: List<String>, target: CookieTarget, now: Long) {
@@ -61,47 +81,72 @@ class CookieJar(private val publicSuffixes: Lazy<PublicSuffixList>) {
 
     /** The `Cookie` field of a request to [target], or an empty text without one. */
     fun header(target: CookieTarget, now: Long) =
-        matching(target, now).joinToString("; ") { "${it.identity.name}=${it.value}" }
+        select(target, now) { true }.joinToString("; ") { "${it.identity.name}=${it.value}" }
 
     /** What the mini app may read. */
-    fun readable(target: CookieTarget, now: Long) = matching(target, now).filterNot { it.httpOnly }
+    fun readable(target: CookieTarget, now: Long) = select(target, now) { !it.httpOnly }
 
-    /**
-     * Stores a cookie of the mini app, whose fields the kernel has checked (SPEC §6.5). False if that would
-     * replace a protected one.
-     */
-    fun set(target: CookieTarget, name: String, value: String, path: String, maxAge: Long?, now: Long): Boolean {
+    /** Stores a cookie of the mini app, whose fields the kernel has checked (SPEC §6.5), if no protected one is in its way. */
+    fun set(target: CookieTarget, name: String, value: String, path: String, maxAge: Long?, now: Long): CookieChange {
         removeExpired(now)
         val identity = CookieIdentity(name, target.host, path, hostOnly = true)
-        if (cookies[identity]?.httpOnly == true) return false
-        store(Cookie(identity, value, expiresAt = maxAge?.let { now + it.coerceIn(0, LONGEST_SECONDS) }), now)
-        return true
+        if (cookies[identity]?.httpOnly == true) return CookieChange.PROTECTED
+        val cookie = Cookie(identity, value, expiresAt = maxAge?.let { now + it.coerceIn(0, LONGEST_SECONDS) })
+        return if (store(cookie, now, byScript = true)) CookieChange.DONE else CookieChange.FULL
     }
 
     /** Deletes a cookie for the mini app. False if it is protected, and true if there is none. */
     fun delete(identity: CookieIdentity, now: Long): Boolean {
         removeExpired(now)
         if (cookies[identity]?.httpOnly == true) return false
-        cookies.remove(identity)
+        remove(identity)
         return true
     }
 
-    fun clear() = cookies.clear()
+    fun clear() = entries().forEach { remove(it.identity) }
 
     /** Rule D8: the longer path first, then the older cookie. The sort keeps the order of equal paths. */
-    private fun matching(target: CookieTarget, now: Long): List<Cookie> {
+    private fun select(target: CookieTarget, now: Long, wanted: (Cookie) -> Boolean): List<Cookie> {
         removeExpired(now)
-        return cookies.values.filter { target.matches(it.identity) }.sortedByDescending { it.identity.path.length }
+        val selected = cookies.values.filter { target.matches(it.identity) && wanted(it) }
+        // They are used at the same moment, so the older cookie goes first (rule D10).
+        selected.forEach { use(it.identity) }
+        return selected.sortedByDescending { it.identity.path.length }
     }
 
     /** Rule D5: an expiry that is not in the future deletes. */
-    private fun store(cookie: Cookie, now: Long) {
-        if (cookie.isExpired(now)) cookies.remove(cookie.identity) else cookies[cookie.identity] = cookie
+    private fun store(cookie: Cookie, now: Long, byScript: Boolean = false): Boolean {
+        if (!cookie.isExpired(now)) return put(cookie, byScript)
+        remove(cookie.identity)
+        return true
     }
 
-    private fun removeExpired(now: Long) {
-        cookies.values.removeIf { it.isExpired(now) }
+    /**
+     * For a new cookie another one may have to go (rule D10). A script must not remove a protected one (SPEC §9.4): if
+     * there is no other, the result is false and nothing has changed.
+     */
+    private fun put(cookie: Cookie, byScript: Boolean = false): Boolean {
+        // Once a full domain has made room, there is room in the jar too.
+        val full = groups(cookie.identity).firstOrNull { cookie.identity !in it.byUse && it.byUse.size >= it.most }
+        if (full != null) {
+            val first = full.byUse.firstOrNull { !byScript || !cookies.getValue(it).httpOnly } ?: return false
+            remove(first)
+        }
+        cookies[cookie.identity] = cookie
+        use(cookie.identity)
+        return true
     }
+
+    private fun use(identity: CookieIdentity) = groups(identity).forEach {
+        it.byUse.remove(identity)
+        it.byUse.add(identity)
+    }
+
+    private fun remove(identity: CookieIdentity) {
+        if (cookies.remove(identity) != null) groups(identity).forEach { it.byUse.remove(identity) }
+    }
+
+    private fun removeExpired(now: Long) = cookies.values.filter { it.isExpired(now) }.forEach { remove(it.identity) }
 
     private fun Cookie.isExpired(now: Long) = expiresAt != null && expiresAt <= now
 

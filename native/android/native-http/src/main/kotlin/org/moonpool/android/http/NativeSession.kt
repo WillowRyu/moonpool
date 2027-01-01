@@ -287,6 +287,7 @@ internal object Outcome {
     const val DENIED = """{"kind":"denied"}"""
     const val NETWORK = """{"kind":"network"}"""
     const val SESSION_RESET = """{"kind":"sessionReset"}"""
+    const val STORAGE_FULL = """{"kind":"storageFull"}"""
     val DONE = result(JSONObject())
 
     fun result(result: JSONObject) = """{"kind":"result","result":$result}"""

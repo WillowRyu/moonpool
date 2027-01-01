@@ -3,7 +3,7 @@ package org.moonpool.android.http
 import java.security.MessageDigest
 
 /**
- * The Public Suffix List of the cookie profile c04-2 (rule D2): the domains under which strangers register names.
+ * The Public Suffix List of the cookie profile c04-3 (rule D2): the domains under which strangers register names.
  * A cookie for one of them would reach the services of others, so this data is a part of SPEC §9.4.
  */
 class PublicSuffixList private constructor(private val rules: Set<String>, private val exceptions: Set<String>) {

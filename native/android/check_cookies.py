@@ -2,8 +2,8 @@
 
 Compiles the jar of native-http with the Kotlin compiler of Android Studio and replays
 
-- the corpus of the cookie profile c04-2 and a few deletions, with their expected results,
-- seeded generated cases, and
+- the corpus of the cookie profile c04-3 and a few deletions, with their expected results,
+- seeded generated cases, some of them for jars that hold only a few cookies, and
 - every name that the Public Suffix List has a rule for, with its parents and a child, as a host and as a Domain.
 
 The last two have no expected results: the Java reference of experiments/native-cookie-profile
@@ -61,8 +61,8 @@ def corpus():
     """The profile and the cases with expected results that a jar decides."""
     profile = check.json.loads((PROFILE / 'vectors.json').read_text(encoding='utf-8'))
     cases = check.expand_repetitions(profile['cases'])
-    if {case['id'] for case in cases if any(step['op'] == 'set' for step in case['steps'])} != KERNEL_CASES:
-        raise SystemExit('the corpus has other cookies.set cases than expected')
+    if {case['id'] for case in cases if not all(map(reaches_jar, case['steps']))} != KERNEL_CASES:
+        raise SystemExit('the kernel would refuse other cookies.set cases than expected')
     return profile, [case for case in cases if case['id'] not in KERNEL_CASES] + DELETIONS
 
 
@@ -72,13 +72,13 @@ def inputs(profile, cases):
 
 
 def reaches_jar(step):
-    """Whether the kernel would pass a generated cookies.set on."""
+    """Whether the kernel would pass a cookies.set of the corpus or of a generated case on."""
     fields = step.get('fields')
     if step['op'] != 'set':
         return True
-    return (fields['name'] in ('a', 'b', 'sid', 'A') and fields['value'] in ('1', '2', '', 'v=1', 'x' * 4095)
+    return (re.fullmatch('[a-zA-Z]+', fields['name']) and re.fullmatch('[0-9]*|v=1|x+', fields['value'])
             and len(fields['name'] + fields['value']) <= 4096
-            and fields.get('path', '/') in ('/', '/x') and type(fields.get('maxAge', 0)) is int)
+            and fields.get('path', '/') in ('/', '/x', '/u') and type(fields.get('maxAge', 0)) is int)
 
 
 def odd_line(rng):
@@ -181,7 +181,7 @@ def run_kotlin(cases):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--generated', type=int, default=20000, help='how many cases to generate, and half as many odd ones')
+    parser.add_argument('--generated', type=int, default=20000, help='how many cases to generate, as many with small limits, and half as many odd ones')
     parser.add_argument('--seed', type=int, default=42)
     args = parser.parse_args()
 
@@ -189,7 +189,7 @@ def main():
     generated = check.generated_cases(args.generated, args.seed)
     for case in generated:
         case['steps'] = [step for step in case['steps'] if reaches_jar(step)]
-    generated += odd_cases(args.generated // 2, args.seed)
+    generated += [*check.limited_cases(args.generated, args.seed), *odd_cases(args.generated // 2, args.seed)]
     suffixes = list(suffix_cases())
     compared = inputs(profile, [*generated, *suffixes])
 

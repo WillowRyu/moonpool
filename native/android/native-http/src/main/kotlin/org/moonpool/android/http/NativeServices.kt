@@ -88,8 +88,11 @@ class NativeServices(private val session: NativeSession, private val origins: Se
 
     private fun set(jar: CookieJar, target: CookieTarget, call: JSONObject, now: Long): String {
         val maxAge = if (call.has("maxAge")) call.getLong("maxAge") else null
-        val stored = jar.set(target, call.getString("name"), call.getString("value"), call.getString("path"), maxAge, now)
-        return if (stored) Outcome.DONE else Outcome.DENIED
+        return when (jar.set(target, call.getString("name"), call.getString("value"), call.getString("path"), maxAge, now)) {
+            CookieChange.DONE -> Outcome.DONE
+            CookieChange.PROTECTED -> Outcome.DENIED
+            CookieChange.FULL -> Outcome.STORAGE_FULL
+        }
     }
 
     private fun delete(jar: CookieJar, target: CookieTarget, call: JSONObject, now: Long): String {

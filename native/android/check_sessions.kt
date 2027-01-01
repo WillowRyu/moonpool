@@ -59,7 +59,12 @@ private class Host(
         if (load) session.load().result()
     }
 
-    fun receive(vararg fields: String) = session.onCookies { jar, now -> "ok".also { jar.receive(fields.asList(), SITE, now) } }.result()
+    fun receive(vararg fields: String, from: CookieTarget = SITE) =
+        session.onCookies { jar, now -> "ok".also { jar.receive(fields.asList(), from, now) } }.result()
+
+    /** As the kernel passes it on for a mini app. */
+    fun set(name: String) = NativeServices(session, ServiceOrigins.of(listOf("https://shop.example"))!!)
+        .take("cookies.set", """{"url":"$SERVICE","name":"$name","path":"/","value":"1"}""") { true }.result()
 
     /** What a request would carry, or the outcome without a session. */
     fun header() = session.onCookies { jar, now -> "[${jar.header(SITE, now)}]" }.result()
@@ -75,8 +80,12 @@ private class Host(
     }
 }
 
+/** The names of the cookies, without those that [other] has too. */
+private fun Host.names(other: Host? = null) =
+    entries().map { it.identity.name }.toSet() - other?.entries().orEmpty().map { it.identity.name }.toSet()
+
 private val Host.file get() = File(directory, NativeSessions.fileName(APP))
-private fun Host.names() = directory.list().orEmpty().sorted()
+private fun Host.files() = directory.list().orEmpty().sorted()
 private fun Host.text() = file.readText()
 
 /** Nothing can take the place of this one or delete it. */
@@ -100,7 +109,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         expect(lasting, next.entries(), "every attribute, and the order")
         // `s` has the path of the page, /a, and came after `theme`.
         expect("[theme=dark; s=; sid=secret; wide=1]", next.header(), "the header of the next process")
-        expect(listOf(next.file.name), next.names(), "files")
+        expect(listOf(next.file.name), next.files(), "files")
     },
     "an answer comes after the write" to { directory ->
         val host = Host(directory)
@@ -143,7 +152,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         val host = Host(directory)
         host.receive("sid=secret; Max-Age=600")
         expect(Outcome.DONE, host.session.reset().result(), "the reset")
-        expect(emptyList<String>(), host.names(), "files")
+        expect(emptyList<String>(), host.files(), "files")
         expect("[]", host.header(), "this process")
         host.receive("sid=next; Max-Age=600")
         expect("[sid=next]", Host(directory).header(), "the next session is kept")
@@ -172,7 +181,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         File(directory, "${host.file.name}.next").writeText(host.text().replace("whole", "half").dropLast(9))
         val next = Host(directory)
         expect("[sid=whole]", next.header(), "the old file")
-        expect(listOf(next.file.name), next.names(), "files")
+        expect(listOf(next.file.name), next.files(), "files")
     },
     "a file that cannot be read gives no session" to { directory ->
         val good = Host(directory).apply { receive("sid=secret; Max-Age=600") }.text()
@@ -189,17 +198,51 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
             expect(text, host.text(), "$what: the file")
             if (what == "cut") host.session.erase().result() else expect(Outcome.DONE, host.session.reset().result(), "$what: a reset")
             expect("[]", host.header(), "$what: the new session")
-            expect(emptyList<String>(), host.names(), "$what: files")
+            expect(emptyList<String>(), host.files(), "$what: files")
         }
+    },
+    "the cookies of an earlier process count, and go before all that were used since" to { directory ->
+        val first = Host(directory)
+        first.receive("used=1; Path=/a; Max-Age=600", "unused=1; Path=/x; Max-Age=600", "next=1; Path=/x; Max-Age=600")
+        first.receive(*Array(177) { "n$it=1; Path=/x; Max-Age=600" })
+        // The order of use is not in the file, so this changes nothing for the next process.
+        expect("[used=1]", first.header(), "a request of the first process")
+        val second = Host(directory)
+        expect(180, second.entries().size, "cookies in the second process")
+        expect("[used=1]", second.header(), "a request of the second process")
+        second.receive("new=1; Path=/x; Max-Age=600")
+        expect(setOf("unused"), first.names(second), "the one that goes")
+        val third = Host(directory)
+        expect(second.entries(), third.entries(), "cookies in the third process")
+        third.receive("newer=1; Path=/x; Max-Age=600")
+        expect(setOf("used"), second.names(third), "the one that goes without a request")
+    },
+    "a mini app hears why its cookie was not stored" to { directory ->
+        val host = Host(directory)
+        host.receive(*Array(180) { "n$it=1; Path=/; HttpOnly" })
+        expect(Outcome.STORAGE_FULL, host.set("new"), "a new one among protected ones")
+        expect(Outcome.DENIED, host.set("n7"), "one that would replace a protected one")
+        expect(180, host.entries().size, "cookies")
+        host.receive("n8=; Path=/; Max-Age=0")
+        expect(Outcome.DONE, host.set("new"), "a new one that has a place")
+        expect(Outcome.DONE, host.set("newer"), "a new one that takes the place of its own")
+        expect(setOf("newer"), host.names() - Array(180) { "n$it" }.toSet(), "its cookies")
+        expect(Outcome.DONE, host.session.reset().result(), "a reset")
+        host.receive(*Array(179) { "m$it=1; Path=/; HttpOnly" })
+        expect(Outcome.DONE, host.set("new"), "the last place after it")
+        expect(180, host.entries().size, "cookies after it")
     },
     "cookies that do not fit last as long as the process" to { directory ->
         val host = Host(directory)
         host.receive("sid=old; Path=/; Max-Age=600")
-        for (number in 0 until 300) host.receive("n$number=${"x".repeat(4000)}; Max-Age=600")
+        // More than a domain may have would go by themselves.
+        for (number in 0 until 300) {
+            host.receive("n$number=${"x".repeat(4000)}; Max-Age=600", from = CookieTarget("s${number % 2}.shop.example", "/a/b"))
+        }
         expect(301, host.entries().size, "cookies in this process")
-        expect(emptyList<String>(), host.names(), "files")
+        expect(emptyList<String>(), host.files(), "files")
         expect("[]", Host(directory).header(), "the next process")
-        for (number in 0 until 100) host.receive("n$number=; Max-Age=0")
+        for (number in 0 until 100) host.receive("n$number=; Max-Age=0", from = CookieTarget("s${number % 2}.shop.example", "/a/b"))
         expect(host.entries(), Host(directory).entries(), "once they fit again")
     },
     "without a place to write the cookies last as long as the process" to { directory ->
@@ -214,9 +257,9 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     "a file that cannot be replaced or deleted ends the session" to { directory ->
         val host = Host(directory)
         host.block()
-        val before = host.names()
+        val before = host.files()
         expect(Outcome.SESSION_RESET, host.receive("a=1; Max-Age=600"), "the call that would change it")
-        expect(before.single() + ".ended", (host.names() - before.toSet()).singleOrNull { it.endsWith(".ended") }, "the mark")
+        expect(before.single() + ".ended", (host.files() - before.toSet()).singleOrNull { it.endsWith(".ended") }, "the mark")
         expect(Outcome.SESSION_RESET, host.header(), "the next call")
         host.unblock()
         expect(Outcome.SESSION_RESET, host.session.reset().result(), "a reset, although it could succeed now")
@@ -235,7 +278,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         host.file.writeText(old)
         val next = Host(directory)
         expect("[]", next.header(), "the next process starts empty")
-        expect(emptyList<String>(), next.names(), "files")
+        expect(emptyList<String>(), next.files(), "files")
     },
     "a deletion that still fails gives no session to the next process" to { directory ->
         val host = Host(directory)
@@ -246,7 +289,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         next.unblock()
         expect(Outcome.DONE, next.session.reset().result(), "a reset there")
         expect("[]", next.header(), "and its session")
-        expect(emptyList<String>(), next.names(), "files")
+        expect(emptyList<String>(), next.files(), "files")
     },
     "a call does nothing before it begins" to { directory ->
         val host = Host(directory)
@@ -268,7 +311,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
             expect(true, call.outcome.isDone && "\"value\":\"$number\"" in host.text(), "change $number")
         }
         host.session.reset().begin().result()
-        expect(emptyList<String>(), host.names(), "files after the end of a reset")
+        expect(emptyList<String>(), host.files(), "files after the end of a reset")
     },
     "a reset answers the requests that wait, and they are never sent" to { directory ->
         val host = Host(directory)

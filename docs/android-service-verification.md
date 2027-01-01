@@ -17,7 +17,7 @@ for [T44](android-navigation-verification.md), so until then only the reference 
 ## What was built
 
 - `native-http` is the library that `portal-web` already used for images. It now
-  also has the cookie jar of the profile `c04-2`, one session for each app
+  also has the cookie jar of the cookie profile, one session for each app
   and the exchange of one request. Both clients are built from the same settings,
   which take no credentials from the host process.
 - `portal-web` takes the services of an app in its registration and refuses one that
@@ -179,7 +179,8 @@ not allow that here.
   one a session cookie of its choice. Found in the security review and tried with the real
   jar. The jar now compares the `Domain` with the suffix of the host that sent the cookie,
   as Chromium and Firefox do. The maintainer accepted this as profile `c04-2`.
-  [Rule D2](native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
+  [Rule D2](native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9).
+  Since T54 both libraries carry `c04-3`, which limits the number of cookies.
 - **The tests had three races.** A run could end within the ten seconds in which
   WebView keeps a new Profile only in memory. One step did not wait for the one before it.
   And the test service let five connections wait, while six requests start at once: macOS
@@ -213,8 +214,8 @@ person has reviewed the code yet.
 
 - Cookies that outlive the process, and how a session recovers after a failed clear
   (T48).
-- Limits on the number of cookies and of waiting requests, on the line before a chunk and
-  on memory as a whole (T53).
+- A limit on the line before a chunk. T54 added limits on the number of cookies and of
+  waiting requests, and on memory as a whole.
 - Real HTTP and SOCKS proxies, and services on the internet with public certificates.
 - Navigation containment ([T44](android-navigation-verification.md)), and a renderer or a
   sandbox that dies ([T46](android-process-loss-verification.md)).

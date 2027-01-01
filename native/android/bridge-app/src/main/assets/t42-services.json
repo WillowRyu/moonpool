@@ -698,6 +698,27 @@
       ]
     },
     {
+      "id": "C04-full",
+      "about": "A mini app hears that there is no room for its cookie, and its service can still store one.",
+      "steps": [
+        { "in": "A1", "request": "fill", "serve": { "protected": 180 } },
+        {
+          "in": "A1",
+          "call": "cookies.set",
+          "params": { "name": "own", "value": "1" },
+          "error": "storageFull"
+        },
+        {
+          "in": "A1",
+          "call": "cookies.set",
+          "params": { "name": "n1", "value": "2", "path": "/full" },
+          "error": "denied"
+        },
+        { "in": "A2", "request": "login", "serve": { "cookies": ["sid=1; Path=/; Secure"] } },
+        { "in": "A1", "request": "after", "cookie": "sid=1" }
+      ]
+    },
+    {
       "id": "C05-context",
       "about": "Every SameSite kind is sent, because the registration makes the service first-party.",
       "steps": [
