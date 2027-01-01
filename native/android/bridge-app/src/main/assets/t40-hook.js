@@ -8,7 +8,12 @@
   }
   const raw = window.__moonpoolAndroidGuest;
   const log = [];
-  raw?.addEventListener('message', ({ data }) => log.push(data));
+  raw?.addEventListener('message', ({ data }) => {
+    // The library's own word to its script in the page is no host text.
+    if (data !== 'moonpool:texts-taken') {
+      log.push(data);
+    }
+  });
   const outcomes = {};
   let persisted = null;
   addEventListener('pageshow', (event) => {
