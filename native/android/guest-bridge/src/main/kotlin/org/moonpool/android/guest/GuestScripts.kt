@@ -13,7 +13,9 @@ object GuestScripts {
         val client = readPackagedScript(context, "moonpool/client.js", BuildConfig.CLIENT_BUNDLE_SHA256)
         val adapter = readPackagedScript(context, "moonpool/guest-adapter.js", BuildConfig.GUEST_ADAPTER_SHA256)
         if (client == null || adapter == null) return null
-        // One function around both keeps the bundle's variable off the page's window.
-        return "(() => {\n$client\n$adapter\n})();"
+        // One function around both keeps the bundle's variable off the page's window. It is strict, because the page can
+        // change the built-in functions that both call. From the call stack such a function could get the caller, and
+        // the object on which that was called: the channel. A strict caller gives it neither.
+        return "(() => {\n'use strict';\n$client\n$adapter\n})();"
     }
 }

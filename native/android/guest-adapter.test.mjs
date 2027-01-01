@@ -4,10 +4,16 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const read = (relative) => readFile(new URL(relative, import.meta.url), 'utf8');
-const adapterSource = await read('./guest-bridge/src/main/assets/moonpool/guest-adapter.js');
+const library = './guest-bridge/src/main';
+const adapterSource = await read(`${library}/assets/moonpool/guest-adapter.js`);
 const clientSource = await read('../../native-runtime/dist/client/client.js');
+const [, template] = (
+  await read(`${library}/kotlin/org/moonpool/android/guest/GuestScripts.kt`)
+).match(/return ("\(.+")/u);
 /** What GuestScripts.kt gives WebView to run at the start of each document. */
-const startScript = `(() => {\n${clientSource}\n${adapterSource}\n})();`;
+const startScript = JSON.parse(template)
+  .replace('$client', () => clientSource)
+  .replace('$adapter', () => adapterSource);
 
 const CHANNEL = '__moonpoolAndroidGuest';
 const TICKET = '3f2a';
@@ -42,6 +48,7 @@ function openDocument({ subframe = false, injected = true, timings = SERVED } = 
   vm.runInContext(startScript, window);
   return {
     window,
+    channel,
     posted: channel.posted,
     post: (data) => channel.onmessage({ data }),
     /** `document.open` keeps the window, and WebView then runs the start script in it again. */
@@ -86,6 +93,55 @@ test('G03: page code finds the API and neither the channel nor the bundle', () =
   assert.equal(Object.isFrozen(window.moonpool), true);
   // Before the host answers, the document has said only that it started.
   assert.deepEqual(posted, [HELLO]);
+});
+
+test('G03: a built-in that the page has changed finds no way to the channel', async () => {
+  const { window, channel, post } = openDocument();
+  /** Changes every function of JavaScript, and keeps whatever the call stack gives each of them. */
+  const found = vm.runInContext(
+    `(() => {
+      const { apply, construct, ownKeys, getOwnPropertyDescriptor, defineProperty } = Reflect;
+      const PageError = Error;
+      const found = new Set();
+      let looking = false;
+      function look(patched) {
+        if (looking) return;
+        looking = true;
+        found.add(patched.caller).add(patched.arguments);
+        PageError.prepareStackTrace = (_, sites) => sites;
+        for (const site of new PageError().stack) found.add(site.getThis()).add(site.getFunction());
+        delete PageError.prepareStackTrace;
+        looking = false;
+      }
+      const names = ['Object', 'Function', 'Array', 'String', 'Number', 'RegExp', 'Promise', 'Map', 'Set', 'JSON'];
+      for (const owner of names.flatMap((name) => [globalThis[name], globalThis[name].prototype])) {
+        for (const key of owner === undefined ? [] : ownKeys(owner)) {
+          const { value, configurable } = getOwnPropertyDescriptor(owner, key);
+          if (typeof value !== 'function' || !configurable || key === 'constructor') continue;
+          defineProperty(owner, key, {
+            configurable: true,
+            writable: true,
+            value: function patched(...given) {
+              look(patched);
+              return new.target ? construct(value, given) : apply(value, this, given);
+            },
+          });
+        }
+      }
+      return found;
+    })()`,
+    window,
+  );
+
+  post(bootstrap('1'));
+  const client = await window.moonpool.connect();
+  const ping = client.call('portal.ping');
+  post(pong(1, '1'));
+  await ping;
+
+  const isWay = (value) => value === channel || value === channel.onmessage;
+  assert.ok(found.size > 10, `${found.size}`);
+  assert.deepEqual([...found].filter(isWay), []);
 });
 
 test('N07: a document says which response it was made from, or that it has none', () => {
