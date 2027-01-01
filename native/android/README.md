@@ -17,7 +17,7 @@ document an authenticated channel to its Portal's private runtime, and the
 T42 adds the providers: `host-runtime` starts a provider of the host app when the
 shared kernel asks for one. The `native-http` library sends the requests of a mini
 app and keeps its cookies. The `bridge-app` module also drives the T42 scenarios and those of T44 (navigation),
-T46 (lost processes), T49 (lasting data) and T51 (a hostile mini app).
+T46 (lost processes), T49 (lasting data), T51 (a hostile mini app) and T54 (open Portals).
 
 ## T36 criteria
 
@@ -698,6 +698,7 @@ to one of the same app and one of another.
 val web = PortalWeb(registry) { portal, refusal ->
     when (refusal) {
         Refusal.RENDERER_GONE -> offerToOpenAgain(portal)      // the process of the app's pages has ended
+        Refusal.EVICTED -> openAgainWhenSeen(portal)           // it was hidden, and has made room (T54)
         Refusal.HOST_RUNTIME_FAILED ->
             if (engine.isClosed) connectNewEngine() else offerToOpenAgain(portal)
         Refusal.HOST_MEMORY_EXCEEDED -> { connectNewEngine(); showUnavailable(portal) }  // this app ended them all
@@ -883,6 +884,51 @@ Limits:
 - S06 does not show what a host app with a permission for the camera, the microphone or the location would let through.
 - Whether a password manager offers the logins of the host app to a form in a Portal was not tried. The library leaves Android's autofill on.
 
+## T54 open Portals
+
+```kotlin
+OpenPortals.limit = 5            // for all mini apps of the process together; 3 if the host says nothing
+PortalWeb.warmUp(context)        // optional: the first Portal opens a little sooner
+```
+
+An open Portal costs about 25 MB with a small page, also while nobody sees it. So the library ends hidden ones as
+`EVICTED` ([ADR 0060](../../docs/adr/0060-end-hidden-portals-first-and-keep-three.md)):
+
+- **More than the number are open.** Opening one more ends the one that has been hidden longest, whichever mini app it has. A visible Portal never ends for
+  another, and opening never fails for the number.
+- **The system is short of memory** and says so with `RUNNING_LOW`, `RUNNING_CRITICAL`, `MODERATE` or `COMPLETE`. Then every hidden one ends, but if none is
+  visible, the one that was seen last stays. Android 14 to 17 send none of the four. There the system can take the process of a hidden page before
+  that of the host app, and its Portals end as `RENDERER_GONE`.
+
+A mini app hears `paused` when it is hidden, and so has time to store what it needs. If it does not know by then, it hears
+that right before the end, which waits for it, but for a second at most. The host hears of the end later, never while it opens or hides a Portal.
+
+What the host has to do:
+
+- **Say what is hidden**, with `notifyLifecycle`. Without that nothing counts as hidden, so nothing ends and the memory only grows.
+- **Choose a larger number for a screen with more than three Portals.** When the user leaves the app for a moment, the host hides them all, and then only
+  three stay.
+- **Open the app again when the user goes back to it.** It starts from its first page and finds what it has stored.
+
+What is prepared and not opened does not count.
+
+### T54 criteria
+
+| Case | Required evidence |
+| --- | --- |
+| E01 | The build record, the packaged files and the device, as in G01. |
+| E02 | Three Portals of two apps stay. One more ends the one that was hidden first, not the one that was opened first. Hiding one twice changes nothing, and one that is shown again is not hidden any more. One that the host has closed makes room. Nothing is left of the ended ones, and the others go on. |
+| E03 | Five visible Portals stay. Each that is hidden then ends, until three are open. |
+| E04 | A document hears once that it is hidden: when it is hidden, or right before the end if it initialized only after that or is hidden and ended at once. One that has not initialized hears nothing, and ends like one whose first document has not begun. The host never hears of an end inside its own call. |
+| E05 | One that is hidden and shown again before its end stays. One whose runtime is busy ends after a second. |
+| E06 | The number is at least one, and only the UI thread can set it. Five hidden ones stay with five, and three of them end at once with two. |
+| E07 | The system sends six warnings. In front, `RUNNING_LOW` and `RUNNING_CRITICAL` end every hidden Portal and `RUNNING_MODERATE` none. After the user has left the app, `UI_HIDDEN` and `BACKGROUND` end none, and `MODERATE` and `COMPLETE` all but the one that was seen last. |
+| E08 | The process of a page that is seen has the score 1 at most, next to the 0 of the host app in front. That of a hidden page has at least 900, so it goes before the host app. |
+| E09 | The empty view of `warmUp` leaves no process and no Portal, also when it is asked for three times, and the next Portal opens as usual. |
+
+Limits: `am send-trim-memory` makes the system send the warnings, because this Android sends none of the four by itself. That
+the system takes the process of a hidden page first was read from its score and not provoked.
+
 ## T54 limits
 
 A mini app needs no grant to send texts. So the library limits what it can send and leave waiting, with the same
@@ -940,6 +986,9 @@ python3 native/android/verify_t44.py
 python3 native/android/run_t46.py --run first  # the app of build_t40.py
 python3 native/android/run_t46.py --run repeat
 python3 native/android/verify_t46.py
+python3 native/android/run_t54.py --run first  # the app of build_t40.py
+python3 native/android/run_t54.py --run repeat
+python3 native/android/verify_t54.py
 python3 native/android/check_sessions.py      # the cookie files alone; no device
 python3 native/android/run_t49.py --run first  # the app of build_t40.py; clears its data each time
 python3 native/android/run_t49.py --run repeat

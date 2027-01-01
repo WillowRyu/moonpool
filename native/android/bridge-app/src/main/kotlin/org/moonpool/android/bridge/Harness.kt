@@ -53,6 +53,9 @@ internal interface Harness {
 
     /** Driver thread: the app is shown again. */
     fun comeBack()
+
+    /** Driver thread: the script that runs the scenarios does what an app cannot, and puts what it sees into the report. */
+    fun ask(what: String)
 }
 
 internal fun registration(

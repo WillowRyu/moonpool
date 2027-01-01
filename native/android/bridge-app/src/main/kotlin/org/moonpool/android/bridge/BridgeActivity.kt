@@ -23,7 +23,7 @@ import org.moonpool.android.guest.GuestScripts
 import org.moonpool.android.host.MoonpoolHostEngine
 
 /**
- * Reference scenarios of T40, T42, T44, T46, T49 and T51. A driver thread opens bridged Portals in
+ * Reference scenarios of T40, T42, T44, T46, T49, T51 and T54. A driver thread opens bridged Portals in
  * real WebViews and writes `files/<task>-report.json`; `verify_<task>.py` checks
  * the criteria. Only the services of T42 and T49 reach the network, and of that only the
  * fixture's loopback ports, given as intent extras. The page of T51 reaches ports of this device.
@@ -50,7 +50,7 @@ class BridgeActivity : Activity() {
         super.onCreate(savedInstanceState)
         val task = intent.getStringExtra("task")
         val run = intent.getStringExtra("run")
-        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46", "t51") + DURABILITY) { "unknown task" }
+        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46", "t51", "t54") + DURABILITY) { "unknown task" }
         require(run == "first" || run == "repeat") { "unknown run" }
         status = TextView(this).apply {
             textSize = 17f
@@ -106,9 +106,16 @@ class BridgeActivity : Activity() {
         }
 
         override fun comeBack() {
-            // An app in the background may not start its own activity, so run_t46.py does it.
-            File(filesDir, "come-back").createNewFile()
+            // An app in the background may not start its own activity.
+            ask("show")
             poll("the foreground") { true.takeIf { isShown } }
+        }
+
+        override fun ask(what: String) {
+            val asked = File(filesDir, "asked")
+            // The script must not find half of the line.
+            check(File(filesDir, "asking").apply { writeText(what) }.renameTo(asked)) { "cannot ask" }
+            poll("answer to $what") { true.takeIf { !asked.exists() } }
         }
     }
 
@@ -134,6 +141,7 @@ class BridgeActivity : Activity() {
                 "t46" -> processes(section, hook)
                 "t42-services" -> services(section, hook)
                 "t51" -> security(section, hook)
+                "t54" -> pool(section, hook)
                 else -> durability(section, hook, task)
             }
         } catch (failure: Throwable) {
@@ -256,6 +264,18 @@ class BridgeActivity : Activity() {
         section("connections") { security.connections() }
         section("deviceFeatures") { security.device() }
         section("failures") { security.failures() }
+    }
+
+    private fun pool(section: (String, () -> Any) -> Unit, hook: String) {
+        val pool = PoolScenarios(harness, connect(), hook)
+        section("warmUp") { pool.warmUp() }
+        section("order") { pool.order() }
+        section("visible") { pool.visible() }
+        section("told") { pool.told() }
+        section("between") { pool.between() }
+        section("number") { pool.number() }
+        section("warnings") { pool.warnings() }
+        section("standing") { pool.standing() }
     }
 
     /** One process of T49. run_t49.py starts one after the other. */

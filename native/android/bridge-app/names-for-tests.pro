@@ -10,4 +10,5 @@
 -keepclassmembers class androidx.javascriptengine.* {
     *** maybeSetIsolateDead(androidx.javascriptengine.TerminationInfo);
     *** killImmediatelyOnThread();
+    *** evaluateJavaScriptAsync(java.lang.String);
 }

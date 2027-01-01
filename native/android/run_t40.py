@@ -31,11 +31,22 @@ def inside(adb, *command, check=False):
     return adb('shell', 'su', '0', *command[:-1], f'/data/data/{PACKAGE}/{command[-1]}', check=check)
 
 
-def collect(adb, task, run, ports, meanwhile=lambda adb: None):
+def collect(adb, task, run, ports, helpers=None):
     """
     Runs the scenarios of the task and returns the finished report. The device reaches each of `ports` as its own.
-    `meanwhile` is called again and again until then.
+
+    What the app cannot do or see itself, it asks for: files/asked has the name of a helper and the rest of its line for
+    it. The app goes on when that file is gone. The report gets what the helper returns.
     """
+    def help_out():
+        asked = inside(adb, 'cat', 'files/asked')
+        if asked.returncode == 0:
+            name, _, rest = asked.stdout.strip().partition(' ')
+            answers[asked.stdout.strip()] = helpers[name](adb, rest)
+            inside(adb, 'rm', 'files/asked', check=True)
+
+    answers = {}
+    inside(adb, 'rm', '-f', 'files/asked', check=True)
     inside(adb, 'rm', '-f', f'files/{task}-report.json', check=True)
     extras = [part for name, port in ports.items() for part in ['--ei', f'{name}Port', str(port)]]
     for port in ports.values():
@@ -50,13 +61,14 @@ def collect(adb, task, run, ports, meanwhile=lambda adb: None):
         except json.JSONDecodeError:
             report = {}
         if report.get('complete') and report.get('run') == run:
-            return report
-        meanwhile(adb)
-        time.sleep(0.5)
+            return report | {'asked': answers} if helpers else report
+        if helpers:
+            help_out()
+        time.sleep(0.2 if helpers else 0.5)
     raise SystemExit(f'no {task} report')
 
 
-def main(task, name, description, fixture=None, meanwhile=lambda adb: None, collect_all=None):
+def main(task, name, description, fixture=None, helpers=None, collect_all=None):
     """
     Collects one run of the task and exports it as results/<name>-<run>.json, with what the fixture received.
     `collect_all(adb, run, ports)` may take the place of `collect`, for a task of several processes.
@@ -100,7 +112,7 @@ def main(task, name, description, fixture=None, meanwhile=lambda adb: None, coll
             raise SystemExit('could not clear the bridge app data')
     ports = fixture.ports if fixture else {}
     try:
-        report = collect_all(adb, args.run, ports) if collect_all else collect(adb, task, args.run, ports, meanwhile)
+        report = collect_all(adb, args.run, ports) if collect_all else collect(adb, task, args.run, ports, helpers)
     finally:
         adb('shell', 'am', 'force-stop', PACKAGE)
         for port in ports.values():
