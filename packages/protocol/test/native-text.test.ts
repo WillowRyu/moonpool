@@ -34,6 +34,15 @@ it.each(vectors.bytes)('$name', ({ input, kind }) => {
 });
 
 it.each([
+  ['{"a":1,"b":2,"a":3}', 'duplicate-member'],
+  ['{"a":1,"b":2,"c":3,"b":4}', 'duplicate-member'],
+  ['{"a":{"b":1},"c":2,"a":3}', 'duplicate-member'],
+  ['{"a":{"a":1},"b":[{"a":2},{"b":3}]}', 'value'],
+])('SPEC §4.8: compares each name with all others of its object: %s', (text, kind) => {
+  expect(decodeNativeText(text).kind).toBe(kind);
+});
+
+it.each([
   ['letters', 'a'],
   ['wide letters', '\uac00'],
   ['escaped controls', '\\u0001'],
@@ -170,6 +179,7 @@ it.each([
     '{a:1}',
     '{1:1}',
     '{"a" 1}',
+    '{"a" "b" 1}',
     '{"a"::1}',
     '{"a":1:2}',
   ],

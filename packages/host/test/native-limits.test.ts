@@ -240,6 +240,19 @@ it.each<[string, Record<string, JsonValue>]>([
   expect(answers).toHaveLength(9);
 });
 
+it('ADR 0064: stops writing a value as soon as no entry can hold it', () => {
+  const { request, replies } = connect();
+  const write = vi.spyOn(JSON, 'stringify');
+
+  request('storage.set', { key: 'k', value: Array(1_000).fill('a'.repeat(4_096)) });
+  const written = write.mock.calls.length;
+  write.mockRestore();
+
+  expect(replies()).toMatchObject([{ error: { code: -32602 } }]);
+  // An entry has 1 MiB at most, so 256 of these strings are too much for it.
+  expect(written).toBeLessThan(300);
+});
+
 /** The most bytes that are in use while `work` runs. It looks whenever one of these functions has been used often. */
 function highest(work: () => void): number {
   const before = process.memoryUsage().heapUsed;
@@ -247,7 +260,7 @@ function highest(work: () => void): number {
   let steps = 0;
   const look = () => {
     steps += 1;
-    if (steps % 250_000 === 0) {
+    if (steps % 50_000 === 0) {
       collect();
       most = Math.max(most, process.memoryUsage().heapUsed - before);
     }
@@ -271,11 +284,12 @@ function highest(work: () => void): number {
   return most;
 }
 
-// Each text has about 1 Mi units, and a mini app may send four times as much. The values alone take 22, 29 and 17 MB.
+// Each text has about 1 Mi units, and a mini app may send four times as much. The values alone take 22, 29, 17 and 10 MB.
 it.each([
   ['objects', `[${'{},'.repeat(349_000)}0]`, 60],
   ['arrays', '['.repeat(524_000) + ']'.repeat(524_000), 90],
   ['arrays and numbers', `${'[1,'.repeat(262_000)}0${']'.repeat(262_000)}`, 55],
+  ['objects and names', `${'{"a":'.repeat(174_000)}0${'}'.repeat(174_000)}`, 40],
 ])('ADR 0064: needs little more for a text than for its value: %s', async (_name, value, limit) => {
   const { receive, replies } = connect(async () => '');
   await used();

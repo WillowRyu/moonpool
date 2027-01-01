@@ -1,5 +1,5 @@
 import { decodeNativeText } from '@moonpool/protocol';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { flush } from '../../../test-support/memory-transport';
 import type { HostConfig } from '../src/index';
 import { createNativeHostEndpoint } from '../src/native-entry';
@@ -88,6 +88,32 @@ it('maps an approved service provider outcome to a typed bridge error', async ()
     value: { id: 2, error: { code: -32007, data: { reason: 'network' } } },
   });
 });
+
+it.each([
+  ['a part', { kind: 'result', result: { status: 200, headers: {}, bodyText: '', size: NaN } }],
+  ['a getter', Object.defineProperty({}, 'kind', { enumerable: true, get: () => 'denied' })],
+])(
+  'SPEC §9.6: an outcome with %s that is no JSON data is a provider failure',
+  async (_name, outcome) => {
+    const report = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
+    const { host, replies } = setup({
+      manifest: { ...config.manifest, permissions: ['http'] },
+      grantedScopes: ['http'],
+      capabilities: { nativeService: { invoke: async () => outcome as never } },
+    });
+    host.receiveVerifiedText(initialization);
+    host.receiveVerifiedText(
+      '{"jsonrpc":"2.0","id":2,"method":"http.request","documentGeneration":"1","params":{"url":"https://fixture.invalid/read"}}',
+    );
+    await flush();
+    report.mockRestore();
+
+    expect(decodeNativeText(replies.at(-1))).toMatchObject({
+      kind: 'value',
+      value: { id: 2, error: { code: -32603 } },
+    });
+  },
+);
 
 it('projects only the public cookie identity and fields from the trusted provider', async () => {
   const cookie = {
