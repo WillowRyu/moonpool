@@ -17,6 +17,8 @@ from verify_t40 import ROOT, require
 # The most megabytes of the Java heap that may be in use. The device gives an app 192.
 EVERYTHING = {'large 1': 40, 'large 2': 55, 'large 3': 70, 'small 3': 70, 'parts 3': 70, 'cookies 3': 70,
               'objects 1': 40, 'objects 2': 55, 'objects 3': 70}
+# The same with what is free and not collected yet. An app that makes that faster than it is collected fills the heap.
+HIGHEST = 160
 # The most megabytes of the process that all kernels share. It has no limit of its own, and the device has 4,096 in all.
 KERNELS = 1_100
 
@@ -72,7 +74,7 @@ def everything(report, label):
             require(all(page['cookies'] == 180 and page['units'] > 2_880_000 for page in hostile), at + ' their cookies are as long as they can be')
         # One request of each page is under way, and the others wait for it.
         require(seen['value']['connections'] == (0 if kind in ['cookies', 'objects'] else int(count)), at + ' no service hears more than it may')
-        require(seen['live'] < EVERYTHING[name], at + ' the heap has room')
+        require(seen['live'] < EVERYTHING[name] and seen['highest'] < HIGHEST, at + ' the heap has room')
         goes_on(seen, at)
         # The requests that still run keep what they send.
         nothing_left(seen, 'closed', f'{label} E14 {name}:', 45)
