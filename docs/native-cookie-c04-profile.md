@@ -17,8 +17,7 @@ keep the corpus and the parsers of `c04-1` in their source archives.
 
 **Profile `c04-3` was accepted on 2027-01-01,** with the limits of T53. It adds
 [D10](#d10--how-many-cookies-a-jar-holds), which says how many cookies a jar holds and which
-go first. T54 brings it into the corpus, the reference parsers and the Android library, and
-T55 into the iOS library.
+go first. The corpus, both reference parsers and the libraries for Android and iOS carry it.
 
 **This concerns SPEC §9.** Domain, public-suffix, prefix and `HttpOnly` rules decide
 which service receives a session cookie and what a script can read or plant.
@@ -442,10 +441,23 @@ service of the same test app. Cases run against fixture inputs. "Sent" is the
 | U02 | `a=1; Secure; Path=/` then `a=2; Secure; Path=/; Partitioned` | One entry `a=2` with the original creation order |
 | U03 | After U02, `a=; Secure; Path=/; Max-Age=0`, with and without `Partitioned` in independent cases | Delete the same entry in both cases |
 | U04 | `a=1; Path=/; SameSite=None; Partitioned` | Rejected by the `SameSite=None` rule requiring `Secure` |
+| L01 (`c04-3`) | 180 cookies for `api.example.com`, then one more | The oldest goes, and 180 stay |
+| L02 | 180 cookies. The oldest one is sent, then a new one comes | The second oldest goes |
+| L03 | 180 cookies, the oldest with `HttpOnly`. `cookies.get` gives the second oldest, then two new ones come | The protected one goes, because it was not given, and then the third oldest |
+| L04 | 180 cookies. The oldest is replaced, then a new one comes | The second oldest goes. The replaced one keeps its place in the header |
+| L05 | Two cookies are sent together. In independent cases the one created first comes first or last in the header. Then 179 new ones come | The one created first goes |
+| L06 | 180 cookies of `api.example.com`, half of them host-only, and one with `Domain=example.com`. Then one more with `Domain=api.example.com` | The oldest of `api.example.com` goes, which is host-only. The one of the parent domain counts for itself |
+| L07 | 1,000 cookies of six hosts. The oldest is sent, then one of a seventh host comes | The second oldest of all goes |
+| L08 | 1,000 cookies of six hosts, then one of a host that has 180 | The oldest of this host goes, and no other |
+| L09 | 180 cookies, one of which has expired when a new one comes | Only the expired one goes |
+| L10 | 180 cookies, the oldest with `HttpOnly`, then `cookies.set` | The oldest readable one goes |
+| L11 | 180 cookies with `HttpOnly`, then `cookies.set`, and then a new one from the service | `cookies.set` fails and changes nothing. For the service the oldest goes |
+| L12 | 1,000 cookies with `HttpOnly`, in an independent case one of them without, then `cookies.set` for another host | Fails and changes nothing. In the other case the readable one goes |
+| L13 | 180 cookies. One is replaced twice, and new ones come with `maxAge: 0` and `Max-Age=0` | None goes |
+| L14 | One response with 200 cookies | The last 180 stay |
 
 Native clock changes and header byte delivery need separate observations.
-The cases of D10 follow with T54. Restart lifetime belongs to C11, and diagnostics
-for rejected lines to T29.
+Restart lifetime belongs to C11, and diagnostics for rejected lines to T29.
 
 ## 5. Verification sequence
 
@@ -480,3 +492,7 @@ for rejected lines to T29.
    port and the jar of the Android library. All three now pass 113 cases and agree on
    the generated ones.
    [Result](../experiments/native-cookie-profile/README.md#c04-2-the-suffix-of-the-request-host)
+6. For `c04-3` the cases L01 to L14 came first. 14 of the 16 failed everywhere, and the
+   other two check that no cookie goes too many. Generated cases with jars of a few cookies reach D10
+   often. All jars pass 129 cases and agree on the generated ones.
+   [Result](../experiments/native-cookie-profile/README.md#c04-3-how-many-cookies-a-jar-holds)

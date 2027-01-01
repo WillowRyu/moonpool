@@ -1,4 +1,4 @@
-/// One mini app's cookie jar under profile c04-2, ported from CookieJar.java. Both SDKs must give a mini app the
+/// One mini app's cookie jar under profile c04-3, ported from CookieJar.java. Both SDKs must give a mini app the
 /// same result, so this file follows the Java reference step by step and works on UTF-8 bytes where Java works on
 /// chars. Callers supply the request host, the percent-encoded request path and the time in epoch seconds. Approval
 /// of service origins stays with the broker (contract section 2).
@@ -12,6 +12,9 @@ public final class CookieJar {
     static let maxNameValueOctets = 4096
     /// D1: attributes with a longer trimmed value are ignored.
     static let maxAttributeValueOctets = 1024
+    /// D10: limits on the cookies of one domain and of the whole jar.
+    public static let maxPerDomain = 180
+    public static let maxInAll = 1000
 
     public enum SameSite: Sendable {
         case `default`, strict, lax, none
@@ -74,12 +77,18 @@ public final class CookieJar {
         public let expiresAt: Int64?
         /// D8: assigned to each new identity and kept when that identity is replaced.
         let creation: Int64
+        /// D10: counted up with each use, so it does not depend on a clock.
+        fileprivate(set) var lastUse: Int64 = 0
 
         func expired(_ now: Int64) -> Bool {
             if let expiresAt {
                 return expiresAt <= now
             }
             return false
+        }
+
+        func leftBefore(_ other: Cookie) -> Bool {
+            lastUse != other.lastUse ? lastUse < other.lastUse : creation < other.creation
         }
 
         func identical(_ name: String, _ domain: String, _ path: String, _ hostOnly: Bool) -> Bool {
@@ -103,11 +112,19 @@ public final class CookieJar {
     }
 
     private let publicSuffixes: PublicSuffixList
+    private let maxPerDomain: Int
+    private let maxInAll: Int
     private var storage: [Cookie] = []
     private var nextCreation: Int64 = 0
+    private var uses: Int64 = 0
 
-    public init(publicSuffixes: PublicSuffixList) {
+    /// Only tests pass other limits than those of D10.
+    public init(
+        publicSuffixes: PublicSuffixList, maxPerDomain: Int = CookieJar.maxPerDomain, maxInAll: Int = CookieJar.maxInAll
+    ) {
         self.publicSuffixes = publicSuffixes
+        self.maxPerDomain = maxPerDomain
+        self.maxInAll = maxInAll
     }
 
     /// Stored entries in insertion order, including any expired entry no operation has removed yet.
@@ -156,13 +173,13 @@ public final class CookieJar {
     /// D8: matching cookies, longer path first, then earlier creation, as `name=value` pairs.
     public func cookieHeader(_ request: Request, now: Int64) -> String {
         removeExpired(now)
-        return matching(request).map { $0.name + "=" + $0.value }.joined(separator: "; ")
+        return use(matching(request)).map { $0.name + "=" + $0.value }.joined(separator: "; ")
     }
 
     /// The `cookies.get` view: the same selection and order without `HttpOnly` entries.
     public func scriptCookies(_ request: Request, now: Int64) -> [Cookie] {
         removeExpired(now)
-        return matching(request).filter { !$0.httpOnly }
+        return use(matching(request).filter { !$0.httpOnly })
     }
 
     /// The research brokers' proposed structured `cookies.set`, as in the Java reference. T29 owns the public
@@ -186,9 +203,8 @@ public final class CookieJar {
             return false
         }
         let expiresAt = maxAge.map { now + max(0, min($0, CookieJar.lifetimeCapSeconds)) }
-        commit(existing, Cookie(name: name, value: value, domain: request.host, path: cookiePath, hostOnly: true,
-            httpOnly: false, secure: false, sameSite: .default, expiresAt: expiresAt, creation: 0), now)
-        return true
+        return commit(existing, Cookie(name: name, value: value, domain: request.host, path: cookiePath, hostOnly: true,
+            httpOnly: false, secure: false, sameSite: .default, expiresAt: expiresAt, creation: 0), now, script: true)
     }
 
     /// A script delete only affects the exact host-only identity and cannot delete an HttpOnly entry.
@@ -256,28 +272,62 @@ public final class CookieJar {
             expiresAt = min(expires, now + CookieJar.lifetimeCapSeconds)
         }
         let existing = find(line.name, domain, path, hostOnly)
-        commit(existing, Cookie(name: line.name, value: line.value, domain: domain, path: path, hostOnly: hostOnly,
+        _ = commit(existing, Cookie(name: line.name, value: line.value, domain: domain, path: path, hostOnly: hostOnly,
             httpOnly: line.httpOnly, secure: line.secure, sameSite: line.sameSite, expiresAt: expiresAt, creation: 0),
-            now)
+            now, script: false)
     }
 
-    /// Replace the identity, keeping its creation order, or delete it when the new expiry is not in the future.
-    private func commit(_ existing: Int?, _ cookie: Cookie, _ now: Int64) {
-        var creation: Int64?
-        if let existing {
-            creation = storage[existing].creation
-            storage.remove(at: existing)
+    /// Replace the identity, keeping its creation order, or delete it when the new expiry is not in the future. A
+    /// cookie can need the place of others (D10). false means that only protected ones could have gone for a script,
+    /// and nothing has changed.
+    private func commit(_ existing: Int?, _ cookie: Cookie, _ now: Int64, script: Bool) -> Bool {
+        var others = storage
+        let replaced = existing.map { others.remove(at: $0) }
+        if !cookie.expired(now) {
+            // The expired ones, which D10 removes first, have gone before.
+            let isOfDomain = { (other: Cookie) in other.domain.utf8.elementsEqual(cookie.domain.utf8) }
+            guard CookieJar.makeRoom(&others, isOfDomain, maxPerDomain, script: script),
+                  CookieJar.makeRoom(&others, { _ in true }, maxInAll, script: script) else {
+                return false
+            }
+            if replaced == nil {
+                nextCreation += 1
+            }
+            uses += 1
+            others.append(Cookie(name: cookie.name, value: cookie.value, domain: cookie.domain, path: cookie.path,
+                hostOnly: cookie.hostOnly, httpOnly: cookie.httpOnly, secure: cookie.secure, sameSite: cookie.sameSite,
+                expiresAt: cookie.expiresAt, creation: replaced?.creation ?? nextCreation, lastUse: uses))
         }
-        if cookie.expired(now) {
-            return
+        storage = others
+        return true
+    }
+
+    /// D10: while there are so many of the counted cookies that one more is too many, the one that was not used for
+    /// longest leaves.
+    private static func makeRoom(
+        _ cookies: inout [Cookie], _ counts: (Cookie) -> Bool, _ most: Int, script: Bool
+    ) -> Bool {
+        while true {
+            let counted = cookies.indices.filter { counts(cookies[$0]) }
+            if counted.count < most {
+                return true
+            }
+            let removable = counted.filter { !(script && cookies[$0].httpOnly) }
+            guard let next = removable.min(by: { cookies[$0].leftBefore(cookies[$1]) }) else {
+                return false
+            }
+            cookies.remove(at: next)
         }
-        if creation == nil {
-            creation = nextCreation
-            nextCreation += 1
+    }
+
+    /// D10: cookies that are selected together are used at the same moment. The creation order names each of them.
+    private func use(_ selected: [Cookie]) -> [Cookie] {
+        uses += 1
+        let used = Set(selected.map(\.creation))
+        for index in storage.indices where used.contains(storage[index].creation) {
+            storage[index].lastUse = uses
         }
-        storage.append(Cookie(name: cookie.name, value: cookie.value, domain: cookie.domain, path: cookie.path,
-            hostOnly: cookie.hostOnly, httpOnly: cookie.httpOnly, secure: cookie.secure, sameSite: cookie.sameSite,
-            expiresAt: cookie.expiresAt, creation: creation!))
+        return selected
     }
 
     /// RFC 6265 section 5.2 with the D1 character and size rules. nil rejects the whole line.

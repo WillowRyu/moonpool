@@ -58,6 +58,7 @@ final class BrokerBaseline {
                 }
                 case "header" -> observations.put(header.invoke(null, app, url));
                 case "jar" -> observations.put(snapshot(app));
+                case "count" -> observations.put(app.jar.size());
                 case "read" -> observations.put(broker.cookiesGet(PORTAL, target).getJSONArray("cookies"));
                 case "set" -> observations.put(broker.cookiesSet(PORTAL, target, step.getJSONObject("fields"))
                     .getBoolean("ok"));

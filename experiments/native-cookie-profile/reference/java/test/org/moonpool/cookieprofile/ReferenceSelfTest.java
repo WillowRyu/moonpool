@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 /**
  * Checks the reference parser's building blocks against independent sources: RFC 3492 samples,
- * the JDK's IDN and java.time, and the retained brokers' split regex. The c04-2 corpus covers
+ * the JDK's IDN and java.time, and the retained brokers' split regex. The c04-3 corpus covers
  * the cookie rules themselves.
  */
 final class ReferenceSelfTest {
@@ -113,8 +113,8 @@ final class ReferenceSelfTest {
 
     private static void publicSuffixes(byte[] pinned) throws Exception {
         PublicSuffixList list = PublicSuffixList.parse(pinned);
-        expect(6951, list.icannRules(), "ICANN rule count in c04-2");
-        expect(3463, list.privateRules(), "PRIVATE rule count in c04-2");
+        expect(6951, list.icannRules(), "ICANN rule count in c04-3");
+        expect(3463, list.privateRules(), "PRIVATE rule count in c04-3");
 
         // The SDKs convert with their own encoder. Here the JDK's IDNA2003 conversion must agree on every Unicode
         // label. Its Unicode 3.2 tables reject newer scripts unless unassigned code points are allowed.

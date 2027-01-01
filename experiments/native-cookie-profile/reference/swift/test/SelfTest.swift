@@ -4,7 +4,7 @@ import Foundation
 
 /// The Swift port's building blocks against sources independent of it: RFC 3492 samples, Foundation's Gregorian
 /// calendar and an NSRegularExpression with Java's ASCII whitespace class. check.py compares the PSL rules digest
-/// with the Java reference's, and the c04-2 corpus covers the cookie rules themselves.
+/// with the Java reference's, and the c04-3 corpus covers the cookie rules themselves.
 final class SelfTest {
     private var checks = 0
     private var failures: [String] = []
@@ -89,8 +89,8 @@ final class SelfTest {
 
     private func publicSuffixes(_ pinned: [UInt8]) throws {
         let list = try PublicSuffixList.parse(pinned)
-        expect(6951, list.icannRules, "ICANN rule count in c04-2")
-        expect(3463, list.privateRules, "PRIVATE rule count in c04-2")
+        expect(6951, list.icannRules, "ICANN rule count in c04-3")
+        expect(3463, list.privateRules, "PRIVATE rule count in c04-3")
 
         // Apple platforms have no IDNA API. The digest below must match the Java reference, which checks
         // every Unicode label against java.net.IDN.

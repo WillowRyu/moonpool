@@ -1,8 +1,9 @@
 # C04 cookie profile tests
 
-The `c04-2` JSON corpus covers all 75 profile rows as 113 independent cases.
-Seven cases came from the [2026-11-13 review](#review-fixes), and four with
-[`c04-2`](#c04-2-the-suffix-of-the-request-host).
+The `c04-3` JSON corpus covers all 89 profile rows as 129 independent cases.
+Seven cases came from the [2026-11-13 review](#review-fixes), four with
+[`c04-2`](#c04-2-the-suffix-of-the-request-host) and 16 with
+[`c04-3`](#c04-3-how-many-cookies-a-jar-holds).
 Alternatives have letter suffixes and start with a fresh app jar. Expected
 results come from the profile.
 [Profile and cases](../../docs/native-cookie-c04-profile.md#4-expected-vectors),
@@ -43,7 +44,7 @@ still checks that each URL is an approved HTTPS service origin.
 
 | File | Role |
 | --- | --- |
-| `CookieJar.java` | Folded-field split, D1 parsing, D2 domains, D3-B identity, D4 paths, D5 expiry, D6 prefixes, D7 `SameSite`, D8 order, D9 ignored attributes, script read and set |
+| `CookieJar.java` | Folded-field split, D1 parsing, D2 domains, D3-B identity, D4 paths, D5 expiry, D6 prefixes, D7 `SameSite`, D8 order, D9 ignored attributes, D10 number of cookies, script read and set |
 | `PublicSuffixList.java` | Strict UTF-8 loading of both sections, and the PSL formal algorithm |
 | `CookieDate.java` | RFC 6265 §5.1.1 dates with hand-written calendar arithmetic |
 | `Punycode.java` | RFC 3492 encoder for Unicode PSL labels |
@@ -291,6 +292,31 @@ the Kotlin jar were all noticed.
 The baseline broker was not run again. The retained T28 reports are verified against the
 corpus in their own source archives.
 
+## c04-3: how many cookies a jar holds
+
+Accepted on 2027-01-01 with the limits of T53: 180 cookies for a domain and 1,000 in all, and the
+one goes that was not used for longest. L01 to L14 came first. 14 of these 16 cases failed on
+both ports and on the jars of the Android and the iOS library. L09 and L13 passed, because they
+check that no cookie goes too many. This concerns SPEC §9: a script must not push out a cookie
+with `HttpOnly`.
+[Rule D10](../../docs/native-cookie-c04-profile.md#d10--how-many-cookies-a-jar-holds)
+
+With JDK 17 and Swift 6.4, both ports pass 129 cases and 323 assertions. `--generated N` now also
+makes N cases for jars that hold one to four cookies for a domain and one to seven in all, so a
+short case reaches the rule often. The comparison finds 0 differences over 20,000 cases of each kind.
+
+`native/android/check_cookies.py` and `native/ios/check_t43_cookies.py` compare the two libraries
+with the Java reference, over 20,000 cases of each kind and the older ones, also with 0
+differences. 34 defects were planted into the Kotlin jar and 36 into the Swift one, one at a
+time. All but one were noticed. With the last one the Swift jar never forgot an earlier use, so it
+grew with every request. `check_t50_sessions.py` now notices that too.
+
+Unlike the reference, the libraries find the cookie that has to go without looking through the
+jar. One response of 256 KiB can hold 52,425 cookies. Looking through 1,000 cookies for each of
+them took the Kotlin jar 0.7 seconds on the development machine, and the other calls of the app
+wait for that. Now it takes 18 ms there and 92 ms in the Swift jar. Without the rule it was 10
+and 40 ms.
+
 ## Dependencies
 
 The runner reuses the comparison experiment's
@@ -315,13 +341,16 @@ has no PSL or expiry clock. The reference subject needs only `org.json`, for its
   after `t0` and stays in effect through subsequent steps in the same case.
   The default request URL is at the top of the corpus.
 - `receive` supplies ordered `Set-Cookie` field values. `{repeat:x:4095}` expands
-  to 4,095 copies of the ASCII byte `x` in the size-boundary cases.
+  to 4,095 copies of the ASCII byte `x` in the size-boundary cases. In a list of fields or
+  steps, `{ "each": "c{i}=1; Path=/c", "i": [1, 180] }` stands for 180 items, with the numbers 1 to
+  180 in place of `{i}`.
 - `header` compares the exact ordered `Cookie` string. An empty string means
   the request carries no cookie header. `read` compares the ordered script-visible
   array. `set` checks acceptance of structured fields without fixing a bridge error code.
 - `jar` compares all stored identities and values, and any named flags or
   expiry metadata, including `secure`. Entry order is checked through `header` and `read`.
   An explicit `expiresAt: null` expects a session cookie. A date is an absolute UTC instant.
+- `count` compares the number of cookies in the jar, where naming all of them would say less.
 
 ## Baseline result
 

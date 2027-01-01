@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The pinned Public Suffix List of profile c04-2 (D2-A), with ICANN and PRIVATE rules evaluated together.
+ * The pinned Public Suffix List of profile c04-3 (D2-A), with ICANN and PRIVATE rules evaluated together.
  *
  * <p>This data decides which services can share a domain cookie, so it is a SPEC section 9 boundary. Loading fails
  * instead of guessing: malformed UTF-8, a rule outside both sections, a missing section or an unexpected wildcard

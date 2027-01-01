@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * One mini app's cookie jar under profile c04-2. This is the reference for the shared parser (ADR 0027): Android and
+ * One mini app's cookie jar under profile c04-3. This is the reference for the shared parser (ADR 0027): Android and
  * iOS adapters fold received {@code Set-Cookie} fields, and this class splits, parses, stores and selects them.
  *
  * <p>Callers supply the request host, the percent-encoded request path and the current time in epoch seconds. The
@@ -22,6 +22,9 @@ public final class CookieJar {
     static final int MAX_NAME_VALUE_OCTETS = 4096;
     /** D1: attributes with a longer trimmed value are ignored. */
     static final int MAX_ATTRIBUTE_VALUE_OCTETS = 1024;
+    /** D10: limits on the cookies of one domain and of the whole jar. */
+    static final int MAX_PER_DOMAIN = 180;
+    static final int MAX_IN_ALL = 1000;
 
     public enum SameSite { DEFAULT, STRICT, LAX, NONE }
 
@@ -91,6 +94,8 @@ public final class CookieJar {
         public final Long expiresAt;
         /** D8: assigned to each new identity and kept when that identity is replaced. */
         final long creation;
+        /** D10: counted up with each use, so it does not depend on a clock. */
+        private long lastUse;
 
         Cookie(String name, String value, String domain, String path, boolean hostOnly, boolean httpOnly,
                boolean secure, SameSite sameSite, Long expiresAt, long creation) {
@@ -109,6 +114,10 @@ public final class CookieJar {
         boolean expired(long now) {
             return expiresAt != null && expiresAt <= now;
         }
+
+        boolean leftBefore(Cookie other) {
+            return lastUse != other.lastUse ? lastUse < other.lastUse : creation < other.creation;
+        }
     }
 
     /** One split line after RFC 6265 section 5.2 parsing under D1. */
@@ -126,11 +135,21 @@ public final class CookieJar {
     }
 
     private final PublicSuffixList publicSuffixes;
+    private final int maxPerDomain;
+    private final int maxInAll;
     private final List<Cookie> entries = new ArrayList<>();
     private long nextCreation;
+    private long uses;
 
     public CookieJar(PublicSuffixList publicSuffixes) {
+        this(publicSuffixes, MAX_PER_DOMAIN, MAX_IN_ALL);
+    }
+
+    /** With other limits than those of D10, for tests. */
+    CookieJar(PublicSuffixList publicSuffixes, int maxPerDomain, int maxInAll) {
         this.publicSuffixes = publicSuffixes;
+        this.maxPerDomain = maxPerDomain;
+        this.maxInAll = maxInAll;
     }
 
     /** Header fields from one response, in order. The adapter's fold-then-split rule applies to them together. */
@@ -177,7 +196,7 @@ public final class CookieJar {
     public String cookieHeader(Request request, long now) {
         removeExpired(now);
         StringBuilder header = new StringBuilder();
-        for (Cookie cookie : matching(request)) {
+        for (Cookie cookie : use(matching(request))) {
             if (header.length() > 0) {
                 header.append("; ");
             }
@@ -195,13 +214,14 @@ public final class CookieJar {
                 readable.add(cookie);
             }
         }
-        return readable;
+        return use(readable);
     }
 
     /**
      * The research brokers' proposed structured {@code cookies.set}: a host-only cookie for the request host, path
      * {@code /} by default, and a positive {@code maxAge} capped like a response cookie. It rejects both prefixes
-     * (D6) and any protected entry of the same identity. T29 owns the public schema and error codes.
+     * (D6), any protected entry of the same identity, and a cookie that would need the place of a protected one
+     * (D10). T29 owns the public schema and error codes.
      */
     public boolean setScriptCookie(Request request, String name, String value, String path, Long maxAge, long now) {
         removeExpired(now);
@@ -219,9 +239,8 @@ public final class CookieJar {
             return false;
         }
         Long expiresAt = maxAge == null ? null : now + Math.max(0, Math.min(maxAge, LIFETIME_CAP_SECONDS));
-        commit(existing, new Cookie(name, value, request.host, cookiePath, true, false, false, SameSite.DEFAULT,
-            expiresAt, 0), now);
-        return true;
+        return commit(existing, new Cookie(name, value, request.host, cookiePath, true, false, false,
+            SameSite.DEFAULT, expiresAt, 0), now, true);
     }
 
     /** A script delete only affects the exact host-only identity and cannot delete an HttpOnly entry. */
@@ -300,20 +319,66 @@ public final class CookieJar {
         }
         Cookie existing = find(line.name, domain, path, hostOnly);
         commit(existing, new Cookie(line.name, line.value, domain, path, hostOnly, line.httpOnly, line.secure,
-            line.sameSite, expiresAt, 0), now);
+            line.sameSite, expiresAt, 0), now, false);
     }
 
-    /** Replace the identity, keeping its creation order, or delete it when the new expiry is not in the future. */
-    private void commit(Cookie existing, Cookie cookie, long now) {
-        if (existing != null) {
-            entries.remove(existing);
+    /**
+     * Replace the identity, keeping its creation order, or delete it when the new expiry is not in the future. A
+     * cookie can need the place of others (D10). {@code false} means that only protected ones could have gone for
+     * a script, and nothing has changed.
+     */
+    private boolean commit(Cookie existing, Cookie cookie, long now, boolean script) {
+        List<Cookie> others = new ArrayList<>(entries);
+        others.remove(existing);
+        if (!cookie.expired(now)) {
+            // The expired ones, which D10 removes first, have gone before.
+            if (!makeRoom(others, cookie.domain, maxPerDomain, script) || !makeRoom(others, null, maxInAll, script)) {
+                return false;
+            }
+            long creation = existing != null ? existing.creation : nextCreation++;
+            Cookie stored = new Cookie(cookie.name, cookie.value, cookie.domain, cookie.path, cookie.hostOnly,
+                cookie.httpOnly, cookie.secure, cookie.sameSite, cookie.expiresAt, creation);
+            use(List.of(stored));
+            others.add(stored);
         }
-        if (cookie.expired(now)) {
-            return;
+        entries.clear();
+        entries.addAll(others);
+        return true;
+    }
+
+    /**
+     * D10: while there are so many cookies of the domain, or in all for {@code null}, that one more is too many,
+     * the one that was not used for longest leaves.
+     */
+    private static boolean makeRoom(List<Cookie> cookies, String domain, int most, boolean script) {
+        while (true) {
+            int count = 0;
+            Cookie next = null;
+            for (Cookie cookie : cookies) {
+                if (domain == null || cookie.domain.equals(domain)) {
+                    count++;
+                    if (!(script && cookie.httpOnly) && (next == null || cookie.leftBefore(next))) {
+                        next = cookie;
+                    }
+                }
+            }
+            if (count < most) {
+                return true;
+            }
+            if (next == null) {
+                return false;
+            }
+            cookies.remove(next);
         }
-        long creation = existing != null ? existing.creation : nextCreation++;
-        entries.add(new Cookie(cookie.name, cookie.value, cookie.domain, cookie.path, cookie.hostOnly,
-            cookie.httpOnly, cookie.secure, cookie.sameSite, cookie.expiresAt, creation));
+    }
+
+    /** D10: cookies that are selected together are used at the same moment. */
+    private List<Cookie> use(List<Cookie> cookies) {
+        uses++;
+        for (Cookie cookie : cookies) {
+            cookie.lastUse = uses;
+        }
+        return cookies;
     }
 
     /** RFC 6265 section 5.2 with the D1 character and size rules. {@code null} rejects the whole line. */

@@ -1,5 +1,5 @@
 {
-  "profile": "c04-2",
+  "profile": "c04-3",
   "psl": {
     "commit": "3db7776283b0874634fea8b01168f785360d64f2",
     "sha256": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc"
@@ -3163,6 +3163,323 @@
           "op": "header",
           "expect": ""
         }
+      ]
+    },
+    {
+      "id": "L01",
+      "title": "The 181st cookie of a domain takes the place of the one that was not used for longest",
+      "steps": [
+        {
+          "op": "receive",
+          "fields": [
+            "old=1; Path=/u",
+            { "each": "c{i}=1; Path=/c", "i": [1, 178] },
+            "young=1; Path=/u"
+          ]
+        },
+        { "op": "count", "expect": 180 },
+        { "op": "receive", "fields": ["new=1; Path=/u"] },
+        { "op": "count", "expect": 180 },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "young=1; new=1" }
+      ]
+    },
+    {
+      "id": "L02",
+      "title": "A cookie that was sent is used",
+      "steps": [
+        {
+          "op": "receive",
+          "fields": ["a=1; Path=/a", "b=1; Path=/b", { "each": "c{i}=1; Path=/c", "i": [1, 178] }]
+        },
+        { "op": "header", "url": "https://api.example.com/a", "expect": "a=1" },
+        { "op": "receive", "fields": ["new=1; Path=/c"] },
+        { "op": "header", "url": "https://api.example.com/a", "expect": "a=1" },
+        { "op": "header", "url": "https://api.example.com/b", "expect": "" },
+        { "op": "count", "expect": 180 }
+      ]
+    },
+    {
+      "id": "L03",
+      "title": "A cookie that cookies.get gives is used, and a protected one is not given",
+      "steps": [
+        {
+          "op": "receive",
+          "fields": [
+            "b=1; Path=/r; HttpOnly",
+            "a=1; Path=/r",
+            { "each": "c{i}=1; Path=/c", "i": [1, 178] }
+          ]
+        },
+        {
+          "op": "read",
+          "url": "https://api.example.com/r",
+          "expect": [{ "name": "a", "value": "1", "path": "/r" }]
+        },
+        { "op": "receive", "fields": ["new=1; Path=/c", "newer=1; Path=/c"] },
+        { "op": "header", "url": "https://api.example.com/r", "expect": "a=1" },
+        { "op": "count", "expect": 180 }
+      ]
+    },
+    {
+      "id": "L04",
+      "title": "A replaced cookie is used and keeps its place in the header",
+      "steps": [
+        {
+          "op": "receive",
+          "fields": [
+            "a=1; Path=/u",
+            "b=1; Path=/u",
+            "d=1; Path=/u",
+            { "each": "c{i}=1; Path=/c", "i": [1, 177] }
+          ]
+        },
+        { "op": "receive", "fields": ["a=2; Path=/u"] },
+        { "op": "count", "expect": 180 },
+        { "op": "receive", "fields": ["new=1; Path=/c"] },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "a=2; d=1" },
+        { "op": "count", "expect": 180 }
+      ]
+    },
+    {
+      "id": "L05a",
+      "title": "Of cookies that were sent together the one created first goes, though the header had it last",
+      "steps": [
+        { "op": "receive", "fields": ["a=1; Path=/", "b=1; Path=/u"] },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "b=1; a=1" },
+        { "op": "receive", "fields": [{ "each": "c{i}=1; Path=/c", "i": [1, 178] }] },
+        { "op": "receive", "fields": ["new=1; Path=/c"] },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "b=1" },
+        { "op": "count", "expect": 180 }
+      ]
+    },
+    {
+      "id": "L05b",
+      "title": "Of cookies that were sent together the one created first goes, and the header had it first",
+      "steps": [
+        { "op": "receive", "fields": ["b=1; Path=/u", "a=1; Path=/"] },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "b=1; a=1" },
+        { "op": "receive", "fields": [{ "each": "c{i}=1; Path=/c", "i": [1, 178] }] },
+        { "op": "receive", "fields": ["new=1; Path=/c"] },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "a=1" },
+        { "op": "count", "expect": 180 }
+      ]
+    },
+    {
+      "id": "L06",
+      "title": "Host-only and domain cookies count together, and those of the parent domain on their own",
+      "steps": [
+        {
+          "op": "receive",
+          "fields": [
+            "a=1; Path=/u",
+            "b=1; Domain=api.example.com; Path=/u",
+            { "each": "c{i}=1; Path=/c", "i": [1, 89] },
+            { "each": "c{i}=1; Domain=.API.example.com; Path=/c", "i": [1, 89] }
+          ]
+        },
+        { "op": "receive", "fields": ["p=1; Domain=example.com; Path=/u"] },
+        { "op": "count", "expect": 181 },
+        { "op": "receive", "fields": ["new=1; Domain=api.example.com; Path=/c"] },
+        { "op": "count", "expect": 181 },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "b=1; p=1" }
+      ]
+    },
+    {
+      "id": "L07",
+      "title": "The 1,001st cookie takes the place of the one of any domain that was not used for longest",
+      "steps": [
+        {
+          "op": "receive",
+          "url": "https://s6.example.com/",
+          "fields": ["used=1; Path=/r", "old=1; Path=/u"]
+        },
+        {
+          "each": {
+            "op": "receive",
+            "url": "https://s{s}.example.com/",
+            "fields": [{ "each": "c{i}=1; Path=/c", "i": [1, 180] }]
+          },
+          "s": [1, 5]
+        },
+        {
+          "op": "receive",
+          "url": "https://s6.example.com/",
+          "fields": [{ "each": "c{i}=1; Path=/c", "i": [1, 98] }]
+        },
+        { "op": "count", "expect": 1000 },
+        { "op": "header", "url": "https://s6.example.com/r", "expect": "used=1" },
+        { "op": "receive", "url": "https://s7.example.com/", "fields": ["new=1; Path=/u"] },
+        { "op": "count", "expect": 1000 },
+        { "op": "header", "url": "https://s6.example.com/r", "expect": "used=1" },
+        { "op": "header", "url": "https://s6.example.com/u", "expect": "" },
+        { "op": "header", "url": "https://s7.example.com/u", "expect": "new=1" }
+      ]
+    },
+    {
+      "id": "L08",
+      "title": "A full domain makes room first, and then the jar is not too full",
+      "steps": [
+        { "op": "receive", "url": "https://s6.example.com/", "fields": ["old=1; Path=/u"] },
+        { "op": "receive", "url": "https://s5.example.com/", "fields": ["mine=1; Path=/u"] },
+        {
+          "each": {
+            "op": "receive",
+            "url": "https://s{s}.example.com/",
+            "fields": [{ "each": "c{i}=1; Path=/c", "i": [1, 180] }]
+          },
+          "s": [1, 4]
+        },
+        {
+          "op": "receive",
+          "url": "https://s5.example.com/",
+          "fields": [{ "each": "c{i}=1; Path=/c", "i": [1, 179] }]
+        },
+        {
+          "op": "receive",
+          "url": "https://s6.example.com/",
+          "fields": [{ "each": "c{i}=1; Path=/c", "i": [1, 99] }]
+        },
+        { "op": "count", "expect": 1000 },
+        { "op": "receive", "url": "https://s5.example.com/", "fields": ["new=1; Path=/u"] },
+        { "op": "count", "expect": 1000 },
+        { "op": "header", "url": "https://s6.example.com/u", "expect": "old=1" },
+        { "op": "header", "url": "https://s5.example.com/u", "expect": "new=1" }
+      ]
+    },
+    {
+      "id": "L09",
+      "title": "An expired cookie goes first",
+      "steps": [
+        {
+          "op": "receive",
+          "fields": [
+            "a=1; Path=/u",
+            { "each": "c{i}=1; Path=/c", "i": [1, 178] },
+            "b=1; Path=/u; Max-Age=60"
+          ]
+        },
+        { "op": "count", "expect": 180 },
+        { "op": "receive", "at": 60, "fields": ["new=1; Path=/u"] },
+        { "op": "count", "expect": 180 },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "a=1; new=1" }
+      ]
+    },
+    {
+      "id": "L10",
+      "title": "cookies.set passes over a protected cookie",
+      "steps": [
+        {
+          "op": "receive",
+          "fields": [
+            "h=1; Path=/u; HttpOnly",
+            "a=1; Path=/u",
+            { "each": "c{i}=1; Path=/c", "i": [1, 178] }
+          ]
+        },
+        { "op": "set", "fields": { "name": "new", "value": "1", "path": "/u" }, "expect": true },
+        { "op": "count", "expect": 180 },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "h=1; new=1" }
+      ]
+    },
+    {
+      "id": "L11",
+      "title": "cookies.set stores nothing if only protected cookies could go, and a response does",
+      "steps": [
+        { "op": "receive", "fields": [{ "each": "c{i}=1; Path=/c; HttpOnly", "i": [1, 180] }] },
+        { "op": "set", "fields": { "name": "new", "value": "1", "path": "/u" }, "expect": false },
+        { "op": "count", "expect": 180 },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "" },
+        { "op": "receive", "fields": ["new=1; Path=/u"] },
+        { "op": "count", "expect": 180 },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "new=1" }
+      ]
+    },
+    {
+      "id": "L12a",
+      "title": "cookies.set stores nothing in a jar full of protected cookies",
+      "steps": [
+        {
+          "each": {
+            "op": "receive",
+            "url": "https://s{s}.example.com/",
+            "fields": [{ "each": "c{i}=1; Path=/c; HttpOnly", "i": [1, 180] }]
+          },
+          "s": [1, 5]
+        },
+        {
+          "op": "receive",
+          "url": "https://s6.example.com/",
+          "fields": [{ "each": "c{i}=1; Path=/c; HttpOnly", "i": [1, 100] }]
+        },
+        { "op": "count", "expect": 1000 },
+        {
+          "op": "set",
+          "fields": { "name": "new", "value": "1", "path": "/u" },
+          "expect": false,
+          "url": "https://s7.example.com/"
+        },
+        { "op": "count", "expect": 1000 },
+        { "op": "header", "url": "https://s7.example.com/u", "expect": "" }
+      ]
+    },
+    {
+      "id": "L12b",
+      "title": "cookies.set takes the place of the one readable cookie, whichever domain it has",
+      "steps": [
+        {
+          "each": {
+            "op": "receive",
+            "url": "https://s{s}.example.com/",
+            "fields": [{ "each": "c{i}=1; Path=/c; HttpOnly", "i": [1, 180] }]
+          },
+          "s": [1, 5]
+        },
+        {
+          "op": "receive",
+          "url": "https://s6.example.com/",
+          "fields": [{ "each": "c{i}=1; Path=/c; HttpOnly", "i": [1, 99] }, "a=1; Path=/u"]
+        },
+        { "op": "count", "expect": 1000 },
+        {
+          "op": "set",
+          "fields": { "name": "new", "value": "1", "path": "/u" },
+          "expect": true,
+          "url": "https://s7.example.com/"
+        },
+        { "op": "count", "expect": 1000 },
+        { "op": "header", "url": "https://s6.example.com/u", "expect": "" },
+        { "op": "header", "url": "https://s7.example.com/u", "expect": "new=1" }
+      ]
+    },
+    {
+      "id": "L13",
+      "title": "What replaces a cookie or expires at once needs no room",
+      "steps": [
+        {
+          "op": "receive",
+          "fields": ["a=1; Path=/u", "b=1; Path=/u", { "each": "c{i}=1; Path=/c", "i": [1, 178] }]
+        },
+        { "op": "set", "fields": { "name": "b", "value": "2", "path": "/u" }, "expect": true },
+        { "op": "receive", "fields": ["b=3; Path=/u"] },
+        {
+          "op": "set",
+          "fields": { "name": "new", "value": "1", "path": "/u", "maxAge": 0 },
+          "expect": true
+        },
+        { "op": "receive", "fields": ["new=1; Path=/u; Max-Age=0"] },
+        { "op": "count", "expect": 180 },
+        { "op": "header", "url": "https://api.example.com/u", "expect": "a=1; b=3" }
+      ]
+    },
+    {
+      "id": "L14",
+      "title": "Of a response with too many cookies the last ones stay",
+      "steps": [
+        { "op": "receive", "fields": [{ "each": "c{i}=1; Path=/{i}", "i": [1, 200] }] },
+        { "op": "count", "expect": 180 },
+        { "op": "header", "url": "https://api.example.com/20", "expect": "" },
+        { "op": "header", "url": "https://api.example.com/21", "expect": "c21=1" },
+        { "op": "header", "url": "https://api.example.com/200", "expect": "c200=1" }
       ]
     }
   ]

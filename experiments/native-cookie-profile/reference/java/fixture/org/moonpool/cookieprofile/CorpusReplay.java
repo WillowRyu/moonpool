@@ -25,7 +25,10 @@ public final class CorpusReplay {
         JSONArray results = new JSONArray();
         for (int index = 0; index < cases.length(); index++) {
             JSONObject vector = cases.getJSONObject(index);
-            JSONArray observations = observe(new CookieJar(publicSuffixes), vector.getJSONArray("steps"));
+            JSONArray limits = vector.optJSONArray("limits");
+            CookieJar jar = limits == null ? new CookieJar(publicSuffixes)
+                : new CookieJar(publicSuffixes, limits.getInt(0), limits.getInt(1));
+            JSONArray observations = observe(jar, vector.getJSONArray("steps"));
             results.put(new JSONObject().put("id", vector.getString("id")).put("observations", observations));
         }
         return results;
@@ -48,6 +51,7 @@ public final class CorpusReplay {
                 case "set" -> observations.put(set(jar, request, step.getJSONObject("fields"), now));
                 // A snapshot does not remove expired entries, so the corpus sees what header and read removed.
                 case "jar" -> observations.put(snapshot(jar.entries()));
+                case "count" -> observations.put(jar.entries().size());
                 default -> throw new IllegalArgumentException("Unknown fixture operation " + operation);
             }
         }

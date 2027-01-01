@@ -1,4 +1,4 @@
-"""Check the c04-2 vectors against the reference parser, its Swift port or the retained Android broker.
+"""Check the c04-3 vectors against the reference parser, its Swift port or the retained Android broker.
 
 Several --subject options run each subject in turn. The Java reference and its Swift port must then also
 produce identical observations, including on seeded generated cases that have no expected values.
@@ -33,14 +33,25 @@ SOURCE_IMPORT = re.compile(r'^\s*(@[A-Za-z_]+\s+)*import\s', re.MULTILINE)
 
 
 def expand_repetitions(value):
-    """Expand the same repeated-byte notation as the OS parser comparison vectors."""
+    """Expand the same repeated-byte notation as the OS parser comparison vectors, and numbered items of a list.
+
+    {"each": "c{i}=1", "i": [1, 180]} stands for c1=1 to c180=1.
+    """
     if isinstance(value, str):
         return REPEAT.sub(lambda match: match[1] * int(match[2]), value)
     if isinstance(value, list):
-        return [expand_repetitions(item) for item in value]
+        return [expand_repetitions(item) for numbered in value for item in numbered_items(numbered)]
     if isinstance(value, dict):
         return {key: expand_repetitions(item) for key, item in value.items()}
     return value
+
+
+def numbered_items(item):
+    if not isinstance(item, dict) or 'each' not in item:
+        return [item]
+    (variable, (first, last)), = (entry for entry in item.items() if entry[0] != 'each')
+    text = json.dumps(item['each'])
+    return [json.loads(text.replace(f'{{{variable}}}', str(number))) for number in range(first, last + 1)]
 
 
 def inputs_for(cases, t0, default_url):
@@ -58,7 +69,7 @@ def inputs_for(cases, t0, default_url):
                 'url': step.get('url', default_url),
                 'now': (t0 + timedelta(seconds=at)).strftime('%Y-%m-%dT%H:%M:%SZ'),
             })
-        yield {'id': case['id'], 'steps': steps}
+        yield {key: case[key] for key in ('id', 'limits') if key in case} | {'steps': steps}
 
 
 class BehaviorFailure(Exception):
@@ -253,6 +264,33 @@ def generated_cases(count, seed):
     return cases
 
 
+def limited_cases(count, seed):
+    """Like generated_cases, but with a jar that holds few cookies, so that short cases reach rule D10 often."""
+    rng = random.Random(seed)
+    cases = []
+    for number in range(count):
+        at = 0
+        steps = []
+        for _ in range(rng.randint(4, 24)):
+            at += rng.choice((0, 0, 0, 1, 59, 60))
+            op = rng.choices(('receive', 'header', 'read', 'set', 'jar'), weights=(8, 4, 4, 5, 1))[0]
+            host = rng.choice(('api.example.com', 'shop.api.example.com', 'www.example.com'))
+            step = {'op': op, 'at': at, 'url': f"https://{host}{rng.choice(('/', '/x'))}"}
+            if op == 'receive':
+                step['fields'] = ['; '.join([
+                    f"{rng.choice('abcdef')}={rng.randint(1, 9)}", rng.choice(('Path=/', 'Path=/x')),
+                    *rng.choices(('HttpOnly', 'Domain=example.com', 'Max-Age=60', 'Max-Age=0', 'Foo'), (8, 6, 4, 1, 8), k=2),
+                ]) for _ in range(rng.choice((1, 1, 2, 5)))]
+            elif op == 'set':
+                step['fields'] = {'name': rng.choice('abcdef'), 'value': str(rng.randint(1, 9)), 'path': rng.choice(('/', '/x'))}
+                if rng.random() < 0.3:
+                    step['fields']['maxAge'] = rng.choice((0, 60, 60))
+            steps.append(step)
+        cases.append({'id': f'N{number:05d}', 'limits': [rng.randint(1, 4), rng.randint(1, 7)],
+                      'steps': [*steps, {'op': 'jar'}]})
+    return cases
+
+
 def comparable(observation):
     # Jar entry order is not observable through header or read, so snapshots compare as sets of entries.
     if isinstance(observation, list) and observation and isinstance(observation[0], dict) and 'hostOnly' in observation[0]:
@@ -343,17 +381,17 @@ def main():
     parser.add_argument('--case', help='run one ID or all variants of a profile row')
     parser.add_argument(
         '--generated', type=int, default=0, metavar='N',
-        help='also compare N seeded generated cases between reference and swift',
+        help='also compare N seeded generated cases between reference and swift, and N more with small limits',
     )
     parser.add_argument('--seed', type=int, default=20261113, help='seed for --generated')
     args = parser.parse_args()
     try:
         profile = json.loads((ROOT / 'vectors.json').read_text(encoding='utf-8'))
-        if profile['profile'] != 'c04-2':
-            raise ValueError('the baseline verifier expects profile c04-2')
+        if profile['profile'] != 'c04-3':
+            raise ValueError('the verifier expects profile c04-3')
         psl = profile['psl']
         if hashlib.sha256(args.psl.read_bytes()).hexdigest() != psl['sha256']:
-            raise ValueError('PSL SHA-256 differs from the c04-2 snapshot')
+            raise ValueError('PSL SHA-256 differs from the c04-3 snapshot')
         cases = expand_repetitions(profile['cases'])
         ids = [case['id'] for case in cases]
         if len(ids) != len(set(ids)):
@@ -369,7 +407,8 @@ def main():
         print(f"{profile['profile']} PSL {psl['commit']} verified, subjects {', '.join(subjects)}", flush=True)
         t0 = datetime.fromisoformat(profile['t0'])
         inputs = list(inputs_for(cases, t0, profile['url']))
-        generated = list(inputs_for(generated_cases(args.generated, args.seed), t0, profile['url']))
+        generated = [*generated_cases(args.generated, args.seed), *limited_cases(args.generated, args.seed)]
+        generated = list(inputs_for(generated, t0, profile['url']))
 
         failed = 0
         observed = {}

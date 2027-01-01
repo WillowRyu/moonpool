@@ -199,7 +199,7 @@
 > The jar parity item is closed: iOS now keeps the first response's cookie, as Android does, in all 63 cases.
 > Broker work is merged into master by fast-forward and pushed, through f964f76; the branch stays at that commit.
 > The 2026-11-05 broker results remain verifiable at c428179. Test keys went to the Trash.
-> C04 profile `c04-1` frozen on 2026-11-11: docs/native-cookie-c04-profile.md. `c04-2`, accepted on 2026-12-24, changes rule D2.
+> C04 profile `c04-1` frozen on 2026-11-11: docs/native-cookie-c04-profile.md. `c04-2`, accepted on 2026-12-24, changes rule D2. `c04-3`, accepted on 2027-01-01, adds D10, the number of cookies.
 > Initial PSL: official published version 2026-11-10_11-23-57_UTC, commit 3db7776.
 > D1 accepted as A (ASCII-only lines).
 > Parser comparison (docs/native-cookie-parser-comparison.md): Android and iOS differ on 13 of 61; of 12 common shapes only the 400-day cap.

@@ -3,7 +3,7 @@ import Foundation
 import CookieProfile
 #endif
 
-/// Feeds c04-2 fixture steps to the Swift port, as ReferenceAdapter does for Java. It reads the request URL,
+/// Feeds c04-3 fixture steps to the Swift port, as ReferenceAdapter does for Java. It reads the request URL,
 /// supplies the clock and translates results to JSON. Expected values stay in check.py.
 enum Adapter {
     private struct InvalidInput: Error, CustomStringConvertible {
@@ -30,7 +30,9 @@ enum Adapter {
             guard let id = vector["id"] as? String, let steps = vector["steps"] as? [[String: Any]] else {
                 throw InvalidInput("each case needs an id and steps")
             }
-            let jar = CookieJar(publicSuffixes: publicSuffixes)
+            let limits = vector["limits"] as? [Int]
+            let jar = limits.map { CookieJar(publicSuffixes: publicSuffixes, maxPerDomain: $0[0], maxInAll: $0[1]) }
+                ?? CookieJar(publicSuffixes: publicSuffixes)
             results.append(["id": id, "observations": try steps.map { try observe(jar, $0) }])
         }
         return results
@@ -58,6 +60,8 @@ enum Adapter {
         case "jar":
             // A snapshot does not remove expired entries, so the corpus sees what header and read removed.
             return jar.entries.map(snapshot)
+        case "count":
+            return jar.entries.count
         default:
             throw InvalidInput("unknown fixture operation \(operation)")
         }

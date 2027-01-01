@@ -20,6 +20,16 @@ class VerifyTests(unittest.TestCase):
                     verify([case], [result])
 
 
+class NotationTests(unittest.TestCase):
+    def test_a_numbered_item_stands_for_a_list(self):
+        fields = ['a=1', {'each': 'c{i}=1; Path=/{i}', 'i': [2, 3]}, 'b={repeat:x:3}']
+        expected = ['a=1', 'c2=1; Path=/2', 'c3=1; Path=/3', 'b=xxx']
+        self.assertEqual(check.expand_repetitions(fields), expected)
+        steps = [{'each': {'url': 'https://s{s}/', 'fields': [{'each': 'c{i}=1', 'i': [1, 2]}]}, 's': [1, 2]}]
+        self.assertEqual(check.expand_repetitions({'steps': steps}), {'steps': [
+            {'url': 'https://s1/', 'fields': ['c1=1', 'c2=1']}, {'url': 'https://s2/', 'fields': ['c1=1', 'c2=1']}]})
+
+
 def run_main(argv):
     """Run check.main() against a temporary PSL file whose digest is made to match the corpus."""
     profile = check.json.loads((check.ROOT / 'vectors.json').read_text(encoding='utf-8'))
@@ -83,9 +93,9 @@ class SubjectTests(unittest.TestCase):
             status, stdout, _ = run_main([*argv, '--case', 'P01'])
         self.assertEqual(status, 0)
         self.assertEqual(received['baseline'], ['P01'])
-        self.assertEqual(received['reference'], ['P01', 'G00000', 'G00001', 'G00002'])
+        self.assertEqual(received['reference'], ['P01', 'G00000', 'G00001', 'G00002', 'N00000', 'N00001', 'N00002'])
         self.assertEqual(received['swift'], received['reference'])
-        self.assertIn('1 corpus and 3 generated cases compared, 0 differences', stdout)
+        self.assertIn('1 corpus and 6 generated cases compared, 0 differences', stdout)
 
     def test_a_port_difference_fails_the_run(self):
         def change(results):
@@ -95,7 +105,7 @@ class SubjectTests(unittest.TestCase):
         with mock.patch.dict(check.RUNNERS, runners), mock.patch.object(check, 'verify', return_value=0):
             status, stdout, _ = run_main(['--subject', 'reference', '--subject', 'swift', '--generated', '2'])
         self.assertEqual(status, 1)
-        self.assertIn('G00001 step', stdout)
+        self.assertIn('N00001 step', stdout)
         self.assertIn('1 differences', stdout)
 
 
@@ -136,6 +146,14 @@ class GeneratedTests(unittest.TestCase):
         # inputs_for rejects decreasing clocks, so this also checks the generated offsets.
         inputs = list(check.inputs_for(cases, datetime.fromisoformat('2026-11-11T00:00:00Z'), 'https://x/'))
         self.assertEqual(len(inputs), 200)
+
+    def test_cases_with_small_limits_say_so_and_end_with_the_whole_jar(self):
+        cases = check.limited_cases(200, 7)
+        self.assertEqual(cases, check.limited_cases(200, 7))
+        self.assertTrue(all(case['steps'][-1]['op'] == 'jar' for case in cases))
+        self.assertEqual({step['op'] for case in cases for step in case['steps']}, {'receive', 'header', 'read', 'jar', 'set'})
+        inputs = list(check.inputs_for(cases, datetime.fromisoformat('2026-11-11T00:00:00Z'), 'https://x/'))
+        self.assertEqual([case['limits'] for case in inputs], [case['limits'] for case in cases])
 
 
 if __name__ == '__main__':

@@ -162,6 +162,7 @@ to different customers. One approved service could give another a session cookie
 accepted profile `c04-2`, which compares the `Domain` with the public suffix of the request host, as Chromium and
 Firefox do. This concerns SPEC §9.
 [C04 domain rules](../native-cookie-c04-profile.md#d2--domain-attribute-and-public-suffixes-9)
+Profile `c04-3` of 2027-01-01 limits the number of cookies ([ADR 0062](0062-keep-no-more-of-a-mini-app-than-it-uses.md)).
 
 ## Accepted canonical request hosts — 2026-11-13
 

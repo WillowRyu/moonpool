@@ -1,4 +1,4 @@
-/// The pinned Public Suffix List of profile c04-2 (D2-A), with ICANN and PRIVATE rules evaluated together. A port
+/// The pinned Public Suffix List of profile c04-3 (D2-A), with ICANN and PRIVATE rules evaluated together. A port
 /// of PublicSuffixList.java. This data decides which services can share a domain cookie, a SPEC section 9 boundary,
 /// so loading fails instead of guessing.
 public struct PublicSuffixList: Sendable {
