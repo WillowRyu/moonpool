@@ -13,9 +13,14 @@ import java.nio.charset.CoderResult
 /** Units of a text that are encoded or decoded at a time. */
 internal const val PIECE = 8 * 1024
 
-/** The body of a request with [text] in UTF-8. */
-internal class TextBody(private val text: String) : RequestBody() {
+/** The body of a request with a text in UTF-8. */
+internal class TextBody(private var text: String) : RequestBody() {
     private val octets = text.utf8Size()
+
+    /** The request has ended, so nobody needs the text any more. */
+    fun forget() {
+        text = ""
+    }
 
     override fun contentType(): MediaType? = null
 

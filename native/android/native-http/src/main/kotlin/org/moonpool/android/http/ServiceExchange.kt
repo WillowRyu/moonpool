@@ -26,20 +26,21 @@ internal class ServiceExchange(
     private val url: HttpUrl,
     private val method: String,
     private val headers: Map<String, String>,
-    private val body: String?,
+    private var body: String?,
     val credentials: Boolean,
 ) {
     val target = CookieTarget(url.host, url.encodedPath)
     private var cookies = ""
     private var status = 0
     private var received = Headers.headersOf()
+    private var content: TextBody? = null
 
     val receivedCookies get() = received.values("Set-Cookie")
 
     /** Sends the request with a `Cookie` field of [cookies] and returns once the response's header is there. */
     fun send(client: OkHttpClient, cookies: String): Response {
         this.cookies = cookies
-        val content = TextBody(body ?: "").takeIf { body != null || method in setOf("POST", "PUT", "PATCH") }
+        content = TextBody(body ?: "").takeIf { body != null || method in setOf("POST", "PUT", "PATCH") }
         val request = Request.Builder().url(url).method(method, content).tag(ServiceExchange::class.java, this).build()
         return client.newCall(request).execute()
     }
@@ -48,6 +49,15 @@ internal class ServiceExchange(
     fun read(response: Response): List<String> {
         if (status !in 200..599) throw IOException("the status is out of range")
         return Outcome.response(status, projectedHeaders(), text(response))
+    }
+
+    /**
+     * Once the exchange has ended. OkHttp's timer holds on to a request, and so to all of this, until the time is over
+     * that it might have taken. The body can be long.
+     */
+    fun forget() {
+        body = null
+        content?.forget()
     }
 
     private fun projectedHeaders(): JSONObject {

@@ -4,6 +4,8 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import java.io.PrintStream
+import java.lang.ref.WeakReference
+import java.net.ServerSocket
 import java.nio.file.Files
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.CountDownLatch
@@ -85,6 +87,14 @@ private class Host(
         asked()
         false
     }
+}
+
+/** Sends a request with [body] to a port where nobody listens, and returns whoever still has the body then. */
+private fun Host.sendsInVain(body: String): WeakReference<String> {
+    val port = ServerSocket(0).use { it.localPort }
+    val exchange = ServiceExchange("http://127.0.0.1:$port/".toHttpUrl(), "POST", emptyMap(), body, credentials = true)
+    expect(Outcome.NETWORK, session.request(exchange) { true }.result(), "the outcome")
+    return WeakReference(body)
 }
 
 /** The names of the cookies, without those that [other] has too. */
@@ -378,6 +388,16 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
             expect(true, sent.contentEquals(text.toByteArray()), "$count times $letter after $before")
             expect(sent.size.toLong(), body.contentLength(), "its length")
         }
+    },
+    "nothing keeps the body of a request that has ended" to { directory ->
+        // OkHttp's timer holds on to a request until the time is over that it would have had.
+        val body = Host(directory).sendsInVain("x".repeat(1_000_000))
+        for (attempt in 1..50) {
+            System.gc()
+            if (body.get() == null) break
+            Thread.sleep(20)
+        }
+        expect(null, body.get()?.length, "units of the body that are left")
     },
     "a response in wrong UTF-8 fails, wherever it is wrong" to { _ ->
         val wrong = listOf("80", "c3", "c080", "eab0", "eab041", "eda080", "f09f98", "f0808080", "f4908080", "ff", "fe", "c328")

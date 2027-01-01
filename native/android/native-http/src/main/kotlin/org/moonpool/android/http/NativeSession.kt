@@ -269,6 +269,7 @@ class NativeSession internal constructor(
         } catch (_: UncheckedIOException) {
             Outcome.NETWORK
         } finally {
+            exchange.forget()
             kept?.join()
         }
     }
