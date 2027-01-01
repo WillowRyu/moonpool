@@ -184,6 +184,9 @@ class PortalHostRuntime internal constructor(
 
     /** The room of the guest text that the kernel reads, until a call or an answer takes it. */
     private var reading: HeldTexts.Room? = null
+
+    /** What [tellHidden] has to run once the document knows. */
+    private var telling: (() -> Unit)? = null
     private val held = HeldTexts()
 
     /** Guarded by [fence], and so are the calls whose answer the kernel has. */
@@ -438,7 +441,7 @@ class PortalHostRuntime internal constructor(
         return Delivery.QUEUED
     }
 
-    /** The adapter's message that it has read the text finishes this. Its result can come before the others do. */
+    /** The adapter's message that it is done finishes this. Its result can come before its other messages do. */
     private fun read(generation: String, text: String, room: HeldTexts.Room) {
         receiveEvaluations.incrementAndGet()
         reading = room
@@ -454,6 +457,18 @@ class PortalHostRuntime internal constructor(
      */
     fun notifyLifecycle(documentGeneration: String, state: LifecycleState) = enqueue(documentGeneration) {
         callAdapter(RetireCause.NOTIFICATION_FAILED, "notified", "notifyLifecycle", documentGeneration, state.value)
+    }
+
+    /**
+     * SPEC §4.9: as [notifyLifecycle] with [LifecycleState.PAUSED], but only if this is not what the document has heard last.
+     * [told] runs on this runtime's executor after the [PortalHostListener.onHostText] for that, and also if there was
+     * nothing to tell. It never runs if the document ends before its turn.
+     */
+    fun tellHidden(documentGeneration: String, told: () -> Unit) = enqueue(documentGeneration) {
+        telling = told
+        evaluate(adapterCall("tellHidden", documentGeneration), RetireCause.NOTIFICATION_FAILED) { result ->
+            if (result != "told") retire(RetireCause.NOTIFICATION_FAILED)
+        }
     }
 
     /**
@@ -603,8 +618,8 @@ class PortalHostRuntime internal constructor(
         /** The kernel has accepted `portal.close`, and its answer came before this. */
         class CloseRequest(override val generation: String, val reason: String?) : Outbound
 
-        /** The kernel has read the guest text, and what that led to at once came before this. */
-        class EndOfText(override val generation: String) : Outbound
+        /** The isolate is done with a guest text or with [tellHidden], and all that this has led to came before. */
+        class Done(override val generation: String) : Outbound
     }
 
     /** A [Outbound.ProviderCall] until its response has gone. [room] is for the time that it waits. */
@@ -629,7 +644,7 @@ class PortalHostRuntime internal constructor(
             val call = if (sent.has("call")) sent.getString("call") else null
             return Outbound.HostText(generation, sent.getString("text"), call, sent.optBoolean("own"))
         }
-        if (sent.has("read")) return Outbound.EndOfText(generation)
+        if (sent.has("done")) return Outbound.Done(generation)
         val arguments = sent.getJSONArray("arguments")
         return Outbound.ProviderCall(
             generation, sent.getString("call"), sent.getString("method"), List(arguments.length(), arguments::getString),
@@ -643,8 +658,9 @@ class PortalHostRuntime internal constructor(
         }
         try {
             when (val sent = outbound(message)) {
-                is Outbound.EndOfText -> {
+                is Outbound.Done -> {
                     takeRoom()?.free()
+                    telling.also { telling = null }?.invoke()
                     finish()
                 }
                 else -> pass(sent)
@@ -685,7 +701,7 @@ class PortalHostRuntime internal constructor(
             } else {
                 staleCloseRequests.incrementAndGet()
             }
-            is Outbound.EndOfText -> Unit
+            is Outbound.Done -> Unit
         }
     }
 

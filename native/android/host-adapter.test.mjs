@@ -47,8 +47,8 @@ function fakeEngine() {
         sent.push(rest.method);
         port.push(['call', rest.call]);
       } else {
-        assert.deepEqual(rest, { read: true });
-        port.push(['read', documentGeneration]);
+        assert.deepEqual(rest, { done: true });
+        port.push(['done', documentGeneration]);
       }
       for (const check of waiting) {
         check();
@@ -432,6 +432,40 @@ test('notifications reach only the current document, once it is initialized', as
   assert.equal(await adapter.notifyEnvironment('{"colorScheme":"light"}'), 'retired');
 });
 
+test('SPEC §4.9: before a planned end a document hears that it is hidden, unless it knows', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'a');
+  const told = async (generation) => {
+    const before = engine.port.length;
+    assert.equal(await adapter.tellHidden(generation), 'told');
+    const [end, ...earlier] = engine.port.slice(before).reverse();
+    assert.deepEqual(end, ['done', generation], 'the port says when it knows');
+    return earlier.map(() => engine.messages.at(-1));
+  };
+  const paused = (generation) => [
+    `{"jsonrpc":"2.0","method":"portal.lifecycle","params":{"state":"paused"},"documentGeneration":"${generation}"}`,
+  ];
+
+  assert.deepEqual(await told('1'), [], 'it has not initialized');
+  adapter.receive('1', initialize('1'));
+  assert.deepEqual(await told('1'), paused('1'));
+  assert.deepEqual(await told('1'), []);
+  await adapter.notifyLifecycle('1', 'resumed');
+  assert.deepEqual(await told('1'), paused('1'));
+  await adapter.notifyLifecycle('1', 'resumed');
+  await adapter.notifyLifecycle('1', 'paused');
+  assert.deepEqual(await told('1'), []);
+
+  adapter.admitDocument('2');
+  // Nobody heard this, because the document has not initialized.
+  await adapter.notifyLifecycle('2', 'paused');
+  adapter.receive('2', initialize('2'));
+  assert.deepEqual(await told('2'), paused('2'));
+  assert.equal(await adapter.tellHidden('1'), 'stale');
+  adapter.retire();
+  assert.equal(await adapter.tellHidden('2'), 'retired');
+});
+
 test('every handshake answers the environment as it is by then', async () => {
   const { adapter, engine } = loadRuntime();
   const change = (changes) => adapter.notifyEnvironment(JSON.stringify(changes));
@@ -795,7 +829,7 @@ test('SPEC §4.8.1: the port tells the end of a guest text, after everything tha
     return engine.port.slice(before);
   };
   const own = { own: true };
-  const end = ['read', '1'];
+  const end = ['done', '1'];
 
   assert.deepEqual(led(initialize('1')), [['text', 1, own], end]);
   assert.deepEqual(led(frame('1', 2, 'storage.get', { key: 'k' })), [['call', '1'], end]);

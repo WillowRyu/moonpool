@@ -197,7 +197,13 @@
       return refusal(documentGeneration);
     }
     endDocument();
-    const admitted = { documentGeneration, endpoint: null, calls: new Map() };
+    const admitted = {
+      documentGeneration,
+      endpoint: null,
+      calls: new Map(),
+      texts: 0,
+      heard: null,
+    };
     const isActive = () => current === admitted;
     current = admitted;
     const callNative = (method, args) =>
@@ -219,6 +225,7 @@
           isActive,
           sendText(text) {
             if (isActive()) {
+              admitted.texts += 1;
               post({ documentGeneration, text, ...answering });
             }
           },
@@ -234,15 +241,17 @@
   }
 
   /**
-   * The port tells the end of a text as well, after the provider call, the kernel's own answer and the request to
-   * close that it has led to. The result of an evaluation reaches Kotlin another way, which can be faster.
+   * The port tells Kotlin that an evaluation is done, after everything else that it has led to: a provider call, host
+   * texts and a request to close. Its result reaches Kotlin another way, which can be faster.
    */
+  const done = (documentGeneration) => post({ documentGeneration, done: true });
+
   function receive(documentGeneration, text) {
     const refused = refusal(documentGeneration);
     if (refused === null) {
       answering = { own: true };
       current.endpoint.receiveVerifiedText(text);
-      post({ documentGeneration, read: true });
+      done(documentGeneration);
     }
     return refused ?? 'delivered';
   }
@@ -270,14 +279,34 @@
     return 'answered';
   }
 
-  /** SPEC §6.4: the kernel sends nothing until the document is initialized. */
+  /** SPEC §6.4: the kernel sends nothing until the document is initialized, and then it has not heard it. */
+  async function tell(document, state) {
+    const before = document.texts;
+    answering = {};
+    await document.endpoint.notifyLifecycle(state);
+    if (document.texts > before) {
+      document.heard = state;
+    }
+  }
+
   async function notifyLifecycle(documentGeneration, state) {
     const refused = refusal(documentGeneration);
     if (refused === null) {
-      answering = {};
-      await current.endpoint.notifyLifecycle(state);
+      await tell(current, state);
     }
     return refused ?? 'notified';
+  }
+
+  /** SPEC §4.9: a hidden Portal is going to end, so its document has to know that it is hidden. */
+  async function tellHidden(documentGeneration) {
+    const refused = refusal(documentGeneration);
+    if (refused === null) {
+      if (current.heard !== 'paused') {
+        await tell(current, 'paused');
+      }
+      done(documentGeneration);
+    }
+    return refused ?? 'told';
   }
 
   /**
@@ -337,6 +366,7 @@
       receive,
       answerCall,
       notifyLifecycle,
+      tellHidden,
       notifyEnvironment,
       retire,
       state,
