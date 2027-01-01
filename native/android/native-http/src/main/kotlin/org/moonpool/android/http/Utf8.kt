@@ -19,7 +19,7 @@ internal const val PIECE = 8 * 1024
 internal const val AHEAD = 256 * 1024
 
 /** SPEC §4.8.1, in units of UTF-16. */
-private const val LONGEST_TEXT = 4_194_304
+internal const val LONGEST_TEXT = 4_194_304
 
 /** The body of a request with a text in UTF-8. */
 internal class TextBody(private var text: CharSequence) : RequestBody() {

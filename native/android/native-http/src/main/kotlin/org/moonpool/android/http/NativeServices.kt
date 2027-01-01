@@ -5,7 +5,6 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import org.json.JSONArray
 import org.json.JSONObject
 
 /** The HTTPS origins that the trusted registration approves for one mini app (SPEC §8.6 and §8.7). */
@@ -73,9 +72,9 @@ class NativeServices(
         val asked = { Asked(params) }
         return when (method) {
             "http.request" -> session.request({ exchange(asked(), body) }, isCurrent)
-            "cookies.get" -> session.onCookies(asked) { it, jar, now -> readable(jar, it.target, now) }
-            "cookies.set" -> session.onCookies(asked) { it, jar, now -> set(jar, it.target, it.call, now) }
-            "cookies.delete" -> session.onCookies(asked) { it, jar, now -> delete(jar, it.target, it.call, now) }
+            "cookies.get" -> session.onCookies(asked, { it, jar, now -> jar.readable(it.target, now) }) { Outcome.cookies(it, room) }
+            "cookies.set" -> session.onCookies(asked, { it, jar, now -> set(jar, it.target, it.call, now) }) { it }
+            "cookies.delete" -> session.onCookies(asked, { it, jar, now -> delete(jar, it.target, it.call, now) }) { it }
             else -> throw IllegalArgumentException("unknown service method")
         }
     }
@@ -95,14 +94,6 @@ class NativeServices(
         credentials = asked.call.getString("credentials") == "include",
         room,
     )
-
-    private fun readable(jar: CookieJar, target: CookieTarget, now: Long): List<CharSequence> {
-        val cookies = jar.readable(target, now).map { (identity, value) ->
-            JSONObject().put("name", identity.name).put("value", value)
-                .put("domain", identity.domain).put("path", identity.path).put("hostOnly", identity.hostOnly)
-        }
-        return Outcome.result(JSONObject().put("cookies", JSONArray(cookies)))
-    }
 
     private fun set(jar: CookieJar, target: CookieTarget, call: JSONObject, now: Long): List<CharSequence> {
         val maxAge = if (call.has("maxAge")) call.getLong("maxAge") else null

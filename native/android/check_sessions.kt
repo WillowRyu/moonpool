@@ -8,11 +8,13 @@ import java.lang.ref.WeakReference
 import java.net.ServerSocket
 import java.nio.CharBuffer
 import java.nio.file.Files
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.system.measureNanoTime
+import okhttp3.ConnectionSpec
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okio.Buffer
 import okio.Source
@@ -41,7 +43,10 @@ private fun <T> CompletionStage<T>.result(): T = toCompletableFuture().get(20, T
 
 private fun CompletionStage<*>.fails() = runCatching { result() }.isFailure
 
-private fun NativeSession.onCookies(step: (CookieJar, Long) -> List<CharSequence>) = onCookies({ }) { _, jar, now -> step(jar, now) }
+private fun NativeSession.onCookies(step: (CookieJar, Long) -> List<CharSequence>) = onCookies({ }, { _, jar, now -> step(jar, now) }) { it }
+
+/** As a response from [target] brings them. */
+private fun CookieJar.receive(fields: List<String>, target: CookieTarget, now: Long) = receive(read(fields, target, now).toList(), now)
 
 /** Lets the call begin at once, as if it were the only one. */
 private fun ServiceCall.result(): List<CharSequence> {
@@ -52,11 +57,12 @@ private fun ServiceCall.result(): List<CharSequence> {
 /** What a step answers that is no outcome of the library. */
 private val OK = listOf("ok")
 
+private fun Any.field(name: String) = javaClass.getDeclaredField(name).apply { isAccessible = true }
+
+private val NativeSession.generation get() = field("generation").get(this)!!
+
 /** Calls that nobody has an answer for. A reset goes through them. */
-private fun NativeSession.unanswered(): Int {
-    fun of(owner: Any, name: String): Any = owner.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(owner)!!
-    return (of(of(this, "generation"), "unanswered") as Collection<*>).size
-}
+private fun NativeSession.unanswered() = generation.run { field("unanswered").get(this) as Collection<*> }.size
 
 private class Host(
     val directory: File,
@@ -74,8 +80,15 @@ private class Host(
         session.onCookies { jar, now -> OK.also { jar.receive(fields.asList(), from, now) } }.result()
 
     /** As the kernel passes it on for a mini app. */
-    fun set(name: String) = NativeServices(session, ServiceOrigins.of(listOf("https://shop.example"))!!)
-        .take("cookies.set", """{"url":"$SERVICE","name":"$name","path":"/","value":"1"}""", null) { true }.result()
+    fun set(name: String, value: String = "1", path: String = "/", maxAge: Long? = null) = services().take(
+        "cookies.set",
+        JSONObject().put("url", "$SERVICE").put("name", name).put("path", path).put("value", value).put("maxAge", maxAge).toString(),
+        null,
+    ) { true }.result()
+
+    /** What the mini app has of this session. */
+    fun services(origin: String = "https://shop.example", room: (Int) -> CharBuffer = CharBuffer::allocate) =
+        NativeServices(session, ServiceOrigins.of(listOf(origin))!!, room)
 
     /** What a request would carry, or the outcome without a session. */
     fun header() = session.onCookies { jar, now -> listOf("[${jar.header(SITE, now)}]") }.result().single()
@@ -101,6 +114,27 @@ private fun Host.sendsInVain(body: String): WeakReference<String> {
     expect(Outcome.NETWORK, session.request({ exchange }) { true }.result(), "the outcome")
     return WeakReference(body)
 }
+
+/** Answers one request with these `Set-Cookie` [fields]. Returns its call, which has not begun. */
+private fun Host.asks(fields: List<String>): ServiceCall {
+    val server = ServerSocket(0)
+    thread {
+        server.use { it.accept() }.use { connection ->
+            val request = connection.getInputStream().bufferedReader()
+            while (request.readLine().isNotEmpty()) Unit
+            val lines = listOf("HTTP/1.1 200 OK", "Content-Length: 0") + fields.map { "Set-Cookie: $it" }
+            connection.getOutputStream().write((lines.joinToString("\r\n") + "\r\n\r\n").toByteArray())
+        }
+    }
+    // The library speaks to nobody without TLS.
+    val client = ServiceExchange.CLIENT.newBuilder().connectionSpecs(listOf(ConnectionSpec.CLEARTEXT)).build()
+    session.generation.run { field("client\$delegate").set(this, lazyOf(client)) }
+    val url = "http://localhost:${server.localPort}/a/b".toHttpUrl()
+    return session.request({ ServiceExchange(url, "GET", emptyMap(), null, credentials = true) }) { true }
+}
+
+/** Whether [action] comes to its end soon, although something else does not. */
+private fun endsSoon(action: () -> Unit) = CompletableFuture.runAsync(action).runCatching { get(2, TimeUnit.SECONDS) }.isSuccess
 
 /** The octets in use when nobody needs the others any more. */
 private fun live(): Long {
@@ -369,6 +403,92 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         expect(false, end.isDone, "the end before the work is done")
         busy.countDown()
         end.result()
+    },
+    "nobody waits while the cookies of a response are read" to { directory ->
+        val reading = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        // The list is needed once before the request and once for each cookie with a domain.
+        val list = object : Lazy<PublicSuffixList> by publicSuffixes {
+            private var asked = 0
+            override val value: PublicSuffixList
+                get() = publicSuffixes.value.also {
+                    asked += 1
+                    if (asked == 2) reading.countDown().also { goOn.await() }
+                }
+        }
+        val host = Host(directory, list = list)
+        val answered = host.asks(listOf("a=1; Domain=localhost; Max-Age=600", "b=2; Max-Age=600"))
+        val end = answered.begin()
+        expect(true, reading.await(20, TimeUnit.SECONDS), "a cookie is read")
+        expect(true, endsSoon { host.request().outcome.cancel(false) }, "a request that comes and goes")
+        expect(true, endsSoon { expect("[]", host.header(), "the cookies before") }, "another call")
+        goOn.countDown()
+        end.result()
+        expect(setOf("a", "b"), host.names(), "the cookies after")
+        expect(setOf("a", "b"), Host(directory).names(), "and in the next process")
+    },
+    "the end of a document waits for no work on the cookies" to { directory ->
+        val host = Host(directory)
+        val begun = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        val waiting = host.request()
+        val busy = thread { host.session.onCookies { _, _ -> OK.also { begun.countDown().also { goOn.await() } } }.begin() }
+        expect(true, begun.await(20, TimeUnit.SECONDS), "work on the cookies")
+        expect(true, endsSoon { waiting.outcome.cancel(false) }, "the end")
+        goOn.countDown()
+        busy.join()
+        expect(0, host.session.unanswered(), "requests left")
+    },
+    "cookies without a path of their own share the one of their address" to { directory ->
+        val host = Host(directory)
+        host.receive(*Array(100) { "n$it=1" }, from = CookieTarget("shop.example", "/" + "a".repeat(8_000) + "/b"))
+        val paths = host.entries().map { it.identity.path }
+        expect("/" + "a".repeat(8_000), paths.first(), "the path")
+        expect(1, paths.map(System::identityHashCode).distinct().size, "texts for it")
+    },
+    "nobody waits while the cookies are written for the mini app, and they need room once" to { directory ->
+        val writing = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        val rooms = ArrayList<Int>()
+        val host = Host(directory)
+        host.receive(*Array(180) { "n$it=${"\"/".repeat(1_000)}; Path=/" })
+        val services = host.services { units ->
+            rooms += units
+            writing.countDown().also { goOn.await() }
+            CharBuffer.allocate(units)
+        }
+        val call = services.take("cookies.get", """{"url":"$SERVICE"}""", null) { true }
+        expect(true, endsSoon { call.begin() }, "its begin")
+        expect(true, writing.await(20, TimeUnit.SECONDS), "a room for the text")
+        expect(true, endsSoon { host.request().outcome.cancel(false) }, "a request that comes and goes")
+        goOn.countDown()
+        val text = call.outcome.result().single()
+        expect(true, rooms.single() - text.length in 0..1, "the room")
+        val cookies = JSONObject(text.toString()).getJSONObject("result").getJSONArray("cookies")
+        expect(180, cookies.length(), "cookies")
+        expect("\"/".repeat(1_000), cookies.getJSONObject(179).getString("value"), "the value of the last one")
+    },
+    "a mini app gets its cookies, or an error if they are longer than a text may be" to { directory ->
+        val host = Host(directory)
+        // An address can have 8,192 letters, and its cookies have its path.
+        val path = "/" + "p".repeat(8_000)
+        val target = CookieTarget("a.shop.example", "$path/")
+        val rooms = ArrayList<Int>()
+        fun get() = host.services("https://a.shop.example") { units -> CharBuffer.allocate(units).also { rooms += units } }
+            .take("cookies.get", """{"url":"https://a.shop.example$path/"}""", null) { true }.runCatching { result().single().toString() }
+        expect("{\"kind\":\"result\",\"result\":{\"cookies\":[]}}", get().getOrNull(), "none")
+        host.receive("a=1", "b=2; HttpOnly", "c=3; Domain=shop.example; Path=/", from = target)
+        val expected = listOf(
+            """{"name":"a","value":"1","domain":"a.shop.example","path":"$path","hostOnly":true}""",
+            """{"name":"c","value":"3","domain":"shop.example","path":"/","hostOnly":false}""",
+        )
+        expect(JSONObject(expected.joinToString(",", """{"cookies":[""", "]}")).toString(), get().map { JSONObject(it).getJSONObject("result").toString() }.getOrNull(), "two")
+        rooms.clear()
+        for (domain in listOf("a.shop.example", "shop.example")) {
+            host.receive(*Array(180) { "n$it=${"v".repeat(4_000)}; Domain=$domain" }, from = target)
+        }
+        expect(true, get().exceptionOrNull()?.cause is IOException, "an error")
+        expect(emptyList<Int>(), rooms, "rooms")
     },
     "nothing is left of a request whose document has ended before its turn" to { directory ->
         val host = Host(directory)

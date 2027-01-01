@@ -7,8 +7,8 @@ class CookieTarget(host: String, private val encodedPath: String) {
     /** An IPv6 host has its brackets here, as in a URL. */
     val host = if (':' in host) "[$host]" else host
 
-    /** Rule D4: the encoded path up to its last slash. */
-    internal val defaultPath get() = encodedPath.substringBeforeLast('/').ifEmpty { "/" }
+    /** Rule D4: the encoded path up to its last slash. It can be long, so all cookies of a response share this one text. */
+    internal val defaultPath = encodedPath.substringBeforeLast('/').ifEmpty { "/" }
 
     /** An IP address is below no domain. */
     internal fun isBelow(domain: String) = !isAddress && host.endsWith(".$domain")
@@ -70,13 +70,18 @@ class CookieJar(
     /** Fills an empty jar with what [entries] once gave. Every cookie to come is used later than these. */
     internal fun restore(entries: List<Cookie>) = entries.forEach { put(it) }
 
-    /** Takes the `Set-Cookie` fields of one response in their order. A line that breaks a rule is left out. */
-    fun receive(fields: List<String>, target: CookieTarget, now: Long) {
-        removeExpired(now)
+    /**
+     * The cookies in the `Set-Cookie` fields of one response, in their order. A line that breaks a rule is left out. This
+     * does not look at the jar, so other calls can go on meanwhile.
+     */
+    fun read(fields: List<String>, target: CookieTarget, now: Long): Sequence<Cookie> =
         // iOS gets the fields joined, so both platforms join them and split them again in the same way (ADR 0027).
-        for (line in fields.joinToString(", ").split(BEFORE_COOKIE)) {
-            parse(line, target, now)?.let { store(it, now) }
-        }
+        fields.joinToString(", ").splitToSequence(BEFORE_COOKIE).mapNotNull { parse(it, target, now) }
+
+    /** Takes the cookies that [read] has found. */
+    fun receive(cookies: List<Cookie>, now: Long) {
+        removeExpired(now)
+        cookies.forEach { store(it, now) }
     }
 
     /** The `Cookie` field of a request to [target], or an empty text without one. */

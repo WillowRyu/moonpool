@@ -4,9 +4,11 @@ import android.content.Context
 import java.io.File
 import java.io.IOException
 import java.io.UncheckedIOException
+import java.nio.CharBuffer
 import java.security.MessageDigest
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -65,7 +67,9 @@ class NativeSession internal constructor(
          * its TLS session, by which a server can know the client again.
          */
         val client by lazy { ServiceExchange.CLIENT.newBuilder().connectionPool(newConnectionPool()).withTlsOfItsOwn().build() }
-        val unanswered = HashSet<CompletableFuture<List<CharSequence>>>()
+
+        /** Whoever ends a document also ends its calls. That must not wait for the [lock], so this set needs none. */
+        val unanswered: MutableSet<CompletableFuture<List<CharSequence>>> = ConcurrentHashMap.newKeySet()
     }
 
     /**
@@ -120,17 +124,21 @@ class NativeSession internal constructor(
         }
     }
 
-    /** Runs [step] on the cookies and what [read] makes, both at the time of its turn, or answers that there is no session. */
-    internal fun <T> onCookies(read: () -> T, step: (T, CookieJar, Long) -> List<CharSequence>) = call(read) { asked, answer ->
-        val current = generation
-        if (current == null) {
-            answer.complete(Outcome.SESSION_RESET)
-            return@call ServiceCall.NOTHING_LEFT
+    /**
+     * Runs [step] on the cookies and what [read] makes, both at the time of its turn, or answers that there is no session.
+     * The [outcome] of what the step returns can take a while, so it is made by another thread without the [lock].
+     */
+    internal fun <T, R> onCookies(read: () -> T, step: (T, CookieJar, Long) -> R, outcome: (R) -> List<CharSequence>) =
+        call(read) { asked, answer ->
+            val current = generation
+            if (current == null) {
+                answer.complete(Outcome.SESSION_RESET)
+                return@call ServiceCall.NOTHING_LEFT
+            }
+            val found = step(asked, jar, clock())
+            current.expects(answer)
+            keep().whenCompleteAsync({ _, _ -> answer.completeWith { outcome(found) } }, keeper)
         }
-        val outcome = step(asked, jar, clock())
-        current.expects(answer)
-        keep().whenComplete { _, _ -> synchronized(lock) { answer.complete(outcome) } }
-    }
 
     /** [begin] has the [lock]. What [read] makes can take a while, so it comes before that. */
     private fun <T> call(read: () -> T, begin: (T, CompletableFuture<List<CharSequence>>) -> CompletionStage<*>): ServiceCall {
@@ -144,7 +152,13 @@ class NativeSession internal constructor(
     /** With the [lock]: if this generation ends first, [answer] is that. */
     private fun Generation.expects(answer: CompletableFuture<List<CharSequence>>) {
         unanswered += answer
-        answer.whenComplete { _, _ -> synchronized(lock) { unanswered -= answer } }
+        answer.whenComplete { _, _ -> unanswered -= answer }
+    }
+
+    /** What [outcome] makes without the [lock], or its failure, if no reset was first. */
+    private fun CompletableFuture<List<CharSequence>>.completeWith(outcome: () -> List<CharSequence>) {
+        val made = runCatching(outcome)
+        synchronized(lock) { made.fold(::complete, ::completeExceptionally) }
     }
 
     /** With the [lock]: the end of the last change of the file, which has all that the jar has now. */
@@ -186,7 +200,7 @@ class NativeSession internal constructor(
         val ended = generation
         generation = null
         jar.clear()
-        ended?.unanswered?.toList()?.forEach { it.complete(Outcome.SESSION_RESET) }
+        ended?.unanswered?.forEach { it.complete(Outcome.SESSION_RESET) }
     }
 
     /**
@@ -236,10 +250,7 @@ class NativeSession internal constructor(
         val answer = CompletableFuture<List<CharSequence>>()
         begun.expects(answer)
         ServiceCall(answer) {
-            CompletableFuture.runAsync({
-                val outcome = runCatching { run(exchange(), begun, isCurrent) }
-                synchronized(lock) { outcome.fold(answer::complete, answer::completeExceptionally) }
-            }, workers)
+            CompletableFuture.runAsync({ answer.completeWith { run(exchange(), begun, isCurrent) } }, workers)
         }
     }
 
@@ -257,14 +268,9 @@ class NativeSession internal constructor(
         var kept: CompletableFuture<Void>? = null
         return try {
             exchange.send(client, cookies).use { response ->
-                // SPEC §6.5: the header brings the cookies, also if the body fails afterwards.
-                synchronized(lock) {
-                    if (generation !== begun) return Outcome.SESSION_RESET
-                    if (exchange.credentials) {
-                        jar.receive(exchange.receivedCookies, exchange.target, clock())
-                        kept = keep()
-                    }
-                }
+                if (exchange.credentials) kept = receive(exchange, begun)
+                // After a reset nobody needs the body.
+                if (synchronized(lock) { generation !== begun }) return Outcome.SESSION_RESET
                 exchange.read(response)
             }
         } catch (_: IOException) {
@@ -275,6 +281,21 @@ class NativeSession internal constructor(
             exchange.forget()
             kept?.join()
         }
+    }
+
+    /**
+     * SPEC §6.5: the header of a response brings its cookies, also if the body fails afterwards. Returns the end of the
+     * change of the file.
+     */
+    private fun receive(exchange: ServiceExchange, begun: Generation): CompletableFuture<Void> {
+        val now = clock()
+        // A header can have tens of thousands of them, and reading those takes a while. So the others have their turn
+        // after every thousand, which is as many as a jar can hold.
+        for (cookies in jar.read(exchange.receivedCookies, exchange.target, now).chunked(1_000)) synchronized(lock) {
+            if (generation !== begun) return ServiceCall.NOTHING_LEFT
+            jar.receive(cookies, now)
+        }
+        return synchronized(lock) { if (generation === begun) keep() else ServiceCall.NOTHING_LEFT }
     }
 
     private companion object {
@@ -296,9 +317,26 @@ internal object Outcome {
 
     private fun kind(name: String) = listOf<CharSequence>("""{"kind":"$name"}""")
 
-    fun result(result: JSONObject) = listOf<CharSequence>("""{"kind":"result","result":$result}""")
+    private fun result(result: JSONObject) = listOf<CharSequence>("""{"kind":"result","result":$result}""")
 
     /** The result of `http.request`, with the [body] beside the JSON text. */
     fun response(status: Int, headers: JSONObject, body: CharSequence) =
         result(JSONObject().put("status", status).put("headers", headers)) + body
+
+    /** The result of `cookies.get`, which can be long. So it is written cookie by cookie, into a [room] for so many units. */
+    fun cookies(cookies: List<Cookie>, room: (units: Int) -> CharBuffer): List<CharSequence> {
+        // Each of them is made twice. All of them together would need several times as much memory as the text.
+        val parts = cookies.asSequence().map { (identity, value) ->
+            JSONObject().put("name", identity.name).put("value", value)
+                .put("domain", identity.domain).put("path", identity.path).put("hostOnly", identity.hostOnly).toString()
+        }
+        val before = """{"kind":"result","result":{"cookies":["""
+        val after = "]}}"
+        val units = before.length + parts.sumOf { it.length + 1L } + after.length
+        if (units > LONGEST_TEXT) throw IOException("the cookies are too long for one text")
+        val text = room(units.toInt()).put(before)
+        parts.forEachIndexed { index, part -> text.put((if (index == 0) part else ",$part").toCharArray()) }
+        text.put(after).flip()
+        return listOf(text)
+    }
 }
