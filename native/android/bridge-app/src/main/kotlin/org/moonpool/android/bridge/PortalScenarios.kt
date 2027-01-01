@@ -211,7 +211,9 @@ internal abstract class PortalScenarios(
         )
     }
 
-    protected fun asset(name: String) = JSONObject(context.assets.open(name).use { it.readBytes() }.decodeToString())
+    protected fun text(name: String) = context.assets.open(name).use { it.readBytes() }.decodeToString()
+
+    protected fun asset(name: String) = JSONObject(text(name))
 
     protected companion object {
         fun granting(scopes: List<String>) = HostConfiguration("Moonpool bridge", "0.4.0", scopes, "ko-KR", ColorScheme.LIGHT)

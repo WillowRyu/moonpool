@@ -97,41 +97,7 @@ test('G03: page code finds the API and neither the channel nor the bundle', () =
 
 test('G03: a built-in that the page has changed finds no way to the channel', async () => {
   const { window, channel, post } = openDocument();
-  /** Changes every function of JavaScript, and keeps whatever the call stack gives each of them. */
-  const found = vm.runInContext(
-    `(() => {
-      const { apply, construct, ownKeys, getOwnPropertyDescriptor, defineProperty } = Reflect;
-      const PageError = Error;
-      const found = new Set();
-      let looking = false;
-      function look(patched) {
-        if (looking) return;
-        looking = true;
-        found.add(patched.caller).add(patched.arguments);
-        PageError.prepareStackTrace = (_, sites) => sites;
-        for (const site of new PageError().stack) found.add(site.getThis()).add(site.getFunction());
-        delete PageError.prepareStackTrace;
-        looking = false;
-      }
-      const names = ['Object', 'Function', 'Array', 'String', 'Number', 'RegExp', 'Promise', 'Map', 'Set', 'JSON'];
-      for (const owner of names.flatMap((name) => [globalThis[name], globalThis[name].prototype])) {
-        for (const key of owner === undefined ? [] : ownKeys(owner)) {
-          const { value, configurable } = getOwnPropertyDescriptor(owner, key);
-          if (typeof value !== 'function' || !configurable || key === 'constructor') continue;
-          defineProperty(owner, key, {
-            configurable: true,
-            writable: true,
-            value: function patched(...given) {
-              look(patched);
-              return new.target ? construct(value, given) : apply(value, this, given);
-            },
-          });
-        }
-      }
-      return found;
-    })()`,
-    window,
-  );
+  vm.runInContext(await read('./bridge-app/src/main/assets/t40-call-stack.js'), window);
 
   post(bootstrap('1'));
   const client = await window.moonpool.connect();
@@ -139,9 +105,10 @@ test('G03: a built-in that the page has changed finds no way to the channel', as
   post(pong(1, '1'));
   await ping;
 
-  const isWay = (value) => value === channel || value === channel.onmessage;
+  const found = window.__onCallStack;
   assert.ok(found.size > 10, `${found.size}`);
-  assert.deepEqual([...found].filter(isWay), []);
+  assert.equal(found.has(channel), false);
+  assert.equal(found.has(channel.onmessage), false);
 });
 
 test('N07: a document says which response it was made from, or that it has none', () => {

@@ -173,6 +173,9 @@ def surfaces(report, label):
             label + ' G03 the initial empty document has neither the channel nor the API')
     require(strangers['log'] == [bootstrap(1)] and strangers['calls'] == ['admit 1']
             and strangers['counts'] == {'ADMITTED': 1}, label + ' G03 the first page of the package has both')
+    seen = report['callStack']['value']
+    require(seen['library']['found'] > 10 and seen['library']['ways'] == 0 and seen['control']['ways'] == 1,
+            label + ' G03 the call stack leads page code to the channel from a function that is not strict, and not from the library')
 
     ordinary = report['page']
     page, control = ordinary['page'], ordinary['control']

@@ -76,6 +76,23 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
             .put("missing", JSONArray(plainGlobals - globals.toSet()))
     }
 
+    /** G03: page code has changed every function that the library calls, and looks for the channel on the call stack. */
+    fun callStack(): JSONObject {
+        val bridged = open(ready("com.example.bridge.a"))
+        val page = bridged.page.awaitDocument()
+        page.run(text("t40-call-stack.js"))
+        val found = page.run(
+            "$CLIENT const { raw } = __t40;" +
+                "const look = () => ({ found: __onCallStack.size, ways: [raw, raw.onmessage].filter((way) => __onCallStack.has(way)).length });" +
+                "await client.initialize(); await client.call('portal.ping'); const library = look();" +
+                // The control hears the same texts in a function that is not strict.
+                "raw.addEventListener('message', () => [].at(0)); await client.call('portal.ping');" +
+                "return { library, control: look() }",
+        )
+        bridged.close()
+        return found
+    }
+
     /** G05: the shared vectors through the real kernel. */
     fun vectors(): JSONObject {
         val shared = asset("t36-vectors.json")

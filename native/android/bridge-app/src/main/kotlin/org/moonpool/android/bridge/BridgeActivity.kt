@@ -168,6 +168,7 @@ class BridgeActivity : Activity() {
         section("refusals") { kernel.refusals() }
         section("page") { kernel.page() }
         section("strangers") { channel.strangers() }
+        section("callStack") { kernel.callStack() }
         section("exact") { channel.exact() }
         section("vectors") { kernel.vectors() }
         section("order") { kernel.order() }

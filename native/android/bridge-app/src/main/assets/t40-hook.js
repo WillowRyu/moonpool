@@ -2,6 +2,9 @@
 // every document at the app's origin. It keeps the channel object the adapter
 // takes off the page, records every host text and gives the driver a few helpers.
 (() => {
+  // Otherwise the function that hears of host texts would show the channel to page code that it calls (G03).
+  // biome-ignore lint/suspicious/noRedundantUseStrict: WebView runs this file as a script and not as a module.
+  'use strict';
   // `document.open` keeps the window and runs the start scripts again.
   if (window.__t40 !== undefined) {
     return;
