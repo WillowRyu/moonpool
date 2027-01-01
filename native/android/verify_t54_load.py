@@ -15,7 +15,8 @@ import verify_t40 as bridge
 from verify_t40 import ROOT, require
 
 # The most megabytes of the Java heap that may be in use. The device gives an app 192.
-EVERYTHING = {'large 1': 40, 'large 2': 55, 'large 3': 70, 'small 3': 70, 'parts 3': 70, 'objects 1': 40, 'objects 2': 55, 'objects 3': 70}
+EVERYTHING = {'large 1': 40, 'large 2': 55, 'large 3': 70, 'small 3': 70, 'parts 3': 70, 'cookies 3': 70,
+              'objects 1': 40, 'objects 2': 55, 'objects 3': 70}
 # The most megabytes of the process that all kernels share. It has no limit of its own, and the device has 4,096 in all.
 KERNELS = 1_100
 
@@ -60,12 +61,17 @@ def everything(report, label):
     require(list(report['everything']) == list(EVERYTHING), label + ' E11 every kind was there')
     for name, seen in report['everything'].items():
         hostile, at = seen['value']['hostile'], f'{label} E11 {name}:'
-        if name.startswith('objects'):
-            require(len(hostile) == int(name[-1]) and all(page['answers'] > 0 for page in hostile), at + ' the kernels read all of it')
+        kind, count = name.split()
+        require(len(hostile) == int(count), at + ' all of them were there')
+        if kind == 'objects':
+            require(all(page['answers'] > 0 for page in hostile), at + ' the kernels read all of it')
         else:
-            require(len(hostile) == int(name[-1]) == seen['value']['connections']
-                    and all(page['failed'] == 0 and page['answers'] > 3 and page['values'] > 3 for page in hostile),
+            require(all(page['failed'] == 0 and page['answers'] > 3 and page['values'] > 3 for page in hostile),
                     at + ' the hostile pages get all that they can')
+        if kind == 'cookies':
+            require(all(page['cookies'] == 180 and page['units'] > 2_880_000 for page in hostile), at + ' their cookies are as long as they can be')
+        # One request of each page is under way, and the others wait for it.
+        require(seen['value']['connections'] == (0 if kind in ['cookies', 'objects'] else int(count)), at + ' no service hears more than it may')
         require(seen['live'] < EVERYTHING[name], at + ' the heap has room')
         goes_on(seen, at)
         # The requests that still run keep what they send.

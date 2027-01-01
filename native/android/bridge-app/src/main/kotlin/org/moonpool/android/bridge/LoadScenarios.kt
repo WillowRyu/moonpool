@@ -94,7 +94,8 @@ internal class LoadScenarios(harness: Harness, engine: MoonpoolHostEngine, hook:
     /**
      * E11, E14: what one, two and three hostile mini apps make the host hold, each of them all that it can. The calls that
      * wait are a few long ones, many that are just too short to be long ones, or many of which a program could make much
-     * more. The last kind sends texts of which its kernel makes much more.
+     * more. Others read their cookies, which are as long as they can be, and get tens of thousands of new ones with each
+     * response. The last kind sends texts of which its kernel makes much more.
      */
     fun everything() = JSONObject().apply {
         fun add(kind: String, count: Int, load: String) {
@@ -106,6 +107,7 @@ internal class LoadScenarios(harness: Harness, engine: MoonpoolHostEngine, hook:
         for (count in 1..3) add("large", count, "everything(client, places, { first: 4_179_600, waiting: 3, units: 4_179_600 }, $SECONDS)")
         add("small", 3, "everything(client, places, { first: 4_179_600, waiting: 575, units: 15_900 }, $SECONDS)")
         add("parts", 3, "everything(client, places, { first: 4_179_600, waiting: 290, units: 5_000, parts: true }, $SECONDS)")
+        add("cookies", 3, "cookies(client, places, $SECONDS)")
         for (count in 1..3) add("objects", count, "objects(client, $SECONDS)")
     }
 
@@ -115,9 +117,11 @@ internal class LoadScenarios(harness: Harness, engine: MoonpoolHostEngine, hook:
         val connections = CopyOnWriteArrayList<Socket>()
         thread { runCatching { while (true) connections += silent.accept() } }
         val origin = "https://127.0.0.1:${silent.localPort}"
+        // The same service for an app, but not for its cookies.
+        val other = service.replace("localhost", "127.0.0.1")
         val ordinary = opened(ORDINARY)
-        val portals = HOSTILE.take(count).map { hostile(it, LargeValues, origin, service) }
-        val places = "{ silent: '$origin/', loud: '$service/?case=load&step=mixed' }"
+        val portals = HOSTILE.take(count).map { hostile(it, LargeValues, origin, service, other) }
+        val places = "{ silent: '$origin/', loud: '$service/?case=load&step=mixed', service: '$service', other: '$other' }"
         val report = watched {
             val running = portals.map { it.page.start("$CLIENT const places = $places; return __t54.$load") }
             val pings = ordinary.value("return __t54.ping(client, $SECONDS)")
@@ -190,7 +194,7 @@ internal class LoadScenarios(harness: Harness, engine: MoonpoolHostEngine, hook:
     private companion object {
         val HOSTILE = listOf("com.example.kept.a", "com.example.kept.b", "com.example.kept.c")
         const val ORDINARY = "com.example.limits"
-        val GRANTED = granting(listOf("storage", "http"))
+        val GRANTED = granting(listOf("storage", "http", "cookies"))
         const val SECONDS = 3
     }
 }

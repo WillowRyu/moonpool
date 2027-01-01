@@ -79,6 +79,9 @@ class NativeSession internal constructor(
     private val lock = Any()
     private val jar = CookieJar(publicSuffixes)
 
+    /** For the worker that reads the cookies of a response. It takes the [lock] inside of it, and nobody the other way round. */
+    private val reading = Any()
+
     /** Null if there is no session: nothing may use what is left of an old one. */
     private var generation: Generation? = null
 
@@ -289,11 +292,14 @@ class NativeSession internal constructor(
      */
     private fun receive(exchange: ServiceExchange, begun: Generation): CompletableFuture<Void> {
         val now = clock()
-        // A header can have tens of thousands of them, and reading those takes a while. So the others have their turn
-        // after every thousand, which is as many as a jar can hold.
-        for (cookies in jar.read(exchange.receivedCookies, exchange.target, now).chunked(1_000)) synchronized(lock) {
-            if (generation !== begun) return ServiceCall.NOTHING_LEFT
-            jar.receive(cookies, now)
+        // A header can have tens of thousands of them, and what is made of those on the way is many times as long. So only
+        // one response of a mini app has its turn at a time. The other calls have theirs after every thousand cookies,
+        // which is as many as a jar can hold.
+        synchronized(reading) {
+            for (cookies in jar.read(exchange.receivedCookies, exchange.target, now).chunked(1_000)) synchronized(lock) {
+                if (generation !== begun) return ServiceCall.NOTHING_LEFT
+                jar.receive(cookies, now)
+            }
         }
         return synchronized(lock) { if (generation === begun) keep() else ServiceCall.NOTHING_LEFT }
     }
@@ -323,20 +329,46 @@ internal object Outcome {
     fun response(status: Int, headers: JSONObject, body: CharSequence) =
         result(JSONObject().put("status", status).put("headers", headers)) + body
 
-    /** The result of `cookies.get`, which can be long. So it is written cookie by cookie, into a [room] for so many units. */
+    /** The result of `cookies.get`. It can be long, so it is written where it stays, in a [room] for so many units. */
     fun cookies(cookies: List<Cookie>, room: (units: Int) -> CharBuffer): List<CharSequence> {
-        // Each of them is made twice. All of them together would need several times as much memory as the text.
-        val parts = cookies.asSequence().map { (identity, value) ->
-            JSONObject().put("name", identity.name).put("value", value)
-                .put("domain", identity.domain).put("path", identity.path).put("hostOnly", identity.hostOnly).toString()
+        // Each of them is written twice, and always here. Texts of their own would need several times as much memory as all of it.
+        val json = StringBuilder()
+        fun each(use: () -> Unit) = cookies.forEachIndexed { index, (identity, value) ->
+            json.setLength(0)
+            json.append(if (index == 0) "{" else ",{")
+            json.append("\"name\":").appendQuoted(identity.name).append(",\"value\":").appendQuoted(value)
+            json.append(",\"domain\":").appendQuoted(identity.domain).append(",\"path\":").appendQuoted(identity.path)
+            json.append(",\"hostOnly\":").append(identity.hostOnly).append('}')
+            use()
         }
         val before = """{"kind":"result","result":{"cookies":["""
         val after = "]}}"
-        val units = before.length + parts.sumOf { it.length + 1L } + after.length
+        var units = (before.length + after.length).toLong()
+        var longest = 0
+        each {
+            units += json.length
+            longest = maxOf(longest, json.length)
+        }
         if (units > LONGEST_TEXT) throw IOException("the cookies are too long for one text")
         val text = room(units.toInt()).put(before)
-        parts.forEachIndexed { index, part -> text.put((if (index == 0) part else ",$part").toCharArray()) }
+        // Many units at once. One by one they would take several times as long.
+        val piece = CharArray(longest)
+        each {
+            json.toCharArray(piece, 0, 0, json.length)
+            text.put(piece, 0, json.length)
+        }
         text.put(after).flip()
         return listOf(text)
+    }
+
+    /** Adds [text] as JSON. What a cookie has is ASCII, and its only control character is the tab (C04 rule D1). */
+    private fun StringBuilder.appendQuoted(text: String): StringBuilder {
+        append('"')
+        for (letter in text) when (letter) {
+            '"', '\\' -> append('\\').append(letter)
+            '\t' -> append("\\t")
+            else -> append(letter)
+        }
+        return append('"')
     }
 }

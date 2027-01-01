@@ -45,6 +45,30 @@ window.__t54 = (() => {
       body: '\uac00'.repeat(units),
     });
 
+  /** Makes each of the `calls` six at a time and again and again until `end`, and counts what came back. Their params take turns. */
+  const again = async (client, calls, end) => {
+    const seen = { failed: 0 };
+    const ask = async (name, method, params) => {
+      while (performance.now() < end) {
+        await client.call(method, params).then(
+          () => {
+            seen[name] += 1;
+          },
+          () => {
+            seen.failed += 1;
+          },
+        );
+      }
+    };
+    await Promise.all(
+      Object.entries(calls).flatMap(([name, [method, ...params]]) => {
+        seen[name] = 0;
+        return Array.from({ length: 6 }, (_, n) => ask(name, method, params[n % params.length]));
+      }),
+    );
+    return seen;
+  };
+
   return {
     takeApart,
     send,
@@ -90,26 +114,34 @@ window.__t54 = (() => {
       for (let n = 0; n < waiting; n += 1) {
         post(client, silent, units, parts).catch(nobody);
       }
-      const seen = { answers: 0, values: 0, failed: 0 };
-      const again = async (what, method, params) => {
-        while (performance.now() < end) {
-          await client.call(method, params).then(
-            () => {
-              seen[what] += 1;
-            },
-            () => {
-              seen.failed += 1;
-            },
-          );
-        }
+      const calls = {
+        answers: ['http.request', { url: loud }],
+        values: ['storage.get', { key: 'large' }],
       };
-      await Promise.all(
-        Array.from({ length: 6 }).flatMap(() => [
-          again('answers', 'http.request', { url: loud }),
-          again('values', 'storage.get', { key: 'large' }),
-        ]),
-      );
-      return seen;
+      return again(client, calls, end);
+    },
+
+    /**
+     * Reads the longest cookies that a domain can have, which also have the path of their address. Meanwhile responses
+     * of `other` bring tens of thousands of cookies each, or as many of something else that a header can have.
+     */
+    async cookies(client, { service, other }, seconds) {
+      const url = `${service}/${'p'.repeat(8_000)}/?case=load&step=`;
+      for (const part of [0, 1, 2]) {
+        await client.call('http.request', { url: `${url}cookies-${part}` });
+      }
+      const calls = {
+        answers: [
+          'http.request',
+          ...['cookies', 'attributes', 'fields', 'codings'].map((many) => ({
+            url: `${other}/?case=load&step=many-${many}`,
+          })),
+        ],
+        values: ['cookies.get', { url }],
+      };
+      const seen = await again(client, calls, performance.now() + seconds * 1000);
+      const { cookies } = await client.call('cookies.get', { url });
+      return { ...seen, cookies: cookies.length, units: JSON.stringify(cookies).length };
     },
 
     /** One text after the other, each with 1.4 million empty objects. That is what a kernel needs the most memory for. */

@@ -138,8 +138,9 @@ class Fixture:
         headers = [line.split(':', 1) for line in head[1:]]
         lengths = [int(value) for name, value in headers if name.lower() == 'content-length']
         body = received.read(sum(lengths))
-        # A report has no room for a long body.
+        # A report has no room for a long body, and none for all the cookies that an app can have.
         body = body.decode() if len(body) < 10_000 else sha256(body).hexdigest()
+        headers = [[name, value if len(value) < 100_000 else sha256(value.encode()).hexdigest()] for name, value in headers]
         query = {name: values[0] for name, values in parse_qs(urlsplit(target).query).items()}
         case, step = query.get('case', ''), query.get('step', '')
         if listener == 'control':

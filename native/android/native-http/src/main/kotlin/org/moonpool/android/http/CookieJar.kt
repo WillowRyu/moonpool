@@ -173,7 +173,12 @@ class CookieJar(
         var httpOnly = false
         var sameSite = SameSite.DEFAULT
         // Of several equal attributes the last one counts, and for the expiry the last one that is valid.
-        for (attribute in line.split(';').drop(1)) {
+        var end = pair.length
+        while (end < line.length) {
+            val start = end + 1
+            end = line.indexOf(';', start)
+            if (end < 0) end = line.length
+            val attribute = line.substring(start, end)
             val key = attribute.substringBefore('=').trimSpace().lowercase()
             val content = attribute.substringAfter('=', "").trimSpace()
             // Also a domain that is too long to be read counts as one that was named (rule D6).

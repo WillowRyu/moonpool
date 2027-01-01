@@ -978,6 +978,8 @@ Android gives each app a Java heap of a fixed size, and ends an app that needs m
   that is free already, as the engine collects late where there is room. Where there is not, the system can end that process, and with it
   [every Portal](#t46-lost-processes-and-hidden-portals).
 - **Files and images that a page asks for and does not read:** about 2 MB of memory outside of the heap for each. WebView has no way to limit that.
+- **Cookies** lie in the heap too: up to 12 MB for an app with 1,000 of the longest. A response can bring many more, or other things in its header. What the
+  library makes of those is free again at once, and it reads one such header of an app at a time.
 - **A service** that the host has approved can send a chunked response with an endless line before a part of it. OkHttp keeps that line in the heap until the
   request is over, after two minutes at most. So approve only services that you trust with this.
 
@@ -989,7 +991,7 @@ else. Neither is needed, and neither opens anything.
 | Case | Required evidence |
 | --- | --- |
 | E10 | The longest text in each direction, with letters that have one to four octets in UTF-8 or six characters in JSON, arrives whole and takes little of the heap. |
-| E11 | One, two and three hostile mini apps do all that they can for three seconds: the longest requests, one that runs and others that wait, the longest answers and the largest stored values. Others let 575 shorter requests wait, or 290 with an address of 4,000 parts and 1,700 header fields, or send texts with 1.4 million empty objects. No call fails, the heap and the process of the kernels have room, the UI thread is free, and an ordinary mini app goes on. |
+| E11 | One, two and three hostile mini apps do all that they can for three seconds: the longest requests, one that runs and others that wait, the longest answers and the largest stored values. Others let 575 shorter requests wait, or 290 with an address of 4,000 parts and 1,700 header fields, or read 180 of the longest cookies while each response brings as many new ones, attributes, fields or codings as a header has room for, or send texts with 1.4 million empty objects. No call fails, the heap and the process of the kernels have room, the UI thread is free, and an ordinary mini app goes on. |
 | E12 | A page sends 50,000 tiny texts, 20,000 of 16,400 letters or 200 of a million without pause. The UI thread stays free and an ordinary mini app goes on. 32 long texts that are sent while the UI thread is busy take no more of the heap than a few. |
 | E13 | 16 files of 4 MiB that a page asks for and does not read cost about 2 MB each, until the Portal closes. |
 | E14 | After the Portals of E11 have closed only the requests that still run keep what they send. Once those have ended, nothing is left in memory. |

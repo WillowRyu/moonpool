@@ -4,6 +4,7 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import java.io.PrintStream
+import java.lang.management.ManagementFactory
 import java.lang.ref.WeakReference
 import java.net.ServerSocket
 import java.nio.CharBuffer
@@ -11,6 +12,7 @@ import java.nio.file.Files
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.system.measureNanoTime
@@ -36,7 +38,8 @@ private var checks = 0
 
 private fun expect(expected: Any?, actual: Any?, what: String) {
     checks += 1
-    if (expected != actual) failures += "$what: expected $expected, got $actual"
+    // Some of them are very long.
+    if (expected != actual) failures += "$what: expected ${"$expected".take(500)}, got ${"$actual".take(500)}"
 }
 
 private fun <T> CompletionStage<T>.result(): T = toCompletableFuture().get(20, TimeUnit.SECONDS)
@@ -58,6 +61,9 @@ private fun ServiceCall.result(): List<CharSequence> {
 private val OK = listOf("ok")
 
 private fun Any.field(name: String) = javaClass.getDeclaredField(name).apply { isAccessible = true }
+
+/** Tells how much all threads have made. */
+private val MEMORY = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
 
 private val NativeSession.generation get() = field("generation").get(this)!!
 
@@ -115,14 +121,15 @@ private fun Host.sendsInVain(body: String): WeakReference<String> {
     return WeakReference(body)
 }
 
-/** Answers one request with these `Set-Cookie` [fields]. Returns its call, which has not begun. */
-private fun Host.asks(fields: List<String>): ServiceCall {
+/** Answers one request with these [fields], all of one [name], once [asked] has returned. Returns its call, which has not begun. */
+private fun Host.asks(fields: List<String>, name: String = "Set-Cookie", asked: () -> Unit = {}): ServiceCall {
     val server = ServerSocket(0)
     thread {
         server.use { it.accept() }.use { connection ->
             val request = connection.getInputStream().bufferedReader()
             while (request.readLine().isNotEmpty()) Unit
-            val lines = listOf("HTTP/1.1 200 OK", "Content-Length: 0") + fields.map { "Set-Cookie: $it" }
+            asked()
+            val lines = listOf("HTTP/1.1 200 OK", "Content-Length: 0") + fields.map { "$name: $it" }
             connection.getOutputStream().write((lines.joinToString("\r\n") + "\r\n\r\n").toByteArray())
         }
     }
@@ -449,6 +456,23 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         expect(setOf("a", "b"), host.names(), "the cookies after")
         expect(setOf("a", "b"), Host(directory).names(), "and in the next process")
     },
+    "the cookies of one response are read after those of another" to { directory ->
+        val asked = CountDownLatch(2)
+        val both = CyclicBarrier(2)
+        var together = false
+        // Each response has a cookie with a domain, which needs the list. A request needs it too, before it is sent.
+        val list = object : Lazy<PublicSuffixList> by publicSuffixes {
+            override val value: PublicSuffixList
+                get() = publicSuffixes.value.also {
+                    if (asked.count == 0L && runCatching { both.await(1, TimeUnit.SECONDS) }.isSuccess) together = true
+                }
+        }
+        val host = Host(directory, list = list)
+        val calls = listOf("a", "b").map { name -> host.asks(listOf("$name=1; Domain=localhost")) { asked.countDown().also { asked.await() } } }
+        calls.map { it.begin() }.forEach { it.result() }
+        expect(false, together, "both at the same time")
+        expect(setOf("a", "b"), host.names(), "the cookies")
+    },
     "the end of a document waits for no work on the cookies" to { directory ->
         val host = Host(directory)
         val begun = CountDownLatch(1)
@@ -467,6 +491,27 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         val paths = host.entries().map { it.identity.path }
         expect("/" + "a".repeat(8_000), paths.first(), "the path")
         expect(1, paths.map(System::identityHashCode).distinct().size, "texts for it")
+    },
+    "the header of a response needs little memory on the way, whatever a service writes" to { directory ->
+        // A header has room for as much. What is long is what there can be very much of.
+        val room = 262_144 - 1_000
+        fun often(part: String, before: String = "") = before + part.repeat((room - before.length) / part.length)
+        val kinds = mapOf(
+            "cookies" to listOf(often("a=,")), "fields" to List(room / 32) { "a=" }, "attributes" to listOf(often(";b", "a=")),
+            "dates" to listOf(often(";expires=Wed, 09 Jun 2027 10:18:14 GMT", "a=")),
+            "words in dates" to listOf(often(";expires=" + "x ".repeat(500), "a=")),
+            "numbers in dates" to listOf(often(";expires=" + "1 ".repeat(500), "a=")),
+            "cookies with a date" to listOf(often("a=;expires=x y z,")), "cookies with a domain" to listOf(often("a=;domain=localhost,")),
+            "codings" to listOf(often(",")),
+        )
+        for ((kind, fields) in kinds) {
+            val host = Host(File(directory, kind))
+            val call = host.asks(fields, if (kind == "codings") "Content-Encoding" else "Set-Cookie")
+            val before = MEMORY.totalThreadAllocatedBytes
+            expect(2, call.result().size, "$kind: the parts of the answer")
+            val made = (MEMORY.totalThreadAllocatedBytes - before) / 1_048_576
+            expect(true, made < 45, "$kind: $made MB")
+        }
     },
     "nobody waits while the cookies are written for the mini app, and they need room once" to { directory ->
         val writing = CountDownLatch(1)
@@ -499,12 +544,14 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         fun get() = host.services("https://a.shop.example") { units -> CharBuffer.allocate(units).also { rooms += units } }
             .take("cookies.get", """{"url":"https://a.shop.example$path/"}""", null) { true }.runCatching { result().single().toString() }
         expect("{\"kind\":\"result\",\"result\":{\"cookies\":[]}}", get().getOrNull(), "none")
-        host.receive("a=1", "b=2; HttpOnly", "c=3; Domain=shop.example; Path=/", from = target)
+        // All that a value can have: ASCII, and a tab between other letters.
+        val letters = "1\t" + (' '..'~').filter { it !in ";," }.joinToString("")
+        host.receive("a=$letters", "b=2; HttpOnly", "c=3; Domain=shop.example; Path=/", from = target)
         val expected = listOf(
-            """{"name":"a","value":"1","domain":"a.shop.example","path":"$path","hostOnly":true}""",
-            """{"name":"c","value":"3","domain":"shop.example","path":"/","hostOnly":false}""",
+            mapOf("name" to "a", "value" to letters, "domain" to "a.shop.example", "path" to path, "hostOnly" to true),
+            mapOf("name" to "c", "value" to "3", "domain" to "shop.example", "path" to "/", "hostOnly" to false),
         )
-        expect(JSONObject(expected.joinToString(",", """{"cookies":[""", "]}")).toString(), get().map { JSONObject(it).getJSONObject("result").toString() }.getOrNull(), "two")
+        expect(expected, get().map { JSONObject(it).getJSONObject("result").getJSONArray("cookies").toList() }.getOrNull(), "two")
         rooms.clear()
         for (domain in listOf("a.shop.example", "shop.example")) {
             host.receive(*Array(180) { "n$it=${"v".repeat(4_000)}; Domain=$domain" }, from = target)

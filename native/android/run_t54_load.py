@@ -15,6 +15,14 @@ REQUESTS = {'plain': 'a' * 4_194_000, 'korean': '가' * 4_194_000, 'pairs': '�
             'controls': '\x01' * 699_000}
 ANSWERS = {'plain': 'a' * 2_097_152, 'korean': '가' * 699_050, 'pairs': '😀' * 524_288, 'quotes': '"' * 2_096_900,
            'controls': '\x01' * 698_000, 'mixed': ('a' * 8_188 + '가') * 256}
+# The header of a response has room for 262,144 octets. Three of them give a domain 180 of the longest cookies, whose
+# letters are two in JSON. The others have as many parts of one kind as there is room for.
+HEADERS = {f'cookies-{part}': [['Set-Cookie', f'n{part}-{number}=' + '"' * 4_000] for number in range(60)] for part in range(3)} | {
+    'many-cookies': [['Set-Cookie', ','.join(f'{chr(97 + number % 26)}=' for number in range(87_000))]],
+    'many-attributes': [['Set-Cookie', 'a=' + ';b' * 130_000]],
+    'many-fields': [['Set-Cookie', 'a=']] * 14_000,
+    'many-codings': [['Content-Encoding', ',' * 261_000]],
+}
 STARTS = 5
 
 
@@ -23,6 +31,8 @@ def service():
         yield {'request': name, 'serve': {'body': body}}
     for name in REQUESTS:
         yield {'request': 'request-' + name}
+    for name, headers in HEADERS.items():
+        yield {'request': name, 'serve': {'headers': headers}}
 
 
 def kernels(adb, _):

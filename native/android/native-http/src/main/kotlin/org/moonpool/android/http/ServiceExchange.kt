@@ -51,7 +51,11 @@ internal class ServiceExchange(
     /** The result for the mini app. Reads the body, and fails with an IOException if the response breaks a rule. */
     fun read(response: Response): List<CharSequence> {
         if (status !in 200..599) throw IOException("the status is out of range")
-        return Outcome.response(status, projectedHeaders(), text(response))
+        val headers = projectedHeaders()
+        val codings = codings()
+        // There can be thousands of fields, and the body can take its time.
+        received = Headers.headersOf()
+        return Outcome.response(status, headers, text(response, codings))
     }
 
     /**
@@ -76,14 +80,17 @@ internal class ServiceExchange(
         return projected
     }
 
-    private fun text(response: Response): CharSequence {
+    /** How the body is coded. Only one coding can be undone, so nobody needs more than two of all that a service names. */
+    private fun codings() = received.values("Content-Encoding").asSequence().flatMap { it.splitToSequence(',') }
+        .map { it.trim().lowercase() }.filter { it.isNotEmpty() && it != "identity" }.take(2).toList()
+
+    private fun text(response: Response, codings: List<String>): CharSequence {
         // OkHttp would wait for the body that a wrong header promises. It knows better only after a HEAD.
         if (status == 204 || status == 304) return ""
         // The limit holds before the decoding too: the header of a gzip body could go on for ever.
         val source = Limited(response.body.source()).buffer()
         if (source.exhausted()) return ""
-        val codings = received.values("Content-Encoding").flatMap { it.split(',') }.map { it.trim().lowercase() }
-        val content = when (codings - setOf("", "identity")) {
+        val content = when (codings) {
             emptyList<String>() -> source
             listOf("gzip") -> Limited(GzipSource(source)).buffer()
             else -> throw IOException("the content coding is unknown")

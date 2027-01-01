@@ -14,6 +14,8 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 - **Everything at once took 67 MB:** the largest requests that run and wait, answers of 2 MiB and values of 1 MiB. Two such apps could fill the heap.
 - **A waiting request could take ten times its text.** One with an address of 4,000 parts and 1,000 header fields took 322 KB, and hundreds can wait.
 - **50,000 tiny texts kept the UI thread busy for 1.4 seconds.** WebView puts each text into the queue of that thread before the library can look at it.
+- **Responses with very many cookies filled the heap.** The header of one has room for 262,144 octets. The library made up to 90 MB of them on the way, for
+  example of words that could be a date, and three apps can get 18 responses at a time.
 
 ## Decision
 
@@ -24,6 +26,8 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 - **A waiting call is nothing but its text.** The library checks the service when the call arrives, and reads the rest when its turn has come.
 - **A long text of a call leaves the engine in pieces,** and a response is decoded while it arrives.
 - **One long answer at a time is on its way to the page.** The engine gets the next one when WebView has the one before.
+- **The cookies of one response at a time are read for each app,** and the library no longer makes objects for everything that a header can have very much
+  of. 34 MB is the most now. Nothing of the header is kept while the body arrives, and the text of `cookies.get` is written where it stays.
 - **The calls of a group that run at a time have 4,194,304 units together,** half of what SPEC allows.
 - **The library's script in the page sends two batches of texts ahead at most.** A batch is 64 texts or 1,048,576 units. The host says when the kernel has
   read one, and the other texts wait in the page. Page code cannot get around this script, as its channel is taken off the page before that code runs
@@ -49,7 +53,8 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 ## Not chosen
 
 - **Answers of the kernel in pieces.** WebView takes a text as one string. Putting it together again needed more memory than it saved.
-- **Fewer calls at a time, or one queue for all mini apps.** An honest app would wait for others, and the large texts are what costs.
+- **Fewer calls at a time, or one queue for all mini apps.** An honest app would wait for others, and the large texts are what costs. The same goes for the
+  cookies of responses. One at a time for all apps would save 15 MB with three hostile ones.
 - **Less room for what waits.** SPEC leaves it to the host to run fewer calls. But it promises the client that 1,000 of them can wait.
 - **Waiting bodies inside the kernel.** All kernels share one process, and an app that fills it ends the Portals of all (ADR 0051).
 - **Giving the memory back by hand.** A mistake there would let the library read memory that belongs to something else by then. The collector is enough.
