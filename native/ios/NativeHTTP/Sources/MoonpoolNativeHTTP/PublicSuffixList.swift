@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// The Public Suffix List of the cookie profile c04-2 (rule D2): the domains under which
+/// The Public Suffix List of the cookie profile c04-3 (rule D2): the domains under which
 /// strangers register names. A cookie for one of them would reach the services of others,
 /// so this data is a part of SPEC section 9.4.
 public struct PublicSuffixList: Sendable {

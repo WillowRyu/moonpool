@@ -13,7 +13,7 @@ final class SessionFile: @unchecked Sendable {
 
     private static let version = 1
 
-    /// ADR 0054: provisional, until T53 sets the limits.
+    /// ADR 0054. Every change writes the whole file.
     private static let maxOctets = 1 << 20
 
     private let directory: URL

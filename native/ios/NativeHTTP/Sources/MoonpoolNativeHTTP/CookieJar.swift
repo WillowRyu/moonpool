@@ -30,7 +30,41 @@ public struct Cookie: Equatable, Codable, Sendable {
     func isExpired(_ now: Int) -> Bool { expiry.map { $0 <= now } ?? false }
 }
 
-/// The cookies of one mini app under the profile c04-2 (docs/native-cookie-c04-profile.md,
+/// How `CookieJar.set` ends: the cookie would replace a protected one, or only protected ones could make room for it.
+public enum CookieChange: Sendable { case done, protected, full }
+
+/// Some cookies of a jar in the order of their last use (rule D10). Finding, adding and removing one takes no longer
+/// if there are many, because one response can bring 50,000.
+private struct UseOrder {
+    private var places: [CookieIdentity: Int] = [:]
+
+    /// With a gap where one was used again or removed.
+    private var identities: [CookieIdentity?] = []
+
+    var count: Int { places.count }
+
+    func first(where isWanted: (CookieIdentity) -> Bool) -> CookieIdentity? {
+        identities.lazy.compactMap(\.self).first(where: isWanted)
+    }
+
+    /// Puts it at the end.
+    mutating func use(_ identity: CookieIdentity) {
+        remove(identity)
+        places[identity] = identities.count
+        identities.append(identity)
+    }
+
+    mutating func remove(_ identity: CookieIdentity) {
+        guard let place = places.removeValue(forKey: identity) else { return }
+        identities[place] = nil
+        // There are never more gaps than cookies, however often they are used.
+        guard identities.count > 2 * places.count else { return }
+        identities.removeAll { $0 == nil }
+        for (place, identity) in identities.enumerated() { places[identity!] = place }
+    }
+}
+
+/// The cookies of one mini app under the profile c04-3 (docs/native-cookie-c04-profile.md,
 /// whose rule names appear below). It decides which service gets a session cookie and what a
 /// mini app can read or plant (SPEC section 9.4). It has no clock and does no I/O.
 public struct CookieJar: Sendable {
@@ -48,14 +82,22 @@ public struct CookieJar: Sendable {
     private var cookies: [CookieIdentity: (cookie: Cookie, number: Int)] = [:]
     private var created = 0
 
-    public init() {}
+    private let mostForDomain: Int
+    private let mostInAll: Int
+    private var domains: [String: UseOrder] = [:]
+    private var all = UseOrder()
 
-    /// The jar with the cookies of an earlier process, in order of their creation.
+    /// With the limits of rule D10. Only tests pass others.
+    public init(mostForDomain: Int = 180, mostInAll: Int = 1000) {
+        self.mostForDomain = mostForDomain
+        self.mostInAll = mostInAll
+    }
+
+    /// The jar with the cookies of an earlier process, in order of their creation. Every cookie to come is used later
+    /// than these.
     init(_ earlier: [Cookie]) {
-        for cookie in earlier {
-            created += 1
-            cookies[cookie.identity] = (cookie, created)
-        }
+        self.init()
+        for cookie in earlier { _ = put(cookie) }
     }
 
     /// All of them as they were created, also those that have expired and that no call has removed yet.
@@ -66,57 +108,91 @@ public struct CookieJar: Sendable {
     public mutating func receive(_ fields: String, from url: ServiceURL, _ publicSuffixes: PublicSuffixList, now: Int) {
         removeExpired(now)
         for line in Self.lines(fields) {
-            if let cookie = Self.parse(line, from: url, publicSuffixes, now) { store(cookie, now) }
+            if let cookie = Self.parse(line, from: url, publicSuffixes, now) { _ = store(cookie, now) }
         }
     }
 
     /// The `Cookie` field of a request to `url`, or an empty text without one.
     public mutating func header(for url: ServiceURL, now: Int) -> String {
-        matching(url, now).map { "\($0.identity.name)=\($0.value)" }.joined(separator: "; ")
+        select(for: url, now) { _ in true }.map { "\($0.identity.name)=\($0.value)" }.joined(separator: "; ")
     }
 
     /// What the mini app may read.
     public mutating func readable(for url: ServiceURL, now: Int) -> [Cookie] {
-        matching(url, now).filter { !$0.isHTTPOnly }
+        select(for: url, now) { !$0.isHTTPOnly }
     }
 
-    /// Stores a cookie of the mini app, whose fields the kernel has checked (SPEC section 6.5).
-    /// False if that would replace a protected one.
+    /// Stores a cookie of the mini app, whose fields the kernel has checked (SPEC section 6.5), if no protected one is
+    /// in its way.
     public mutating func set(
         _ name: String, to value: String, path: String, maxAge: Int?, for url: ServiceURL, now: Int
-    ) -> Bool {
+    ) -> CookieChange {
         removeExpired(now)
         let identity = CookieIdentity(name: name, domain: url.host, path: path, hostOnly: true)
-        guard cookies[identity]?.cookie.isHTTPOnly != true else { return false }
-        store(Cookie(identity: identity, value: value, expiry: maxAge.map { now + min(max($0, 0), Self.longestSeconds) }), now)
-        return true
+        guard cookies[identity]?.cookie.isHTTPOnly != true else { return .protected }
+        let expiry = maxAge.map { now + min(max($0, 0), Self.longestSeconds) }
+        return store(Cookie(identity: identity, value: value, expiry: expiry), now, byScript: true) ? .done : .full
     }
 
     /// Deletes a cookie for the mini app. False if it is protected, and true if there is none.
     public mutating func delete(_ identity: CookieIdentity, now: Int) -> Bool {
         removeExpired(now)
         guard cookies[identity]?.cookie.isHTTPOnly != true else { return false }
-        cookies[identity] = nil
+        remove(identity)
         return true
     }
 
     /// Rule D8: the longer path first, then the older cookie.
-    private mutating func matching(_ url: ServiceURL, _ now: Int) -> [Cookie] {
+    private mutating func select(for url: ServiceURL, _ now: Int, where isWanted: (Cookie) -> Bool) -> [Cookie] {
         removeExpired(now)
-        return cookies.values.filter { url.matches($0.cookie.identity) }
+        let selected = cookies.values.filter { url.matches($0.cookie.identity) && isWanted($0.cookie) }
+        // They are used at the same moment, so the older cookie goes first (rule D10).
+        for (cookie, _) in selected.sorted(by: { $0.number < $1.number }) { use(cookie.identity) }
+        return selected
             .sorted { (-$0.cookie.identity.path.utf8.count, $0.number) < (-$1.cookie.identity.path.utf8.count, $1.number) }
             .map(\.cookie)
     }
 
     /// Rule D5: an expiry that is not in the future deletes.
-    private mutating func store(_ cookie: Cookie, _ now: Int) {
-        guard !cookie.isExpired(now) else { return cookies[cookie.identity] = nil }
+    private mutating func store(_ cookie: Cookie, _ now: Int, byScript: Bool = false) -> Bool {
+        guard cookie.isExpired(now) else { return put(cookie, byScript: byScript) }
+        remove(cookie.identity)
+        return true
+    }
+
+    /// For a new cookie another one may have to go (rule D10). A script must not remove a protected one (SPEC section
+    /// 9.4): if there is no other, the result is false and nothing has changed.
+    private mutating func put(_ cookie: Cookie, byScript: Bool = false) -> Bool {
+        let identity = cookie.identity
+        let domainIsFull = (domains[identity.domain]?.count ?? 0) >= mostForDomain
+        // Once a full domain has made room, there is room in the jar too.
+        if cookies[identity] == nil, domainIsFull || all.count >= mostInAll {
+            guard let first = first(of: domainIsFull ? domains[identity.domain]! : all, byScript: byScript) else { return false }
+            remove(first)
+        }
         created += 1
-        cookies[cookie.identity] = (cookie, cookies[cookie.identity]?.number ?? created)
+        cookies[identity] = (cookie, cookies[identity]?.number ?? created)
+        use(identity)
+        return true
+    }
+
+    private func first(of order: UseOrder, byScript: Bool) -> CookieIdentity? {
+        order.first { !byScript || !cookies[$0]!.cookie.isHTTPOnly }
+    }
+
+    private mutating func use(_ identity: CookieIdentity) {
+        domains[identity.domain, default: UseOrder()].use(identity)
+        all.use(identity)
+    }
+
+    private mutating func remove(_ identity: CookieIdentity) {
+        guard cookies.removeValue(forKey: identity) != nil else { return }
+        domains[identity.domain]?.remove(identity)
+        all.remove(identity)
     }
 
     private mutating func removeExpired(_ now: Int) {
-        cookies = cookies.filter { !$0.value.cookie.isExpired(now) }
+        for (identity, stored) in cookies where stored.cookie.isExpired(now) { remove(identity) }
     }
 
     /// ADR 0027: a comma ends a cookie if `name=` follows, with white space of ASCII before it.

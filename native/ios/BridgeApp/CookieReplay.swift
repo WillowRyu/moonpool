@@ -7,7 +7,9 @@ import MoonpoolNativeHTTP
 enum CookieReplay {
     static func run(_ cases: [[String: Any]], _ publicSuffixes: PublicSuffixList) -> [[String: Any]] {
         cases.map { replayed in
-            var jar = CookieJar()
+            // Only generated cases have limits of their own, which are small, so that they reach them often.
+            let limits = replayed["limits"] as? [Int]
+            var jar = limits.map { CookieJar(mostForDomain: $0[0], mostInAll: $0[1]) } ?? CookieJar()
             let steps = replayed["steps"] as! [[String: Any]]
             return ["id": replayed["id"]!, "observations": steps.map { observe(&jar, $0, publicSuffixes) }]
         }
@@ -34,7 +36,7 @@ enum CookieReplay {
             return jar.set(
                 text("name"), to: text("value"), path: fields["path"] as? String ?? "/",
                 maxAge: fields["maxAge"] as? Int, for: url, now: now
-            )
+            ) == .done
         case "delete":
             let identity = CookieIdentity(
                 name: text("name"), domain: text("domain"), path: text("path"), hostOnly: fields["hostOnly"] as! Bool
@@ -42,6 +44,8 @@ enum CookieReplay {
             return jar.delete(identity, now: now)
         case "jar":
             return jar.entries.map(describe)
+        case "count":
+            return jar.entries.count
         case let other:
             preconditionFailure("unknown step \(other)")
         }

@@ -13,7 +13,7 @@ origins and grants the scopes. [T45](ios-navigation-verification.md) added the g
 
 ## What was built
 
-- `MoonpoolNativeHTTP`, a new Swift package: the cookie jar of the profile `c04-2`, one
+- `MoonpoolNativeHTTP`, a new Swift package: the cookie jar of the cookie profile, one
   parser for URLs, one session for each app, and the exchange of one request. The image
   client of T39 now takes its settings from here, so neither takes a credential of the host
   app.

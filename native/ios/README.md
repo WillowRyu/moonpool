@@ -750,7 +750,7 @@ let registration = MiniAppRegistration(
 A host app registers the services of a mini app and grants the scopes `http` and
 `cookies`. It implements nothing. What the
 [Android services](../android/README.md#t42-services) say about the session of an
-app, its cookies, registrations, turns and a reset holds here too. A service that is
+app, its cookies and their number, registrations, turns and a reset holds here too. A service that is
 not an HTTPS origin in its canonical spelling is refused as
 `invalidServiceRegistration`.
 

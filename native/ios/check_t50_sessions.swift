@@ -55,10 +55,21 @@ private struct Host {
     }
 
     @discardableResult
-    func receive(_ fields: String...) async -> String {
+    func receive(_ fields: String..., from url: ServiceURL = site) async -> String {
         await onCookies { jar, now in
-            for field in fields { jar.receive(field, from: site, list, now: now) }
+            for field in fields { jar.receive(field, from: url, list, now: now) }
             return "ok"
+        }
+    }
+
+    /// As the kernel passes it on for a mini app.
+    func set(_ name: String) async -> String {
+        let services = NativeServices(session: session, origins: ServiceOrigins(["https://shop.example"])!)
+        return await withCheckedContinuation { continuation in
+            services.start(
+                "cookies.set", #"{"url":"https://shop.example/a/b","name":"\#(name)","path":"/","value":"1"}"#,
+                isCurrent: { true }, answer: { continuation.resume(returning: $0!) }
+            )
         }
     }
 
@@ -73,6 +84,13 @@ private struct Host {
             return "ok"
         }
         return all.withLock { $0 }
+    }
+
+    /// The names of the cookies, without those that `other` has too.
+    func cookieNames(without other: Host? = nil) async -> Set<String> {
+        let names = Set(await entries().map(\.identity.name))
+        guard let other else { return names }
+        return names.subtracting(await other.entries().map(\.identity.name))
     }
 
     func reset() async -> String {
@@ -320,14 +338,56 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
             expect([], host.names, "\(what): files")
         }
     },
+    "the cookies of an earlier process count, and go before all that were used since": { directory in
+        let first = await Host.loaded(directory)
+        await first.receive("used=1; Path=/a; Max-Age=600, unused=1; Path=/x; Max-Age=600, next=1; Path=/x; Max-Age=600")
+        await first.receive((0..<177).map { "n\($0)=1; Path=/x; Max-Age=600" }.joined(separator: ", "))
+        // The order of use is not in the file, so this changes nothing for the next process.
+        expect("[used=1]", await first.header(), "a request of the first process")
+        let second = await Host.loaded(directory)
+        expect(180, await second.entries().count, "cookies in the second process")
+        expect("[used=1]", await second.header(), "a request of the second process")
+        await second.receive("new=1; Path=/x; Max-Age=600")
+        expect(["unused"], await first.cookieNames(without: second), "the one that goes")
+        let third = await Host.loaded(directory)
+        expect(await second.entries(), await third.entries(), "cookies in the third process")
+        await third.receive("newer=1; Path=/x; Max-Age=600")
+        expect(["used"], await second.cookieNames(without: third), "the one that goes without a request")
+    },
+    "a mini app hears why its cookie was not stored": { directory in
+        let host = await Host.loaded(directory)
+        await host.receive((0..<180).map { "n\($0)=1; Path=/; HttpOnly" }.joined(separator: ", "))
+        expect(Outcome.storageFull, await host.set("new"), "a new one among protected ones")
+        expect(Outcome.denied, await host.set("n7"), "one that would replace a protected one")
+        expect(180, await host.entries().count, "cookies")
+        await host.receive("n8=; Path=/; Max-Age=0")
+        expect(Outcome.done, await host.set("new"), "a new one that has a place")
+        expect(Outcome.done, await host.set("newer"), "a new one that takes the place of its own")
+        expect(["newer"], await host.cookieNames().subtracting((0..<180).map { "n\($0)" }), "its cookies")
+        expect(Outcome.done, await host.reset(), "a reset")
+        await host.receive((0..<179).map { "m\($0)=1; Path=/; HttpOnly" }.joined(separator: ", "))
+        expect(Outcome.done, await host.set("new"), "the last place after it")
+        expect(180, await host.entries().count, "cookies after it")
+    },
+    "what a jar remembers of their use does not grow with every request": { _ in
+        var jar = CookieJar()
+        jar.receive("a=1, b=1, c=1", from: site, publicSuffixes, now: 0)
+        for _ in 0..<1_000 { _ = jar.header(for: site, now: 0) }
+        let places = Mirror(reflecting: jar).descendant("all", "identities") as? [CookieIdentity?]
+        expect(true, (3...7).contains(places?.count ?? 0), "\(places?.count ?? 0) places for three cookies")
+    },
     "cookies that do not fit last as long as the process": { directory in
         let host = await Host.loaded(directory)
         await host.receive("sid=old; Path=/; Max-Age=600")
-        for number in 0..<300 { await host.receive("n\(number)=\(String(repeating: "x", count: 4000)); Max-Age=600") }
+        // More than a domain may have would go by themselves.
+        let others = [ServiceURL("https://s0.shop.example/a/b")!, ServiceURL("https://s1.shop.example/a/b")!]
+        for number in 0..<300 {
+            await host.receive("n\(number)=\(String(repeating: "x", count: 4000)); Max-Age=600", from: others[number % 2])
+        }
         expect(301, await host.entries().count, "cookies in this process")
         expect([], host.names, "files")
         expect("[]", await Host.loaded(directory).header(), "the next process")
-        for number in 0..<100 { await host.receive("n\(number)=; Max-Age=0") }
+        for number in 0..<100 { await host.receive("n\(number)=; Max-Age=0", from: others[number % 2]) }
         expect(await host.entries(), await Host.loaded(directory).entries(), "once they fit again")
     },
     "without a place to write the cookies last as long as the process": { directory in

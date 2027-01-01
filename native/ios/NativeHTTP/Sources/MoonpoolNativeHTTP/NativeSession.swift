@@ -321,6 +321,7 @@ enum Outcome {
     static let denied = #"{"kind":"denied"}"#
     static let network = #"{"kind":"network"}"#
     static let sessionReset = #"{"kind":"sessionReset"}"#
+    static let storageFull = #"{"kind":"storageFull"}"#
     static let done = result([String: String]())
 
     static func result(_ result: some Encodable) -> String {

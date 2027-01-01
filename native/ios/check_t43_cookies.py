@@ -35,7 +35,7 @@ def compile_program(folder, sources):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--generated', type=int, default=20000, help='how many cases to generate, and half as many odd ones')
+    parser.add_argument('--generated', type=int, default=20000, help='how many cases to generate, as many with small limits, and half as many odd ones')
     parser.add_argument('--seed', type=int, default=42)
     args = parser.parse_args()
 
@@ -43,7 +43,8 @@ def main():
     generated = android.check.generated_cases(args.generated, args.seed)
     for case in generated:
         case['steps'] = [step for step in case['steps'] if android.reaches_jar(step)]
-    generated += [*android.odd_cases(args.generated // 2, args.seed), *android.suffix_cases()]
+    generated += [*android.check.limited_cases(args.generated, args.seed), *android.odd_cases(args.generated // 2, args.seed),
+                  *android.suffix_cases()]
     compared = android.inputs(profile, generated)
 
     with tempfile.TemporaryDirectory(prefix='moonpool-cookies-') as folder:

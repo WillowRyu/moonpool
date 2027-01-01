@@ -63,7 +63,11 @@ public struct NativeServices: Sendable {
         case "cookies.set":
             guard let name = call.name, let value = call.value, let path = call.path else { return answer(nil) }
             session.onCookies(answer: answer) { jar, now in
-                jar.set(name, to: value, path: path, maxAge: call.maxAge, for: url, now: now) ? Outcome.done : Outcome.denied
+                switch jar.set(name, to: value, path: path, maxAge: call.maxAge, for: url, now: now) {
+                case .done: Outcome.done
+                case .protected: Outcome.denied
+                case .full: Outcome.storageFull
+                }
             }
         case "cookies.delete":
             guard let name = call.name, let domain = call.domain, let path = call.path, let hostOnly = call.hostOnly else { return answer(nil) }
