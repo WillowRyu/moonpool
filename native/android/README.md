@@ -999,6 +999,12 @@ can reach into the window of its frame before the packaged script runs there, an
 or keep the UI thread busy with many. No script in a page can prevent that. Since version 1.16, androidx.webkit can keep the channel in a script world
 that no page code reaches, if the WebView has the feature `JS_INJECTION_IN_FRAME_AND_WORLD`. The library does not use it yet.
 
+**Not limited: what WebView itself takes from a page.** Its browser part runs in the process of the host app and makes strings in the heap of what a page gives
+it: each message for the console, each uncaught error, the text of a `prompt`, the address and the header fields of each request for a file of the package, and
+the text of a field that has the focus. 48 MB of such text took 48 MB of the heap, and a page that changed its title 50,000 times kept the UI thread busy for 0.9
+seconds. No interface of WebView limits that, and no script of the library can, because each frame has a console of its own. So a page that is made for it can fill the
+heap of any app with a WebView. The limits here are for mini apps that send too much by mistake, and for all that goes through the bridge.
+
 `PortalWeb.warmUp(context)` and an early `MoonpoolHostEngine.connect` let the first mini app start sooner. Call both while the user still looks at something
 else. Neither is needed, and neither opens anything.
 

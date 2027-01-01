@@ -49,6 +49,10 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 - **A hostile page can still send from a frame.** WebView gives the channel to every document of the app's origin. A page can reach into the window of its
   frame before the library's script runs there, and take it. The host drops what a frame sends, but only once it lies in the heap and in the queue of the
   UI thread. So neither its length nor its pace has a limit.
+- **WebView itself takes texts of a page into the heap too.** Its browser part runs in the host app and makes a string there of each message for the console,
+  each uncaught error, the text of a `prompt`, and the address and the header fields of each request for a file of the package. 48 MB of such text took
+  48 MB, and nothing in its interface limits that. So a page that is made for it can fill the heap of any app with a WebView. This ADR is about mini
+  apps that send too much by mistake, and about all that goes through the bridge.
 - **An answer of the kernel itself can be a few hundred units longer than the request whose room it takes.** So a Portal can hold slightly more than the
   9,437,184 units of SPEC §4.8.1.
 - **OkHttp reads the line before each part of a chunked response without a limit.** A service that the host has approved can fill the heap with such a line
