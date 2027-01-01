@@ -18,11 +18,17 @@ import { parseManifest } from './manifest';
 import type { NativeServiceOutcome, NativeServiceProvider } from './native-service';
 
 /**
+ * JSON text, and for an HTTP response its body beside that, as it is. The same goes for the body of a request. Both can
+ * be long, and written as JSON once more they would need several times their memory in the host app (ADR 0063).
+ */
+export type NativeAnswer = string | { readonly text: string; readonly bodyText: string };
+
+/**
  * One call of a provider that the native host implements. The arguments and the
  * answer are strings, because only text crosses into native code. A call names
  * no app: the native side takes the app from the Portal it registered (§9.1).
  */
-export type NativeProviderCall = (method: string, args: readonly string[]) => Promise<string>;
+export type NativeProviderCall = (method: string, args: readonly string[]) => Promise<NativeAnswer>;
 
 /**
  * Reads the configuration of one Portal from the native host's JSON text and
@@ -88,7 +94,7 @@ function nativeProfile(call: NativeProviderCall): ProfileProvider {
 function nativeStorage(call: NativeProviderCall): StorageProvider {
   return {
     async get(_miniAppId, key) {
-      return decodeAnswer(await call(STORAGE_METHODS.GET, [key]));
+      return isPossibleKey(key) ? decodeAnswer(await call(STORAGE_METHODS.GET, [key])) : null;
     },
     /** Not `async`, so that a refusal without a call is there at once. Native code counts on it (SPEC §4.8.1). */
     set(_miniAppId, key, value) {
@@ -99,13 +105,15 @@ function nativeStorage(call: NativeProviderCall): StorageProvider {
       return call(STORAGE_METHODS.SET, [key, text]).then(checkChange);
     },
     async delete(_miniAppId, key) {
-      checkChange(await call(STORAGE_METHODS.DELETE, [key]));
+      if (isPossibleKey(key)) {
+        checkChange(await call(STORAGE_METHODS.DELETE, [key]));
+      }
     },
   };
 }
 
 /** A stored change has nothing to say, so its answer is empty. */
-function checkChange(answer: string): void {
+function checkChange(answer: NativeAnswer): void {
   if (answer === 'storageFull') {
     throw new StorageRefusal('storageFull');
   }
@@ -116,6 +124,11 @@ function checkChange(answer: string): void {
 
 /** ADR 0053: a value as JSON text in UTF-8, and two octets for each unit of its key. */
 const maxEntryOctets = 1024 * 1024;
+
+/** Whether there can be an entry with this key. Its value has one octet at least. */
+function isPossibleKey(key: string): boolean {
+  return 2 * key.length < maxEntryOctets;
+}
 
 function isEntry(key: string, text: string): boolean {
   let octets = 2 * key.length + text.length;
@@ -136,13 +149,27 @@ function isEntry(key: string, text: string): boolean {
  */
 function nativeService(call: NativeProviderCall): NativeServiceProvider {
   return {
-    async invoke(_appId, method, params) {
-      return decodeAnswer(await call(method, [encodeNativeText(params)])) as NativeServiceOutcome;
+    async invoke(_appId, method, { body, ...params }) {
+      const args = [encodeNativeText(params)];
+      if (typeof body === 'string') {
+        args.push(body);
+      }
+      const answer = await call(method, args);
+      const outcome = typeof answer === 'string' ? decodeAnswer(answer) : decodeResponse(answer);
+      return outcome as NativeServiceOutcome;
     },
   };
 }
 
-function decodeAnswer(text: string): JsonValue {
+function decodeResponse({ text, bodyText }: Exclude<NativeAnswer, string>): JsonValue {
+  const outcome = decodeAnswer(text);
+  if (!isJsonObject(outcome) || !isJsonObject(outcome.result)) {
+    throw invalidAnswer();
+  }
+  return { ...outcome, result: { ...outcome.result, bodyText } };
+}
+
+function decodeAnswer(text: NativeAnswer): JsonValue {
   const decoded = decodeNativeText(text);
   if (decoded.kind !== 'value') {
     throw invalidAnswer();

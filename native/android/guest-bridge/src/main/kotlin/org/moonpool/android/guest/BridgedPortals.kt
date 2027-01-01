@@ -177,8 +177,8 @@ class BridgedPortals(
 /** The one session that the app has, with the services that its registration approves. */
 private fun nativeService(sessions: NativeSessions, app: InspectedPackage): HostService {
     val services = NativeServices(sessions.of(app.identity.id), checkNotNull(ServiceOrigins.of(app.services)))
-    return HostService { method, params, isCurrent ->
-        val call = services.take(method, params, isCurrent)
+    return HostService { method, params, body, isCurrent ->
+        val call = services.take(method, params, body, isCurrent)
         HostCall(call.outcome, call.begin)
     }
 }

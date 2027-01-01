@@ -88,21 +88,32 @@
    */
   let answering = {};
 
+  /** From so many units on a text goes through the port by itself. */
+  const LONG_TEXT = 16_384;
+
   /**
    * P04, N09: host text, provider calls and requests to close take this one port, so
    * Kotlin sees them in the kernel's order: the answer to `portal.close` comes first.
-   * Port strings must be valid Unicode, so a host text travels as a JSON string value:
-   * JSON.stringify escapes each half of a pair and leaves other letters as they are.
+   * [text] is the part of a message that can be long. Written as JSON once more it would
+   * need its memory in the app several times, so a long one comes after its message, as
+   * it is. Port strings must be valid Unicode. JSON.stringify escapes each half of a pair
+   * and leaves other letters as they are.
    * P08: on a longer text the app would throw back into the sandbox, and that ends
    * the runtimes of all Portals. So it is not sent, and the kernel fails the one
    * request it belongs to.
    */
-  function post(message) {
-    const text = JSON.stringify(message);
-    if (!fits(text, longest)) {
+  function post(message, text) {
+    const follows = text?.length >= LONG_TEXT && text.isWellFormed();
+    const first = JSON.stringify(
+      follows ? { ...message, follows: text.length } : { ...message, text },
+    );
+    if (!fits(first, longest) || (follows && !fits(text, longest))) {
       throw new RangeError('the text is too long for the port');
     }
-    port.postMessage(text);
+    port.postMessage(first);
+    if (follows) {
+      port.postMessage(text);
+    }
   }
 
   /**
@@ -210,14 +221,15 @@
       new Promise((resolve, reject) => {
         calls += 1;
         const call = String(calls);
-        post({ documentGeneration, call, method, arguments: args });
+        // Only the last argument can be long: a stored value, the body of a request or parameters without one.
+        post({ documentGeneration, call, method, arguments: args.slice(0, -1) }, args.at(-1));
         admitted.calls.set(call, { resolve, reject });
       });
     /**
      * SPEC §6.2: the kernel has answered. Without a reason JSON leaves it out. A request
      * whose reason is too long for the port (P08) is lost.
      */
-    const requestClose = async (reason) => post({ documentGeneration, close: { reason } });
+    const requestClose = async (reason) => post({ documentGeneration, close: true }, reason);
     try {
       admitted.endpoint = createEndpoint(
         {
@@ -226,7 +238,7 @@
           sendText(text) {
             if (isActive()) {
               admitted.texts += 1;
-              post({ documentGeneration, text, ...answering });
+              post({ documentGeneration, ...answering }, text);
             }
           },
         },
@@ -258,9 +270,10 @@
 
   /**
    * Kotlin's one answer to a provider call: its text, or none if the provider
-   * failed. The kernel replies to the guest from here on (SPEC §6.3).
+   * failed. An HTTP response has its body beside that (SPEC §6.5). The kernel
+   * replies to the guest from here on (SPEC §6.3).
    */
-  function answerCall(documentGeneration, call, text) {
+  function answerCall(documentGeneration, call, text, bodyText) {
     const refused = refusal(documentGeneration);
     if (refused !== null) {
       return refused;
@@ -274,7 +287,7 @@
     if (text === undefined) {
       pending.reject(new Error('the native provider failed'));
     } else {
-      pending.resolve(text);
+      pending.resolve(bodyText === undefined ? text : { text, bodyText });
     }
     return 'answered';
   }

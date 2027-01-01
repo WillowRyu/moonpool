@@ -65,7 +65,7 @@ class NativeSession internal constructor(
          * its TLS session, by which a server can know the client again.
          */
         val client by lazy { ServiceExchange.CLIENT.newBuilder().connectionPool(newConnectionPool()).withTlsOfItsOwn().build() }
-        val unanswered = HashSet<CompletableFuture<String>>()
+        val unanswered = HashSet<CompletableFuture<List<String>>>()
     }
 
     /**
@@ -121,7 +121,7 @@ class NativeSession internal constructor(
     }
 
     /** Runs [step] on the cookies at the time of its turn, or answers that there is no session. */
-    internal fun onCookies(step: (CookieJar, Long) -> String) = call { answer ->
+    internal fun onCookies(step: (CookieJar, Long) -> List<String>) = call { answer ->
         val current = generation
         if (current == null) {
             answer.complete(Outcome.SESSION_RESET)
@@ -133,13 +133,13 @@ class NativeSession internal constructor(
     }
 
     /** [begin] has the [lock]. */
-    private fun call(begin: (CompletableFuture<String>) -> CompletionStage<*>): ServiceCall {
-        val answer = CompletableFuture<String>()
+    private fun call(begin: (CompletableFuture<List<String>>) -> CompletionStage<*>): ServiceCall {
+        val answer = CompletableFuture<List<String>>()
         return ServiceCall(answer) { synchronized(lock) { begin(answer) } }
     }
 
     /** With the [lock]: if this generation ends first, [answer] is that. */
-    private fun Generation.expects(answer: CompletableFuture<String>) {
+    private fun Generation.expects(answer: CompletableFuture<List<String>>) {
         unanswered += answer
         answer.whenComplete { _, _ -> synchronized(lock) { unanswered -= answer } }
     }
@@ -230,7 +230,7 @@ class NativeSession internal constructor(
      */
     internal fun request(exchange: ServiceExchange, isCurrent: () -> Boolean): ServiceCall = synchronized(lock) {
         val begun = generation ?: return ServiceCall.answered(Outcome.SESSION_RESET)
-        val answer = CompletableFuture<String>()
+        val answer = CompletableFuture<List<String>>()
         begun.expects(answer)
         ServiceCall(answer) {
             CompletableFuture.runAsync({
@@ -240,7 +240,7 @@ class NativeSession internal constructor(
         }
     }
 
-    private fun run(exchange: ServiceExchange, begun: Generation, isCurrent: () -> Boolean): String {
+    private fun run(exchange: ServiceExchange, begun: Generation, isCurrent: () -> Boolean): List<String> {
         // The jar needs the list, and nobody should wait for the file at the lock. The client reads the trusted
         // certificates. Both can take a while the first time, so the document is asked for only afterwards.
         publicSuffixes.value
@@ -283,43 +283,36 @@ class NativeSession internal constructor(
 
 /** How a call ends, in the words of `createNativeProviders` in the shared bundle. The kernel makes the reply of it. */
 internal object Outcome {
-    const val INVALID_PARAMS = """{"kind":"invalidParams"}"""
-    const val DENIED = """{"kind":"denied"}"""
-    const val NETWORK = """{"kind":"network"}"""
-    const val SESSION_RESET = """{"kind":"sessionReset"}"""
-    const val STORAGE_FULL = """{"kind":"storageFull"}"""
+    val INVALID_PARAMS = listOf("""{"kind":"invalidParams"}""")
+    val DENIED = listOf("""{"kind":"denied"}""")
+    val NETWORK = listOf("""{"kind":"network"}""")
+    val SESSION_RESET = listOf("""{"kind":"sessionReset"}""")
+    val STORAGE_FULL = listOf("""{"kind":"storageFull"}""")
     val DONE = result(JSONObject())
 
-    fun result(result: JSONObject) = """{"kind":"result","result":$result}"""
+    fun result(result: JSONObject) = listOf("""{"kind":"result","result":$result}""")
 
     /**
-     * The result of `http.request`. Fails with an IOException if [body] alone makes it longer than a text may be (SPEC
-     * §4.8.1). The kernel would find that too, but only after the whole text had gone through this app's memory and its own.
+     * The result of `http.request`, with the [body] beside the JSON text. Fails with an IOException if the body alone
+     * makes the response longer than a text may be (SPEC §4.8.1). The kernel would find that too, but only after all of
+     * it had gone through the memory of this app and its own.
      */
-    fun response(status: Int, headers: JSONObject, body: String): String {
-        val outcome = StringBuilder(body.length + 1_000)
-        outcome.append("""{"kind":"result","result":{"status":$status,"headers":$headers,"bodyText":""")
-        val start = outcome.length
-        outcome.append('"')
-        for (unit in body) {
-            outcome.appendQuoted(unit)
-            if (outcome.length - start >= LONGEST_TEXT) throw IOException("the response is too long")
-        }
-        return outcome.append("\"}}").toString()
+    fun response(status: Int, headers: JSONObject, body: String): List<String> {
+        if (lengthInJson(body) > LONGEST_TEXT) throw IOException("the response is too long")
+        return result(JSONObject().put("status", status).put("headers", headers)) + body
     }
 
-    /** As `JSON.stringify` does it, because that decides the length. Strict UTF-8 has no half of a surrogate pair. */
-    private fun StringBuilder.appendQuoted(unit: Char) {
-        when (unit) {
-            '"', '\\' -> append('\\').append(unit)
-            '\b' -> append("\\b")
-            '\t' -> append("\\t")
-            '\n' -> append("\\n")
-            '\u000c' -> append("\\f")
-            '\r' -> append("\\r")
-            in '\u0000'..'\u001f' -> append("\\u00").append(unit.code.toString(16).padStart(2, '0'))
-            else -> append(unit)
+    /** How many units `JSON.stringify` writes for [text]. Strict UTF-8 has no half of a surrogate pair. */
+    fun lengthInJson(text: String): Int {
+        var units = "\"\"".length
+        for (unit in text) {
+            units += when (unit) {
+                '"', '\\', '\b', '\t', '\n', '\u000c', '\r' -> 2
+                in '\u0000'..'\u001f' -> 6
+                else -> 1
+            }
         }
+        return units
     }
 
     private const val LONGEST_TEXT = 4_194_304

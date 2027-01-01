@@ -1,14 +1,12 @@
 package org.moonpool.android.http
 
 import java.io.IOException
-import java.nio.ByteBuffer
 import java.util.concurrent.TimeUnit
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.Buffer
 import okio.ForwardingSource
@@ -41,13 +39,13 @@ internal class ServiceExchange(
     /** Sends the request with a `Cookie` field of [cookies] and returns once the response's header is there. */
     fun send(client: OkHttpClient, cookies: String): Response {
         this.cookies = cookies
-        val content = (body ?: "").toRequestBody().takeIf { body != null || method in setOf("POST", "PUT", "PATCH") }
+        val content = TextBody(body ?: "").takeIf { body != null || method in setOf("POST", "PUT", "PATCH") }
         val request = Request.Builder().url(url).method(method, content).tag(ServiceExchange::class.java, this).build()
         return client.newCall(request).execute()
     }
 
     /** The result for the mini app. Reads the body, and fails with an IOException if the response breaks a rule. */
-    fun read(response: Response): String {
+    fun read(response: Response): List<String> {
         if (status !in 200..599) throw IOException("the status is out of range")
         return Outcome.response(status, projectedHeaders(), text(response))
     }
@@ -77,8 +75,8 @@ internal class ServiceExchange(
             listOf("gzip") -> Limited(GzipSource(source)).buffer()
             else -> throw IOException("the content coding is unknown")
         }
-        // Strict UTF-8: a wrong byte fails, and a byte order mark stays.
-        return Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content.readByteArray())).toString()
+        // A wrong byte fails, and a byte order mark stays.
+        return strictUtf8(content.readByteArray())
     }
 
     /** Fails as soon as there is more than a body may have. */

@@ -9,7 +9,6 @@ public struct NativeServices: Sendable {
         let url: String?
         let method: String?
         let headers: [String: String]?
-        let body: String?
         let credentials: String?
         let name: String?
         let value: String?
@@ -39,11 +38,12 @@ public struct NativeServices: Sendable {
     /// loaded before (`NativeSession.load`).
     ///
     /// - Parameters:
+    ///   - body: the body of a request, which the kernel keeps out of the parameters.
     ///   - isCurrent: says on any thread whether the document that made the call is still there.
     ///   - answer: gets the outcome's text once and on any thread, as `createNativeProviders` of
     ///     the shared bundle reads it, or nil if the call failed. It must not wait.
     public func start(
-        _ method: String, _ parameters: String,
+        _ method: String, _ parameters: String, body: String?,
         isCurrent: @escaping @Sendable () -> Bool, answer: @escaping @Sendable (String?) -> Void
     ) {
         guard let call = try? JSONDecoder().decode(Parameters.self, from: Data(parameters.utf8)) else { return answer(nil) }
@@ -54,7 +54,7 @@ public struct NativeServices: Sendable {
         switch method {
         case "http.request":
             let request = ServiceRequest(
-                url: url, method: call.method ?? "GET", headers: call.headers ?? [:], body: call.body,
+                url: url, method: call.method ?? "GET", headers: call.headers ?? [:], body: body,
                 usesCookies: call.credentials == "include"
             )
             session.start(request, isCurrent: isCurrent, answer: answer)

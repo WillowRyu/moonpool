@@ -185,11 +185,14 @@ class PortalHostRuntime internal constructor(
      */
     private val queue = ArrayDeque<Work>()
 
-    /** What has to happen before the next [Work]. Only on the executor, like [reading]. */
+    /** What has to happen before the next [Work]. Only on the executor, like [reading] and [incomplete]. */
     private var unfinished = 0
 
     /** The room of the guest text that the kernel reads, until a call or an answer takes it. */
     private var reading: HeldTexts.Room? = null
+
+    /** The adapter's message whose text is the next message. */
+    private var incomplete: JSONObject? = null
 
     /** What [tellHidden] has to run once the document knows. */
     private var telling: (() -> Unit)? = null
@@ -382,7 +385,7 @@ class PortalHostRuntime internal constructor(
             held.clear()
         }
         answered.clear()
-        calls.endDocument().forEach { it.asked.outcome.cancel(false) }
+        calls.endDocument().forEach { it.asked?.outcome?.cancel(false) }
     }
 
     /**
@@ -619,6 +622,7 @@ class PortalHostRuntime internal constructor(
             override val generation: String,
             val id: String,
             val method: String,
+            /** JSON text or a key, and behind that what can be long: a value, or the body of a request. */
             val arguments: List<String>,
         ) : Outbound
 
@@ -633,29 +637,41 @@ class PortalHostRuntime internal constructor(
     private class Call(
         val generation: String,
         val id: String,
-        val asked: HostCall,
+        /** Null once it has begun or has its answer. Then only the provider holds what it works with, such as a long body. */
+        var asked: HostCall?,
         val room: HeldTexts.Room,
         isRequest: Boolean,
     ) : ProviderCalls.Call(room.length, isRequest)
 
-    /** Throws [JSONException] or a [RuntimeException] for anything the adapter does not send. */
-    private fun outbound(message: Message): Outbound {
+    /**
+     * What the adapter's `post` sends, or null if the text of this message is still to come. Throws [JSONException] or a
+     * [RuntimeException] for anything that the adapter does not send.
+     */
+    private fun outbound(message: Message): Outbound? {
         check(message.type == Message.TYPE_STRING) { "the adapter sends string messages" }
-        val sent = JSONObject(message.string)
+        val first = incomplete.also { incomplete = null }
+        val sent = first ?: JSONObject(message.string)
+        val text = when {
+            first != null -> message.string.also { check(it.length == sent.getInt("follows")) { "the text belongs to its message" } }
+            sent.has("follows") -> {
+                incomplete = sent
+                return null
+            }
+            sent.has("text") -> sent.getString("text")
+            else -> null
+        }
         val generation = sent.getString("documentGeneration")
-        if (sent.has("close")) {
-            val close = sent.getJSONObject("close")
-            return Outbound.CloseRequest(generation, if (close.has("reason")) close.getString("reason") else null)
+        val call = if (sent.has("call")) sent.getString("call") else null
+        return when {
+            sent.has("close") -> Outbound.CloseRequest(generation, text)
+            sent.has("done") -> Outbound.Done(generation)
+            sent.has("method") -> {
+                val others = sent.getJSONArray("arguments")
+                val arguments = List(others.length(), others::getString) + listOfNotNull(text)
+                Outbound.ProviderCall(generation, checkNotNull(call), sent.getString("method"), arguments)
+            }
+            else -> Outbound.HostText(generation, checkNotNull(text), call, sent.optBoolean("own"))
         }
-        if (sent.has("text")) {
-            val call = if (sent.has("call")) sent.getString("call") else null
-            return Outbound.HostText(generation, sent.getString("text"), call, sent.optBoolean("own"))
-        }
-        if (sent.has("done")) return Outbound.Done(generation)
-        val arguments = sent.getJSONArray("arguments")
-        return Outbound.ProviderCall(
-            generation, sent.getString("call"), sent.getString("method"), List(arguments.length(), arguments::getString),
-        )
     }
 
     private fun onPortMessage(message: Message) {
@@ -665,6 +681,7 @@ class PortalHostRuntime internal constructor(
         }
         try {
             when (val sent = outbound(message)) {
+                null -> Unit
                 is Outbound.Done -> {
                     takeRoom()?.free()
                     telling.also { telling = null }?.invoke()
@@ -734,20 +751,22 @@ class PortalHostRuntime internal constructor(
      * provider, now or through its stage, is a failed call. This runtime goes on.
      */
     private fun take(sent: Outbound.ProviderCall) {
+        // What holds [sent] holds its long argument too.
+        val generation = sent.generation
         val asked = try {
             when (sent.method.substringBefore('.')) {
                 "http", "cookies" ->
-                    checkNotNull(service).take(sent.method, sent.arguments.single()) { isCurrent(sent.generation) }
+                    checkNotNull(service).take(sent.method, sent.arguments[0], sent.arguments.getOrNull(1)) { isCurrent(generation) }
                 else -> providers.take(partition, sent.method, sent.arguments)
             }
         } catch (failure: Exception) {
             HostCall(CompletableFuture.failedFuture(failure), begin = { error("this call has failed") })
         }
         val room = checkNotNull(takeRoom()) { "a guest text makes one call at most" }
-        val call = Call(sent.generation, sent.id, asked, room, sent.method == "http.request")
+        val call = Call(generation, sent.id, asked, room, sent.method == "http.request")
         // What has its answer already needs no place.
         if (!asked.outcome.isDone) calls.add(call)
-        asked.outcome.whenComplete { text, failure -> executor.execute { answer(call, text.takeIf { failure == null }) } }
+        asked.outcome.whenComplete { texts, failure -> executor.execute { answer(call, texts.takeIf { failure == null }) } }
         beginCalls()
     }
 
@@ -756,10 +775,12 @@ class PortalHostRuntime internal constructor(
         while (true) {
             val call = calls.next() ?: return
             call.room.free()
+            val asked = checkNotNull(call.asked) { "a call begins once" }
+            call.asked = null
             val end = try {
-                call.asked.begin()
+                asked.begin()
             } catch (failure: Exception) {
-                call.asked.outcome.completeExceptionally(failure)
+                asked.outcome.completeExceptionally(failure)
                 CompletableFuture.completedFuture(null)
             }
             end.whenComplete { _, _ -> executor.execute { providerEnded(call) } }
@@ -777,21 +798,22 @@ class PortalHostRuntime internal constructor(
     }
 
     /**
-     * Hands the provider's answer to the kernel; a null [text] is a failure. If the
+     * Hands the [texts] of the provider's answer to the kernel; null is a failure. If the
      * document has ended nobody hears it, and what the provider did stays done.
      */
-    private fun answer(call: Call, text: String?): Unit = synchronized(fence) {
+    private fun answer(call: Call, texts: List<String>?): Unit = synchronized(fence) {
+        call.asked = null
         if (!isCurrent(call.generation)) {
             staleProviderAnswers.incrementAndGet()
             return
         }
-        if (text == null) failedProviderCalls.incrementAndGet()
+        if (texts == null) failedProviderCalls.incrementAndGet()
         // It still waits if a reset of the app's session has answered it.
         calls.withdraw(call)
         answered[call.id] = call
         enqueue(call.generation, staleProviderAnswers) {
-            val arguments = listOfNotNull(call.generation, call.id, text).toTypedArray()
-            callAdapter(RetireCause.INBOUND_FAILED, "answered", "answerCall", *arguments)
+            val arguments = listOf(call.generation, call.id) + texts.orEmpty()
+            callAdapter(RetireCause.INBOUND_FAILED, "answered", "answerCall", *arguments.toTypedArray())
         }
     }
 

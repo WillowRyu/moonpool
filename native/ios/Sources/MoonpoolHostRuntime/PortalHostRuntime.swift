@@ -609,7 +609,7 @@ public actor PortalHostRuntime {
         }
         if let service, call.method.hasPrefix("http.") || call.method.hasPrefix("cookies.") {
             let isCurrent = { @Sendable [weak self] in self?.isServing(call.documentGeneration) ?? false }
-            return service(call.method, call.arguments[0] as String, isCurrent, answer)
+            return service(call.method, call.arguments[0] as String, call.arguments.dropFirst().first as String?, isCurrent, answer)
         }
         guard let partition else { return answer(nil) }
         let work = providers.start(partition, method: call.method, arguments: call.arguments)

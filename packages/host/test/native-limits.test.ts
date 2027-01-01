@@ -63,8 +63,9 @@ it('drops a guest text that is one unit too long, without a reply', () => {
     return 'null';
   });
   const request = (length: number) => {
-    const text =
-      '{"jsonrpc":"2.0","id":7,"documentGeneration":"1","method":"storage.get","params":{"key":""}}';
+    const params = { url, method: 'POST', body: '' };
+    const frame = { jsonrpc: '2.0', id: 7, documentGeneration: '1', method: 'http.request' };
+    const text = JSON.stringify({ ...frame, params });
     return text.replace('""', `"${'k'.repeat(length - text.length)}"`);
   };
 
@@ -77,7 +78,7 @@ it('drops a guest text that is one unit too long, without a reply', () => {
   receive('['.repeat(LONGEST_TEXT));
   expect(replies()).toMatchObject([{ id: null, error: { code: -32700 } }]);
   receive(request(LONGEST_TEXT));
-  expect(calls).toEqual(['storage.get']);
+  expect(calls).toEqual(['http.request']);
 });
 
 it('drops a guest text with more than 4,096 members in one object, without a reply', async () => {

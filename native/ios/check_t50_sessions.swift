@@ -68,7 +68,7 @@ private struct Host {
         return await withCheckedContinuation { continuation in
             services.start(
                 "cookies.set", #"{"url":"https://shop.example/a/b","name":"\#(name)","path":"/","value":"1"}"#,
-                isCurrent: { true }, answer: { continuation.resume(returning: $0!) }
+                body: nil, isCurrent: { true }, answer: { continuation.resume(returning: $0!) }
             )
         }
     }

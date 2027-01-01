@@ -26,29 +26,45 @@ function fakeEngine() {
   /** Everything the port carried, with what Kotlin keeps its count by. */
   const port = [];
   let longest = 0;
+  /** The message whose text comes next, and the texts that came that way. */
+  let first = null;
+  const plain = [];
   const waiting = new Set();
   const namedPort = {
     postMessage(message) {
       assert.equal(typeof message, 'string');
       assert.ok(message.isWellFormed(), 'the port carries UTF-8, which has no half of a pair');
       longest = Math.max(longest, Buffer.byteLength(message));
-      const { documentGeneration, text, ...rest } = JSON.parse(message);
-      if (text !== undefined) {
+      const { follows, ...head } = first ?? JSON.parse(message);
+      if (first !== null) {
+        assert.equal(message.length, follows);
+        head.text = message;
+        plain.push(message);
+        first = null;
+      } else if (follows !== undefined) {
+        assert.equal(head.text, undefined);
+        first = { follows, ...head };
+        return;
+      }
+      const { documentGeneration, text, ...rest } = head;
+      if (rest.close !== undefined) {
+        assert.deepEqual(rest, { close: true });
+        closes.push({ documentGeneration, ...(text === undefined ? {} : { reason: text }) });
+        sent.push('close');
+        port.push(['close']);
+      } else if (rest.method !== undefined) {
+        const args = [...rest.arguments, ...(text === undefined ? [] : [text])];
+        calls.push({ documentGeneration, ...rest, arguments: args });
+        sent.push(rest.method);
+        port.push(['call', rest.call]);
+      } else if (rest.done !== undefined) {
+        assert.deepEqual([rest, text], [{ done: true }, undefined]);
+        port.push(['done', documentGeneration]);
+      } else {
         generations.push(documentGeneration);
         messages.push(text);
         sent.push(JSON.parse(text).id);
         port.push(['text', JSON.parse(text).id, rest]);
-      } else if (rest.close !== undefined) {
-        closes.push({ documentGeneration, ...rest.close });
-        sent.push('close');
-        port.push(['close']);
-      } else if (rest.method !== undefined) {
-        calls.push({ documentGeneration, ...rest });
-        sent.push(rest.method);
-        port.push(['call', rest.call]);
-      } else {
-        assert.deepEqual(rest, { done: true });
-        port.push(['done', documentGeneration]);
       }
       for (const check of waiting) {
         check();
@@ -62,6 +78,7 @@ function fakeEngine() {
     closes,
     sent,
     port,
+    plain,
     get longest() {
       return longest;
     },
@@ -763,12 +780,66 @@ test('P08: a letter outside ASCII costs the port no more than its own bytes', as
   assert.ok(engine.longest > 3000 && engine.longest < 3000 + before);
 });
 
+test('P08: a long text crosses the port by itself, as it is', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage', 'nativeService'], closes: true });
+  adapter.receive('1', initialize('1'));
+  // Written as JSON once more, each of these letters would be two.
+  const long = '"'.repeat(20_000);
+  const value = JSON.stringify(long);
+  adapter.receive('1', frame('1', 2, 'storage.set', { key: 'k', value: long }));
+  assert.deepEqual(engine.calls.at(-1).arguments, ['k', value]);
+  assert.deepEqual(engine.plain, [value]);
+
+  adapter.receive('1', frame('1', 3, 'storage.get', { key: 'k' }));
+  adapter.answerCall('1', '2', value);
+  const reply = (await engine.until(2)).at(-1);
+  assert.equal(JSON.parse(reply).result.value, long);
+  assert.deepEqual(engine.plain.splice(0), [value, reply]);
+  assert.deepEqual(engine.port.at(-1), ['text', 3, { call: '2' }]);
+
+  // Only what is long and has a form in UTF-8. Everything else is a part of its message.
+  const reasons = ['r'.repeat(16_383), 'r'.repeat(16_384), `${'r'.repeat(16_384)}\ud800`];
+  for (const [index, reason] of reasons.entries()) {
+    adapter.receive('1', frame('1', index + 4, 'portal.close', { reason }));
+  }
+  await settle();
+  assert.deepEqual(
+    engine.closes.map(({ reason }) => reason),
+    reasons,
+  );
+  assert.deepEqual(engine.plain, [reasons[1]]);
+});
+
+test('SPEC §6.5: the body of a request and of its response stands beside the JSON text', async () => {
+  const { adapter, engine } = loadRuntime();
+  const { manifest, ...host } = vectors.configs.b;
+  const scopes = ['http'];
+  const config = { ...host, grantedScopes: scopes, manifest: { ...manifest, permissions: scopes } };
+  await adapter.configure(JSON.stringify(config), PORT, '["nativeService"]', LONGEST, 'false');
+  adapter.admitDocument('1');
+  adapter.receive('1', initialize('1'));
+  const url = 'https://api.example.com/';
+  const body = '"한😀'.repeat(10_000);
+  for (const [index, sent] of ['', body].entries()) {
+    const params = { url, method: 'POST', body: sent };
+    adapter.receive('1', frame('1', index + 2, 'http.request', params));
+    const { call, arguments: args } = engine.calls.at(-1);
+    assert.deepEqual(args, [`{"url":"${url}","method":"POST","credentials":"include"}`, sent]);
+    const answer = '{"kind":"result","result":{"status":200,"headers":{}}}';
+    assert.equal(adapter.answerCall('1', call, answer, sent), 'answered');
+    const reply = JSON.parse((await engine.until(index + 2)).at(-1));
+    assert.deepEqual(reply.result, { status: 200, headers: {}, bodyText: sent });
+  }
+  assert.equal(engine.plain[0], body);
+});
+
 test('P08: a text that is too long for the port is not sent, and only its call fails', async () => {
   const { adapter, engine } = loadRuntime();
   const longest = 1000;
   await start(adapter, 'b', { providers: ['storage'], longest: String(longest) });
   adapter.receive('1', initialize('1'));
-  /** The value with which the port's text for it, as `carry` writes it, has exactly `length` bytes. */
+  /** The value with which the port's message for it, as `carry` writes it, has exactly `length` bytes. */
   const valueFor = (length, carry) => {
     const value = 'é가😀\ud800'; // 2, 3 and 4 bytes, and an escape for half of a pair.
     return value + 'x'.repeat(length - Buffer.byteLength(JSON.stringify(carry(value))));
@@ -777,7 +848,8 @@ test('P08: a text that is too long for the port is not sent, and only its call f
     documentGeneration: '1',
     call: '1',
     method: 'storage.set',
-    arguments: ['k', JSON.stringify(value)],
+    arguments: ['k'],
+    text: JSON.stringify(value),
   });
   const reply = (value) => ({
     documentGeneration: '1',
@@ -817,6 +889,29 @@ test('P08: a text that is too long for the port is not sent, and only its call f
   // An error does not repeat such a name (SPEC §4.8.1), so it always has room.
   adapter.receive('1', frame('1', 6, `storage.${'m'.repeat(longest)}`));
   assert.equal((await lastOf(6)).error.code, -32601);
+});
+
+test('P08: nothing of a long text goes to the port if it is too long for it', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'], longest: '20000' });
+  adapter.receive('1', initialize('1'));
+  for (const [id, length] of [
+    [2, 20_000],
+    [3, 20_001],
+  ]) {
+    adapter.receive(
+      '1',
+      frame('1', id, 'storage.set', { key: 'k', value: 'v'.repeat(length - 2) }),
+    );
+  }
+  assert.deepEqual(engine.port.slice(1), [
+    ['done', '1'],
+    ['call', '1'],
+    ['done', '1'],
+    ['done', '1'],
+  ]);
+  assert.equal(JSON.parse((await engine.until(2))[1]).error.code, -32603);
+  assert.equal(engine.longest, 20_000);
 });
 
 test('SPEC §4.8.1: the port tells the end of a guest text, after everything that it led to at once', async () => {

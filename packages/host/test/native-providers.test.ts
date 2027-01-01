@@ -3,6 +3,7 @@ import { flush } from '../../../test-support/memory-transport';
 import {
   createNativeHostEndpoint,
   createNativeProviders,
+  type NativeAnswer,
   type NativeProviderCall,
   parseNativeHostConfig,
 } from '../src/native-entry';
@@ -230,6 +231,35 @@ it.each([
   expect(calls).toEqual(['storage.set']);
 });
 
+it.each([
+  ['ASCII', 'k'],
+  ['halves of pairs', '\ud800'],
+])('ADR 0063: nobody looks for a key of %s that no entry can have', async (_, unit) => {
+  const calls: number[] = [];
+  const replies = connect(async (method, [key]) => {
+    calls.push(key?.length ?? 0);
+    return method === 'storage.get' ? '1' : '';
+  });
+  // An entry has two octets for each unit of its key, and its value has one at least.
+  const longest = mebibyte / 2 - 1;
+  for (const key of [unit.repeat(longest), unit.repeat(longest + 1)]) {
+    replies.send('storage.get', { key });
+    replies.send('storage.delete', { key });
+    replies.send('storage.set', { key, value: 1 });
+    await flush();
+  }
+
+  expect(calls).toEqual([longest, longest, longest]);
+  expect(replies.received).toMatchObject([
+    { id: 2, result: { value: 1 } },
+    { id: 3, result: {} },
+    { id: 4, result: {} },
+    { id: 7, error: { code: -32602 } },
+    { id: 5, result: { value: null } },
+    { id: 6, result: {} },
+  ]);
+});
+
 it('SPEC §6.5: a service call carries its checked parameters and never names an app', async () => {
   const { calls, nativeService } = native('{"kind":"denied"}');
   const url = 'https://api.example.com/s';
@@ -237,7 +267,18 @@ it('SPEC §6.5: a service call carries its checked parameters and never names an
     url,
     method: 'POST',
     credentials: 'omit',
-    body: '한\u0000',
+    body: '한\u0000"',
+  });
+  await nativeService.invoke('com.example.other', 'http.request', {
+    url,
+    method: 'DELETE',
+    credentials: 'include',
+    body: '',
+  });
+  await nativeService.invoke('com.example.other', 'http.request', {
+    url,
+    method: 'GET',
+    credentials: 'include',
   });
   await nativeService.invoke('com.example.other', 'cookies.set', {
     url,
@@ -247,11 +288,38 @@ it('SPEC §6.5: a service call carries its checked parameters and never names an
     maxAge: -0,
   });
 
+  // A body can be long, so it is never written as JSON.
   expect(calls).toEqual([
-    ['http.request', [`{"url":"${url}","method":"POST","credentials":"omit","body":"한\\u0000"}`]],
+    ['http.request', [`{"url":"${url}","method":"POST","credentials":"omit"}`, '한\u0000"']],
+    ['http.request', [`{"url":"${url}","method":"DELETE","credentials":"include"}`, '']],
+    ['http.request', [`{"url":"${url}","method":"GET","credentials":"include"}`]],
     ['cookies.set', [`{"url":"${url}","name":"a","path":"/","value":"","maxAge":-0}`]],
   ]);
 });
+
+/** What a mini app gets for `method` when the native service answers with `answer`. */
+async function replyTo(method: string, params: object, answer: NativeAnswer) {
+  const diagnostics = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
+  const replies: string[] = [];
+  const endpoint = createNativeHostEndpoint(
+    {
+      ...host,
+      hostInfo: { ...host.hostInfo, platform: 'android' },
+      environment: { locale: 'en', colorScheme: 'light' },
+      grantedScopes: ['http'],
+      manifest: { ...manifest, manifestVersion: 1, permissions: ['http'] },
+      capabilities: createNativeProviders(['nativeService'], async () => answer),
+    },
+    { documentGeneration: '1', isActive: () => true, sendText: (text) => replies.push(text) },
+  );
+  const request = (id: number, called: string, given: object) =>
+    JSON.stringify({ jsonrpc: '2.0', id, documentGeneration: '1', method: called, params: given });
+  endpoint.receiveVerifiedText(request(1, 'portal.initialize', { protocolVersion: '0.2' }));
+  endpoint.receiveVerifiedText(request(2, method, params));
+  await flush();
+  diagnostics.mockRestore();
+  return JSON.parse(replies[1] ?? '');
+}
 
 it.each([
   ['{"kind":"result","result":{"private":1}}', { result: {} }],
@@ -266,25 +334,31 @@ it.each([
   ['{"kind":"other"}', { error: { code: -32603 } }],
   ['{"kind":"denied","kind":"network"}', { error: { code: -32603 } }],
 ])('SPEC §6.5: when the native service answers %s, a mini app gets %o', async (answer, reply) => {
-  const diagnostics = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
-  const replies: string[] = [];
-  const endpoint = createNativeHostEndpoint(
-    {
-      ...host,
-      hostInfo: { ...host.hostInfo, platform: 'android' },
-      environment: { locale: 'en', colorScheme: 'light' },
-      grantedScopes: ['http'],
-      manifest: { ...manifest, manifestVersion: 1, permissions: ['http'] },
-      capabilities: createNativeProviders(['nativeService'], async () => answer),
-    },
-    { documentGeneration: '1', isActive: () => true, sendText: (text) => replies.push(text) },
-  );
-  const request = (id: number, method: string, params: object) =>
-    JSON.stringify({ jsonrpc: '2.0', id, documentGeneration: '1', method, params });
-  endpoint.receiveVerifiedText(request(1, 'portal.initialize', { protocolVersion: '0.2' }));
-  endpoint.receiveVerifiedText(request(2, 'http.resetSession', {}));
-  await flush();
-  diagnostics.mockRestore();
-
-  expect(JSON.parse(replies[1] ?? '')).toMatchObject({ id: 2, ...reply });
+  expect(await replyTo('http.resetSession', {}, answer)).toMatchObject({ id: 2, ...reply });
 });
+
+const response = '{"kind":"result","result":{"status":200,"headers":{"date":"now"}}}';
+
+it.each([
+  ['a\u0000"한😀', { result: { status: 200, headers: { date: 'now' }, bodyText: 'a\u0000"한😀' } }],
+  ['', { result: { status: 200, headers: { date: 'now' }, bodyText: '' } }],
+  // SPEC §6.5: the body is strict UTF-8, which has no half of a surrogate pair.
+  ['\ud800', { error: { code: -32603 } }],
+])('SPEC §6.5: the body %j of a response stands beside its JSON text', async (bodyText, reply) => {
+  const params = { url: 'https://api.example.com/' };
+  expect(await replyTo('http.request', params, { text: response, bodyText })).toEqual({
+    jsonrpc: '2.0',
+    documentGeneration: '1',
+    id: 2,
+    ...('error' in reply ? { error: expect.objectContaining(reply.error) } : reply),
+  });
+});
+
+it.each(['null', '{"kind":"result"}', '{"kind":"result","result":[]}', '{"kind":"denied"}'])(
+  'a body beside %s is a fault of the native side',
+  async (text) => {
+    const params = { url: 'https://api.example.com/' };
+    const reply = await replyTo('http.request', params, { text, bodyText: '' });
+    expect(reply).toMatchObject({ id: 2, error: { code: -32603 } });
+  },
+);

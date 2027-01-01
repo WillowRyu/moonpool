@@ -520,8 +520,8 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         val web = web(NativeSessions(list, File(context.cacheDir, "first-request")))
         val serving = BridgedPortals(context, engine, web, storage = null, service = { app ->
             val services = NativeServices(web.sessions.of(app.identity.id), ServiceOrigins.of(app.services)!!)
-            HostService { method, params, isCurrent ->
-                services.take(method, params) { isCurrent().also { ready.put(clientIsReady()) } }.let { HostCall(it.outcome, it.begin) }
+            HostService { method, params, body, isCurrent ->
+                services.take(method, params, body) { isCurrent().also { ready.put(clientIsReady()) } }.let { HostCall(it.outcome, it.begin) }
             }
         })
         return ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { service ->

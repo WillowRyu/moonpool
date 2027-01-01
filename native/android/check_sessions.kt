@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.system.measureNanoTime
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okio.Buffer
 import org.json.JSONObject
 
 /**
@@ -36,10 +37,13 @@ private fun <T> CompletionStage<T>.result(): T = toCompletableFuture().get(20, T
 private fun CompletionStage<*>.fails() = runCatching { result() }.isFailure
 
 /** Lets the call begin at once, as if it were the only one. */
-private fun ServiceCall.result(): String {
+private fun ServiceCall.result(): List<String> {
     begin()
     return outcome.result()
 }
+
+/** What a step answers that is no outcome of the library. */
+private val OK = listOf("ok")
 
 /** Calls that nobody has an answer for. A reset goes through them. */
 private fun NativeSession.unanswered(): Int {
@@ -60,17 +64,20 @@ private class Host(
     }
 
     fun receive(vararg fields: String, from: CookieTarget = SITE) =
-        session.onCookies { jar, now -> "ok".also { jar.receive(fields.asList(), from, now) } }.result()
+        session.onCookies { jar, now -> OK.also { jar.receive(fields.asList(), from, now) } }.result()
 
     /** As the kernel passes it on for a mini app. */
     fun set(name: String) = NativeServices(session, ServiceOrigins.of(listOf("https://shop.example"))!!)
-        .take("cookies.set", """{"url":"$SERVICE","name":"$name","path":"/","value":"1"}""") { true }.result()
+        .take("cookies.set", """{"url":"$SERVICE","name":"$name","path":"/","value":"1"}""", null) { true }.result()
 
     /** What a request would carry, or the outcome without a session. */
-    fun header() = session.onCookies { jar, now -> "[${jar.header(SITE, now)}]" }.result()
+    fun header() = session.onCookies { jar, now -> listOf("[${jar.header(SITE, now)}]") }.result().single()
+
+    /** The outcome that [header] is without a session. */
+    val lost = Outcome.SESSION_RESET.single()
 
     fun entries(): List<Cookie> = ArrayList<Cookie>().also { all ->
-        session.onCookies { jar, _ -> "ok".also { all += jar.entries() } }.result()
+        session.onCookies { jar, _ -> OK.also { all += jar.entries() } }.result()
     }
 
     /** A request that is never sent: when its turn comes its document has ended. [asked] hears of that moment. */
@@ -127,7 +134,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     "changes that nobody waits for share their writes" to { directory ->
         val host = Host(directory)
         fun change(value: String) =
-            host.session.onCookies { jar, now -> "ok".also { jar.receive(listOf("n=$value; Max-Age=600"), SITE, now) } }.also { it.begin() }.outcome
+            host.session.onCookies { jar, now -> OK.also { jar.receive(listOf("n=$value; Max-Age=600"), SITE, now) } }.also { it.begin() }.outcome
         val alone = measureNanoTime { repeat(20) { change("a$it").result() } } / 20
         val together = measureNanoTime { List(2_000) { change("b$it") }.forEach { it.result() } }
         expect(true, together < 500 * alone, "2000 changes take less than 500 writes")
@@ -160,7 +167,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     "nothing is answered before the file has been read" to { directory ->
         Host(directory).receive("sid=secret; Max-Age=600")
         val next = Host(directory, load = false)
-        expect(Outcome.SESSION_RESET, next.header(), "before")
+        expect(next.lost, next.header(), "before")
         next.session.load().result()
         expect("[sid=secret]", next.header(), "after")
     },
@@ -193,7 +200,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
             expect(true, text != good, "$what differs")
             Host(directory).file.writeText(text)
             val host = Host(directory)
-            expect(Outcome.SESSION_RESET, host.header(), "$what: a call")
+            expect(host.lost, host.header(), "$what: a call")
             expect(Outcome.SESSION_RESET, host.receive("a=1; Max-Age=600"), "$what: another")
             expect(text, host.text(), "$what: the file")
             if (what == "cut") host.session.erase().result() else expect(Outcome.DONE, host.session.reset().result(), "$what: a reset")
@@ -248,7 +255,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     "without a place to write the cookies last as long as the process" to { directory ->
         check(directory.setWritable(false))
         val host = Host(File(directory, "none"))
-        expect("ok", host.receive("sid=1; Max-Age=600"), "the answer")
+        expect(OK, host.receive("sid=1; Max-Age=600"), "the answer")
         expect("[sid=1]", host.header(), "this process")
         check(directory.setWritable(true))
         host.receive("more=1; Max-Age=600")
@@ -260,10 +267,10 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         val before = host.files()
         expect(Outcome.SESSION_RESET, host.receive("a=1; Max-Age=600"), "the call that would change it")
         expect(before.single() + ".ended", (host.files() - before.toSet()).singleOrNull { it.endsWith(".ended") }, "the mark")
-        expect(Outcome.SESSION_RESET, host.header(), "the next call")
+        expect(host.lost, host.header(), "the next call")
         host.unblock()
         expect(Outcome.SESSION_RESET, host.session.reset().result(), "a reset, although it could succeed now")
-        expect(Outcome.SESSION_RESET, host.header(), "and a call after it")
+        expect(host.lost, host.header(), "and a call after it")
     },
     "a reset that cannot delete the file leaves a mark" to { directory ->
         val host = Host(directory)
@@ -272,7 +279,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         host.file.delete()
         host.block()
         expect(Outcome.SESSION_RESET, host.session.reset().result(), "the reset")
-        expect(Outcome.SESSION_RESET, host.header(), "a call")
+        expect(host.lost, host.header(), "a call")
         // The same file is back, as if only its deletion had failed.
         host.unblock()
         host.file.writeText(old)
@@ -285,7 +292,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         host.block()
         host.session.reset().result()
         val next = Host(directory)
-        expect(Outcome.SESSION_RESET, next.header(), "the next process")
+        expect(next.lost, next.header(), "the next process")
         next.unblock()
         expect(Outcome.DONE, next.session.reset().result(), "a reset there")
         expect("[]", next.header(), "and its session")
@@ -293,12 +300,12 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     },
     "a call does nothing before it begins" to { directory ->
         val host = Host(directory)
-        val waiting = host.session.onCookies { jar, now -> "ok".also { jar.receive(listOf("a=1; Max-Age=600"), SITE, now) } }
+        val waiting = host.session.onCookies { jar, now -> OK.also { jar.receive(listOf("a=1; Max-Age=600"), SITE, now) } }
         val reset = host.session.reset()
         host.receive("sid=1; Max-Age=600")
         expect("[sid=1]", host.header(), "before both")
         expect(false, waiting.outcome.isDone || reset.outcome.isDone, "an answer")
-        expect("ok", waiting.result(), "the change")
+        expect(OK, waiting.result(), "the change")
         expect("[a=1; sid=1]", host.entries().sortedBy { it.identity.name }.joinToString("; ", "[", "]") { "${it.identity.name}=${it.value}" }, "after it")
         expect(Outcome.DONE, reset.result(), "the reset")
         expect("[]", host.header(), "after both")
@@ -306,7 +313,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     "a change has ended once it is on the device" to { directory ->
         val host = Host(directory)
         for (number in 1..50) {
-            val call = host.session.onCookies { jar, now -> "ok".also { jar.receive(listOf("n=$number; Max-Age=600"), SITE, now) } }
+            val call = host.session.onCookies { jar, now -> OK.also { jar.receive(listOf("n=$number; Max-Age=600"), SITE, now) } }
             call.begin().result()
             expect(true, call.outcome.isDone && "\"value\":\"$number\"" in host.text(), "change $number")
         }
@@ -358,17 +365,40 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         // Each letter with the number of units that JSON writes for it. Two more are the quotes.
         for ((letter, units) in mapOf("a" to 1, "/" to 1, "\uAC00" to 1, "\uD83D\uDE00" to 2, "\"" to 2, "\n" to 2, "\u0001" to 6)) {
             val most = (4_194_304 - 2) / units
-            val longest = Outcome.response(200, JSONObject(), letter.repeat(most))
-            expect(units * most + 2, longest.length - Outcome.response(200, JSONObject(), "").length + 2, "the longest of $units units")
+            expect(letter.repeat(most), Outcome.response(200, JSONObject(), letter.repeat(most))[1], "the longest of $units units")
+            expect(units * most + 2, Outcome.lengthInJson(letter.repeat(most)), "its length in JSON")
             expect(true, runCatching { Outcome.response(200, JSONObject(), letter.repeat(most + 1)) }.exceptionOrNull() is IOException, "one more")
         }
+    },
+    "a body is sent in UTF-8, whatever stands where a piece ends" to { _ ->
+        for (letter in listOf("a", "\u00e9", "\uAC00", "\uD83D\uDE00")) for (before in PIECE - 3..PIECE + 3) for (count in listOf(0, 1, PIECE, 3 * PIECE)) {
+            val text = "x".repeat(before) + letter.repeat(count)
+            val body = TextBody(text)
+            val sent = Buffer().also(body::writeTo).readByteArray()
+            expect(true, sent.contentEquals(text.toByteArray()), "$count times $letter after $before")
+            expect(sent.size.toLong(), body.contentLength(), "its length")
+        }
+    },
+    "a response in wrong UTF-8 fails, wherever it is wrong" to { _ ->
+        val wrong = listOf("80", "c3", "c080", "eab0", "eab041", "eda080", "f09f98", "f0808080", "f4908080", "ff", "fe", "c328")
+        for (octets in wrong.map { hex -> hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray() }) {
+            for (before in listOf(0, 1) + (PIECE - 4..PIECE + 4)) for (after in listOf("", "a", "\uAC00".repeat(PIECE))) {
+                val body = "x".repeat(before).toByteArray() + octets + after.toByteArray()
+                expect(true, runCatching { strictUtf8(body) }.exceptionOrNull() is IOException, "${octets.toList()} after $before")
+            }
+        }
+        for (letter in listOf("a", "\u0000", "\u00e9", "\uFEFF", "\uFFFD", "\uAC00", "\uD83D\uDE00")) for (before in PIECE - 3..PIECE + 3) {
+            val text = letter + "x".repeat(before) + letter.repeat(PIECE)
+            expect(true, text == strictUtf8(text.toByteArray()), "$letter after $before")
+        }
+        expect("", strictUtf8(ByteArray(0)), "nothing")
     },
     "only an erasing that succeeds ends the loss of a session" to { directory ->
         val host = Host(directory)
         host.block()
         host.session.reset().result()
         expect(true, host.session.erase().fails(), "an erasing that cannot delete")
-        expect(Outcome.SESSION_RESET, host.header(), "a call after it")
+        expect(host.lost, host.header(), "a call after it")
         host.unblock()
         expect(false, host.session.erase().fails(), "one that can")
         expect("[]", host.header(), "the new session")
@@ -377,13 +407,15 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     },
 )
 
-/** For each body its code units, and below them the result with it, which has no line break. */
+/** For each body its code units, and below them its length in JSON and the text of the result beside it. */
 private fun writeResponses(file: File) = file.bufferedWriter().use { lines ->
     val letters = (0..0xFFFF).map(Int::toChar).filter { !it.isSurrogate() }.map(Char::toString)
     val special = "a\"\\/\b\t\n\u000c\r\u0000\u007F\u2028\uAC00".map(Char::toString) + "\uD83D\uDE00"
     for (body in letters + special.flatMap { first -> special.map { first + it } } + "") {
+        val (text, beside) = Outcome.response(200, JSONObject().put("server", "x"), body)
+        expect(body, beside, "the body beside the text")
         lines.write(body.map { "%04x".format(it.code) }.joinToString("") + "\n")
-        lines.write(Outcome.response(200, JSONObject().put("server", "x"), body) + "\n")
+        lines.write("${Outcome.lengthInJson(body)} $text\n")
     }
 }
 

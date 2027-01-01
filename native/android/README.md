@@ -61,14 +61,17 @@ before configuration, and the adapter looks up its end during `configure`. The
 engine documents ordered, reliable delivery once the channel exists, so no timer
 or polling is involved. Port strings must be valid Unicode, so each host text
 travels as a JSON string value, in which half of a surrogate pair is escaped,
-next to the generation of the document it belongs to.
+next to the generation of the document it belongs to. A text of 16,384 units or
+more follows as a message of its own, unless it has such a half. JSON text in JSON
+text would take several times its memory in the host app. The same goes for stored
+values and for the bodies of requests.
 
 Kotlin delivers guest text by evaluating `receive` with a JavaScript string
 literal. The engine gets the script as UTF-8, so an unpaired surrogate is escaped,
 and so are quotes, backslashes and control characters. Other letters stay as they
-are: until T54 each one outside ASCII took six characters, in both directions, and
-Korean texts several times the memory of English ones. `check_calls.py` checks
-every UTF-16 code unit on the development machine, and P08 in the engine.
+are. The engine reads the script from a pipe while Kotlin writes it, so a long text
+has no second copy in the host app on this way. `check_calls.py` checks every UTF-16
+code unit on the development machine, and P08 in the engine.
 
 The host kernel calls `queueMicrotask` to report provider failures on the host.
 The adapter always installs its own `queueMicrotask`. It runs callbacks as
@@ -993,7 +996,7 @@ python3 native/android/verify_t46.py
 python3 native/android/run_t54.py --run first  # the app of build_t40.py
 python3 native/android/run_t54.py --run repeat
 python3 native/android/verify_t54.py
-python3 native/android/check_sessions.py      # the cookie files alone; no device
+python3 native/android/check_sessions.py      # cookie files, bodies and the lengths of responses; no device
 python3 native/android/run_t49.py --run first  # the app of build_t40.py; clears its data each time
 python3 native/android/run_t49.py --run repeat
 python3 native/android/verify_t49.py

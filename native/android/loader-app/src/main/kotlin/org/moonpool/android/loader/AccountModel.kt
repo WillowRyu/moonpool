@@ -228,9 +228,9 @@ internal class AccountModel(private val harness: Harness) {
             val profile = MiniAppIdentity.of(app).profileName
             val services = NativeServices(sessions.of(app), checkNotNull(ServiceOrigins.of(listOf(SITE))))
             fun call(method: String, params: JSONObject): JSONObject {
-                val call = services.take(method, params.put("url", "$SITE/").toString()) { true }
+                val call = services.take(method, params.put("url", "$SITE/").toString(), null) { true }
                 call.begin()
-                return JSONObject(call.outcome.get(SECONDS, TimeUnit.SECONDS))
+                return JSONObject(call.outcome.get(SECONDS, TimeUnit.SECONDS).single())
             }
             val signedIn = call("cookies.get", JSONObject()).getJSONObject("result").getJSONArray("cookies")
             val found = JSONObject().put("browser", world.profiles[profile] ?: JSONObject.NULL)

@@ -34,7 +34,7 @@ parser's `ManifestError`. Call it before a guest loads.
 `createNativeProviders` makes the kernel's `profile`, `storage` and `nativeService`
 providers for a host whose implementations are native code. It takes the names of
 the providers that the host has and one function that carries a call into native
-code. A call is a method name and strings, and so is its answer:
+code. A call is a method name and strings, and its answer is a string or two:
 
 | Method | Arguments | Answer |
 | --- | --- | --- |
@@ -42,7 +42,12 @@ code. A call is a method name and strings, and so is its answer:
 | `storage.get` | key | JSON text of the value, or `null` if there is none |
 | `storage.set` | key, JSON text of the value | not read |
 | `storage.delete` | key | not read |
-| `http.*`, `cookies.*` | JSON text of the checked parameters | JSON text of the outcome, as below |
+| `http.*`, `cookies.*` | JSON text of the checked parameters, and behind it the `body` if there is one | JSON text of the outcome, as below |
+
+The body of a request or a response can be long, and as a part of JSON text it would
+have to be written and read once more. So it stays beside that text. The answer to an
+`http.request` is then `{ text, bodyText }`, where the result in `text` has no body. One
+string with everything in it is a valid answer too.
 
 The kernel has checked the grant and the parameters before a call leaves. A call
 names no app: the native side takes the app id from its trusted registration (§9.1)

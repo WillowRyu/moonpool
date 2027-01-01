@@ -2,9 +2,9 @@
 
 Compiles native-http with the Kotlin compiler of Android Studio and runs check_sessions.kt: cookies with an
 expiry over several processes, files that cannot be written, read or deleted, and calls that wait for their turn
-(T54). Node then reads the results of requests with every letter: they have to be what `JSON.stringify` writes,
-because that decides whether a text is too long. The libraries come from the Gradle cache, which build_t40.py
-fills. No request is sent.
+(T54). Node then compares how the library counts response bodies with every letter: it has to count what
+`JSON.stringify` writes, because that decides whether a text is too long. The libraries come from the Gradle
+cache, which build_t40.py fills. No request is sent.
 """
 from pathlib import Path
 import subprocess

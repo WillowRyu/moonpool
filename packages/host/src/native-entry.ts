@@ -4,6 +4,7 @@ import { createHost, type HostConfig, type HostConnectionOptions } from './index
 export { NATIVE_PROTOCOL_VERSION } from '@moonpool/protocol';
 export {
   createNativeProviders,
+  type NativeAnswer,
   type NativeProviderCall,
   parseNativeHostConfig,
 } from './native-providers';
