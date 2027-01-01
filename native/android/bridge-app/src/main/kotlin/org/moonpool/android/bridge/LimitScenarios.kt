@@ -42,9 +42,12 @@ internal class LimitScenarios(harness: Harness, engine: MoonpoolHostEngine, hook
             post(15, 'storage.get', { key: 'longest' });
             post(16, 'storage.get', { key: 'longer' });
             __t40.raw.postMessage('x'.repeat($LONGEST + 1));
+            // The kernel answers the first of these itself, and that must not count for the one behind it.
+            post(17, 'storage.get', { key: 'k'.repeat(524_288) });
+            post(18, 'storage.get', { key: 'next' });
             """,
         )
-        portal.page.received(6)
+        portal.page.received(8)
         settle()
         val answers = portal.page.read(
             """Object.fromEntries(__t40.log.slice(2).map((text) => {

@@ -109,9 +109,9 @@ internal class PoolScenarios(harness: Harness, engine: MoonpoolHostEngine, hook:
         two.hide()
         one.show()
         three.hide()
-        three.hide()
+        // Two has been hidden longest, and hiding it again changes nothing. Then comes three.
+        two.hide()
         result.put("three", ends(0))
-        // Two has been hidden longest, then three.
         val four = opened("four", B)
         result.put("fourth", ends(1))
         one.hide()

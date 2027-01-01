@@ -91,7 +91,8 @@ def standing(report, label):
 
 def warm_up(report, label):
     asked, seen = report['asked'], report['warmUp']
-    require(asked['scores warm']['scores'] == [], label + ' E09 no process is left of the empty view')
+    # The system collects a view that nobody destroys only later. That took 29 seconds.
+    require(asked['scores warm']['scores'] == [] and asked['scores warm']['seconds'] < 10, label + ' E09 no process is left of the empty view')
     require(seen == {'open': OPEN, 'ends': []}, label + ' E09 a Portal opens after it')
 
 

@@ -272,15 +272,17 @@ def limits(report, label):
     """SPEC section 4.8.1. The page sends past the client, which would refuse most of it."""
     section = report['lengths']
     failed = lambda method: {'error': {'code': -32603, 'message': method + ' failed inside the host'}}
-    short = {'11': {'result': PONG}, '13': {'result': {}}, '16': failed('storage.get')}
+    absent = {'result': {'value': None}}
+    short = {'11': {'result': PONG}, '13': {'result': {}}, '16': failed('storage.get'), '17': absent, '18': absent}
     require(section['answers'].pop('15') == {'length': LONGEST}
             and {number: {name: part for name, part in answer.items() if name != 'length'}
                  for number, answer in section['answers'].items()} == short,
             label + ' P13 the longest texts and the largest objects pass in both directions, and nothing beyond')
     require(section['heard'] == [['storage.set', LIMITS, 'members'], ['storage.get', LIMITS, 'longest'],
-                                 ['storage.get', LIMITS, 'longer']], label + ' P13 no provider hears of what is too large')
+                                 ['storage.get', LIMITS, 'longer'], ['storage.get', LIMITS, 'next']],
+            label + ' P13 no provider hears of what is too large')
     seen = observed(section['observed'])
-    require(seen['channel'].pop('TOO_LONG') == 2 and seen == portal(6, 5, failures=1, providerCalls=3),
+    require(seen['channel'].pop('TOO_LONG') == 2 and seen == portal(8, 7, failures=1, providerCalls=4),
             label + ' P13 and nobody hears that it was dropped')
 
     section = report['calls']
