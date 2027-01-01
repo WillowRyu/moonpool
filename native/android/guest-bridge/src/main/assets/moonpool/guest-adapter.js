@@ -9,6 +9,8 @@
   // followed by the document's ticket.
   const HELLO = 'moonpool:document-started:';
   const CLOSED = 'moonpool:portal-closed';
+  // SPEC §4.8.1, in UTF-16 code units.
+  const LONGEST_TEXT = 4_194_304;
 
   // WebView also injects the channel into same-origin subframes. The host drops
   // whatever they send (SPEC §9.1), so they get no API either.
@@ -40,7 +42,14 @@
       bridge.endpoint = MoonpoolNativeClient.createNativeClientEndpoint({
         documentGeneration: JSON.parse(data).documentGeneration,
         isActive: () => !bridge.closed,
-        sendText: (text) => bridge.channel.postMessage(text),
+        sendText(text) {
+          // The client sends nothing else. But a page can change what the client is built on, and
+          // whatever passes here is in the host app's memory before the host can look at it.
+          if (typeof text !== 'string' || text.length > LONGEST_TEXT) {
+            throw new TypeError('not a text for the host');
+          }
+          bridge.channel.postMessage(text);
+        },
       });
       resolve(bridge.endpoint.client);
     };

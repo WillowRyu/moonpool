@@ -167,6 +167,28 @@ test('G05: text that is not one well-formed frame of this document settles nothi
   assert.equal((await ping).pong, true);
 });
 
+test('SPEC §4.8.1: a page that changes built-ins cannot hand over what is no text, or one that is too long', async () => {
+  const { window, posted, post } = openDocument();
+  post(bootstrap('1'));
+  window.client = await window.moonpool.connect();
+  // The last step of the client's own encoder.
+  vm.runInContext('Array.prototype.join = () => made', window);
+  const isSent = async (made) => {
+    window.made = made;
+    const before = posted.length;
+    const call = vm.runInContext("client.call('storage.get', { key: 'k' })", window);
+    assert.equal(await isPending(call), posted.length > before, 'what is not sent fails at once');
+    return posted.length > before;
+  };
+
+  const longest = 4_194_304;
+  assert.equal(await isSent({ length: 9 }), false);
+  assert.equal(await isSent(new ArrayBuffer(9)), false);
+  assert.equal(await isSent('x'.repeat(longest + 1)), false);
+  assert.equal(await isSent('x'.repeat(longest)), true);
+  window.client.close();
+});
+
 test('G12: the closed control ends this client only, for good', async () => {
   const ending = openDocument();
   const other = openDocument();
