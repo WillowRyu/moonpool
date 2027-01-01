@@ -230,14 +230,16 @@
     };
     const isActive = () => current === admitted;
     current = admitted;
-    const callNative = (method, args) =>
-      new Promise((resolve, reject) => {
-        calls += 1;
-        const call = String(calls);
-        // Only the last argument can be long: a stored value, the body of a request or parameters without one.
-        post({ documentGeneration, call, method, arguments: args.slice(0, -1) }, args.at(-1));
+    const callNative = (method, args) => {
+      calls += 1;
+      const call = String(calls);
+      // Only the last argument can be long: a stored value, the body of a request or parameters without one.
+      // If this throws, the kernel answers before it returns, and so before `done`.
+      post({ documentGeneration, call, method, arguments: args.slice(0, -1) }, args.at(-1));
+      return new Promise((resolve, reject) => {
         admitted.calls.set(call, { resolve, reject });
       });
+    };
     /**
      * SPEC §6.2: the kernel has answered. Without a reason JSON leaves it out. A request
      * whose reason is too long for the port (P08) is lost.

@@ -936,6 +936,7 @@ test('P08: nothing of a long text goes to the port if it is too long for it', as
     ['done', '1'],
     ['call', '1'],
     ['done', '1'],
+    ['text', 3, { own: true }],
     ['done', '1'],
   ]);
   assert.equal(JSON.parse((await engine.until(2))[1]).error.code, -32603);
@@ -944,7 +945,7 @@ test('P08: nothing of a long text goes to the port if it is too long for it', as
 
 test('SPEC §4.8.1: the port tells the end of a guest text, after everything that it led to at once', async () => {
   const { adapter, engine } = loadRuntime();
-  await start(adapter, 'b', { providers: ['storage'], closes: true });
+  await start(adapter, 'b', { providers: ['storage'], closes: true, longest: '1000' });
   /** What the port carries for one text, without waiting for anything. */
   const led = (text) => {
     const before = engine.port.length;
@@ -963,6 +964,17 @@ test('SPEC §4.8.1: the port tells the end of a guest text, after everything tha
   assert.deepEqual(led('{"jsonrpc":"2.0","method":"portal.ping","documentGeneration":"1"}'), [end]);
   const members = Array.from({ length: 4097 }, (_, index) => `"${index}":0`);
   assert.deepEqual(led(`{${members.join()}}`), [end]);
+  // No entry has such a key, so nobody is asked for it. And a call can be too long for the port.
+  const key = 'k'.repeat(524_288);
+  for (const [id, method, params] of [
+    [5, 'storage.get', { key }],
+    [6, 'storage.delete', { key }],
+    [7, 'storage.set', { key, value: 1 }],
+    [8, 'storage.get', { key: 'k'.repeat(1000) }],
+    [9, 'storage.set', { key: 'k', value: 'v'.repeat(1000) }],
+  ]) {
+    assert.deepEqual(led(frame('1', id, method, params)), [['text', id, own], end], `${id}`);
+  }
 
   adapter.admitDocument('2');
   const before = engine.port.length;

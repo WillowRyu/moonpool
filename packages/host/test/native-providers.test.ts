@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { flush } from '../../../test-support/memory-transport';
 import {
   createNativeHostEndpoint,
@@ -26,11 +26,12 @@ const host = {
 /** A mini app that has initialized on a host whose native side answers with `call`. */
 function connect(call: NativeProviderCall) {
   const received: unknown[] = [];
+  const permissions = ['profile', 'storage', 'http', 'cookies'];
   const endpoint = createNativeHostEndpoint(
     {
-      ...parseNativeHostConfig(JSON.stringify({ ...host, manifest })),
-      grantedScopes: ['storage'],
-      capabilities: createNativeProviders(['storage'], call),
+      ...parseNativeHostConfig(JSON.stringify({ ...host, manifest: { ...manifest, permissions } })),
+      grantedScopes: permissions,
+      capabilities: createNativeProviders(['profile', 'storage', 'nativeService'], call),
     },
     {
       documentGeneration: '1',
@@ -254,10 +255,74 @@ it.each([
     { id: 2, result: { value: 1 } },
     { id: 3, result: {} },
     { id: 4, result: {} },
-    { id: 7, error: { code: -32602 } },
     { id: 5, result: { value: null } },
     { id: 6, result: {} },
+    { id: 7, error: { code: -32602 } },
   ]);
+});
+
+const url = 'https://api.example.com/s';
+const impossibleKey = 'k'.repeat(mebibyte / 2);
+
+describe('SPEC §4.8.1: a native host gives the kernel one text at a time and knows what belongs to it', () => {
+  it.each([
+    ['profile.get', {}],
+    ['storage.get', { key: 'k' }],
+    ['storage.set', { key: 'k', value: 1 }],
+    ['storage.delete', { key: 'k' }],
+    ['http.request', { url }],
+    ['http.request', { url, method: 'PUT', body: 'text' }],
+    ['http.resetSession', {}],
+    ['cookies.get', { url }],
+    ['cookies.set', { url, name: 'a', value: 'b' }],
+    ['cookies.delete', { url, name: 'a', domain: 'api.example.com', path: '/', hostOnly: true }],
+  ])('%s with %o makes its one call before the kernel returns', async (method, params) => {
+    const calls: string[] = [];
+    const { received, send } = connect((name) => {
+      calls.push(name);
+      return new Promise(() => {});
+    });
+    send(method, params);
+    expect({ calls, received }).toEqual({ calls: [method], received: [] });
+
+    // If the call cannot leave, it is the kernel that answers, and as soon.
+    const reports = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => {});
+    const closed = connect(() => {
+      throw new RangeError('too long');
+    });
+    closed.send(method, params);
+    const atOnce = [...closed.received];
+    await flush();
+    const reported = reports.mock.calls.length;
+    reports.mockRestore();
+    expect(atOnce).toMatchObject([{ id: 2, error: { code: -32603 } }]);
+    expect({ later: closed.received.length - 1, reported }).toEqual({ later: 0, reported: 1 });
+  });
+
+  it.each([
+    ['portal.ping', {}],
+    ['portal.close', {}],
+    ['portal.other', {}],
+    ['other.get', {}],
+    ['profile.get', { other: 1 }],
+    ['storage.get', {}],
+    ['storage.get', { key: impossibleKey }],
+    ['storage.set', { key: 'k', value: 'v'.repeat(mebibyte) }],
+    ['storage.set', { key: impossibleKey, value: 1 }],
+    ['storage.delete', {}],
+    ['storage.delete', { key: impossibleKey }],
+    ['http.request', { url: 'http://api.example.com/s' }],
+    ['http.resetSession', { other: 1 }],
+    ['cookies.get', {}],
+    ['cookies.set', { url, name: 'a', value: ';' }],
+    ['cookies.delete', { url, name: 'a' }],
+  ])('%s is answered before the kernel returns if it needs no provider', (method, params) => {
+    const { received, send } = connect(() => {
+      throw new Error('nobody is asked');
+    });
+    send(method, params);
+    expect(received).toMatchObject([{ id: 2 }]);
+  });
 });
 
 it('SPEC §6.5: a service call carries its checked parameters and never names an app', async () => {

@@ -110,6 +110,11 @@ const storageRefusals = {
  * A change may fail with {@link StorageRefusal}.
  */
 export interface StorageProvider {
+  /**
+   * The longest key that an entry can have, in UTF-16 code units. The kernel asks for no longer one and answers at
+   * once. Without this every key is possible.
+   */
+  readonly longestKey?: number;
   /** Return the app's stored value, or null only when its key is absent (ADR 0004). */
   get(miniAppId: string, key: string): Promise<JsonValue>;
   /** Resolve after the write completes; the kernel then sends the empty success result. */
@@ -180,6 +185,10 @@ function profileReply(profile: ProfileGetResult): CapabilityReply {
   }
   return { result };
 }
+
+/** Whether no entry can have this key, so that there is none to read and none to delete. */
+const isImpossibleKey = ({ longestKey }: StorageProvider, key: string) =>
+  longestKey !== undefined && key.length > longestKey;
 
 /** SPEC §4.8.1 — whether an error may repeat this name. A long one would turn a large request into a large answer. */
 const isRepeatable = (name: string) => name.length <= 100;
@@ -687,6 +696,10 @@ export function createHost(config: HostConfig): Host {
             return;
           }
 
+          if (isImpossibleKey(provider, params.key)) {
+            send({ jsonrpc: '2.0', id, ...storedValueReply(null) });
+            return;
+          }
           invokeCapability(
             id,
             method,
@@ -774,6 +787,10 @@ export function createHost(config: HostConfig): Host {
             return;
           }
 
+          if (isImpossibleKey(provider, params.key)) {
+            send({ jsonrpc: '2.0', id, ...emptyReply() });
+            return;
+          }
           invokeCapability(
             id,
             method,

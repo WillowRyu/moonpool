@@ -68,49 +68,45 @@ export function createNativeProviders(
   return capabilities;
 }
 
+/*
+ * None of these functions is `async`. Such a function holds its arguments until the native side has answered (ADR 0064).
+ * And it turns an exception into a promise, so the kernel would answer a call that cannot leave too late: native code
+ * counts on an answer at once (SPEC §4.8.1).
+ */
+
 function nativeProfile(call: NativeProviderCall): ProfileProvider {
   return {
-    async get() {
-      const profile = decodeAnswer(await call(PROFILE_METHODS.GET, []));
-      if (!isJsonObject(profile)) {
-        throw invalidAnswer();
-      }
-      const { displayName, avatarUrl } = profile;
-      if (
-        typeof displayName !== 'string' ||
-        (avatarUrl !== undefined && typeof avatarUrl !== 'string')
-      ) {
-        throw invalidAnswer();
-      }
-      const result: ProfileGetResult = { displayName };
-      if (avatarUrl !== undefined) {
-        result.avatarUrl = avatarUrl;
-      }
-      return result;
-    },
+    get: () => call(PROFILE_METHODS.GET, []).then(decodeProfile),
   };
 }
 
-/**
- * Stored values travel as JSON text, so the native side keeps them without reading them. None of this is `async`: such a
- * function holds its arguments until the native side has answered (ADR 0064).
- */
+function decodeProfile(answer: NativeAnswer): ProfileGetResult {
+  const profile = decodeAnswer(answer);
+  if (!isJsonObject(profile)) {
+    throw invalidAnswer();
+  }
+  const { displayName, avatarUrl } = profile;
+  if (
+    typeof displayName !== 'string' ||
+    (avatarUrl !== undefined && typeof avatarUrl !== 'string')
+  ) {
+    throw invalidAnswer();
+  }
+  const result: ProfileGetResult = { displayName };
+  if (avatarUrl !== undefined) {
+    result.avatarUrl = avatarUrl;
+  }
+  return result;
+}
+
+/** Stored values travel as JSON text, so the native side keeps them without reading them. */
 function nativeStorage(call: NativeProviderCall): StorageProvider {
   return {
-    get(_miniAppId, key) {
-      return isPossibleKey(key)
-        ? call(STORAGE_METHODS.GET, [key]).then(decodeAnswer)
-        : Promise.resolve(null);
-    },
-    /** A refusal without a call is there at once. Native code counts on it (SPEC §4.8.1). */
-    set(_miniAppId, key, value) {
-      return call(STORAGE_METHODS.SET, [key, encodeEntry(key, value)]).then(checkChange);
-    },
-    delete(_miniAppId, key) {
-      return isPossibleKey(key)
-        ? call(STORAGE_METHODS.DELETE, [key]).then(checkChange)
-        : Promise.resolve();
-    },
+    longestKey,
+    get: (_miniAppId, key) => call(STORAGE_METHODS.GET, [key]).then(decodeAnswer),
+    set: (_miniAppId, key, value) =>
+      call(STORAGE_METHODS.SET, [key, encodeEntry(key, value)]).then(checkChange),
+    delete: (_miniAppId, key) => call(STORAGE_METHODS.DELETE, [key]).then(checkChange),
   };
 }
 
@@ -127,10 +123,8 @@ function checkChange(answer: NativeAnswer): void {
 /** ADR 0053: a value as JSON text in UTF-8, and two octets for each unit of its key. */
 const maxEntryOctets = 1024 * 1024;
 
-/** Whether there can be an entry with this key. Its value has one octet at least. */
-function isPossibleKey(key: string): boolean {
-  return 2 * key.length < maxEntryOctets;
-}
+/** Its value has one octet at least. */
+const longestKey = maxEntryOctets / 2 - 1;
 
 /** Stops as soon as the value is too long, because a request can hold four times as much. */
 function encodeEntry(key: string, value: JsonValue): string {
@@ -162,7 +156,7 @@ function isEntry(key: string, text: string): boolean {
 
 /**
  * SPEC §6.5 — the cookie and HTTP methods. The kernel has checked their
- * parameters, and it reads and projects each outcome itself. Not `async` either.
+ * parameters, and it reads and projects each outcome itself.
  */
 function nativeService(call: NativeProviderCall): NativeServiceProvider {
   return {
