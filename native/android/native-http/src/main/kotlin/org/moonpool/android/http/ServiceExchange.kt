@@ -1,6 +1,7 @@
 package org.moonpool.android.http
 
 import java.io.IOException
+import java.nio.CharBuffer
 import java.util.concurrent.TimeUnit
 import okhttp3.Headers
 import okhttp3.HttpUrl
@@ -21,13 +22,15 @@ import org.json.JSONObject
  *
  * @param headers of the mini app, with lowercase names
  * @param credentials whether the session's cookies are sent and the response's are kept
+ * @param room where the text of the response lies, for at most so many units
  */
 internal class ServiceExchange(
     private val url: HttpUrl,
     private val method: String,
     private val headers: Map<String, String>,
-    private var body: String?,
+    private var body: CharSequence?,
     val credentials: Boolean,
+    private val room: (units: Int) -> CharBuffer = CharBuffer::allocate,
 ) {
     val target = CookieTarget(url.host, url.encodedPath)
     private var cookies = ""
@@ -46,7 +49,7 @@ internal class ServiceExchange(
     }
 
     /** The result for the mini app. Reads the body, and fails with an IOException if the response breaks a rule. */
-    fun read(response: Response): List<String> {
+    fun read(response: Response): List<CharSequence> {
         if (status !in 200..599) throw IOException("the status is out of range")
         return Outcome.response(status, projectedHeaders(), text(response))
     }
@@ -73,7 +76,7 @@ internal class ServiceExchange(
         return projected
     }
 
-    private fun text(response: Response): String {
+    private fun text(response: Response): CharSequence {
         // OkHttp would wait for the body that a wrong header promises. It knows better only after a HEAD.
         if (status == 204 || status == 304) return ""
         // The limit holds before the decoding too: the header of a gzip body could go on for ever.
@@ -86,12 +89,12 @@ internal class ServiceExchange(
             else -> throw IOException("the content coding is unknown")
         }
         // A wrong byte fails, and a byte order mark stays.
-        return strictUtf8(content.readByteArray())
+        return readText(content, MAX_BODY_BYTES, room)
     }
 
     /** Fails as soon as there is more than a body may have. */
     private class Limited(source: Source) : ForwardingSource(source) {
-        private var left = MAX_BODY_BYTES
+        private var left = MAX_BODY_BYTES.toLong()
 
         override fun read(sink: Buffer, byteCount: Long): Long {
             val count = super.read(sink, byteCount)
@@ -127,7 +130,7 @@ internal class ServiceExchange(
 
     companion object {
         /** Most of what the body of a response may have. Letters that JSON writes with more units can make it less. */
-        private const val MAX_BODY_BYTES = 2L * 1024 * 1024
+        private const val MAX_BODY_BYTES = 2 * 1024 * 1024
 
         /** Without progress, and for the whole exchange. */
         private const val STALL_SECONDS = 40L

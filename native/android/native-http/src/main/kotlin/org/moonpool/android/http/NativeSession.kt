@@ -65,7 +65,7 @@ class NativeSession internal constructor(
          * its TLS session, by which a server can know the client again.
          */
         val client by lazy { ServiceExchange.CLIENT.newBuilder().connectionPool(newConnectionPool()).withTlsOfItsOwn().build() }
-        val unanswered = HashSet<CompletableFuture<List<String>>>()
+        val unanswered = HashSet<CompletableFuture<List<CharSequence>>>()
     }
 
     /**
@@ -121,7 +121,7 @@ class NativeSession internal constructor(
     }
 
     /** Runs [step] on the cookies at the time of its turn, or answers that there is no session. */
-    internal fun onCookies(step: (CookieJar, Long) -> List<String>) = call { answer ->
+    internal fun onCookies(step: (CookieJar, Long) -> List<CharSequence>) = call { answer ->
         val current = generation
         if (current == null) {
             answer.complete(Outcome.SESSION_RESET)
@@ -133,13 +133,13 @@ class NativeSession internal constructor(
     }
 
     /** [begin] has the [lock]. */
-    private fun call(begin: (CompletableFuture<List<String>>) -> CompletionStage<*>): ServiceCall {
-        val answer = CompletableFuture<List<String>>()
+    private fun call(begin: (CompletableFuture<List<CharSequence>>) -> CompletionStage<*>): ServiceCall {
+        val answer = CompletableFuture<List<CharSequence>>()
         return ServiceCall(answer) { synchronized(lock) { begin(answer) } }
     }
 
     /** With the [lock]: if this generation ends first, [answer] is that. */
-    private fun Generation.expects(answer: CompletableFuture<List<String>>) {
+    private fun Generation.expects(answer: CompletableFuture<List<CharSequence>>) {
         unanswered += answer
         answer.whenComplete { _, _ -> synchronized(lock) { unanswered -= answer } }
     }
@@ -230,7 +230,7 @@ class NativeSession internal constructor(
      */
     internal fun request(exchange: ServiceExchange, isCurrent: () -> Boolean): ServiceCall = synchronized(lock) {
         val begun = generation ?: return ServiceCall.answered(Outcome.SESSION_RESET)
-        val answer = CompletableFuture<List<String>>()
+        val answer = CompletableFuture<List<CharSequence>>()
         begun.expects(answer)
         ServiceCall(answer) {
             CompletableFuture.runAsync({
@@ -240,7 +240,7 @@ class NativeSession internal constructor(
         }
     }
 
-    private fun run(exchange: ServiceExchange, begun: Generation, isCurrent: () -> Boolean): List<String> {
+    private fun run(exchange: ServiceExchange, begun: Generation, isCurrent: () -> Boolean): List<CharSequence> {
         // The jar needs the list, and nobody should wait for the file at the lock. The client reads the trusted
         // certificates. Both can take a while the first time, so the document is asked for only afterwards.
         publicSuffixes.value
@@ -284,37 +284,18 @@ class NativeSession internal constructor(
 
 /** How a call ends, in the words of `createNativeProviders` in the shared bundle. The kernel makes the reply of it. */
 internal object Outcome {
-    val INVALID_PARAMS = listOf("""{"kind":"invalidParams"}""")
-    val DENIED = listOf("""{"kind":"denied"}""")
-    val NETWORK = listOf("""{"kind":"network"}""")
-    val SESSION_RESET = listOf("""{"kind":"sessionReset"}""")
-    val STORAGE_FULL = listOf("""{"kind":"storageFull"}""")
+    val INVALID_PARAMS = kind("invalidParams")
+    val DENIED = kind("denied")
+    val NETWORK = kind("network")
+    val SESSION_RESET = kind("sessionReset")
+    val STORAGE_FULL = kind("storageFull")
     val DONE = result(JSONObject())
 
-    fun result(result: JSONObject) = listOf("""{"kind":"result","result":$result}""")
+    private fun kind(name: String) = listOf<CharSequence>("""{"kind":"$name"}""")
 
-    /**
-     * The result of `http.request`, with the [body] beside the JSON text. Fails with an IOException if the body alone
-     * makes the response longer than a text may be (SPEC §4.8.1). The kernel would find that too, but only after all of
-     * it had gone through the memory of this app and its own.
-     */
-    fun response(status: Int, headers: JSONObject, body: String): List<String> {
-        if (lengthInJson(body) > LONGEST_TEXT) throw IOException("the response is too long")
-        return result(JSONObject().put("status", status).put("headers", headers)) + body
-    }
+    fun result(result: JSONObject) = listOf<CharSequence>("""{"kind":"result","result":$result}""")
 
-    /** How many units `JSON.stringify` writes for [text]. Strict UTF-8 has no half of a surrogate pair. */
-    fun lengthInJson(text: String): Int {
-        var units = "\"\"".length
-        for (unit in text) {
-            units += when (unit) {
-                '"', '\\', '\b', '\t', '\n', '\u000c', '\r' -> 2
-                in '\u0000'..'\u001f' -> 6
-                else -> 1
-            }
-        }
-        return units
-    }
-
-    private const val LONGEST_TEXT = 4_194_304
+    /** The result of `http.request`, with the [body] beside the JSON text. */
+    fun response(status: Int, headers: JSONObject, body: CharSequence) =
+        result(JSONObject().put("status", status).put("headers", headers)) + body
 }

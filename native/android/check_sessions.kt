@@ -6,6 +6,7 @@ import java.io.OutputStream
 import java.io.PrintStream
 import java.lang.ref.WeakReference
 import java.net.ServerSocket
+import java.nio.CharBuffer
 import java.nio.file.Files
 import java.util.concurrent.CompletionStage
 import java.util.concurrent.CountDownLatch
@@ -14,6 +15,8 @@ import kotlin.concurrent.thread
 import kotlin.system.measureNanoTime
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okio.Buffer
+import okio.Source
+import okio.buffer
 import org.json.JSONObject
 
 /**
@@ -39,7 +42,7 @@ private fun <T> CompletionStage<T>.result(): T = toCompletableFuture().get(20, T
 private fun CompletionStage<*>.fails() = runCatching { result() }.isFailure
 
 /** Lets the call begin at once, as if it were the only one. */
-private fun ServiceCall.result(): List<String> {
+private fun ServiceCall.result(): List<CharSequence> {
     begin()
     return outcome.result()
 }
@@ -375,18 +378,34 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         // Each letter with the number of units that JSON writes for it. Two more are the quotes.
         for ((letter, units) in mapOf("a" to 1, "/" to 1, "\uAC00" to 1, "\uD83D\uDE00" to 2, "\"" to 2, "\n" to 2, "\u0001" to 6)) {
             val most = (4_194_304 - 2) / units
-            expect(letter.repeat(most), Outcome.response(200, JSONObject(), letter.repeat(most))[1], "the longest of $units units")
-            expect(units * most + 2, Outcome.lengthInJson(letter.repeat(most)), "its length in JSON")
-            expect(true, runCatching { Outcome.response(200, JSONObject(), letter.repeat(most + 1)) }.exceptionOrNull() is IOException, "one more")
+            expect(true, letter.repeat(most) == read(letter.repeat(most)), "the longest of $units units")
+            expect(units * letter.repeat(most).length / letter.length, unitsInJson(letter.repeat(most)), "its length in JSON")
+            expect(true, runCatching { read(letter.repeat(most + 1)) }.exceptionOrNull() is IOException, "one more")
+        }
+    },
+    "the text of a response gets its room before all of it is there, and no more than it can need" to { _ ->
+        for ((length, room) in mapOf(0 to 0, 1 to 1, 1_000 to 1_000, AHEAD - 1 to AHEAD - 1, AHEAD to 2_000_000, 2_000_000 to 2_000_000)) {
+            // Three octets for each letter.
+            val rooms = ArrayList<Int>()
+            val left = Buffer().writeUtf8("\uAC00".repeat(length / 3) + "x".repeat(length % 3))
+            val text = readText((left as Source).buffer(), 2_000_000) { units ->
+                rooms += units
+                expect(true, left.size >= length - AHEAD - 8_192, "$length octets: what has come before there is a room")
+                CharBuffer.allocate(units)
+            }
+            expect(length / 3 + length % 3, text.length, "$length octets: the length of the text")
+            expect(listOf(room), rooms, "$length octets: the rooms")
         }
     },
     "a body is sent in UTF-8, whatever stands where a piece ends" to { _ ->
         for (letter in listOf("a", "\u00e9", "\uAC00", "\uD83D\uDE00")) for (before in PIECE - 3..PIECE + 3) for (count in listOf(0, 1, PIECE, 3 * PIECE)) {
             val text = "x".repeat(before) + letter.repeat(count)
-            val body = TextBody(text)
-            val sent = Buffer().also(body::writeTo).readByteArray()
-            expect(true, sent.contentEquals(text.toByteArray()), "$count times $letter after $before")
-            expect(sent.size.toLong(), body.contentLength(), "its length")
+            // A long one comes in a buffer, and its text does not begin at the start of the memory.
+            for (body in listOf(TextBody(text), TextBody(CharBuffer.wrap("x$text").apply { position(1) }))) {
+                val sent = Buffer().also(body::writeTo).readByteArray()
+                expect(true, sent.contentEquals(text.toByteArray()), "$count times $letter after $before")
+                expect(sent.size.toLong(), body.contentLength(), "its length")
+            }
         }
     },
     "nothing keeps the body of a request that has ended" to { directory ->
@@ -404,14 +423,14 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         for (octets in wrong.map { hex -> hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray() }) {
             for (before in listOf(0, 1) + (PIECE - 4..PIECE + 4)) for (after in listOf("", "a", "\uAC00".repeat(PIECE))) {
                 val body = "x".repeat(before).toByteArray() + octets + after.toByteArray()
-                expect(true, runCatching { strictUtf8(body) }.exceptionOrNull() is IOException, "${octets.toList()} after $before")
+                expect(true, runCatching { read(body) }.exceptionOrNull() is IOException, "${octets.toList()} after $before")
             }
         }
         for (letter in listOf("a", "\u0000", "\u00e9", "\uFEFF", "\uFFFD", "\uAC00", "\uD83D\uDE00")) for (before in PIECE - 3..PIECE + 3) {
             val text = letter + "x".repeat(before) + letter.repeat(PIECE)
-            expect(true, text == strictUtf8(text.toByteArray()), "$letter after $before")
+            expect(true, text == read(text), "$letter after $before")
         }
-        expect("", strictUtf8(ByteArray(0)), "nothing")
+        expect("", read(""), "nothing")
     },
     "only an erasing that succeeds ends the loss of a session" to { directory ->
         val host = Host(directory)
@@ -427,6 +446,11 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     },
 )
 
+/** What the library makes of a response that has these [octets] as its body. */
+private fun read(octets: ByteArray) = readText(Buffer().write(octets), octets.size, CharBuffer::allocate).toString()
+
+private fun read(text: String) = read(text.toByteArray())
+
 /** For each body its code units, and below them its length in JSON and the text of the result beside it. */
 private fun writeResponses(file: File) = file.bufferedWriter().use { lines ->
     val letters = (0..0xFFFF).map(Int::toChar).filter { !it.isSurrogate() }.map(Char::toString)
@@ -435,7 +459,7 @@ private fun writeResponses(file: File) = file.bufferedWriter().use { lines ->
         val (text, beside) = Outcome.response(200, JSONObject().put("server", "x"), body)
         expect(body, beside, "the body beside the text")
         lines.write(body.map { "%04x".format(it.code) }.joinToString("") + "\n")
-        lines.write("${Outcome.lengthInJson(body)} $text\n")
+        lines.write("${unitsInJson(body) + "\"\"".length} $text\n")
     }
 }
 

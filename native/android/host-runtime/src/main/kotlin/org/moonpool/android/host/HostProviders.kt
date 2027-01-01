@@ -87,11 +87,11 @@ class HostProviders(val profile: ProfileProvider? = null, val storage: StoragePr
         get() = listOfNotNull("profile".takeIf { profile != null }, "storage".takeIf { storage != null })
 
     /** Takes one call of the kernel, which has decided everything else. */
-    internal fun take(partition: StoragePartition, method: String, arguments: List<String>): HostCall {
-        val outcome = CompletableFuture<List<String>>()
+    internal fun take(partition: StoragePartition, method: String, arguments: List<CharSequence>): HostCall {
+        val outcome = CompletableFuture<List<CharSequence>>()
         return HostCall(outcome, begin = {
-            start(partition, method, arguments).whenComplete { text, failure ->
-                if (failure == null) outcome.complete(listOf(text)) else outcome.completeExceptionally(failure)
+            start(partition, method, arguments.map(CharSequence::toString)).whenComplete { text, failure ->
+                if (failure == null) outcome.complete(listOf(LongTexts.of(text))) else outcome.completeExceptionally(failure)
             }
         })
     }

@@ -368,7 +368,7 @@ class PortalHostRuntime internal constructor(
     }
 
     /** Calls [function] of the adapter, which has to answer [expected]. */
-    private fun callAdapter(failure: RetireCause, expected: String, function: String, vararg arguments: String) =
+    private fun callAdapter(failure: RetireCause, expected: String, function: String, vararg arguments: CharSequence) =
         evaluate(AdapterCall(function, *arguments), failure) { result ->
             if (result == expected) finish() else retire(failure)
         }
@@ -437,6 +437,7 @@ class PortalHostRuntime internal constructor(
             tooLongGuestTexts.incrementAndGet()
             return Delivery.DROPPED_TOO_LONG
         }
+        val kept = LongTexts.of(text)
         synchronized(queue) {
             if (document != documentGeneration) {
                 staleGuestTexts.incrementAndGet()
@@ -447,14 +448,14 @@ class PortalHostRuntime internal constructor(
                 guestTextsWithoutRoom.incrementAndGet()
                 return Delivery.DROPPED_NO_ROOM
             }
-            queue += Work(documentGeneration, staleGuestTexts) { read(documentGeneration, text, room, taken) }
+            queue += Work(documentGeneration, staleGuestTexts) { read(documentGeneration, kept, room, taken) }
         }
         executor.execute(::next)
         return Delivery.QUEUED
     }
 
     /** The adapter's message that it is done finishes this. Its result can come before its other messages do. */
-    private fun read(generation: String, text: String, room: HeldTexts.Room, taken: () -> Unit) {
+    private fun read(generation: String, text: CharSequence, room: HeldTexts.Room, taken: () -> Unit) {
         receiveEvaluations.incrementAndGet()
         reading = room
         whenDone = taken
@@ -626,7 +627,7 @@ class PortalHostRuntime internal constructor(
             val id: String,
             val method: String,
             /** JSON text or a key, and behind that what can be long: a value, or the body of a request. */
-            val arguments: List<String>,
+            val arguments: List<CharSequence>,
         ) : Outbound
 
         /** The kernel has accepted `portal.close`, and its answer came before this. */
@@ -670,7 +671,7 @@ class PortalHostRuntime internal constructor(
             sent.has("done") -> Outbound.Done(generation)
             sent.has("method") -> {
                 val others = sent.getJSONArray("arguments")
-                val arguments = List(others.length(), others::getString) + listOfNotNull(text)
+                val arguments = List(others.length(), others::getString) + listOfNotNull(text?.let(LongTexts::of))
                 Outbound.ProviderCall(generation, checkNotNull(call), sent.getString("method"), arguments)
             }
             else -> Outbound.HostText(generation, checkNotNull(text), call, sent.optBoolean("own"))
@@ -759,7 +760,7 @@ class PortalHostRuntime internal constructor(
         val asked = try {
             when (sent.method.substringBefore('.')) {
                 "http", "cookies" ->
-                    checkNotNull(service).take(sent.method, sent.arguments[0], sent.arguments.getOrNull(1)) { isCurrent(generation) }
+                    checkNotNull(service).take(sent.method, sent.arguments[0].toString(), sent.arguments.getOrNull(1)) { isCurrent(generation) }
                 else -> providers.take(partition, sent.method, sent.arguments)
             }
         } catch (failure: Exception) {
@@ -804,7 +805,7 @@ class PortalHostRuntime internal constructor(
      * Hands the [texts] of the provider's answer to the kernel; null is a failure. If the
      * document has ended nobody hears it, and what the provider did stays done.
      */
-    private fun answer(call: Call, texts: List<String>?): Unit = synchronized(fence) {
+    private fun answer(call: Call, texts: List<CharSequence>?): Unit = synchronized(fence) {
         call.asked = null
         if (!isCurrent(call.generation)) {
             staleProviderAnswers.incrementAndGet()

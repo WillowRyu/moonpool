@@ -1,5 +1,6 @@
 package org.moonpool.android.http
 
+import java.nio.CharBuffer
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import okhttp3.HttpUrl
@@ -38,25 +39,32 @@ class ServiceOrigins private constructor(private val approved: Set<HttpUrl>) {
  * @param begin starts the work, once at most. The stage completes when nothing of it goes on any more, which can be
  *   later than the [outcome].
  */
-class ServiceCall internal constructor(val outcome: CompletableFuture<List<String>>, val begin: () -> CompletionStage<*>) {
+class ServiceCall internal constructor(val outcome: CompletableFuture<List<CharSequence>>, val begin: () -> CompletionStage<*>) {
     internal companion object {
         val NOTHING_LEFT: CompletableFuture<Void> = CompletableFuture.completedFuture(null)
 
-        fun answered(outcome: List<String>) = ServiceCall(CompletableFuture.completedFuture(outcome)) { NOTHING_LEFT }
+        fun answered(outcome: List<CharSequence>) = ServiceCall(CompletableFuture.completedFuture(outcome)) { NOTHING_LEFT }
     }
 }
 
 /**
  * The methods `http.*` and `cookies.*` of one Portal (SPEC §6.5). The shared kernel has checked the grant and the
  * parameters before a call gets here, and it checks each outcome on the way back.
+ *
+ * @param room where the text of a response lies until the kernel gets it. It is asked for at most so many units, and the
+ *   text can have fewer.
  */
-class NativeServices(private val session: NativeSession, private val origins: ServiceOrigins) {
+class NativeServices(
+    private val session: NativeSession,
+    private val origins: ServiceOrigins,
+    private val room: (units: Int) -> CharBuffer = CharBuffer::allocate,
+) {
     /**
      * Checks one call. Neither this nor the beginning of its work waits, except for the short work of another call on
      * the same cookies. The [body] of a request is not in [params], which are JSON text. [isCurrent] says on any thread
      * whether the document that made the call is still there.
      */
-    fun take(method: String, params: String, body: String?, isCurrent: () -> Boolean): ServiceCall {
+    fun take(method: String, params: String, body: CharSequence?, isCurrent: () -> Boolean): ServiceCall {
         val call = JSONObject(params)
         if (method == "http.resetSession") return session.reset()
         // One parser reads the URL for the approval, the request and the cookies.
@@ -72,15 +80,16 @@ class NativeServices(private val session: NativeSession, private val origins: Se
         }
     }
 
-    private fun exchange(url: HttpUrl, call: JSONObject, body: String?) = ServiceExchange(
+    private fun exchange(url: HttpUrl, call: JSONObject, body: CharSequence?) = ServiceExchange(
         url,
         call.getString("method"),
         call.optJSONObject("headers")?.let { headers -> headers.keys().asSequence().associateWith(headers::getString) }.orEmpty(),
         body,
         credentials = call.getString("credentials") == "include",
+        room,
     )
 
-    private fun readable(jar: CookieJar, target: CookieTarget, now: Long): List<String> {
+    private fun readable(jar: CookieJar, target: CookieTarget, now: Long): List<CharSequence> {
         val cookies = jar.readable(target, now).map { (identity, value) ->
             JSONObject().put("name", identity.name).put("value", value)
                 .put("domain", identity.domain).put("path", identity.path).put("hostOnly", identity.hostOnly)
@@ -88,7 +97,7 @@ class NativeServices(private val session: NativeSession, private val origins: Se
         return Outcome.result(JSONObject().put("cookies", JSONArray(cookies)))
     }
 
-    private fun set(jar: CookieJar, target: CookieTarget, call: JSONObject, now: Long): List<String> {
+    private fun set(jar: CookieJar, target: CookieTarget, call: JSONObject, now: Long): List<CharSequence> {
         val maxAge = if (call.has("maxAge")) call.getLong("maxAge") else null
         return when (jar.set(target, call.getString("name"), call.getString("value"), call.getString("path"), maxAge, now)) {
             CookieChange.DONE -> Outcome.DONE
@@ -97,7 +106,7 @@ class NativeServices(private val session: NativeSession, private val origins: Se
         }
     }
 
-    private fun delete(jar: CookieJar, target: CookieTarget, call: JSONObject, now: Long): List<String> {
+    private fun delete(jar: CookieJar, target: CookieTarget, call: JSONObject, now: Long): List<CharSequence> {
         val identity = CookieIdentity(
             call.getString("name"), call.getString("domain"), call.getString("path"), call.getBoolean("hostOnly"),
         )

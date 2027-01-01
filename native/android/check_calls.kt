@@ -2,6 +2,8 @@ package org.moonpool.android.host
 
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /** Writes calls of the adapter for check_calls.py: each script, and before it the code units of its arguments. */
 fun main(arguments: Array<String>) {
@@ -18,9 +20,17 @@ fun main(arguments: Array<String>) {
         for (texts in calls) {
             file.write(texts.joinToString(",") { text -> text.map { "%04x".format(it.code) }.joinToString("") } + "\n")
             // A script has no line break: check_calls.mjs reads the file by lines.
-            file.write("${texts.size} ${script(AdapterCall("echo", *texts.toTypedArray()))}\n")
+            val script = script(AdapterCall("echo", *texts.toTypedArray()))
+            file.write("${texts.size} $script\n")
+            check(script == script(AdapterCall("echo", *texts.map(::outside).toTypedArray()))) { "another script from outside of the heap" }
         }
     }
+}
+
+/** What LongTexts makes of a long text, with other memory around it. */
+private fun outside(text: String): CharSequence {
+    val room = ByteBuffer.allocateDirect((text.length + 2) * Char.SIZE_BYTES).order(ByteOrder.nativeOrder()).asCharBuffer()
+    return room.put("x$text").put('"').flip().position(1).limit(1 + text.length)
 }
 
 private fun script(call: AdapterCall): String {
