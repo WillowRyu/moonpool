@@ -19,16 +19,16 @@
     <a href="#seats">자리 여섯 개</a>
     <a href="#two">두 번 세는 까닭</a>
     <a href="#left">읽지 않은 파일과 쿠키</a>
-    <a href="#next">정할 것과 아직인 것</a>
+    <a href="#next">정한 것과 아직인 것</a>
   </nav>
-  <p class="small desktop-only">2026.12.29 · T53<br>SPEC §4.8 · §6.5 · §9<br>ADR 0060 · 0061 · 0062<br>모두 제안</p>
+  <p class="small desktop-only">2027.01.01 · T53<br>SPEC §4.8.1 · §6.5 · §9<br>ADR 0060 · 0061 · 0062<br>모두 승인</p>
 </aside>
 <main>
   <header>
     <div class="eyebrow">T53 · How much a host app can carry</div>
     <h1>작은 부탁,<br>큰 답.</h1>
     <p class="lead">미니 앱이 보내는 글에는 아직 한도가 없습니다. 몇 글자까지 받을지, 화면은 몇 개까지 열어 둘지 정하려고 먼저 재 봤습니다. 그런데 정말 막아야 할 것은 <strong>보내는 글</strong>이 아니라 <strong>돌려주는 답</strong>이었습니다.</p>
-    <div class="meta"><span class="pill">T53 · 두 플랫폼</span><span class="pill">ADR 0060 · 0061 · 0062 (제안)</span><span class="pill warm">SPEC §9 (보안) 관련</span></div>
+    <div class="meta"><span class="pill">T53 · 두 플랫폼</span><span class="pill">ADR 0060 · 0061 · 0062</span><span class="pill warm">SPEC §9 (보안) 관련</span></div>
   </header>
 
   <section class="section" id="goal">
@@ -120,9 +120,9 @@ for (let i = 0; i &lt; 1000; i++) call('storage.get', { key: 'big' });
   </section>
 
   <section class="section" id="next">
-    <h2>9 · 정할 것과 아직인 것</h2>
+    <h2>9 · 정한 것과 아직인 것</h2>
     <div class="grid2">
-      <div class="card"><h3>주인이 정할 것</h3><ul>
+      <div class="card"><h3>정한 것 (2027년 1월 1일 승인)</h3><ul>
         <li>화면은 셋까지 열어 두기 (앱이 바꿀 수 있음)</li>
         <li>글 하나 4 MiB. 사진으로는 약 3 MB</li>
         <li>답을 기다리는 부탁 1,000개, 합쳐서 8 MiB</li>
@@ -130,13 +130,13 @@ for (let i = 0; i &lt; 1000; i++) call('storage.get', { key: 'big' });
         <li>물건 하나에 이름 4,096개, 쿠키 180개와 1,000개</li>
       </ul></div>
       <div class="card"><h3>아직</h3><ul>
-        <li>아무것도 만들지 않았다. 모든 미니 앱이 지킬 약속이라 SPEC에 먼저 적어야 한다</li>
+        <li>아직 만들지 않았다. 모든 미니 앱이 지킬 약속이라 SPEC에 먼저 적었다</li>
         <li>한도를 넣은 뒤 나쁜 미니 앱 여럿으로 다시 재기 (T54, T55)</li>
         <li>진짜 기기의 메모리 (T59, T60)</li>
       </ul></div>
     </div>
     <div class="callout"><strong>생각해 보기:</strong> 여러분이 만드는 API에 한도가 있다면, 그것은 <em>요청</em>을 세나요, <em>답</em>을 세나요? 그리고 새로고침하면 0으로 돌아가나요?</div>
-    <p class="small">근거: <a href="../docs/native-capacity-verification.md">잰 결과와 SPEC에 넣을 글</a> · <a href="../docs/adr/0060-end-hidden-portals-first-and-keep-three.md">ADR 0060</a> · <a href="../docs/adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md">ADR 0061</a> · <a href="../docs/adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md">ADR 0062</a> · <a href="../experiments/native-capacity-probe/README.md">시험 앱</a></p>
+    <p class="small">근거: <a href="../docs/native-capacity-verification.md">잰 결과</a> · <a href="../SPEC.md">SPEC §4.8.1</a> · <a href="../docs/adr/0060-end-hidden-portals-first-and-keep-three.md">ADR 0060</a> · <a href="../docs/adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md">ADR 0061</a> · <a href="../docs/adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md">ADR 0062</a> · <a href="../experiments/native-capacity-probe/README.md">시험 앱</a></p>
     <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T54</div><h3>다음 작업 →</h3><p>정한 한도를 Android에 넣고, 나쁜 미니 앱 여럿으로 다시 재 봅니다.</p></a>
   </section>
   <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="72-ios-security.html">이전 iOS의 보안 시험</a><br>근거: iOS 26.4.1 시뮬레이터와 Android 17 에뮬레이터에서 두 번씩 잰 값, 독립 리뷰 두 개를 두 번씩.</footer>

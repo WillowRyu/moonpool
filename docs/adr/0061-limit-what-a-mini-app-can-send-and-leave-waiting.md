@@ -1,9 +1,8 @@
 # 61. Limit what a mini app can send and leave waiting
 
 Date: 2026-12-29
-Status: Proposed. **It needs new rules in SPEC §4.8 and small changes in §4.2, §6.5 and §11**, whose text is in [the results of
-T53](../native-capacity-verification.md#text-for-spec). It is about what a guest can do to its host, the subject of §9. T54 (Android) and T55 (iOS) build it
-after the maintainer's yes.
+Status: Accepted. The maintainer approved it on 2027-01-01, with the rules that it adds to [SPEC §4.8.1](../../SPEC.md#481-limits) and small changes in §4.2,
+§6.5 and §11. It is about what a guest can do to its host, the subject of §9. T54 (Android) and T55 (iOS) build it.
 
 ## Context
 

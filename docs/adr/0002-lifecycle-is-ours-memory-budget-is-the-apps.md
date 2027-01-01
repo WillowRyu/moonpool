@@ -1,7 +1,7 @@
 # 2. Lifecycle is ours, memory budget is the app's
 
 Date: 2026-08-18
-Status: Accepted. The defaults that this record leaves open are proposed in [ADR 0060](0060-end-hidden-portals-first-and-keep-three.md).
+Status: Accepted. The defaults that this record leaves open are in [ADR 0060](0060-end-hidden-portals-first-and-keep-three.md).
 
 ## Context
 

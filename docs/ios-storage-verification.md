@@ -104,7 +104,7 @@ While the scenarios were built, the test itself held closed views, and accounts 
 - iOS 17 to 26.3. Everything here ran on iOS 26.4.1 and 27.3, although the library allows iOS 17 (T60).
 - The time on the main thread. An erasing of an account writes one record for each app there, with two flushes each (T53).
 - An erasing on a full device. It needs room for its record and says `notRecorded` without it.
-- The limits of 1 MiB for an entry and 10 MiB for a file. Both are provisional (T53).
+- The limits of 1 MiB for an entry and 10 MiB for a file. T53 kept both (ADR 0061).
 
 ## Reproduce
 

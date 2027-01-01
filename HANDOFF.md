@@ -1,7 +1,7 @@
 # Session handoff
 
 > Read this at the start of a session; update it whenever a step completes.
-> Last updated: 2026-12-29. The maintainer switched to agent-led implementation
+> Last updated: 2027-01-02. The maintainer switched to agent-led implementation
 > and requested small tasks with an easy Korean explanation after each task.
 > The agent now writes tests and implementation; manual typing and learning
 > review are no longer prerequisites. Local study mode is off.
@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T52 complete (29/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; T51 (a hostile mini app on Android, and a release build) verified, merged into master and pushed, ADR 0057 proposed; T52 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0058 proposed; T53 (the measurements and limits for pools and resources) measured and proposed in ADR 0060 to 0062, waiting for the maintainer; next T54, those limits on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T53 complete (30/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; T51 (a hostile mini app on Android, and a release build) verified, merged into master and pushed, ADR 0057 proposed; T52 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0058 proposed; T53 (the measurements and limits for pools and resources) decided, merged into master and pushed, ADR 0060 to 0062 accepted; next T54, those limits on Android. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -256,22 +256,21 @@
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
 
-## 2026-12-29 checkpoint — paused at the start of T54
+## 2027-01-02 checkpoint — T54 the limits and the pool on Android, in work
 
-The maintainer asked for a break. T53 is finished except for the decision below. Branch `feat/android-pool-and-limits`, on top of T53's, has one finished piece of T54 that needs no decision,
-and nothing of the pool or the limits.
+Branch `feat/android-pool-and-limits`. The retained Android reports pin the old library and the old shared kernel, so their verifiers fail on this branch until all of them are
+collected again. That is due once, at the end of T54. Do not merge before.
 
 - **Letters outside ASCII cross Android's engine as they are, in both directions.** Each took six characters before. A text of 2 Mi Korean letters now needs 20 MB of the host app where it
-  needed 96 to 120, and 4 Mi need 40. The worst text, 4 Mi control characters or halves of surrogate pairs, needs 76, so the proposed limit can stay. These are single trials.
-- `check_calls.py`, the adapter's tests and `pnpm run check` pass. **Nothing has run in the real engine except the capacity probe:** the first run of `run_t42.py` was stopped for the break.
-- The retained Android reports pin the old library, so their verifiers fail on this branch until all of them are collected again. That is due once, at the end of T54. Do not merge before.
+  needed 96 to 120, and 4 Mi need 40. The worst text, 4 Mi control characters or halves of surrogate pairs, needs 76, so the limit for a text can stay. These are single trials.
+  `run_t42.py` and `run_t40.py` have not run with it yet.
 
-Next: the maintainer's answer about T53. Then `build_t40.py`, `run_t42.py` and `run_t40.py` for the letters, and the pool and the limits of ADR 0060 to 0062.
+Next: the limits of the shared kernel, then those of the Android library, then the pool (ADR 0060 to 0062).
 
-## 2026-12-29 checkpoint — T53 how much a host app can carry, waits for a decision
+## 2027-01-01 checkpoint — T53 how much a host app can carry, decided
 
-Measured on both platforms, twice each, and proposed. **It needs new text in SPEC §4.8 and small changes in §4.2, §6.5 and §11, and touches §9.** Nothing of it is built, and
-nothing may be before the maintainer's yes. Results and the text for SPEC: [verification](docs/native-capacity-verification.md). Branch `docs/t53-pool-and-resource-limits`.
+Measured on both platforms, twice each. The maintainer approved the limits and their text on 2027-01-01 ("추천대로 넣자"): **SPEC §4.8.1 is new, §4.2, §6.5 and §11 changed a little,
+and it is about §9.** Nothing of it is built yet. Results: [verification](docs/native-capacity-verification.md). The cookie profile has a new rule D10 and is `c04-3`.
 
 - **Three Portals stay open by default** ([ADR 0060](docs/adr/0060-end-hidden-portals-first-and-keep-three.md)). A hidden one costs 20 to 25 MB and next to no processor time, and opening one again takes 0.1 to 0.3 seconds.
 - **Limits for texts and calls** ([ADR 0061](docs/adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md)): 4 Mi units for a text, 1,000 calls and 8 Mi units without an answer, 4,096 names, and six calls that run at a time.

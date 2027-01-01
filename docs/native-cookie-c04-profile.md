@@ -15,6 +15,11 @@ regression.
 The corpus, both reference parsers and the Android library carry it. The T28 reports
 keep the corpus and the parsers of `c04-1` in their source archives.
 
+**Profile `c04-3` was accepted on 2027-01-01,** with the limits of T53. It adds
+[D10](#d10--how-many-cookies-a-jar-holds), which says how many cookies a jar holds and which
+go first. T54 brings it into the corpus, the reference parsers and the Android library, and
+T55 into the iOS library.
+
 **This concerns SPEC §9.** Domain, public-suffix, prefix and `HttpOnly` rules decide
 which service receives a session cookie and what a script can read or plant.
 
@@ -29,8 +34,8 @@ come from this profile. RFC 6265 and 6265bis-22 are design references.
 [Parser comparison](native-cookie-parser-comparison.md)
 
 The broker extracts cookie lines under contract §4 and applies the header commit
-timing and reset fence in contract §5. Counts, total size and eviction belong
-to T53, durability to T48, and public API errors to T29.
+timing and reset fence in contract §5. Counts and eviction are in D10, durability
+belongs to T48, and public API errors to T29.
 [Commit ordering and reset](native-cookie-http-contract.md#5-ordering-reset-and-errors)
 
 ## 2. Broker baseline before C04
@@ -266,8 +271,7 @@ recommends this upper limit. E08 uses the same cap for both attributes.
 [Lifetime limits](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis-22#section-5.5), [Cookie policy](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis-22#section-7.2)
 
 The retained comparison found that iOS capped a 730-day `Expires` at 400 days.
-OkHttp kept 730 days. T53 uses measurements to set cookie count and size limits
-and eviction rules. [Parser comparison](native-cookie-parser-comparison.md), [Native implementation plan](native-implementation-plan.md)
+OkHttp kept 730 days. [Parser comparison](native-cookie-parser-comparison.md), [Native implementation plan](native-implementation-plan.md)
 
 Algorithmic vectors use a controlled clock. Native wall-clock behavior,
 including a device clock change, is a separate observation.
@@ -324,7 +328,35 @@ for browsers. [RFC 6265 attribute handling](https://www.rfc-editor.org/rfc/rfc62
 
 Use the same D3-B identity for a cookie carrying `Partitioned`. Within an app's
 jar, a later eligible response with that identity replaces or expires the same
-entry. T53 defines the eviction rules for the jar. [App ownership](native-cookie-http-contract.md#2-authority-ownership-and-request-context)
+entry. [App ownership](native-cookie-http-contract.md#2-authority-ownership-and-request-context)
+
+### D10 — How many cookies a jar holds
+
+Without a limit one app can fill the memory of its host and the device with cookies.
+RFC 6265bis asks a browser for at least 50 cookies for a domain and 3,000 in all. Chrome
+keeps 180 for a domain.
+[6265bis-22 limits](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis-22#section-6.1),
+[6265bis-22 storage model](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis-22#section-5.7),
+[ADR 0062](adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md)
+
+**Accepted on 2027-01-01 for `c04-3`.** A jar holds at most 180 cookies for one domain and
+at most 1,000 in all. Host-only and domain cookies count together under their canonical
+domain. After a cookie was stored, the jar makes room in this order:
+
+1. Remove every expired cookie.
+2. While the domain of the new cookie has more than 180, remove the one of that domain that
+   was not used for longest.
+3. While the jar has more than 1,000, remove the one that was not used for longest.
+
+A cookie is used when it is stored or replaced, and when it is selected for a `Cookie`
+header or for the result of `cookies.get`. Cookies that are selected together are used at
+the same moment. Those that a session reads from the device were used before all others.
+Among cookies with the same last use, the one with the earlier creation order (D8) goes
+first. The order of use is counted and does not depend on a clock.
+
+`cookies.set` passes over cookies with `HttpOnly` in steps 2 and 3, because a script must not
+remove them (SPEC §9.4). If nothing else can go, it stores nothing and fails with
+`storageFull` (SPEC §6.5).
 
 ## 4. Expected vectors
 
@@ -412,7 +444,7 @@ service of the same test app. Cases run against fixture inputs. "Sent" is the
 | U04 | `a=1; Path=/; SameSite=None; Partitioned` | Rejected by the `SameSite=None` rule requiring `Secure` |
 
 Native clock changes and header byte delivery need separate observations.
-Counts and eviction belong to T53, restart lifetime to C11, and diagnostics
+The cases of D10 follow with T54. Restart lifetime belongs to C11, and diagnostics
 for rejected lines to T29.
 
 ## 5. Verification sequence

@@ -1,8 +1,8 @@
 # 62. Keep no more of a mini app than it uses
 
 Date: 2026-12-29
-Status: Proposed. **The limit for cookies needs text in SPEC §6.5**, which is in [the results of T53](../native-capacity-verification.md#text-for-spec). It
-touches §9.4. The rest changes no rule of SPEC. T54 (Android) and T55 (iOS) build it after the maintainer's yes.
+Status: Accepted. The maintainer approved it on 2027-01-01, with the limit for cookies that it adds to
+[SPEC §6.5](../../SPEC.md#65-native-service-capability-contract). That touches §9.4. The rest changes no rule of SPEC. T54 (Android) and T55 (iOS) build it.
 
 ## Context
 
@@ -17,7 +17,7 @@ Earlier tasks left some things to T53 that a mini app makes its host keep, besid
 
 - **A jar holds up to 180 cookies for one domain and 1,000 in all.** A jar belongs to one app and account. RFC 6265bis asks a browser for at least 50 and
   3,000, and Chrome keeps 180 for a domain. As in its section 5.7, expired cookies go first, then those of a domain that has too many, then any, and among
-  equals the one that was not used for longest.
+  equals the one that was not used for longest. [D10 of the cookie profile](../native-cookie-c04-profile.md#d10--how-many-cookies-a-jar-holds) has the details.
 - **`cookies.set` never removes a protected cookie for this.** §9.4 forbids a script to delete `HttpOnly` cookies. If only those are left, it fails with
   `-32007` and `{ "reason": "storageFull" }`.
 - **On iOS no more than 32 MiB of files and images are on their way to a page.** The next ones wait. Messages to a page's process arrive in order, so once an

@@ -1,8 +1,8 @@
 # 60. End hidden Portals first, and keep three
 
 Date: 2026-12-29
-Status: Proposed. It chooses the defaults that [ADR 0002](0002-lifecycle-is-ours-memory-budget-is-the-apps.md) left open. No rule of SPEC changes: §4.9
-already has the planned end of a Portal. T54 (Android) and T55 (iOS) build on it after the maintainer's yes.
+Status: Accepted. The maintainer approved it on 2027-01-01. It chooses the defaults that [ADR 0002](0002-lifecycle-is-ours-memory-budget-is-the-apps.md)
+left open. No rule of SPEC changes: §4.9 already has the planned end of a Portal. T54 (Android) and T55 (iOS) build it.
 
 ## Context
 

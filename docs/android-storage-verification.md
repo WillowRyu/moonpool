@@ -112,7 +112,7 @@ by itself soon after the last view, so D07 now keeps it alive with another view.
 - A device on which the pages run in the host's process (T59).
 - A host app that uses the library in two processes. The README forbids it.
 - What a backup contains. The host app has to exclude the browser stores and the records itself.
-- The limits of 1 MiB for an entry and 10 MiB for a file. Both are provisional (T53).
+- The limits of 1 MiB for an entry and 10 MiB for a file. T53 kept both (ADR 0061).
 - Other WebView versions and physical devices (T59).
 
 ## Reproduce

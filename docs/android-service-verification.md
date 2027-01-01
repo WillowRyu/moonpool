@@ -134,7 +134,7 @@ Read on 2026-12-24 in the sources and documents of the versions named here.
 | [React Native 0.89.1, Android](https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/network/OkHttpClientProvider.kt) | forever | none stated | left to OkHttp | none stated |
 | [OkHttp 5.5.1](https://github.com/square/okhttp/blob/parent-5.5.1/okhttp/src/commonJvmAndroid/kotlin/okhttp3/OkHttpClient.kt) | 10 s | no limit | 64, and 5 to one host | none stated |
 | [WeChat mini programs](https://developers.weixin.qq.com/miniprogram/en/dev/framework/ability/network.html) | 60 s, without saying which kind | none stated | 10 | none stated |
-| Moonpool, until T53 | 40 s | 120 s | 6 for each app | 2 MiB |
+| Moonpool (T53 kept it) | 40 s | 120 s | 6 for each app | 2 MiB |
 
 Capacitor, Cordova and Tauri follow redirects unless told otherwise. SPEC §8.7 does
 not allow that here.
