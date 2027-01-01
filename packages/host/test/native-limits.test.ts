@@ -239,3 +239,54 @@ it.each<[string, Record<string, JsonValue>]>([
   expect((await used()) - before).toBeLessThan(1_000_000);
   expect(answers).toHaveLength(9);
 });
+
+/** The most bytes that are in use while `work` runs. It looks whenever one of these functions has been used often. */
+function highest(work: () => void): number {
+  const before = process.memoryUsage().heapUsed;
+  let most = 0;
+  let steps = 0;
+  const look = () => {
+    steps += 1;
+    if (steps % 250_000 === 0) {
+      collect();
+      most = Math.max(most, process.memoryUsage().heapUsed - before);
+    }
+  };
+  const own = { at: Array.prototype.at, describe: Object.getOwnPropertyDescriptor };
+  Array.prototype.at = function (index) {
+    look();
+    return own.at.call(this, index);
+  };
+  Object.getOwnPropertyDescriptor = (value, name) => {
+    look();
+    return own.describe(value, name);
+  };
+  try {
+    work();
+  } finally {
+    Array.prototype.at = own.at;
+    Object.getOwnPropertyDescriptor = own.describe;
+  }
+  expect(steps).toBeGreaterThan(1_000_000);
+  return most;
+}
+
+// Each text has about 1 Mi units, and a mini app may send four times as much. The values alone take 22, 29 and 17 MB.
+it.each([
+  ['objects', `[${'{},'.repeat(349_000)}0]`, 60],
+  ['arrays', '['.repeat(524_000) + ']'.repeat(524_000), 90],
+  ['arrays and numbers', `${'[1,'.repeat(262_000)}0${']'.repeat(262_000)}`, 55],
+])('ADR 0064: needs little more for a text than for its value: %s', async (_name, value, limit) => {
+  const { receive, replies } = connect(async () => '');
+  await used();
+
+  const most = highest(() => {
+    receive(
+      `{"jsonrpc":"2.0","id":2,"documentGeneration":"1","method":"storage.set","params":{"key":"k","value":${value}}}`,
+    );
+  });
+  await flush();
+
+  expect(replies()).toMatchObject([{ id: 2, result: {} }]);
+  expect(most / 1e6).toBeLessThan(limit);
+});

@@ -4,9 +4,9 @@ import {
   HTTP_METHODS,
   hasOnlyParamKeys,
   isJsonObject,
+  isJsonValue,
   type JsonRpcResponse,
   type JsonValue,
-  snapshotJson,
 } from '@moonpool/protocol';
 import { isHttpsServiceTarget } from './service-target';
 
@@ -174,17 +174,8 @@ function prepareCookieParams(
 /** Called after the common JSON and scope gates. Native URL authorization follows this shape check. */
 export function prepareNativeServiceParams(
   method: NativeServiceMethod,
-  input: JsonRecord | undefined,
+  params: JsonRecord | undefined,
 ): JsonRecord | undefined {
-  let params: JsonValue | undefined;
-  try {
-    params = input === undefined ? undefined : snapshotJson(input);
-  } catch {
-    return undefined;
-  }
-  if (params !== undefined && !isJsonObject(params)) {
-    return undefined;
-  }
   if (!hasOnlyParamKeys(params, parameters[method])) {
     return undefined;
   }
@@ -283,10 +274,9 @@ function projectCookie(cookie: JsonValue): JsonValue {
 
 export function projectNativeServiceOutcome(
   method: NativeServiceMethod,
-  value: unknown,
+  outcome: unknown,
 ): CapabilityReply {
-  const outcome = snapshotJson(value);
-  if (!isJsonObject(outcome) || !Object.hasOwn(outcome, 'kind')) {
+  if (!isJsonValue(outcome) || !isJsonObject(outcome) || !Object.hasOwn(outcome, 'kind')) {
     throw new TypeError('invalid native service outcome');
   }
   switch (outcome.kind) {

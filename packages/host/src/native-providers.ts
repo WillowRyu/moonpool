@@ -3,6 +3,7 @@ import {
   encodeNativeText,
   isJsonObject,
   type JsonValue,
+  NativeTextLimitError,
   PROFILE_METHODS,
   type ProfileGetResult,
   STORAGE_METHODS,
@@ -103,11 +104,7 @@ function nativeStorage(call: NativeProviderCall): StorageProvider {
     },
     /** A refusal without a call is there at once. Native code counts on it (SPEC §4.8.1). */
     set(_miniAppId, key, value) {
-      const text = encodeNativeText(value);
-      if (!isEntry(key, text)) {
-        throw new StorageRefusal('entryTooLarge');
-      }
-      return call(STORAGE_METHODS.SET, [key, text]).then(checkChange);
+      return call(STORAGE_METHODS.SET, [key, encodeEntry(key, value)]).then(checkChange);
     },
     delete(_miniAppId, key) {
       return isPossibleKey(key)
@@ -133,6 +130,21 @@ const maxEntryOctets = 1024 * 1024;
 /** Whether there can be an entry with this key. Its value has one octet at least. */
 function isPossibleKey(key: string): boolean {
   return 2 * key.length < maxEntryOctets;
+}
+
+/** Stops as soon as the value is too long, because a request can hold four times as much. */
+function encodeEntry(key: string, value: JsonValue): string {
+  try {
+    const text = encodeNativeText(value, { length: maxEntryOctets });
+    if (isEntry(key, text)) {
+      return text;
+    }
+  } catch (error) {
+    if (!(error instanceof NativeTextLimitError)) {
+      throw error;
+    }
+  }
+  throw new StorageRefusal('entryTooLarge');
 }
 
 function isEntry(key: string, text: string): boolean {

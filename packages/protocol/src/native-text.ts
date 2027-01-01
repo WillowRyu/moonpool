@@ -1,5 +1,5 @@
 import { endOfString } from './json-string';
-import { type JsonValue, snapshotJson } from './json-value';
+import { countOf, isJsonValue, isScalar, type Parts, partOf, partsOf } from './json-value';
 import { type JsonOutline, outlineJson, parseJson } from './nested-json';
 
 export type NativeTextDecodeResult =
@@ -60,12 +60,13 @@ function decode(text: string, outline?: JsonOutline): NativeTextDecodeResult {
 function hasDuplicateMemberNames(text: string): boolean {
   const tokens = /["{}[\]]/gu;
   const memberSeparator = /[ \t\r\n]*:/y;
-  const scopes: (Set<string> | undefined)[] = [];
+  /** What is known of each open object: no name, its only name, or all. A text can have a million objects. */
+  const scopes: (null | string | Set<string> | undefined)[] = [];
 
   for (let match = tokens.exec(text); match !== null; match = tokens.exec(text)) {
     const token = match[0];
     if (token === '{' || token === '[') {
-      scopes.push(token === '{' ? new Set() : undefined);
+      scopes.push(token === '{' ? null : undefined);
       continue;
     }
     if (token === '}' || token === ']') {
@@ -82,62 +83,81 @@ function hasDuplicateMemberNames(text: string): boolean {
     // V8's hash of a string like "65536" is no secret, so a sender could choose names that are slow to tell apart.
     // With a point before them they are strings like all others.
     const name: string = JSON.parse(`".${text.slice(match.index + 1, end)}`);
-    if (names.has(name)) {
+    if (names === name || (names instanceof Set && names.has(name))) {
       return true;
     }
-    names.add(name);
+    if (names instanceof Set) {
+      names.add(name);
+    } else {
+      scopes[scopes.length - 1] = names === null ? name : new Set([names, name]);
+    }
   }
   return false;
 }
 
-type TextPart = { value: JsonValue } | { literal: string };
+/** An array or a record whose end is not written yet. */
+type Level = { container: object; parts: Parts; next: number };
 
 /**
- * SPEC §4.8 — serialize a detached snapshot, preserving the sign of zero.
+ * SPEC §4.8 — serialize validated data, preserving the sign of zero. Each part is inspected once more in the same step in
+ * which it is written, so a large value needs no copy that is safe from changes (ADR 0064).
  * Throws {@link NativeTextLimitError} as soon as the text is beyond the limits.
  */
 export function encodeNativeText(value: unknown, limits: Partial<NativeTextLimits> = {}): string {
+  if (!isJsonValue(value)) {
+    throw invalid();
+  }
   const { length: longest = Number.POSITIVE_INFINITY, members = Number.POSITIVE_INFINITY } = limits;
-  const pending: TextPart[] = [{ value: snapshotJson(value) }];
+  const open: Level[] = [];
   const text: string[] = [];
   let length = 0;
-  const write = (part: string) => {
-    length += part.length;
+  const write = (part: string, units = part.length) => {
+    length += units;
     if (length > longest) {
       throw new NativeTextLimitError();
     }
     text.push(part);
   };
-
-  for (let part = pending.pop(); part !== undefined; part = pending.pop()) {
-    if ('literal' in part) {
-      write(part.literal);
-      continue;
-    }
-    const current = part.value;
-    if (current === null || typeof current !== 'object') {
+  /** Writes a scalar, or only the beginning of an array or a record. */
+  const begin = (current: unknown) => {
+    if (isScalar(current)) {
       write(Object.is(current, -0) ? '-0' : JSON.stringify(current));
-      continue;
+      return;
     }
-
-    const array = Array.isArray(current);
-    const entries = Object.entries(current);
-    if (!array && entries.length > members) {
+    const parts = typeof current === 'object' && current !== null ? partsOf(current) : undefined;
+    if (parts === undefined) {
+      throw invalid();
+    }
+    if (typeof parts !== 'number' && parts.length > members) {
       throw new NativeTextLimitError();
     }
-    write(array ? '[' : '{');
-    pending.push({ literal: array ? ']' : '}' });
-    let hasLaterEntry = false;
-    for (const [name, child] of entries.reverse()) {
-      if (hasLaterEntry) {
-        pending.push({ literal: ',' });
-      }
-      pending.push({ value: child });
-      if (!array) {
-        pending.push({ literal: `${JSON.stringify(name)}:` });
-      }
-      hasLaterEntry = true;
+    // Its end needs a place as well.
+    write(typeof parts === 'number' ? '[' : '{', 2);
+    open.push({ container: current as object, parts, next: 0 });
+  };
+
+  begin(value);
+  for (let level = open.at(-1); level !== undefined; level = open.at(-1)) {
+    const { container, parts, next } = level;
+    if (next === countOf(parts)) {
+      text.push(typeof parts === 'number' ? ']' : '}');
+      open.pop();
+      continue;
     }
+    level.next += 1;
+    const part = partOf(container, parts, next);
+    if (part === undefined) {
+      throw invalid();
+    }
+    if (next > 0) {
+      write(',');
+    }
+    if (typeof parts !== 'number') {
+      write(`${JSON.stringify(parts[next])}:`);
+    }
+    begin(part.value);
   }
   return text.join('');
 }
+
+const invalid = () => new TypeError('expected public JSON data');

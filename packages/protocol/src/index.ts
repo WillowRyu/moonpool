@@ -16,7 +16,7 @@ export { createNativeTextEndpoint, type NativeTextBinding } from './native-text-
 
 import { isJsonValue, type JsonValue } from './json-value';
 
-export { isJsonValue, type JsonValue, snapshotJson } from './json-value';
+export { isJsonValue, type JsonValue } from './json-value';
 
 /**
  * SPEC §3.1 — the entire platform boundary.

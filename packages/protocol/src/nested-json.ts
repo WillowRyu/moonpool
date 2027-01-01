@@ -6,8 +6,6 @@ import { endOfString } from './json-string';
  */
 const PLAIN_LEVELS = 100;
 
-type Container = { end: string; value: unknown; name?: string };
-
 /** What the brackets, colons and strings of a text say about it, before anything is built from it. */
 export type JsonOutline = {
   /** How many levels are open at the same time. */
@@ -64,55 +62,58 @@ export function parseJson(text: string, outline = outlineJson(text)): unknown {
   return outline.levels > PLAIN_LEVELS ? parseLevels(text) : JSON.parse(text);
 }
 
-/** Keeps the open levels in a list. The engine still reads each name and each value without parts. */
+/** Keeps the open levels in lists. The engine still reads each name and each value without parts. */
 function parseLevels(text: string): unknown {
   const next = tokensOf(text);
-  const open: Container[] = [];
+  // All that the open levels have so far, one after the other. In an object each value comes after its name. An array
+  // for each level instead would be larger than what it holds, and a text can have a million of them (ADR 0064).
+  const parts: unknown[] = [];
+  const starts: number[] = [];
+  const ends: string[] = [];
   let token = next();
   for (;;) {
     let value: unknown;
     if (token === '[' || token === '{') {
-      const container: Container =
-        token === '[' ? { end: ']', value: [] } : { end: '}', value: {} };
-      const isObject = token === '{';
+      const end = token === '[' ? ']' : '}';
       token = next();
-      if (token !== container.end) {
-        if (isObject) {
-          container.name = nameOf(token, next);
+      if (token !== end) {
+        starts.push(parts.length);
+        ends.push(end);
+        if (end === '}') {
+          parts.push(nameOf(token, next));
           token = next();
         }
-        open.push(container);
         continue;
       }
-      value = container.value;
+      value = end === ']' ? [] : {};
     } else {
       value = JSON.parse(token);
     }
 
     // The value is complete, and with it perhaps the one that it belongs to.
     for (;;) {
-      const container = open.at(-1);
+      const end = ends.at(-1);
       token = next();
-      if (container === undefined) {
+      if (end === undefined) {
         if (token !== '') {
           throw new SyntaxError('text after the value');
         }
         return value;
       }
-      add(container, value);
+      parts.push(value);
       if (token === ',') {
-        if (container.name !== undefined) {
-          container.name = nameOf(next(), next);
+        if (end === '}') {
+          parts.push(nameOf(next(), next));
         }
         token = next();
         break;
       }
-      if (token !== container.end) {
+      if (token !== end) {
         throw new SyntaxError('neither another part nor the end');
       }
-      // The first part of an array makes V8 set aside room for 17. A copy has only the room that it needs.
-      value = Array.isArray(container.value) ? container.value.slice() : container.value;
-      open.pop();
+      ends.pop();
+      const own = parts.splice(starts.pop() ?? 0);
+      value = end === ']' ? own : recordOf(own);
     }
   }
 }
@@ -124,18 +125,18 @@ function nameOf(token: string, next: () => string): string {
   return JSON.parse(token);
 }
 
-function add({ value: container, name }: Container, value: unknown) {
-  if (name === undefined) {
-    (container as unknown[]).push(value);
-  } else {
+function recordOf(namesAndValues: readonly unknown[]): object {
+  const record = {};
+  for (let at = 0; at < namesAndValues.length; at += 2) {
     // An assignment to `__proto__` would not make a member.
-    Object.defineProperty(container, name, {
-      value,
+    Object.defineProperty(record, namesAndValues[at] as string, {
+      value: namesAndValues[at + 1],
       configurable: true,
       enumerable: true,
       writable: true,
     });
   }
+  return record;
 }
 
 /** Each call gives the next bracket, comma, colon, string or other word, and an empty text at the end. */

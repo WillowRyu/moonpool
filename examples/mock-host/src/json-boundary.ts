@@ -1,14 +1,10 @@
 /** Host-only realm boundary, SPEC §8.1.1. Never apply this to inbound guest frames. */
-import { isJsonValue, type JsonValue, snapshotJson } from '@moonpool/protocol';
+import { encodeNativeText, isJsonValue, type JsonValue } from '@moonpool/protocol';
 
 const invalid = () => new TypeError('expected public JSON data');
 
 export function encodeJson(value: unknown): string {
-  const text = JSON.stringify(snapshotJson(value));
-  if (typeof text !== 'string') {
-    throw invalid();
-  }
-  return text;
+  return encodeNativeText(value);
 }
 
 export function decodeJson(text: unknown): JsonValue {
