@@ -95,7 +95,8 @@ def portal(texts, answers, generation='1', admitted=1, failures=0, **providers):
         'phase': 'CONFIGURED' if generation else 'RETIRED',
         'isolate': generation and {'phase': 'configured', 'document': generation, 'port': True,
                                    'diagnostics': 1 + failures},
-        'runtime': {'staleGuestTexts': 0, 'staleHostTexts': 0, 'receiveEvaluations': texts, 'hostTexts': answers,
+        'runtime': {'staleGuestTexts': 0, 'guestTextsWithoutRoom': 0, 'staleHostTexts': 0,
+                    'receiveEvaluations': texts, 'hostTexts': answers,
                     'providerCalls': 0, 'staleProviderCalls': 0, 'failedProviderCalls': 0, 'staleProviderAnswers': 0,
                     **providers},
         'channel': counts,
@@ -212,8 +213,9 @@ def exactness(report, label):
     every = portal(len(VECTORS['a']) + len(TEXTS) + 3, len(answers))
     require(observed(report['vectors']['observed']) == every, label + ' G05 every text reached the kernel')
     order = report['order']['value']
-    require(order['settled'] == list(range(500)) and order['answered'] == list(range(2, 503)),
-            label + ' G05 500 calls answered in order, and then one request of 4 MiB')
+    require(order['settled'] == [[index, -32001 if index % 5 else {'pong': True}] for index in range(500)]
+            and order['answered'] == list(range(2, 503)),
+            label + ' G05 500 calls answered in order, and then one request of 4,194,304 characters')
 
 
 def sender(report, label):

@@ -39,6 +39,11 @@ def outputs(key):
     return [text for vector in VECTORS[key] for text in vector['outputs']]
 
 
+def not_initialized(number, generation):
+    return (f'{{"jsonrpc":"2.0","id":{number},"error":{{"code":-32005,"message":"portal.initialize must be the first '
+            f'request on the connection"}},"documentGeneration":"{generation}"}}')
+
+
 def texts_with_generation(entry, label):
     require(entry['textGenerations'] == [json.loads(text)['documentGeneration'] for text in entry['texts']],
             label + ' every host text came with its own generation')
@@ -154,12 +159,11 @@ def verify(report, context):
     require(busy['deliveries'] == ['QUEUED'] * len(VECTORS['a']), context + ' A10 busy deliveries queued')
     require(busy['texts'] == outputs('a')[:1] and busy_counters['hostTexts'] == 1,
             context + ' A10 no host text after retiring')
-    require(busy_counters['receiveEvaluations'] + busy_counters['droppedAfterRetirement']
-            == len(VECTORS['a']), context + ' A10 every delivery evaluated or dropped')
-    # The driver holds the executor before retiring, so every later output is
-    # already queued as a port message and must be dropped, not delivered.
-    require(busy_counters['lateMessagesDropped'] == len(outputs('a')) - 1,
-            context + ' A10 every host text arriving after retirement was dropped')
+    require(busy_counters['receiveEvaluations'] == 1 and busy_counters['staleGuestTexts'] == len(VECTORS['a']) - 1,
+            context + ' A10 no text that waited was read')
+    # The driver holds the executor before retiring. By then the isolate has also
+    # said that it has read the first text.
+    require(busy_counters['lateMessagesDropped'] == 1, context + ' A10 what the isolate sent before was dropped')
 
     # A11: fresh state on every cycle.
     cycles = report['cycles']
@@ -181,9 +185,6 @@ def verify(report, context):
             context + ' A13 the runtime numbers its documents and at once drops text for the first')
     require(replaced['texts'] == outputs('a')[:1] + outputs('secondDocument'),
             context + ' A13 exact outputs; none of the first document after its replacement')
-    # As in the busy case, the first document's other outputs were already queued.
-    require(replaced_counters['staleHostTexts'] == len(outputs('a')) - 1,
-            context + ' A13 every later host text of the first document was dropped')
     require(replaced['stateOfSecond'] == {'phase': 'configured', 'document': '2', 'port': True, 'diagnostics': 1},
             context + ' A13 the second document is current')
     require(replaced['secondDeliveries'] == ['QUEUED'] * len(VECTORS['secondDocument']),
@@ -191,10 +192,28 @@ def verify(report, context):
     require(replaced['sentToEnded'] == 'DROPPED_STALE' and replaced['stateAfterEnd']
             == {'phase': 'configured', 'document': None, 'port': True, 'diagnostics': 1},
             context + ' A13 a document can end without a successor')
-    # Queued before the replacement, sent after it, and sent to the ended second document.
-    require(replaced_counters['staleGuestTexts'] == 3 and replaced_counters['receiveEvaluations']
-            == len(VECTORS['a']) + len(VECTORS['secondDocument']), context + ' A13 dropped text was not evaluated')
+    # All that waited behind the first, one sent after the replacement, and one sent to the ended second document.
+    require(replaced_counters['staleGuestTexts'] == len(VECTORS['a']) + 2 and replaced_counters['receiveEvaluations']
+            == 1 + len(VECTORS['secondDocument']), context + ' A13 dropped text was not evaluated')
     retired_cleanly(replaced, context + ' A13')
+
+    # A15: SPEC section 4.8.1.
+    limits = report['limits']
+    require(limits['texts sent'] == ['QUEUED'] * 1100 + ['DROPPED_NO_ROOM'] and limits['none has gone'] == 'DROPPED_NO_ROOM',
+            context + ' A15 1,100 texts have room, and an answer that has not left takes the room of its text')
+    require(limits['one has gone'] == ['QUEUED', 'DROPPED_NO_ROOM'], context + ' A15 an answer that has left makes room for one')
+    # 4,194,305 units; twice 4,194,304 and 1,048,576, which are 9,437,184; and one short text.
+    require(limits['units sent'] == ['DROPPED_TOO_LONG'] + ['QUEUED'] * 3 + ['DROPPED_NO_ROOM'],
+            context + ' A15 9,437,184 units have room, and nothing of the document before still counts')
+    require([limits[name] for name in ['first', 'second', 'third']] == ['1', '2', '3'] and limits['longest'] == 'QUEUED'
+            and limits['texts'] == 1102 and limits['textGenerations'] == ['1', '3'] and limits['lastText'] == not_initialized(1, 3),
+            context + ' A15 a text of 4,194,304 units is answered')
+    counted = limits['counters']
+    require([counted[name] for name in ['tooLongGuestTexts', 'guestTextsWithoutRoom', 'receiveEvaluations', 'hostTexts']]
+            == [1, 4, 1103, 1102], context + ' A15 nothing else was dropped')
+    require(counted['staleHostTexts'] == 1 and counted['staleGuestTexts'] == 2,
+            context + ' A13 the answer to the text that the isolate was reading was dropped, and those that waited')
+    retired_cleanly(limits, context + ' A15')
 
     # A12: callback threads, engine close and reconnection.
     closing = report['engineClose']
@@ -203,6 +222,7 @@ def verify(report, context):
                          ('busy', busy), ('live', live)] + [(f'cycle {i + 1}', c) for i, c in enumerate(cycles)]:
         callbacks_on_own_worker(entry, f'{context} A12 {label}')
         texts_with_generation(entry, f'{context} A08 {label}')
+    callbacks_on_own_worker(limits, context + ' A12 limits')
     require(live['retireCause'] == 'ENGINE_CLOSED' and live['texts'] == outputs('a')[:1],
             context + ' A12 engine close retired the live runtime')
     closed_quietly(live, context + ' A12 live runtime')

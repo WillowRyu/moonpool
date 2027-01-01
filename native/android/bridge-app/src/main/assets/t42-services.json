@@ -1013,7 +1013,7 @@
     },
     {
       "id": "C06-text",
-      "about": "A body is strict UTF-8, whatever its type says. Up to 2 MiB of it are read, and what makes it longer ends the request at once.",
+      "about": "A body is strict UTF-8, whatever its type says. Up to 2 MiB of it are read, and what makes it longer ends the request at once. So does a body whose JSON text is too long for a response (SPEC section 4.8.1).",
       "steps": [
         {
           "in": "A1",
@@ -1060,7 +1060,13 @@
           "request": "longest",
           "serve": { "body": "0123456789abcdef", "repeat": 131072 }
         },
-        { "in": "A1", "request": "escaped", "serve": { "body": "\u0001", "repeat": 2097152 } },
+        { "in": "A1", "request": "escaped", "serve": { "body": "\u0001", "repeat": 698000 } },
+        {
+          "in": "A1",
+          "request": "escapedTooLong",
+          "serve": { "body": "\u0001", "repeat": 699051 },
+          "error": "network"
+        },
         {
           "in": "A1",
           "request": "tooLong",

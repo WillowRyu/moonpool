@@ -23,7 +23,8 @@ T46 (lost processes), T49 (lasting data) and T51 (a hostile mini app).
 
 The criteria below were written before the implementation. T40 changed the
 runtime from one document to a sequence of them: A05 to A07 were reworded and
-A13 and A14 added. The verifier checks the retained reports against them and against
+A13 and A14 added. Since T54 the runtime reads one text at a time: A10 and A13 were
+reworded and A15 added. The verifier checks the retained reports against them and against
 the shared vectors.
 
 | Case | Required evidence |
@@ -37,11 +38,12 @@ the shared vectors.
 | A07 | A configuration the kernel cannot use fails before any document is admitted and retires the runtime. Later deliveries are dropped. |
 | A08 | For the same input text, the configured runtime emits exactly the vector outputs that Node VM produces from the same adapter and bundle, in order. A wrong-generation frame emits nothing. |
 | A09 | Two live runtimes keep separate app ids and outputs. Retiring A leaves B able to answer. B's host name carries an astral character and an unpaired surrogate through the inbound literal and back out through the port. |
-| A10 | Retirement is terminal: deliveries are dropped, host text arriving after retirement is dropped, the message port and isolate are closed and the runtime executor terminates. A runtime retired from inside a host-text callback delivers no later text, and a closed isolate refuses evaluation. |
+| A10 | Retirement is terminal: deliveries are dropped, a text that waits is not read, what the isolate had sent before is dropped, the message port and isolate are closed and the runtime executor terminates. A runtime retired from inside a host-text callback delivers no later text, and a closed isolate refuses evaluation. |
 | A11 | Five sequential create, configure, handshake and retire cycles each start from fresh state, so request id 1 is accepted every time. |
 | A12 | Every listener callback runs on its own runtime's executor thread, never the main thread. Closing the engine retires live runtimes before the sandbox closes, then refuses new runtimes, and a new engine can connect afterwards. |
-| A13 | The runtime numbers its documents itself: `"1"`, then `"2"`. Admitting the second drops text for the first that Kotlin has not yet handed to the isolate, including text queued before the admission, and none of the first document's later host text reaches the listener. The second starts uninitialized with request id 1 free and gives exactly its vector outputs. |
+| A13 | The runtime numbers its documents itself: `"1"`, then `"2"`. Admitting the second drops text for the first that Kotlin has not yet handed to the isolate, including text queued before the admission, and the answer to the text that the isolate is reading just then. None of the first document's later host text reaches the listener. The second starts uninitialized with request id 1 free and gives exactly its vector outputs. |
 | A14 | The environment can change only after configuration. A change that the kernel refuses retires the runtime, also when no document is there to hear of it. |
+| A15 | For its document a runtime holds 1,100 texts and 9,437,184 code units, and drops every text beyond (SPEC §4.8.1). An answer takes the room of its text until it has left the host, and makes room once. The next document starts with nothing held. A text of 4,194,304 units is answered, and one of a unit more is dropped. |
 
 Limits: these are reference-app observations on one emulator configuration.
 They do not establish guest transport security (T40), native providers (T42),
@@ -444,7 +446,7 @@ the real ones.
 | G02 | Refused before anything is bound, with no record, Profile or document: each missing WebView feature (`BRIDGE_UNSUPPORTED`), a manifest for `0.1` or without a version (`PROTOCOL_UNSUPPORTED`), one the kernel refuses (`MANIFEST_INVALID` since T42), and a closed engine (`HOST_RUNTIME_FAILED`). An app whose confirmed store is gone is refused as `STORE_MISSING`, and none is made. A runtime that ends while the store is being emptied is reported once, and nothing follows when the store is empty. |
 | G03 | The WebView's initial empty document has neither the channel nor the API. In a package document the API is there before the page's first script, and the channel and the client bundle are not. The runtime was configured before the first guest request. |
 | G04 | The page's own script connects, initializes and pings, and pings again after a garbage collection that took an object as old as its channel. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The first text of each document is exactly its generation, `"1"` in the first. Every later text is a kernel frame of that generation or the closed text. |
-| G05 | In both directions the channel keeps each of the 65,536 UTF-16 code units, the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. 500 requests are answered in order, and so is one of 4 MiB. |
+| G05 | In both directions the channel keeps each of the 65,536 UTF-16 code units, the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. 500 requests are answered in order, and so is one of 4,194,304 code units, the most that a text may have. |
 | G06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type, a port or the reply object is another one. |
 | G07 | A same-origin subframe (a package document, `srcdoc` and a loaded `about:blank`) that posts through its own channel object is dropped as a subframe, gets no reply and has no API. The initial empty document of a frame and a sandboxed frame have no channel. |
 | G08 | A reload, a link, `location.replace`, a form and history each give the new document the next generation, uninitialized, with id 1 free and the same grants. Malformed text is answered in that generation. The previous one has ended by then, although the host still had calls of its document. The new document gets none of their answers, and the previous reply object reaches nobody. `pushState`, a fragment and `document.open` keep the generation, the client and a pending call. |
@@ -482,6 +484,11 @@ takes that from the trusted registration (§9.1), so no text of a mini app can
 choose a partition. A stored value travels as its JSON text. Kotlin neither reads
 nor changes it, and `-0` or an unpaired surrogate comes back as it was.
 
+**Places.** Six calls of a Portal run at a time, and six requests to services besides
+them. The others wait in their order ([T54](#t54-limits)). So a provider that
+never completes its stage takes one of six places for good: a provider that waits
+for something outside the app needs a time limit of its own.
+
 **Document.** The check that the asking document is still the current one and the
 start of the provider run together under the lock that replacing a document takes.
 Once a document has ended, no provider starts for it. What a provider has already
@@ -516,12 +523,13 @@ every call as they get it.
 | P04 | One request after the other, the shared vectors lead to exactly their host texts and exactly their provider calls, in this order. Each storage call names the registered app, and each call comes on the Portal runtime's own thread. |
 | P05 | The vectors contain every error the kernel produces: `-32700`, `-32600`, `-32601`, `-32602`, `-32000`, `-32001`, `-32004` and `-32005`. A scope is denied if the manifest does not declare it and if the host does not grant it. No provider hears of a refused request. |
 | P06 | A provider that throws, whose stage fails or is cancelled, and a stored text that is not JSON, names a member twice or is not finite, each give the fixed `-32603` for their method. Nothing of the failure reaches the page, and the next call is answered. |
-| P07 | A document that is replaced, or a Portal or engine that closes, while a provider works: the answer reaches nobody, what the provider did stays done, and the next document starts from id 1 with only its own answers. A call that the isolate had already made for the replaced document starts no provider. A replacement on another thread waits until a provider that is just starting has returned. When busy documents leave, each of their calls is accounted for. |
-| P08 | Keys and values with every UTF-16 code unit and long texts come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. An entry of exactly 1 MiB is stored. A larger one is refused as `-32602`, and no provider hears of it. An error of more than 20 MiB ends its own Portal and no other. |
+| P07 | A document that is replaced, or a Portal or engine that closes, while a provider works: the answer reaches nobody, what the provider did stays done, and the next document starts from id 1 with only its own answers. A call that the isolate had already made for the replaced document starts no provider, and neither does one that waited for a place. A replacement on another thread waits until a provider that is just starting has returned. When busy documents leave, each of their calls is accounted for. |
+| P08 | Keys and values with every UTF-16 code unit and long texts come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. An entry of exactly 1 MiB is stored. A larger one is refused as `-32602`, and no provider hears of it. |
 | P09 | Two Portals of one app share their stored data. Another app with the same key has its own and cannot delete theirs. The data outlives the Portals. |
-| P10 | The provider hears 500 calls in their order. Answered from the last to the first, each call gets its own answer. Until then the same Portal and another one are answered as usual. |
+| P10 | The provider hears 500 calls in their order, and of six at a time. It answers the first six from the last to the first, and each call gets its own answer. Until then the same Portal and another one are answered as usual. |
 | P11 | A call that its provider does not answer ends in the page with `-32003` after 30 seconds. The late answer changes nothing, and the next call is answered. |
 | P12 | The first request of a process waits until the list of public suffixes has been read. If its Portal closes meanwhile, nobody is asked. The next Portal's request reaches the service. |
+| P13 | The limits of SPEC §4.8.1, for a page that goes around the client. A request and a response of 4,194,304 code units pass, and so does an object with 4,096 members. A longer request and an object with one member more are dropped: no provider hears of them, and no answer comes. A longer response becomes an error. Of 1,200 calls six run, 1,100 wait and 94 are dropped. When their document ends, those that wait have never begun, and those that run keep their places until their provider has ended, also from the next document. Two of the longest calls take all the places, and behind them exactly 9,437,184 units wait. Six requests run besides the other calls. A reset ends those that wait in every Portal of the app, and nobody gets the place of one that runs before its end. |
 
 Limits:
 
@@ -529,8 +537,6 @@ Limits:
 - A provider runs on its Portal's runtime thread until it returns its stage. One
   that blocks there holds up its own Portal, and the UI thread as soon as a
   document starts or ends. A Kotlin `Error`, unlike an `Exception`, is not caught.
-- Only the size of a single text is limited. Many large texts can still use up the
-  memory of the sandbox or the app (T53).
 
 ## T42 services
 
@@ -571,7 +577,8 @@ takes another call, which is checked like the first one.
 **Exchange.** A request is sent once, over HTTP/1.1. OkHttp gets to see neither the
 mini app's header fields nor those of the response, because it would repeat,
 answer or refuse some requests by itself. A response that breaks a rule of SPEC
-§6.5, or never comes, gives `-32007` with the reason `network`. A URL of more than 8192
+§6.5, or never comes, gives `-32007` with the reason `network`. So does one that is too
+long for a text to the page (SPEC §4.8.1). A URL of more than 8192
 characters, or header fields of more than 64 KiB, are invalid parameters. Each field
 counts 32 octets besides its name and value (RFC 9113 §6.5.2).
 
@@ -580,9 +587,10 @@ and uses the Public Suffix List of [native/shared](../shared/README.md). Cookies
 expiry are in a file too (T49). A cookie is shared only below the public suffix of the host that sent it, as in
 Chromium and Firefox.
 
-**Turns.** Six requests of an app are under way at a time, and the others wait in
-their order. If the document of a waiting request ends, the request is not sent. One
-that is under way goes on. Its cookies count, and its answer is dropped (SPEC §5.2).
+**Turns.** Six requests of an app are under way at a time, in all its Portals together,
+and the others wait in their order. If the document of a waiting request ends, the
+request is not sent. One that is under way goes on. Its cookies count, and its answer
+is dropped (SPEC §5.2).
 
 **Reset.** `http.resetSession` closes the old session first and empties the jar
 then. Waiting requests are not sent. Those under way go on, but they change no
@@ -618,10 +626,10 @@ and what each of them must give.
 Limits:
 
 - A session that a failed reset closed comes back only with a new process.
-- The limits for bodies, URLs and header fields, six requests at a time, 40 seconds
-  without progress and 120 seconds in all are provisional. So is the missing limit on
-  the number of cookies and of waiting requests (T53). A gzip body made without
-  compression may fail some 200 bytes below the 2 MiB.
+- A body has up to 2 MiB, and a request takes up to 40 seconds without progress and 120
+  seconds in all. SPEC names no such limits. A gzip body made without compression may
+  fail some 200 bytes below the 2 MiB. A body needs up to six code units for each of its
+  characters in the text to the page, so one of control characters ends at about 700,000.
 - OkHttp reads the line before a chunk without a limit, so a service can fill the
   memory of the host app until the time is over (T53).
 - The page's client gives up after 30 seconds (SPEC §4.5). The request goes on and
@@ -874,6 +882,27 @@ Limits:
 - S05 counts connections. The other side never answers. Names that a page only looks up (`dns-prefetch`) were not tried.
 - S06 does not show what a host app with a permission for the camera, the microphone or the location would let through.
 - Whether a password manager offers the logins of the host app to a form in a Portal was not tried. The library leaves Android's autofill on.
+
+## T54 limits
+
+A mini app needs no grant to send texts. So the library limits what it can send and leave waiting, with the same
+numbers on every platform ([SPEC §4.8.1](../../SPEC.md#481-limits),
+[ADR 0061](../../docs/adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md)). The client refuses what is beyond them with an error, and
+[the shared bundles](../../native-runtime/README.md#limits) read no text that is too large. A page can go around its client. This is what the host does then:
+
+- **Texts.** A text has up to 4,194,304 UTF-16 code units. The packaged script of the page hands nothing longer to WebView, and the channel drops a
+  longer one before anything copies it. One text at a time goes to the engine, because its script can be several times as long.
+- **Room.** For each Portal the runtime holds up to 1,100 texts with 9,437,184 units together: guest texts that the kernel has not read, calls that
+  wait, and the kernel's own answers until WebView has them. It drops a guest text that finds no room, without an answer. When a document ends,
+  all that was held for it goes at once.
+- **Places.** Six provider calls of a Portal run at a time, and six `http.request` besides them, each group with 8,388,608 units of guest
+  texts. The others wait in their order. A call keeps its place until its provider has ended and WebView has the answer, also if its document
+  ends before that. A request to a service ends with its worker, so a reset of the session frees no place by itself.
+
+One call takes as long as it did without the limits. Many large ones at once take longer, because nothing is prepared for the engine while it
+reads: twelve answers of 512 KiB took 0.32 seconds instead of 0.16 on the emulator.
+
+A15 and P13 have the evidence.
 
 ## Build, collect and verify
 

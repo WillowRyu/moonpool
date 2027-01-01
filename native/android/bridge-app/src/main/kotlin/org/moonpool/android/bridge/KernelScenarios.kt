@@ -85,18 +85,21 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
         fun ping(id: String) = "{\"jsonrpc\":\"2.0\",$id,\"method\":\"portal.ping\",\"documentGeneration\":\"1\"}"
         // Silence would not tell a text that was dropped for its duplicate member from one
         // that never arrived. So two pings have two ids each and the last answer is the third's.
-        // The second has them after 10 MiB of letters, more than an engine reads with one pattern.
+        // The second has them after nearly as many letters as a text may have.
         val texts = inputs(shared.getJSONArray("a")) + inputs(asset("native-text-vectors.json").getJSONArray("text")) +
             ping("\"id\":91,\"\\u0069d\":92") + ping("\"long\":\"LETTERS\",\"id\":91,\"id\":92") + ping("\"id\":93")
         portal.page.run(
             "for (const text of ${asciiJson(JSONArray(texts).toString())}) " +
-                "__t40.raw.postMessage(text.replace('LETTERS', 'a'.repeat(10 << 20)));" +
+                "__t40.raw.postMessage(text.replace('LETTERS', 'a'.repeat((1 << 22) - 200)));" +
                 "while (!__t40.log.at(-1).includes('\"id\":93')) await new Promise((resolve) => setTimeout(resolve, 20))",
         )
         return JSONObject().put("log", portal.page.log(1)).put("observed", portal.observe()).also { portal.close() }
     }
 
-    /** G05: many calls at once are answered in the order they were made, and then one request of 4 MiB. */
+    /**
+     * G05: many calls at once are answered in the order they were made, and then the longest text. The client lets a
+     * page have 100 calls of `portal.*` under way. This host has no `profile.get`, so the kernel refuses it at once.
+     */
     fun order(): JSONObject {
         val portal = connected("com.example.bridge.a")
         val result = portal.page.run(
@@ -105,10 +108,11 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
             await client.initialize();
             const settled = [];
             await Promise.all(Array.from({ length: 500 }, (_, index) =>
-              client.call('portal.ping').then(() => settled.push(index))));
+              (index % 5 ? client.call('profile.get').catch((error) => error.code) : client.call('portal.ping'))
+                .then((answer) => settled.push([index, answer]))));
             // JSON allows any number of spaces before the last brace.
             const last = JSON.stringify({ jsonrpc: '2.0', id: 502, method: 'portal.ping', documentGeneration: '1' });
-            __t40.raw.postMessage(last.slice(0, -1) + ' '.repeat(1 << 22) + '}');
+            __t40.raw.postMessage(last.slice(0, -1) + ' '.repeat((1 << 22) - last.length) + '}');
             while (__t40.log.length < 503) await new Promise((resolve) => setTimeout(resolve, 20));
             return { settled, answered: __t40.log.slice(2).map((text) => JSON.parse(text).id) };
             """,

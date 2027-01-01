@@ -177,7 +177,9 @@ class BridgeActivity : Activity() {
     }
 
     private fun providers(section: (String, () -> Any) -> Unit, hook: String) {
-        val providers = ProviderScenarios(harness, connect(), hook)
+        val engine = connect()
+        val providers = ProviderScenarios(harness, engine, hook)
+        val limits = LimitScenarios(harness, engine, hook)
         section("unanswered") { providers.beginTimeout() }
         section("manifests") { providers.manifests() }
         section("page") { providers.page() }
@@ -185,12 +187,17 @@ class BridgeActivity : Activity() {
         section("failures") { providers.failures() }
         section("documents") { providers.documents() }
         section("replaced") { providers.replaced() }
+        section("underWay") { providers.underWay() }
         section("busy") { providers.busy() }
         section("values") { providers.values() }
         section("longest") { providers.longest() }
         section("partitions") { providers.partitions() }
         section("order") { providers.order() }
         section("firstRequest") { providers.firstRequest() }
+        section("lengths") { limits.lengths() }
+        section("calls") { limits.calls() }
+        section("units") { limits.units() }
+        section("requests") { limits.requests() }
         section("timeout") { providers.timeout() }
         section("engineClosed") { providers.engineClosed() }
     }
