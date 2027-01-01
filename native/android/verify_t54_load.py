@@ -77,7 +77,7 @@ def everything(report, label):
 def flood(report, label):
     for name, sent in {'tiny': 50_000, 'middle': 20_032, 'large': 200}.items():
         seen, at = report['flood'][name], f'{label} E12 {name}:'
-        require(seen['value']['sent'] == sent and 0 < seen['value']['delivered'], at + ' the page is faster than its host')
+        require(seen['value']['sent'] == sent > seen['value']['delivered'] > 0, at + ' the page is faster than its host')
         require(rise(seen) < 30, at + ' what nobody has read waits in the page')
         goes_on(seen, at)
     require(report['away']['value'] == 32 and rise(report['away']) < 30, label + ' E12 nothing piles up before a busy UI thread')
