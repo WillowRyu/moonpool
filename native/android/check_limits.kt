@@ -1,7 +1,10 @@
 package org.moonpool.android.host
 
 import java.util.Random
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 import kotlin.system.exitProcess
+import org.moonpool.android.guest.TextBatches
 
 /** For check_limits.py: SPEC §4.8.1 for one Portal, first rule by rule and then at random next to a slow model. */
 private const val LONGEST = 4_194_304
@@ -33,6 +36,35 @@ private fun ProviderCalls<Named>.finish(call: Named) {
 }
 
 private val rules = linkedMapOf<String, () -> Unit>(
+    "a batch ends with the text by which it has 64 texts or 1,048,576 units" to {
+        var taken = 0
+        val batches = TextBatches { taken += 1 }
+        // guest-adapter.test.mjs sends texts of the same lengths, and the page's batches have to end with the same ones.
+        val lengths = listOf(1_048_575, 1, LONGEST, 5, 1_048_576, 1_048_576, 7)
+        expect(listOf(0, 1, 2, 2, 3, 4, 4), lengths.map { batches.add(it)().let { taken } }, "batches after each text")
+        repeat(62) { batches.add(1)() }
+        expect(4, taken, "after 63 short texts")
+        batches.add(1)()
+        expect(5, taken, "after 64")
+    },
+    "a batch is taken with the last of its texts, whichever that is" to {
+        var taken = 0
+        val batches = TextBatches { taken += 1 }
+        val texts = List(3 * 64) { batches.add(1) }
+        texts.subList(64, 128).reversed().forEach { it() }
+        expect(1, taken, "the second batch before the first")
+        texts.subList(1, 64).forEach { it() }
+        expect(1, taken, "the first without its first text")
+        texts.first()()
+        expect(2, taken, "with it")
+    },
+    "a batch is taken once, also if several threads take its texts" to {
+        val taken = AtomicInteger()
+        val batches = TextBatches { taken.incrementAndGet() }
+        val texts = List(1_000 * 64) { batches.add(1) }
+        List(8) { of -> thread { for (index in of until texts.size step 8) texts[index]() } }.forEach(Thread::join)
+        expect(1_000, taken.get(), "batches")
+    },
     "six calls run at a time, and six http.request besides them" to {
         val calls = ProviderCalls<Named>()
         val others = List(7) { call("get$it") }

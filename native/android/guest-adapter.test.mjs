@@ -13,6 +13,7 @@ const CHANNEL = '__moonpoolAndroidGuest';
 const TICKET = '3f2a';
 const HELLO = `moonpool:document-started:${TICKET}`;
 const CLOSED = 'moonpool:portal-closed';
+const TAKEN = 'moonpool:texts-taken';
 const SERVED = [{ name: 'moonpool', description: TICKET }];
 
 /**
@@ -187,6 +188,105 @@ test('SPEC §4.8.1: a page that changes built-ins cannot hand over what is no te
   assert.equal(await isSent('x'.repeat(longest + 1)), false);
   assert.equal(await isSent('x'.repeat(longest)), true);
   window.client.close();
+});
+
+/** An admitted document whose page has taken its client apart: it sends any text, and as many as it likes. */
+async function openSender(prepare = '') {
+  const document = openDocument();
+  document.post(bootstrap('1'));
+  document.window.client = await document.window.moonpool.connect();
+  const code = `${prepare}
+    let made;
+    const { set } = Map.prototype;
+    Map.prototype.set = function (key, value) {
+      if (value?.group) {
+        // What the client counts its calls in, and how much that may be.
+        value.group.most.requests = value.group.most.units = Infinity;
+      }
+      return Reflect.apply(set, this, [key, value]);
+    };
+    const { join } = Array.prototype;
+    Array.prototype.join = function (separator) {
+      const text = made ?? Reflect.apply(join, this, [separator]);
+      made = undefined;
+      return text;
+    };
+    globalThis.send = (text) => { made = text; client.call('portal.ping').catch(() => {}); };`;
+  vm.runInContext(code, document.window);
+  /** What the host has got since it has been asked the last time. */
+  return { ...document, arrived: () => document.posted.splice(0) };
+}
+const numbers = (from, to) => Array.from({ length: to - from }, (_, index) => `${from + index}`);
+
+test('SPEC §4.8.1: a page has only two batches of texts on their way to the host', async () => {
+  const { window, post, arrived } = await openSender();
+  arrived();
+  numbers(0, 300).forEach(window.send);
+  assert.deepEqual(arrived(), numbers(0, 128));
+  await settle();
+  assert.deepEqual(arrived(), []);
+  // The host has read a whole batch. Each time there is room for one more.
+  post(TAKEN);
+  assert.deepEqual(arrived(), numbers(128, 192));
+  post(TAKEN);
+  post(TAKEN);
+  assert.deepEqual(arrived(), numbers(192, 300));
+  // What waits keeps its place in front of what comes later, and the count goes on.
+  numbers(300, 400).forEach(window.send);
+  assert.deepEqual(arrived(), numbers(300, 320));
+  post(TAKEN);
+  numbers(400, 410).forEach(window.send);
+  assert.deepEqual(arrived(), numbers(320, 384));
+  post(TAKEN);
+  assert.deepEqual(arrived(), numbers(384, 410));
+  window.client.close();
+});
+
+test('SPEC §4.8.1: long texts end a batch earlier', async () => {
+  const { window, post, arrived } = await openSender();
+  arrived();
+  const lengths = () => arrived().map((text) => text.length);
+  const sent = [1_048_575, 1, 4_194_304, 5, 1_048_576, 1_048_576, 7];
+  for (const length of sent) {
+    window.send('x'.repeat(length));
+  }
+  assert.deepEqual(lengths(), sent.slice(0, 3));
+  post(TAKEN);
+  assert.deepEqual(lengths(), sent.slice(3, 5));
+  post(TAKEN);
+  assert.deepEqual(lengths(), sent.slice(5, 6));
+  post(TAKEN);
+  assert.deepEqual(lengths(), sent.slice(6));
+  window.client.close();
+});
+
+test('SPEC §4.8.1: a page that changes built-ins still has only two batches on their way', async () => {
+  const { window, post, arrived } = await openSender(`
+    for (const name of ['text', 'next', 'texts', 'units', 'first', 'last']) {
+      Object.defineProperty(Object.prototype, name, { get: () => null, set() {}, configurable: true });
+    }
+    for (const type of [Array, Map, Set, String, Object]) {
+      for (const name of Object.getOwnPropertyNames(type.prototype)) {
+        if (['push', 'shift', 'splice', 'slice', 'size', 'at', 'valueOf', 'toString'].includes(name)) {
+          Object.defineProperty(type.prototype, name, { value: () => undefined });
+        }
+      }
+    }`);
+  arrived();
+  numbers(0, 200).forEach(window.send);
+  assert.deepEqual(arrived(), numbers(0, 128));
+  post(TAKEN);
+  assert.deepEqual(arrived(), numbers(128, 192));
+  window.client.close();
+});
+
+test('SPEC §4.8.1: what waits is never sent once the Portal has closed', async () => {
+  const { window, post, arrived } = await openSender();
+  numbers(0, 300).forEach(window.send);
+  arrived();
+  post(CLOSED);
+  post(TAKEN);
+  assert.deepEqual(arrived(), []);
 });
 
 test('G12: the closed control ends this client only, for good', async () => {

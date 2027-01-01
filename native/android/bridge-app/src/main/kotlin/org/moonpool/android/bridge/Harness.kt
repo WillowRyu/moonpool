@@ -227,8 +227,10 @@ internal class RecordingHost : GuestHost {
         calls += "end"
     }
 
-    override fun deliver(documentGeneration: String, text: String) {
+    override fun deliver(documentGeneration: String, text: String, taken: () -> Unit): Boolean {
         texts += text
+        taken()
+        return true
     }
 
     override fun tellHidden(documentGeneration: String, told: () -> Unit) {

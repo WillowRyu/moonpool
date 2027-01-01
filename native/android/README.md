@@ -945,6 +945,10 @@ numbers on every platform ([SPEC §4.8.1](../../SPEC.md#481-limits),
 
 - **Texts.** A text has up to 4,194,304 UTF-16 code units. The packaged script of the page hands nothing longer to WebView, and the channel drops a
   longer one before anything copies it. One text at a time goes to the engine, because its script can be several times as long.
+- **Pace.** WebView puts a text into the memory of the host app and into the queue of its UI thread before the library can look at it. So the
+  packaged script of the page sends two batches of texts at most before the host tells it that the kernel has read one of them, and the other texts wait
+  in the page. A batch ends with its 64th text, or earlier with the one by which it has 1,048,576 units. A text that finds no room counts as read one second later.
+  Before this, 50,000 small texts kept the UI thread busy for 1.4 seconds. Now it is free again after 21 ms at most.
 - **Room.** For each Portal the runtime holds up to 1,100 texts with 9,437,184 units together: guest texts that the kernel has not read, calls that
   wait, and the kernel's own answers until WebView has them. It drops a guest text that finds no room, without an answer. When a document ends,
   all that was held for it goes at once.

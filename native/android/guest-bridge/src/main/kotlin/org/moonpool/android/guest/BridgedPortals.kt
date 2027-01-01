@@ -230,9 +230,8 @@ class BridgedPortal internal constructor(
 
             override fun endDocument() = runtime.endDocument()
 
-            override fun deliver(documentGeneration: String, text: String) {
-                runtime.deliverVerifiedGuestText(documentGeneration, text)
-            }
+            override fun deliver(documentGeneration: String, text: String, taken: () -> Unit) =
+                runtime.deliverVerifiedGuestText(documentGeneration, text, taken) == PortalHostRuntime.Delivery.QUEUED
 
             override fun tellHidden(documentGeneration: String, told: () -> Unit) = runtime.tellHidden(documentGeneration, told)
 

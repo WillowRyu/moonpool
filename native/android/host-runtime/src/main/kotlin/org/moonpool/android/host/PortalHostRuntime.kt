@@ -194,8 +194,8 @@ class PortalHostRuntime internal constructor(
     /** The adapter's message whose text is the next message. */
     private var incomplete: JSONObject? = null
 
-    /** What [tellHidden] has to run once the document knows. */
-    private var telling: (() -> Unit)? = null
+    /** What has to run once the kernel is done: with a guest text, or with what [tellHidden] has to tell. */
+    private var whenDone: (() -> Unit)? = null
     private val held = HeldTexts()
 
     /** Guarded by [fence], and so are the calls whose answer the kernel has. */
@@ -418,8 +418,10 @@ class PortalHostRuntime internal constructor(
      * as [documentGeneration]. The text is dropped unless that is the current
      * document and stays so until the text's turn comes, and if it is beyond the
      * limits of SPEC §4.8.1. A06: before configuration nothing is evaluated.
+     * After [Delivery.QUEUED], [taken] runs on this runtime's executor once the
+     * kernel has read the text, unless the document ends first.
      */
-    fun deliverVerifiedGuestText(documentGeneration: String, text: String): Delivery {
+    fun deliverVerifiedGuestText(documentGeneration: String, text: String, taken: () -> Unit = {}): Delivery {
         when (phaseRef.get()) {
             Phase.CONFIGURED -> Unit
             Phase.RETIRED -> {
@@ -445,16 +447,17 @@ class PortalHostRuntime internal constructor(
                 guestTextsWithoutRoom.incrementAndGet()
                 return Delivery.DROPPED_NO_ROOM
             }
-            queue += Work(documentGeneration, staleGuestTexts) { read(documentGeneration, text, room) }
+            queue += Work(documentGeneration, staleGuestTexts) { read(documentGeneration, text, room, taken) }
         }
         executor.execute(::next)
         return Delivery.QUEUED
     }
 
     /** The adapter's message that it is done finishes this. Its result can come before its other messages do. */
-    private fun read(generation: String, text: String, room: HeldTexts.Room) {
+    private fun read(generation: String, text: String, room: HeldTexts.Room, taken: () -> Unit) {
         receiveEvaluations.incrementAndGet()
         reading = room
+        whenDone = taken
         evaluate(AdapterCall("receive", generation, text), RetireCause.INBOUND_FAILED) { result ->
             if (result != "delivered") retire(RetireCause.INBOUND_FAILED)
         }
@@ -475,7 +478,7 @@ class PortalHostRuntime internal constructor(
      * nothing to tell. It never runs if the document ends before its turn.
      */
     fun tellHidden(documentGeneration: String, told: () -> Unit) = enqueue(documentGeneration) {
-        telling = told
+        whenDone = told
         evaluate(AdapterCall("tellHidden", documentGeneration), RetireCause.NOTIFICATION_FAILED) { result ->
             if (result != "told") retire(RetireCause.NOTIFICATION_FAILED)
         }
@@ -684,7 +687,7 @@ class PortalHostRuntime internal constructor(
                 null -> Unit
                 is Outbound.Done -> {
                     takeRoom()?.free()
-                    telling.also { telling = null }?.invoke()
+                    whenDone.also { whenDone = null }?.invoke()
                     finish()
                 }
                 else -> pass(sent)

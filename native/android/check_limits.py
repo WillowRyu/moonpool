@@ -1,7 +1,8 @@
 """Check on the development machine what the host keeps for one Portal and which provider calls it runs (SPEC §4.8.1).
 
-Compiles HeldTexts.kt and ProviderCalls.kt with the Kotlin compiler of Android Studio and runs check_limits.kt: the
-rules one by one, and long random sequences next to a slow model. P14 of run_t42.py checks the same through real Portals.
+Compiles HeldTexts.kt, ProviderCalls.kt and TextBatches.kt with the Kotlin compiler of Android Studio and runs
+check_limits.kt: the rules one by one, and long random sequences next to a slow model. P14 of run_t42.py checks the same
+through real Portals.
 """
 from pathlib import Path
 import subprocess
@@ -11,7 +12,8 @@ import tempfile
 from check_cookies import KOTLINC, ROOT
 
 HOST = ROOT / 'host-runtime/src/main/kotlin/org/moonpool/android/host'
-SOURCES = [HOST / 'HeldTexts.kt', HOST / 'ProviderCalls.kt', ROOT / 'check_limits.kt']
+GUEST = ROOT / 'guest-bridge/src/main/kotlin/org/moonpool/android/guest'
+SOURCES = [HOST / 'HeldTexts.kt', HOST / 'ProviderCalls.kt', GUEST / 'TextBatches.kt', ROOT / 'check_limits.kt']
 
 
 def main():

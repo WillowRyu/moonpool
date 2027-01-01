@@ -32,8 +32,11 @@ interface GuestHost {
     /** Ends the current document without a successor. */
     fun endDocument()
 
-    /** Takes one text that the document admitted as [documentGeneration] sent. */
-    fun deliver(documentGeneration: String, text: String)
+    /**
+     * Takes one text that the document admitted as [documentGeneration] sent. Returns false if it has no room for the text
+     * (SPEC §4.8.1). Otherwise [taken] runs on any thread once the kernel has read it, unless the document ends first.
+     */
+    fun deliver(documentGeneration: String, text: String, taken: () -> Unit): Boolean
 
     /**
      * SPEC §4.9: tells the document that it is hidden, if it has initialized and does not know. [told] runs on any thread,
@@ -88,7 +91,10 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
         STALE,
     }
 
-    private class Document(val generation: String, val reply: JavaScriptReplyProxy)
+    private inner class Document(val generation: String, val reply: JavaScriptReplyProxy) {
+        /** The page sends no further batch before it hears that one has been taken. */
+        val batches = TextBatches { main.post { if (document === this) reply.postMessage(TAKEN) } }
+    }
 
     /** Host text on its way to the UI thread. [gone] hears that it has left. */
     private class Outgoing(val generation: String, val text: String, val gone: () -> Unit)
@@ -144,7 +150,9 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
     private fun route(portal: Portal, text: String, sender: JavaScriptReplyProxy): Outcome {
         document?.let {
             if (it.reply === sender) {
-                host.deliver(it.generation, text)
+                val taken = it.batches.add(text.length)
+                // Nobody can read a text that was dropped, and dropping is quick. Without a pause the page could go on for ever.
+                if (!host.deliver(it.generation, text, taken)) main.postDelayed(taken, DROPPED_MS)
                 return Outcome.DELIVERED
             }
         }
@@ -232,5 +240,9 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
         private const val CHANNEL = "__moonpoolAndroidGuest"
         private const val STARTED = "moonpool:document-started:"
         private const val CLOSED = "moonpool:portal-closed"
+        private const val TAKEN = "moonpool:texts-taken"
+
+        /** After that time a text for which there was no room counts as taken. */
+        private const val DROPPED_MS = 1_000L
     }
 }
