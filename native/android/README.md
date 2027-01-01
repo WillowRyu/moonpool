@@ -801,7 +801,8 @@ its native session. The host says for whom it opens the app, and there is no def
   thousands of caches.
   `NOT_RECORDED` means that the erasing could not even be noted, for example on a full device: nothing has changed, and nobody tries again.
 - **Cookies with an expiry** last over a restart of the host app, in one file for each app. Those without one end with the process. A file that
-  cannot be read gives no session until the app resets it or the host erases the app.
+  cannot be read gives no session until the app resets it or the host erases the app. It has up to 1 MiB. If an app's cookies are longer, only those
+  with `HttpOnly` are written, because a mini app must not take these off the device. If they alone are too long, all last as long as the process.
 - **Backups.** Values and cookies are in `noBackupFilesDir`. The browser stores in `app_webview` and the records in
   `shared_prefs/moonpool-portal-registrations.xml` are not, so the host app has to exclude them in its
   [backup rules](https://developer.android.com/identity/data/autobackup), both or neither.

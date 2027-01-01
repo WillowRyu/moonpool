@@ -302,10 +302,32 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
             host.receive("n$number=${"x".repeat(4000)}; Max-Age=600", from = CookieTarget("s${number % 2}.shop.example", "/a/b"))
         }
         expect(301, host.entries().size, "cookies in this process")
-        expect(emptyList<String>(), host.files(), "files")
-        expect("[]", Host(directory).header(), "the next process")
+        expect(emptyList<Cookie>(), Host(directory).entries(), "the next process")
         for (number in 0 until 100) host.receive("n$number=; Max-Age=0", from = CookieTarget("s${number % 2}.shop.example", "/a/b"))
         expect(host.entries(), Host(directory).entries(), "once they fit again")
+    },
+    "a mini app cannot take a protected cookie off the device" to { directory ->
+        val host = Host(directory)
+        host.receive("sid=secret; Path=/; HttpOnly; Max-Age=600")
+        // All that the jar takes, which is too long for a file.
+        for (number in 1..200) {
+            expect(Outcome.DONE, host.set("n$number", "x".repeat(4_000), "/" + "\"".repeat(1_000), maxAge = 600), "cookie $number")
+        }
+        expect(180, host.names().size, "in this process")
+        expect(setOf("sid"), Host(directory).names(), "in the next one")
+        host.entries().filter { !it.httpOnly }.forEach { (identity) ->
+            host.session.onCookies { jar, now -> OK.also { jar.delete(identity, now) } }.result()
+        }
+        host.set("last", maxAge = 600)
+        expect(setOf("sid", "last"), Host(directory).names(), "once they fit again")
+    },
+    "protected cookies that are too long for a file last as long as the process" to { directory ->
+        val host = Host(directory)
+        val target = CookieTarget("a.shop.example", "/" + "p".repeat(8_000) + "/")
+        host.receive("sid=secret; Path=/; HttpOnly; Max-Age=600")
+        host.receive(*Array(100) { "n$it=${"x".repeat(4_000)}; HttpOnly; Max-Age=600" }, from = target)
+        expect(emptyList<String>(), host.files(), "files")
+        expect(emptyList<Cookie>(), Host(directory).entries(), "the next process")
     },
     "without a place to write the cookies last as long as the process" to { directory ->
         check(directory.setWritable(false))

@@ -63,13 +63,13 @@ private struct Host {
     }
 
     /// As the kernel passes it on for a mini app.
-    func set(_ name: String) async -> String {
+    func set(_ name: String, _ value: String = "1", path: String = "/", maxAge: Int? = nil) async -> String {
         let services = NativeServices(session: session, origins: ServiceOrigins(["https://shop.example"])!)
+        var params: [String: Any] = ["url": "https://shop.example/a/b", "name": name, "path": path, "value": value]
+        params["maxAge"] = maxAge
+        let text = String(decoding: try! JSONSerialization.data(withJSONObject: params), as: UTF8.self)
         return await withCheckedContinuation { continuation in
-            services.start(
-                "cookies.set", #"{"url":"https://shop.example/a/b","name":"\#(name)","path":"/","value":"1"}"#,
-                body: nil, isCurrent: { true }, answer: { continuation.resume(returning: $0!) }
-            )
+            services.start("cookies.set", text, body: nil, isCurrent: { true }, answer: { continuation.resume(returning: $0!) })
         }
     }
 
@@ -385,10 +385,33 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
             await host.receive("n\(number)=\(String(repeating: "x", count: 4000)); Max-Age=600", from: others[number % 2])
         }
         expect(301, await host.entries().count, "cookies in this process")
-        expect([], host.names, "files")
-        expect("[]", await Host.loaded(directory).header(), "the next process")
+        expect([], await Host.loaded(directory).entries(), "the next process")
         for number in 0..<100 { await host.receive("n\(number)=; Max-Age=0", from: others[number % 2]) }
         expect(await host.entries(), await Host.loaded(directory).entries(), "once they fit again")
+    },
+    "a mini app cannot take a protected cookie off the device": { directory in
+        let host = await Host.loaded(directory)
+        await host.receive("sid=secret; Path=/; HttpOnly; Max-Age=600")
+        // All that the jar takes, which is too long for a file.
+        let (value, path) = (String(repeating: "x", count: 4000), "/" + String(repeating: "\"", count: 1000))
+        for number in 1...200 { expect(Outcome.done, await host.set("n\(number)", value, path: path, maxAge: 600), "cookie \(number)") }
+        expect(180, await host.cookieNames().count, "in this process")
+        expect(["sid"], await Host.loaded(directory).cookieNames(), "in the next one")
+        for cookie in await host.entries() where !cookie.isHTTPOnly {
+            _ = await host.onCookies { jar, now in "\(jar.delete(cookie.identity, now: now))" }
+        }
+        expect(Outcome.done, await host.set("last", maxAge: 600), "a later one")
+        expect(["sid", "last"], await Host.loaded(directory).cookieNames(), "once they fit again")
+    },
+    "protected cookies that are too long for a file last as long as the process": { directory in
+        let host = await Host.loaded(directory)
+        await host.receive("sid=secret; Path=/; HttpOnly; Max-Age=600")
+        let (value, path) = (String(repeating: "x", count: 4000), String(repeating: "p", count: 8000))
+        for number in 1...100 {
+            await host.receive("n\(number)=\(value); HttpOnly; Max-Age=600", from: ServiceURL("https://a.shop.example/\(path)/")!)
+        }
+        expect([], host.names, "files")
+        expect([], await Host.loaded(directory).entries(), "the next process")
     },
     "without a place to write the cookies last as long as the process": { directory in
         protect(directory, true)

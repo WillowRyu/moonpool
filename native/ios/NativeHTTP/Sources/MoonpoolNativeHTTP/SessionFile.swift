@@ -6,7 +6,7 @@ import Foundation
 ///
 /// It has no lock. Its session uses it on one queue only.
 final class SessionFile: @unchecked Sendable {
-    private struct Content: Codable {
+    private struct Content: Decodable {
         let version: Int
         let cookies: [Cookie]
     }
@@ -49,13 +49,26 @@ final class SessionFile: @unchecked Sendable {
         return content.cookies
     }
 
-    /// Replaces the whole file at once. If that fails, the old one may still be there.
+    /// Replaces the whole file at once. If that fails, the old one may still be there. A file that would be too long has
+    /// only the cookies that no script sees: a mini app must not take those off the device (SPEC section 9.4).
     func write(_ cookies: [Cookie]) throws {
-        let octets = try JSONEncoder().encode(Content(version: Self.version, cookies: cookies))
-        guard octets.count <= Self.maxOctets else { throw CocoaError(.fileWriteOutOfSpace) }
+        guard let octets = try octets(cookies) ?? octets(cookies.filter(\.isHTTPOnly)) else { throw CocoaError(.fileWriteOutOfSpace) }
         if !isPrepared { try DurableFile.makePrivate(directory) }
         isPrepared = true
         try DurableFile.replace(file, with: octets)
+    }
+
+    /// Nil as soon as it would be too long, because a jar can hold many times as much.
+    private func octets(_ cookies: [Cookie]) throws -> Data? {
+        let encoder = JSONEncoder()
+        let end = Data("]}".utf8)
+        var octets = Data(#"{"version":\#(Self.version),"cookies":["#.utf8)
+        for (index, cookie) in cookies.enumerated() {
+            if index > 0 { octets.append(UInt8(ascii: ",")) }
+            octets += try encoder.encode(cookie)
+            guard octets.count + end.count <= Self.maxOctets else { return nil }
+        }
+        return octets + end
     }
 
     func delete() throws {

@@ -1,5 +1,6 @@
 package org.moonpool.android.http
 
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -7,7 +8,6 @@ import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
-import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -39,10 +39,12 @@ internal class SessionFile(private val directory: File, private val name: String
         }
     }
 
-    /** Replaces the whole file at once. If that fails, the old one may still be there. */
+    /**
+     * Replaces the whole file at once. If that fails, the old one may still be there. A file that would be too long has
+     * only the cookies that no script sees: a mini app must not take those off the device (SPEC §9.4).
+     */
     fun write(cookies: List<Cookie>) {
-        val octets = text(cookies).toByteArray()
-        if (octets.size > MAX_OCTETS) throw IOException("too many cookies")
+        val octets = octets(cookies) ?: octets(cookies.filter { it.httpOnly }) ?: throw IOException("too many cookies")
         if (!directory.isDirectory) make()
         FileOutputStream(next).use {
             it.write(octets)
@@ -73,14 +75,25 @@ internal class SessionFile(private val directory: File, private val name: String
         generateSequence(directory.parentFile) { it.parentFile }.take(2).forEach(::flush)
     }
 
-    private fun text(cookies: List<Cookie>) = JSONObject().put("version", VERSION).put(
-        "cookies",
-        JSONArray(cookies.map {
-            JSONObject().put("name", it.identity.name).put("domain", it.identity.domain).put("path", it.identity.path)
-                .put("hostOnly", it.identity.hostOnly).put("value", it.value).put("httpOnly", it.httpOnly)
-                .put("secure", it.secure).put("sameSite", it.sameSite.name).put("expiresAt", it.expiresAt)
-        }),
-    ).toString()
+    /** Null as soon as it would be too long, because a jar can hold many times as much. */
+    private fun octets(cookies: List<Cookie>): ByteArray? {
+        val octets = ByteArrayOutputStream()
+        octets.write("""{"version":$VERSION,"cookies":[""".toByteArray())
+        val end = "]}".toByteArray()
+        cookies.forEachIndexed { index, cookie ->
+            if (index > 0) octets.write(','.code)
+            octets.write(json(cookie).toString().toByteArray())
+            if (octets.size() + end.size > MAX_OCTETS) return null
+        }
+        octets.write(end)
+        return octets.toByteArray()
+    }
+
+    private fun json(cookie: Cookie) = cookie.run {
+        JSONObject().put("name", identity.name).put("domain", identity.domain).put("path", identity.path)
+            .put("hostOnly", identity.hostOnly).put("value", value).put("httpOnly", httpOnly)
+            .put("secure", secure).put("sameSite", sameSite.name).put("expiresAt", expiresAt)
+    }
 
     private fun parse(json: JSONObject): List<Cookie> {
         require(json.getInt("version") == VERSION) { "another version" }

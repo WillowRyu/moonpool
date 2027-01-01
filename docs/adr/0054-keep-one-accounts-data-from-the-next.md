@@ -45,8 +45,9 @@ cookie replaces one of them.
 - A call that changed cookies is answered after the flush. Writing happens in order and outside the locks that the end of a Portal waits for.
 - `http.resetSession` waits for a write in progress, deletes the file, flushes the deletion and then answers. If the deletion fails, a mark says that
   the session has ended, and there is none until the process ends, as before. The next process finds the mark and starts empty.
-- If the file cannot be written or would pass 1 MiB, it is deleted, and the cookies last until the host process ends. If that
-  fails too, it counts as a failed reset.
+- If the file cannot be written, it is deleted, and the cookies last until the host process ends. If that fails too, it counts as a
+  failed reset. A file that would pass 1 MiB gets only the cookies with `HttpOnly`, and is deleted if they alone would pass it. Before T54 it
+  was deleted at once, so a script could take the protected cookies off the device (§9.4).
 - A file that cannot be read gives no session until a reset or an erasing. It is never taken for an empty one.
 
 **Stored values and cookies stay out of backups,** as far as the system allows. Android backs up 25 MB for a whole app and
