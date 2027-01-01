@@ -40,8 +40,8 @@ code. A call is a method name and strings, and its answer is a string or two:
 | --- | --- | --- |
 | `profile.get` | none | JSON text of the profile |
 | `storage.get` | key | JSON text of the value, or `null` if there is none |
-| `storage.set` | key, JSON text of the value | not read |
-| `storage.delete` | key | not read |
+| `storage.set` | key, JSON text of the value | an empty string, or `storageFull` if there is no room for it |
+| `storage.delete` | key | the same |
 | `http.*`, `cookies.*` | JSON text of the checked parameters, and behind it the `body` if there is one | JSON text of the outcome, as below |
 
 The body of a request or a response can be long, and as a part of JSON text it would

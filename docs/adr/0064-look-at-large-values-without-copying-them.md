@@ -1,8 +1,8 @@
 # 64. Look at large values without copying them
 
 Date: 2027-01-02
-Status: Proposed. It adds no rule to SPEC. It changes how the shared kernel does the checks of [SPEC §4.8](../../SPEC.md#48-native-json-text-profile) and §9.6, and so
-touches §9. It replaces the "Implementation handover" of [ADR 0008](0008-reject-non-json-storage-values-without-conversion.md). What that ADR decides stays. T54 built it.
+Status: Proposed. It adds no rule to SPEC. It changes how the shared kernel does the checks of [SPEC §4.8](../../SPEC.md#48-native-text-framing) and §9.6, and so
+touches §9. It replaces the "Implementation handover" of [ADR 0008](0008-reject-non-json-storage-values.md). What that ADR decides stays. T54 built it.
 
 ## Context
 
