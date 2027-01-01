@@ -295,11 +295,11 @@ def limits(report, label):
             label + ' P13 every text is accounted for')
 
     section = report['units']
-    require(section['running'] == 2 and observed(section['full'])
-            == portal(7, 1, receiveEvaluations=6, guestTextsWithoutRoom=1, providerCalls=5),
-            label + ' P13 two of the longest texts take all the places, and the host holds 9,437,184 units besides')
-    require(section['calls'] == [['storage.get', LIMITS, key] for key in '12345']
-            and observed(section['observed']) == portal(7, 6, receiveEvaluations=6, guestTextsWithoutRoom=1, providerCalls=5),
+    require(section['running'] == 1 and observed(section['full'])
+            == portal(6, 1, receiveEvaluations=5, guestTextsWithoutRoom=1, providerCalls=4),
+            label + ' P13 one of the longest texts takes all the places, and the host holds 9,437,184 units besides')
+    require(section['calls'] == [['storage.get', LIMITS, key] for key in '1234']
+            and observed(section['observed']) == portal(6, 5, receiveEvaluations=5, guestTextsWithoutRoom=1, providerCalls=4),
             label + ' P13 all that had room are answered')
 
     section = report['requests']

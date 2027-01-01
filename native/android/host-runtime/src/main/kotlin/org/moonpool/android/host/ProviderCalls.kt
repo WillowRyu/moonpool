@@ -83,6 +83,7 @@ internal class ProviderCalls<C : ProviderCalls.Call> {
 
     private companion object {
         const val MAX_CALLS = 6
-        const val MAX_UNITS = 8_388_608
+        /** As much as the longest text. SPEC allows twice that, but what runs is in the Java heap of the host app. */
+        const val MAX_UNITS = 4_194_304
     }
 }

@@ -78,20 +78,20 @@ internal class LimitScenarios(harness: Harness, engine: MoonpoolHostEngine, hook
         return portal.report(host).put("full", full).put("waits", waits).put("next", next)
     }
 
-    /** The same by length: two of the longest calls take all the places, and what waits behind them has exactly the most units. */
+    /** The same by length: one of the longest calls takes all the places, and what waits behind it has exactly the most units. */
     fun units(): JSONObject {
         val host = WatchedHost().apply { holding = true }
         val portal = connected(APP, GRANTED, host.providers)
         val post = "$RAW const ask = (n, length) => post(100 + n, 'storage.get', { key: String(n) }, length);"
-        portal.page.run("$CLIENT await client.initialize(); $post ask(1, $LONGEST); ask(2, $LONGEST)")
-        host.awaitCalls(2)
-        portal.page.run("$post ask(3, $LONGEST); ask(4, $LONGEST); ask(5, ${9_437_184 - 2 * LONGEST}); ask(6, 0)")
-        portal.awaitDelivered(1 + 6)
+        portal.page.run("$CLIENT await client.initialize(); $post ask(1, $LONGEST)")
+        host.awaitCalls(1)
+        portal.page.run("$post ask(2, $LONGEST); ask(3, $LONGEST); ask(4, ${9_437_184 - 2 * LONGEST}); ask(5, 0)")
+        portal.awaitDelivered(1 + 5)
         settle()
         val full = portal.observe()
         val running = host.calls.size
         host.release()
-        portal.page.received(2 + 5)
+        portal.page.received(2 + 4)
         settle()
         return portal.report(host).put("full", full).put("running", running)
     }

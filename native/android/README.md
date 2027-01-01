@@ -532,7 +532,7 @@ every call as they get it.
 | P10 | The provider hears 500 calls in their order, and of six at a time. It answers the first six from the last to the first, and each call gets its own answer. Until then the same Portal and another one are answered as usual. |
 | P11 | A call that its provider does not answer ends in the page with `-32003` after 30 seconds. The late answer changes nothing, and the next call is answered. |
 | P12 | The first request of a process waits until the list of public suffixes has been read. If its Portal closes meanwhile, nobody is asked. The next Portal's request reaches the service. |
-| P13 | The limits of SPEC §4.8.1, for a page that goes around the client. A request and a response of 4,194,304 code units pass, and so does an object with 4,096 members. A longer request and an object with one member more are dropped: no provider hears of them, and no answer comes. A longer response becomes an error. Of 1,200 calls six run, 1,100 wait and 94 are dropped. When their document ends, those that wait have never begun, and those that run keep their places until their provider has ended, also from the next document. Two of the longest calls take all the places, and behind them exactly 9,437,184 units wait. Six requests run besides the other calls. A reset ends those that wait in every Portal of the app, and nobody gets the place of one that runs before its end. |
+| P13 | The limits of SPEC §4.8.1, for a page that goes around the client. A request and a response of 4,194,304 code units pass, and so does an object with 4,096 members. A longer request and an object with one member more are dropped: no provider hears of them, and no answer comes. A longer response becomes an error. Of 1,200 calls six run, 1,100 wait and 94 are dropped. When their document ends, those that wait have never begun, and those that run keep their places until their provider has ended, also from the next document. One of the longest calls takes all the places, and behind it exactly 9,437,184 units wait. Six requests run besides the other calls. A reset ends those that wait in every Portal of the app, and nobody gets the place of one that runs before its end. |
 
 Limits:
 
@@ -952,8 +952,8 @@ numbers on every platform ([SPEC §4.8.1](../../SPEC.md#481-limits),
 - **Room.** For each Portal the runtime holds up to 1,100 texts with 9,437,184 units together: guest texts that the kernel has not read, calls that
   wait, and the kernel's own answers until WebView has them. It drops a guest text that finds no room, without an answer. When a document ends,
   all that was held for it goes at once.
-- **Places.** Six provider calls of a Portal run at a time, and six `http.request` besides them, each group with 8,388,608 units of guest
-  texts. The others wait in their order. A call keeps its place until its provider has ended and WebView has the answer, also if its document
+- **Places.** Six provider calls of a Portal run at a time, and six `http.request` besides them, each group with 4,194,304 units of guest
+  texts, which is half of what SPEC allows. The others wait in their order. A call keeps its place until its provider has ended and WebView has the answer, also if its document
   ends before that. A request to a service ends with its worker, so a reset of the session frees no place by itself.
 
 One call takes as long as it did without the limits. Many large ones at once take longer, because nothing is prepared for the engine while it

@@ -90,19 +90,18 @@ private val rules = linkedMapOf<String, () -> Unit>(
         calls.finish(others[0])
         expect("[get6, http7]", "${calls.started()}", "both in their order")
     },
-    "the guest texts of a group have 8,388,608 units together" to {
+    "the guest texts of a group have 4,194,304 units together, which is one of the longest" to {
         for (kind in listOf("get", "http")) {
             val calls = ProviderCalls<Named>()
             val first = call("${kind}0", LONGEST)
-            val second = call("${kind}1", LONGEST - 1)
-            expect("[${kind}0, ${kind}1, ${kind}2]", "${calls.arrive(first, second, call("${kind}2", 1), call("${kind}3", 1))}", "$kind, exactly")
-            calls.finish(second)
-            expect("[${kind}3, ${kind}4]", "${calls.arrive(call("${kind}4", LONGEST - 2), call("${kind}5", 1))}", "$kind, exactly again")
+            expect("[${kind}0]", "${calls.arrive(first, call("${kind}1", LONGEST - 1), call("${kind}2", 1), call("${kind}3", 1))}", "$kind, one alone")
+            calls.finish(first)
+            expect("[${kind}1, ${kind}2]", "${calls.started()}", "$kind, exactly")
         }
     },
     "a short request passes a long one that waits" to {
         val calls = ProviderCalls<Named>()
-        val long = List(3) { call("http$it", 3_000_000) }
+        val long = List(3) { call("http$it", 1_500_000) }
         expect("[http0, http1, http3]", "${calls.arrive(*long.toTypedArray(), call("http3"))}", "started")
         calls.finish(long[0])
         expect("[http2]", "${calls.started()}", "the long one")
@@ -213,7 +212,7 @@ private class Model {
 
     private fun hasPlace(call: Named): Boolean {
         val group = running.filter { it.isRequest == call.isRequest }
-        return group.size < 6 && group.sumOf { it.units.toLong() } + call.units <= 8_388_608
+        return group.size < 6 && group.sumOf { it.units.toLong() } + call.units <= 4_194_304
     }
 
     fun next(): Named? {
