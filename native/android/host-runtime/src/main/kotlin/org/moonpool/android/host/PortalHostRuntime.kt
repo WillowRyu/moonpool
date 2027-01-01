@@ -185,8 +185,14 @@ class PortalHostRuntime internal constructor(
      */
     private val queue = ArrayDeque<Work>()
 
-    /** What has to happen before the next [Work]. Only on the executor, like [reading] and [incomplete]. */
+    /** What has to happen before the next [Work]. Only on the executor, like [answering], [reading] and [incomplete]. */
     private var unfinished = 0
+
+    /**
+     * The call whose answer the engine has to make, until that answer is here. A long one counts until it has left the
+     * host: the next ones wait as [LongTexts], and not in the heap.
+     */
+    private var answering: Call? = null
 
     /** The room of the guest text that the kernel reads, until a call or an answer takes it. */
     private var reading: HeldTexts.Room? = null
@@ -357,6 +363,8 @@ class PortalHostRuntime internal constructor(
 
     private fun next() {
         if (unfinished > 0 || phaseRef.get() != Phase.CONFIGURED) return
+        // A document that has ended gets no answer.
+        if (answering?.let { isCurrent(it.generation) } == true) return
         val work = synchronized(queue) { queue.removeFirstOrNull() } ?: return
         unfinished = 1
         work.begin()
@@ -739,9 +747,13 @@ class PortalHostRuntime internal constructor(
             val call = checkNotNull(answered.remove(sent.call)) { "the kernel answers a call once" }
             // A call that has its place has no room any more, and then this does nothing.
             call.room.keep(sent.text.length)
+            if (sent.text.length < LongTexts.LONG) executor.execute { endAnswer(call) }
             return {
                 call.room.free()
-                executor.execute { responseGone(call) }
+                executor.execute {
+                    responseGone(call)
+                    endAnswer(call)
+                }
             }
         }
         // The host itself has asked for a notification.
@@ -791,6 +803,12 @@ class PortalHostRuntime internal constructor(
         }
     }
 
+    /** The engine has no more to do with the answer to [call]. */
+    private fun endAnswer(call: Call) {
+        if (answering === call) answering = null
+        next()
+    }
+
     private fun providerEnded(call: Call) = synchronized(fence) {
         calls.providerEnded(call)
         beginCalls()
@@ -816,6 +834,7 @@ class PortalHostRuntime internal constructor(
         calls.withdraw(call)
         answered[call.id] = call
         enqueue(call.generation, staleProviderAnswers) {
+            answering = call
             val arguments = listOf(call.generation, call.id) + texts.orEmpty()
             callAdapter(RetireCause.INBOUND_FAILED, "answered", "answerCall", *arguments.toTypedArray())
         }

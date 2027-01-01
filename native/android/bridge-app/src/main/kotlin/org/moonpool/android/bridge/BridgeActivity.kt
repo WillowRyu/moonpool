@@ -206,6 +206,7 @@ class BridgeActivity : Activity() {
         section("calls") { limits.calls() }
         section("units") { limits.units() }
         section("requests") { limits.requests() }
+        section("longAnswers") { providers.longAnswers() }
         section("timeout") { providers.timeout() }
         section("engineClosed") { providers.engineClosed() }
     }

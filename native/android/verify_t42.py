@@ -314,6 +314,14 @@ def limits(report, label):
     require([observed(seen) for seen in section['observed']]
             == [portal(14, 14, providerCalls=13), portal(11, 11, providerCalls=10)], label + ' P13 nothing else')
 
+    section = report['longAnswers']
+    arrived = lambda name: [number for number, _ in section[name]]
+    require(arrived('short') == [1, 2, 3], label + ' P13 short answers do not wait for each other')
+    require(arrived('long') == [1, 2, 3, 4] and section['long'][-1][1] > 100_000
+            and arrived('one has gone') == [1, 2, 3, 4, 5],
+            label + ' P13 one long answer is on its way at a time, and what comes after it waits')
+    require(arrived('next document') == [1, 2, 3, 4, 5, 1], label + ' P13 but not the next document')
+
 
 def threads(report, label):
     sections = [report[name] for name in ['page', 'documents', 'busy', 'values', 'timeout', 'engineClosed', 'calls', 'units']]

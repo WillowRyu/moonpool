@@ -344,6 +344,40 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             .put("after the end", case({ it.retire() }) { send("1", 9, "portal.ping") })
     }
 
+    /**
+     * P13: one long answer is on its way to the page at a time, and what comes after it waits. A short one holds up
+     * nobody, and a document that has ended holds up nothing of the next.
+     */
+    fun longAnswers(): JSONObject {
+        val answers = ConcurrentHashMap<String, CompletableFuture<String?>>()
+        val bare = Bare(object : StorageProvider by MemoryStorage() {
+            override fun get(partition: StoragePartition, key: String): CompletionStage<String?> =
+                CompletableFuture<String?>().also { answers[key] = it }
+        })
+        val report = JSONObject()
+        fun seen(name: String, count: Int) {
+            poll(name) { bare.texts.size.takeIf { it >= count } }
+            settle()
+            report.put(name, JSONArray(bare.texts.map { JSONArray(listOf(JSONObject(it).getInt("id"), it.length)) }))
+        }
+        bare.begin()
+        for (id in 2..5) bare.get("1", id, "$id")
+        poll("four calls") { answers.size.takeIf { it == 4 } }
+        for (id in 2..3) answers.getValue("$id").complete("$id")
+        seen("short", 3)
+        for (id in 4..5) answers.getValue("$id").complete("\"${"$id".repeat(100_000)}\"")
+        seen("long", 4)
+        bare.send("1", 6, "portal.ping")
+        settle()
+        bare.gone.getValue(4)()
+        seen("one has gone", 5)
+        bare.runtime.admitDocument()
+        bare.initialize("2")
+        seen("next document", 6)
+        bare.runtime.retire()
+        return report.put("counters", bare.counters())
+    }
+
     /** P07: five documents that leave while the host still has calls of theirs. */
     fun busy(): JSONObject {
         val host = WatchedHost()
