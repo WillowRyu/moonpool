@@ -42,7 +42,7 @@ Tried on the emulator (Android 17, SQLite 3.50.6) before this was written:
 - **An entry may have 1 MiB:** its value as JSON in UTF-8, plus two bytes for each UTF-16 unit of its key. The shared kernel
   refuses a larger one with `-32602`, as it does with a long URL (ADR 0046).
 - **A file may have 10 MiB.** If the file or the device is full, the answer is `-32007` with `{ "reason": "storageFull" }`, and
-  the old value stays. Nothing is removed to make room. Both numbers are provisional until T53 sets the limits.
+  the old value stays. Nothing is removed to make room. T53 kept both numbers (ADR 0061).
 - **Keys are kept as their UTF-16 units,** in bytes. As text, SQLite could make two keys the same (ADR 0047).
 - **A damaged file is neither deleted nor replaced.** Android would delete it by default and go on with an empty one. Each call
   fails, the host is told, and only the host can erase the data.
@@ -54,7 +54,7 @@ Tried on the emulator (Android 17, SQLite 3.50.6) before this was written:
 - Today every failure of a provider becomes `-32603`. T49 changes the shared adapter and both provider interfaces, so that a
   provider can say `storageFull`. Tests that store more than 1 MiB have to change (P08, IP08).
 - `localStorage` and IndexedDB still promise less. What must last belongs in `storage.*`.
-- A mini app can still let many calls wait. They hold up only itself, and their number is part of T53.
+- A mini app can still let many calls wait. They hold up only itself, and ADR 0061 limits their number.
 - A loss of power is not tried on real devices before T59 and T60.
 - Data that should follow the user to another device belongs on a server of the mini app.
 

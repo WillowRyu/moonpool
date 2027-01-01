@@ -37,7 +37,7 @@ OkHttp 5.5.1 and one cookie parser for both platforms. Three things were left op
   clear fails, the app has no session until the process ends.
 - **Only what SPEC names comes back:** a status from 200 to 599, seven fields and
   strict UTF-8. Everything else is `network`, without a reason.
-- **Limits, until T53 decides:** 2 MiB for a response body, before and after gzip,
+- **Limits, which T53 kept (ADR 0061):** 2 MiB for a response body, before and after gzip,
   40 seconds without progress, 120 seconds in all and six requests at a time for
   each app. A URL has up to 8192 characters, and the header fields of a request have
   64 KiB, counted as in HTTP/2 (RFC 9113 §6.5.2). The shared kernel refuses more of
@@ -70,7 +70,7 @@ unless they are told otherwise.
 - A guest may send `Accept-Encoding`, which §6.5 does not refuse. A coding other than
   gzip then fails as `network`.
 - OkHttp reads the line before a chunk without a limit, so a service can fill the
-  memory of the host app for up to 120 seconds. OkHttp has no setting for it. T53.
+  memory of the host app for up to 120 seconds. OkHttp has no setting for it.
 - The library ships the Public Suffix List unmodified, which is under MPL-2.0.
 - An answer can be longer than what Android passes between processes at once. So the
   engine must support `JS_FEATURE_EVALUATE_WITHOUT_TRANSACTION_LIMIT`.

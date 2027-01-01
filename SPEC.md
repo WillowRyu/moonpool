@@ -162,7 +162,8 @@ members are allowed when they contain valid JSON values. Accessors, hidden or
 symbol members, non-ordinary objects, and recursively non-JSON values outside
 params make the envelope invalid. Validate using finite scalars, dense arrays,
 and ordinary records; reject cycles and preserve shared acyclic values. This
-adds no size/depth limit or protection against arbitrary Proxy trap effects.
+adds no depth limit, no size limit besides those of §4.8, and no protection
+against arbitrary Proxy trap effects.
 
 Recover the id from its own data descriptor without evaluating accessors.
 After batch rejection, frames without a recoverable own numeric id remain
@@ -312,6 +313,52 @@ frames, including the rule to leave decoded guest notifications unanswered.
 Text decoding MUST NOT change request validation precedence or run a whole-value
 gate ahead of the staged request checks. Synchronous local send failures continue
 to follow §4.7.
+
+#### 4.8.1 Limits
+
+Lengths here are UTF-16 code units of a whole guest or host text. A text MUST
+NOT be longer than 4,194,304. No object in a guest text may have more than
+4,096 members. A document MUST NOT have more than 1,000 unanswered requests,
+and the texts of these MUST NOT be longer than 8,388,608 together. A request
+is unanswered until its response arrives, even if the client has given it up
+(§4.5). Requests of the `portal` namespace count separately, with at most 100
+unanswered and 1,048,576 code units. A request whose sending failed (§4.7)
+does not count. This is a limit for a document and no rate limit under §5.1.
+
+The guest side MUST check a request against these limits before it sends it.
+It MUST reject the call with `-32602` and the message "the request is too
+large" if the request is beyond one of the first two, and otherwise with
+`-32006` and "too many requests are waiting" if it is beyond one of the
+others. Such a call sends nothing, leaves no timer and is no send failure
+(§4.7). A closed client still rejects with `-32008` first (§4.6).
+
+The host MUST NOT rely on the client for this. It MUST drop a guest text that
+is too long before it copies, queues or decodes it, and one with a larger
+object before it builds a value from it. For each Portal, over all of its
+documents, it MUST NOT hold more than 1,100 texts, nor more than 9,437,184
+code units, of these kinds: guest texts that it has not decoded, calls that
+wait, each with the length of its guest text, and responses that no provider
+was called for and that have not left the host. It MUST drop guest texts
+beyond that. It sends no reply to a dropped text, even if the text is
+malformed as well. This is an exception to the rule above on whole-value
+gates. When a document ends, the host MUST at once drop all of these, and stop
+counting them.
+
+For each Portal the host MUST NOT run more than six provider calls at a time,
+and six of `http.request` besides them. The texts of each of the two groups
+MUST NOT be longer than 8,388,608 together. A call runs from the start of its
+provider until the provider has ended and the response was dropped or has left
+the host, which means that it was handed to the web view. A call that has
+passed all checks and finds no place waits. Calls MUST start in the order of
+their arrival, except that an `http.request` that waits for a place MUST NOT
+hold up other calls. `http.resetSession` MUST first end every `http.request`
+of the app that waits, with `-32007` and `{ "reason": "sessionReset" }`.
+Running calls keep their places across a repeat handshake and a new document.
+
+If a response would be longer than the limit, the host MUST send a fixed error
+in its place: `-32007` with `{ "reason": "network" }` for `http.request` and
+`-32603` for any other. The call may have taken effect. An error MUST NOT
+repeat a name from the request that is longer than 100 code units.
 
 ### 4.9 Native pending calls and terminal loss
 
@@ -697,10 +744,18 @@ app jar's path and creation order, and preserve different matching identities
 with the same name. `cookies.set` writes a host-only identity for the validated
 URL's canonical host. `path` defaults to `/` and `maxAge` is an optional safe
 integer in seconds. Validate cookie names, values, paths, prefixes and expiry
-under the [C04 profile](docs/native-cookie-c04-profile.md). `cookies.delete`
-uses a canonical, explicit identity within the supplied URL's scope, with the
-same field types as the returned identity. No script mutation may affect a
-protected cookie (§9.4).
+under the [C04 profile](docs/native-cookie-c04-profile.md). A jar MUST NOT
+hold more than 180 cookies for one domain, nor more than 1,000 in all. The
+host makes room by the C04 profile. `cookies.set` MUST NOT remove a protected
+cookie for this. If nothing else can go, it MUST fail with `-32007` and
+`{ "reason": "storageFull" }`. `cookies.delete` uses a canonical, explicit
+identity within the supplied URL's scope, with the same field types as the
+returned identity. No script mutation may affect a protected cookie (§9.4).
+
+The host MAY limit the URL and the header fields of a request, the size of a
+response and the time that a request takes. It MUST reject a request beyond
+the first two with `-32602` before provider work, and fail one beyond the
+others as `network`.
 
 For this native profile, use `-32000` for scope denial, service target denial,
 and protected cookie mutation, without exposing the denied target or cookie.
@@ -1167,8 +1222,9 @@ Tracked here rather than decided prematurely. Each SHOULD become an ADR in
   whether a shared broadcast channel exists.
 - **Capability discovery.** Should a mini app be able to query which methods a
   host implements, beyond the scopes it was granted?
-- **Rate limiting.** `-32006` is reserved but no policy is defined. §5.1
-  already binds any future policy: a repeat handshake MUST NOT reset counters.
+- **Rate limiting.** §4.8 limits how many calls wait and run. No limit for
+  calls per second is defined. A later one uses `-32006`, and §5.1 already
+  binds it.
 - **Responses that outlive their document.** §5.1 lets a new Portal document
   take over a live connection, and every document numbers its requests from
   `1`. A response the host had already posted for the previous document can be
@@ -1196,4 +1252,3 @@ Tracked here rather than decided prematurely. Each SHOULD become an ADR in
   Native `0.2` defines verified endpoint-local termination in §4.9.
 - **Eviction policy and further lifecycle events.** Native `0.2` uses the
   existing `paused` event before planned eviction where available (§4.9).
-  Pool timing and resource limits remain T53 work.
