@@ -1,17 +1,28 @@
 package org.moonpool.android.host
 
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 
 /**
  * The methods `http.*` and `cookies.*` for one mini app (SPEC §6.5). The bridge library has them, not the host app.
  *
- * What [ProfileProvider] says about a call holds here too: it starts its work and returns at once.
+ * What [ProfileProvider] says about a call holds here too: nothing waits for another thread.
  */
 fun interface HostService {
     /**
-     * Starts one call with the parameters that the kernel has prepared. The stage has the outcome's text, as
-     * `createNativeProviders` of the shared bundle reads it. [isCurrent] says, on any thread, whether the document
-     * that asked is still there: work that has not begun by its end must not begin (SPEC §5.2).
+     * Takes one call with the parameters that the kernel has prepared, and begins no work for it yet. [isCurrent] says,
+     * on any thread, whether the document that asked is still there: work that has not begun by its end must not begin
+     * (SPEC §5.2).
      */
-    fun start(method: String, params: String, isCurrent: () -> Boolean): CompletionStage<String>
+    fun take(method: String, params: String, isCurrent: () -> Boolean): HostCall
 }
+
+/**
+ * One call of a provider. It may have to wait until others have ended (SPEC §4.8.1).
+ *
+ * @param outcome the text of the answer. It can be there before the call begins: the service refuses it, or a reset of
+ *   the app's session ends a request that waits. If its document ends first, the runtime cancels it and never begins it.
+ * @param begin starts the work, once at most. The stage completes, in whichever way, when nothing of that work goes on.
+ *   This can be later than the [outcome], and until then the call takes up one of the Portal's places.
+ */
+class HostCall(val outcome: CompletableFuture<String>, val begin: () -> CompletionStage<*>)

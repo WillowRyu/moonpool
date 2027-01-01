@@ -10,6 +10,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
 import org.json.JSONArray
 import org.json.JSONObject
+import org.moonpool.android.host.HostCall
 import org.moonpool.android.host.HostProviders
 import org.moonpool.android.host.HostService
 import org.moonpool.android.host.LifecycleState
@@ -175,8 +176,11 @@ class BridgedPortals(
 
 /** The one session that the app has, with the services that its registration approves. */
 private fun nativeService(sessions: NativeSessions, app: InspectedPackage): HostService {
-    val origins = checkNotNull(ServiceOrigins.of(app.services))
-    return HostService(NativeServices(sessions.of(app.identity.id), origins)::start)
+    val services = NativeServices(sessions.of(app.identity.id), checkNotNull(ServiceOrigins.of(app.services)))
+    return HostService { method, params, isCurrent ->
+        val call = services.take(method, params, isCurrent)
+        HostCall(call.outcome, call.begin)
+    }
 }
 
 /**
@@ -256,12 +260,15 @@ class BridgedPortal internal constructor(
             }
         }
 
-        override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String) =
-            channel.send(documentGeneration, text)
+        override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String, gone: () -> Unit) =
+            channel.send(documentGeneration, text, gone)
 
         /** The answer is on its way to the UI thread already, so it goes to the guest first. */
-        override fun onCloseRequested(runtime: PortalHostRuntime, documentGeneration: String, reason: String?) {
-            main.post { closeRequested(documentGeneration, reason) }
+        override fun onCloseRequested(runtime: PortalHostRuntime, documentGeneration: String, reason: String?, taken: () -> Unit) {
+            main.post {
+                closeRequested(documentGeneration, reason)
+                taken()
+            }
         }
 
         override fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause) {

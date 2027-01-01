@@ -1,8 +1,10 @@
 """Check on the development machine what the native sessions of T49 keep in files, without a device.
 
 Compiles native-http with the Kotlin compiler of Android Studio and runs check_sessions.kt: cookies with an
-expiry over several processes, and files that cannot be written, read or deleted. The libraries come from the
-Gradle cache, which build_t40.py fills. No request is sent.
+expiry over several processes, files that cannot be written, read or deleted, and calls that wait for their turn
+(T54). Node then reads the results of requests with every letter: they have to be what `JSON.stringify` writes,
+because that decides whether a text is too long. The libraries come from the Gradle cache, which build_t40.py
+fills. No request is sent.
 """
 from pathlib import Path
 import subprocess
@@ -27,8 +29,11 @@ def main():
         subprocess.run(['nice', '-n', '15', KOTLINC, '-Werror', '-jvm-target', '17', '-include-runtime', '-cp', classpath, '-d', str(jar),
                         *map(str, SOURCES)], check=True)
         (build / 'files').mkdir()
-        return subprocess.run(['nice', '-n', '15', 'java', '-cp', f'{jar}:{classpath}', 'org.moonpool.android.http.Check_sessionsKt',
-                               str(LIST), str(build / 'files')], check=False).returncode
+        responses = build / 'responses.txt'
+        return subprocess.run(['nice', '-n', '15', 'java', '-Dfile.encoding=UTF-8', '-cp', f'{jar}:{classpath}',
+                               'org.moonpool.android.http.Check_sessionsKt', str(LIST), str(build / 'files'), str(responses)],
+                              check=False).returncode or subprocess.run(
+            ['nice', '-n', '15', 'node', str(ROOT / 'check_responses.mjs'), str(responses)], check=False).returncode
 
 
 if __name__ == '__main__':

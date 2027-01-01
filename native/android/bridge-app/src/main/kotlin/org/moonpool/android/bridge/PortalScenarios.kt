@@ -112,6 +112,13 @@ internal abstract class PortalScenarios(
         fun close() = harness.onUi { bridged.close() }
     }
 
+    /** What the host saw of [this] Portal's calls, and what the library counted. Closes the Portal. */
+    protected fun Opened.report(host: WatchedHost): JSONObject {
+        val worker = runtimeOf(bridged).workerThreadName
+        return JSONObject().put("calls", JSONArray(host.calls.map(::JSONArray)))
+            .put("onRuntimeThread", host.threads.all { it == worker }).put("observed", observe()).also { close() }
+    }
+
     /** The library keeps the runtime to itself. Only a test has to look at it or end it. */
     protected fun runtimeOf(bridged: BridgedPortal) =
         BridgedPortal::class.java.getDeclaredField("runtime").apply { isAccessible = true }.get(bridged) as PortalHostRuntime
@@ -128,6 +135,7 @@ internal abstract class PortalScenarios(
             .put("isolate", state?.let(::JSONObject) ?: JSONObject.NULL)
             .put("runtime", JSONObject()
                 .put("staleGuestTexts", seen.runtime.staleGuestTexts)
+                .put("guestTextsWithoutRoom", seen.runtime.guestTextsWithoutRoom)
                 .put("staleHostTexts", seen.runtime.staleHostTexts)
                 .put("receiveEvaluations", seen.runtime.receiveEvaluations)
                 .put("hostTexts", seen.runtime.hostTexts)

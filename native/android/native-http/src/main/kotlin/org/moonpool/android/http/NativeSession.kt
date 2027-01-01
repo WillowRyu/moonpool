@@ -70,7 +70,7 @@ class NativeSession internal constructor(
 
     /**
      * Guards everything here but the file. Calls are answered under it, so that their order is that of the resets.
-     * The end of a Portal waits for a call that is just starting, so nobody waits for the device with this lock.
+     * The end of a Portal waits for a call that just begins, so nobody waits for the device with this lock.
      */
     private val lock = Any()
     private val jar = CookieJar(publicSuffixes)
@@ -94,7 +94,7 @@ class NativeSession internal constructor(
     /** Everything that happens to the file, in order. */
     private val keeper = threads(1, "MoonpoolCookies")
 
-    /** At most so many requests of the app at a time, a provisional number like those of [ServiceExchange]. */
+    /** At most so many requests of the app at a time, whichever of its Portals asks. */
     private val workers = threads(6, "MoonpoolHttp")
 
     /**
@@ -120,16 +120,28 @@ class NativeSession internal constructor(
         }
     }
 
-    /** Runs [step] on the cookies at the present time, or answers that there is no session. */
-    internal fun onCookies(step: (CookieJar, Long) -> String): CompletionStage<String> = synchronized(lock) {
-        val current = generation ?: return CompletableFuture.completedFuture(Outcome.SESSION_RESET)
+    /** Runs [step] on the cookies at the time of its turn, or answers that there is no session. */
+    internal fun onCookies(step: (CookieJar, Long) -> String) = call { answer ->
+        val current = generation
+        if (current == null) {
+            answer.complete(Outcome.SESSION_RESET)
+            return@call ServiceCall.NOTHING_LEFT
+        }
         val outcome = step(jar, clock())
-        val kept = keep()
-        if (kept.isDone) return CompletableFuture.completedFuture(outcome)
+        current.expects(answer)
+        keep().whenComplete { _, _ -> synchronized(lock) { answer.complete(outcome) } }
+    }
+
+    /** [begin] has the [lock]. */
+    private fun call(begin: (CompletableFuture<String>) -> CompletionStage<*>): ServiceCall {
         val answer = CompletableFuture<String>()
-        current.unanswered += answer
-        kept.whenComplete { _, _ -> answer(current, answer) { it.complete(outcome) } }
-        answer
+        return ServiceCall(answer) { synchronized(lock) { begin(answer) } }
+    }
+
+    /** With the [lock]: if this generation ends first, [answer] is that. */
+    private fun Generation.expects(answer: CompletableFuture<String>) {
+        unanswered += answer
+        answer.whenComplete { _, _ -> synchronized(lock) { unanswered -= answer } }
     }
 
     /** With the [lock]: the end of the last change of the file, which has all that the jar has now. */
@@ -177,11 +189,14 @@ class NativeSession internal constructor(
     /**
      * Ends the session and starts an empty one. Requests that wait are not sent any more. Those under way go on,
      * as they may be what ends the session at the service, but they change no cookie. All of them are answered here.
-     * The stage completes once the old cookies are gone from the device too.
+     * The answer comes once the old cookies are gone from the device too.
      */
-    internal fun reset(): CompletionStage<String> = synchronized(lock) {
-        if (lost) return CompletableFuture.completedFuture(Outcome.SESSION_RESET)
-        startAnew().thenApply { deleted -> if (deleted) Outcome.DONE else Outcome.SESSION_RESET }
+    internal fun reset() = call { answer ->
+        if (lost) {
+            answer.complete(Outcome.SESSION_RESET)
+            return@call ServiceCall.NOTHING_LEFT
+        }
+        startAnew().thenAccept { deleted -> answer.complete(if (deleted) Outcome.DONE else Outcome.SESSION_RESET) }
     }
 
     /**
@@ -209,23 +224,20 @@ class NativeSession internal constructor(
         return deleted
     }
 
-    /** Answers a call of [begun]. If the session has ended meanwhile, its end has answered already. */
-    private fun answer(begun: Generation, answer: CompletableFuture<String>, complete: (CompletableFuture<String>) -> Unit) =
-        synchronized(lock) {
-            begun.unanswered -= answer
-            complete(answer)
-        }
-
-    /** Sends [exchange] when its turn comes, unless its document has ended by then ([isCurrent]). */
-    internal fun start(exchange: ServiceExchange, isCurrent: () -> Boolean): CompletionStage<String> {
+    /**
+     * Sends [exchange] when its turn comes, unless its document has ended by then ([isCurrent]). It belongs to the
+     * session of this moment. So a reset answers it also while it waits, and it has ended when its work has.
+     */
+    internal fun request(exchange: ServiceExchange, isCurrent: () -> Boolean): ServiceCall = synchronized(lock) {
+        val begun = generation ?: return ServiceCall.answered(Outcome.SESSION_RESET)
         val answer = CompletableFuture<String>()
-        val begun = synchronized(lock) { generation?.also { it.unanswered += answer } }
-            ?: return CompletableFuture.completedFuture(Outcome.SESSION_RESET)
-        workers.execute {
-            val outcome = runCatching { run(exchange, begun, isCurrent) }
-            answer(begun, answer) { outcome.fold(it::complete, it::completeExceptionally) }
+        begun.expects(answer)
+        ServiceCall(answer) {
+            CompletableFuture.runAsync({
+                val outcome = runCatching { run(exchange, begun, isCurrent) }
+                synchronized(lock) { outcome.fold(answer::complete, answer::completeExceptionally) }
+            }, workers)
         }
-        return answer
     }
 
     private fun run(exchange: ServiceExchange, begun: Generation, isCurrent: () -> Boolean): String {
@@ -250,7 +262,7 @@ class NativeSession internal constructor(
                         kept = keep()
                     }
                 }
-                Outcome.result(exchange.read(response))
+                exchange.read(response)
             }
         } catch (_: IOException) {
             Outcome.NETWORK
@@ -277,5 +289,37 @@ internal object Outcome {
     const val SESSION_RESET = """{"kind":"sessionReset"}"""
     val DONE = result(JSONObject())
 
-    fun result(result: JSONObject) = JSONObject().put("kind", "result").put("result", result).toString()
+    fun result(result: JSONObject) = """{"kind":"result","result":$result}"""
+
+    /**
+     * The result of `http.request`. Fails with an IOException if [body] alone makes it longer than a text may be (SPEC
+     * §4.8.1). The kernel would find that too, but only after the whole text had gone through this app's memory and its own.
+     */
+    fun response(status: Int, headers: JSONObject, body: String): String {
+        val outcome = StringBuilder(body.length + 1_000)
+        outcome.append("""{"kind":"result","result":{"status":$status,"headers":$headers,"bodyText":""")
+        val start = outcome.length
+        outcome.append('"')
+        for (unit in body) {
+            outcome.appendQuoted(unit)
+            if (outcome.length - start >= LONGEST_TEXT) throw IOException("the response is too long")
+        }
+        return outcome.append("\"}}").toString()
+    }
+
+    /** As `JSON.stringify` does it, because that decides the length. Strict UTF-8 has no half of a surrogate pair. */
+    private fun StringBuilder.appendQuoted(unit: Char) {
+        when (unit) {
+            '"', '\\' -> append('\\').append(unit)
+            '\b' -> append("\\b")
+            '\t' -> append("\\t")
+            '\n' -> append("\\n")
+            '\u000c' -> append("\\f")
+            '\r' -> append("\\r")
+            in '\u0000'..'\u001f' -> append("\\u00").append(unit.code.toString(16).padStart(2, '0'))
+            else -> append(unit)
+        }
+    }
+
+    private const val LONGEST_TEXT = 4_194_304
 }

@@ -1,18 +1,26 @@
 package org.moonpool.android.http
 
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
+import java.io.PrintStream
 import java.nio.file.Files
 import java.util.concurrent.CompletionStage
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.system.measureNanoTime
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONObject
 
 /**
  * For check_sessions.py: the native session of one app on the real files of this computer, over several processes.
- * Every case has a directory of its own, and a new [Host] stands for a new process.
+ * Every case has a directory of its own, and a new [Host] stands for a new process. It also writes the results of
+ * requests, for check_responses.mjs.
  */
 private const val APP = "com.example.app"
 private val SITE = CookieTarget("shop.example", "/a/b")
+private val SERVICE = "https://shop.example/a/b".toHttpUrl()
 private const val DAY = 86_400L
 private lateinit var publicSuffixes: Lazy<PublicSuffixList>
 private val failures = ArrayList<String>()
@@ -27,8 +35,25 @@ private fun <T> CompletionStage<T>.result(): T = toCompletableFuture().get(20, T
 
 private fun CompletionStage<*>.fails() = runCatching { result() }.isFailure
 
-private class Host(val directory: File, private val now: Long = 1_000_000, load: Boolean = true) {
-    val session = NativeSessions(publicSuffixes, directory) { now }.of(APP)
+/** Lets the call begin at once, as if it were the only one. */
+private fun ServiceCall.result(): String {
+    begin()
+    return outcome.result()
+}
+
+/** Calls that nobody has an answer for. A reset goes through them. */
+private fun NativeSession.unanswered(): Int {
+    fun of(owner: Any, name: String): Any = owner.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(owner)!!
+    return (of(of(this, "generation"), "unanswered") as Collection<*>).size
+}
+
+private class Host(
+    val directory: File,
+    private val now: Long = 1_000_000,
+    load: Boolean = true,
+    list: Lazy<PublicSuffixList> = publicSuffixes,
+) {
+    val session = NativeSessions(list, directory) { now }.of(APP)
 
     init {
         if (load) session.load().result()
@@ -41,6 +66,12 @@ private class Host(val directory: File, private val now: Long = 1_000_000, load:
 
     fun entries(): List<Cookie> = ArrayList<Cookie>().also { all ->
         session.onCookies { jar, _ -> "ok".also { all += jar.entries() } }.result()
+    }
+
+    /** A request that is never sent: when its turn comes its document has ended. [asked] hears of that moment. */
+    fun request(asked: () -> Unit = {}) = session.request(ServiceExchange(SERVICE, "GET", emptyMap(), null, credentials = true)) {
+        asked()
+        false
     }
 }
 
@@ -86,7 +117,8 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     },
     "changes that nobody waits for share their writes" to { directory ->
         val host = Host(directory)
-        fun change(value: String) = host.session.onCookies { jar, now -> "ok".also { jar.receive(listOf("n=$value; Max-Age=600"), SITE, now) } }
+        fun change(value: String) =
+            host.session.onCookies { jar, now -> "ok".also { jar.receive(listOf("n=$value; Max-Age=600"), SITE, now) } }.also { it.begin() }.outcome
         val alone = measureNanoTime { repeat(20) { change("a$it").result() } } / 20
         val together = measureNanoTime { List(2_000) { change("b$it") }.forEach { it.result() } }
         expect(true, together < 500 * alone, "2000 changes take less than 500 writes")
@@ -216,6 +248,78 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         expect("[]", next.header(), "and its session")
         expect(emptyList<String>(), next.names(), "files")
     },
+    "a call does nothing before it begins" to { directory ->
+        val host = Host(directory)
+        val waiting = host.session.onCookies { jar, now -> "ok".also { jar.receive(listOf("a=1; Max-Age=600"), SITE, now) } }
+        val reset = host.session.reset()
+        host.receive("sid=1; Max-Age=600")
+        expect("[sid=1]", host.header(), "before both")
+        expect(false, waiting.outcome.isDone || reset.outcome.isDone, "an answer")
+        expect("ok", waiting.result(), "the change")
+        expect("[a=1; sid=1]", host.entries().sortedBy { it.identity.name }.joinToString("; ", "[", "]") { "${it.identity.name}=${it.value}" }, "after it")
+        expect(Outcome.DONE, reset.result(), "the reset")
+        expect("[]", host.header(), "after both")
+    },
+    "a change has ended once it is on the device" to { directory ->
+        val host = Host(directory)
+        for (number in 1..50) {
+            val call = host.session.onCookies { jar, now -> "ok".also { jar.receive(listOf("n=$number; Max-Age=600"), SITE, now) } }
+            call.begin().result()
+            expect(true, call.outcome.isDone && "\"value\":\"$number\"" in host.text(), "change $number")
+        }
+        host.session.reset().begin().result()
+        expect(emptyList<String>(), host.names(), "files after the end of a reset")
+    },
+    "a reset answers the requests that wait, and they are never sent" to { directory ->
+        val host = Host(directory)
+        var asked = 0
+        val waiting = List(3) { host.request { asked += 1 } }
+        expect(3, host.session.unanswered(), "requests that wait")
+        expect(Outcome.DONE, host.session.reset().result(), "the reset")
+        expect(List(3) { Outcome.SESSION_RESET }, waiting.map { it.outcome.getNow(null) }, "their answers")
+        // Their turn can come at the same moment as the reset.
+        waiting.forEach { it.begin().result() }
+        expect(0, asked, "requests that were about to be sent")
+        expect(Outcome.NETWORK, host.request { asked += 1 }.result(), "a request of the new session")
+        expect(1, asked, "and it alone was about to be sent")
+        expect(0, host.session.unanswered(), "requests left")
+    },
+    "a request ends with its work and not with a reset" to { directory ->
+        val busy = CountDownLatch(1)
+        val begun = CountDownLatch(1)
+        val host = Host(directory, list = lazy { begun.countDown().also { busy.await() }.let { publicSuffixes.value } })
+        val request = host.request()
+        val end = request.begin().toCompletableFuture()
+        begun.await()
+        expect(false, request.outcome.isDone, "an answer before")
+        expect(Outcome.DONE, host.session.reset().result(), "the reset")
+        expect(Outcome.SESSION_RESET, request.outcome.getNow(null), "the answer")
+        Thread.sleep(50)
+        expect(false, end.isDone, "the end before the work is done")
+        busy.countDown()
+        end.result()
+    },
+    "nothing is left of a request whose document has ended before its turn" to { directory ->
+        val host = Host(directory)
+        repeat(1_000) { expect(true, host.request().outcome.cancel(false), "request $it") }
+        expect(0, host.session.unanswered(), "requests left")
+        val lost = host.request()
+        expect(Outcome.DONE, host.session.reset().result(), "a reset")
+        expect(false, lost.outcome.cancel(false), "its document ends later")
+    },
+    "without a session a request has its answer at once" to { directory ->
+        val host = Host(directory, load = false)
+        expect(Outcome.SESSION_RESET, host.request().outcome.getNow(null), "the answer")
+    },
+    "a response is as long as a text may be, and no longer" to { _ ->
+        // Each letter with the number of units that JSON writes for it. Two more are the quotes.
+        for ((letter, units) in mapOf("a" to 1, "/" to 1, "\uAC00" to 1, "\uD83D\uDE00" to 2, "\"" to 2, "\n" to 2, "\u0001" to 6)) {
+            val most = (4_194_304 - 2) / units
+            val longest = Outcome.response(200, JSONObject(), letter.repeat(most))
+            expect(units * most + 2, longest.length - Outcome.response(200, JSONObject(), "").length + 2, "the longest of $units units")
+            expect(true, runCatching { Outcome.response(200, JSONObject(), letter.repeat(most + 1)) }.exceptionOrNull() is IOException, "one more")
+        }
+    },
     "only an erasing that succeeds ends the loss of a session" to { directory ->
         val host = Host(directory)
         host.block()
@@ -230,8 +334,28 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     },
 )
 
+/** For each body its code units, and below them the result with it, which has no line break. */
+private fun writeResponses(file: File) = file.bufferedWriter().use { lines ->
+    val letters = (0..0xFFFF).map(Int::toChar).filter { !it.isSurrogate() }.map(Char::toString)
+    val special = "a\"\\/\b\t\n\u000c\r\u0000\u007F\u2028\uAC00".map(Char::toString) + "\uD83D\uDE00"
+    for (body in letters + special.flatMap { first -> special.map { first + it } } + "") {
+        lines.write(body.map { "%04x".format(it.code) }.joinToString("") + "\n")
+        lines.write(Outcome.response(200, JSONObject().put("server", "x"), body) + "\n")
+    }
+}
+
+/** The library says on the error output that this is no device. */
+private fun startClient() {
+    val errors = System.err
+    System.setErr(PrintStream(OutputStream.nullOutputStream()))
+    ServiceExchange.CLIENT
+    System.setErr(errors)
+}
+
 fun main(args: Array<String>) {
     publicSuffixes = lazy { PublicSuffixList.of(File(args[0]).readBytes()) }
+    startClient()
+    writeResponses(File(args[2]))
     for ((name, case) in cases) {
         val directory = File(args[1], name.filter(Char::isLetter)).apply { check(mkdirs()) }
         val before = failures.size

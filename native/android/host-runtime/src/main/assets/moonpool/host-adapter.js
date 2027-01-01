@@ -80,6 +80,13 @@
   let current = null;
   /** Provider calls made so far. A call's number is its id and is never used again. */
   let calls = 0;
+  /**
+   * SPEC §4.8.1: what a host text of the kernel answers now, because Kotlin has to keep count of them. That is a
+   * guest text for which it needs no provider, `{ own: true }`, or a provider call by its id, or nothing. The
+   * engine finishes the microtasks of an evaluation before it begins the next one. So what an evaluation says here
+   * holds for every text that it leads to.
+   */
+  let answering = {};
 
   /**
    * P04, N09: host text, provider calls and requests to close take this one port, so
@@ -212,7 +219,7 @@
           isActive,
           sendText(text) {
             if (isActive()) {
-              post({ documentGeneration, text });
+              post({ documentGeneration, text, ...answering });
             }
           },
         },
@@ -226,10 +233,16 @@
     return 'admitted';
   }
 
+  /**
+   * The port tells the end of a text as well, after the provider call, the kernel's own answer and the request to
+   * close that it has led to. The result of an evaluation reaches Kotlin another way, which can be faster.
+   */
   function receive(documentGeneration, text) {
     const refused = refusal(documentGeneration);
     if (refused === null) {
+      answering = { own: true };
       current.endpoint.receiveVerifiedText(text);
+      post({ documentGeneration, read: true });
     }
     return refused ?? 'delivered';
   }
@@ -248,6 +261,7 @@
       return 'unknown';
     }
     current.calls.delete(call);
+    answering = { call };
     if (text === undefined) {
       pending.reject(new Error('the native provider failed'));
     } else {
@@ -260,6 +274,7 @@
   async function notifyLifecycle(documentGeneration, state) {
     const refused = refusal(documentGeneration);
     if (refused === null) {
+      answering = {};
       await current.endpoint.notifyLifecycle(state);
     }
     return refused ?? 'notified';
@@ -274,6 +289,7 @@
       return refusal();
     }
     const changes = JSON.parse(changesText);
+    answering = {};
     await (current?.endpoint ?? idle).notifyEnvironmentChanged(changes);
     config.environment = { ...config.environment, ...changes };
     return 'notified';

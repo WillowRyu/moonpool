@@ -445,11 +445,11 @@ internal class NavigationScenarios(harness: Harness, engine: MoonpoolHostEngine,
             .get(replacement.bridged) as PortalHostListener
         val runtime = runtimeOf(replacement.bridged)
         val before = slow.requests.length()
-        harness.onUi { events.onCloseRequested(runtime, "1", "of the first document") }
+        harness.onUi { events.onCloseRequested(runtime, "1", "of the first document") {} }
         settle()
         val alive = replacement.alive()
         harness.onUi {
-            events.onCloseRequested(runtime, "2", "just before the end")
+            events.onCloseRequested(runtime, "2", "just before the end") {}
             replacement.bridged.close()
         }
         settle()

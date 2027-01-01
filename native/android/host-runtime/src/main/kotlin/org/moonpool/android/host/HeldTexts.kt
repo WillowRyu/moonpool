@@ -12,8 +12,10 @@ internal class HeldTexts {
     /** How often everything was dropped. What was taken before counts no more. */
     private var drops = 0
 
-    /** The room for one text. */
-    inner class Room internal constructor(private var length: Int) {
+    /** The room for one text of [length] units. */
+    inner class Room internal constructor(length: Int) {
+        var length = length
+            private set
         private val since = drops
         private var open = true
 

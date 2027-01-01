@@ -19,30 +19,36 @@ const LONGEST = String(20 * 1024 * 1024);
 function fakeEngine() {
   const messages = [];
   const generations = [];
-  /** Provider calls, requests to close, and everything the port carried in its order. */
+  /** Provider calls, requests to close, and their order with the host texts. */
   const calls = [];
   const closes = [];
   const sent = [];
+  /** Everything the port carried, with what Kotlin keeps its count by. */
+  const port = [];
   let longest = 0;
   const waiting = new Set();
-  const port = {
+  const namedPort = {
     postMessage(message) {
       assert.equal(typeof message, 'string');
       assert.ok(message.isWellFormed(), 'the port carries UTF-8, which has no half of a pair');
       longest = Math.max(longest, Buffer.byteLength(message));
-      const { documentGeneration, text, ...call } = JSON.parse(message);
-      if (call.close !== undefined) {
-        assert.equal(text, undefined);
-        closes.push({ documentGeneration, ...call.close });
-        sent.push('close');
-      } else if (text === undefined) {
-        calls.push({ documentGeneration, ...call });
-        sent.push(call.method);
-      } else {
-        assert.deepEqual(call, {});
+      const { documentGeneration, text, ...rest } = JSON.parse(message);
+      if (text !== undefined) {
         generations.push(documentGeneration);
         messages.push(text);
         sent.push(JSON.parse(text).id);
+        port.push(['text', JSON.parse(text).id, rest]);
+      } else if (rest.close !== undefined) {
+        closes.push({ documentGeneration, ...rest.close });
+        sent.push('close');
+        port.push(['close']);
+      } else if (rest.method !== undefined) {
+        calls.push({ documentGeneration, ...rest });
+        sent.push(rest.method);
+        port.push(['call', rest.call]);
+      } else {
+        assert.deepEqual(rest, { read: true });
+        port.push(['read', documentGeneration]);
       }
       for (const check of waiting) {
         check();
@@ -55,12 +61,15 @@ function fakeEngine() {
     calls,
     closes,
     sent,
+    port,
     get longest() {
       return longest;
     },
     android: {
       getNamedPort(name) {
-        return name === PORT ? Promise.resolve(port) : Promise.reject(new Error('no such port'));
+        return name === PORT
+          ? Promise.resolve(namedPort)
+          : Promise.reject(new Error('no such port'));
       },
     },
     until(count) {
@@ -739,6 +748,7 @@ test('P08: a text that is too long for the port is not sent, and only its call f
   const reply = (value) => ({
     documentGeneration: '1',
     text: JSON.stringify({ jsonrpc: '2.0', id: 2, result: { value }, documentGeneration: '1' }),
+    call: '2',
   });
   const failed = (id, method) => ({
     jsonrpc: '2.0',
@@ -770,13 +780,68 @@ test('P08: a text that is too long for the port is not sent, and only its call f
   assert.equal(state(adapter).diagnostics, 2);
   assert.equal(engine.longest, longest);
 
-  adapter.receive('1', frame('1', 6, 'portal.ping'));
-  assert.equal((await lastOf(6)).result.pong, true);
-  // This error repeats the name, so there is no text left to answer with. Kotlin ends the runtime.
-  assert.throws(
-    () => adapter.receive('1', frame('1', 7, `storage.${'m'.repeat(longest)}`)),
-    named('RangeError', /too long/u),
-  );
+  // An error does not repeat such a name (SPEC §4.8.1), so it always has room.
+  adapter.receive('1', frame('1', 6, `storage.${'m'.repeat(longest)}`));
+  assert.equal((await lastOf(6)).error.code, -32601);
+});
+
+test('SPEC §4.8.1: the port tells the end of a guest text, after everything that it led to at once', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'], closes: true });
+  /** What the port carries for one text, without waiting for anything. */
+  const led = (text) => {
+    const before = engine.port.length;
+    assert.equal(adapter.receive('1', text), 'delivered');
+    return engine.port.slice(before);
+  };
+  const own = { own: true };
+  const end = ['read', '1'];
+
+  assert.deepEqual(led(initialize('1')), [['text', 1, own], end]);
+  assert.deepEqual(led(frame('1', 2, 'storage.get', { key: 'k' })), [['call', '1'], end]);
+  assert.deepEqual(led(frame('1', 3, 'storage.get')), [['text', 3, own], end]);
+  assert.deepEqual(led(frame('1', 4, 'portal.close')), [['text', 4, own], ['close'], end]);
+  assert.deepEqual(led('{'), [['text', null, own], end]);
+  // These get no answer: a notification, and an object with too many members.
+  assert.deepEqual(led('{"jsonrpc":"2.0","method":"portal.ping","documentGeneration":"1"}'), [end]);
+  const members = Array.from({ length: 4097 }, (_, index) => `"${index}":0`);
+  assert.deepEqual(led(`{${members.join()}}`), [end]);
+
+  adapter.admitDocument('2');
+  const before = engine.port.length;
+  assert.equal(adapter.receive('1', initialize('1')), 'stale');
+  assert.equal(engine.port.length, before);
+});
+
+test('SPEC §4.8.1: a host text says whether it answers a guest text, a provider call or nothing', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'], longest: '1000' });
+  /** One evaluation, as the engine makes it: what it has led to is done before the next one begins. */
+  const evaluate = async (name, ...args) => {
+    const before = engine.port.length;
+    await adapter[name](...args);
+    await settle();
+    return engine.port.slice(before).filter(([kind]) => kind === 'text');
+  };
+  const get = (id, key = 'k') => evaluate('receive', '1', frame('1', id, 'storage.get', { key }));
+
+  assert.deepEqual(await evaluate('receive', '1', initialize('1')), [['text', 1, { own: true }]]);
+  assert.deepEqual([...(await get(2)), ...(await get(3)), ...(await get(4))], []);
+  assert.deepEqual(await evaluate('answerCall', '1', '2', '"second"'), [
+    ['text', 3, { call: '2' }],
+  ]);
+  assert.deepEqual(await evaluate('notifyLifecycle', '1', 'paused'), [['text', undefined, {}]]);
+  // The provider has failed, or its answer is too long for the port: the error is the answer.
+  assert.deepEqual(await evaluate('answerCall', '1', '1'), [['text', 2, { call: '1' }]]);
+  assert.deepEqual(await evaluate('answerCall', '1', '3', `"${'v'.repeat(1000)}"`), [
+    ['text', 4, { call: '3' }],
+  ]);
+  assert.deepEqual(await evaluate('notifyEnvironment', '{"locale":"en-GB"}'), [
+    ['text', undefined, {}],
+  ]);
+  // No provider hears of a call that is too long for the port, so the kernel answers itself.
+  assert.deepEqual(await get(5, 'k'.repeat(1000)), [['text', 5, { own: true }]]);
+  assert.equal(engine.calls.length, 3);
 });
 
 test('N09: an accepted portal.close is answered first and then reaches Kotlin with its reason', async () => {

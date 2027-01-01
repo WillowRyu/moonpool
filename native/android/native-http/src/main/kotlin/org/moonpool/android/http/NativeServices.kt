@@ -30,31 +30,45 @@ class ServiceOrigins private constructor(private val approved: Set<HttpUrl>) {
 }
 
 /**
+ * One call of a mini app. Whoever takes it decides when its work begins, because only a few run at a time (SPEC §4.8.1).
+ *
+ * @param outcome how it ends, for the kernel. That can be known before the work begins: a call is refused, or a reset
+ *   ends a request that waits. Cancel it if the document ends before the call has begun.
+ * @param begin starts the work, once at most. The stage completes when nothing of it goes on any more, which can be
+ *   later than the [outcome].
+ */
+class ServiceCall internal constructor(val outcome: CompletableFuture<String>, val begin: () -> CompletionStage<*>) {
+    internal companion object {
+        val NOTHING_LEFT: CompletableFuture<Void> = CompletableFuture.completedFuture(null)
+
+        fun answered(outcome: String) = ServiceCall(CompletableFuture.completedFuture(outcome)) { NOTHING_LEFT }
+    }
+}
+
+/**
  * The methods `http.*` and `cookies.*` of one Portal (SPEC §6.5). The shared kernel has checked the grant and the
  * parameters before a call gets here, and it checks each outcome on the way back.
  */
 class NativeServices(private val session: NativeSession, private val origins: ServiceOrigins) {
     /**
-     * Starts one call and never waits, except for the short work of another call on the same cookies.
-     * [isCurrent] says on any thread whether the document that made the call is still there.
+     * Checks one call. Neither this nor the beginning of its work waits, except for the short work of another call on
+     * the same cookies. [isCurrent] says on any thread whether the document that made the call is still there.
      */
-    fun start(method: String, params: String, isCurrent: () -> Boolean): CompletionStage<String> {
+    fun take(method: String, params: String, isCurrent: () -> Boolean): ServiceCall {
         val call = JSONObject(params)
         if (method == "http.resetSession") return session.reset()
         // One parser reads the URL for the approval, the request and the cookies.
-        val url = call.getString("url").toHttpUrlOrNull() ?: return answered(Outcome.INVALID_PARAMS)
-        if (url !in origins) return answered(Outcome.DENIED)
+        val url = call.getString("url").toHttpUrlOrNull() ?: return ServiceCall.answered(Outcome.INVALID_PARAMS)
+        if (url !in origins) return ServiceCall.answered(Outcome.DENIED)
         val target = CookieTarget(url.host, url.encodedPath)
         return when (method) {
-            "http.request" -> session.start(exchange(url, call), isCurrent)
+            "http.request" -> session.request(exchange(url, call), isCurrent)
             "cookies.get" -> session.onCookies { jar, now -> readable(jar, target, now) }
             "cookies.set" -> session.onCookies { jar, now -> set(jar, target, call, now) }
             "cookies.delete" -> session.onCookies { jar, now -> delete(jar, target, call, now) }
             else -> throw IllegalArgumentException("unknown service method")
         }
     }
-
-    private fun answered(outcome: String) = CompletableFuture.completedFuture(outcome)
 
     private fun exchange(url: HttpUrl, call: JSONObject) = ServiceExchange(
         url,

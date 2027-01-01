@@ -21,6 +21,9 @@ class Profile(val displayName: String, val avatarUrl: String? = null)
  * another thread. The stage may complete later and on any thread. Whatever fails,
  * the mini app learns only that the call failed.
  *
+ * Six calls of a Portal run at a time, and the others wait (SPEC §4.8.1). A stage that never completes takes up one of
+ * these places until the Portal ends. So a provider that asks the user something needs an end of its own.
+ *
  * Answer for the account that the Portal was prepared for, also if the host app has another one meanwhile.
  */
 fun interface ProfileProvider {
@@ -77,11 +80,18 @@ class HostProviders(val profile: ProfileProvider? = null, val storage: StoragePr
     internal val names: List<String>
         get() = listOfNotNull("profile".takeIf { profile != null }, "storage".takeIf { storage != null })
 
-    /**
-     * Starts the provider's method for one call of the kernel, which has decided
-     * everything else. The stage has the answer's text.
-     */
-    internal fun start(partition: StoragePartition, method: String, arguments: List<String>): CompletionStage<String> =
+    /** Takes one call of the kernel, which has decided everything else. */
+    internal fun take(partition: StoragePartition, method: String, arguments: List<String>): HostCall {
+        val outcome = CompletableFuture<String>()
+        return HostCall(outcome, begin = {
+            start(partition, method, arguments).whenComplete { text, failure ->
+                if (failure == null) outcome.complete(text) else outcome.completeExceptionally(failure)
+            }
+        })
+    }
+
+    /** Starts the provider's method. The stage has the answer's text. */
+    private fun start(partition: StoragePartition, method: String, arguments: List<String>): CompletionStage<String> =
         when (method) {
             "profile.get" -> checkNotNull(profile).get().thenApply { it.toJson() }
             // A key without a value answers null, which no mini app can store (§6.3).

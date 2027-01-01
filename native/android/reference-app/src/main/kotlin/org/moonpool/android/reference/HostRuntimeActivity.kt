@@ -46,16 +46,21 @@ class HostRuntimeActivity : Activity() {
     /**
      * Collects one runtime's events and where each callback ran.
      * [onFirstText] runs inside the first host-text callback (A10 and A13),
-     * after the runtime's executor was held for [HOLD_MS], so the later host
-     * texts are already queued behind it.
+     * after the runtime's executor was held for [HOLD_MS], so everything that
+     * the isolate says about the text it has read is already queued behind it.
+     * A recorder that [keeps] the host texts leaves it to the scenario to say that one is [gone] (A15).
      */
-    private class Recorder(private val onFirstText: ((PortalHostRuntime) -> Unit)? = null) : PortalHostListener {
+    private class Recorder(
+        private val keeps: Boolean = false,
+        private val onFirstText: ((PortalHostRuntime) -> Unit)? = null,
+    ) : PortalHostListener {
         val loaded = CompletableFuture<String>()
         val configured = CompletableFuture<Unit>()
         val retired = CompletableFuture<PortalHostRuntime.RetireCause>()
         private val lock = Object()
         private val texts = mutableListOf<String>()
         private val generations = mutableListOf<String>()
+        private val kept = mutableListOf<() -> Unit>()
         private val threads = linkedSetOf<String>()
         private var mainThreadCallbacks = 0
         private var foreignThreadCallbacks = 0
@@ -78,11 +83,13 @@ class HostRuntimeActivity : Activity() {
             configured.complete(Unit)
         }
 
-        override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String) {
+        override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String, gone: () -> Unit) {
             observe(runtime)
+            if (!keeps) gone()
             synchronized(lock) {
                 texts += text
                 generations += documentGeneration
+                kept += gone
                 lock.notifyAll()
             }
             if (onFirstText != null && !acted) {
@@ -118,6 +125,9 @@ class HostRuntimeActivity : Activity() {
         fun texts(): List<String> = synchronized(lock) { texts.toList() }
 
         fun generations(): List<String> = synchronized(lock) { generations.toList() }
+
+        /** The host text number [index] has left the host. */
+        fun gone(index: Int) = synchronized(lock) { kept[index] }()
 
         fun threadReport() = synchronized(lock) {
             JSONObject()
@@ -164,6 +174,8 @@ class HostRuntimeActivity : Activity() {
                 report.put("cycles", cycles)
                 stage = "retire while busy"
                 report.put("retireWhileBusy", retireWhileBusy(engine))
+                stage = "limits"
+                report.put("limits", limits(engine))
                 stage = "engine close"
                 report.put("engineClose", closeEngine(engine))
             } catch (error: Exception) {
@@ -271,6 +283,8 @@ class HostRuntimeActivity : Activity() {
                         "refusedBeforeConfiguration" to it.refusedBeforeConfiguration,
                         "droppedAfterRetirement" to it.droppedAfterRetirement,
                         "staleGuestTexts" to it.staleGuestTexts,
+                        "tooLongGuestTexts" to it.tooLongGuestTexts,
+                        "guestTextsWithoutRoom" to it.guestTextsWithoutRoom,
                         "receiveEvaluations" to it.receiveEvaluations,
                         "hostTexts" to it.hostTexts,
                         "staleHostTexts" to it.staleHostTexts,
@@ -357,18 +371,18 @@ class HostRuntimeActivity : Activity() {
 
         /**
          * A13: replaces the document inside its first host-text callback. By
-         * then its other host texts wait in the runtime's queue, and one guest
-         * text joins them before the admission and one comes after it.
+         * then its other guest texts wait, and one more joins them before the
+         * admission and one comes after it.
          */
         private fun replacement(engine: MoonpoolHostEngine): JSONObject {
             val late = inputs("a").last()
             val replaced = CompletableFuture<JSONObject>()
-            val recorder = Recorder { runtime ->
+            val recorder = Recorder(onFirstText = { runtime ->
                 replaced.complete(JSONObject()
                     .put("queuedBefore", runtime.deliverVerifiedGuestText(firstGeneration, late).name)
                     .put("second", runtime.admitDocument())
                     .put("sentAfter", runtime.deliverVerifiedGuestText(firstGeneration, late).name))
-            }
+            })
             val runtime = engine.createPortalRuntime(recorder)
             recorder.loaded.get(WAIT_SECONDS, TimeUnit.SECONDS)
             val entry = JSONObject().put("first", configure(runtime, recorder, "a"))
@@ -396,11 +410,11 @@ class HostRuntimeActivity : Activity() {
         }
 
         /**
-         * A10: retiring inside the first host-text callback, with the other
-         * vector deliveries queued, lets no later host text reach the listener.
+         * A10: retiring inside the first host-text callback drops the other
+         * vector deliveries, which wait, and lets no later host text reach the listener.
          */
         private fun retireWhileBusy(engine: MoonpoolHostEngine): JSONObject {
-            val recorder = Recorder { it.retire() }
+            val recorder = Recorder(onFirstText = { it.retire() })
             val runtime = engine.createPortalRuntime(recorder)
             recorder.loaded.get(WAIT_SECONDS, TimeUnit.SECONDS)
             configure(runtime, recorder, "a")
@@ -409,6 +423,45 @@ class HostRuntimeActivity : Activity() {
             entry.put("terminated", runtime.awaitTermination(WAIT_SECONDS, TimeUnit.SECONDS))
             Thread.sleep(QUIET_MS)
             return finish(runtime, recorder, entry)
+        }
+
+        /** A15: what a runtime holds for its document, in texts and in code units (SPEC §4.8.1). */
+        private fun limits(engine: MoonpoolHostEngine): JSONObject {
+            val recorder = Recorder(keeps = true)
+            val runtime = engine.createPortalRuntime(recorder)
+            recorder.loaded.get(WAIT_SECONDS, TimeUnit.SECONDS)
+            // No document here initializes, so each request gets its error, and nothing else happens.
+            fun send(generation: String, id: Int, length: Int = 0): String {
+                val text = """{"jsonrpc":"2.0","id":$id,"method":"portal.ping","documentGeneration":"$generation"}"""
+                return runtime.deliverVerifiedGuestText(generation, text.padEnd(length)).name
+            }
+            val longest = PortalHostRuntime.LONGEST_GUEST_TEXT
+            val entry = JSONObject().put("first", configure(runtime, recorder, "a"))
+
+            entry.put("texts sent", JSONArray(List(HELD_TEXTS + 1) { send("1", 1 + it) }))
+            recorder.awaitTexts(HELD_TEXTS)
+            entry.put("none has gone", send("1", HELD_TEXTS + 2))
+            repeat(2) { recorder.gone(7) }
+            entry.put("one has gone", JSONArray(List(2) { send("1", HELD_TEXTS + 3 + it) }))
+            recorder.awaitTexts(HELD_TEXTS + 1)
+
+            entry.put("second", runtime.admitDocument())
+            // What was held has ended with its document. This must not make room a second time.
+            repeat(HELD_TEXTS) { recorder.gone(it) }
+            val replaced = CompletableFuture<String?>()
+            // The runtime reads nothing while this runs on its executor. It reads the first of the long texts when it
+            // has asked for its state again, and the document is replaced with that answer, long before the text is read.
+            runtime.readState {
+                runtime.readState { replaced.complete(runtime.admitDocument()) }
+                val lengths = listOf(longest + 1, longest, longest, HELD_UNITS - 2 * longest, 0)
+                entry.put("units sent", JSONArray(lengths.mapIndexed { index, length -> send("2", 1 + index, length) }))
+            }
+            entry.put("third", replaced.get(WAIT_SECONDS, TimeUnit.SECONDS))
+            entry.put("longest", send("3", 1, longest))
+            recorder.awaitTexts(HELD_TEXTS + 2)
+            retire(runtime, recorder, entry)
+            return finish(runtime, recorder, entry).put("texts", recorder.texts().size)
+                .put("lastText", recorder.texts().last()).put("textGenerations", JSONArray(recorder.generations().distinct()))
         }
 
         /**
@@ -459,5 +512,9 @@ class HostRuntimeActivity : Activity() {
         const val WAIT_SECONDS = 20L
         const val QUIET_MS = 300L
         const val HOLD_MS = 500L
+
+        /** SPEC §4.8.1. */
+        const val HELD_TEXTS = 1_100
+        const val HELD_UNITS = 9_437_184
     }
 }

@@ -47,9 +47,9 @@ internal class ServiceExchange(
     }
 
     /** The result for the mini app. Reads the body, and fails with an IOException if the response breaks a rule. */
-    fun read(response: Response): JSONObject {
+    fun read(response: Response): String {
         if (status !in 200..599) throw IOException("the status is out of range")
-        return JSONObject().put("status", status).put("headers", projectedHeaders()).put("bodyText", text(response))
+        return Outcome.response(status, projectedHeaders(), text(response))
     }
 
     private fun projectedHeaders(): JSONObject {
@@ -118,11 +118,7 @@ internal class ServiceExchange(
     }
 
     companion object {
-        /**
-         * Seven characters stand for a byte at worst on the way to the page, and so every text of this length keeps
-         * to the 20 MiB that the host runtime can send at once. Like the times below it is provisional: T53 decides
-         * on the resources a mini app may use.
-         */
+        /** Most of what the body of a response may have. Letters that JSON writes with more units can make it less. */
         private const val MAX_BODY_BYTES = 2L * 1024 * 1024
 
         /** Without progress, and for the whole exchange. */

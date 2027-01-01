@@ -17,6 +17,7 @@ import kotlin.concurrent.thread
 import org.json.JSONArray
 import org.json.JSONObject
 import org.moonpool.android.guest.BridgedPortals
+import org.moonpool.android.host.HostCall
 import org.moonpool.android.host.HostProviders
 import org.moonpool.android.host.HostService
 import org.moonpool.android.host.MoonpoolHostEngine
@@ -90,13 +91,6 @@ internal class WatchedHost(user: Profile = Profile("Mina"), val memory: MemorySt
 /** T42: mini apps in real pages use the providers of their host, each through the kernel in its own private runtime. */
 internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, hook: String) :
     PortalScenarios(harness, engine, hook) {
-
-    /** What the host saw of [app]'s calls, and what the library counted. Closes the Portal. */
-    private fun Opened.report(host: WatchedHost): JSONObject {
-        val worker = runtimeOf(bridged).workerThreadName
-        return JSONObject().put("calls", JSONArray(host.calls.map(::JSONArray)))
-            .put("onRuntimeThread", host.threads.all { it == worker }).put("observed", observe()).also { close() }
-    }
 
     /** Until its executor has stopped, an ended runtime counts what still reaches it in one of two ways. */
     private fun Opened.awaitEnd() =
@@ -214,63 +208,140 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     }
 
     /**
-     * P07: the isolate has asked for both keys before Kotlin hears of the first.
-     * While that provider starts, the document is replaced. A replacement on another
-     * thread has to wait until the provider has returned. Only here a provider waits:
-     * it gives the second call and that thread the time to get through.
+     * A runtime without a page. The test sends what a document would, and keeps the host's answers: none has left the
+     * host before the test says so.
+     */
+    private inner class Bare(storage: StorageProvider) : PortalHostListener {
+        private val config = asset("t42-vectors.json").getJSONObject("host")
+            .put("manifest", asset("moonpool-apps/$A/moonpool.json")).put("grantedScopes", JSONArray(listOf("storage"))).toString()
+        private val providers = HostProviders(storage = storage)
+        private val configured = CompletableFuture<Unit>()
+        val texts = CopyOnWriteArrayList<String>()
+
+        /** What to call once the answer to a request, by its id, has left the host. */
+        val gone = ConcurrentHashMap<Int, () -> Unit>()
+        val runtime = engine.createPortalRuntime(this)
+
+        override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) =
+            runtime.configure(config, StoragePartition(A, HostAccount.NONE.key), providers)
+
+        override fun onConfigured(runtime: PortalHostRuntime) {
+            configured.complete(Unit)
+        }
+
+        override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String, gone: () -> Unit) {
+            this.gone[JSONObject(text).getInt("id")] = gone
+            texts += text
+        }
+
+        override fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause) = Unit
+
+        fun send(generation: String, id: Int, method: String, params: JSONObject = JSONObject()) =
+            runtime.deliverVerifiedGuestText(
+                generation,
+                JSONObject().put("jsonrpc", "2.0").put("id", id).put("method", method).put("params", params)
+                    .put("documentGeneration", generation).toString(),
+            )
+
+        fun get(generation: String, id: Int, key: String) = send(generation, id, "storage.get", JSONObject().put("key", key))
+
+        fun initialize(generation: String) = send(generation, 1, "portal.initialize", JSONObject().put("protocolVersion", "0.2"))
+
+        /** Admits the first document and starts its session. */
+        fun begin() = apply {
+            configured.get(30, TimeUnit.SECONDS)
+            runtime.admitDocument()
+            initialize("1")
+        }
+
+        fun counters() = runtime.counters().let {
+            JSONObject().put("receiveEvaluations", it.receiveEvaluations).put("staleGuestTexts", it.staleGuestTexts)
+                .put("providerCalls", it.providerCalls).put("staleProviderCalls", it.staleProviderCalls)
+                .put("staleProviderAnswers", it.staleProviderAnswers)
+                .put("staleHostTexts", it.staleHostTexts).put("lateMessagesDropped", it.lateMessagesDropped)
+        }
+    }
+
+    /**
+     * P07: while a provider starts, its document is replaced, and another text of it waits. A replacement on another
+     * thread has to wait until the provider has returned. Only here a provider waits: it gives that thread the time to
+     * get through.
      */
     fun replaced(): JSONObject {
-        val shared = asset("t42-vectors.json").getJSONObject("host")
-        val config = shared.put("manifest", asset("moonpool-apps/$A/moonpool.json")).put("grantedScopes", JSONArray(listOf("storage")))
         val asked = CopyOnWriteArrayList<String>()
-        val texts = CopyOnWriteArrayList<String>()
-        val ready = CompletableFuture<PortalHostRuntime>()
         val other = CompletableFuture<String?>()
         val otherWaited = CompletableFuture<Boolean>()
-        val storage = object : StorageProvider by MemoryStorage() {
+        lateinit var bare: Bare
+        bare = Bare(object : StorageProvider by MemoryStorage() {
             override fun get(partition: StoragePartition, key: String): CompletionStage<String?> {
                 asked += key
-                thread { other.complete(ready.get().admitDocument()) }
+                bare.get("1", 3, "second")
+                thread { other.complete(bare.runtime.admitDocument()) }
                 settle()
                 otherWaited.complete(!other.isDone)
-                ready.get().admitDocument()
+                bare.runtime.admitDocument()
                 return completedFuture("\"$key\"")
             }
-        }
-        val runtime = engine.createPortalRuntime(object : PortalHostListener {
-            override fun onLoaded(runtime: PortalHostRuntime, loadCheck: String) =
-                runtime.configure(config.toString(), StoragePartition(A, HostAccount.NONE.key), HostProviders(storage = storage))
-
-            override fun onConfigured(runtime: PortalHostRuntime) {
-                ready.complete(runtime)
-            }
-
-            override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String) {
-                texts += text
-            }
-
-            override fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause) = Unit
         })
-        fun send(generation: String, id: Int, method: String, params: JSONObject) = runtime.deliverVerifiedGuestText(
-            generation,
-            JSONObject().put("jsonrpc", "2.0").put("id", id).put("method", method).put("params", params)
-                .put("documentGeneration", generation).toString(),
-        )
-        val handshake = JSONObject().put("protocolVersion", "0.2")
-        poll("the configured runtime") { ready.getNow(null) }.admitDocument()
-        send("1", 1, "portal.initialize", handshake)
-        send("1", 2, "storage.get", JSONObject().put("key", "first"))
-        send("1", 3, "storage.get", JSONObject().put("key", "second"))
-        poll("the stale call") { runtime.counters().staleProviderCalls.takeIf { it > 0 } }
-        val next = poll("the other replacement") { other.getNow(null) }
-        send(next, 1, "portal.initialize", handshake)
-        poll("the next session") { texts.size.takeIf { it == 2 } }
-        val counters = runtime.counters()
-        runtime.retire()
-        return JSONObject().put("asked", JSONArray(asked)).put("texts", JSONArray(texts))
-            .put("otherWaited", otherWaited.get())
-            .put("receiveEvaluations", counters.receiveEvaluations).put("providerCalls", counters.providerCalls)
-            .put("staleProviderCalls", counters.staleProviderCalls).put("staleProviderAnswers", counters.staleProviderAnswers)
+        bare.begin().get("1", 2, "first")
+        bare.initialize(poll("the other replacement") { other.getNow(null) })
+        poll("the next session") { bare.texts.size.takeIf { it == 2 } }
+        settle()
+        val counters = bare.counters()
+        bare.runtime.retire()
+        return JSONObject().put("asked", JSONArray(asked)).put("texts", JSONArray(bare.texts))
+            .put("otherWaited", otherWaited.get()).put("counters", counters)
+    }
+
+    /**
+     * P07: the isolate has sent something already when its document ends, or its Portal. The provider of the seventh
+     * call ends it, and that one gets its place when the answer to the first has left the host. So the runtime can be
+     * made to start this provider right after it has given the isolate another text, and to hear of that text later.
+     */
+    fun underWay(): JSONObject {
+        fun case(end: (PortalHostRuntime) -> Unit, last: Bare.() -> Unit): JSONObject {
+            val answers = ConcurrentHashMap<String, CompletableFuture<String?>>()
+            val asked = CopyOnWriteArrayList<String>()
+            lateinit var bare: Bare
+            bare = Bare(object : StorageProvider by MemoryStorage() {
+                override fun get(partition: StoragePartition, key: String): CompletionStage<String?> {
+                    asked += key
+                    if (key == "7") {
+                        settle()
+                        end(bare.runtime)
+                    }
+                    return CompletableFuture<String?>().also { answers[key] = it }
+                }
+            })
+            bare.begin()
+            for (number in 1..7) bare.get("1", 1 + number, "$number")
+            poll("six calls") { asked.size.takeIf { it == 6 } }
+            answers.getValue("1").complete("1")
+            poll("the first answer") { bare.gone[2] }
+            settle()
+            // The provider has ended, and its answer has not left yet.
+            val before = asked.size
+            val held = CountDownLatch(1)
+            val open = CountDownLatch(1)
+            bare.runtime.readState {
+                held.countDown()
+                open.await(30, TimeUnit.SECONDS)
+            }
+            held.await(30, TimeUnit.SECONDS)
+            bare.last()
+            bare.gone.getValue(2)()
+            open.countDown()
+            poll("the seventh call") { asked.size.takeIf { it == 7 } }
+            repeat(2) { settle() }
+            val report = JSONObject().put("before", before).put("asked", JSONArray(asked)).put("answers", bare.texts.size)
+                .put("counters", bare.counters())
+            bare.runtime.retire()
+            return report
+        }
+        return JSONObject()
+            .put("host text", case({ it.admitDocument() }) { send("1", 9, "portal.ping") })
+            .put("provider call", case({ it.admitDocument() }) { get("1", 9, "9") })
+            .put("after the end", case({ it.retire() }) { send("1", 9, "portal.ping") })
     }
 
     /** P07: five documents that leave while the host still has calls of theirs. */
@@ -334,7 +405,6 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     fun longest(): JSONObject {
         val host = WatchedHost()
         val portal = connected(A, providers = host.providers)
-        val other = connected(B, providers = host.providers)
         val outcomes = portal.page.run(
             """
             $CLIENT
@@ -350,17 +420,8 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             return outcomes;
             """,
         )
-        val report = JSONObject().put("outcomes", outcomes).put("heard", host.digests()).put("observed", portal.observe())
-        // The kernel's error for an unknown method repeats its name. The one for this name is too long.
-        portal.page.read(
-            """(__t40.raw.postMessage(JSON.stringify({ jsonrpc: '2.0', id: 9, documentGeneration: '1',
-              method: 'storage.' + 'm'.repeat(20 * 1024 * 1024) })), null)""",
-        )
-        poll("the end of the Portal") { harness.onUi { endings.length().takeIf { it > 0 } } }
-        report.put("ended", portal.observe())
-            .put("other", other.page.run("$CLIENT await client.initialize(); return attempt('storage.get', { key: 'k' })"))
-        other.close()
-        return report
+        return JSONObject().put("outcomes", outcomes).put("heard", host.digests()).put("observed", portal.observe())
+            .also { portal.close() }
     }
 
     /** P09: two Portals of one app and one of another. */
@@ -402,7 +463,10 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         return JSONObject().put("steps", steps).put("closed", closed).put("writes", JSONArray(writes.map(::JSONArray)))
     }
 
-    /** P10: 500 calls at once. They are answered from the last to the first, and meanwhile others are answered too. */
+    /**
+     * P10: 500 calls at once. Six of them get to their provider, which answers them from the last to the first. Nobody
+     * else waits for them but the others of the 500.
+     */
     fun order(): JSONObject {
         val host = WatchedHost()
         repeat(MANY) { host.memory[A, "$it"] = "$it" }
@@ -421,7 +485,9 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             return settled;
             """,
         )
-        host.awaitCalls(MANY)
+        host.awaitCalls(6)
+        settle()
+        val running = host.calls.size
         val meanwhile = JSONObject()
             .put("same Portal", slow.page.run("$CLIENT return attempt('portal.ping')"))
             .put("other Portal", other.page.run("$CLIENT await client.initialize(); return attempt('storage.get', { key: '0' })"))
@@ -429,7 +495,7 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         val settled = poll("the answers") { slow.page.outcome(name) }
         other.close()
         val heard = JSONArray(host.calls.map { it.last() })
-        return JSONObject().put("heard", heard).put("meanwhile", meanwhile).put("settled", settled)
+        return JSONObject().put("running", running).put("heard", heard).put("meanwhile", meanwhile).put("settled", settled)
             .put("observed", slow.observe()).also { slow.close() }
     }
 
@@ -455,7 +521,7 @@ internal class ProviderScenarios(harness: Harness, engine: MoonpoolHostEngine, h
         val serving = BridgedPortals(context, engine, web, storage = null, service = { app ->
             val services = NativeServices(web.sessions.of(app.identity.id), ServiceOrigins.of(app.services)!!)
             HostService { method, params, isCurrent ->
-                services.start(method, params) { isCurrent().also { ready.put(clientIsReady()) } }
+                services.take(method, params) { isCurrent().also { ready.put(clientIsReady()) } }.let { HostCall(it.outcome, it.begin) }
             }
         })
         return ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { service ->

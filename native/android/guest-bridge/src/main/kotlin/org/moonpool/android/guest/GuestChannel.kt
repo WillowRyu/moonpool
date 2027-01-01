@@ -14,6 +14,7 @@ import java.util.Collections
 import java.util.EnumMap
 import java.util.WeakHashMap
 import org.json.JSONObject
+import org.moonpool.android.host.PortalHostRuntime
 import org.moonpool.android.portal.Portal
 import org.moonpool.android.portal.PortalBridge
 
@@ -66,6 +67,9 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
         SUBFRAME,
         NOT_PLAIN_TEXT,
 
+        /** SPEC §4.8.1: longer than any text may be. */
+        TOO_LONG,
+
         /** Not from the admitted document, and not the start of a new one. */
         UNKNOWN_SENDER,
 
@@ -80,8 +84,14 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
 
     private class Document(val generation: String, val reply: JavaScriptReplyProxy)
 
+    /** Host text on its way to the UI thread. [gone] hears that it has left. */
+    private class Outgoing(val generation: String, val text: String, val gone: () -> Unit)
+
     private val main = Handler(Looper.getMainLooper())
     private val counts = EnumMap<Outcome, Int>(Outcome::class.java)
+
+    /** Guards itself. Tasks of the UI thread could not be taken back when their document ends. */
+    private val outgoing = ArrayDeque<Outgoing>()
 
     /** Every reply object that started a document. Each may do so once. */
     private val started = Collections.newSetFromMap(WeakHashMap<JavaScriptReplyProxy, Boolean>())
@@ -119,6 +129,7 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
                 sourceOrigin.toString() != portal.identity.origin -> Outcome.OTHER_ORIGIN
                 !isMainFrame -> Outcome.SUBFRAME
                 message.type != WebMessageCompat.TYPE_STRING || !message.ports.isNullOrEmpty() -> Outcome.NOT_PLAIN_TEXT
+                message.data.orEmpty().length > PortalHostRuntime.LONGEST_GUEST_TEXT -> Outcome.TOO_LONG
                 else -> route(portal, message.data.orEmpty(), replyProxy)
             },
         )
@@ -142,11 +153,10 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
      */
     private fun admit(portal: Portal, ticket: String, sender: JavaScriptReplyProxy): Outcome {
         document = null
-        if (!portal.redeem(ticket)) {
-            host.endDocument()
-            return Outcome.UNPACKAGED_DOCUMENT
-        }
-        val generation = host.admitDocument() ?: return Outcome.HOST_ENDED
+        val packaged = portal.redeem(ticket)
+        val generation = if (packaged) host.admitDocument() else null.also { host.endDocument() }
+        dropOutgoing()
+        if (generation == null) return if (packaged) Outcome.HOST_ENDED else Outcome.UNPACKAGED_DOCUMENT
         document = Document(generation, sender)
         sender.postMessage(JSONObject().put("documentGeneration", generation).toString())
         return Outcome.ADMITTED
@@ -154,18 +164,30 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
 
     /**
      * Sends host text to the document admitted as [documentGeneration], unless
-     * it has ended by the time the UI thread gets to it. Any thread.
+     * it has ended by the time the UI thread gets to it. [gone] runs there once
+     * WebView has the text. Any thread.
      */
-    fun send(documentGeneration: String, text: String) {
-        main.post {
-            val current = document
-            if (current?.generation == documentGeneration) {
-                current.reply.postMessage(text)
-                count(Outcome.SENT)
-            } else {
-                count(Outcome.STALE)
-            }
+    fun send(documentGeneration: String, text: String, gone: () -> Unit = {}) {
+        synchronized(outgoing) { outgoing += Outgoing(documentGeneration, text, gone) }
+        main.post(::sendNext)
+    }
+
+    private fun sendNext() {
+        val next = synchronized(outgoing) { outgoing.removeFirstOrNull() } ?: return
+        val current = document
+        if (current?.generation == next.generation) {
+            current.reply.postMessage(next.text)
+            count(Outcome.SENT)
+            next.gone()
+        } else {
+            count(Outcome.STALE)
         }
+    }
+
+    /** SPEC §4.8.1: what was for the document that the host side has just ended. Nothing else has come since then. */
+    private fun dropOutgoing() {
+        val dropped = synchronized(outgoing) { outgoing.size.also { outgoing.clear() } }
+        repeat(dropped) { count(Outcome.STALE) }
     }
 
     /** Attempts every step even if an earlier one fails. */
@@ -173,6 +195,7 @@ class GuestChannel(private val host: GuestHost, private val startScript: String)
         val ending = document
         document = null
         attempt { host.retire() }
+        dropOutgoing()
         // SPEC §4.9: a local control for the document that was live, and for no other.
         attempt { ending?.reply?.postMessage(CLOSED) }
         attempt { installed?.remove() }

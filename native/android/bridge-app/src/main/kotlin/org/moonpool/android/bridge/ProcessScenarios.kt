@@ -263,7 +263,7 @@ internal class ProcessScenarios(harness: Harness, engine: MoonpoolHostEngine, ho
 
             override fun onConfigured(runtime: PortalHostRuntime) = Unit
 
-            override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String) = Unit
+            override fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String, gone: () -> Unit) = Unit
 
             override fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause) {
                 ended.complete(cause.name)

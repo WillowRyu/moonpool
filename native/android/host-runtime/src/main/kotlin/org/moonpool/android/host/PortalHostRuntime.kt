@@ -34,15 +34,21 @@ interface PortalHostListener {
 
     fun onConfigured(runtime: PortalHostRuntime)
 
-    /** Exact host JSON-RPC text for the document admitted as [documentGeneration], while it is the current one. */
-    fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String)
+    /**
+     * Exact host JSON-RPC text for the document admitted as [documentGeneration], while it is the current one. Call
+     * [gone], on any thread, once the text has been handed to the document. Until then it takes up a place (SPEC
+     * §4.8.1). A document that has ended gets no text and needs no call.
+     */
+    fun onHostText(runtime: PortalHostRuntime, documentGeneration: String, text: String, gone: () -> Unit)
 
     /**
      * SPEC §6.2: the document admitted as [documentGeneration], which is the current one, asks
      * for its Portal to be dismissed, with the exact [reason] if it gave one. The answer has
      * been through [onHostText]. Only for a runtime whose host [PortalHostRuntime.configure]d it so.
+     * Call [taken], on any thread, once the host app has it: the runtime reads no other text before that, so that a page
+     * cannot pile up long reasons.
      */
-    fun onCloseRequested(runtime: PortalHostRuntime, documentGeneration: String, reason: String?) = Unit
+    fun onCloseRequested(runtime: PortalHostRuntime, documentGeneration: String, reason: String?, taken: () -> Unit) = taken()
 
     fun onRetired(runtime: PortalHostRuntime, cause: PortalHostRuntime.RetireCause)
 }
@@ -77,6 +83,10 @@ class PortalHostRuntime internal constructor(
         /** For a document that is not the current one. */
         DROPPED_STALE,
         DROPPED_RETIRED,
+
+        /** SPEC §4.8.1: longer than any text may be, or more than the host holds for one Portal. Nobody gets an answer. */
+        DROPPED_TOO_LONG,
+        DROPPED_NO_ROOM,
     }
 
     enum class RetireCause {
@@ -108,13 +118,15 @@ class PortalHostRuntime internal constructor(
      * [lateCompletionsDropped] also counts work of either kind that reaches
      * the executor after it stopped, including port messages. A provider call is
      * stale if its document ended before it reached Kotlin: no provider hears of
-     * it. An answer is stale if its document ended meanwhile. A request to close is
-     * stale like a call: the listener does not hear of it.
+     * it. An answer is stale if its document ended meanwhile, and so is a call that waited
+     * for its place until then. A request to close is stale like a call: the listener does not hear of it.
      */
     data class Counters(
         val refusedBeforeConfiguration: Int,
         val droppedAfterRetirement: Int,
         val staleGuestTexts: Int,
+        val tooLongGuestTexts: Int,
+        val guestTextsWithoutRoom: Int,
         val receiveEvaluations: Int,
         val hostTexts: Int,
         val staleHostTexts: Int,
@@ -156,9 +168,27 @@ class PortalHostRuntime internal constructor(
     /** Written under [fence]. */
     private var admissions = 0L
 
-    /** The current document's generation, or null. Written under [fence]. */
+    /** The current document's generation, or null. Written under [fence] and the lock of [queue]. */
     @Volatile
     private var document: String? = null
+
+    /**
+     * What the engine has to do once the runtime is configured, in order. A script can be several times as long as the
+     * text in it. So the next one is made only when the engine has finished the last one. It guards itself, and nobody
+     * waits for anything with this lock.
+     */
+    private val queue = ArrayDeque<Work>()
+
+    /** What has to happen before the next [Work]. Only on the executor, like [reading]. */
+    private var unfinished = 0
+
+    /** The room of the guest text that the kernel reads, until a call or an answer takes it. */
+    private var reading: HeldTexts.Room? = null
+    private val held = HeldTexts()
+
+    /** Guarded by [fence], and so are the calls whose answer the kernel has. */
+    private val calls = ProviderCalls<Call>()
+    private val answered = HashMap<String, Call>()
 
     @Volatile
     var closeCheck: CloseCheck? = null
@@ -172,6 +202,8 @@ class PortalHostRuntime internal constructor(
     private val refusedBeforeConfiguration = AtomicInteger()
     private val droppedAfterRetirement = AtomicInteger()
     private val staleGuestTexts = AtomicInteger()
+    private val tooLongGuestTexts = AtomicInteger()
+    private val guestTextsWithoutRoom = AtomicInteger()
     private val receiveEvaluations = AtomicInteger()
     private val hostTexts = AtomicInteger()
     private val staleHostTexts = AtomicInteger()
@@ -202,6 +234,8 @@ class PortalHostRuntime internal constructor(
         refusedBeforeConfiguration.get(),
         droppedAfterRetirement.get(),
         staleGuestTexts.get(),
+        tooLongGuestTexts.get(),
+        guestTextsWithoutRoom.get(),
         receiveEvaluations.get(),
         hostTexts.get(),
         staleHostTexts.get(),
@@ -293,6 +327,54 @@ class PortalHostRuntime internal constructor(
         }
     }
 
+    /** One evaluation for the document [generation], or for the Portal if that is null. [stale] counts it if it never comes. */
+    private class Work(val generation: String?, val stale: AtomicInteger?, val begin: () -> Unit)
+
+    /** [begin] has to lead to one [finish]. Does nothing for a document that is not the current one. */
+    private fun enqueue(generation: String?, stale: AtomicInteger? = null, begin: () -> Unit) {
+        synchronized(queue) {
+            if (generation != null && generation != document) {
+                stale?.incrementAndGet()
+                return
+            }
+            queue += Work(generation, stale, begin)
+        }
+        executor.execute(::next)
+    }
+
+    private fun next() {
+        if (unfinished > 0 || phaseRef.get() != Phase.CONFIGURED) return
+        val work = synchronized(queue) { queue.removeFirstOrNull() } ?: return
+        unfinished = 1
+        work.begin()
+    }
+
+    private fun finish() {
+        unfinished -= 1
+        next()
+    }
+
+    /** Calls [function] of the adapter, which has to answer [expected]. */
+    private fun callAdapter(failure: RetireCause, expected: String, function: String, vararg arguments: String) =
+        evaluate(adapterCall(function, *arguments), failure) { result ->
+            if (result == expected) finish() else retire(failure)
+        }
+
+    /**
+     * With the [fence]. SPEC §4.8.1: everything that the host holds for the document that ends here is dropped at once.
+     * The calls that run keep their places until their provider has ended.
+     */
+    private fun replaceDocument(generation: String?) {
+        synchronized(queue) {
+            document = generation
+            queue.forEach { if (it.generation != null) it.stale?.incrementAndGet() }
+            queue.removeAll { it.generation != null }
+            held.clear()
+        }
+        answered.clear()
+        calls.endDocument().forEach { it.asked.outcome.cancel(false) }
+    }
+
     /**
      * SPEC §5.2: ends the previous document at once and admits a new one, which
      * starts uninitialized. Returns its generation, which this runtime has never
@@ -302,15 +384,10 @@ class PortalHostRuntime internal constructor(
         val generation = synchronized(fence) {
             if (phaseRef.get() != Phase.CONFIGURED) return null
             admissions += 1
-            admissions.toString().also { document = it }
+            admissions.toString().also(::replaceDocument)
         }
-        executor.execute {
-            // A document that has already been replaced is never started.
-            if (!isCurrent(generation)) return@execute
-            evaluate(adapterCall("admitDocument", generation), RetireCause.ADMISSION_FAILED) { result ->
-                if (result != "admitted") retire(RetireCause.ADMISSION_FAILED)
-            }
-        }
+        // A document that has already been replaced by then is never started.
+        enqueue(generation) { callAdapter(RetireCause.ADMISSION_FAILED, "admitted", "admitDocument", generation) }
         return generation
     }
 
@@ -318,22 +395,16 @@ class PortalHostRuntime internal constructor(
     fun endDocument() {
         synchronized(fence) {
             if (document == null) return
-            document = null
+            replaceDocument(null)
         }
-        executor.execute {
-            // Retirement or a later admission closes the document's endpoint itself.
-            if (phaseRef.get() != Phase.CONFIGURED || document != null) return@execute
-            evaluate(adapterCall("endDocument"), RetireCause.ADMISSION_FAILED) { result ->
-                if (result != "ended") retire(RetireCause.ADMISSION_FAILED)
-            }
-        }
+        enqueue(null) { callAdapter(RetireCause.ADMISSION_FAILED, "ended", "endDocument") }
     }
 
     /**
      * Delivers text the guest bridge verified as sent by the document admitted
-     * as [documentGeneration]. The text is dropped, here or when its turn comes,
-     * unless that is still the current document. A06: before configuration
-     * nothing is evaluated.
+     * as [documentGeneration]. The text is dropped unless that is the current
+     * document and stays so until the text's turn comes, and if it is beyond the
+     * limits of SPEC §4.8.1. A06: before configuration nothing is evaluated.
      */
     fun deliverVerifiedGuestText(documentGeneration: String, text: String): Delivery {
         when (phaseRef.get()) {
@@ -347,25 +418,33 @@ class PortalHostRuntime internal constructor(
                 return Delivery.REFUSED_NOT_CONFIGURED
             }
         }
-        if (document != documentGeneration) {
-            staleGuestTexts.incrementAndGet()
-            return Delivery.DROPPED_STALE
+        if (text.length > LONGEST_GUEST_TEXT) {
+            tooLongGuestTexts.incrementAndGet()
+            return Delivery.DROPPED_TOO_LONG
         }
-        executor.execute {
-            if (phaseRef.get() != Phase.CONFIGURED) {
-                droppedAfterRetirement.incrementAndGet()
-                return@execute
-            }
+        synchronized(queue) {
             if (document != documentGeneration) {
                 staleGuestTexts.incrementAndGet()
-                return@execute
+                return Delivery.DROPPED_STALE
             }
-            receiveEvaluations.incrementAndGet()
-            evaluate(adapterCall("receive", documentGeneration, text), RetireCause.INBOUND_FAILED) { result ->
-                if (result != "delivered") retire(RetireCause.INBOUND_FAILED)
+            val room = held.take(text.length)
+            if (room == null) {
+                guestTextsWithoutRoom.incrementAndGet()
+                return Delivery.DROPPED_NO_ROOM
             }
+            queue += Work(documentGeneration, staleGuestTexts) { read(documentGeneration, text, room) }
         }
+        executor.execute(::next)
         return Delivery.QUEUED
+    }
+
+    /** The adapter's message that it has read the text finishes this. Its result can come before the others do. */
+    private fun read(generation: String, text: String, room: HeldTexts.Room) {
+        receiveEvaluations.incrementAndGet()
+        reading = room
+        evaluate(adapterCall("receive", generation, text), RetireCause.INBOUND_FAILED) { result ->
+            if (result != "delivered") retire(RetireCause.INBOUND_FAILED)
+        }
     }
 
     /**
@@ -373,8 +452,8 @@ class PortalHostRuntime internal constructor(
      * Portal is shown or hidden. Nothing is sent unless that is the current
      * document and it has initialized.
      */
-    fun notifyLifecycle(documentGeneration: String, state: LifecycleState) = executor.execute {
-        if (isCurrent(documentGeneration)) notifyAdapter(adapterCall("notifyLifecycle", documentGeneration, state.value))
+    fun notifyLifecycle(documentGeneration: String, state: LifecycleState) = enqueue(documentGeneration) {
+        callAdapter(RetireCause.NOTIFICATION_FAILED, "notified", "notifyLifecycle", documentGeneration, state.value)
     }
 
     /**
@@ -385,13 +464,7 @@ class PortalHostRuntime internal constructor(
      */
     fun notifyEnvironment(changes: String) {
         check(phaseRef.get() >= Phase.CONFIGURED) { "the environment changes only after configuration" }
-        executor.execute {
-            if (phaseRef.get() == Phase.CONFIGURED) notifyAdapter(adapterCall("notifyEnvironment", changes))
-        }
-    }
-
-    private fun notifyAdapter(script: String) = evaluate(script, RetireCause.NOTIFICATION_FAILED) { result ->
-        if (result != "notified") retire(RetireCause.NOTIFICATION_FAILED)
+        enqueue(null) { callAdapter(RetireCause.NOTIFICATION_FAILED, "notified", "notifyEnvironment", changes) }
     }
 
     private fun isCurrent(generation: String) = phaseRef.get() == Phase.CONFIGURED && document == generation
@@ -440,7 +513,7 @@ class PortalHostRuntime internal constructor(
         if (cause == RetireCause.ENGINE_LOST || cause == RetireCause.MEMORY_EXCEEDED) onSandboxDead()
         synchronized(fence) {
             if (phaseRef.getAndSet(Phase.RETIRED) == Phase.RETIRED) return
-            document = null
+            replaceDocument(null)
         }
         if (error != null) failure = error.javaClass.simpleName
         val closing = Runnable {
@@ -516,7 +589,8 @@ class PortalHostRuntime internal constructor(
     private sealed interface Outbound {
         val generation: String
 
-        class HostText(override val generation: String, val text: String) : Outbound
+        /** [call] is the provider call that it answers. Otherwise the kernel answers a guest text on its [own], or nothing. */
+        class HostText(override val generation: String, val text: String, val call: String?, val own: Boolean) : Outbound
 
         /** The kernel asks a provider. [id] names the call in the answer. */
         class ProviderCall(
@@ -528,7 +602,19 @@ class PortalHostRuntime internal constructor(
 
         /** The kernel has accepted `portal.close`, and its answer came before this. */
         class CloseRequest(override val generation: String, val reason: String?) : Outbound
+
+        /** The kernel has read the guest text, and what that led to at once came before this. */
+        class EndOfText(override val generation: String) : Outbound
     }
+
+    /** A [Outbound.ProviderCall] until its response has gone. [room] is for the time that it waits. */
+    private class Call(
+        val generation: String,
+        val id: String,
+        val asked: HostCall,
+        val room: HeldTexts.Room,
+        isRequest: Boolean,
+    ) : ProviderCalls.Call(room.length, isRequest)
 
     /** Throws [JSONException] or a [RuntimeException] for anything the adapter does not send. */
     private fun outbound(message: Message): Outbound {
@@ -539,7 +625,11 @@ class PortalHostRuntime internal constructor(
             val close = sent.getJSONObject("close")
             return Outbound.CloseRequest(generation, if (close.has("reason")) close.getString("reason") else null)
         }
-        if (!sent.has("call")) return Outbound.HostText(generation, sent.getString("text"))
+        if (sent.has("text")) {
+            val call = if (sent.has("call")) sent.getString("call") else null
+            return Outbound.HostText(generation, sent.getString("text"), call, sent.optBoolean("own"))
+        }
+        if (sent.has("read")) return Outbound.EndOfText(generation)
         val arguments = sent.getJSONArray("arguments")
         return Outbound.ProviderCall(
             generation, sent.getString("call"), sent.getString("method"), List(arguments.length(), arguments::getString),
@@ -551,74 +641,134 @@ class PortalHostRuntime internal constructor(
             lateMessagesDropped.incrementAndGet()
             return
         }
-        val sent = try {
-            outbound(message)
-        } catch (error: RuntimeException) {
-            retire(RetireCause.OUTBOUND_FAILED, error)
-            return
-        } catch (error: JSONException) {
-            retire(RetireCause.OUTBOUND_FAILED, error)
-            return
-        }
-        synchronized(fence) {
-            if (phaseRef.get() != Phase.CONFIGURED) {
-                lateMessagesDropped.incrementAndGet()
-                return
+        try {
+            when (val sent = outbound(message)) {
+                is Outbound.EndOfText -> {
+                    takeRoom()?.free()
+                    finish()
+                }
+                else -> pass(sent)
             }
-            // SPEC §5.2: the isolate may still evaluate text of a document that has ended here.
-            val current = document == sent.generation
-            when (sent) {
-                is Outbound.HostText -> if (current) {
-                    hostTexts.incrementAndGet()
-                    notify { listener.onHostText(this, sent.generation, sent.text) }
-                } else {
-                    staleHostTexts.incrementAndGet()
-                }
-                is Outbound.ProviderCall -> if (current) {
-                    providerCalls.incrementAndGet()
-                    callProvider(sent)
-                } else {
-                    staleProviderCalls.incrementAndGet()
-                }
-                is Outbound.CloseRequest -> if (current) {
-                    closeRequests.incrementAndGet()
-                    notify { listener.onCloseRequested(this, sent.generation, sent.reason) }
-                } else {
-                    staleCloseRequests.incrementAndGet()
-                }
-            }
+        } catch (error: Exception) {
+            retire(RetireCause.OUTBOUND_FAILED, error)
         }
     }
 
-    /** An exception of the provider, now or through its stage, is a failed call. This runtime goes on. */
-    private fun callProvider(asked: Outbound.ProviderCall) {
-        val stage = try {
-            when (asked.method.substringBefore('.')) {
+    /** The room of the guest text that the kernel reads, for what the text has led to. */
+    private fun takeRoom() = reading.also { reading = null }
+
+    private fun pass(sent: Outbound): Unit = synchronized(fence) {
+        if (phaseRef.get() != Phase.CONFIGURED) {
+            lateMessagesDropped.incrementAndGet()
+            return
+        }
+        // SPEC §5.2: the isolate may still evaluate text of a document that has ended here.
+        val current = document == sent.generation
+        when (sent) {
+            is Outbound.HostText -> if (current) {
+                hostTexts.incrementAndGet()
+                val gone = countUntilGone(sent)
+                notify { listener.onHostText(this, sent.generation, sent.text, gone) }
+            } else {
+                staleHostTexts.incrementAndGet()
+            }
+            is Outbound.ProviderCall -> if (current) {
+                providerCalls.incrementAndGet()
+                take(sent)
+            } else {
+                staleProviderCalls.incrementAndGet()
+            }
+            is Outbound.CloseRequest -> if (current) {
+                closeRequests.incrementAndGet()
+                unfinished += 1
+                notify { listener.onCloseRequested(this, sent.generation, sent.reason) { executor.execute(::finish) } }
+            } else {
+                staleCloseRequests.incrementAndGet()
+            }
+            is Outbound.EndOfText -> Unit
+        }
+    }
+
+    /** SPEC §4.8.1: an answer takes up a room or a place until it has left the host. Returns what has to happen then. */
+    private fun countUntilGone(sent: Outbound.HostText): () -> Unit {
+        if (sent.call != null) {
+            val call = checkNotNull(answered.remove(sent.call)) { "the kernel answers a call once" }
+            // A call that has its place has no room any more, and then this does nothing.
+            call.room.keep(sent.text.length)
+            return {
+                call.room.free()
+                executor.execute { responseGone(call) }
+            }
+        }
+        // The host itself has asked for a notification.
+        if (!sent.own) return { }
+        val room = takeRoom()?.also { it.keep(sent.text.length) } ?: held.add(sent.text.length)
+        return room::free
+    }
+
+    /**
+     * With the [fence]: a provider call waits in the room of its guest text until it has a place. An exception of the
+     * provider, now or through its stage, is a failed call. This runtime goes on.
+     */
+    private fun take(sent: Outbound.ProviderCall) {
+        val asked = try {
+            when (sent.method.substringBefore('.')) {
                 "http", "cookies" ->
-                    checkNotNull(service).start(asked.method, asked.arguments.single()) { isCurrent(asked.generation) }
-                else -> providers.start(partition, asked.method, asked.arguments)
+                    checkNotNull(service).take(sent.method, sent.arguments.single()) { isCurrent(sent.generation) }
+                else -> providers.take(partition, sent.method, sent.arguments)
             }
         } catch (failure: Exception) {
-            CompletableFuture.failedFuture(failure)
+            HostCall(CompletableFuture.failedFuture(failure), begin = { error("this call has failed") })
         }
-        stage.whenComplete { text, failure ->
-            executor.execute { answer(asked, text.takeIf { failure == null }) }
+        val room = checkNotNull(takeRoom()) { "a guest text makes one call at most" }
+        val call = Call(sent.generation, sent.id, asked, room, sent.method == "http.request")
+        // What has its answer already needs no place.
+        if (!asked.outcome.isDone) calls.add(call)
+        asked.outcome.whenComplete { text, failure -> executor.execute { answer(call, text.takeIf { failure == null }) } }
+        beginCalls()
+    }
+
+    /** With the [fence]: SPEC §5.2, the document that asked cannot end while the work for its call begins. */
+    private fun beginCalls() {
+        while (true) {
+            val call = calls.next() ?: return
+            call.room.free()
+            val end = try {
+                call.asked.begin()
+            } catch (failure: Exception) {
+                call.asked.outcome.completeExceptionally(failure)
+                CompletableFuture.completedFuture(null)
+            }
+            end.whenComplete { _, _ -> executor.execute { providerEnded(call) } }
         }
+    }
+
+    private fun providerEnded(call: Call) = synchronized(fence) {
+        calls.providerEnded(call)
+        beginCalls()
+    }
+
+    private fun responseGone(call: Call) = synchronized(fence) {
+        calls.responseGone(call)
+        beginCalls()
     }
 
     /**
      * Hands the provider's answer to the kernel; a null [text] is a failure. If the
      * document has ended nobody hears it, and what the provider did stays done.
      */
-    private fun answer(asked: Outbound.ProviderCall, text: String?) {
-        if (!isCurrent(asked.generation)) {
+    private fun answer(call: Call, text: String?): Unit = synchronized(fence) {
+        if (!isCurrent(call.generation)) {
             staleProviderAnswers.incrementAndGet()
             return
         }
         if (text == null) failedProviderCalls.incrementAndGet()
-        val arguments = listOfNotNull(asked.generation, asked.id, text).toTypedArray()
-        evaluate(adapterCall("answerCall", *arguments), RetireCause.INBOUND_FAILED) { result ->
-            if (result != "answered") retire(RetireCause.INBOUND_FAILED)
+        // It still waits if a reset of the app's session has answered it.
+        calls.withdraw(call)
+        answered[call.id] = call
+        enqueue(call.generation, staleProviderAnswers) {
+            val arguments = listOfNotNull(call.generation, call.id, text).toTypedArray()
+            callAdapter(RetireCause.INBOUND_FAILED, "answered", "answerCall", *arguments)
         }
     }
 
@@ -644,11 +794,13 @@ class PortalHostRuntime internal constructor(
         }, executor)
     }
 
-    private companion object {
-        const val PORT_NAME = "moonpool.host.outbound"
-        const val PROTOCOL_VERSION = "0.2"
+    companion object {
+        /** SPEC §4.8.1, in UTF-16 code units. */
+        const val LONGEST_GUEST_TEXT = 4_194_304
+        private const val PORT_NAME = "moonpool.host.outbound"
+        private const val PROTOCOL_VERSION = "0.2"
 
         /** The engine limits the port's texts like the results of an evaluation: in bytes of UTF-8. */
-        const val LONGEST_TEXT = "${IsolateStartupParameters.DEFAULT_MAX_EVALUATION_RETURN_SIZE_BYTES}"
+        private const val LONGEST_TEXT = "${IsolateStartupParameters.DEFAULT_MAX_EVALUATION_RETURN_SIZE_BYTES}"
     }
 }
