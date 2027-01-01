@@ -468,9 +468,9 @@ final class Scenario {
         return entry
     }
 
-    /// I13: replaces the second document while its last text, one of 4 MiB, is evaluated.
+    /// I13: replaces the second document while its last text, nearly as long as one can be (SPEC §4.8.1), is evaluated.
     private func replaceWhileEvaluating(_ runtime: PortalHostRuntime) throws -> [String: Any] {
-        let padding = String(repeating: "x", count: 4 << 20)
+        let padding = String(repeating: "x", count: (4 << 20) - 200)
         let slow = #"{"jsonrpc":"2.0","id":9,"method":"portal.ping","documentGeneration":"2","params":{"padding":"\#(padding)"}}"#
         let before = runtime.counters.receiveEvaluations
         let sent = runtime.deliver(slow, from: "2")

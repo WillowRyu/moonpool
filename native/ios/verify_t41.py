@@ -208,8 +208,9 @@ def exactness(report, label):
     require(len(malformed) == 2 and report['vectors']['log'] == answers,
             label + ' IG05 exact answers to the T36 and T34 vectors and the two pings, and none to those with two ids')
     kernel(report['vectors']['observed'], label + ' IG05', len(VECTORS['a']) + len(TEXTS) + 4, len(answers), ADMITTED=1)
-    require(report['order'] == {'value': {'settled': list(range(500)), 'answered': list(range(1, 503))}},
-            label + ' IG05 500 calls answered in order, and then one request of 4 MiB')
+    require(report['order'] == {'value': {'settled': [[index, -32001 if index % 5 else {'pong': True}] for index in range(500)],
+                                          'answered': list(range(1, 503))}},
+            label + ' IG05 500 calls answered in order, and then one request of 4,194,304 characters')
 
 
 def admission(seen, label):
