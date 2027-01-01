@@ -90,6 +90,8 @@
 
   /** From so many units on a text goes through the port by itself. */
   const LONG_TEXT = 16_384;
+  /** The size of the pieces in which such a text of a provider call comes. */
+  const PIECE = 131_072;
 
   /**
    * P04, N09: host text, provider calls and requests to close take this one port, so
@@ -98,6 +100,9 @@
    * need its memory in the app several times, so a long one comes after its message, as
    * it is. Port strings must be valid Unicode. JSON.stringify escapes each half of a pair
    * and leaves other letters as they are.
+   * The app has each message in its memory twice, as bytes and as a string. It keeps what
+   * a provider call brings elsewhere, so that comes in pieces. A host text goes on to the
+   * page as one string, and comes as one.
    * P08: on a longer text the app would throw back into the sandbox, and that ends
    * the runtimes of all Portals. So it is not sent, and the kernel fails the one
    * request it belongs to.
@@ -111,8 +116,16 @@
       throw new RangeError('the text is too long for the port');
     }
     port.postMessage(first);
-    if (follows) {
-      port.postMessage(text);
+    const size = message.method === undefined ? text?.length : PIECE;
+    for (let start = 0; follows && start < text.length; ) {
+      let end = start + size;
+      // The two halves of a pair stay together.
+      const next = text.charCodeAt(end);
+      if (next >= 0xdc00 && next < 0xe000) {
+        end += 1;
+      }
+      port.postMessage(text.slice(start, end));
+      start = end;
     }
   }
 

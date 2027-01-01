@@ -26,9 +26,10 @@ function fakeEngine() {
   /** Everything the port carried, with what Kotlin keeps its count by. */
   const port = [];
   let longest = 0;
-  /** The message whose text comes next, and the texts that came that way. */
+  /** The message whose text comes next, in pieces, and the texts that came that way. */
   let first = null;
   const plain = [];
+  const pieces = [];
   const waiting = new Set();
   const namedPort = {
     postMessage(message) {
@@ -37,13 +38,18 @@ function fakeEngine() {
       longest = Math.max(longest, Buffer.byteLength(message));
       const { follows, ...head } = first ?? JSON.parse(message);
       if (first !== null) {
-        assert.equal(message.length, follows);
-        head.text = message;
-        plain.push(message);
+        pieces.push(message.length);
+        first.text += message;
+        assert.ok(first.text.length <= follows);
+        if (first.text.length < follows) {
+          return;
+        }
+        head.text = first.text;
+        plain.push(head.text);
         first = null;
       } else if (follows !== undefined) {
         assert.equal(head.text, undefined);
-        first = { follows, ...head };
+        first = { follows, ...head, text: '' };
         return;
       }
       const { documentGeneration, text, ...rest } = head;
@@ -79,6 +85,7 @@ function fakeEngine() {
     sent,
     port,
     plain,
+    pieces,
     get longest() {
       return longest;
     },
@@ -809,6 +816,27 @@ test('P08: a long text crosses the port by itself, as it is', async () => {
     reasons,
   );
   assert.deepEqual(engine.plain, [reasons[1]]);
+});
+
+test('P08: a longer text of a call crosses the port in pieces, and both halves of a pair in the same one', async () => {
+  const { adapter, engine } = loadRuntime();
+  await start(adapter, 'b', { providers: ['storage'] });
+  adapter.receive('1', initialize('1'));
+  const PIECE = 131_072;
+  // With the quotation mark each pair begins at an odd place, so one lies across the end of a piece.
+  const values = ['v'.repeat(PIECE - 2), 'v'.repeat(PIECE - 1), '😀'.repeat(PIECE)];
+  const expected = [[PIECE], [PIECE, 1], [PIECE + 1, PIECE, 1]];
+  for (const [index, value] of values.entries()) {
+    adapter.receive('1', frame('1', 2 * index + 2, 'storage.set', { key: 'k', value }));
+    assert.deepEqual(engine.pieces.splice(0), expected[index]);
+    assert.equal(engine.calls.at(-1).arguments[1], JSON.stringify(value));
+    adapter.answerCall('1', engine.calls.at(-1).call, '');
+    adapter.receive('1', frame('1', 2 * index + 3, 'storage.get', { key: 'k' }));
+    adapter.answerCall('1', engine.calls.at(-1).call, JSON.stringify(value));
+    const reply = (await engine.until(2 * index + 3)).at(-1);
+    assert.equal(JSON.parse(reply).result.value, value);
+    assert.deepEqual(engine.pieces.splice(0), [reply.length], 'a host text is one string');
+  }
 });
 
 test('SPEC §6.5: the body of a request and of its response stands beside the JSON text', async () => {

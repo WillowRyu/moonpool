@@ -197,8 +197,8 @@ class PortalHostRuntime internal constructor(
     /** The room of the guest text that the kernel reads, until a call or an answer takes it. */
     private var reading: HeldTexts.Room? = null
 
-    /** The adapter's message whose text is the next message. */
-    private var incomplete: JSONObject? = null
+    /** The adapter's message whose text the next messages bring. */
+    private var incomplete: Incomplete? = null
 
     /** What has to run once the kernel is done: with a guest text, or with what [tellHidden] has to tell. */
     private var whenDone: (() -> Unit)? = null
@@ -558,6 +558,8 @@ class PortalHostRuntime internal constructor(
                 val closedPort = port
                 closeQuietly { closedPort?.close() }
                 port = null
+                // Half of a long text, which a host app would keep with its Portal.
+                incomplete = null
                 closeQuietly { isolate.close() }
                 closeCheck = CloseCheck(
                     portAfterClose = closedPort?.let {
@@ -655,34 +657,48 @@ class PortalHostRuntime internal constructor(
         isRequest: Boolean,
     ) : ProviderCalls.Call(room.length, isRequest)
 
+    /** A message of the adapter whose text comes after it: that of a provider call in pieces, which [room] takes. */
+    private class Incomplete(val message: JSONObject) {
+        val length = message.getInt("follows")
+        val room = if (message.has("method")) LongTexts.room(length) else null
+    }
+
     /**
-     * What the adapter's `post` sends, or null if the text of this message is still to come. Throws [JSONException] or a
+     * What the adapter's `post` sends, or null if some of the text is still to come. Throws [JSONException] or a
      * [RuntimeException] for anything that the adapter does not send.
      */
     private fun outbound(message: Message): Outbound? {
         check(message.type == Message.TYPE_STRING) { "the adapter sends string messages" }
-        val first = incomplete.also { incomplete = null }
-        val sent = first ?: JSONObject(message.string)
-        val text = when {
-            first != null -> message.string.also { check(it.length == sent.getInt("follows")) { "the text belongs to its message" } }
-            sent.has("follows") -> {
-                incomplete = sent
-                return null
-            }
-            sent.has("text") -> sent.getString("text")
-            else -> null
+        val begun = incomplete
+        if (begun == null) {
+            val sent = JSONObject(message.string)
+            if (!sent.has("follows")) return outbound(sent, if (sent.has("text")) sent.getString("text") else null)
+            incomplete = Incomplete(sent)
+            return null
         }
+        begun.room?.let { room ->
+            LongTexts.add(message.string, room)
+            if (room.hasRemaining()) return null
+            room.flip()
+        }
+        incomplete = null
+        val text = begun.room ?: message.string
+        check(text.length == begun.length) { "the text belongs to its message" }
+        return outbound(begun.message, text)
+    }
+
+    private fun outbound(sent: JSONObject, text: CharSequence?): Outbound {
         val generation = sent.getString("documentGeneration")
         val call = if (sent.has("call")) sent.getString("call") else null
         return when {
-            sent.has("close") -> Outbound.CloseRequest(generation, text)
+            sent.has("close") -> Outbound.CloseRequest(generation, text?.toString())
             sent.has("done") -> Outbound.Done(generation)
             sent.has("method") -> {
                 val others = sent.getJSONArray("arguments")
-                val arguments = List(others.length(), others::getString) + listOfNotNull(text?.let(LongTexts::of))
+                val arguments = List(others.length(), others::getString) + listOfNotNull(text)
                 Outbound.ProviderCall(generation, checkNotNull(call), sent.getString("method"), arguments)
             }
-            else -> Outbound.HostText(generation, checkNotNull(text), call, sent.optBoolean("own"))
+            else -> Outbound.HostText(generation, checkNotNull(text).toString(), call, sent.optBoolean("own"))
         }
     }
 
