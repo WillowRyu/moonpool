@@ -65,7 +65,7 @@ as images, and any limits.
   set of threads, and an image occupies one until it has arrived. Many slow
   images therefore delay package files, also in other apps' Portals. The
   interception API offers no way to wait without a thread, and a cap would
-  make the images above it fail. T53 decides resource limits.
+  make the images above it fail. ADR 0062 keeps it so.
 - The first design answered at once and downloaded while the body was read, to
   keep package files moving. Measured with one slow image it made no
   difference, and with twelve it was the slower design. The reference app

@@ -119,7 +119,7 @@ one thread for all time limits. Android's TLS sockets do not do that, also not w
 the other five requests were waiting.
 
 OkHttp keeps the line before a chunk in memory, however long it is. On the desktop
-the heap grew to 204 MiB. This is a limit of the library that T53 has to know.
+the heap grew to 204 MiB. OkHttp has no setting for it. Only a service that the host app has approved can do that.
 
 ## Limits of similar libraries
 

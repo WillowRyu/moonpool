@@ -87,7 +87,7 @@ moment it ends.
 - Text that the isolate already has when its document or its Portal ends is still
   evaluated there, and the answer is dropped. Today that starts nothing. T42 must
   compare the document again where a provider call enters Kotlin (§5.2, §9.1).
-- The size and the number of messages are not limited (T53).
+- The size and the number of messages were not limited here. ADR 0061 does that.
 - iOS keeps the one-document adapter, which has no notifications yet, until T41.
   That task can take over this shape and should offer the same `window.moonpool`.
 

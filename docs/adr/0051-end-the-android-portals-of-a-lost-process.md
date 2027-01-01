@@ -47,11 +47,10 @@ WebView 145:
 
 - The end of a page's process concerns one app. **The end of the engine concerns all, and any mini app can
   bring it about**, without a scope and before the handshake, with texts that are large enough. This follows from the
-  code and was not tried on a device. It was so before, and nothing prevents it until T53 limits the texts and the
-  calls that wait. A limit for each isolate does not
-  help, because the engine then ends the process too. A runtime in a process of its own would, at the
+  code and was not tried on a device. It was so before. T54 limits the texts and the calls that wait (ADR 0061). A limit
+  for each isolate does not help, because the engine then ends the process too. A runtime in a process of its own would, at the
   price of ADR 0025's decision for one connection.
-- A page can also send so much that the host app itself runs out of memory. That is open until T53 as well.
+- A page could also send so much that the host app itself runs out of memory. ADR 0061 and 0063 limit that as well.
 - The last calls of a lost page may or may not have been carried out. The page is not there to hear.
 - A host that wants to reopen a page that hangs must close all Portals of that app and open the new
   one in a later UI task. The library does not find out that a page hangs. A host can offer its
@@ -60,5 +59,6 @@ WebView 145:
 - The host's own WebViews need their own answer to `onRenderProcessGone`. Moonpool sees only its own.
 - WebView can run its pages in the host's process on some old devices. Nothing here helps there. T59 has to check
   `isMultiProcessEnabled` on the devices that it declares.
-- How important the system takes a hidden page's process to be is left at WebView's default. T53 measures it.
+- How important the system takes a hidden page's process to be was left at WebView's default here. Since ADR 0060 the system may take it before the
+  host app.
 - T47 does the same on iOS (ADR 0052).

@@ -109,7 +109,7 @@ found nothing in it.
   sample keeps everything in memory.
 - Navigation containment and `portal.close`, which still answered `-32001`: [T44](android-navigation-verification.md).
 - A provider that blocks. The interface forbids it, and nothing enforces that.
-- Limits on the number of messages and on memory (T53). A value that is within about
+- Limits on the number of messages and on memory, which T54 has added. A value that is within about
   30 characters of the limit can be stored but not read back, because the answer is
   a little longer than the call.
 - What the sandbox does with a text over the limit. For a sandbox process that dies see

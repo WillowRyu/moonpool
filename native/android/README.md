@@ -48,7 +48,7 @@ the shared vectors.
 Limits: these are reference-app observations on one emulator configuration.
 They do not establish guest transport security (T40), native providers (T42),
 navigation containment (T44), the loss of the sandbox process (T46) or resource
-limits (T53). Intentional crash controls are excluded. The refusals for a
+limits (T54). Intentional crash controls are excluded. The refusals for a
 tampered packaged script and for a missing required feature are implemented
 but not exercised: neither can be produced on this device without a separate
 build or another WebView.
@@ -321,8 +321,11 @@ The mini app uses `<img src="/images/banner.png">` and never learns the target.
 - **Shared threads.** WebView answers the requests of every WebView in the
   process on one small set of threads, and an image keeps its thread until it
   has arrived. One slow image does not delay a package file. Many at once do,
-  in the same Portal and in other apps' Portals. Nothing caps this yet; T53
-  decides resource limits. A mini app should load its own files first.
+  in the same Portal and in other apps' Portals. Nothing caps this: an image
+  beyond a cap could not wait without such a thread, and would fail
+  ([ADR 0062](../../docs/adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md)). So
+  register only images of servers that answer fast. A mini app should load its
+  own files first.
 
 ### T38 part 3 criteria
 

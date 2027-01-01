@@ -109,13 +109,13 @@ and catching only unchecked exceptions.
   maintainer had reported repeated crash dialogs, so nothing was killed or made to fail.
 - That a mini app can really use up the memory of its runtime. By the code, texts that are large enough do it, and
   then every Portal of the host ends. The cases report this end to the runtime in place of the engine: once as
-  the engine's own callback, once as a failed evaluation. Nothing prevents it before T53.
-- The host app's own memory. A page can send texts without a limit, and nothing catches an `OutOfMemoryError` (T53).
+  the engine's own callback, once as a failed evaluation. T54 has limited the texts since, and the calls that wait.
+- The host app's own memory. Nothing catches an `OutOfMemoryError`. T54 has limited what a page can make the host app hold.
 - A device on which WebView runs its pages in the host's process. There, no answer to a lost page can help (T59).
 - What a page still does after a long time in hiding. Chromium slows its timers further after some minutes.
 - What a host app without this code suffers. That is known from WebView's documentation and was not tried.
 - A page that hangs is not noticed. The host's user has to close it.
-- How many Portals a device carries, and which hidden ones the system ends first (T53).
+- How many Portals a device carries, and which hidden ones the system ends first. T53 and T54 have measured that.
 - The same on iOS. [T47](ios-process-loss-verification.md) did that later.
 - Other WebView versions and physical devices (T59).
 

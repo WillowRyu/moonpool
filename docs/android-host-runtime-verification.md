@@ -114,7 +114,7 @@ An independent review then found these, all fixed before the retained runs:
   ([T44](android-navigation-verification.md)).
 - Sandbox-process loss and isolate termination callbacks ([T46](android-process-loss-verification.md)). Intentional
   crash controls were not run.
-- Timing, memory and pool limits (T53), and devices other than this emulator.
+- Timing, memory and pool limits (T54), and devices other than this emulator.
 - Whether iOS JavaScriptCore needs the same adapter. T37 measures that.
 
 ## Reproduce

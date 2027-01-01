@@ -140,7 +140,7 @@ Two tests of the tests followed:
 - A renderer that dies or is replaced, a sandbox process that dies, and a Portal in
   the background ([T46](android-process-loss-verification.md)). Here a runtime ended because the test retired it or closed
   the engine.
-- Limits on the size, the number and the rate of messages (T53).
+- Limits on the size and the number of messages. T54 did that later. Nothing limits their rate (ADR 0061).
 - A WebView that really lacks a feature, and a package script that was altered or is
   missing. The scenarios deny the feature to the library; the refusal for the script
   is implemented but needs a build of its own.

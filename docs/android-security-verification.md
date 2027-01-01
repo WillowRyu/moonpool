@@ -107,8 +107,8 @@ and a release build that is debuggable. All were noticed, each by the criterion 
 ## Not established
 
 - A release build on a device for users, and with it web debugging there (T59).
-- Many texts, and texts of many megabytes (T53). The same goes for keys of `storage.get` and `storage.delete`, which have no limit of their own,
-  and for a very large `moonpool.json`, which only the host can package.
+- Many texts, and texts of many megabytes. T54 has limited them, and with them the keys of `storage.get` and `storage.delete`. A very large
+  `moonpool.json` can only come from the host.
 - What a page gets in a host app with permissions for the camera, the microphone or the location.
 - Ways to other machines that need an answer from there, and names that a page only looks up (`dns-prefetch`).
 - Other WebView versions and physical devices (T59), and the same cases on iOS (T52).
