@@ -8,29 +8,60 @@ const PLAIN_LEVELS = 100;
 
 type Container = { end: string; value: unknown; name?: string };
 
-/** `JSON.parse`, with any number of levels. */
-export function parseJson(text: string): unknown {
-  return isDeep(text) ? parseLevels(text) : JSON.parse(text);
-}
+/** What the brackets, colons and strings of a text say about it, before anything is built from it. */
+export type JsonOutline = {
+  /** How many levels are open at the same time. */
+  levels: number;
+  /** How many members its largest object has. */
+  members: number;
+  /** Whether each level and each string has its end. If not, the text is no JSON. */
+  ends: boolean;
+};
 
-/** Counts at least the levels that a parser sees before it finds the first mistake. */
-function isDeep(text: string): boolean {
-  const tokens = /["{}[\]]/gu;
-  let level = 0;
-  for (let match = tokens.exec(text); match !== null; match = tokens.exec(text)) {
-    if (match[0] === '"') {
-      tokens.lastIndex = endOfString(text, match.index);
-      if (tokens.lastIndex === 0) {
-        return false;
+/** Unit by unit, because a pattern takes twice as long for a text of brackets in an engine without a JIT. */
+export function outlineJson(text: string): JsonOutline {
+  /** The members so far of each open object. An array has none, and adding to NaN changes nothing. */
+  const open: number[] = [];
+  let levels = 0;
+  let members = 0;
+  let ends = true;
+  for (let at = 0; at < text.length; at += 1) {
+    const unit = text.charCodeAt(at);
+    switch (unit) {
+      case 0x22: // "
+        at = endOfString(text, at) - 1;
+        if (at < 0) {
+          return { levels, members, ends: false };
+        }
+        break;
+      case 0x3a: {
+        // :
+        const sofar = open.pop();
+        if (sofar !== undefined) {
+          open.push(sofar + 1);
+          members = sofar + 1 > members ? sofar + 1 : members;
+        }
+        break;
       }
-    } else {
-      level += match[0] === '{' || match[0] === '[' ? 1 : -1;
-      if (level > PLAIN_LEVELS) {
-        return true;
-      }
+      case 0x7b: // {
+      case 0x5b: // [
+        open.push(unit === 0x7b ? 0 : Number.NaN);
+        levels = Math.max(levels, open.length);
+        break;
+      case 0x7d: // }
+      case 0x5d: // ]
+        ends = open.pop() !== undefined && ends;
     }
   }
-  return false;
+  return { levels, members, ends: ends && open.length === 0 };
+}
+
+/** `JSON.parse`, with any number of levels. */
+export function parseJson(text: string, outline = outlineJson(text)): unknown {
+  if (!outline.ends) {
+    throw new SyntaxError('a level or a string without its end');
+  }
+  return outline.levels > PLAIN_LEVELS ? parseLevels(text) : JSON.parse(text);
 }
 
 /** Keeps the open levels in a list. The engine still reads each name and each value without parts. */

@@ -4,6 +4,7 @@ import {
   type NativeTextBinding,
 } from '@moonpool/protocol';
 import { createClient } from './index';
+import { createRequestGate } from './native-requests';
 
 export { NATIVE_PROTOCOL_VERSION } from '@moonpool/protocol';
 
@@ -13,11 +14,12 @@ export function createNativeClientEndpoint(binding: NativeTextBinding, timeoutMs
   if (!isDocumentGeneration(documentGeneration)) {
     throw new TypeError('native client requires a document generation');
   }
-  const endpoint = createNativeTextEndpoint(binding);
+  const endpoint = createNativeTextEndpoint(binding, 'guest');
   const client = createClient({
     transport: endpoint.transport,
     documentGeneration,
     timeoutMs,
+    gate: createRequestGate(endpoint),
   });
   return {
     client,

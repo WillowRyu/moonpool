@@ -5,7 +5,13 @@
  * That rule (CLAUDE.md, SPEC.md §3) is what keeps the native ports cheap later.
  */
 
-export { decodeNativeText, encodeNativeText, type NativeTextDecodeResult } from './native-text';
+export {
+  decodeGuestText,
+  decodeNativeText,
+  encodeNativeText,
+  type NativeTextDecodeResult,
+  NativeTextLimitError,
+} from './native-text';
 export { createNativeTextEndpoint, type NativeTextBinding } from './native-text-endpoint';
 
 import { isJsonValue, type JsonValue } from './json-value';

@@ -14,6 +14,7 @@ import {
   type InitializeResult,
   isDocumentGeneration,
   isJsonRpcResponse,
+  type JsonRpcRequest,
   type JsonValue,
   NATIVE_PROTOCOL_VERSION,
   PORTAL_METHODS,
@@ -47,6 +48,18 @@ export class MoonpoolError extends Error {
     this.data = data;
   }
 }
+
+/**
+ * SPEC §4.8.1 — what a native document puts in front of its transport, because its requests have limits.
+ * It counts a request until the response arrives, also if the client has given it up before.
+ */
+export interface RequestGate {
+  /** Sends the request, or returns why it does not. Throws like a transport that cannot send. */
+  send(request: JsonRpcRequest): { code: number; message: string } | undefined;
+  /** A response for this id has arrived. */
+  answered(id: number): void;
+}
+
 export interface ClientConfig {
   transport: Transport;
   /** Protocol version to request; defaults to the version for this binding. */
@@ -55,6 +68,8 @@ export interface ClientConfig {
   documentGeneration?: string;
   /** Per-request timeout in milliseconds. Defaults to 30_000 (SPEC §4.5). */
   timeoutMs?: number;
+  /** Sends the requests in place of the transport, within the limits of a native document. */
+  gate?: RequestGate;
 }
 
 export interface MoonpoolClient {
@@ -78,7 +93,7 @@ interface Pending {
 }
 
 export function createClient(config: ClientConfig): MoonpoolClient {
-  const { transport, documentGeneration } = config;
+  const { transport, documentGeneration, gate } = config;
   if (documentGeneration !== undefined && !isDocumentGeneration(documentGeneration)) {
     throw new TypeError('invalid native document generation');
   }
@@ -114,6 +129,7 @@ export function createClient(config: ClientConfig): MoonpoolClient {
     if (message.id === null) {
       return;
     }
+    gate?.answered(message.id);
 
     const entry = pending.get(message.id);
     if (entry === undefined) {
@@ -152,7 +168,11 @@ export function createClient(config: ClientConfig): MoonpoolClient {
 
       pending.set(id, { resolve, reject, timer });
 
-      const frame: { [key: string]: JsonValue } = { jsonrpc: '2.0', id, method };
+      const frame: JsonRpcRequest & { documentGeneration?: string } = {
+        jsonrpc: '2.0',
+        id,
+        method,
+      };
       if (documentGeneration !== undefined) {
         frame.documentGeneration = documentGeneration;
       }
@@ -160,24 +180,36 @@ export function createClient(config: ClientConfig): MoonpoolClient {
         frame.params = params;
       }
 
+      let refusal: ReturnType<RequestGate['send']>;
       try {
-        transport.send(frame);
-      } catch {
-        // A synchronous response or close may already have consumed this entry.
-        const failed = pending.get(id);
-        if (failed === undefined) {
-          return;
+        if (gate === undefined) {
+          transport.send(frame);
+        } else {
+          refusal = gate.send(frame);
         }
-        pending.delete(id);
-        clearTimeout(failed.timer);
-        failed.reject(
-          new MoonpoolError(ERROR_CODES.INTERNAL_ERROR, 'failed to send the bridge request', {
-            phase: 'send',
-          }),
-        );
+      } catch {
         // Delivery may have happened before the throw: never retry or reuse the id.
+        fail(id, ERROR_CODES.INTERNAL_ERROR, 'failed to send the bridge request', {
+          phase: 'send',
+        });
+        return;
+      }
+      if (refusal !== undefined) {
+        fail(id, refusal.code, refusal.message);
       }
     });
+  }
+
+  /** Rejects a request whose sending has ended without success. */
+  function fail(id: number, code: number, message: string, data?: JsonValue): void {
+    // A synchronous response or close may already have consumed this entry.
+    const failed = pending.get(id);
+    if (failed === undefined) {
+      return;
+    }
+    pending.delete(id);
+    clearTimeout(failed.timer);
+    failed.reject(new MoonpoolError(code, message, data));
   }
 
   return {

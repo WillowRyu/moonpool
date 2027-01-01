@@ -1,5 +1,10 @@
 import type { JsonValue, Transport } from './index';
-import { decodeNativeText, encodeNativeText } from './native-text';
+import {
+  decodeGuestText,
+  decodeNativeText,
+  encodeNativeText,
+  NATIVE_TEXT_LIMITS,
+} from './native-text';
 
 /** Trusted native adapter controls for one admitted document. */
 export interface NativeTextBinding {
@@ -8,7 +13,11 @@ export interface NativeTextBinding {
   sendText(text: string): void;
 }
 
-export function createNativeTextEndpoint(binding: NativeTextBinding) {
+/**
+ * `side` is the one that this endpoint belongs to. The host reads the texts of a guest, which have limits, and
+ * each side keeps to its own limits when it writes (SPEC §4.8.1).
+ */
+export function createNativeTextEndpoint(binding: NativeTextBinding, side: 'host' | 'guest') {
   const listeners = new Set<(message: JsonValue) => void>();
   let closed = false;
 
@@ -32,11 +41,16 @@ export function createNativeTextEndpoint(binding: NativeTextBinding) {
     return false;
   }
 
+  /** Throws a `NativeTextLimitError` for a frame that is beyond the limits of this side. */
+  function encode(frame: JsonValue): string {
+    return encodeNativeText(frame, NATIVE_TEXT_LIMITS[side]);
+  }
+
   function sendIfActive(frame: JsonValue): boolean {
     if (!isActive()) {
       return false;
     }
-    const text = encodeNativeText(frame);
+    const text = encode(frame);
     if (!isActive()) {
       return false;
     }
@@ -44,10 +58,18 @@ export function createNativeTextEndpoint(binding: NativeTextBinding) {
     return true;
   }
 
+  /** For a text that this endpoint has encoded before. */
+  function sendText(text: string): void {
+    if (!isActive()) {
+      throw inactive();
+    }
+    binding.sendText(text);
+  }
+
   const transport: Transport = {
     send(frame) {
       if (!sendIfActive(frame)) {
-        throw new Error('native document endpoint is inactive');
+        throw inactive();
       }
     },
     onMessage(handler) {
@@ -66,7 +88,7 @@ export function createNativeTextEndpoint(binding: NativeTextBinding) {
     if (!isActive()) {
       return 'inactive';
     }
-    const decoded = decodeNativeText(text);
+    const decoded = side === 'host' ? decodeGuestText(text) : decodeNativeText(text);
     if (decoded.kind === 'value') {
       for (const handler of listeners) {
         if (!isActive()) {
@@ -79,5 +101,7 @@ export function createNativeTextEndpoint(binding: NativeTextBinding) {
     return decoded.kind;
   }
 
-  return { transport, isActive, receiveVerifiedText, sendIfActive };
+  return { transport, isActive, receiveVerifiedText, sendIfActive, encode, sendText };
 }
+
+const inactive = () => new Error('native document endpoint is inactive');

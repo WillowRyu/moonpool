@@ -1,6 +1,11 @@
 import { TextDecoder } from 'node:util';
-import { decodeNativeText, encodeNativeText } from '@moonpool/protocol';
-import { expect, it, vi } from 'vitest';
+import {
+  decodeGuestText,
+  decodeNativeText,
+  encodeNativeText,
+  NativeTextLimitError,
+} from '@moonpool/protocol';
+import { describe, expect, it, vi } from 'vitest';
 import vectors from './fixtures/native-text-vectors.json';
 
 it('decodes the JSON value domain used by the native text profile', () => {
@@ -207,3 +212,67 @@ it.each(['', ' ', ' 1', ']', ',', '[]', ' x'])(
     expect(decodeNativeText(deep('1') + end).kind).toBe(end.trim() === '' ? 'value' : 'malformed');
   },
 );
+
+describe('SPEC §4.8.1: a guest text', () => {
+  const longest = 4_194_304;
+  const members = (count: number) =>
+    `{${Array.from({ length: count }, (_, index) => `"m${index}":{"a":1}`).join()}}`;
+  const text = (length: number) => `"${'a'.repeat(length - 2)}"`;
+
+  it.each([
+    ['as long as it may be', text(longest), 'value'],
+    ['one unit longer', text(longest + 1), 'too-large'],
+    ['too long and malformed', '['.repeat(longest + 1), 'too-large'],
+    ['as long as it may be and malformed', '['.repeat(longest), 'malformed'],
+    ['with 4,096 members in an object', members(4096), 'value'],
+    ['with one more', members(4097), 'too-large'],
+    [
+      'with one more far inside',
+      `${'['.repeat(200)}${members(4097)}${']'.repeat(200)}`,
+      'too-large',
+    ],
+    ['with one more and a mistake after them', `${members(4097)}]`, 'too-large'],
+    ['with 4,096 members and a mistake after them', `${members(4096)}]`, 'malformed'],
+    ['with many such objects', `[${Array(5).fill(members(4096)).join()}]`, 'value'],
+    ['with the same name 4,097 times', `{${Array(4097).fill('"a":0').join()}}`, 'too-large'],
+    ['with many parts in an array', `[${Array(10_000).fill('""').join()}]`, 'value'],
+    ['with many colons in an array', `[${':'.repeat(30_000)}]`, 'malformed'],
+    ['with many colons in a string', `{"a":"${'\\":'.repeat(10_000)}"}`, 'value'],
+    ['that is none', 7, 'malformed'],
+  ])('%s', (_name, given, kind) => {
+    expect(decodeGuestText(given).kind).toBe(kind);
+  });
+
+  it('is not read at all if it is too large', () => {
+    const parse = vi.spyOn(JSON, 'parse');
+    try {
+      decodeGuestText(text(longest + 1));
+      decodeGuestText(members(4097));
+
+      expect(parse).not.toHaveBeenCalled();
+    } finally {
+      parse.mockRestore();
+    }
+  });
+
+  it('has limits that a text of the host does not have', () => {
+    expect(decodeNativeText(members(4097)).kind).toBe('value');
+  });
+});
+
+describe('SPEC §4.8.1: encoding for a receiver with limits', () => {
+  it('stops at a text that is longer than allowed', () => {
+    expect(encodeNativeText(['abc'], { length: 7 })).toBe('["abc"]');
+    expect(() => encodeNativeText(['abcd'], { length: 7 })).toThrow(NativeTextLimitError);
+  });
+
+  it('stops at an object with more members than allowed, also far inside', () => {
+    const object = { a: 1, b: [{ c: 1, d: 2 }] };
+
+    expect(encodeNativeText(object, { members: 2 })).toBe('{"a":1,"b":[{"c":1,"d":2}]}');
+    expect(() => encodeNativeText([[{ ...object, e: 0 }]], { members: 2 })).toThrow(
+      NativeTextLimitError,
+    );
+    expect(encodeNativeText([1, 2, 3], { members: 2 })).toBe('[1,2,3]');
+  });
+});

@@ -15,7 +15,7 @@ export function createNativeHostEndpoint(
   onCloseRequested?: HostConnectionOptions['onCloseRequested'],
 ) {
   const { documentGeneration } = binding;
-  const endpoint = createNativeTextEndpoint(binding);
+  const endpoint = createNativeTextEndpoint(binding, 'host');
   const connection = createHost(config).connect(endpoint.transport, {
     documentBinding: {
       documentGeneration,
