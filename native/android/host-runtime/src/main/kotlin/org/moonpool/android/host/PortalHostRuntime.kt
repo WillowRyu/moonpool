@@ -8,6 +8,7 @@ import androidx.javascriptengine.Message
 import androidx.javascriptengine.MessagePort
 import androidx.javascriptengine.SandboxDeadException
 import androidx.javascriptengine.TerminationInfo
+import com.google.common.util.concurrent.ListenableFuture
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executor
@@ -178,8 +179,8 @@ class PortalHostRuntime internal constructor(
     private var document: String? = null
 
     /**
-     * What the engine has to do once the runtime is configured, in order. A script can be several times as long as the
-     * text in it. So the next one is made only when the engine has finished the last one. It guards itself, and nobody
+     * What the engine has to do once the runtime is configured, in order. In the engine and on the way from it a text can
+     * need several times its memory. So the next one begins only when the last one is done. It guards itself, and nobody
      * waits for anything with this lock.
      */
     private val queue = ArrayDeque<Work>()
@@ -277,7 +278,7 @@ class PortalHostRuntime internal constructor(
     private fun load() {
         evaluate(scripts.adapter, RetireCause.LOAD_FAILED) {
             evaluate(scripts.bundle, RetireCause.LOAD_FAILED) {
-                evaluate(adapterCall("loadCheck"), RetireCause.LOAD_FAILED) { report ->
+                evaluate(AdapterCall("loadCheck"), RetireCause.LOAD_FAILED) { report ->
                     if (!isExpectedLoad(report)) {
                         retire(RetireCause.LOAD_FAILED)
                         return@evaluate
@@ -325,8 +326,8 @@ class PortalHostRuntime internal constructor(
                 return@execute
             }
             val names = JSONArray(providers.names + listOfNotNull("nativeService".takeIf { service != null })).toString()
-            val script = adapterCall("configure", config, PORT_NAME, names, LONGEST_TEXT, "$dismisses")
-            evaluate(script, RetireCause.CONFIGURE_FAILED) { result ->
+            val call = AdapterCall("configure", config, PORT_NAME, names, LONGEST_TEXT, "$dismisses")
+            evaluate(call, RetireCause.CONFIGURE_FAILED) { result ->
                 when (result) {
                     "configured" -> advance(Phase.CONFIGURING, Phase.CONFIGURED) { listener.onConfigured(this) }
                     "invalid manifest" -> retire(RetireCause.MANIFEST_INVALID)
@@ -365,7 +366,7 @@ class PortalHostRuntime internal constructor(
 
     /** Calls [function] of the adapter, which has to answer [expected]. */
     private fun callAdapter(failure: RetireCause, expected: String, function: String, vararg arguments: String) =
-        evaluate(adapterCall(function, *arguments), failure) { result ->
+        evaluate(AdapterCall(function, *arguments), failure) { result ->
             if (result == expected) finish() else retire(failure)
         }
 
@@ -451,7 +452,7 @@ class PortalHostRuntime internal constructor(
     private fun read(generation: String, text: String, room: HeldTexts.Room) {
         receiveEvaluations.incrementAndGet()
         reading = room
-        evaluate(adapterCall("receive", generation, text), RetireCause.INBOUND_FAILED) { result ->
+        evaluate(AdapterCall("receive", generation, text), RetireCause.INBOUND_FAILED) { result ->
             if (result != "delivered") retire(RetireCause.INBOUND_FAILED)
         }
     }
@@ -472,7 +473,7 @@ class PortalHostRuntime internal constructor(
      */
     fun tellHidden(documentGeneration: String, told: () -> Unit) = enqueue(documentGeneration) {
         telling = told
-        evaluate(adapterCall("tellHidden", documentGeneration), RetireCause.NOTIFICATION_FAILED) { result ->
+        evaluate(AdapterCall("tellHidden", documentGeneration), RetireCause.NOTIFICATION_FAILED) { result ->
             if (result != "told") retire(RetireCause.NOTIFICATION_FAILED)
         }
     }
@@ -511,8 +512,8 @@ class PortalHostRuntime internal constructor(
                 return@execute
             }
             val future = try {
-                isolate.evaluateJavaScriptAsync(adapterCall("state"))
-            } catch (_: RuntimeException) {
+                isolate.evaluate(AdapterCall("state"))
+            } catch (_: Exception) {
                 answer(null)
                 return@execute
             }
@@ -794,10 +795,16 @@ class PortalHostRuntime internal constructor(
         }
     }
 
-    private fun evaluate(script: String, failure: RetireCause, onResult: (String) -> Unit) {
+    private fun evaluate(script: String, failure: RetireCause, onResult: (String) -> Unit) =
+        evaluate(failure, onResult) { isolate.evaluateJavaScriptAsync(script) }
+
+    private fun evaluate(call: AdapterCall, failure: RetireCause, onResult: (String) -> Unit) =
+        evaluate(failure, onResult) { isolate.evaluate(call) }
+
+    private fun evaluate(failure: RetireCause, onResult: (String) -> Unit, begin: () -> ListenableFuture<String>) {
         val future = try {
-            isolate.evaluateJavaScriptAsync(script)
-        } catch (error: RuntimeException) {
+            begin()
+        } catch (error: Exception) {
             retire(failure, error)
             return
         }

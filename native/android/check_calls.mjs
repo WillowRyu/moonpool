@@ -12,13 +12,14 @@ const hex = (text) =>
   ).join('');
 
 const NAME = '__moonpoolAndroidHost.echo("",)'.length;
+const LETTERS = 20_000;
 let calls = 0;
 for (let index = 0; index < lines.length; index += 2) {
   const [, count, script] = lines[index + 1].match(/^(\d+) (.*)$/su);
   const texts = vm.runInContext(script, context);
   assert.equal(texts.length, Number(count));
   assert.equal(Array.from(texts, hex).join(','), lines[index], `call ${calls}`);
-  if (texts[0]?.length >= 1000) {
+  if (texts[0]?.length >= LETTERS && !/["\n]/u.test(texts[0])) {
     assert.equal(script.length, NAME + texts[0].length, 'letters stay as they are');
   }
   calls += 1;

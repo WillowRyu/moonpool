@@ -38,8 +38,5 @@ fun readPackagedScript(context: Context, name: String, expectedSha256: String): 
     return if (sha256Hex(bytes) == expectedSha256) bytes.toString(Charsets.UTF_8) else null
 }
 
-internal fun sha256Hex(bytes: ByteArray): String = buildString(64) {
-    for (byte in MessageDigest.getInstance("SHA-256").digest(bytes)) {
-        appendHex(byte.toInt(), 2)
-    }
-}
+internal fun sha256Hex(bytes: ByteArray): String =
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

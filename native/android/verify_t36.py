@@ -91,7 +91,7 @@ def verify(report, context):
             context + ' A02 supported and connected')
     features = report['features']
     require(all(features['JS_FEATURE_' + name] for name in
-                ['PROMISE_RETURN', 'MESSAGE_PORTS', 'EVALUATE_WITHOUT_TRANSACTION_LIMIT']),
+                ['PROMISE_RETURN', 'MESSAGE_PORTS', 'EVALUATE_WITHOUT_TRANSACTION_LIMIT', 'EVALUATE_FROM_FD']),
             context + ' A02 required features')
     require(report['secondConnection'] == {'result': 'refused', 'reason': 'ALREADY_CONNECTED'},
             context + ' A03 second connection refused')
