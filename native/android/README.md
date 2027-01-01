@@ -639,7 +639,8 @@ Limits:
   fail some 200 bytes below the 2 MiB. A body needs up to six code units for each of its
   characters in the text to the page, so one of control characters ends at about 700,000.
 - OkHttp reads the line before a chunk without a limit, so a service can fill the
-  memory of the host app until the time is over (T53).
+  memory of the host app until the time is over
+  ([what a mini app can cost its host](#what-a-mini-app-can-cost-its-host)).
 - The page's client gives up after 30 seconds (SPEC §4.5). The request goes on and
   keeps its turn.
 - T38's image client has the evidence for redirects, client certificates and SOCKS
@@ -726,8 +727,9 @@ host is told once, then the WebView is destroyed ([ADR 0051](../../docs/adr/0051
   starts from the first page; what was stored is there. Count the attempts: an app that uses up its memory
   will do it again.
 - **`HOST_MEMORY_EXCEEDED`** means that this mini app has used up the memory of its private runtime, and that the
-  engine and **the Portals of all apps** have ended with it. An app needs no scope for that. Nothing prevents it before
-  T53 sets limits. So do not open the app again by itself, or it closes every other one again.
+  engine and **the Portals of all apps** have ended with it. An app needs no scope for that. The largest texts that SPEC
+  §4.8.1 allows did not get that far on a device with 4 GB ([T54](#what-a-mini-app-can-cost-its-host)), and nothing rules it out on one with
+  less. So do not open the app again by itself, or it closes every other one again.
 - **`HOST_RUNTIME_FAILED` with `engine.isClosed`** means that the engine has gone and every Portal of it ends,
   unless the host has closed the engine itself. Each listener is called. The first may connect a new
   engine; make sure that only one does, and give it a new `BridgedPortals`. If the engine is not closed, only this
@@ -739,8 +741,8 @@ host is told once, then the WebView is destroyed ([ADR 0051](../../docs/adr/0051
 - **A page that hangs** is not noticed. Give the user a native way to close the Portal. To open the app again,
   close all of its Portals first and create the new WebView in a later UI task, as `prepare` followed by
   `open` does. A WebView made in the same task as the last `close` can join the process that hangs.
-- **The host's own memory** is not covered. A page can still send so much that the host app runs out of it, until
-  T53 sets limits.
+- **The host's own memory** does not end a Portal. What mini apps can take of it is limited since T54
+  ([what a mini app can cost its host](#what-a-mini-app-can-cost-its-host)).
 - **The host's own WebViews** must answer `onRenderProcessGone` themselves. Otherwise WebView ends the
   app when one of them loses its process. That includes a WebView without a Portal: create it right
   before `open`, and destroy it at once if `open` refuses.
@@ -870,9 +872,8 @@ What a page can still do without its host, measured on Android 17 with WebView 1
   does not reach the empty documents of frames.
 - **Use some features of the device.** It can ask for MIDI devices, read how the device moves and how it is held, keep the screen on, and after a tap put a text on
   the clipboard. The other features of S06 are refused, also right after a tap. The test app has no permission for the camera, the microphone or the location.
-- **Use up the memory of the host app.** Nothing limits how long a text of a page is. By the code, one text of a few million control characters can
-  end the host app: each becomes six characters on the way to the kernel, and several copies exist at once. This was calculated with a copy of
-  the code on a Mac, not tried on a device. T53 decides the limit. Until then, open only mini apps that you trust not to do this.
+- **Use memory outside of the host app's heap.** What it sends is limited since T54, and so is what that costs the host app. Files that it asks
+  for and does not read are not ([what a mini app can cost its host](#what-a-mini-app-can-cost-its-host)).
 
 ### T51 criteria
 
@@ -889,7 +890,7 @@ What a page can still do without its host, measured on Android 17 with WebView 1
 Limits:
 
 - The debugging socket of a release build on a device for users is looked at in T59. The emulator runs a test image.
-- One text at a time. Many of them, and texts of many megabytes, are T53.
+- One text at a time. Many of them, and the longest ones, are in [T54](#what-a-mini-app-can-cost-its-host).
 - S05 counts connections. The other side never answers. Names that a page only looks up (`dns-prefetch`) were not tried.
 - S06 does not show what a host app with a permission for the camera, the microphone or the location would let through.
 - Whether a password manager offers the logins of the host app to a form in a Portal was not tried. The library leaves Android's autofill on.
@@ -947,14 +948,15 @@ numbers on every platform ([SPEC §4.8.1](../../SPEC.md#481-limits),
 [the shared bundles](../../native-runtime/README.md#limits) read no text that is too large. A page can go around its client. This is what the host does then:
 
 - **Texts.** A text has up to 4,194,304 UTF-16 code units. The packaged script of the page hands nothing longer to WebView, and the channel drops a
-  longer one before anything copies it. One text at a time goes to the engine, because its script can be several times as long.
+  longer one before anything copies it. One text at a time goes to the engine, and in pieces, because its script can be several times as long.
 - **Pace.** WebView puts a text into the memory of the host app and into the queue of its UI thread before the library can look at it. So the
   packaged script of the page sends two batches of texts at most before the host tells it that the kernel has read one of them, and the other texts wait
   in the page. A batch ends with its 64th text, or earlier with the one by which it has 1,048,576 units. A text that finds no room counts as read one second later.
   Before this, 50,000 small texts kept the UI thread busy for 1.4 seconds. Now it is free again after 21 ms at most.
 - **Room.** For each Portal the runtime holds up to 1,100 texts with 9,437,184 units together: guest texts that the kernel has not read, calls that
   wait, and the kernel's own answers until WebView has them. It drops a guest text that finds no room, without an answer. When a document ends,
-  all that was held for it goes at once.
+  all that was held for it goes at once. An answer takes the room of its request, and can be a few hundred units longer than that. So a Portal can hold that
+  much more.
 - **Places.** Six provider calls of a Portal run at a time, and six `http.request` besides them, each group with 4,194,304 units of guest
   texts, which is half of what SPEC allows. The others wait in their order. A call keeps its place until its provider has ended and WebView has the answer, also if its document
   ends before that. A request to a service ends with its worker, so a reset of the session frees no place by itself.
@@ -963,6 +965,36 @@ One call takes as long as it did without the limits. Many large ones at once tak
 reads: twelve answers of 512 KiB took 0.32 seconds instead of 0.16 on the emulator.
 
 A15 and P13 have the evidence.
+
+### What a mini app can cost its host
+
+Android gives each app a Java heap of a fixed size, and ends an app that needs more. So the library keeps what mini apps send outside of it
+([ADR 0063](../../docs/adr/0063-keep-what-mini-apps-send-out-of-the-java-heap.md)). A host app has to do nothing for that, but should know what is left:
+
+- **In the heap:** up to 16 MB for a mini app that does all that it can, and 30 MB for three at a time.
+- **Outside of it:** up to 70 MB for one and 200 MB for three. This memory has no fixed limit for an app.
+- **In the process of the kernels,** which is not the host app's own: up to 0.7 GB while one mini app sends the longest texts without pause, and 1 GB for three. Most of
+  that is free already, as the engine collects late where there is room. Where there is not, the system can end that process, and with it
+  [every Portal](#t46-lost-processes-and-hidden-portals).
+- **Files and images that a page asks for and does not read:** about 2 MB of memory outside of the heap for each. WebView has no way to limit that.
+- **A service** that the host has approved can send a chunked response with an endless line before a part of it. OkHttp keeps that line in the heap until the
+  request is over, after two minutes at most. So approve only services that you trust with this.
+
+All of it is free again once the Portals have closed. What an app stores in its own providers is the host's own matter.
+
+`PortalWeb.warmUp(context)` and an early `MoonpoolHostEngine.connect` let the first mini app start sooner. Call both while the user still looks at something
+else. Neither is needed, and neither opens anything.
+
+| Case | Required evidence |
+| --- | --- |
+| E10 | The longest text in each direction, with letters that have one to four octets in UTF-8 or six characters in JSON, arrives whole and takes little of the heap. |
+| E11 | One, two and three hostile mini apps do all that they can for three seconds: the longest requests, one that runs and others that wait, the longest answers and the largest stored values. Others let 575 shorter requests wait, or 290 with an address of 4,000 parts and 1,700 header fields, or send texts with 1.4 million empty objects. No call fails, the heap and the process of the kernels have room, the UI thread is free, and an ordinary mini app goes on. |
+| E12 | A page sends 50,000 tiny texts, 20,000 of 16,400 letters or 200 of a million without pause. The UI thread stays free and an ordinary mini app goes on. 32 long texts that are sent while the UI thread is busy take no more of the heap than a few. |
+| E13 | 16 files of 4 MiB that a page asks for and does not read cost about 2 MB each, until the Portal closes. |
+| E14 | After the Portals of E11 have closed only the requests that still run keep what they send. Once those have ended, nothing is left in memory. |
+| E15 | With both calls before, the first mini app of a process opens and answers sooner. Five starts each. |
+
+Limits: one device with 192 MB of heap. The numbers of other devices differ, and T59 has to look at the smallest that is supported.
 
 ## Build, collect and verify
 
@@ -1003,7 +1035,11 @@ python3 native/android/verify_t46.py
 python3 native/android/run_t54.py --run first  # the app of build_t40.py
 python3 native/android/run_t54.py --run repeat
 python3 native/android/verify_t54.py
-python3 native/android/check_sessions.py      # cookie files, bodies and the lengths of responses; no device
+python3 native/android/check_limits.py        # what a Portal holds and how many calls run; no device
+python3 native/android/run_t54_load.py --run first  # the app of build_t40.py; clears its data each time
+python3 native/android/run_t54_load.py --run repeat
+python3 native/android/verify_t54_load.py
+python3 native/android/check_sessions.py      # cookie files, bodies and what a waiting call keeps; no device
 python3 native/android/run_t49.py --run first  # the app of build_t40.py; clears its data each time
 python3 native/android/run_t49.py --run repeat
 python3 native/android/verify_t49.py
@@ -1028,12 +1064,13 @@ the bridge app's data. Verifying `results/bridge-*.json` needs no device. T42
 uses the same app, build record and device; `run_t42.py` exports
 `results/providers-*.json` and `run_t42_services.py` `results/services-*.json`. So does T44, with
 `run_t44.py` and `results/navigation-*.json`, T46, with `run_t46.py` and `results/processes-*.json`, T49, with `run_t49.py` and
-`results/durability-*.json`, and T51, with `run_t51.py` and `results/security-*.json`.
+`results/durability-*.json`, T51, with `run_t51.py` and `results/security-*.json`, and T54, with `run_t54.py` and
+`results/pool-*.json` and with `run_t54_load.py` and `results/load-*.json`.
 Since T51 the first run of each of them uses the debug build and the repeat run a release build of the same sources, minified by R8 and
 signed with the debug key. `bridge-app/names-for-tests.pro` keeps the names that the scenarios look up. The collectors
 read the files of the app as root, which only a test image allows.
-`run_t42_services.py` and `run_t49.py` start the service of `t42_fixture.py` themselves. `check_calls.py`, `check_cookies.py`
-and `check_sessions.py` need the Kotlin compiler of Android Studio and a JDK.
+`run_t42_services.py`, `run_t49.py` and `run_t54_load.py` start the service of `t42_fixture.py` themselves. `check_calls.py`, `check_cookies.py`,
+`check_limits.py` and `check_sessions.py` need the Kotlin compiler of Android Studio and a JDK.
 
 Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T38 part 1](../../docs/android-loader-verification.md),
@@ -1046,7 +1083,8 @@ Results: [T36 verification](../../docs/android-host-runtime-verification.md),
 [T44](../../docs/android-navigation-verification.md),
 [T46](../../docs/android-process-loss-verification.md),
 [T49](../../docs/android-storage-verification.md),
-[T51](../../docs/android-security-verification.md).
+[T51](../../docs/android-security-verification.md),
+[T54](../../docs/android-capacity-verification.md).
 Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-hash-checked-adapter.md),
 [ADR 0037](../../docs/adr/0037-serve-android-packages-through-an-exact-origin-asset-loader.md),
 [ADR 0038](../../docs/adr/0038-gate-android-guest-stores-on-a-recorded-rule-and-a-fresh-cookie-check.md),
@@ -1060,4 +1098,9 @@ Design: [ADR 0035](../../docs/adr/0035-run-the-android-host-runtime-through-a-ha
 [ADR 0053](../../docs/adr/0053-keep-what-a-mini-app-was-told-is-stored.md),
 [ADR 0054](../../docs/adr/0054-keep-one-accounts-data-from-the-next.md),
 [ADR 0055](../../docs/adr/0055-erase-an-android-store-after-its-last-page.md),
-[ADR 0057](../../docs/adr/0057-read-deeply-nested-texts-without-the-engines-parser.md).
+[ADR 0057](../../docs/adr/0057-read-deeply-nested-texts-without-the-engines-parser.md),
+[ADR 0060](../../docs/adr/0060-end-hidden-portals-first-and-keep-three.md),
+[ADR 0061](../../docs/adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md),
+[ADR 0062](../../docs/adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md),
+[ADR 0063](../../docs/adr/0063-keep-what-mini-apps-send-out-of-the-java-heap.md),
+[ADR 0064](../../docs/adr/0064-look-at-large-values-without-copying-them.md).

@@ -114,7 +114,7 @@ trickling after 30.0 s, and a chain of slow redirects also after 30.0 s.
   through the WebView; the question is open since part 1.
 - How WebView schedules its threads. The delays above are measurements on a
   four-core emulator, not a documented guarantee.
-- A limit on simultaneous images, and memory use with many large ones (T53).
+- A limit on simultaneous images. An image that the page does not read costs the host app about 2 MB ([T54](android-capacity-verification.md)).
 - Navigation containment (§9.2, [T44](android-navigation-verification.md)), the guest bridge (T40) and the
   providers (T42).
 - Devices other than this emulator, and other WebView versions.

@@ -96,10 +96,10 @@ and a release build that is debuggable. All were noticed, each by the criterion 
 
 - **A page can send what it knows to any server,** with the address of an image for example. SPEC §8.6 names only five APIs. Whether it should
   also limit images, scripts and styles has been open since T38. For WebRTC there is no means on Android at present.
-- **One long text can end the host app.** By the code, each control character of a text becomes six on the way to the kernel, and several copies
-  exist at once. With a copy of the code on a Mac, 4.5 million characters filled a heap of 192 MB, and 6 million one of 256 MB. Nothing
-  catches that. It was not tried on a device, so as not to crash the app. A limit for a text, and what the page hears of it, is a rule for all mini
-  apps, so it belongs to SPEC and to T53. If mini apps that nobody has looked at are to run before T53, it has to come earlier.
+- **One long text could end the host app.** By the code, each control character of a text became six on the way to the kernel, and several copies
+  existed at once. With a copy of the code on a Mac, 4.5 million characters filled a heap of 192 MB, and 6 million one of 256 MB. Nothing
+  caught that. It was not tried on a device, so as not to crash the app. SPEC §4.8.1 has limits since T53, and
+  [T54](android-capacity-verification.md) has measured what is left of it.
 - **Autofill** is on in a Portal, as in every WebView. Whether a password manager offers the logins of the host app to a form of a mini app was not
   tried.
 - **MIDI, motion and the wake lock** are open to a page without a grant.

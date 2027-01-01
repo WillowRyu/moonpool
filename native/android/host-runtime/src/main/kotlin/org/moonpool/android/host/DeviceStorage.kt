@@ -222,7 +222,7 @@ class DeviceStorage(
     private companion object {
         const val ENDING = ".db"
 
-        /** ADR 0053: provisional, until T53 sets the limits. */
+        /** ADR 0053 and 0061. */
         const val FILE_OCTETS = 10L * 1024 * 1024
 
         /** Enough for the largest change with everything that SQLite needs beside it. */

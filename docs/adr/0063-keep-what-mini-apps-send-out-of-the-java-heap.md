@@ -1,0 +1,55 @@
+# 63. Keep what mini apps send out of the Java heap
+
+Date: 2027-01-02
+Status: Proposed. It adds no rule to SPEC. It is about how the Android library keeps the limits of [SPEC §4.8.1](../../SPEC.md#481-limits), and about what
+a guest can do to its host, the subject of §9. T54 built it.
+
+## Context
+
+ADR 0061 limits what a mini app can send and leave waiting. It left open what that costs the host app on Android. There every app has a Java heap of a fixed
+size, 192 MB on the emulator, and an app that needs more ends with all its mini apps. T54 measured what one of them can do within the limits:
+
+- **One text of 4 Mi control characters took 82 MB,** because the whole script for the engine was one string, with six characters for each of them.
+- **The body of a request or a response was there several times:** in JSON text, in JSON text inside of that, and decoded.
+- **Everything at once took 67 MB:** the largest requests that run and wait, answers of 2 MiB and values of 1 MiB. Two such apps could fill the heap.
+- **A waiting request could take ten times its text.** One with an address of 4,000 parts and 1,000 header fields took 322 KB, and hundreds can wait.
+- **50,000 tiny texts kept the UI thread busy for 1.4 seconds.** WebView puts each text into the queue of that thread before the library can look at it.
+
+## Decision
+
+- **The engine gets its scripts in pieces,** through a pipe. The library never has a whole script.
+- **Bodies stay out of the JSON text** between the shared kernel and native code. They cross beside it, as they are.
+- **What waits lies in shared memory that only this process knows,** outside of the Java heap: guest texts, bodies and answers from 16 Ki units on, and what a
+  waiting call brings from 1 Ki units on. The system has the memory back once nothing refers to a text any more. Without such memory it is the heap.
+- **A waiting call is nothing but its text.** The library checks the service when the call arrives, and reads the rest when its turn has come.
+- **A long text of a call leaves the engine in pieces,** and a response is decoded while it arrives.
+- **One long answer at a time is on its way to the page.** The engine gets the next one when WebView has the one before.
+- **The calls of a group that run at a time have 4,194,304 units together,** half of what SPEC allows.
+- **The library's script in the page sends two batches of texts ahead at most.** A batch is 64 texts or 1,048,576 units. The host says when the kernel has
+  read one, and the other texts wait in the page. Page code cannot get around this script, as its channel is taken off the page before that code runs
+  (ADR 0043). The checks of §9.1 stay as they are, and the host's word about a batch carries no data.
+
+## Consequences
+
+- The same mini app now takes 16 MB of the heap at most, and three of them 30 MB, with an ordinary app beside them that goes on. One text takes up to 9 MB.
+  Texts that no one has read no longer keep the UI thread busy: 50,000 tiny ones take it for 30 ms at a time.
+- The memory outside of the heap has no fixed limit. One hostile app takes about 70 MB of it, and three 200 MB. It is free again once the Portals have
+  closed. A device without enough ends apps in the background first.
+- **Files that a page asks for and does not read cost about 2 MB each.** WebView fills a pipe for every answer, and no interface of it limits that. A page
+  of many megabytes of images costs the same. The memory is free when the page has read them or its Portal has closed.
+- **An answer of the kernel itself can be a few hundred units longer than the request whose room it takes.** So a Portal can hold slightly more than the
+  9,437,184 units of SPEC §4.8.1.
+- **OkHttp reads the line before each part of a chunked response without a limit.** A service that the host has approved can fill the heap with such a line
+  until its request times out. No page can do it, and only another HTTP client or a change of OkHttp would prevent it.
+- A call takes as long as before, 0.6 to 0.8 ms. Many large ones at once take longer.
+- Each text that lies outside needs a mapping. Three hostile apps had up to 5,170 of them, and Linux allows 65,530 for a process.
+- What a text costs the kernel itself is the subject of [ADR 0064](0064-look-at-large-values-without-copying-them.md).
+- On iOS the kernels run inside the host app, which has no heap of a fixed size. T55 measures it and takes over what helps there.
+
+## Not chosen
+
+- **Answers of the kernel in pieces.** WebView takes a text as one string. Putting it together again needed more memory than it saved.
+- **Fewer calls at a time, or one queue for all mini apps.** An honest app would wait for others, and the large texts are what costs.
+- **Less room for what waits.** SPEC leaves it to the host to run fewer calls. But it promises the client that 1,000 of them can wait.
+- **Waiting bodies inside the kernel.** All kernels share one process, and an app that fills it ends the Portals of all (ADR 0051).
+- **Giving the memory back by hand.** A mistake there would let the library read memory that belongs to something else by then. The collector is enough.
