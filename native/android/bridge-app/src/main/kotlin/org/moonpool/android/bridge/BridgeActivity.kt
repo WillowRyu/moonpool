@@ -50,7 +50,7 @@ class BridgeActivity : Activity() {
         super.onCreate(savedInstanceState)
         val task = intent.getStringExtra("task")
         val run = intent.getStringExtra("run")
-        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46", "t51", "t54") + DURABILITY) { "unknown task" }
+        require(task != null && task in listOf("t40", "t42", "t42-services", "t44", "t46", "t51", "t54", "t54-load") + STARTS + DURABILITY) { "unknown task" }
         require(run == "first" || run == "repeat") { "unknown run" }
         status = TextView(this).apply {
             textSize = 17f
@@ -130,6 +130,8 @@ class BridgeActivity : Activity() {
                 report.put(name, scenario())
                 Unit
             }
+            // First, because the next sections need WebView already.
+            if (task in STARTS) section("start") { StartScenario(harness, ::connect).start(warm = task == "t54-warm") }
             section("device") { device() }
             section("features") { features() }
             stage = "engine"
@@ -142,7 +144,8 @@ class BridgeActivity : Activity() {
                 "t42-services" -> services(section, hook)
                 "t51" -> security(section, hook)
                 "t54" -> pool(section, hook)
-                else -> durability(section, hook, task)
+                "t54-load" -> load(section, hook)
+                in DURABILITY -> durability(section, hook, task)
             }
         } catch (failure: Throwable) {
             report.put(
@@ -279,6 +282,16 @@ class BridgeActivity : Activity() {
         section("standing") { pool.standing() }
     }
 
+    private fun load(section: (String, () -> Any) -> Unit, hook: String) {
+        val page = assets.open("t54-page.js").use { it.readBytes() }.decodeToString()
+        val load = LoadScenarios(harness, connect(), hook + page, "https://localhost:${intent.getIntExtra("mainPort", 0)}")
+        section("longest") { load.longest() }
+        section("everything") { load.everything() }
+        section("flood") { load.flood() }
+        section("away") { load.away() }
+        section("files") { load.files() }
+    }
+
     /** One process of T49. run_t49.py starts one after the other. */
     private fun durability(section: (String, () -> Any) -> Unit, hook: String, task: String) {
         val page = assets.open("t49-page.js").use { it.readBytes() }.decodeToString()
@@ -350,6 +363,7 @@ class BridgeActivity : Activity() {
     private companion object {
         const val WAIT_SECONDS = 30L
         const val EVALUATE_SECONDS = 5L
+        val STARTS = listOf("t54-cold", "t54-warm")
         val DURABILITY = listOf("store", "count", "accounts", "erase", "repair").map { "t49-$it" }
     }
 }

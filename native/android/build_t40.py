@@ -46,7 +46,9 @@ def nested_manifest():
 
 def generated_assets():
     return {'assets/t42-cookies.json': cookie_cases(),
-            'assets/moonpool-apps/com.example.hostile.nested/moonpool.json': nested_manifest()}
+            'assets/moonpool-apps/com.example.hostile.nested/moonpool.json': nested_manifest(),
+            # E13: a file of 4 MiB.
+            'assets/moonpool-apps/com.example.kept.a/large.json': b'"' + b'0123456789abcdef' * (1 << 18) + b'"'}
 
 
 def packaged_digests():
@@ -69,7 +71,8 @@ def source_files():
     patterns = ['*.gradle.kts', 'bridge-app/names-for-tests.pro', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties',
                 'build_t40.py', 'run_t40.py', 'verify_t40.py', 'run_t42.py', 'verify_t42.py',
                 'run_t42_services.py', 'verify_t42_services.py', 'run_t44.py', 'verify_t44.py', 'run_t46.py', 'verify_t46.py',
-                'run_t49.py', 'verify_t49.py', 'run_t51.py', 'verify_t51.py', 'run_t54.py', 'verify_t54.py', 't42_fixture.py', 't38_fixture.py',
+                'run_t49.py', 'verify_t49.py', 'run_t51.py', 'verify_t51.py', 'run_t54.py', 'verify_t54.py',
+                'run_t54_load.py', 'verify_t54_load.py', 't42_fixture.py', 't38_fixture.py',
                 'check_calls.*', 'check_cookies.py', 'check_limits.*', 'check_responses.mjs', 'check_sessions.*',
                 'guest-adapter.test.mjs', 'host-adapter.test.mjs']
     # The app contains the loader library too, so its evidence depends on those sources as well.

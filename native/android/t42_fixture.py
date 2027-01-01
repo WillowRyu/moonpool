@@ -9,6 +9,7 @@ request is held, and lets it go, which is recorded too. `wrong` answers like
 the others, but nobody should ask, because its certificate is for another name.
 The other certificates are those of t38_fixture.py.
 """
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 import gzip
@@ -136,7 +137,9 @@ class Fixture:
         method, target, _ = head[0].split(' ')
         headers = [line.split(':', 1) for line in head[1:]]
         lengths = [int(value) for name, value in headers if name.lower() == 'content-length']
-        body = received.read(sum(lengths)).decode()
+        body = received.read(sum(lengths))
+        # A report has no room for a long body.
+        body = body.decode() if len(body) < 10_000 else sha256(body).hexdigest()
         query = {name: values[0] for name, values in parse_qs(urlsplit(target).query).items()}
         case, step = query.get('case', ''), query.get('step', '')
         if listener == 'control':
