@@ -64,28 +64,35 @@ class NativeServices(
      * the same cookies. The [body] of a request is not in [params], which are JSON text. [isCurrent] says on any thread
      * whether the document that made the call is still there.
      */
-    fun take(method: String, params: String, body: CharSequence?, isCurrent: () -> Boolean): ServiceCall {
-        val call = JSONObject(params)
+    fun take(method: String, params: CharSequence, body: CharSequence?, isCurrent: () -> Boolean): ServiceCall {
         if (method == "http.resetSession") return session.reset()
-        // One parser reads the URL for the approval, the request and the cookies.
-        val url = call.getString("url").toHttpUrlOrNull() ?: return ServiceCall.answered(Outcome.INVALID_PARAMS)
+        val url = Asked(params).url ?: return ServiceCall.answered(Outcome.INVALID_PARAMS)
         if (url !in origins) return ServiceCall.answered(Outcome.DENIED)
-        val target = CookieTarget(url.host, url.encodedPath)
+        // A thousand calls can wait. So each keeps only its text until it begins: what is made of an address with many
+        // parts, or of many header fields, needs more than ten times as much.
+        val asked = { Asked(params) }
         return when (method) {
-            "http.request" -> session.request(exchange(url, call, body), isCurrent)
-            "cookies.get" -> session.onCookies { jar, now -> readable(jar, target, now) }
-            "cookies.set" -> session.onCookies { jar, now -> set(jar, target, call, now) }
-            "cookies.delete" -> session.onCookies { jar, now -> delete(jar, target, call, now) }
+            "http.request" -> session.request({ exchange(asked(), body) }, isCurrent)
+            "cookies.get" -> session.onCookies(asked) { it, jar, now -> readable(jar, it.target, now) }
+            "cookies.set" -> session.onCookies(asked) { it, jar, now -> set(jar, it.target, it.call, now) }
+            "cookies.delete" -> session.onCookies(asked) { it, jar, now -> delete(jar, it.target, it.call, now) }
             else -> throw IllegalArgumentException("unknown service method")
         }
     }
 
-    private fun exchange(url: HttpUrl, call: JSONObject, body: CharSequence?) = ServiceExchange(
-        url,
-        call.getString("method"),
-        call.optJSONObject("headers")?.let { headers -> headers.keys().asSequence().associateWith(headers::getString) }.orEmpty(),
+    /** What a call asks for. One parser reads the URL for the approval, the request and the cookies. */
+    private class Asked(params: CharSequence) {
+        val call = JSONObject(params.toString())
+        val url = call.getString("url").toHttpUrlOrNull()
+        val target get() = checkNotNull(url).run { CookieTarget(host, encodedPath) }
+    }
+
+    private fun exchange(asked: Asked, body: CharSequence?) = ServiceExchange(
+        checkNotNull(asked.url),
+        asked.call.getString("method"),
+        asked.call.optJSONObject("headers")?.let { headers -> headers.keys().asSequence().associateWith(headers::getString) }.orEmpty(),
         body,
-        credentials = call.getString("credentials") == "include",
+        credentials = asked.call.getString("credentials") == "include",
         room,
     )
 

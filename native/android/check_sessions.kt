@@ -41,6 +41,8 @@ private fun <T> CompletionStage<T>.result(): T = toCompletableFuture().get(20, T
 
 private fun CompletionStage<*>.fails() = runCatching { result() }.isFailure
 
+private fun NativeSession.onCookies(step: (CookieJar, Long) -> List<CharSequence>) = onCookies({ }) { _, jar, now -> step(jar, now) }
+
 /** Lets the call begin at once, as if it were the only one. */
 private fun ServiceCall.result(): List<CharSequence> {
     begin()
@@ -86,7 +88,7 @@ private class Host(
     }
 
     /** A request that is never sent: when its turn comes its document has ended. [asked] hears of that moment. */
-    fun request(asked: () -> Unit = {}) = session.request(ServiceExchange(SERVICE, "GET", emptyMap(), null, credentials = true)) {
+    fun request(asked: () -> Unit = {}) = session.request({ ServiceExchange(SERVICE, "GET", emptyMap(), null, credentials = true) }) {
         asked()
         false
     }
@@ -96,8 +98,14 @@ private class Host(
 private fun Host.sendsInVain(body: String): WeakReference<String> {
     val port = ServerSocket(0).use { it.localPort }
     val exchange = ServiceExchange("http://127.0.0.1:$port/".toHttpUrl(), "POST", emptyMap(), body, credentials = true)
-    expect(Outcome.NETWORK, session.request(exchange) { true }.result(), "the outcome")
+    expect(Outcome.NETWORK, session.request({ exchange }) { true }.result(), "the outcome")
     return WeakReference(body)
+}
+
+/** The octets in use when nobody needs the others any more. */
+private fun live(): Long {
+    repeat(3) { System.gc() }
+    return Runtime.getRuntime().run { totalMemory() - freeMemory() }
 }
 
 /** The names of the cookies, without those that [other] has too. */
@@ -406,6 +414,25 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
                 expect(true, sent.contentEquals(text.toByteArray()), "$count times $letter after $before")
                 expect(sent.size.toLong(), body.contentLength(), "its length")
             }
+        }
+    },
+    "a call that waits keeps its text, and nothing that it makes of it" to { directory ->
+        // An address of many parts and a list of many fields need many times as much as their text.
+        val url = "https://shop.example" + "/a".repeat(4_000)
+        val fields = (1..1_000).joinToString(",") { "\"h$it\":\"\"" }
+        val name = "\"name\":\"n\",\"path\":\"/\""
+        val services = NativeServices(Host(directory).session, ServiceOrigins.of(listOf("https://shop.example"))!!)
+        for ((method, rest) in mapOf(
+            "http.request" to "\"method\":\"GET\",\"headers\":{$fields},\"credentials\":\"include\"", "cookies.get" to "\"x\":1",
+            "cookies.set" to "$name,\"value\":\"v\"", "cookies.delete" to "$name,\"domain\":\"shop.example\",\"hostOnly\":true",
+        )) {
+            // All calls have the same text here.
+            val params = "{\"url\":\"$url\",$rest}"
+            val before = live()
+            val waiting = List(500) { services.take(method, params, null) { true } }
+            val each = (live() - before) / waiting.size
+            expect(true, each < 2_000, "$method: $each octets for each that waits")
+            expect(0, waiting.count { it.outcome.isDone }, "$method: those that wait")
         }
     },
     "nothing keeps the body of a request that has ended" to { directory ->

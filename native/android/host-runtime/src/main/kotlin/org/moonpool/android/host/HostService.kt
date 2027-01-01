@@ -14,7 +14,7 @@ fun interface HostService {
      * request is not in [params], which are JSON text. [isCurrent] says, on any thread, whether the document that asked
      * is still there: work that has not begun by its end must not begin (SPEC §5.2).
      */
-    fun take(method: String, params: String, body: CharSequence?, isCurrent: () -> Boolean): HostCall
+    fun take(method: String, params: CharSequence, body: CharSequence?, isCurrent: () -> Boolean): HostCall
 }
 
 /**

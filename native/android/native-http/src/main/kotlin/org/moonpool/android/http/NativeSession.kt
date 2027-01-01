@@ -120,22 +120,25 @@ class NativeSession internal constructor(
         }
     }
 
-    /** Runs [step] on the cookies at the time of its turn, or answers that there is no session. */
-    internal fun onCookies(step: (CookieJar, Long) -> List<CharSequence>) = call { answer ->
+    /** Runs [step] on the cookies and what [read] makes, both at the time of its turn, or answers that there is no session. */
+    internal fun <T> onCookies(read: () -> T, step: (T, CookieJar, Long) -> List<CharSequence>) = call(read) { asked, answer ->
         val current = generation
         if (current == null) {
             answer.complete(Outcome.SESSION_RESET)
             return@call ServiceCall.NOTHING_LEFT
         }
-        val outcome = step(jar, clock())
+        val outcome = step(asked, jar, clock())
         current.expects(answer)
         keep().whenComplete { _, _ -> synchronized(lock) { answer.complete(outcome) } }
     }
 
-    /** [begin] has the [lock]. */
-    private fun call(begin: (CompletableFuture<List<CharSequence>>) -> CompletionStage<*>): ServiceCall {
+    /** [begin] has the [lock]. What [read] makes can take a while, so it comes before that. */
+    private fun <T> call(read: () -> T, begin: (T, CompletableFuture<List<CharSequence>>) -> CompletionStage<*>): ServiceCall {
         val answer = CompletableFuture<List<CharSequence>>()
-        return ServiceCall(answer) { synchronized(lock) { begin(answer) } }
+        return ServiceCall(answer) {
+            val asked = read()
+            synchronized(lock) { begin(asked, answer) }
+        }
     }
 
     /** With the [lock]: if this generation ends first, [answer] is that. */
@@ -191,7 +194,7 @@ class NativeSession internal constructor(
      * as they may be what ends the session at the service, but they change no cookie. All of them are answered here.
      * The answer comes once the old cookies are gone from the device too.
      */
-    internal fun reset() = call { answer ->
+    internal fun reset() = call({ }) { _, answer ->
         if (lost) {
             answer.complete(Outcome.SESSION_RESET)
             return@call ServiceCall.NOTHING_LEFT
@@ -225,16 +228,16 @@ class NativeSession internal constructor(
     }
 
     /**
-     * Sends [exchange] when its turn comes, unless its document has ended by then ([isCurrent]). It belongs to the
-     * session of this moment. So a reset answers it also while it waits, and it has ended when its work has.
+     * Makes and sends [exchange] when its turn comes, unless its document has ended by then ([isCurrent]). It belongs to
+     * the session of this moment. So a reset answers it also while it waits, and it has ended when its work has.
      */
-    internal fun request(exchange: ServiceExchange, isCurrent: () -> Boolean): ServiceCall = synchronized(lock) {
+    internal fun request(exchange: () -> ServiceExchange, isCurrent: () -> Boolean): ServiceCall = synchronized(lock) {
         val begun = generation ?: return ServiceCall.answered(Outcome.SESSION_RESET)
         val answer = CompletableFuture<List<CharSequence>>()
         begun.expects(answer)
         ServiceCall(answer) {
             CompletableFuture.runAsync({
-                val outcome = runCatching { run(exchange, begun, isCurrent) }
+                val outcome = runCatching { run(exchange(), begun, isCurrent) }
                 synchronized(lock) { outcome.fold(answer::complete, answer::completeExceptionally) }
             }, workers)
         }

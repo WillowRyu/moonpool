@@ -696,7 +696,9 @@ class PortalHostRuntime internal constructor(
             sent.has("method") -> {
                 val others = sent.getJSONArray("arguments")
                 val arguments = List(others.length(), others::getString) + listOfNotNull(text)
-                Outbound.ProviderCall(generation, checkNotNull(call), sent.getString("method"), arguments)
+                Outbound.ProviderCall(
+                    generation, checkNotNull(call), sent.getString("method"), arguments.map { LongTexts.of(it, WAITING_TEXT) },
+                )
             }
             else -> Outbound.HostText(generation, checkNotNull(text).toString(), call, sent.optBoolean("own"))
         }
@@ -788,7 +790,7 @@ class PortalHostRuntime internal constructor(
         val asked = try {
             when (sent.method.substringBefore('.')) {
                 "http", "cookies" ->
-                    checkNotNull(service).take(sent.method, sent.arguments[0].toString(), sent.arguments.getOrNull(1)) { isCurrent(generation) }
+                    checkNotNull(service).take(sent.method, sent.arguments[0], sent.arguments.getOrNull(1)) { isCurrent(generation) }
                 else -> providers.take(partition, sent.method, sent.arguments)
             }
         } catch (failure: Exception) {
@@ -892,5 +894,8 @@ class PortalHostRuntime internal constructor(
 
         /** The engine limits the port's texts like the results of an evaluation: in bytes of UTF-8. */
         private const val LONGEST_TEXT = "${IsolateStartupParameters.DEFAULT_MAX_EVALUATION_RETURN_SIZE_BYTES}"
+
+        /** From so many units on, what a call brings lies outside of the heap: fewer than for others, as 1,100 calls can wait. */
+        private const val WAITING_TEXT = 1024
     }
 }

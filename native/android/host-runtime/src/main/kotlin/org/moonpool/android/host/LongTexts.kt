@@ -25,9 +25,9 @@ object LongTexts {
         return memory.order(ByteOrder.nativeOrder()).asCharBuffer()
     }
 
-    /** [text] itself, or a copy of it outside of the heap if it is long. */
-    internal fun of(text: String): CharSequence {
-        if (text.length < LONG) return text
+    /** [text] itself, or a copy of it outside of the heap if it is a string with [from] units or more. */
+    internal fun of(text: CharSequence, from: Int = LONG): CharSequence {
+        if (text !is String || text.length < from) return text
         val room = outside(text.length)
         add(text, room)
         room.flip()
