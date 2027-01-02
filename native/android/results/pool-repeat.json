@@ -170,19 +170,19 @@
   },
   "told": {
     "room for nine": [],
-    "room for one": ["hidden EVICTED", "twice EVICTED", "silent EVICTED", "late EVICTED"],
+    "room for one": ["twice EVICTED", "silent EVICTED", "late EVICTED", "hidden EVICTED"],
     "no room": [
-      "hidden EVICTED",
       "twice EVICTED",
       "silent EVICTED",
       "late EVICTED",
+      "hidden EVICTED",
       "at once EVICTED"
     ],
     "before the document": [
-      "hidden EVICTED",
       "twice EVICTED",
       "silent EVICTED",
       "late EVICTED",
+      "hidden EVICTED",
       "at once EVICTED",
       "early EVICTED"
     ],
@@ -274,7 +274,7 @@
     "heard": {
       "back": "paused resumed "
     },
-    "milliseconds": 1046,
+    "milliseconds": 1035,
     "busy": ["busy EVICTED"],
     "ended": {
       "active": false,
@@ -290,7 +290,7 @@
     "another thread": "IllegalStateException",
     "afterwards": 3,
     "five hidden": [],
-    "room for two": ["one EVICTED", "three EVICTED", "two EVICTED"],
+    "room for two": ["two EVICTED", "three EVICTED", "one EVICTED"],
     "open": [
       {
         "active": true,
@@ -322,8 +322,8 @@
   },
   "warnings": {
     "RUNNING_MODERATE": [],
-    "RUNNING_LOW": ["one EVICTED", "two EVICTED"],
-    "RUNNING_CRITICAL": ["one EVICTED", "two EVICTED", "four EVICTED", "three EVICTED"],
+    "RUNNING_LOW": ["two EVICTED", "one EVICTED"],
+    "RUNNING_CRITICAL": ["two EVICTED", "one EVICTED", "three EVICTED", "four EVICTED"],
     "in front": {
       "active": true,
       "retiredBy": null,
@@ -337,21 +337,21 @@
         }
       }
     },
-    "left": ["one EVICTED", "two EVICTED", "four EVICTED", "three EVICTED"],
-    "BACKGROUND": ["one EVICTED", "two EVICTED", "four EVICTED", "three EVICTED"],
+    "left": ["two EVICTED", "one EVICTED", "three EVICTED", "four EVICTED"],
+    "BACKGROUND": ["two EVICTED", "one EVICTED", "three EVICTED", "four EVICTED"],
     "MODERATE": [
-      "one EVICTED",
       "two EVICTED",
-      "four EVICTED",
+      "one EVICTED",
       "three EVICTED",
+      "four EVICTED",
       "six EVICTED",
       "five EVICTED"
     ],
     "COMPLETE": [
-      "one EVICTED",
       "two EVICTED",
-      "four EVICTED",
+      "one EVICTED",
       "three EVICTED",
+      "four EVICTED",
       "six EVICTED",
       "five EVICTED",
       "front EVICTED"
@@ -471,12 +471,12 @@
     }
   },
   "variant": "release",
-  "installedApkSha256": "aae0ecf3c9a09037f733ff99d654899100ed42826cb8791a8594e5a055b222f0",
+  "installedApkSha256": "6b1e0a9d09e2c1cc2e72b8fa7aab7b7125245f88ce463e33c4514e1e55632749",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
     "apkSha256": {
-      "debug": "d294d03cfeaa35aedfc358932b1296c20a8b6739e518b437f9aa1f00816182e1",
-      "release": "aae0ecf3c9a09037f733ff99d654899100ed42826cb8791a8594e5a055b222f0"
+      "debug": "39509023680e16b0ac675db0c3c6e00b4bad4ef7f28fd3826437a4064a467b4b",
+      "release": "6b1e0a9d09e2c1cc2e72b8fa7aab7b7125245f88ce463e33c4514e1e55632749"
     },
     "packaged": {
       "assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -679,9 +679,9 @@
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/DurabilityScenarios.kt": "36bc91c0f526b51c714aa71e89ce2eda79e1bd0edb62e0980feed3d6193f05af",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/Harness.kt": "d05b8db2a998663246287bfd6e6814fa844db200af5b2235bfb8260fa7cb6924",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/HostClients.kt": "b8c88bd118d11ed8fa3a8b694ede415ea3cd6a3884eb190a22d53264833ee7ec",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "dc958df06e7ef2d571cc2e072efc13bb4ef3aab586680afc6e962418e6804197",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "67a7243b795c54a323577cb1baff3cb9e592c6c8c29a0044a1718226e42d29d7",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/LimitScenarios.kt": "b94f0445ba9268d771a3d3c7ffc80c19fa26d2ab78290927fab7089faa6dd063",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/LoadScenarios.kt": "288c44e1c9327c55d47c01e697712353787e0f4de3151bb00f44decd5ffd4aec",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/LoadScenarios.kt": "2627a2018d7d4bb1655868f385932494a0848969ed187966f7302ea413496fa3",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/MarkProvider.kt": "fc135261da5ac0a0c5e1890ddf6a3b1150ef328d1240d5a00e9275c643c72810",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/NavigationScenarios.kt": "b168c17aa4b77cd9d4ca834c06419528560a845d9e64c7adc4044ce5b9188c8b",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PoolScenarios.kt": "bdcd4ecf01d00ecee025e0cded7104dd1d790e84738f77554fce998337fd16f5",
@@ -689,7 +689,7 @@
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProcessScenarios.kt": "87a6d0bfdd51026a61aa3b58f03ea66f1956ddb103eda5b65bfb81c44843229d",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProviderScenarios.kt": "1e584bb8162a57fa1d3f059277f95f5a8d29133e3bf9bc696d1bdd601219a766",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SampleProviders.kt": "1044ef7e07b52715164f9d6c8ba1f30fefc4bbb09d059160c556deebcc7ff74a",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SecurityScenarios.kt": "85afba30ec63d2ebf06a886390157d8bd3d6177f9f57ed538734bfa1692dc97d",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SecurityScenarios.kt": "46c6afbb88f6a3e8713706cbb6f9c5cecaa0408010a9245d16df53f6cd9f26a1",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceCases.kt": "4e854d47f6267c5eefd104d4654c913044fd1283fabacf9c211a3fa13828168e",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceScenarios.kt": "1bcc73883bf3737b63acb8a8a61d88432a1d74f0731aaab47641df0ea09ac424",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/StartScenario.kt": "3d4bc6173fe9642eb9ee286901132d36c7019811593adb61976fe131b340d262",
@@ -770,9 +770,9 @@
       "verify_t44.py": "4bbb945c9c93efa789a0cb2afd4af3f95493be130afa5d3672dddff9ed6f585e",
       "verify_t46.py": "6626cf04f13c15f6984e2037d5235de41b9b0a7264a5210b8245ca240f0ca1f8",
       "verify_t49.py": "fd5e52e631dbe5b108e86881e81b14f50705e81cf0ecaa9484e1bfda6c3e2891",
-      "verify_t51.py": "e7cc4c06a7eb55965045be24fd7ae69df00832ff9b9168964f78ed4b0de1d4d6",
+      "verify_t51.py": "9a2abe5425916600fb8cf51de119c6b46fd0f426d7835bfe8698a2ba5f5f270a",
       "verify_t54.py": "a9954b3382d0a737728f0f6c310cb2db4e73e5be9f2ab89c600c7fda5b158e68",
-      "verify_t54_load.py": "8050f60fc0806c1afe6c6c4c077aa77d38f701a57e15ebbce0a4d14c55384673"
+      "verify_t54_load.py": "074459ccff6c7ca60e197c2f3cdab2ede06d849d5b32a6af5d1d7ad8323230f9"
     }
   }
 }

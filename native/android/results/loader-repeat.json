@@ -2488,9 +2488,9 @@
         "values",
         "pages gone a",
         "empty a",
-        "NEW a nobody",
         "pages gone b",
         "empty b",
+        "NEW a nobody",
         "NEW b nobody",
         "end anna"
       ],
@@ -2901,54 +2901,6 @@
             "session": null,
             "values": null
           },
-          "after": "NEW a nobody",
-          "forgotten": false
-        },
-        {
-          "com.example.model.a anna": {
-            "browser": null,
-            "session": null,
-            "values": null
-          },
-          "com.example.model.a ben": {
-            "browser": null,
-            "session": null,
-            "values": "ben"
-          },
-          "com.example.model.b anna": {
-            "browser": null,
-            "session": null,
-            "values": null
-          },
-          "com.example.model.b ben": {
-            "browser": null,
-            "session": null,
-            "values": null
-          },
-          "after": "NEW a nobody",
-          "forgotten": true
-        },
-        {
-          "com.example.model.a anna": {
-            "browser": null,
-            "session": null,
-            "values": null
-          },
-          "com.example.model.a ben": {
-            "browser": null,
-            "session": null,
-            "values": "ben"
-          },
-          "com.example.model.b anna": {
-            "browser": null,
-            "session": null,
-            "values": null
-          },
-          "com.example.model.b ben": {
-            "browser": null,
-            "session": null,
-            "values": null
-          },
           "after": "pages gone b",
           "forgotten": false
         },
@@ -3022,6 +2974,54 @@
             "values": null
           },
           "after": "empty b",
+          "forgotten": true
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW a nobody",
+          "forgotten": false
+        },
+        {
+          "com.example.model.a anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.a ben": {
+            "browser": null,
+            "session": null,
+            "values": "ben"
+          },
+          "com.example.model.b anna": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "com.example.model.b ben": {
+            "browser": null,
+            "session": null,
+            "values": null
+          },
+          "after": "NEW a nobody",
           "forgotten": true
         },
         {
@@ -3215,7 +3215,7 @@
             "session": null,
             "values": null
           },
-          "step": "NEW a nobody",
+          "step": "empty b",
           "result": "ERASING_UNFINISHED"
         },
         {
@@ -3239,7 +3239,7 @@
             "session": null,
             "values": null
           },
-          "step": "empty b",
+          "step": "NEW a nobody",
           "result": "ERASING_UNFINISHED"
         },
         {
@@ -4521,13 +4521,6 @@
           "status": 200
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/favicon.ico",
-          "method": "GET",
-          "mainFrame": false,
-          "handled": true,
-          "status": 404
-        },
-        {
           "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/index.html",
           "method": "HEAD",
           "mainFrame": false,
@@ -4550,6 +4543,13 @@
         },
         {
           "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/",
+          "method": "GET",
+          "mainFrame": false,
+          "handled": true,
+          "status": 404
+        },
+        {
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/favicon.ico",
           "method": "GET",
           "mainFrame": false,
           "handled": true,
@@ -4849,7 +4849,7 @@
           "mainFrame": false
         },
         {
-          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/c467d272-faa9-4277-a94a-1c87a243e01c",
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/1983efe9-bfd2-49bf-9c10-e2d9a4a050f9",
           "code": -1,
           "description": "net::ERR_BLOCKED_BY_CSP",
           "mainFrame": false
@@ -5008,10 +5008,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "0548cd4a-32a1-4ead-8581-68c1ab0be563",
+          "marker": "cbc85440-cca2-4acf-925a-84f66e0f5dcb",
           "fresh": false,
           "cookie": "",
-          "token": "ad5bdf3a-2793-47c5-a9db-ca7acfcaf08a"
+          "token": "5878c93a-4c8a-44fa-b541-801f67222840"
         },
         "requests": [
           {
@@ -5043,10 +5043,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "0548cd4a-32a1-4ead-8581-68c1ab0be563",
+          "marker": "cbc85440-cca2-4acf-925a-84f66e0f5dcb",
           "fresh": false,
           "cookie": "",
-          "token": "8a3f5f82-71f9-487d-9d59-ba919ff58e04"
+          "token": "ed6f9427-4776-4d45-8e41-4ded62b9f195"
         },
         "requests": [
           {
@@ -5077,10 +5077,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "ce205948-4705-4ef9-825e-4a5698e33ec9",
+          "marker": "0d4f65cd-df1c-43db-9a6c-c10a80f44969",
           "fresh": false,
           "cookie": "",
-          "token": "d345355f-c846-4d2f-9da7-9ff27bd8f56e"
+          "token": "d2132d7a-c1a2-4652-b374-e75adcfdcdeb"
         },
         "requests": [
           {
@@ -5154,12 +5154,12 @@
       },
       "continuity": {
         "before": {
-          "token": "d345355f-c846-4d2f-9da7-9ff27bd8f56e",
+          "token": "d2132d7a-c1a2-4652-b374-e75adcfdcdeb",
           "count": 2,
           "cookie": ""
         },
         "after": {
-          "token": "d345355f-c846-4d2f-9da7-9ff27bd8f56e",
+          "token": "d2132d7a-c1a2-4652-b374-e75adcfdcdeb",
           "count": 43,
           "cookie": ""
         }
@@ -5202,7 +5202,7 @@
       ],
       "thirdRetirements": [],
       "read": {
-        "marker": "0548cd4a-32a1-4ead-8581-68c1ab0be563",
+        "marker": "cbc85440-cca2-4acf-925a-84f66e0f5dcb",
         "cookie": ""
       },
       "cookie": "t38-breach=1",
@@ -5229,10 +5229,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "ce205948-4705-4ef9-825e-4a5698e33ec9",
+          "marker": "0d4f65cd-df1c-43db-9a6c-c10a80f44969",
           "fresh": false,
           "cookie": "",
-          "token": "a66938b8-177f-447b-b0a3-27e4f2c60e98"
+          "token": "5fe639c8-c212-4fb0-93f2-969ed3d66d22"
         },
         "requests": [
           {
@@ -5265,10 +5265,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "e96ab23a-c0b1-40cc-9cb2-f68c4dfc0eea",
+          "marker": "bab4ea96-4a25-4e91-89d8-338df7a5c3e4",
           "fresh": false,
           "cookie": "",
-          "token": "f51c3d19-de45-4d5a-aef7-e9dcc247611b"
+          "token": "f905f9d3-1677-43c3-8379-4de13aa3b746"
         },
         "requests": [
           {
@@ -5313,10 +5313,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "e96ab23a-c0b1-40cc-9cb2-f68c4dfc0eea",
+          "marker": "bab4ea96-4a25-4e91-89d8-338df7a5c3e4",
           "fresh": false,
           "cookie": "",
-          "token": "ec352bbe-260d-4375-9d4c-1b82626d4e7a"
+          "token": "47a13103-80c1-498b-b4d4-4066e2188814"
         },
         "requests": [
           {
@@ -5388,7 +5388,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "05e4bf17-be4b-4374-8ee5-3859def48a6d",
+          "marker": "ecfa1366-0f57-44b9-8353-90a902ad1db5",
           "cookie": ""
         },
         "cookie": "t38-hidden=1"
@@ -5423,7 +5423,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "c20a6cce-5376-4dd0-819a-1c7c6123f7a1",
+          "marker": "420ffc28-5cd4-4be7-a62d-a389908a2d19",
           "cookie": ""
         },
         "cookie": "t38-foreign=1"
@@ -5458,12 +5458,12 @@
         "requests": []
       },
       "read": {
-        "marker": "5c7c8881-3184-4309-a504-ba24708be5df",
+        "marker": "893f5044-5a25-4926-ba6d-81546719801a",
         "cookie": ""
       },
       "present": true,
       "info": [
-        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 03 Jan 2027 00:41:22 GMT; secure; httponly; partitioned; samesite=none"
+        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 03 Jan 2027 02:36:03 GMT; secure; httponly; partitioned; samesite=none"
       ]
     },
     "simulated": {
@@ -6702,25 +6702,29 @@
     "race": {
       "1": {
         "file": 200,
-        "fileMs": 208,
+        "fileMs": 209,
         "images": [
           {
             "event": "load",
-            "ms": 3016
+            "ms": 3014
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 2414,
+        "fileMs": 2418,
         "images": [
+          {
+            "event": "load",
+            "ms": 3010
+          },
           {
             "event": "load",
             "ms": 3070
           },
           {
             "event": "load",
-            "ms": 3012
+            "ms": 3070
           },
           {
             "event": "load",
@@ -6732,35 +6736,31 @@
           },
           {
             "event": "load",
-            "ms": 3026
+            "ms": 3071
           },
           {
             "event": "load",
-            "ms": 3070
+            "ms": 4244
           },
           {
             "event": "load",
-            "ms": 4266
+            "ms": 4245
           },
           {
             "event": "load",
-            "ms": 4268
+            "ms": 4287
           },
           {
             "event": "load",
-            "ms": 4228
+            "ms": 4288
           },
           {
             "event": "load",
-            "ms": 4266
+            "ms": 4280
           },
           {
             "event": "load",
-            "ms": 4228
-          },
-          {
-            "event": "load",
-            "ms": 4228
+            "ms": 4287
           }
         ]
       }
@@ -6768,45 +6768,45 @@
     "deferredRace": {
       "1": {
         "file": 200,
-        "fileMs": 207,
+        "fileMs": 204,
         "images": [
           {
             "event": "load",
-            "ms": 3015
+            "ms": 3012
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 6029,
+        "fileMs": 6034,
         "images": [
           {
             "event": "load",
-            "ms": 3019
+            "ms": 3067
           },
           {
             "event": "load",
-            "ms": 6028
+            "ms": 6033
           },
           {
             "event": "load",
-            "ms": 6028
+            "ms": 3067
           },
           {
             "event": "load",
-            "ms": 6028
+            "ms": 3067
           },
           {
             "event": "load",
-            "ms": 6028
+            "ms": 6033
           },
           {
             "event": "load",
-            "ms": 6028
+            "ms": 6033
           },
           {
             "event": "load",
-            "ms": 6028
+            "ms": 6033
           },
           {
             "event": "load",
@@ -6814,19 +6814,19 @@
           },
           {
             "event": "load",
-            "ms": 6125
+            "ms": 6123
           },
           {
             "event": "load",
-            "ms": 6125
+            "ms": 6092
           },
           {
             "event": "load",
-            "ms": 6125
+            "ms": 6092
           },
           {
             "event": "load",
-            "ms": 6125
+            "ms": 6092
           }
         ]
       }
@@ -6834,32 +6834,20 @@
     "raceAcross": {
       "b": {
         "file": 200,
-        "fileMs": 2972,
+        "fileMs": 2950,
         "images": []
       },
       "a": {
         "file": 200,
-        "fileMs": 2975,
+        "fileMs": 2954,
         "images": [
           {
             "event": "load",
-            "ms": 3015
+            "ms": 3021
           },
           {
             "event": "load",
-            "ms": 3016
-          },
-          {
-            "event": "load",
-            "ms": 3016
-          },
-          {
-            "event": "load",
-            "ms": 3015
-          },
-          {
-            "event": "load",
-            "ms": 3016
+            "ms": 3021
           },
           {
             "event": "load",
@@ -6867,27 +6855,39 @@
           },
           {
             "event": "load",
-            "ms": 4835
+            "ms": 3021
           },
           {
             "event": "load",
-            "ms": 4835
+            "ms": 3021
           },
           {
             "event": "load",
-            "ms": 4835
+            "ms": 3059
           },
           {
             "event": "load",
-            "ms": 4834
+            "ms": 4772
           },
           {
             "event": "load",
-            "ms": 4835
+            "ms": 4772
           },
           {
             "event": "load",
-            "ms": 4796
+            "ms": 4814
+          },
+          {
+            "event": "load",
+            "ms": 4814
+          },
+          {
+            "event": "load",
+            "ms": 4814
+          },
+          {
+            "event": "load",
+            "ms": 4773
           }
         ]
       }
@@ -6936,7 +6936,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 10010
+        "ms": 10022
       },
       "drip": {
         "status": 200,
@@ -6948,7 +6948,7 @@
         "failure": null,
         "broken": "NETWORK",
         "breaksAgain": true,
-        "ms": 30002
+        "ms": 30003
       },
       "crawl": {
         "status": 502,
@@ -6960,7 +6960,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 30000
+        "ms": 30002
       }
     },
     "calls": {
@@ -6974,10 +6974,10 @@
       "b": false
     },
     "origins": {
-      "main": "https://localhost:51691",
-      "alias": "https://127.0.0.1:51691",
-      "port": "https://localhost:51692",
-      "plain": "http://localhost:51693"
+      "main": "https://localhost:65491",
+      "alias": "https://127.0.0.1:65491",
+      "port": "https://localhost:65492",
+      "plain": "http://localhost:65493"
     }
   },
   "complete": true,
@@ -7096,6 +7096,25 @@
         "listener": "main",
         "host": "localhost",
         "method": "GET",
+        "path": "/hop/crawl",
+        "query": "stage=limits&case=crawl",
+        "stage": "limits",
+        "case": "crawl",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
         "path": "/held",
         "query": "stage=limits&case=held",
         "stage": "limits",
@@ -7111,16 +7130,16 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 10001
+        "heldMs": 10008
       },
       {
         "listener": "main",
         "host": "localhost",
         "method": "GET",
-        "path": "/hop/crawl",
-        "query": "stage=limits&case=crawl",
-        "stage": "limits",
-        "case": "crawl",
+        "path": "/static/direct",
+        "query": "stage=direct&case=direct",
+        "stage": "direct",
+        "case": "direct",
         "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
         "values": {
           "accept": "image/gif",
@@ -7151,26 +7170,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 29989
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/static/direct",
-        "query": "stage=direct&case=direct",
-        "stage": "direct",
-        "case": "direct",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null
+        "heldMs": 29988
       },
       {
         "listener": "main",
@@ -10098,7 +10098,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2000
+        "heldMs": 2004
       },
       {
         "listener": "main",
@@ -10119,7 +10119,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1998
+        "heldMs": 2005
       },
       {
         "listener": "main",
@@ -10140,7 +10140,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1998
+        "heldMs": 2015
       },
       {
         "listener": "main",
@@ -10161,7 +10161,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1994
+        "heldMs": 2011
       }
     ],
     "connections": {

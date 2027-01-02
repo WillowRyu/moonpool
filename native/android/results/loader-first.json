@@ -4500,14 +4500,14 @@
           "status": 200
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/probe.js",
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/deep/style.css",
           "method": "GET",
           "mainFrame": false,
           "handled": true,
           "status": 200
         },
         {
-          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/nested/deep/style.css",
+          "url": "https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/probe.js",
           "method": "GET",
           "mainFrame": false,
           "handled": true,
@@ -4849,7 +4849,7 @@
           "mainFrame": false
         },
         {
-          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/043da972-7ae8-45e3-90d8-b4b04297a011",
+          "url": "blob:https://mp-3ilcfgx3dzl35lqfxu5d4dvt24wj3mhsbzxgzrs3kreg5xqczusa.invalid/07070ea1-8927-4958-9343-102c1917868c",
           "code": -1,
           "description": "net::ERR_BLOCKED_BY_CSP",
           "mainFrame": false
@@ -5006,10 +5006,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "0548cd4a-32a1-4ead-8581-68c1ab0be563",
+          "marker": "cbc85440-cca2-4acf-925a-84f66e0f5dcb",
           "fresh": true,
           "cookie": "",
-          "token": "428fe9ea-fb85-4dc4-8ffe-f3cc1804cfdd"
+          "token": "5af10ab6-1484-469f-a241-f461e8eac43e"
         },
         "requests": [
           {
@@ -5041,10 +5041,10 @@
         ],
         "page": {
           "origin": "https://mp-cfnr2ugfkxbfnofntvd2lu47ipuszaqsxanp7ouwxi6btbylix2q.invalid",
-          "marker": "0548cd4a-32a1-4ead-8581-68c1ab0be563",
+          "marker": "cbc85440-cca2-4acf-925a-84f66e0f5dcb",
           "fresh": false,
           "cookie": "",
-          "token": "184588e9-662d-4155-a2a4-50028efa2861"
+          "token": "0324c128-940e-4661-aa8d-776b826b1721"
         },
         "requests": [
           {
@@ -5075,10 +5075,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "ce205948-4705-4ef9-825e-4a5698e33ec9",
+          "marker": "0d4f65cd-df1c-43db-9a6c-c10a80f44969",
           "fresh": true,
           "cookie": "",
-          "token": "554b1f3a-d385-4a18-a01a-8d230acef0a0"
+          "token": "db89e423-47d3-4c07-ab1a-96e89f4c6de7"
         },
         "requests": [
           {
@@ -5152,12 +5152,12 @@
       },
       "continuity": {
         "before": {
-          "token": "554b1f3a-d385-4a18-a01a-8d230acef0a0",
+          "token": "db89e423-47d3-4c07-ab1a-96e89f4c6de7",
           "count": 2,
           "cookie": ""
         },
         "after": {
-          "token": "554b1f3a-d385-4a18-a01a-8d230acef0a0",
+          "token": "db89e423-47d3-4c07-ab1a-96e89f4c6de7",
           "count": 43,
           "cookie": ""
         }
@@ -5200,7 +5200,7 @@
       ],
       "thirdRetirements": [],
       "read": {
-        "marker": "0548cd4a-32a1-4ead-8581-68c1ab0be563",
+        "marker": "cbc85440-cca2-4acf-925a-84f66e0f5dcb",
         "cookie": ""
       },
       "cookie": "t38-breach=1",
@@ -5227,10 +5227,10 @@
         ],
         "page": {
           "origin": "https://mp-2ky6of7gants7il7ubmrm7ctpr3d4j5fsx7irarrnydngvffmdrq.invalid",
-          "marker": "ce205948-4705-4ef9-825e-4a5698e33ec9",
+          "marker": "0d4f65cd-df1c-43db-9a6c-c10a80f44969",
           "fresh": false,
           "cookie": "",
-          "token": "7ce8a584-2be1-4469-968a-a8b46b6e70aa"
+          "token": "00ecf8bd-e848-4afa-ad5f-94801371990c"
         },
         "requests": [
           {
@@ -5263,10 +5263,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "e96ab23a-c0b1-40cc-9cb2-f68c4dfc0eea",
+          "marker": "bab4ea96-4a25-4e91-89d8-338df7a5c3e4",
           "fresh": true,
           "cookie": "",
-          "token": "bc8dd79f-9767-4b7f-89da-66ace7d3c18d"
+          "token": "12ca082e-b0ac-4bef-87b7-2616ce5bf269"
         },
         "requests": [
           {
@@ -5311,10 +5311,10 @@
         ],
         "page": {
           "origin": "https://mp-hsu4glfmfjpmitqcom3lbssw6g2mam5degc4gpbugskcbv4o4nka.invalid",
-          "marker": "e96ab23a-c0b1-40cc-9cb2-f68c4dfc0eea",
+          "marker": "bab4ea96-4a25-4e91-89d8-338df7a5c3e4",
           "fresh": false,
           "cookie": "",
-          "token": "57033b6f-b284-46a9-8278-76ee7a31f970"
+          "token": "a1f5d2c1-4387-46f7-b0a7-be7f51a2c2f4"
         },
         "requests": [
           {
@@ -5369,10 +5369,10 @@
           ],
           "page": {
             "origin": "https://mp-7bnknw7vjnbhlzepvn3lbt3gln6cvtnaqadjjyl4x3nrijcf6i6a.invalid",
-            "marker": "05e4bf17-be4b-4374-8ee5-3859def48a6d",
+            "marker": "ecfa1366-0f57-44b9-8353-90a902ad1db5",
             "fresh": true,
             "cookie": "",
-            "token": "fb1ab31e-541b-40ab-bca1-9cb00fb44d74"
+            "token": "44a84194-9750-4517-a5aa-3ffc8a3dc96c"
           },
           "requests": [
             {
@@ -5418,7 +5418,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "05e4bf17-be4b-4374-8ee5-3859def48a6d",
+          "marker": "ecfa1366-0f57-44b9-8353-90a902ad1db5",
           "cookie": ""
         },
         "cookie": "t38-hidden=1"
@@ -5436,10 +5436,10 @@
           ],
           "page": {
             "origin": "https://mp-oy4bcb6spwzrm7ocvna45ijawc6y7iekcq2g6obfbchhygncnwdq.invalid",
-            "marker": "c20a6cce-5376-4dd0-819a-1c7c6123f7a1",
+            "marker": "420ffc28-5cd4-4be7-a62d-a389908a2d19",
             "fresh": true,
             "cookie": "",
-            "token": "e29c6c8b-ccff-42ee-9f80-d73a7cdf6fd9"
+            "token": "8712a501-0460-4923-87f4-ab3fc7dca2ee"
           },
           "requests": [
             {
@@ -5485,7 +5485,7 @@
         },
         "retirements": [],
         "read": {
-          "marker": "c20a6cce-5376-4dd0-819a-1c7c6123f7a1",
+          "marker": "420ffc28-5cd4-4be7-a62d-a389908a2d19",
           "cookie": ""
         },
         "cookie": "t38-foreign=1"
@@ -5504,10 +5504,10 @@
         ],
         "page": {
           "origin": "https://mp-q7g33h7x62hgornmchzarr2rzxabyfd66572ioocgpzm46bcc3la.invalid",
-          "marker": "5c7c8881-3184-4309-a504-ba24708be5df",
+          "marker": "893f5044-5a25-4926-ba6d-81546719801a",
           "fresh": true,
           "cookie": "",
-          "token": "1a122722-b15f-4957-a5ce-b1324e0df609"
+          "token": "6f2d520c-0c13-4170-8714-be59555b1501"
         },
         "requests": [
           {
@@ -5545,12 +5545,12 @@
         "requests": []
       },
       "read": {
-        "marker": "5c7c8881-3184-4309-a504-ba24708be5df",
+        "marker": "893f5044-5a25-4926-ba6d-81546719801a",
         "cookie": ""
       },
       "present": true,
       "info": [
-        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 03 Jan 2027 00:41:22 GMT; secure; httponly; partitioned; samesite=none"
+        "t38-partitioned=1; domain=localhost; path=/; expires=Sun, 03 Jan 2027 02:36:03 GMT; secure; httponly; partitioned; samesite=none"
       ]
     },
     "simulated": {
@@ -6789,65 +6789,65 @@
     "race": {
       "1": {
         "file": 200,
-        "fileMs": 204,
+        "fileMs": 206,
         "images": [
           {
             "event": "load",
-            "ms": 3018
+            "ms": 3009
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 2416,
+        "fileMs": 2414,
         "images": [
           {
             "event": "load",
-            "ms": 3074
+            "ms": 3016
           },
           {
             "event": "load",
-            "ms": 3018
+            "ms": 3031
           },
           {
             "event": "load",
-            "ms": 3071
+            "ms": 3073
           },
           {
             "event": "load",
-            "ms": 3074
+            "ms": 3073
           },
           {
             "event": "load",
-            "ms": 3074
+            "ms": 3072
           },
           {
             "event": "load",
-            "ms": 3074
+            "ms": 3072
           },
           {
             "event": "load",
-            "ms": 4281
+            "ms": 4276
           },
           {
             "event": "load",
-            "ms": 4280
+            "ms": 4278
           },
           {
             "event": "load",
-            "ms": 4239
+            "ms": 4278
+          },
+          {
+            "event": "load",
+            "ms": 4276
+          },
+          {
+            "event": "load",
+            "ms": 4276
           },
           {
             "event": "load",
             "ms": 4279
-          },
-          {
-            "event": "load",
-            "ms": 4281
-          },
-          {
-            "event": "load",
-            "ms": 4236
           }
         ]
       }
@@ -6855,49 +6855,49 @@
     "deferredRace": {
       "1": {
         "file": 200,
-        "fileMs": 206,
+        "fileMs": 203,
         "images": [
           {
             "event": "load",
-            "ms": 3022
+            "ms": 3015
           }
         ]
       },
       "12": {
         "file": 200,
-        "fileMs": 6037,
+        "fileMs": 6043,
         "images": [
           {
             "event": "load",
-            "ms": 6033
+            "ms": 3078
           },
           {
             "event": "load",
-            "ms": 6033
+            "ms": 3079
           },
           {
             "event": "load",
-            "ms": 6033
+            "ms": 3078
           },
           {
             "event": "load",
-            "ms": 6033
+            "ms": 3079
           },
           {
             "event": "load",
-            "ms": 6033
+            "ms": 3078
           },
           {
             "event": "load",
-            "ms": 6033
+            "ms": 3079
           },
           {
             "event": "load",
-            "ms": 6033
+            "ms": 6036
           },
           {
             "event": "load",
-            "ms": 6047
+            "ms": 6044
           },
           {
             "event": "load",
@@ -6905,15 +6905,15 @@
           },
           {
             "event": "load",
-            "ms": 6131
+            "ms": 6080
           },
           {
             "event": "load",
-            "ms": 6131
+            "ms": 6082
           },
           {
             "event": "load",
-            "ms": 6088
+            "ms": 6080
           }
         ]
       }
@@ -6921,60 +6921,60 @@
     "raceAcross": {
       "b": {
         "file": 200,
-        "fileMs": 2641,
+        "fileMs": 2638,
         "images": []
       },
       "a": {
         "file": 200,
-        "fileMs": 2644,
+        "fileMs": 2639,
         "images": [
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3012
           },
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3012
           },
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3012
           },
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3015
           },
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3012
           },
           {
             "event": "load",
-            "ms": 3014
+            "ms": 3015
           },
           {
             "event": "load",
-            "ms": 4509
+            "ms": 4457
           },
           {
             "event": "load",
-            "ms": 4469
+            "ms": 4495
           },
           {
             "event": "load",
-            "ms": 4467
+            "ms": 4498
           },
           {
             "event": "load",
-            "ms": 4507
+            "ms": 4457
           },
           {
             "event": "load",
-            "ms": 4505
+            "ms": 4497
           },
           {
             "event": "load",
-            "ms": 4507
+            "ms": 4497
           }
         ]
       }
@@ -7023,7 +7023,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 10019
+        "ms": 10020
       },
       "drip": {
         "status": 200,
@@ -7035,7 +7035,7 @@
         "failure": null,
         "broken": "NETWORK",
         "breaksAgain": true,
-        "ms": 30004
+        "ms": 30002
       },
       "crawl": {
         "status": 502,
@@ -7047,7 +7047,7 @@
         "failure": "NETWORK",
         "length": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "ms": 30004
+        "ms": 30002
       }
     },
     "calls": {
@@ -7061,10 +7061,10 @@
       "b": false
     },
     "origins": {
-      "main": "https://localhost:51256",
-      "alias": "https://127.0.0.1:51256",
-      "port": "https://localhost:51257",
-      "plain": "http://localhost:51258"
+      "main": "https://localhost:65047",
+      "alias": "https://127.0.0.1:65047",
+      "port": "https://localhost:65048",
+      "plain": "http://localhost:65049"
     }
   },
   "complete": true,
@@ -7287,7 +7287,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 29996
+        "heldMs": 29990
       },
       {
         "listener": "main",
@@ -10276,28 +10276,7 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 1998
-      },
-      {
-        "listener": "main",
-        "host": "localhost",
-        "method": "GET",
-        "path": "/held",
-        "query": "stage=retired&case=held",
-        "stage": "retired",
-        "case": "held",
-        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
-        "values": {
-          "accept": "image/gif",
-          "accept-encoding": "identity",
-          "user-agent": "okhttp/5.5.1"
-        },
-        "clientCertificate": null,
-        "protocol": null,
-        "cookie": null,
-        "authorization": null,
-        "closedEarly": true,
-        "heldMs": 2008
+        "heldMs": 2000
       },
       {
         "listener": "main",
@@ -10318,11 +10297,32 @@
         "cookie": null,
         "authorization": null,
         "closedEarly": true,
-        "heldMs": 2008
+        "heldMs": 2007
+      },
+      {
+        "listener": "main",
+        "host": "localhost",
+        "method": "GET",
+        "path": "/held",
+        "query": "stage=retired&case=held",
+        "stage": "retired",
+        "case": "held",
+        "headers": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "values": {
+          "accept": "image/gif",
+          "accept-encoding": "identity",
+          "user-agent": "okhttp/5.5.1"
+        },
+        "clientCertificate": null,
+        "protocol": null,
+        "cookie": null,
+        "authorization": null,
+        "closedEarly": true,
+        "heldMs": 2006
       }
     ],
     "connections": {
-      "main": 61,
+      "main": 60,
       "port": 3,
       "plain": 1
     },
