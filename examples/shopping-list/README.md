@@ -1,7 +1,7 @@
 # Shopping list, an example mini app
 
 What is in `package/com.example.shopping` goes into a host app as it is. It is a web page without a build step and without a library: `index.html`, `style.css`, `app.js`, and
-`moonpool.json`, which says what the mini app is and what it asks for. [`android-host`](../android-host) shows it in a card on its home screen and on a screen of its own.
+`moonpool.json`, which says what the mini app is and what it asks for. [`android-host`](../android-host) and [`ios-host`](../ios-host) show it in a card on their home screen and on a screen of its own.
 
 Nothing in the page is for one platform only, and nothing in it knows the host app.
 
@@ -28,11 +28,12 @@ mini app can be open in a second place, and asks for the offers again if it has 
   second one closes.
 - **Names are only ever text** (`textContent`). They come from people and from a service.
 - **A row keeps its name as long as it is there.** If the text of a label changes, Android's WebView 145 goes on telling a screen reader the old name of its box, and nobody sees that.
-- **The layout follows the size of the window.** Nobody tells the page whether it is a card. A window lower than 360 pixels shows three things and a way to the rest. The keyboard makes a window low too, so
-  whoever types gets everything.
+- **The layout follows the size of the window.** Nobody tells the page whether it is a card. A window lower than 360 pixels shows three things and a way to the rest. On Android the keyboard makes a window low
+  too, so whoever types gets everything.
+- **It makes room for large letters.** On iOS they get three times as large, and lengths in `rem` grow with them. So the margins are in pixels, and a button goes to the next line if there is no room for it.
 - **The list works without the service.** The offers and the picture come when the service does.
 
 ## Test it
 
 `pnpm exec vitest run examples/shopping-list` runs the page in a simulated browser, with a host in the place of Moonpool. In a real host app the checks of
-[`android-host`](../android-host#check-it) do it.
+[`android-host`](../android-host#check-it) and [`ios-host`](../ios-host#check-it) do it.
