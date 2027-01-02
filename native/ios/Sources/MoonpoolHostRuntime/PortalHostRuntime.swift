@@ -289,6 +289,7 @@ public actor PortalHostRuntime {
     private nonisolated let onRetired: @Sendable (PortalHostRuntime) -> Void
 
     private var listener: (any PortalHostListener)?
+    private let machineThread = MachineThread()
     private var virtualMachine: JSVirtualMachine?
     private var context: JSContext?
     private var adapter: JSValue?
@@ -608,7 +609,7 @@ public actor PortalHostRuntime {
     /// I05: evaluate the adapter, then the bundle, then the load check.
     private func load() {
         guard isPhase(.loading) else { return }
-        guard let machine = JSVirtualMachine(), let context = JSContext(virtualMachine: machine) else {
+        guard let machine = machineThread.makeMachine(), let context = JSContext(virtualMachine: machine) else {
             retire(.loadFailed, failure: "JSContext")
             return
         }
@@ -841,6 +842,7 @@ public actor PortalHostRuntime {
         adapter = nil
         context = nil
         virtualMachine = nil
+        machineThread.end()
         let dropped = outbox.withLock { outbox in
             defer { outbox.removeAll() }
             return outbox.count
