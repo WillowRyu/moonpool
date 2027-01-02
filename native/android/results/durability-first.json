@@ -140,14 +140,8 @@
         "files": {
           "values": [
             "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
-            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
-            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal"
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db"
           ],
           "cookies": [
             "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7",
@@ -155,7 +149,7 @@
             "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef"
           ]
         },
-        "at": 1798516269992
+        "at": 1798851104606
       },
       "complete": true,
       "onDisk": {
@@ -185,7 +179,7 @@
         "value": null
       },
       "complete": true,
-      "answered": 87
+      "answered": 61
     },
     {
       "process": "count",
@@ -205,12 +199,12 @@
       },
       "counter": {
         "value": {
-          "count": 92,
+          "count": 63,
           "whole": true
         }
       },
       "complete": true,
-      "answered": 149
+      "answered": 141
     },
     {
       "process": "count",
@@ -230,12 +224,12 @@
       },
       "counter": {
         "value": {
-          "count": 151,
+          "count": 142,
           "whole": true
         }
       },
       "complete": true,
-      "answered": 207
+      "answered": 224
     },
     {
       "process": "count",
@@ -255,12 +249,12 @@
       },
       "counter": {
         "value": {
-          "count": 210,
+          "count": 225,
           "whole": true
         }
       },
       "complete": true,
-      "answered": 287
+      "answered": 283
     },
     {
       "process": "accounts",
@@ -280,23 +274,32 @@
       },
       "fullDevice": {
         "full": {
-          "used: set": "StorageFullException",
-          "used: delete": "StorageFullException",
+          "closed: get": "StorageFullException",
+          "closed: set": "StorageFullException",
+          "closed: delete": "StorageFullException",
+          "killed: get": "StorageFullException",
+          "killed: set": "StorageFullException",
+          "killed: delete": "StorageFullException",
+          "new: get": "StorageFullException",
           "new: set": "StorageFullException",
           "new: delete": "StorageFullException"
         },
         "room again": {
-          "used: set": "done",
-          "used: delete": "done",
+          "closed: get": "\"anna\"",
+          "closed: set": "done",
+          "closed: delete": "done",
+          "killed: get": "\"anna\"",
+          "killed: set": "done",
+          "killed: delete": "done",
+          "new: get": "done",
           "new: set": "done",
           "new: delete": "done"
         },
-        "kept": "\"anna\"",
         "told": []
       },
       "counter": {
         "value": {
-          "count": 288,
+          "count": 286,
           "whole": true
         }
       },
@@ -357,7 +360,7 @@
             null
           ]
         },
-        "at": 1798516283503,
+        "at": 1798851117914,
         "a": {
           "value": {
             "browser": {
@@ -392,18 +395,32 @@
         "while the last one is open": "OTHER_ACCOUNT_OPEN",
         "endings": []
       },
+      "closed": {
+        "two": true,
+        "one": true,
+        "goes on": {
+          "value": "anna"
+        },
+        "none": false,
+        "again": true,
+        "page lost": false,
+        "next account": false,
+        "stored": 500,
+        "released": false,
+        "last": "499"
+      },
       "pagesEnded": {
         "stores": {
           "gone": true,
-          "waited": 502
+          "waited": 501
         },
         "hangs": {
           "gone": true,
-          "waited": 505
+          "waited": 503
         },
         "left alive": {
           "gone": true,
-          "waited": 529
+          "waited": 524
         }
       },
       "change": {
@@ -529,20 +546,10 @@
         "files": {
           "values": [
             "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
-            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
-            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db-shm",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe.db-wal",
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-shm",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-wal",
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-c5a2eebde21865d2a45d7218e0440f07d5ab1bd97faaa9070d1f973eb7523e5c.db",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-c5a2eebde21865d2a45d7218e0440f07d5ab1bd97faaa9070d1f973eb7523e5c.db-shm",
-            "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-c5a2eebde21865d2a45d7218e0440f07d5ab1bd97faaa9070d1f973eb7523e5c.db-wal",
             "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
             "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
             "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal"
@@ -683,9 +690,7 @@
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db",
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-shm",
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-wal",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-shm",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-wal"
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db"
           ],
           "cookies": [
             "c64f6f6a44c99c8ed8d1105ab021935d3c2571bbf553435137bfaa8e48258471",
@@ -743,7 +748,7 @@
       },
       "backlog": {
         "answered": 5000,
-        "refused": 2129,
+        "refused": 1917,
         "told": 0,
         "files": [],
         "first": null,
@@ -819,17 +824,9 @@
         "files": {
           "values": [
             "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
-            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
-            "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
             "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
-            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
-            "3c348b8460d0f0eba9cef321a581e227faf460e7fd9c4ff6663941a51b610ef7-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal",
             "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-shm",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-6454c684d098f3c4c5c96f3e38e89f9887b04f1b88bff68e351260d876ac15b5.db-wal",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-shm",
-            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db-wal"
+            "cc1f91d60c33d1916cf08732de14844f67858154918a9f31b9525582e75453ef-9a70a7deae2404db052e8ed810c47c618819cf63d9221ff748c3f38576bf79bf.db"
           ],
           "cookies": [
             "18cf9e94df9c73b3c1111b561a94785556d3a8d82a21dae19e98d785a542ce54",
@@ -911,7 +908,7 @@
         "other app": {
           "value": "anna"
         },
-        "octets": 4096,
+        "octets": 16384,
         "left as it was": true,
         "erased": null,
         "c": {
@@ -1044,10 +1041,10 @@
   ],
   "fixture": {
     "ports": {
-      "main": 51705,
-      "second": 51706,
-      "wrong": 51707,
-      "control": 51708
+      "main": 57360,
+      "second": 57361,
+      "wrong": 57362,
+      "control": 57363
     },
     "events": [
       {
@@ -1059,7 +1056,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1075,7 +1072,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1091,7 +1088,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1108,7 +1105,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1124,7 +1121,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1140,7 +1137,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1157,7 +1154,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1173,7 +1170,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1189,7 +1186,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1206,7 +1203,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=soon",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1223,7 +1220,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=withSoon",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1240,7 +1237,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1257,7 +1254,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1274,7 +1271,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1291,7 +1288,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1308,7 +1305,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1325,7 +1322,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1342,7 +1339,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1358,7 +1355,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-ben",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1374,7 +1371,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1391,7 +1388,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1408,7 +1405,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-ben",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1425,7 +1422,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1442,7 +1439,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1458,7 +1455,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1474,7 +1471,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1491,7 +1488,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1507,7 +1504,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-nobody",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1523,7 +1520,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1540,7 +1537,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1556,7 +1553,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-none",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1572,7 +1569,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1589,7 +1586,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1605,7 +1602,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1621,7 +1618,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1638,7 +1635,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1654,7 +1651,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1670,7 +1667,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1687,7 +1684,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1703,7 +1700,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-ben",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1719,7 +1716,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1736,7 +1733,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1752,7 +1749,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1768,7 +1765,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1785,7 +1782,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1801,7 +1798,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-ben",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1817,7 +1814,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1834,7 +1831,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1851,7 +1848,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1868,7 +1865,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1885,7 +1882,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1901,7 +1898,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-ben",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -1917,7 +1914,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1934,7 +1931,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1951,7 +1948,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-ben",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1968,7 +1965,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -1985,7 +1982,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2001,7 +1998,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2017,7 +2014,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2034,7 +2031,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2050,7 +2047,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2066,7 +2063,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2083,7 +2080,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2099,7 +2096,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2115,7 +2112,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2132,7 +2129,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2148,7 +2145,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2164,7 +2161,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2181,7 +2178,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2197,7 +2194,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2213,7 +2210,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2230,7 +2227,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2246,7 +2243,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2262,7 +2259,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2279,7 +2276,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2296,7 +2293,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2313,7 +2310,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2330,7 +2327,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=afterReset",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2346,7 +2343,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2362,7 +2359,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2378,7 +2375,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2395,7 +2392,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2412,7 +2409,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2429,7 +2426,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2446,7 +2443,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2462,7 +2459,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2478,7 +2475,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2495,7 +2492,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2511,7 +2508,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2527,7 +2524,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2544,7 +2541,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2560,7 +2557,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2576,7 +2573,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2593,7 +2590,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2609,7 +2606,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2625,7 +2622,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2642,7 +2639,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=look",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2658,7 +2655,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signIn-anna",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"]
@@ -2674,7 +2671,7 @@
         "method": "GET",
         "target": "/shop/?case=T49&step=signedIn",
         "headers": [
-          ["Host", " localhost:51705"],
+          ["Host", " localhost:57360"],
           ["Connection", " Keep-Alive"],
           ["Accept-Encoding", " gzip"],
           ["User-Agent", " okhttp/5.5.1"],
@@ -2685,12 +2682,12 @@
     ]
   },
   "variant": "debug",
-  "installedApkSha256": "bf99d80b3598a7e21d300699ed58ed1ca7798ac31d9b6894ffb22ab401631116",
+  "installedApkSha256": "d294d03cfeaa35aedfc358932b1296c20a8b6739e518b437f9aa1f00816182e1",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
     "apkSha256": {
-      "debug": "bf99d80b3598a7e21d300699ed58ed1ca7798ac31d9b6894ffb22ab401631116",
-      "release": "821319652d3e0aff3b790e0f58dc6dd828a9aa2e97c405d150d3a3a512cd0748"
+      "debug": "d294d03cfeaa35aedfc358932b1296c20a8b6739e518b437f9aa1f00816182e1",
+      "release": "aae0ecf3c9a09037f733ff99d654899100ed42826cb8791a8594e5a055b222f0"
     },
     "packaged": {
       "assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -2749,15 +2746,10 @@
       "assets/moonpool-apps/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
       "assets/moonpool-apps/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
       "assets/moonpool-apps/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
-      "assets/moonpool/guest-adapter.js": "5e4196723fad8829b369352ee7e3c9cdf35eec0f43966dce0cb819ac9d8439d0",
-      "assets/moonpool/host-adapter.js": "d222767105aca23c66d765da737a09dd5a81a9ebf802ad643a3ac626f5ed3c77",
       "assets/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
       "assets/native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
       "assets/t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
       "assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
-      "assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
-      "assets/t42-cookies.json": "beb372f7c0d3df763c831b5474a202e879d68d8b99f10a538de47dab84467322",
-      "assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
       "assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
       "assets/t44-ways.json": "c499f095e599b6e6c1ee0dbae2ee58ee680bd5cd40ee3a06e824e4c1486ee814",
       "assets/t49-page.js": "636a3b06c0ceb849906c862d55fe5f46f6d1ccfc761ac5dd3843dbeee3d5181f",
@@ -2776,9 +2768,19 @@
       "assets/moonpool-apps/com.example.hostile.nested/index.html": "d4f4fb5ec663e1a6551c7ad70f7799d98208f3451c0f65a6d37dd7f8df79e02f",
       "assets/moonpool-apps/com.example.hostile.nested/moonpool.json": "790de91cd271ca7eeae21f222e11750a94457d63d16898a2806b13c45e2ca73b",
       "assets/moonpool-apps/com.example.hostile.victim/mark.svg": "2999ad3e84af950670f92d4ef6c67177d2d1f4b0913caeb03a479d884265ebce",
-      "assets/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
-      "assets/moonpool/host.js": "c547db9eed75dcd174d5c2f665835c7455aa57f28edc98425219977c3e4d88d7",
-      "assets/t51-page.js": "eed5a680c9611677d5aca72e4db772b436305d56da9e3a17418de2e734641d32"
+      "assets/t51-page.js": "eed5a680c9611677d5aca72e4db772b436305d56da9e3a17418de2e734641d32",
+      "assets/moonpool-apps/com.example.limits/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.limits/moonpool.json": "cd088885cc60d60bee9635063fd4a6c8e9b64bf1609c4245bf176ee28d6e80fe",
+      "assets/t42-cookies.json": "7b2846baa1c6a743d70ad98370d990747f45534583581ac2274c8f3f4e8899c1",
+      "assets/t42-services.json": "1316a57adc70618ba66645ec7f27c8b54470e06a51899bcff3d5d7443e6012ba",
+      "assets/moonpool/guest-adapter.js": "eec2f27fbbd12033920aae6ea4bd93c490c7003b6b1bdad16dda18744f3a833e",
+      "assets/moonpool-apps/com.example.kept.a/large.json": "2e26a9053561e3bfb4c51afe949e84ab77bce2959a4e486bd806da68f2ca1a11",
+      "assets/moonpool/client.js": "51d71dad86cb47b776ef8ca6d425a64d86db5896ad2ff150367a080c3b40ffca",
+      "assets/moonpool/host-adapter.js": "4a475d0e27f1fa84cc3956dd709aa904e15903aa8ec655849e1bcb8395f161ff",
+      "assets/moonpool/host.js": "90cde0f1abb816d9974773f1a51fe935fabddd2de64cde61ff6b05e71ec7e1e6",
+      "assets/t40-call-stack.js": "602ed7981641ff85e9e0b97f3bb738e29f132289b65ec8e2406eb4e18d9a2aba",
+      "assets/t40-hook.js": "c81b16a8a01613ae06b0da5b930ca08628b032946bda1845a98ef5e806ff291e",
+      "assets/t54-page.js": "89063b8b1288e4a678ac9cb8ba59e2244c3581da78b1938657c816ae6e0db85e"
     },
     "libraryAssets": {
       "assets/PublicSuffixDatabase.list": "c75ab827afd7ffff59a51b14729c25dbfc3b45237eb40ccf02bec7b7d44304a4"
@@ -2800,7 +2802,7 @@
     },
     "sources": {
       "bridge-app/build.gradle.kts": "a64a7829263969e30bec1421c79969d193003d89db02d70a8e9da6f566cfeadd",
-      "bridge-app/names-for-tests.pro": "42712afa6c69b1b88c77778a946592bd762aec7fdf17cb1fb1da7464c4673d11",
+      "bridge-app/names-for-tests.pro": "fb0acc6e22fa21537b2fd5f3caaeaa24d3b4e047f50dbec05d250a65c9aee901",
       "bridge-app/src/main/AndroidManifest.xml": "80aca8e9ef4e1d81fb9014880c96b34efe299322822a821e1fff1a5a54f6efd0",
       "bridge-app/src/main/assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "bridge-app/src/main/assets/moonpool-apps/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
@@ -2850,6 +2852,8 @@
       "bridge-app/src/main/assets/moonpool-apps/com.example.kept.c/moonpool.json": "5c747bb948e0b7cf29a04a1a5817fd731b80a3cea34411c69bed018380084784",
       "bridge-app/src/main/assets/moonpool-apps/com.example.kept.lost/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "bridge-app/src/main/assets/moonpool-apps/com.example.kept.lost/moonpool.json": "fb6cf955ee4671dbf49a7f3c129c09ab38adabf5195b8f7482acd4223c3ec628",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.limits/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.limits/moonpool.json": "cd088885cc60d60bee9635063fd4a6c8e9b64bf1609c4245bf176ee28d6e80fe",
       "bridge-app/src/main/assets/moonpool-apps/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "bridge-app/src/main/assets/moonpool-apps/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
       "bridge-app/src/main/assets/moonpool-apps/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -2871,91 +2875,115 @@
       "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
       "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
       "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
-      "bridge-app/src/main/assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
-      "bridge-app/src/main/assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
+      "bridge-app/src/main/assets/t40-call-stack.js": "602ed7981641ff85e9e0b97f3bb738e29f132289b65ec8e2406eb4e18d9a2aba",
+      "bridge-app/src/main/assets/t40-hook.js": "c81b16a8a01613ae06b0da5b930ca08628b032946bda1845a98ef5e806ff291e",
+      "bridge-app/src/main/assets/t42-services.json": "1316a57adc70618ba66645ec7f27c8b54470e06a51899bcff3d5d7443e6012ba",
       "bridge-app/src/main/assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
       "bridge-app/src/main/assets/t44-ways.json": "c499f095e599b6e6c1ee0dbae2ee58ee680bd5cd40ee3a06e824e4c1486ee814",
       "bridge-app/src/main/assets/t49-page.js": "636a3b06c0ceb849906c862d55fe5f46f6d1ccfc761ac5dd3843dbeee3d5181f",
       "bridge-app/src/main/assets/t51-frames.json": "664e270b95ae0d8e37ccf2eb8ca391a77f44bc6fcf49d6fbf1bc65a5420af8dc",
       "bridge-app/src/main/assets/t51-page.js": "eed5a680c9611677d5aca72e4db772b436305d56da9e3a17418de2e734641d32",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/BridgeActivity.kt": "4b5226a7e3baa5b2085793785610041471de60552a16a8957976f1aa02099275",
+      "bridge-app/src/main/assets/t54-page.js": "89063b8b1288e4a678ac9cb8ba59e2244c3581da78b1938657c816ae6e0db85e",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/BridgeActivity.kt": "705982fa2be1dd281d7c20efd09b5cddb2bbbce18cde67a44c2ee91298c93fe9",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ChannelScenarios.kt": "662eb86090139e72cd9df4365fdb3425f9e1c87c7fcb3a5faf8299e11ae279d4",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/CookieReplay.kt": "f278955ce18638e3c75daf90ad7101266d1507fdc9a74b2629a28d972da5cde5",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/DurabilityScenarios.kt": "e2dd1365b884896eb5c8156527d07f9f28e6f63e89596126672c3e1de0956472",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/Harness.kt": "ea11b9f9ab19640c7f985192851b26aab0e9a71fce5bb6646dcdbd80c1f7e902",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/CookieReplay.kt": "1bbfb3f4fd4b4ba0984a915ca2d6289b9208d2a096351107e2535326f69ea177",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/DurabilityScenarios.kt": "36bc91c0f526b51c714aa71e89ce2eda79e1bd0edb62e0980feed3d6193f05af",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/Harness.kt": "d05b8db2a998663246287bfd6e6814fa844db200af5b2235bfb8260fa7cb6924",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/HostClients.kt": "b8c88bd118d11ed8fa3a8b694ede415ea3cd6a3884eb190a22d53264833ee7ec",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "adc2378099cb71aed975356e3dd2fcf8b29685534bf681107ffcf571b09acac5",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "dc958df06e7ef2d571cc2e072efc13bb4ef3aab586680afc6e962418e6804197",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/LimitScenarios.kt": "b94f0445ba9268d771a3d3c7ffc80c19fa26d2ab78290927fab7089faa6dd063",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/LoadScenarios.kt": "288c44e1c9327c55d47c01e697712353787e0f4de3151bb00f44decd5ffd4aec",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/MarkProvider.kt": "fc135261da5ac0a0c5e1890ddf6a3b1150ef328d1240d5a00e9275c643c72810",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/NavigationScenarios.kt": "e740c5027aa23345c0b50204fa3a179dcc60a225a87f00756b2685186f2e37e8",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PortalScenarios.kt": "f59b9558edbe527d95ff8f1d14a887453fd08bccc2aaac09b98bad55dc211bde",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProcessScenarios.kt": "aa8753e43936cfb03440ec2332f5afa536da6d46abd67bdb4c2a9e5567daecc0",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProviderScenarios.kt": "d8511eb5c33020be8344f01ec46ee1d30547030df0fac487b4bcbac956acbdc6",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/NavigationScenarios.kt": "b168c17aa4b77cd9d4ca834c06419528560a845d9e64c7adc4044ce5b9188c8b",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PoolScenarios.kt": "bdcd4ecf01d00ecee025e0cded7104dd1d790e84738f77554fce998337fd16f5",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PortalScenarios.kt": "e53ca8a58e553525932ffa0693d4f782db67c7faaede4beac5a56806fa8b252c",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProcessScenarios.kt": "87a6d0bfdd51026a61aa3b58f03ea66f1956ddb103eda5b65bfb81c44843229d",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProviderScenarios.kt": "1e584bb8162a57fa1d3f059277f95f5a8d29133e3bf9bc696d1bdd601219a766",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SampleProviders.kt": "1044ef7e07b52715164f9d6c8ba1f30fefc4bbb09d059160c556deebcc7ff74a",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SecurityScenarios.kt": "4bdb951eb15dafc8c22bc66e778e26e1dc0f7f6ced2f5ac365757f5b3076bb94",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SecurityScenarios.kt": "85afba30ec63d2ebf06a886390157d8bd3d6177f9f57ed538734bfa1692dc97d",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceCases.kt": "4e854d47f6267c5eefd104d4654c913044fd1283fabacf9c211a3fa13828168e",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceScenarios.kt": "1bcc73883bf3737b63acb8a8a61d88432a1d74f0731aaab47641df0ea09ac424",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/StartScenario.kt": "3d4bc6173fe9642eb9ee286901132d36c7019811593adb61976fe131b340d262",
       "bridge-app/src/main/res/xml/network_security_config.xml": "ca96eea6cbf19ac0073eb2889d5b00ae2e2c9398801d4ea33929130906a69598",
       "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
-      "build_t40.py": "395dc255d99f4de701b336187ef9e9baec4b42a84248bd4e462df9a3240fe046",
-      "check_cookies.py": "dcecdf9a80dcd127d01c973c66c1538e6137ecf73345f30ba7145bec1d7c8097",
-      "check_sessions.kt": "ab22d02e39da7f08cbf20a31974c654f37aca4814628d819824e54905f85dd9d",
-      "check_sessions.py": "89e8fa94ceb2e5dc313ff5d874ab3962b2aadef5dd1770b49927a714c6249448",
+      "build_t40.py": "f499f27c78e30f144a81f463d7fdda0d35eb73b38db1f9c72ded6f7335621806",
+      "check_calls.kt": "6a06f4fe6e377b1285e54af7339c0cda7b7fec4e896d95585283dd687d97077d",
+      "check_calls.mjs": "cdb98f16c8b41e3a96d3e230b621df15de9b44ad6c298b66ecea12e5aff788a7",
+      "check_calls.py": "a348566dbc752ab79055cfbb5b0457a571762fb2bb0290b89cfe26f2ef71c8b4",
+      "check_cookies.py": "4edba942e46d23350a4a66496a2d21e608fb89264ecd8c16fa9a7bb65bd04108",
+      "check_limits.kt": "400ca4d2ebaed3d11c5a94dec1453f6ad495658cd873f3d87c636dd2468dc4db",
+      "check_limits.py": "1473e60fcaa52887a26a79ac15afcefd89f9445f0fec8d04cd115e2e99fa55b4",
+      "check_responses.mjs": "06dcd56f862dd4d3bfd6cb8ffa7964fd4c05d67df38a3cd3a8d0ecccccc9c5f4",
+      "check_sessions.kt": "911aae71530c882d445219d849421aa3f3d28b5083aa722f934c14574a531a8e",
+      "check_sessions.py": "69854ac5b204227420b88bcfcff3ce380fbedc49866ea815f80864ef0069e6b7",
       "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
       "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
-      "guest-adapter.test.mjs": "970715efc9978cafede283e114d666b3dd709903e1bc16a843c6c026fd23b707",
+      "guest-adapter.test.mjs": "0a5024cde44de1c3802a60c92562d27940d02fb35b5e37c37991bc1e888242ab",
       "guest-bridge/build.gradle.kts": "ea9a1215a74bf22efe8393b6a0df122ec723719bf38369dbd331baefda828cb3",
       "guest-bridge/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
-      "guest-bridge/src/main/assets/moonpool/guest-adapter.js": "5e4196723fad8829b369352ee7e3c9cdf35eec0f43966dce0cb819ac9d8439d0",
-      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "7981dc65b053131eb6eee777b590a4c6641c5b9b8ae523ce43b815ccdc0e7eb0",
-      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestChannel.kt": "cb20e2235f953373b53d4f7b881373597b843b6091083337ffbb80423b6e3cf4",
-      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestScripts.kt": "f761bb384a961696913af7f686fdd7e6713096a137721654a84a99c5f8c7d630",
-      "host-adapter.test.mjs": "13258965200d859f3992049c0d72991009a97f5192fecf482ad2bebdcfd829ee",
+      "guest-bridge/src/main/assets/moonpool/guest-adapter.js": "eec2f27fbbd12033920aae6ea4bd93c490c7003b6b1bdad16dda18744f3a833e",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "1c11b099e4434976f753c058f1eb4ea2bac00ad80d3df55a93321a03de3d5a25",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestChannel.kt": "65c68f932acb6259e4cc2480087a26a8f033533ff3004a36b14ffc4eadf8a622",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestScripts.kt": "b72d4e088445bf01b2ea1c9ee287f12da0ff7e1918894f33f7052e0602b7004c",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/TextBatches.kt": "b18d2181f3bbafaaf901ca03d519647f3e2787c0b207a2f16774502e16bc4101",
+      "host-adapter.test.mjs": "85556f19b72cdf543e3a6f046aa6e3857b3de8eb85211ba24f48e343ed958c8a",
       "host-runtime/build.gradle.kts": "3d5d488de3df23aeac6d8a091447d69cd4343e0da74d43b5072082ec02410fff",
       "host-runtime/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
-      "host-runtime/src/main/assets/moonpool/host-adapter.js": "d222767105aca23c66d765da737a09dd5a81a9ebf802ad643a3ac626f5ed3c77",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/DeviceStorage.kt": "782fdf305ef28b683044b330e1f676faff7efdc0725bded1919afed1c0af7444",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "4477cc8f102cb99362b68ee6e456710e2d0c16ede11a2a07131a9238be346acf",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "36e0fce00f85ea06d649542f6b7f431ff92f45f0672f4b02ceb3438d44280350",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostService.kt": "aa88fb16847436c525b78da19fd44999741c033248225b3a2fedf54ec047b23f",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "735c523f189ebd6d13f8108ff0590688caa3adf658e873c45e21c1b22813dfc7",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "6ed331984de272e4a5df8ff39c5682df652b7e7009895a1d1f70e2eab40583ce",
+      "host-runtime/src/main/assets/moonpool/host-adapter.js": "4a475d0e27f1fa84cc3956dd709aa904e15903aa8ec655849e1bcb8395f161ff",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/AdapterCall.kt": "876fadd2a8093f169f6e4162d605b9d9332985bacfb720d82235fc3a66d05feb",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/AdapterPipe.kt": "3575a9b7cbfaea41125e5bd52aba1cc384aa02483093297cbde0c12a67d65ee5",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/DeviceStorage.kt": "61ecf18f0aafea046945d5ff6bcf4a5afe66ca75c6d1e2d660824adb780b6568",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HeldTexts.kt": "32a45eb623f555c6503b72c98ed6794d9e8c58aaffa6e1ffeaec971f4c4b27af",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "32af6055fd8a8619a7038480c2cea3edd11f2842ab2f4fb553dc10a32755875b",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "91aec763fbf34364505b8fb8e157f5409472e09c423e844400b1f378991e5a55",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostService.kt": "0618683be2767705003960c71e61ac5131b720623cbc25afe82ad3331acd0744",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/LongTexts.kt": "1b27f357d264a3cb16741c96f785a8cfa2843e4f2d209951c639a0d3d47a6d1e",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "02a7d1b1ab0745d2b540b13e1f841fb18143c744cf241bb66b7d88d391b978ee",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "97c738695fdfbb42f0c72410741227ab8108d5a5712287235df84cf4dfcbc823",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/ProviderCalls.kt": "62ca8b714f830c5e63ea08b42f9e772511316f10bf0af455e046cc890c4210b6",
       "native-http/build.gradle.kts": "411ab638f39d41f655a9bad2a36340035c746443b978ba9edfad6a0abc9f103f",
       "native-http/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
-      "native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "31579bc9d3cb639a251d0d423c6825c5692f2fdf0e0eb48630cd34735176a21f",
-      "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "26d9cc344a34c6b00e23b9940bb8754c2666fa6d248fe9716a691eeb8a8950a6",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "9c52955cb9795a1351c526aab429b48f53be175588985bc4a6f404f3cf5bb907",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "1c7aed111869aa308ba5285462552d86156d18dbf97d2d974c5a361e41692bc0",
       "native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "8adaf21fe441369c040ac475306439b8815e48d438b17dcdae67b6142dda56cd",
-      "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "84cced079b4b6965ae08eb4e7dcaaa7a4679de182dc77f72610597d803a2f6d9",
-      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "fa2d4d433f286e9eda7645b333d3e052eb9caa979c6ebcfbf1d9b463623684ba",
-      "native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "39b8f4004b172cd5c109ff43750fde2bb20c74a376c5746ecec4a772256dd964",
-      "native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "49c450062fc60f923bd9fe9208b0d8daf8970560a10536d4ab82918068633338",
-      "native-http/src/main/kotlin/org/moonpool/android/http/SessionFile.kt": "1b471ce7835d93e007cb5360ab338d879e32527de6da94659563e58ed52028f5",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "6f71cec7b046be8b4f7e6ed8b13708eec501c8dee1a1505851d4fa49377faee1",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "54f56e6138fd54b7c0c8f3eeb470f1a7d4fac9cd04be81ec8b2d4210b9f47d68",
+      "native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "eadc0a41276c45e9d2b6e88ae84dd70a8406eb720fdc4496af6b9d1fb1ae0f99",
+      "native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "f68bd17f5c8b7783ae916e2fec43e9595777f25bc05956ffdfb63d66b3bb41e5",
+      "native-http/src/main/kotlin/org/moonpool/android/http/SessionFile.kt": "ecebcae67c6790f8a3a61e0b2c061a147330b7a8efbe5428ab0bb558607ea1ae",
+      "native-http/src/main/kotlin/org/moonpool/android/http/Utf8.kt": "eb532796484671c5e1596b896eb828f0ac1bb051a8e4fd613dc4dd91f948a0cb",
       "portal-web/build.gradle.kts": "c172b3ee84155725eb557b7655f1a91f516c924db9ab5592193d8a14b907b0ad",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "e2c1126805913183b600c7a2fa2f68f421da8a8e989a34a9b3fc95a0cefb50f4",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/OpenPortals.kt": "6a5f8a6d3cf2744734b0330b681d50652bfafbf23d4d5ceb597cf47d22fe5b6e",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "4743f46e869598759cf2c888096bf8dc82efcd0c7a996273ceb6a8e458b6b726",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "a73f367df96e20786bc27fcbb5d7de19e6eab8005acf2e618690ec19fb46a6c4",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "48a91cac0db4445f41648555140034ab10c67b226c0a337fba15deeb14e4799e",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "0aba7ba7f349f264f345ce1effae5830f6eb5ecab6769e909591b9bbfef6558e",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "07344f9ca5bcbf60c097523dd290e5f188400e3a65b1d83d07c137cd09ed65d6",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "54b399eaebf4d6cac42e95e8d3b36feecc87daf30314b2f0b11fcc916c44827b",
-      "run_t40.py": "9a84aaa93fc1cb6b2c50503b936e3b9d28600a428d3862b5ce6bac3508549d1f",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "5bd7825d480df315e9e9f5b8b374ea64bbcd0d6db28efb3e5c7314901b63b9e0",
+      "run_t40.py": "85a03504c9ba915adec6b78361bf4397e460874dfaac1899ce1ec78194c2add1",
       "run_t42.py": "e07273ef99aafe0fb78bfeb177acf4cb6cd6c4011fb1a5c64994a5e541a19205",
       "run_t42_services.py": "fbd89500c1f6558c30d9fc30426c4a8d7bdc2cfd7b608dbe8a99d4a61e2290c5",
       "run_t44.py": "b22450038fdf469878c6891c503229792d618d2b91f24a51a2f5210656856acd",
-      "run_t46.py": "98b9711421dbc3db6cf6a0d744234f5d4aa27990ad422d01dad6ef3e6ef3e7ff",
+      "run_t46.py": "0187019b6cb3100982eb880fa16ff9ae1b6f5d35e5095e49ba820e32c9b34800",
       "run_t49.py": "057fbf801326c501b030ae00cbb61c604460087775aa9312ae0926e15a930f92",
-      "run_t51.py": "dfa6204f0b440ca4f3e1b4aa088d1c52ae5d0ddbdb8d8b478a1b2573fb8f4881",
+      "run_t51.py": "2676704a7fd0c60fa9ba5f7d213bdd0f586b1d6e49b88b1928471c6e9f4a1b08",
+      "run_t54.py": "b831623fdc805f09e9b9bef9718a1ca161eb6e06d13c6c84da33bc37d10409f4",
+      "run_t54_load.py": "8849975339eaed37d3ee4b554759e664d45702f45363067e39bc959a37a32ec0",
       "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",
       "t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
-      "t42_fixture.py": "53de2ec11a67f75fe490e2eddfb1e7b7e1934bf430ef4b3e590229fa666f3d3b",
-      "verify_t40.py": "99582c1b10f8bb54024354727ed9e01660b4be4b66db1cdd8b8df7255ab0f384",
-      "verify_t42.py": "8d19e7397201426fdb35e67a7706ad6e4b34724c4e82fd75707850f6e43f6a5f",
-      "verify_t42_services.py": "231d21a9cda1c72975e7139b4b14f9e4435ff6f7c24c08839d6445511733580d",
+      "t42_fixture.py": "d620c3f24bea0085d56253042244020a05fe92956e27b6f622a438d67454d5fc",
+      "verify_t40.py": "6bc5dc4505a4838f7aa97c6ade416652d54e5cc0761cf6c500da3e69289665d9",
+      "verify_t42.py": "6785bb00558c587f3ddc08f7bd4f3e7420fbe5c4ec539cb8f7daee54c729ca4a",
+      "verify_t42_services.py": "2c636cf0d51876773d8fc9713a884f2a67f2e7a7aee9acbc7eb502cb247813e5",
       "verify_t44.py": "4bbb945c9c93efa789a0cb2afd4af3f95493be130afa5d3672dddff9ed6f585e",
       "verify_t46.py": "6626cf04f13c15f6984e2037d5235de41b9b0a7264a5210b8245ca240f0ca1f8",
-      "verify_t49.py": "3aa6f617bfbc39b77b648b6dacc761faf605ec78e9c11109a739971853a31163",
-      "verify_t51.py": "e7cc4c06a7eb55965045be24fd7ae69df00832ff9b9168964f78ed4b0de1d4d6"
+      "verify_t49.py": "fd5e52e631dbe5b108e86881e81b14f50705e81cf0ecaa9484e1bfda6c3e2891",
+      "verify_t51.py": "e7cc4c06a7eb55965045be24fd7ae69df00832ff9b9168964f78ed4b0de1d4d6",
+      "verify_t54.py": "a9954b3382d0a737728f0f6c310cb2db4e73e5be9f2ab89c600c7fda5b158e68",
+      "verify_t54_load.py": "8050f60fc0806c1afe6c6c4c077aa77d38f701a57e15ebbce0a4d14c55384673"
     }
   }
 }

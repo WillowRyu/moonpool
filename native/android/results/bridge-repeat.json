@@ -158,6 +158,7 @@
       },
       "runtime": {
         "staleGuestTexts": 0,
+        "guestTextsWithoutRoom": 0,
         "staleHostTexts": 0,
         "receiveEvaluations": 3,
         "hostTexts": 3,
@@ -188,6 +189,18 @@
     "calls": ["admit 1"],
     "counts": {
       "ADMITTED": 1
+    }
+  },
+  "callStack": {
+    "value": {
+      "library": {
+        "found": 1215,
+        "ways": 0
+      },
+      "control": {
+        "found": 1536,
+        "ways": 1
+      }
     }
   },
   "exact": {
@@ -227,7 +240,7 @@
       "{\"jsonrpc\":\"2.0\",\"id\":93,\"result\":{\"pong\":true},\"documentGeneration\":\"1\"}"
     ],
     "observed": {
-      "runtimeId": 4,
+      "runtimeId": 5,
       "phase": "CONFIGURED",
       "isolate": {
         "phase": "configured",
@@ -237,6 +250,7 @@
       },
       "runtime": {
         "staleGuestTexts": 0,
+        "guestTextsWithoutRoom": 0,
         "staleHostTexts": 0,
         "receiveEvaluations": 22,
         "hostTexts": 12,
@@ -255,33 +269,1006 @@
   "order": {
     "value": {
       "settled": [
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-        25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
-        48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70,
-        71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93,
-        94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112,
-        113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130,
-        131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148,
-        149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166,
-        167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184,
-        185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202,
-        203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220,
-        221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238,
-        239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256,
-        257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274,
-        275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292,
-        293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310,
-        311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328,
-        329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346,
-        347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364,
-        365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382,
-        383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400,
-        401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418,
-        419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436,
-        437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454,
-        455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472,
-        473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490,
-        491, 492, 493, 494, 495, 496, 497, 498, 499
+        [
+          0,
+          {
+            "pong": true
+          }
+        ],
+        [1, -32001],
+        [2, -32001],
+        [3, -32001],
+        [4, -32001],
+        [
+          5,
+          {
+            "pong": true
+          }
+        ],
+        [6, -32001],
+        [7, -32001],
+        [8, -32001],
+        [9, -32001],
+        [
+          10,
+          {
+            "pong": true
+          }
+        ],
+        [11, -32001],
+        [12, -32001],
+        [13, -32001],
+        [14, -32001],
+        [
+          15,
+          {
+            "pong": true
+          }
+        ],
+        [16, -32001],
+        [17, -32001],
+        [18, -32001],
+        [19, -32001],
+        [
+          20,
+          {
+            "pong": true
+          }
+        ],
+        [21, -32001],
+        [22, -32001],
+        [23, -32001],
+        [24, -32001],
+        [
+          25,
+          {
+            "pong": true
+          }
+        ],
+        [26, -32001],
+        [27, -32001],
+        [28, -32001],
+        [29, -32001],
+        [
+          30,
+          {
+            "pong": true
+          }
+        ],
+        [31, -32001],
+        [32, -32001],
+        [33, -32001],
+        [34, -32001],
+        [
+          35,
+          {
+            "pong": true
+          }
+        ],
+        [36, -32001],
+        [37, -32001],
+        [38, -32001],
+        [39, -32001],
+        [
+          40,
+          {
+            "pong": true
+          }
+        ],
+        [41, -32001],
+        [42, -32001],
+        [43, -32001],
+        [44, -32001],
+        [
+          45,
+          {
+            "pong": true
+          }
+        ],
+        [46, -32001],
+        [47, -32001],
+        [48, -32001],
+        [49, -32001],
+        [
+          50,
+          {
+            "pong": true
+          }
+        ],
+        [51, -32001],
+        [52, -32001],
+        [53, -32001],
+        [54, -32001],
+        [
+          55,
+          {
+            "pong": true
+          }
+        ],
+        [56, -32001],
+        [57, -32001],
+        [58, -32001],
+        [59, -32001],
+        [
+          60,
+          {
+            "pong": true
+          }
+        ],
+        [61, -32001],
+        [62, -32001],
+        [63, -32001],
+        [64, -32001],
+        [
+          65,
+          {
+            "pong": true
+          }
+        ],
+        [66, -32001],
+        [67, -32001],
+        [68, -32001],
+        [69, -32001],
+        [
+          70,
+          {
+            "pong": true
+          }
+        ],
+        [71, -32001],
+        [72, -32001],
+        [73, -32001],
+        [74, -32001],
+        [
+          75,
+          {
+            "pong": true
+          }
+        ],
+        [76, -32001],
+        [77, -32001],
+        [78, -32001],
+        [79, -32001],
+        [
+          80,
+          {
+            "pong": true
+          }
+        ],
+        [81, -32001],
+        [82, -32001],
+        [83, -32001],
+        [84, -32001],
+        [
+          85,
+          {
+            "pong": true
+          }
+        ],
+        [86, -32001],
+        [87, -32001],
+        [88, -32001],
+        [89, -32001],
+        [
+          90,
+          {
+            "pong": true
+          }
+        ],
+        [91, -32001],
+        [92, -32001],
+        [93, -32001],
+        [94, -32001],
+        [
+          95,
+          {
+            "pong": true
+          }
+        ],
+        [96, -32001],
+        [97, -32001],
+        [98, -32001],
+        [99, -32001],
+        [
+          100,
+          {
+            "pong": true
+          }
+        ],
+        [101, -32001],
+        [102, -32001],
+        [103, -32001],
+        [104, -32001],
+        [
+          105,
+          {
+            "pong": true
+          }
+        ],
+        [106, -32001],
+        [107, -32001],
+        [108, -32001],
+        [109, -32001],
+        [
+          110,
+          {
+            "pong": true
+          }
+        ],
+        [111, -32001],
+        [112, -32001],
+        [113, -32001],
+        [114, -32001],
+        [
+          115,
+          {
+            "pong": true
+          }
+        ],
+        [116, -32001],
+        [117, -32001],
+        [118, -32001],
+        [119, -32001],
+        [
+          120,
+          {
+            "pong": true
+          }
+        ],
+        [121, -32001],
+        [122, -32001],
+        [123, -32001],
+        [124, -32001],
+        [
+          125,
+          {
+            "pong": true
+          }
+        ],
+        [126, -32001],
+        [127, -32001],
+        [128, -32001],
+        [129, -32001],
+        [
+          130,
+          {
+            "pong": true
+          }
+        ],
+        [131, -32001],
+        [132, -32001],
+        [133, -32001],
+        [134, -32001],
+        [
+          135,
+          {
+            "pong": true
+          }
+        ],
+        [136, -32001],
+        [137, -32001],
+        [138, -32001],
+        [139, -32001],
+        [
+          140,
+          {
+            "pong": true
+          }
+        ],
+        [141, -32001],
+        [142, -32001],
+        [143, -32001],
+        [144, -32001],
+        [
+          145,
+          {
+            "pong": true
+          }
+        ],
+        [146, -32001],
+        [147, -32001],
+        [148, -32001],
+        [149, -32001],
+        [
+          150,
+          {
+            "pong": true
+          }
+        ],
+        [151, -32001],
+        [152, -32001],
+        [153, -32001],
+        [154, -32001],
+        [
+          155,
+          {
+            "pong": true
+          }
+        ],
+        [156, -32001],
+        [157, -32001],
+        [158, -32001],
+        [159, -32001],
+        [
+          160,
+          {
+            "pong": true
+          }
+        ],
+        [161, -32001],
+        [162, -32001],
+        [163, -32001],
+        [164, -32001],
+        [
+          165,
+          {
+            "pong": true
+          }
+        ],
+        [166, -32001],
+        [167, -32001],
+        [168, -32001],
+        [169, -32001],
+        [
+          170,
+          {
+            "pong": true
+          }
+        ],
+        [171, -32001],
+        [172, -32001],
+        [173, -32001],
+        [174, -32001],
+        [
+          175,
+          {
+            "pong": true
+          }
+        ],
+        [176, -32001],
+        [177, -32001],
+        [178, -32001],
+        [179, -32001],
+        [
+          180,
+          {
+            "pong": true
+          }
+        ],
+        [181, -32001],
+        [182, -32001],
+        [183, -32001],
+        [184, -32001],
+        [
+          185,
+          {
+            "pong": true
+          }
+        ],
+        [186, -32001],
+        [187, -32001],
+        [188, -32001],
+        [189, -32001],
+        [
+          190,
+          {
+            "pong": true
+          }
+        ],
+        [191, -32001],
+        [192, -32001],
+        [193, -32001],
+        [194, -32001],
+        [
+          195,
+          {
+            "pong": true
+          }
+        ],
+        [196, -32001],
+        [197, -32001],
+        [198, -32001],
+        [199, -32001],
+        [
+          200,
+          {
+            "pong": true
+          }
+        ],
+        [201, -32001],
+        [202, -32001],
+        [203, -32001],
+        [204, -32001],
+        [
+          205,
+          {
+            "pong": true
+          }
+        ],
+        [206, -32001],
+        [207, -32001],
+        [208, -32001],
+        [209, -32001],
+        [
+          210,
+          {
+            "pong": true
+          }
+        ],
+        [211, -32001],
+        [212, -32001],
+        [213, -32001],
+        [214, -32001],
+        [
+          215,
+          {
+            "pong": true
+          }
+        ],
+        [216, -32001],
+        [217, -32001],
+        [218, -32001],
+        [219, -32001],
+        [
+          220,
+          {
+            "pong": true
+          }
+        ],
+        [221, -32001],
+        [222, -32001],
+        [223, -32001],
+        [224, -32001],
+        [
+          225,
+          {
+            "pong": true
+          }
+        ],
+        [226, -32001],
+        [227, -32001],
+        [228, -32001],
+        [229, -32001],
+        [
+          230,
+          {
+            "pong": true
+          }
+        ],
+        [231, -32001],
+        [232, -32001],
+        [233, -32001],
+        [234, -32001],
+        [
+          235,
+          {
+            "pong": true
+          }
+        ],
+        [236, -32001],
+        [237, -32001],
+        [238, -32001],
+        [239, -32001],
+        [
+          240,
+          {
+            "pong": true
+          }
+        ],
+        [241, -32001],
+        [242, -32001],
+        [243, -32001],
+        [244, -32001],
+        [
+          245,
+          {
+            "pong": true
+          }
+        ],
+        [246, -32001],
+        [247, -32001],
+        [248, -32001],
+        [249, -32001],
+        [
+          250,
+          {
+            "pong": true
+          }
+        ],
+        [251, -32001],
+        [252, -32001],
+        [253, -32001],
+        [254, -32001],
+        [
+          255,
+          {
+            "pong": true
+          }
+        ],
+        [256, -32001],
+        [257, -32001],
+        [258, -32001],
+        [259, -32001],
+        [
+          260,
+          {
+            "pong": true
+          }
+        ],
+        [261, -32001],
+        [262, -32001],
+        [263, -32001],
+        [264, -32001],
+        [
+          265,
+          {
+            "pong": true
+          }
+        ],
+        [266, -32001],
+        [267, -32001],
+        [268, -32001],
+        [269, -32001],
+        [
+          270,
+          {
+            "pong": true
+          }
+        ],
+        [271, -32001],
+        [272, -32001],
+        [273, -32001],
+        [274, -32001],
+        [
+          275,
+          {
+            "pong": true
+          }
+        ],
+        [276, -32001],
+        [277, -32001],
+        [278, -32001],
+        [279, -32001],
+        [
+          280,
+          {
+            "pong": true
+          }
+        ],
+        [281, -32001],
+        [282, -32001],
+        [283, -32001],
+        [284, -32001],
+        [
+          285,
+          {
+            "pong": true
+          }
+        ],
+        [286, -32001],
+        [287, -32001],
+        [288, -32001],
+        [289, -32001],
+        [
+          290,
+          {
+            "pong": true
+          }
+        ],
+        [291, -32001],
+        [292, -32001],
+        [293, -32001],
+        [294, -32001],
+        [
+          295,
+          {
+            "pong": true
+          }
+        ],
+        [296, -32001],
+        [297, -32001],
+        [298, -32001],
+        [299, -32001],
+        [
+          300,
+          {
+            "pong": true
+          }
+        ],
+        [301, -32001],
+        [302, -32001],
+        [303, -32001],
+        [304, -32001],
+        [
+          305,
+          {
+            "pong": true
+          }
+        ],
+        [306, -32001],
+        [307, -32001],
+        [308, -32001],
+        [309, -32001],
+        [
+          310,
+          {
+            "pong": true
+          }
+        ],
+        [311, -32001],
+        [312, -32001],
+        [313, -32001],
+        [314, -32001],
+        [
+          315,
+          {
+            "pong": true
+          }
+        ],
+        [316, -32001],
+        [317, -32001],
+        [318, -32001],
+        [319, -32001],
+        [
+          320,
+          {
+            "pong": true
+          }
+        ],
+        [321, -32001],
+        [322, -32001],
+        [323, -32001],
+        [324, -32001],
+        [
+          325,
+          {
+            "pong": true
+          }
+        ],
+        [326, -32001],
+        [327, -32001],
+        [328, -32001],
+        [329, -32001],
+        [
+          330,
+          {
+            "pong": true
+          }
+        ],
+        [331, -32001],
+        [332, -32001],
+        [333, -32001],
+        [334, -32001],
+        [
+          335,
+          {
+            "pong": true
+          }
+        ],
+        [336, -32001],
+        [337, -32001],
+        [338, -32001],
+        [339, -32001],
+        [
+          340,
+          {
+            "pong": true
+          }
+        ],
+        [341, -32001],
+        [342, -32001],
+        [343, -32001],
+        [344, -32001],
+        [
+          345,
+          {
+            "pong": true
+          }
+        ],
+        [346, -32001],
+        [347, -32001],
+        [348, -32001],
+        [349, -32001],
+        [
+          350,
+          {
+            "pong": true
+          }
+        ],
+        [351, -32001],
+        [352, -32001],
+        [353, -32001],
+        [354, -32001],
+        [
+          355,
+          {
+            "pong": true
+          }
+        ],
+        [356, -32001],
+        [357, -32001],
+        [358, -32001],
+        [359, -32001],
+        [
+          360,
+          {
+            "pong": true
+          }
+        ],
+        [361, -32001],
+        [362, -32001],
+        [363, -32001],
+        [364, -32001],
+        [
+          365,
+          {
+            "pong": true
+          }
+        ],
+        [366, -32001],
+        [367, -32001],
+        [368, -32001],
+        [369, -32001],
+        [
+          370,
+          {
+            "pong": true
+          }
+        ],
+        [371, -32001],
+        [372, -32001],
+        [373, -32001],
+        [374, -32001],
+        [
+          375,
+          {
+            "pong": true
+          }
+        ],
+        [376, -32001],
+        [377, -32001],
+        [378, -32001],
+        [379, -32001],
+        [
+          380,
+          {
+            "pong": true
+          }
+        ],
+        [381, -32001],
+        [382, -32001],
+        [383, -32001],
+        [384, -32001],
+        [
+          385,
+          {
+            "pong": true
+          }
+        ],
+        [386, -32001],
+        [387, -32001],
+        [388, -32001],
+        [389, -32001],
+        [
+          390,
+          {
+            "pong": true
+          }
+        ],
+        [391, -32001],
+        [392, -32001],
+        [393, -32001],
+        [394, -32001],
+        [
+          395,
+          {
+            "pong": true
+          }
+        ],
+        [396, -32001],
+        [397, -32001],
+        [398, -32001],
+        [399, -32001],
+        [
+          400,
+          {
+            "pong": true
+          }
+        ],
+        [401, -32001],
+        [402, -32001],
+        [403, -32001],
+        [404, -32001],
+        [
+          405,
+          {
+            "pong": true
+          }
+        ],
+        [406, -32001],
+        [407, -32001],
+        [408, -32001],
+        [409, -32001],
+        [
+          410,
+          {
+            "pong": true
+          }
+        ],
+        [411, -32001],
+        [412, -32001],
+        [413, -32001],
+        [414, -32001],
+        [
+          415,
+          {
+            "pong": true
+          }
+        ],
+        [416, -32001],
+        [417, -32001],
+        [418, -32001],
+        [419, -32001],
+        [
+          420,
+          {
+            "pong": true
+          }
+        ],
+        [421, -32001],
+        [422, -32001],
+        [423, -32001],
+        [424, -32001],
+        [
+          425,
+          {
+            "pong": true
+          }
+        ],
+        [426, -32001],
+        [427, -32001],
+        [428, -32001],
+        [429, -32001],
+        [
+          430,
+          {
+            "pong": true
+          }
+        ],
+        [431, -32001],
+        [432, -32001],
+        [433, -32001],
+        [434, -32001],
+        [
+          435,
+          {
+            "pong": true
+          }
+        ],
+        [436, -32001],
+        [437, -32001],
+        [438, -32001],
+        [439, -32001],
+        [
+          440,
+          {
+            "pong": true
+          }
+        ],
+        [441, -32001],
+        [442, -32001],
+        [443, -32001],
+        [444, -32001],
+        [
+          445,
+          {
+            "pong": true
+          }
+        ],
+        [446, -32001],
+        [447, -32001],
+        [448, -32001],
+        [449, -32001],
+        [
+          450,
+          {
+            "pong": true
+          }
+        ],
+        [451, -32001],
+        [452, -32001],
+        [453, -32001],
+        [454, -32001],
+        [
+          455,
+          {
+            "pong": true
+          }
+        ],
+        [456, -32001],
+        [457, -32001],
+        [458, -32001],
+        [459, -32001],
+        [
+          460,
+          {
+            "pong": true
+          }
+        ],
+        [461, -32001],
+        [462, -32001],
+        [463, -32001],
+        [464, -32001],
+        [
+          465,
+          {
+            "pong": true
+          }
+        ],
+        [466, -32001],
+        [467, -32001],
+        [468, -32001],
+        [469, -32001],
+        [
+          470,
+          {
+            "pong": true
+          }
+        ],
+        [471, -32001],
+        [472, -32001],
+        [473, -32001],
+        [474, -32001],
+        [
+          475,
+          {
+            "pong": true
+          }
+        ],
+        [476, -32001],
+        [477, -32001],
+        [478, -32001],
+        [479, -32001],
+        [
+          480,
+          {
+            "pong": true
+          }
+        ],
+        [481, -32001],
+        [482, -32001],
+        [483, -32001],
+        [484, -32001],
+        [
+          485,
+          {
+            "pong": true
+          }
+        ],
+        [486, -32001],
+        [487, -32001],
+        [488, -32001],
+        [489, -32001],
+        [
+          490,
+          {
+            "pong": true
+          }
+        ],
+        [491, -32001],
+        [492, -32001],
+        [493, -32001],
+        [494, -32001],
+        [
+          495,
+          {
+            "pong": true
+          }
+        ],
+        [496, -32001],
+        [497, -32001],
+        [498, -32001],
+        [499, -32001]
       ],
       "answered": [
         2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
@@ -753,7 +1740,7 @@
       }
     ],
     "before": {
-      "runtimeId": 6,
+      "runtimeId": 7,
       "phase": "CONFIGURED",
       "isolate": {
         "phase": "configured",
@@ -762,10 +1749,11 @@
         "diagnostics": 1
       },
       "runtime": {
-        "staleGuestTexts": 63,
-        "staleHostTexts": 136,
-        "receiveEvaluations": 205,
-        "hostTexts": 69,
+        "staleGuestTexts": 173,
+        "guestTextsWithoutRoom": 0,
+        "staleHostTexts": 3,
+        "receiveEvaluations": 95,
+        "hostTexts": 92,
         "providerCalls": 0,
         "staleProviderCalls": 0,
         "failedProviderCalls": 0,
@@ -774,8 +1762,8 @@
       "channel": {
         "ADMITTED": 6,
         "DELIVERED": 268,
-        "SENT": 68,
-        "STALE": 1
+        "SENT": 87,
+        "STALE": 5
       }
     },
     "kept": {
@@ -793,7 +1781,7 @@
     },
     "generations": ["6", "6", "6", "6", "6", "6"],
     "after": {
-      "runtimeId": 6,
+      "runtimeId": 7,
       "phase": "CONFIGURED",
       "isolate": {
         "phase": "configured",
@@ -802,10 +1790,11 @@
         "diagnostics": 1
       },
       "runtime": {
-        "staleGuestTexts": 63,
-        "staleHostTexts": 136,
-        "receiveEvaluations": 207,
-        "hostTexts": 71,
+        "staleGuestTexts": 173,
+        "guestTextsWithoutRoom": 0,
+        "staleHostTexts": 3,
+        "receiveEvaluations": 97,
+        "hostTexts": 94,
         "providerCalls": 0,
         "staleProviderCalls": 0,
         "failedProviderCalls": 0,
@@ -814,8 +1803,8 @@
       "channel": {
         "ADMITTED": 6,
         "DELIVERED": 270,
-        "SENT": 70,
-        "STALE": 1
+        "SENT": 89,
+        "STALE": 5
       }
     }
   },
@@ -884,7 +1873,7 @@
       }
     },
     "outside": {
-      "runtimeId": 7,
+      "runtimeId": 8,
       "phase": "CONFIGURED",
       "isolate": {
         "phase": "configured",
@@ -894,6 +1883,7 @@
       },
       "runtime": {
         "staleGuestTexts": 49,
+        "guestTextsWithoutRoom": 0,
         "staleHostTexts": 1,
         "receiveEvaluations": 2,
         "hostTexts": 1,
@@ -929,7 +1919,7 @@
       }
     },
     "back": {
-      "runtimeId": 7,
+      "runtimeId": 8,
       "phase": "CONFIGURED",
       "isolate": {
         "phase": "configured",
@@ -939,6 +1929,7 @@
       },
       "runtime": {
         "staleGuestTexts": 49,
+        "guestTextsWithoutRoom": 0,
         "staleHostTexts": 1,
         "receiveEvaluations": 3,
         "hostTexts": 2,
@@ -986,11 +1977,12 @@
         }
       },
       "observed": {
-        "runtimeId": 8,
+        "runtimeId": 9,
         "phase": "RETIRED",
         "isolate": null,
         "runtime": {
           "staleGuestTexts": 0,
+          "guestTextsWithoutRoom": 0,
           "staleHostTexts": 0,
           "receiveEvaluations": 2,
           "hostTexts": 2,
@@ -1033,7 +2025,7 @@
         }
       },
       "observed": {
-        "runtimeId": 9,
+        "runtimeId": 10,
         "phase": "CONFIGURED",
         "isolate": {
           "phase": "configured",
@@ -1043,6 +2035,7 @@
         },
         "runtime": {
           "staleGuestTexts": 0,
+          "guestTextsWithoutRoom": 0,
           "staleHostTexts": 0,
           "receiveEvaluations": 3,
           "hostTexts": 3,
@@ -1091,7 +2084,7 @@
         }
       },
       "observed": {
-        "runtimeId": 10,
+        "runtimeId": 11,
         "phase": "CONFIGURED",
         "isolate": {
           "phase": "configured",
@@ -1101,6 +2094,7 @@
         },
         "runtime": {
           "staleGuestTexts": 0,
+          "guestTextsWithoutRoom": 0,
           "staleHostTexts": 0,
           "receiveEvaluations": 3,
           "hostTexts": 3,
@@ -1345,11 +2339,12 @@
     "failure": "IllegalStateException",
     "refusal": "POLICY_LOST",
     "unopened": {
-      "runtimeId": 11,
+      "runtimeId": 12,
       "phase": "RETIRED",
       "isolate": null,
       "runtime": {
         "staleGuestTexts": 0,
+        "guestTextsWithoutRoom": 0,
         "staleHostTexts": 0,
         "receiveEvaluations": 0,
         "hostTexts": 0,
@@ -1361,11 +2356,12 @@
       "channel": {}
     },
     "failed": {
-      "runtimeId": 12,
+      "runtimeId": 13,
       "phase": "RETIRED",
       "isolate": null,
       "runtime": {
         "staleGuestTexts": 0,
+        "guestTextsWithoutRoom": 0,
         "staleHostTexts": 0,
         "receiveEvaluations": 0,
         "hostTexts": 0,
@@ -1377,11 +2373,12 @@
       "channel": {}
     },
     "refused": {
-      "runtimeId": 14,
+      "runtimeId": 15,
       "phase": "RETIRED",
       "isolate": null,
       "runtime": {
         "staleGuestTexts": 0,
+        "guestTextsWithoutRoom": 0,
         "staleHostTexts": 0,
         "receiveEvaluations": 0,
         "hostTexts": 0,
@@ -1393,11 +2390,12 @@
       "channel": {}
     },
     "retired": {
-      "runtimeId": 13,
+      "runtimeId": 14,
       "phase": "RETIRED",
       "isolate": null,
       "runtime": {
         "staleGuestTexts": 0,
+        "guestTextsWithoutRoom": 0,
         "staleHostTexts": 0,
         "receiveEvaluations": 0,
         "hostTexts": 0,
@@ -1651,12 +2649,12 @@
   },
   "complete": true,
   "variant": "release",
-  "installedApkSha256": "821319652d3e0aff3b790e0f58dc6dd828a9aa2e97c405d150d3a3a512cd0748",
+  "installedApkSha256": "aae0ecf3c9a09037f733ff99d654899100ed42826cb8791a8594e5a055b222f0",
   "avd": "Moonpool_C10_Retirement_API37",
   "buildMetadata": {
     "apkSha256": {
-      "debug": "bf99d80b3598a7e21d300699ed58ed1ca7798ac31d9b6894ffb22ab401631116",
-      "release": "821319652d3e0aff3b790e0f58dc6dd828a9aa2e97c405d150d3a3a512cd0748"
+      "debug": "d294d03cfeaa35aedfc358932b1296c20a8b6739e518b437f9aa1f00816182e1",
+      "release": "aae0ecf3c9a09037f733ff99d654899100ed42826cb8791a8594e5a055b222f0"
     },
     "packaged": {
       "assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -1715,15 +2713,10 @@
       "assets/moonpool-apps/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
       "assets/moonpool-apps/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
       "assets/moonpool-apps/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
-      "assets/moonpool/guest-adapter.js": "5e4196723fad8829b369352ee7e3c9cdf35eec0f43966dce0cb819ac9d8439d0",
-      "assets/moonpool/host-adapter.js": "d222767105aca23c66d765da737a09dd5a81a9ebf802ad643a3ac626f5ed3c77",
       "assets/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
       "assets/native-text-vectors.json": "982b112f3a0acc09876335def5440fc6005db5908e03eb879d2d0b5adc7c5602",
       "assets/t36-documents.json": "d2cb9b765ad139ffb0444e33032ca2d2d0cc8796cca21ddabb5ca965a5fc8a8b",
       "assets/t36-vectors.json": "e91a9edd952bd11c36288f84fb624d5ba21795ced519b0581724680a566e4323",
-      "assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
-      "assets/t42-cookies.json": "beb372f7c0d3df763c831b5474a202e879d68d8b99f10a538de47dab84467322",
-      "assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
       "assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
       "assets/t44-ways.json": "c499f095e599b6e6c1ee0dbae2ee58ee680bd5cd40ee3a06e824e4c1486ee814",
       "assets/t49-page.js": "636a3b06c0ceb849906c862d55fe5f46f6d1ccfc761ac5dd3843dbeee3d5181f",
@@ -1742,9 +2735,19 @@
       "assets/moonpool-apps/com.example.hostile.nested/index.html": "d4f4fb5ec663e1a6551c7ad70f7799d98208f3451c0f65a6d37dd7f8df79e02f",
       "assets/moonpool-apps/com.example.hostile.nested/moonpool.json": "790de91cd271ca7eeae21f222e11750a94457d63d16898a2806b13c45e2ca73b",
       "assets/moonpool-apps/com.example.hostile.victim/mark.svg": "2999ad3e84af950670f92d4ef6c67177d2d1f4b0913caeb03a479d884265ebce",
-      "assets/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
-      "assets/moonpool/host.js": "c547db9eed75dcd174d5c2f665835c7455aa57f28edc98425219977c3e4d88d7",
-      "assets/t51-page.js": "eed5a680c9611677d5aca72e4db772b436305d56da9e3a17418de2e734641d32"
+      "assets/t51-page.js": "eed5a680c9611677d5aca72e4db772b436305d56da9e3a17418de2e734641d32",
+      "assets/moonpool-apps/com.example.limits/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "assets/moonpool-apps/com.example.limits/moonpool.json": "cd088885cc60d60bee9635063fd4a6c8e9b64bf1609c4245bf176ee28d6e80fe",
+      "assets/t42-cookies.json": "7b2846baa1c6a743d70ad98370d990747f45534583581ac2274c8f3f4e8899c1",
+      "assets/t42-services.json": "1316a57adc70618ba66645ec7f27c8b54470e06a51899bcff3d5d7443e6012ba",
+      "assets/moonpool/guest-adapter.js": "eec2f27fbbd12033920aae6ea4bd93c490c7003b6b1bdad16dda18744f3a833e",
+      "assets/moonpool-apps/com.example.kept.a/large.json": "2e26a9053561e3bfb4c51afe949e84ab77bce2959a4e486bd806da68f2ca1a11",
+      "assets/moonpool/client.js": "51d71dad86cb47b776ef8ca6d425a64d86db5896ad2ff150367a080c3b40ffca",
+      "assets/moonpool/host-adapter.js": "4a475d0e27f1fa84cc3956dd709aa904e15903aa8ec655849e1bcb8395f161ff",
+      "assets/moonpool/host.js": "90cde0f1abb816d9974773f1a51fe935fabddd2de64cde61ff6b05e71ec7e1e6",
+      "assets/t40-call-stack.js": "602ed7981641ff85e9e0b97f3bb738e29f132289b65ec8e2406eb4e18d9a2aba",
+      "assets/t40-hook.js": "c81b16a8a01613ae06b0da5b930ca08628b032946bda1845a98ef5e806ff291e",
+      "assets/t54-page.js": "89063b8b1288e4a678ac9cb8ba59e2244c3581da78b1938657c816ae6e0db85e"
     },
     "libraryAssets": {
       "assets/PublicSuffixDatabase.list": "c75ab827afd7ffff59a51b14729c25dbfc3b45237eb40ccf02bec7b7d44304a4"
@@ -1766,7 +2769,7 @@
     },
     "sources": {
       "bridge-app/build.gradle.kts": "a64a7829263969e30bec1421c79969d193003d89db02d70a8e9da6f566cfeadd",
-      "bridge-app/names-for-tests.pro": "42712afa6c69b1b88c77778a946592bd762aec7fdf17cb1fb1da7464c4673d11",
+      "bridge-app/names-for-tests.pro": "fb0acc6e22fa21537b2fd5f3caaeaa24d3b4e047f50dbec05d250a65c9aee901",
       "bridge-app/src/main/AndroidManifest.xml": "80aca8e9ef4e1d81fb9014880c96b34efe299322822a821e1fff1a5a54f6efd0",
       "bridge-app/src/main/assets/moonpool-apps/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "bridge-app/src/main/assets/moonpool-apps/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
@@ -1816,6 +2819,8 @@
       "bridge-app/src/main/assets/moonpool-apps/com.example.kept.c/moonpool.json": "5c747bb948e0b7cf29a04a1a5817fd731b80a3cea34411c69bed018380084784",
       "bridge-app/src/main/assets/moonpool-apps/com.example.kept.lost/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "bridge-app/src/main/assets/moonpool-apps/com.example.kept.lost/moonpool.json": "fb6cf955ee4671dbf49a7f3c129c09ab38adabf5195b8f7482acd4223c3ec628",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.limits/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
+      "bridge-app/src/main/assets/moonpool-apps/com.example.limits/moonpool.json": "cd088885cc60d60bee9635063fd4a6c8e9b64bf1609c4245bf176ee28d6e80fe",
       "bridge-app/src/main/assets/moonpool-apps/com.example.provider.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "bridge-app/src/main/assets/moonpool-apps/com.example.provider.a/moonpool.json": "3994182b56c289299bec408d22fbc6a5b94c71104cca4947374c81880673d267",
       "bridge-app/src/main/assets/moonpool-apps/com.example.provider.b/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
@@ -1837,91 +2842,115 @@
       "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/moonpool.json": "dd63c31f7db04edbd56c133c530312c2a08586dbdb9dd617ac7c7107c1410c62",
       "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/shop.js": "5890b0c3abcee1572af5ef256ed60cb6c59f6421c59ba1624e479f5cf1921f34",
       "bridge-app/src/main/assets/moonpool-apps/com.example.service.shop/worker.js": "33dd282b1584ae8e11bf41c98d7f57217b3bca586ee889635db4dafcd2e2bf9d",
-      "bridge-app/src/main/assets/t40-hook.js": "f7026b96022e262284e0d9a0745ec3b153e32659557eafa3d9f2839138b2ab30",
-      "bridge-app/src/main/assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
+      "bridge-app/src/main/assets/t40-call-stack.js": "602ed7981641ff85e9e0b97f3bb738e29f132289b65ec8e2406eb4e18d9a2aba",
+      "bridge-app/src/main/assets/t40-hook.js": "c81b16a8a01613ae06b0da5b930ca08628b032946bda1845a98ef5e806ff291e",
+      "bridge-app/src/main/assets/t42-services.json": "1316a57adc70618ba66645ec7f27c8b54470e06a51899bcff3d5d7443e6012ba",
       "bridge-app/src/main/assets/t42-vectors.json": "fb374398595a2de8c646f1e1f8547eafad562d0e932d72cf841b35dfe758619e",
       "bridge-app/src/main/assets/t44-ways.json": "c499f095e599b6e6c1ee0dbae2ee58ee680bd5cd40ee3a06e824e4c1486ee814",
       "bridge-app/src/main/assets/t49-page.js": "636a3b06c0ceb849906c862d55fe5f46f6d1ccfc761ac5dd3843dbeee3d5181f",
       "bridge-app/src/main/assets/t51-frames.json": "664e270b95ae0d8e37ccf2eb8ca391a77f44bc6fcf49d6fbf1bc65a5420af8dc",
       "bridge-app/src/main/assets/t51-page.js": "eed5a680c9611677d5aca72e4db772b436305d56da9e3a17418de2e734641d32",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/BridgeActivity.kt": "4b5226a7e3baa5b2085793785610041471de60552a16a8957976f1aa02099275",
+      "bridge-app/src/main/assets/t54-page.js": "89063b8b1288e4a678ac9cb8ba59e2244c3581da78b1938657c816ae6e0db85e",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/BridgeActivity.kt": "705982fa2be1dd281d7c20efd09b5cddb2bbbce18cde67a44c2ee91298c93fe9",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ChannelScenarios.kt": "662eb86090139e72cd9df4365fdb3425f9e1c87c7fcb3a5faf8299e11ae279d4",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/CookieReplay.kt": "f278955ce18638e3c75daf90ad7101266d1507fdc9a74b2629a28d972da5cde5",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/DurabilityScenarios.kt": "e2dd1365b884896eb5c8156527d07f9f28e6f63e89596126672c3e1de0956472",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/Harness.kt": "ea11b9f9ab19640c7f985192851b26aab0e9a71fce5bb6646dcdbd80c1f7e902",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/CookieReplay.kt": "1bbfb3f4fd4b4ba0984a915ca2d6289b9208d2a096351107e2535326f69ea177",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/DurabilityScenarios.kt": "36bc91c0f526b51c714aa71e89ce2eda79e1bd0edb62e0980feed3d6193f05af",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/Harness.kt": "d05b8db2a998663246287bfd6e6814fa844db200af5b2235bfb8260fa7cb6924",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/HostClients.kt": "b8c88bd118d11ed8fa3a8b694ede415ea3cd6a3884eb190a22d53264833ee7ec",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "adc2378099cb71aed975356e3dd2fcf8b29685534bf681107ffcf571b09acac5",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/KernelScenarios.kt": "dc958df06e7ef2d571cc2e072efc13bb4ef3aab586680afc6e962418e6804197",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/LimitScenarios.kt": "b94f0445ba9268d771a3d3c7ffc80c19fa26d2ab78290927fab7089faa6dd063",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/LoadScenarios.kt": "288c44e1c9327c55d47c01e697712353787e0f4de3151bb00f44decd5ffd4aec",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/MarkProvider.kt": "fc135261da5ac0a0c5e1890ddf6a3b1150ef328d1240d5a00e9275c643c72810",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/NavigationScenarios.kt": "e740c5027aa23345c0b50204fa3a179dcc60a225a87f00756b2685186f2e37e8",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PortalScenarios.kt": "f59b9558edbe527d95ff8f1d14a887453fd08bccc2aaac09b98bad55dc211bde",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProcessScenarios.kt": "aa8753e43936cfb03440ec2332f5afa536da6d46abd67bdb4c2a9e5567daecc0",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProviderScenarios.kt": "d8511eb5c33020be8344f01ec46ee1d30547030df0fac487b4bcbac956acbdc6",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/NavigationScenarios.kt": "b168c17aa4b77cd9d4ca834c06419528560a845d9e64c7adc4044ce5b9188c8b",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PoolScenarios.kt": "bdcd4ecf01d00ecee025e0cded7104dd1d790e84738f77554fce998337fd16f5",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/PortalScenarios.kt": "e53ca8a58e553525932ffa0693d4f782db67c7faaede4beac5a56806fa8b252c",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProcessScenarios.kt": "87a6d0bfdd51026a61aa3b58f03ea66f1956ddb103eda5b65bfb81c44843229d",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ProviderScenarios.kt": "1e584bb8162a57fa1d3f059277f95f5a8d29133e3bf9bc696d1bdd601219a766",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SampleProviders.kt": "1044ef7e07b52715164f9d6c8ba1f30fefc4bbb09d059160c556deebcc7ff74a",
-      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SecurityScenarios.kt": "4bdb951eb15dafc8c22bc66e778e26e1dc0f7f6ced2f5ac365757f5b3076bb94",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/SecurityScenarios.kt": "85afba30ec63d2ebf06a886390157d8bd3d6177f9f57ed538734bfa1692dc97d",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceCases.kt": "4e854d47f6267c5eefd104d4654c913044fd1283fabacf9c211a3fa13828168e",
       "bridge-app/src/main/kotlin/org/moonpool/android/bridge/ServiceScenarios.kt": "1bcc73883bf3737b63acb8a8a61d88432a1d74f0731aaab47641df0ea09ac424",
+      "bridge-app/src/main/kotlin/org/moonpool/android/bridge/StartScenario.kt": "3d4bc6173fe9642eb9ee286901132d36c7019811593adb61976fe131b340d262",
       "bridge-app/src/main/res/xml/network_security_config.xml": "ca96eea6cbf19ac0073eb2889d5b00ae2e2c9398801d4ea33929130906a69598",
       "build.gradle.kts": "17e4d9eb707b40e8a16a677ab70517e16ab5940b08ab15e8fbabbd6a69326e74",
-      "build_t40.py": "395dc255d99f4de701b336187ef9e9baec4b42a84248bd4e462df9a3240fe046",
-      "check_cookies.py": "dcecdf9a80dcd127d01c973c66c1538e6137ecf73345f30ba7145bec1d7c8097",
-      "check_sessions.kt": "ab22d02e39da7f08cbf20a31974c654f37aca4814628d819824e54905f85dd9d",
-      "check_sessions.py": "89e8fa94ceb2e5dc313ff5d874ab3962b2aadef5dd1770b49927a714c6249448",
+      "build_t40.py": "f499f27c78e30f144a81f463d7fdda0d35eb73b38db1f9c72ded6f7335621806",
+      "check_calls.kt": "6a06f4fe6e377b1285e54af7339c0cda7b7fec4e896d95585283dd687d97077d",
+      "check_calls.mjs": "cdb98f16c8b41e3a96d3e230b621df15de9b44ad6c298b66ecea12e5aff788a7",
+      "check_calls.py": "a348566dbc752ab79055cfbb5b0457a571762fb2bb0290b89cfe26f2ef71c8b4",
+      "check_cookies.py": "4edba942e46d23350a4a66496a2d21e608fb89264ecd8c16fa9a7bb65bd04108",
+      "check_limits.kt": "400ca4d2ebaed3d11c5a94dec1453f6ad495658cd873f3d87c636dd2468dc4db",
+      "check_limits.py": "1473e60fcaa52887a26a79ac15afcefd89f9445f0fec8d04cd115e2e99fa55b4",
+      "check_responses.mjs": "06dcd56f862dd4d3bfd6cb8ffa7964fd4c05d67df38a3cd3a8d0ecccccc9c5f4",
+      "check_sessions.kt": "911aae71530c882d445219d849421aa3f3d28b5083aa722f934c14574a531a8e",
+      "check_sessions.py": "69854ac5b204227420b88bcfcff3ce380fbedc49866ea815f80864ef0069e6b7",
       "gradle/wrapper/gradle-wrapper.properties": "6ca9e44c73e5ffc2656e8110780eed77b023934f5ceb57e9e55658604d3315fd",
       "gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
-      "guest-adapter.test.mjs": "970715efc9978cafede283e114d666b3dd709903e1bc16a843c6c026fd23b707",
+      "guest-adapter.test.mjs": "0a5024cde44de1c3802a60c92562d27940d02fb35b5e37c37991bc1e888242ab",
       "guest-bridge/build.gradle.kts": "ea9a1215a74bf22efe8393b6a0df122ec723719bf38369dbd331baefda828cb3",
       "guest-bridge/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
-      "guest-bridge/src/main/assets/moonpool/guest-adapter.js": "5e4196723fad8829b369352ee7e3c9cdf35eec0f43966dce0cb819ac9d8439d0",
-      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "7981dc65b053131eb6eee777b590a4c6641c5b9b8ae523ce43b815ccdc0e7eb0",
-      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestChannel.kt": "cb20e2235f953373b53d4f7b881373597b843b6091083337ffbb80423b6e3cf4",
-      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestScripts.kt": "f761bb384a961696913af7f686fdd7e6713096a137721654a84a99c5f8c7d630",
-      "host-adapter.test.mjs": "13258965200d859f3992049c0d72991009a97f5192fecf482ad2bebdcfd829ee",
+      "guest-bridge/src/main/assets/moonpool/guest-adapter.js": "eec2f27fbbd12033920aae6ea4bd93c490c7003b6b1bdad16dda18744f3a833e",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/BridgedPortals.kt": "1c11b099e4434976f753c058f1eb4ea2bac00ad80d3df55a93321a03de3d5a25",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestChannel.kt": "65c68f932acb6259e4cc2480087a26a8f033533ff3004a36b14ffc4eadf8a622",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/GuestScripts.kt": "b72d4e088445bf01b2ea1c9ee287f12da0ff7e1918894f33f7052e0602b7004c",
+      "guest-bridge/src/main/kotlin/org/moonpool/android/guest/TextBatches.kt": "b18d2181f3bbafaaf901ca03d519647f3e2787c0b207a2f16774502e16bc4101",
+      "host-adapter.test.mjs": "85556f19b72cdf543e3a6f046aa6e3857b3de8eb85211ba24f48e343ed958c8a",
       "host-runtime/build.gradle.kts": "3d5d488de3df23aeac6d8a091447d69cd4343e0da74d43b5072082ec02410fff",
       "host-runtime/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
-      "host-runtime/src/main/assets/moonpool/host-adapter.js": "d222767105aca23c66d765da737a09dd5a81a9ebf802ad643a3ac626f5ed3c77",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/DeviceStorage.kt": "782fdf305ef28b683044b330e1f676faff7efdc0725bded1919afed1c0af7444",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "4477cc8f102cb99362b68ee6e456710e2d0c16ede11a2a07131a9238be346acf",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "36e0fce00f85ea06d649542f6b7f431ff92f45f0672f4b02ceb3438d44280350",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostService.kt": "aa88fb16847436c525b78da19fd44999741c033248225b3a2fedf54ec047b23f",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "735c523f189ebd6d13f8108ff0590688caa3adf658e873c45e21c1b22813dfc7",
-      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "6ed331984de272e4a5df8ff39c5682df652b7e7009895a1d1f70e2eab40583ce",
+      "host-runtime/src/main/assets/moonpool/host-adapter.js": "4a475d0e27f1fa84cc3956dd709aa904e15903aa8ec655849e1bcb8395f161ff",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/AdapterCall.kt": "876fadd2a8093f169f6e4162d605b9d9332985bacfb720d82235fc3a66d05feb",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/AdapterPipe.kt": "3575a9b7cbfaea41125e5bd52aba1cc384aa02483093297cbde0c12a67d65ee5",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/DeviceStorage.kt": "61ecf18f0aafea046945d5ff6bcf4a5afe66ca75c6d1e2d660824adb780b6568",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HeldTexts.kt": "32a45eb623f555c6503b72c98ed6794d9e8c58aaffa6e1ffeaec971f4c4b27af",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostProviders.kt": "32af6055fd8a8619a7038480c2cea3edd11f2842ab2f4fb553dc10a32755875b",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostScripts.kt": "91aec763fbf34364505b8fb8e157f5409472e09c423e844400b1f378991e5a55",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/HostService.kt": "0618683be2767705003960c71e61ac5131b720623cbc25afe82ad3331acd0744",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/LongTexts.kt": "1b27f357d264a3cb16741c96f785a8cfa2843e4f2d209951c639a0d3d47a6d1e",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/MoonpoolHostEngine.kt": "02a7d1b1ab0745d2b540b13e1f841fb18143c744cf241bb66b7d88d391b978ee",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/PortalHostRuntime.kt": "97c738695fdfbb42f0c72410741227ab8108d5a5712287235df84cf4dfcbc823",
+      "host-runtime/src/main/kotlin/org/moonpool/android/host/ProviderCalls.kt": "62ca8b714f830c5e63ea08b42f9e772511316f10bf0af455e046cc890c4210b6",
       "native-http/build.gradle.kts": "411ab638f39d41f655a9bad2a36340035c746443b978ba9edfad6a0abc9f103f",
       "native-http/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
-      "native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "31579bc9d3cb639a251d0d423c6825c5692f2fdf0e0eb48630cd34735176a21f",
-      "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "26d9cc344a34c6b00e23b9940bb8754c2666fa6d248fe9716a691eeb8a8950a6",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieDate.kt": "9c52955cb9795a1351c526aab429b48f53be175588985bc4a6f404f3cf5bb907",
+      "native-http/src/main/kotlin/org/moonpool/android/http/CookieJar.kt": "1c7aed111869aa308ba5285462552d86156d18dbf97d2d974c5a361e41692bc0",
       "native-http/src/main/kotlin/org/moonpool/android/http/CredentialFreeClient.kt": "8adaf21fe441369c040ac475306439b8815e48d438b17dcdae67b6142dda56cd",
-      "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "84cced079b4b6965ae08eb4e7dcaaa7a4679de182dc77f72610597d803a2f6d9",
-      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "fa2d4d433f286e9eda7645b333d3e052eb9caa979c6ebcfbf1d9b463623684ba",
-      "native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "39b8f4004b172cd5c109ff43750fde2bb20c74a376c5746ecec4a772256dd964",
-      "native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "49c450062fc60f923bd9fe9208b0d8daf8970560a10536d4ab82918068633338",
-      "native-http/src/main/kotlin/org/moonpool/android/http/SessionFile.kt": "1b471ce7835d93e007cb5360ab338d879e32527de6da94659563e58ed52028f5",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeServices.kt": "6f71cec7b046be8b4f7e6ed8b13708eec501c8dee1a1505851d4fa49377faee1",
+      "native-http/src/main/kotlin/org/moonpool/android/http/NativeSession.kt": "54f56e6138fd54b7c0c8f3eeb470f1a7d4fac9cd04be81ec8b2d4210b9f47d68",
+      "native-http/src/main/kotlin/org/moonpool/android/http/PublicSuffixList.kt": "eadc0a41276c45e9d2b6e88ae84dd70a8406eb720fdc4496af6b9d1fb1ae0f99",
+      "native-http/src/main/kotlin/org/moonpool/android/http/ServiceExchange.kt": "f68bd17f5c8b7783ae916e2fec43e9595777f25bc05956ffdfb63d66b3bb41e5",
+      "native-http/src/main/kotlin/org/moonpool/android/http/SessionFile.kt": "ecebcae67c6790f8a3a61e0b2c061a147330b7a8efbe5428ab0bb558607ea1ae",
+      "native-http/src/main/kotlin/org/moonpool/android/http/Utf8.kt": "eb532796484671c5e1596b896eb828f0ac1bb051a8e4fd613dc4dd91f948a0cb",
       "portal-web/build.gradle.kts": "c172b3ee84155725eb557b7655f1a91f516c924db9ab5592193d8a14b907b0ad",
       "portal-web/src/main/AndroidManifest.xml": "571f2735faf5e857752ee057ac8ef63425576a721616c60b86ee5d4c0a2d682f",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/MiniAppIdentity.kt": "e2c1126805913183b600c7a2fa2f68f421da8a8e989a34a9b3fc95a0cefb50f4",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/NavigationGuard.kt": "ec25c95733d74457ccd0dffe575ea6cd21cd648e479deaf26dcf9d4b7d0215e8",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/OpenPortals.kt": "6a5f8a6d3cf2744734b0330b681d50652bfafbf23d4d5ceb597cf47d22fe5b6e",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageLoader.kt": "4743f46e869598759cf2c888096bf8dc82efcd0c7a996273ceb6a8e458b6b726",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/PackageManifest.kt": "ef68e4ea8e93f240dc1c1e993d3fb89ecdcb1a744a8df03ade90e99dc525c883",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "a73f367df96e20786bc27fcbb5d7de19e6eab8005acf2e618690ec19fb46a6c4",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "48a91cac0db4445f41648555140034ab10c67b226c0a337fba15deeb14e4799e",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalRegistry.kt": "0aba7ba7f349f264f345ce1effae5830f6eb5ecab6769e909591b9bbfef6558e",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/PortalWeb.kt": "07344f9ca5bcbf60c097523dd290e5f188400e3a65b1d83d07c137cd09ed65d6",
       "portal-web/src/main/kotlin/org/moonpool/android/portal/RemoteImages.kt": "f02c8189a975b92e6d222d8445dde654d8134fd863565a2f6884f6e64a6afb8a",
-      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "54b399eaebf4d6cac42e95e8d3b36feecc87daf30314b2f0b11fcc916c44827b",
-      "run_t40.py": "9a84aaa93fc1cb6b2c50503b936e3b9d28600a428d3862b5ce6bac3508549d1f",
+      "portal-web/src/main/kotlin/org/moonpool/android/portal/StoreGate.kt": "5bd7825d480df315e9e9f5b8b374ea64bbcd0d6db28efb3e5c7314901b63b9e0",
+      "run_t40.py": "85a03504c9ba915adec6b78361bf4397e460874dfaac1899ce1ec78194c2add1",
       "run_t42.py": "e07273ef99aafe0fb78bfeb177acf4cb6cd6c4011fb1a5c64994a5e541a19205",
       "run_t42_services.py": "fbd89500c1f6558c30d9fc30426c4a8d7bdc2cfd7b608dbe8a99d4a61e2290c5",
       "run_t44.py": "b22450038fdf469878c6891c503229792d618d2b91f24a51a2f5210656856acd",
-      "run_t46.py": "98b9711421dbc3db6cf6a0d744234f5d4aa27990ad422d01dad6ef3e6ef3e7ff",
+      "run_t46.py": "0187019b6cb3100982eb880fa16ff9ae1b6f5d35e5095e49ba820e32c9b34800",
       "run_t49.py": "057fbf801326c501b030ae00cbb61c604460087775aa9312ae0926e15a930f92",
-      "run_t51.py": "dfa6204f0b440ca4f3e1b4aa088d1c52ae5d0ddbdb8d8b478a1b2573fb8f4881",
+      "run_t51.py": "2676704a7fd0c60fa9ba5f7d213bdd0f586b1d6e49b88b1928471c6e9f4a1b08",
+      "run_t54.py": "b831623fdc805f09e9b9bef9718a1ca161eb6e06d13c6c84da33bc37d10409f4",
+      "run_t54_load.py": "8849975339eaed37d3ee4b554759e664d45702f45363067e39bc959a37a32ec0",
       "settings.gradle.kts": "e8c96d6a3a64a796d4b1963e0a44ec92661551cd14dd319d595e4aa292af1603",
       "t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
-      "t42_fixture.py": "53de2ec11a67f75fe490e2eddfb1e7b7e1934bf430ef4b3e590229fa666f3d3b",
-      "verify_t40.py": "99582c1b10f8bb54024354727ed9e01660b4be4b66db1cdd8b8df7255ab0f384",
-      "verify_t42.py": "8d19e7397201426fdb35e67a7706ad6e4b34724c4e82fd75707850f6e43f6a5f",
-      "verify_t42_services.py": "231d21a9cda1c72975e7139b4b14f9e4435ff6f7c24c08839d6445511733580d",
+      "t42_fixture.py": "d620c3f24bea0085d56253042244020a05fe92956e27b6f622a438d67454d5fc",
+      "verify_t40.py": "6bc5dc4505a4838f7aa97c6ade416652d54e5cc0761cf6c500da3e69289665d9",
+      "verify_t42.py": "6785bb00558c587f3ddc08f7bd4f3e7420fbe5c4ec539cb8f7daee54c729ca4a",
+      "verify_t42_services.py": "2c636cf0d51876773d8fc9713a884f2a67f2e7a7aee9acbc7eb502cb247813e5",
       "verify_t44.py": "4bbb945c9c93efa789a0cb2afd4af3f95493be130afa5d3672dddff9ed6f585e",
       "verify_t46.py": "6626cf04f13c15f6984e2037d5235de41b9b0a7264a5210b8245ca240f0ca1f8",
-      "verify_t49.py": "3aa6f617bfbc39b77b648b6dacc761faf605ec78e9c11109a739971853a31163",
-      "verify_t51.py": "e7cc4c06a7eb55965045be24fd7ae69df00832ff9b9168964f78ed4b0de1d4d6"
+      "verify_t49.py": "fd5e52e631dbe5b108e86881e81b14f50705e81cf0ecaa9484e1bfda6c3e2891",
+      "verify_t51.py": "e7cc4c06a7eb55965045be24fd7ae69df00832ff9b9168964f78ed4b0de1d4d6",
+      "verify_t54.py": "a9954b3382d0a737728f0f6c310cb2db4e73e5be9f2ab89c600c7fda5b158e68",
+      "verify_t54_load.py": "8050f60fc0806c1afe6c6c4c077aa77d38f701a57e15ebbce0a4d14c55384673"
     }
   }
 }
