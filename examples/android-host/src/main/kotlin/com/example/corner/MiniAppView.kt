@@ -90,7 +90,7 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
         missing = null
         drawNotice()
         val closes = onDone?.let { done -> CloseRequestHandler { asking, _ -> if (asking === portal) done() } }
-        miniApps.prepare(account, resources.configuration, closes) { preparation ->
+        miniApps.prepare(account, resources.configuration, closes, wanted = { attempt === this.attempt }) { preparation ->
             if (attempt !== this.attempt) {
                 (preparation as? Preparation.Ready)?.portal?.close()
                 return@prepare

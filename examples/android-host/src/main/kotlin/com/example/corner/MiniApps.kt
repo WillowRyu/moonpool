@@ -47,12 +47,37 @@ class MiniApps(private val app: Context) {
     private var engine: MoonpoolHostEngine? = null
     private var portals: BridgedPortals? = null
     private val waiting = ArrayList<(BridgedPortals?, Refusal) -> Unit>()
+    private val preparations = ArrayDeque<() -> Unit>()
 
     /**
      * Gets a Portal of the shopping list ready for [account]. Without [onDone] the mini app cannot ask to be closed.
-     * [result] always comes later and never at once.
+     *
+     * One after the other. A preparation cannot be called off, and as long as one for the last user is under way, Moonpool
+     * refuses the next user. So each has to wait for the one before, and begins only if it is still [wanted] then.
      */
-    fun prepare(account: Account, screen: Configuration, onDone: CloseRequestHandler?, result: (Preparation) -> Unit) =
+    fun prepare(
+        account: Account, screen: Configuration, onDone: CloseRequestHandler?, wanted: () -> Boolean,
+        result: (Preparation) -> Unit,
+    ) {
+        preparations += {
+            if (wanted()) {
+                begin(account, screen, onDone) { preparation ->
+                    result(preparation)
+                    next()
+                }
+            } else {
+                next()
+            }
+        }
+        if (preparations.size == 1) preparations.first()()
+    }
+
+    private fun next() {
+        preparations.removeFirst()
+        preparations.firstOrNull()?.invoke()
+    }
+
+    private fun begin(account: Account, screen: Configuration, onDone: CloseRequestHandler?, result: (Preparation) -> Unit) =
         withPortals { portals, refusal ->
             if (portals == null) return@withPortals result(Preparation.Refused(refusal))
             val host = HostConfiguration(
