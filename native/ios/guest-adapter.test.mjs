@@ -9,8 +9,13 @@ const resource = (name) =>
 const adapterSource = await resource('guest-adapter.js');
 const relaySource = await resource('guest-relay.js');
 const clientSource = await read('../../native-runtime/dist/client/client.js');
+const [, template] = (
+  await read('./GuestBridge/Sources/MoonpoolGuestBridge/GuestScripts.swift')
+).match(/page: ("\(.+"), relay/u);
 /** What GuestScripts.swift gives WebKit to run in the page at the start of each main document. */
-const startScript = `(() => {\n${clientSource}\n${adapterSource}\n})();`;
+const startScript = JSON.parse(template.replaceAll('\\(', '$('))
+  .replace('$(client)', () => clientSource)
+  .replace('$(adapter)', () => adapterSource);
 
 const STARTED = 'moonpool:document-started';
 
@@ -256,6 +261,28 @@ test('S03: the relay is strict, so no function can say that the relay called it'
   line.dispatchEvent(new InputEvent('moonpool:post', { detail: 1, data: 'text' }));
 
   assert.deepEqual(callers, [null]);
+});
+
+test('S03: the scripts in the page are strict too', async () => {
+  const page = openDocument();
+  const callers = vm.runInContext(
+    `(() => {
+      const { parse } = JSON;
+      const callers = [];
+      JSON.parse = function changed(text) {
+        callers.push(changed.caller);
+        return parse(text);
+      };
+      return callers;
+    })()`,
+    page.window,
+  );
+  const client = await admit(page, '1');
+  const call = client.call('portal.ping');
+  page.posted[1].answer([pong(1, '1')]);
+  await call;
+  assert.ok(callers.length > 0);
+  assert.ok(callers.every((caller) => caller === null));
 });
 
 test('S03: nothing that a page brings makes the relay fail', async () => {

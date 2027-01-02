@@ -21,7 +21,8 @@ public struct GuestScripts: Sendable {
         else {
             return nil
         }
-        // One function around both keeps the bundle's variable off the page's window.
-        return GuestScripts(page: "(() => {\n\(client)\n\(adapter)\n})();", relay: relay)
+        // One function around both keeps the bundle's variable off the page's window. It is strict, because
+        // otherwise a function of the page could see through its `caller` what those in here hold.
+        return GuestScripts(page: "(() => {\n'use strict';\n\(client)\n\(adapter)\n})();", relay: relay)
     }
 }
