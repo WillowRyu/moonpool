@@ -50,7 +50,6 @@ class HomeActivity : Activity() {
         points = null
         draw()
         list.show(corner.shop.account)
-        askForPoints()
     }
 
     /** The app's own part. It is there whatever becomes of the mini app. */
@@ -86,7 +85,9 @@ class HomeActivity : Activity() {
     }
 
     private fun signIn(user: String) = corner.shop.signIn(user) { worked ->
-        if (worked) showAccount() else say(R.string.no_sign_in)
+        if (!worked) return@signIn say(R.string.no_sign_in)
+        showAccount()
+        askForPoints()
     }
 
     private fun showMenu(button: View) = PopupMenu(this, button).run {
