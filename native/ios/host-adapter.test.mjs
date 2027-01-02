@@ -683,6 +683,27 @@ test('IP04: a provider call names its document and its own id, and its answer be
   assert.equal(state(adapter).diagnostics, 0);
 });
 
+test('SPEC §6.5: the body of a request and of its response stands beside the JSON text', async () => {
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  const { manifest, ...host } = vectors.configs.b;
+  const scopes = ['http'];
+  const config = { ...host, grantedScopes: scopes, manifest: { ...manifest, permissions: scopes } };
+  configureWith(runtime, JSON.stringify(config), ['nativeService']);
+  adapter.admitDocument('1');
+  adapter.receive('1', initialize('1'));
+  const url = 'https://api.example.com/';
+  for (const [index, body] of ['', '"한😀'.repeat(10_000)].entries()) {
+    adapter.receive('1', frame('1', index + 2, 'http.request', { url, method: 'POST', body }));
+    const { call, arguments: args } = out.asked.at(-1);
+    assert.deepEqual(args, [`{"url":"${url}","method":"POST","credentials":"include"}`, body]);
+    const answer = '{"kind":"result","result":{"status":200,"headers":{}}}';
+    assert.equal(adapter.answerCall('1', call, answer, body), 'answered');
+    const reply = JSON.parse((await out.until(index + 2)).at(-1));
+    assert.deepEqual(reply.result, { status: 200, headers: {}, bodyText: body });
+  }
+});
+
 test('IP06: a failed call and an unusable answer give one fixed error and one diagnostic each', async () => {
   const runtime = loadRuntime();
   const { adapter, out } = runtime;

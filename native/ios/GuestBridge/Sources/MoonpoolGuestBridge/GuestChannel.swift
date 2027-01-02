@@ -1,4 +1,5 @@
 import Foundation
+import MoonpoolHostRuntime
 import MoonpoolPortalWeb
 import WebKit
 
@@ -12,8 +13,10 @@ public protocol GuestHost: AnyObject {
     /// Ends the current document without a successor.
     func endDocument()
 
-    /// Takes one text that the document admitted as `documentGeneration` sent.
-    func deliver(_ text: NSString, from documentGeneration: String)
+    /// Takes one text that the document admitted as `documentGeneration` sent. Returns false if it drops the text for
+    /// good. Otherwise `taken` runs once, when nothing of the text is left here: the kernel has read it, or its document
+    /// has ended.
+    func deliver(_ text: NSString, from documentGeneration: String, taken: @escaping @MainActor () -> Void) -> Bool
 
     /// Ends this host side for good.
     func retire()
@@ -75,6 +78,9 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         case subframe = "SUBFRAME"
         case notPlainText = "NOT_PLAIN_TEXT"
 
+        /// Longer than any text may be (SPEC §4.8.1).
+        case tooLong = "TOO_LONG"
+
         /// Not from the admitted document.
         case unknownSender = "UNKNOWN_SENDER"
 
@@ -94,8 +100,8 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         /// channel, and only as long as the document is the admitted one.
         let key = UUID().uuidString
 
-        /// Host texts that the document has not asked for yet.
-        var waiting: [String] = []
+        /// Host texts that the document has not asked for yet, and what to run once it has them.
+        var waiting: [(text: String, gone: @Sendable () -> Void)] = []
 
         /// The document's open request for host texts.
         var request: Answer?
@@ -129,6 +135,9 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
     // Agreed with guest-relay.js and guest-adapter.js.
     private static let name = "moonpool"
     private static let started = "moonpool:document-started"
+
+    /// The longest text behind its key, a UUID.
+    private static let longestBody = PortalHostRuntime.longestGuestText + 36
 
     /// Tells a page nothing about why.
     private static let refusal = "closed"
@@ -192,13 +201,13 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         let outcome = route(message, answer)
         count(outcome)
         switch outcome {
-        case .admitted, .asked: break
-        case .delivered: answer(nil, nil)
+        case .admitted, .asked, .delivered: break
         default: answer(nil, Self.refusal)
         }
     }
 
-    /// SPEC §9.1: every check uses what WebKit reports, before the text is looked at.
+    /// SPEC §9.1: every check uses what WebKit reports, before the text is looked at. Who sent
+    /// one of the first three outcomes has its answer, now or later.
     private func route(_ message: GuestMessage, _ answer: @escaping Answer) -> Outcome {
         guard let portal, let webView, portal.isActive else { return .portalEnded }
         guard message.webView === webView else { return .otherWebView }
@@ -207,6 +216,7 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         }
         guard message.isMainFrame else { return .subframe }
         guard let body = message.body as? NSString else { return .notPlainText }
+        guard body.length <= Self.longestBody else { return .tooLong }
         if body.isEqual(to: Self.started) { return start(answer) }
         guard let document, let text = body.text(after: document.key) else { return .unknownSender }
         guard text.length > 0 else {
@@ -214,7 +224,8 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
             sendWaiting()
             return .asked
         }
-        host.deliver(text, from: document.generation)
+        let taken: @MainActor () -> Void = { answer(nil, nil) }
+        if !host.deliver(text, from: document.generation, taken: taken) { taken() }
         return .delivered
     }
 
@@ -233,19 +244,21 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         return .admitted
     }
 
-    /// Sends host text to the document admitted as `documentGeneration`, unless it has ended.
-    public func send(_ text: String, to documentGeneration: String) {
+    /// Sends host text to the document admitted as `documentGeneration`, unless it has ended. `gone` runs once WebKit has
+    /// the text, and never if the document ends first.
+    public func send(_ text: String, to documentGeneration: String, gone: @escaping @Sendable () -> Void = {}) {
         guard document?.generation == documentGeneration else { return count(.stale) }
-        document?.waiting.append(text)
+        document?.waiting.append((text, gone))
         sendWaiting()
     }
 
     private func sendWaiting() {
-        guard let texts = document?.waiting, !texts.isEmpty, let request = document?.request else { return }
+        guard let waiting = document?.waiting, !waiting.isEmpty, let request = document?.request else { return }
         document?.waiting = []
         document?.request = nil
-        count(.sent, texts.count)
-        request(texts, nil)
+        count(.sent, waiting.count)
+        request(waiting.map(\.text), nil)
+        for (_, gone) in waiting { gone() }
         goOn()
     }
 

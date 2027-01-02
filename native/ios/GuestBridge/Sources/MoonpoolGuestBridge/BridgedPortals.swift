@@ -54,7 +54,7 @@ public final class BridgedPortals {
     public init(
         engine: MoonpoolHostEngine, web: PortalWeb, storage: (any StorageProvider)?,
         service: @escaping (NativeSessions, InspectedPackage) -> HostService? = { sessions, app in
-            NativeServices(session: sessions.of(app.identity.id), origins: app.services).start
+            hostService(NativeServices(session: sessions.of(app.identity.id), origins: app.services))
         }
     ) {
         self.engine = engine
@@ -133,6 +133,13 @@ public final class BridgedPortals {
         let hostInfo = object(["name": json(host.hostName), "version": json(host.hostVersion), "platform": json("ios")])
         return object(["manifest": app.manifest, "hostInfo": hostInfo, "grantedScopes": json(host.grantedScopes),
                        "environment": environment(host.locale, host.colorScheme)])
+    }
+}
+
+/// The services of a mini app as its runtime calls them.
+public func hostService(_ services: NativeServices) -> HostService {
+    { method, parameters, body, isCurrent, answer in
+        services.take(method, parameters, body: body, isCurrent: isCurrent, answer: answer).map { HostCall(begin: $0.begin, drop: $0.drop) }
     }
 }
 
@@ -251,16 +258,11 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
 
     func endDocument() { runtime.endDocument() }
 
-    func deliver(_ text: NSString, from documentGeneration: String) {
-        _ = runtime.deliverVerifiedGuestText(documentGeneration: documentGeneration, text: text)
+    func deliver(_ text: NSString, from documentGeneration: String, taken: @escaping @MainActor () -> Void) -> Bool {
+        runtime.deliverVerifiedGuestText(documentGeneration: documentGeneration, text: text) { onMain(taken) } == .queued
     }
 
     func retire() { runtime.retire() }
-
-    /// Keeps the order of the runtime's reports, which separate tasks would not.
-    private nonisolated func onMain(_ work: @escaping @MainActor @Sendable (RuntimeHost) -> Void) {
-        DispatchQueue.main.async { MainActor.assumeIsolated { work(self) } }
-    }
 
     nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didLoad loadCheck: String) {
         // Throws only if the runtime has retired meanwhile, which `didRetire` reports.
@@ -270,25 +272,29 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
     }
 
     nonisolated func portalHostRuntimeDidConfigure(_ runtime: PortalHostRuntime) {
-        onMain { $0.answer(nil) }
+        onMain { self.answer(nil) }
     }
 
     nonisolated func portalHostRuntime(
-        _ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String
+        _ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String,
+        gone: @escaping @Sendable () -> Void
     ) {
-        onMain { $0.channel?.send(text, to: documentGeneration) }
+        onMain { self.channel?.send(text, to: documentGeneration, gone: gone) }
     }
 
     /// The answer is on its way to the main thread already, so the guest gets it first.
     nonisolated func portalHostRuntime(
-        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String
+        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String,
+        taken: @escaping @Sendable () -> Void
     ) {
-        onMain { $0.closeRequested(reason, by: documentGeneration) }
+        onMain { self.closeRequested(reason, by: documentGeneration, taken) }
     }
 
     /// SPEC §5.2: a document that has ended starts nothing. Its Portal, or the next document, goes on.
-    private func closeRequested(_ reason: String?, by documentGeneration: String) {
-        channel?.afterTexts(for: documentGeneration) { [weak self] isCurrent in
+    private func closeRequested(_ reason: String?, by documentGeneration: String, _ taken: @escaping @Sendable () -> Void) {
+        guard let channel else { return taken() }
+        channel.afterTexts(for: documentGeneration) { [weak self] isCurrent in
+            defer { taken() }
             guard let self else { return }
             guard isCurrent, let portal else { return lateCloseRequests += 1 }
             onCloseRequested?(portal, reason)
@@ -297,10 +303,15 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
 
     nonisolated func portalHostRuntime(_ runtime: PortalHostRuntime, didRetire cause: PortalHostRuntime.RetireCause) {
         onMain {
-            $0.hasEnded = true
-            $0.answer(cause == .manifestInvalid ? .manifestInvalid : .hostRuntimeFailed)
+            self.hasEnded = true
+            self.answer(cause == .manifestInvalid ? .manifestInvalid : .hostRuntimeFailed)
             // Nothing happens if the Portal ended first and retired its runtime.
-            $0.portal?.fail(.hostRuntimeFailed)
+            self.portal?.fail(.hostRuntimeFailed)
         }
     }
+}
+
+/// Keeps the order of a runtime's reports, which separate tasks would not.
+private func onMain(_ work: @escaping @MainActor () -> Void) {
+    DispatchQueue.main.async { MainActor.assumeIsolated(work) }
 }

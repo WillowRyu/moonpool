@@ -36,17 +36,19 @@ public final class NativeSessions: Sendable {
 /// that closes leaves them as they are (SPEC section 6.5). Cookies with an expiry are there again in the
 /// next process (ADR 0054). A call that has changed one is answered once the change is on the device.
 public final class NativeSession: Sendable {
-    /// Gets the text of an `Outcome` once, or nil if the call failed. It must not wait.
-    typealias Answer = @Sendable (String?) -> Void
+    /// Gets the texts of an `Outcome` once, or nil if the call failed. It must not wait.
+    typealias Answer = @Sendable ([String]?) -> Void
 
-    /// At most so many requests of the app at a time, a provisional number like those of `ServiceExchange`.
+    /// At most so many requests of the app are under way at a time, whichever of its Portals asks.
     private static let maxRunning = 6
 
-    private struct Call {
+    /// A request whose work has begun, so it is sent as soon as there are not too many.
+    private struct Call: Sendable {
         let number: Int
         let generation: Int
-        let request: ServiceRequest
+        let request: @Sendable () -> ServiceRequest?
         let isCurrent: @Sendable () -> Bool
+        let ended: @Sendable () -> Void
     }
 
     private struct State {
@@ -65,42 +67,38 @@ public final class NativeSession: Sendable {
         /// The cookies that the file has once the keeper has nothing more to do, and how often they have changed.
         var lasting: [Cookie] = []
         var changes = 0
-
-        /// How much the keeper still has to do.
-        var unfinished = 0
-        var calls = 0
-
-        /// By the numbers of their calls.
-        var unanswered: [Int: Answer] = [:]
         var running = 0
-        var waiting: ArraySlice<Call> = []
+        var waiting: [Call] = []
 
         mutating func begin() {
             generations += 1
             generation = generations
         }
 
-        /// Nobody gets the old cookies any more, and whoever waits hears that the session has ended.
-        mutating func end() {
-            generation = nil
-            jar = CookieJar()
-            waiting = []
-            for answer in unanswered.values { answer(Outcome.sessionReset) }
-            unanswered = [:]
+        /// The request to send now, if there is one and not too many are under way.
+        mutating func next() -> Call? {
+            guard running < NativeSession.maxRunning, !waiting.isEmpty else { return nil }
+            running += 1
+            return waiting.removeFirst()
         }
+    }
 
-        mutating func expect(_ answer: @escaping Answer) -> Int {
-            calls += 1
-            unanswered[calls] = answer
-            return calls
-        }
+    /// What the present session has to answer, by the numbers of the calls.
+    private struct Unanswered {
+        var calls = 0
+        var answers: [Int: Answer] = [:]
     }
 
     private let clock: @Sendable () -> Int
 
-    /// Calls are answered under this lock, so that none of the old session has a result after a reset. The end of
-    /// a Portal waits for a call that is just starting, so nobody waits for the device with it.
+    /// The end of a Portal waits for a call that is just starting, so nobody waits for the device with this lock, or does
+    /// anything long.
     private let state = OSAllocatedUnfairLock(initialState: State())
+
+    /// Calls are answered under this lock, so that none of the old session has a result after a reset. The one above may
+    /// be held too. They are two because the end of a document drops a thousand calls at once on the main thread, and
+    /// none of them should wait for work on the cookies.
+    private let unanswered = OSAllocatedUnfairLock(initialState: Unanswered())
 
     /// Everything that happens to the file, in order.
     private let keeper = DispatchQueue(label: "org.moonpool.cookies")
@@ -120,7 +118,7 @@ public final class NativeSession: Sendable {
             state.withLock { state in
                 let mustRead = !state.isLoaded
                 state.isLoaded = true
-                keep(&state) { [self] in
+                keeper.async { [self] in
                     if mustRead { read() }
                     continuation.resume()
                 }
@@ -140,22 +138,13 @@ public final class NativeSession: Sendable {
         }
     }
 
-    /// With the lock: `work` runs after everything that the file has to go through until now.
-    private func keep(_ state: inout State, _ work: @escaping @Sendable () -> Void) {
-        state.unfinished += 1
-        keeper.async { [self] in
-            work()
-            self.state.withLock { $0.unfinished -= 1 }
-        }
-    }
-
     /// With the lock: sees to it that the file gets what has changed in the jar.
     private func save(_ state: inout State) {
         let now = state.jar.entries.filter { $0.expiry != nil }
         guard now != state.lasting else { return }
         state.lasting = now
         state.changes += 1
-        keep(&state) { [self] in write() }
+        keeper.async { [self] in write() }
     }
 
     private func write() {
@@ -180,38 +169,80 @@ public final class NativeSession: Sendable {
         } catch {
             state.withLock { state in
                 state.isLost = true
-                state.end()
+                end(&state)
             }
             try? file.markEnded()
             return false
         }
     }
 
-    /// Runs `step` on the cookies at the present time, or answers that there is no session.
-    func onCookies(answer: @escaping Answer, _ step: @Sendable (inout CookieJar, _ now: Int) -> String) {
-        state.withLock { state in
-            guard state.generation != nil else { return answer(Outcome.sessionReset) }
-            let outcome = step(&state.jar, clock())
-            save(&state)
-            guard state.unfinished > 0 else { return answer(outcome) }
-            let call = state.expect(answer)
-            keep(&state) { [self] in finish(call, outcome) }
+    /// A call whose work is `step`, on the cookies and on what `read` makes, both as they are when it begins. Without a session
+    /// its answer is that. What becomes of the step's result can take a while, so `outcome` makes it on the
+    /// keeper, when the device has what the step has changed.
+    func onCookies<Asked: Sendable, Found: Sendable>(
+        _ read: @escaping @Sendable () -> Asked?, answer: @escaping Answer, outcome: @escaping @Sendable (Found) -> [String]?,
+        _ step: @escaping @Sendable (Asked, inout CookieJar, _ now: Int) -> Found
+    ) -> ServiceCall {
+        ServiceCall { [self] ended in
+            let asked = read()
+            let refusal = state.withLock { state -> [String]?? in
+                guard let asked else { return .some(nil) }
+                guard state.generation != nil else { return Outcome.sessionReset }
+                let found = step(asked, &state.jar, clock())
+                save(&state)
+                let call = expect(answer)
+                keeper.async { [self] in
+                    finish(call, outcome(found))
+                    ended()
+                }
+                return nil
+            }
+            guard let refusal else { return }
+            answer(refusal)
+            ended()
+        }
+    }
+
+    /// With the lock of the state: the end of its session answers the call too.
+    private func expect(_ answer: @escaping Answer) -> Int {
+        unanswered.withLock { unanswered in
+            unanswered.calls += 1
+            unanswered.answers[unanswered.calls] = answer
+            return unanswered.calls
         }
     }
 
     /// Answers a call. If its session has ended meanwhile, that has answered already.
-    private func finish(_ call: Int, _ outcome: String?) {
-        state.withLock { $0.unanswered.removeValue(forKey: call)?(outcome) }
+    private func finish(_ call: Int, _ outcome: [String]?) {
+        unanswered.withLock { $0.answers.removeValue(forKey: call)?(outcome) }
+    }
+
+    /// With the lock: nobody gets the old cookies any more, and whoever waits hears that the session has ended.
+    private func end(_ state: inout State) {
+        state.generation = nil
+        state.jar = CookieJar()
+        unanswered.withLock { unanswered in
+            for answer in unanswered.answers.values { answer(Outcome.sessionReset) }
+            unanswered.answers = [:]
+        }
+        for call in state.waiting { call.ended() }
+        state.waiting = []
     }
 
     /// Ends the session and starts an empty one. Requests that wait are not sent any more. Those
     /// under way go on, as they may be what ends the session at the service, but they change no
     /// cookie. All of them are answered here. `answer` comes once the old cookies are gone from the device too.
-    func reset(answer: @escaping Answer) {
-        state.withLock { state in
-            guard !state.isLost else { return answer(Outcome.sessionReset) }
-            startAnew(&state) { [self] deleted in
-                answer(deleted && !self.state.withLock(\.isLost) ? Outcome.done : Outcome.sessionReset)
+    func reset(answer: @escaping Answer) -> ServiceCall {
+        ServiceCall { [self] ended in
+            state.withLock { state in
+                guard !state.isLost else {
+                    answer(Outcome.sessionReset)
+                    return ended()
+                }
+                startAnew(&state) { [self] deleted in
+                    answer(deleted && !self.state.withLock(\.isLost) ? Outcome.done : Outcome.sessionReset)
+                    ended()
+                }
             }
         }
     }
@@ -237,95 +268,128 @@ public final class NativeSession: Sendable {
 
     /// With the lock: the fence comes first, so if the rest fails there is no session instead of the old one.
     private func startAnew(_ state: inout State, then: @escaping @Sendable (_ deleted: Bool) -> Void) {
-        state.end()
+        end(&state)
         if !state.isLost { state.begin() }
         state.lasting = []
         state.isLoaded = true
-        keep(&state) { [self] in then(discard()) }
+        keeper.async { [self] in then(discard()) }
     }
 
-    /// Sends `request` when its turn comes, unless its document has ended by then (`isCurrent`).
-    func start(_ request: ServiceRequest, isCurrent: @escaping @Sendable () -> Bool, answer: @escaping Answer) {
-        let begun = state.withLock { state -> Call? in
-            guard let generation = state.generation else {
-                answer(Outcome.sessionReset)
-                return nil
-            }
-            let call = Call(number: state.expect(answer), generation: generation, request: request, isCurrent: isCurrent)
-            guard state.running < Self.maxRunning else {
-                state.waiting.append(call)
-                return nil
-            }
-            state.running += 1
-            return call
+    /// Sends what `make` returns when its turn comes, unless its document has ended by then (`isCurrent`). The call
+    /// belongs to the session of this moment. So a reset answers it also while it waits, and it has ended when its work has.
+    /// Nil if it has its answer already.
+    func request(
+        isCurrent: @escaping @Sendable () -> Bool, answer: @escaping Answer, _ make: @escaping @Sendable () -> ServiceRequest?
+    ) -> ServiceCall? {
+        let expected = state.withLock { state -> (number: Int, generation: Int)? in
+            guard let generation = state.generation else { return nil }
+            return (expect(answer), generation)
         }
-        if let begun { Task { await work(begun) } }
-    }
-
-    /// Does one call after another, until none waits.
-    private func work(_ first: Call) async {
-        var next: Call? = first
-        while let call = next {
-            finish(call.number, await run(call))
-            next = state.withLock { state in
-                let next = state.waiting.popFirst()
-                if next == nil { state.running -= 1 }
-                return next
-            }
+        guard let (number, generation) = expected else {
+            answer(Outcome.sessionReset)
+            return nil
         }
+        return ServiceCall(
+            begin: { [self] ended in
+                let call = Call(number: number, generation: generation, request: make, isCurrent: isCurrent, ended: ended)
+                let next = state.withLock { state -> Call? in
+                    guard state.generation == generation else {
+                        ended()
+                        return nil
+                    }
+                    state.waiting.append(call)
+                    return state.next()
+                }
+                if let next { Task { await work(next) } }
+            },
+            drop: { [self] in unanswered.withLock { $0.answers[number] = nil } }
+        )
     }
 
-    private func run(_ call: Call) async -> String? {
+    private func work(_ call: Call) async {
+        finish(call.number, await run(call))
+        call.ended()
+        let next = state.withLock { state in
+            state.running -= 1
+            return state.next()
+        }
+        if let next { Task { await work(next) } }
+    }
+
+    private func run(_ call: Call) async -> [String]? {
         // The jar needs the list. Nobody should wait for the file at the lock, so it is read before.
-        guard let publicSuffixes = PublicSuffixList.packaged else { return nil }
+        guard let publicSuffixes = PublicSuffixList.packaged, let request = call.request() else { return nil }
         // SPEC section 5.2: nobody hears this answer. The first call waits some time for the list, so
         // this comes after it.
         guard call.isCurrent() else { return Outcome.network }
-        let request = call.request
-        guard let cookies = onCookies(of: call, { jar, now in
-            request.usesCookies ? jar.header(for: request.url, now: now) : ""
+        let now = clock()
+        guard let cookies = inSession(of: call, { state in
+            request.usesCookies ? state.jar.header(for: request.url, now: now) : ""
         }) else { return Outcome.sessionReset }
         let response = await ServiceExchange.send(request, cookies: cookies) { [self] fields in
-            onCookies(of: call) { jar, now -> Void in
-                if request.usesCookies { jar.receive(fields, from: request.url, publicSuffixes, now: now) }
+            // SPEC section 6.5: the header of a response brings its cookies, also if the body fails afterwards.
+            inSession(of: call) { state -> Void in
+                if request.usesCookies { state.jar.receive(fields, from: request.url, publicSuffixes, now: clock()) }
+                save(&state)
             } != nil
         }
         await saved()
-        return response.map(Outcome.result) ?? Outcome.network
+        return response.map(Outcome.response) ?? Outcome.network
     }
 
     /// Nil if the session in which the call began has ended.
-    private func onCookies<Result: Sendable>(
-        of call: Call, _ step: @Sendable (inout CookieJar, _ now: Int) -> Result
-    ) -> Result? {
-        state.withLock { state in
-            guard state.generation == call.generation else { return nil }
-            defer { save(&state) }
-            return step(&state.jar, clock())
-        }
+    private func inSession<Result: Sendable>(of call: Call, _ step: @Sendable (inout State) -> Result) -> Result? {
+        state.withLock { $0.generation == call.generation ? step(&$0) : nil }
     }
 
-    /// Returns once the device has everything that the jar has now.
+    /// Returns once the device has everything that this call has changed.
     private func saved() async {
-        await withCheckedContinuation { continuation in
-            state.withLock { state in
-                if state.unfinished == 0 { continuation.resume() } else { keep(&state) { continuation.resume() } }
-            }
-        }
+        await withCheckedContinuation { continuation in keeper.async { continuation.resume() } }
     }
 }
 
 /// How a call ends, in the words of `createNativeProviders` in the shared bundle. The kernel makes the reply of it.
 enum Outcome {
-    static let invalidParams = #"{"kind":"invalidParams"}"#
-    static let denied = #"{"kind":"denied"}"#
-    static let network = #"{"kind":"network"}"#
-    static let sessionReset = #"{"kind":"sessionReset"}"#
-    static let storageFull = #"{"kind":"storageFull"}"#
-    static let done = result([String: String]())
+    static let invalidParams = [#"{"kind":"invalidParams"}"#]
+    static let denied = [#"{"kind":"denied"}"#]
+    static let network = [#"{"kind":"network"}"#]
+    static let sessionReset = [#"{"kind":"sessionReset"}"#]
+    static let storageFull = [#"{"kind":"storageFull"}"#]
+    static let done = result("{}")
 
-    static func result(_ result: some Encodable) -> String {
+    /// SPEC section 4.8.1, in UTF-16 code units.
+    private static let longestText = 4_194_304
+
+    private struct ReadableCookie: Encodable {
+        let name: String
+        let value: String
+        let domain: String
+        let path: String
+        let hostOnly: Bool
+    }
+
+    private static func result(_ json: String) -> [String] { [#"{"kind":"result","result":\#(json)}"#] }
+
+    private static func json(_ value: some Encodable) -> String {
         // Encoding fails only for numbers that JSON lacks, and these values have none.
-        #"{"kind":"result","result":\#(String(decoding: try! JSONEncoder().encode(result), as: UTF8.self))}"#
+        String(decoding: try! JSONEncoder().encode(value), as: UTF8.self)
+    }
+
+    /// The result of `http.request`, with the body beside the JSON text.
+    static func response(_ response: ServiceResponse) -> [String] { result(json(response)) + [response.bodyText] }
+
+    /// The result of `cookies.get`. Nil if it is longer than a text may be: then there is no answer that the mini app could get.
+    static func cookies(_ cookies: [Cookie]) -> [String]? {
+        var list = ""
+        for cookie in cookies {
+            let identity = cookie.identity
+            list += list.isEmpty ? "" : ","
+            list += json(ReadableCookie(
+                name: identity.name, value: cookie.value, domain: identity.domain, path: identity.path, hostOnly: identity.hostOnly
+            ))
+            // All of it is ASCII (C04 rule D1).
+            guard list.utf8.count <= longestText else { return nil }
+        }
+        return result(#"{"cookies":[\#(list)]}"#)
     }
 }

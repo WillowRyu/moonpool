@@ -212,9 +212,10 @@
 
   /**
    * Swift's one answer to a provider call: its text, or none if the provider
-   * failed. The kernel replies to the guest from here on (SPEC §6.3).
+   * failed. An HTTP response has its body beside that (SPEC §6.5). The kernel
+   * replies to the guest from here on (SPEC §6.3).
    */
-  function answerCall(documentGeneration, call, text) {
+  function answerCall(documentGeneration, call, text, bodyText) {
     const refused = refusal(documentGeneration);
     if (refused !== null) {
       return refused;
@@ -227,7 +228,7 @@
     if (text === undefined) {
       pending.reject(new Error('the native provider failed'));
     } else {
-      pending.resolve(text);
+      pending.resolve(bodyText === undefined ? text : { text, bodyText });
     }
     return 'answered';
   }

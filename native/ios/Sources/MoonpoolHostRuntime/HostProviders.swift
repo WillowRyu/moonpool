@@ -21,6 +21,9 @@ public struct Profile: Encodable, Sendable {
 /// never waits for another thread. The library never cancels the task. Whatever it
 /// throws, the mini app learns only that the call failed.
 ///
+/// Six calls of a Portal run at a time, and the others wait (SPEC §4.8.1). A task that never ends takes up one of
+/// these places until the Portal ends. So a provider that asks the user something needs an end of its own.
+///
 /// Answer for the account that the Portal was opened for, also if the host app has another one meanwhile.
 public protocol ProfileProvider: Sendable {
     func get() -> Task<Profile, any Error>
@@ -104,25 +107,52 @@ public struct HostProviders: Sendable {
     /// As `createNativeProviders` of the shared bundle knows them.
     var names: [String] { (profile == nil ? [] : ["profile"]) + (storage == nil ? [] : ["storage"]) }
 
-    /// Starts the provider's method for one call of the kernel, which has decided
-    /// everything else, and returns what waits for the answer's text.
-    func start(_ partition: StoragePartition, method: String, arguments: [NSString]) -> @Sendable () async throws -> String {
+    /// Takes one call of the kernel, which has decided everything else. The provider's method starts when the call begins, and
+    /// `answer` gets the answer's text, or nil if it failed. Returns nil if there is no such method.
+    func take(
+        _ partition: StoragePartition, method: String, arguments: [NSString], answer: @escaping @Sendable ([String]?) -> Void
+    ) -> HostCall? {
         switch (method, profile, storage) {
         case let ("profile.get", profile?, _):
-            let answer = profile.get()
-            return { String(decoding: try JSONEncoder().encode(await answer.value), as: UTF8.self) }
+            return Self.call(answer) {
+                let answer = profile.get()
+                return { String(decoding: try JSONEncoder().encode(await answer.value), as: UTF8.self) }
+            }
         case let ("storage.get", _, storage?):
-            let answer = storage.get(partition, key: StorageKey(arguments[0]))
-            // A key without a value answers null, which no mini app can store (§6.3).
-            return { try await answer.value ?? "null" }
+            let key = StorageKey(arguments[0])
+            return Self.call(answer) {
+                let answer = storage.get(partition, key: key)
+                // A key without a value answers null, which no mini app can store (§6.3).
+                return { try await answer.value ?? "null" }
+            }
         case let ("storage.set", _, storage?):
-            let answer = storage.set(partition, key: StorageKey(arguments[0]), value: arguments[1] as String)
-            return { try await Self.outcome(of: answer) }
+            let key = StorageKey(arguments[0]), value = arguments[1] as String
+            return Self.call(answer) {
+                let answer = storage.set(partition, key: key, value: value)
+                return { try await Self.outcome(of: answer) }
+            }
         case let ("storage.delete", _, storage?):
-            let answer = storage.delete(partition, key: StorageKey(arguments[0]))
-            return { try await Self.outcome(of: answer) }
+            let key = StorageKey(arguments[0])
+            return Self.call(answer) {
+                let answer = storage.delete(partition, key: key)
+                return { try await Self.outcome(of: answer) }
+            }
         default:
-            return { throw CocoaError(.featureUnsupported) }
+            answer(nil)
+            return nil
+        }
+    }
+
+    /// `start` starts the provider's method, and returns what waits for the answer's text.
+    private static func call(
+        _ answer: @escaping @Sendable ([String]?) -> Void, _ start: @escaping @Sendable () -> @Sendable () async throws -> String
+    ) -> HostCall {
+        HostCall { ended in
+            let work = start()
+            Task.detached {
+                answer((try? await work()).map { [$0] })
+                ended()
+            }
         }
     }
 

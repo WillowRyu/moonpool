@@ -17,16 +17,24 @@ public protocol PortalHostListener: AnyObject, Sendable {
 
     func portalHostRuntimeDidConfigure(_ runtime: PortalHostRuntime)
 
-    /// Exact host JSON-RPC text for the document admitted as `documentGeneration`,
-    /// which is still the current one (SPEC §5.2).
-    func portalHostRuntime(_ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String)
+    /// Exact host JSON-RPC text for the document admitted as `documentGeneration`, which is
+    /// still the current one (SPEC §5.2). Call `gone`, on any thread, once the text has been
+    /// handed to the document. Until then it takes up a place (SPEC §4.8.1). A document that
+    /// has ended gets no text and needs no call.
+    func portalHostRuntime(
+        _ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String,
+        gone: @escaping @Sendable () -> Void
+    )
 
     /// SPEC §6.2: the document admitted as `documentGeneration`, which is the current one,
     /// asks for its Portal to be dismissed. Its answer has been through `didEmit`. A Swift
     /// string cannot hold half of a surrogate pair, so one in `reason` arrives replaced.
-    /// Only for a runtime that was configured so.
+    /// Only for a runtime that was configured so. Call `taken`, on any thread, once the host
+    /// app has it: the runtime reads no other text before that, so that a page cannot pile up
+    /// long reasons.
     func portalHostRuntime(
-        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String
+        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String,
+        taken: @escaping @Sendable () -> Void
     )
 
     func portalHostRuntime(_ runtime: PortalHostRuntime, didRetire cause: PortalHostRuntime.RetireCause)
@@ -34,8 +42,11 @@ public protocol PortalHostListener: AnyObject, Sendable {
 
 extension PortalHostListener {
     public func portalHostRuntime(
-        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String
-    ) {}
+        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String,
+        taken: @escaping @Sendable () -> Void
+    ) {
+        taken()
+    }
 }
 
 /// SPEC §6.4: what `portal.lifecycle` can say of a Portal.
@@ -50,8 +61,8 @@ public enum LifecycleState: String, Sendable {
 /// The actor's executor is the runtime's own serial dispatch queue, so the
 /// compiler rejects any use of the context from another thread. Public entry
 /// points are synchronous and `nonisolated`: they append work to one ordered
-/// stream that the actor consumes. Phases only move forward: loading, loaded,
-/// configuring, configured, then retired, which is terminal. Guest text has no
+/// list, and the actor does one after the other. Phases only move forward: loading,
+/// loaded, configuring, configured, then retired, which is terminal. Guest text has no
 /// effect unless its document is the one admitted last.
 public actor PortalHostRuntime {
     public enum Phase: String, Sendable {
@@ -65,8 +76,14 @@ public actor PortalHostRuntime {
     public enum Delivery: String, Sendable {
         case queued = "QUEUED"
         case refusedNotConfigured = "REFUSED_NOT_CONFIGURED"
+
+        /// For a document that is not the current one.
         case droppedStale = "DROPPED_STALE"
         case droppedRetired = "DROPPED_RETIRED"
+
+        // SPEC §4.8.1: longer than any text may be, or more than the host holds for one Portal. Nobody gets an answer.
+        case droppedTooLong = "DROPPED_TOO_LONG"
+        case droppedNoRoom = "DROPPED_NO_ROOM"
     }
 
     public enum RetireCause: String, Sendable {
@@ -94,12 +111,14 @@ public actor PortalHostRuntime {
     /// Observations for verification. They hold counts, never message text. A
     /// provider call is stale if its document ended before it reached Swift: no
     /// provider hears of it. An answer is stale if its document, or its runtime,
-    /// ended meanwhile. A request to close is stale like a call: the listener does not
-    /// hear of it.
+    /// ended meanwhile, and so is a call that waited for its place until then. A request
+    /// to close is stale like a call: the listener does not hear of it.
     public struct Counters: Sendable, Equatable {
         public var refusedBeforeConfiguration = 0
         public var droppedAfterRetirement = 0
         public var staleGuestTexts = 0
+        public var tooLongGuestTexts = 0
+        public var guestTextsWithoutRoom = 0
         public var receiveEvaluations = 0
         public var hostTexts = 0
         public var staleHostTexts = 0
@@ -148,6 +167,28 @@ public actor PortalHostRuntime {
         let arguments: [NSString]
     }
 
+    /// A provider call until its answer has left the host. `room` is for the time in which it has no place.
+    private struct AskedCall: Sendable {
+        let documentGeneration: String
+        let id: String
+        let room: HeldTexts.Room
+    }
+
+    /// An `AskedCall` that waits for its place (SPEC §4.8.1).
+    private struct WaitingCall: CountedCall {
+        let asked: AskedCall
+        let units: Int
+        let isRequest: Bool
+        let call: HostCall
+        var id: String { asked.id }
+    }
+
+    /// What the kernel answers during one call of the adapter.
+    private enum Answered {
+        case guestText(HeldTexts.Room)
+        case call(AskedCall)
+    }
+
     /// What `configure` gives a runtime.
     private struct Configuration: Sendable {
         let config: String
@@ -162,12 +203,29 @@ public actor PortalHostRuntime {
         case configure(Configuration)
         case admitDocument(String)
         case endDocument
-        case receive(documentGeneration: String, text: GuestText)
-        case answer(ProviderCall, text: String?)
+        case receive(documentGeneration: String, text: GuestText, room: HeldTexts.Room, taken: @Sendable () -> Void)
+        case answer(AskedCall, texts: [String]?)
         case notifyLifecycle(documentGeneration: String, state: LifecycleState)
         case notifyEnvironment(String)
         case readState(@Sendable (String?) -> Void)
         case close(RetireCause)
+
+        /// The document for which it is done, or nil if it is for the whole Portal.
+        var documentGeneration: String? {
+            switch self {
+            case let .admitDocument(generation), let .receive(generation, _, _, _), let .notifyLifecycle(generation, _): generation
+            case let .answer(call, _): call.documentGeneration
+            case .load, .configure, .endDocument, .notifyEnvironment, .readState, .close: nil
+            }
+        }
+
+        /// Tells whoever waits for it that nobody will do it.
+        func drop() {
+            switch self {
+            case let .receive(_, _, _, taken): taken()
+            default: break
+            }
+        }
     }
 
     private struct Status: Sendable {
@@ -179,15 +237,39 @@ public actor PortalHostRuntime {
         var counters = Counters()
         var failure: String?
         var release: Release?
+
+        /// What the kernel has to do, in order.
+        var queue: [Work] = []
+        var calls = ProviderCalls<WaitingCall>()
+
+        /// The number of what has to leave the host before the kernel does anything else: a long answer, or a request to
+        /// close. So at most one of them is in memory besides the texts that wait for the kernel.
+        var leaving: Int?
+        var departures = 0
+
+        mutating func countDropped(_ work: Work) {
+            switch work {
+            case .receive where phase == .retired: counters.droppedAfterRetirement += 1
+            case .receive: counters.staleGuestTexts += 1
+            case let .answer(call, _):
+                // It still waits if a reset of the app's session has answered it.
+                calls.withdraw(call.id)
+                counters.staleProviderAnswers += 1
+            default: break
+            }
+        }
     }
 
     public nonisolated let runtimeId: Int
     public nonisolated let queueLabel: String
     private nonisolated let queue: DispatchSerialQueue
     private nonisolated let scripts: HostScripts
-    private nonisolated let work: AsyncStream<Work>
-    private nonisolated let inbox: AsyncStream<Work>.Continuation
+
+    /// Says that there may be something to do. One signal is enough for everything before it.
+    private nonisolated let signals: AsyncStream<Void>
+    private nonisolated let signal: AsyncStream<Void>.Continuation
     private nonisolated let status = OSAllocatedUnfairLock(initialState: Status())
+    private nonisolated let held = HeldTexts()
     /// Held while a check of the phase or document and the listener or provider
     /// call it guards run together, and while retirement or the end of a document
     /// takes effect. Recursive, so a callback may retire its own runtime. After
@@ -228,7 +310,7 @@ public actor PortalHostRuntime {
         self.scripts = scripts
         self.listener = listener
         self.onRetired = onRetired
-        (work, inbox) = AsyncStream.makeStream(of: Work.self)
+        (signals, signal) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
     }
 
     public nonisolated var phase: Phase {
@@ -249,11 +331,26 @@ public actor PortalHostRuntime {
         status.withLock { $0.release }
     }
 
-    /// I05: one consumer reads the work stream in order on this actor's queue.
+    /// I05: one consumer does the work in order on this actor's queue.
     nonisolated func start() {
         running.enter()
         Task { await self.run() }
-        inbox.yield(.load)
+        enqueue(.load)
+    }
+
+    private nonisolated func enqueue(_ work: Work) {
+        status.withLock { $0.queue.append(work) }
+        signal.yield()
+    }
+
+    /// Does nothing for a document that is not the current one.
+    private nonisolated func enqueue(_ work: Work, for documentGeneration: String) {
+        let isCurrent = status.withLock { status in
+            guard status.phase == .configured, status.document == documentGeneration else { return false }
+            status.queue.append(work)
+            return true
+        }
+        if isCurrent { signal.yield() } else { work.drop() }
     }
 
     /// Gives this runtime its host configuration: public JSON text from the
@@ -273,7 +370,7 @@ public actor PortalHostRuntime {
             return true
         }
         guard moved else { throw .notLoaded }
-        inbox.yield(.configure(Configuration(
+        enqueue(.configure(Configuration(
             config: config, partition: partition, providers: providers, service: service, dismisses: dismisses
         )))
     }
@@ -282,41 +379,41 @@ public actor PortalHostRuntime {
     /// starts uninitialized. Returns its generation, which this runtime has never
     /// used before, or nil unless the runtime is configured.
     public nonisolated func admitDocument() -> String? {
-        let generation = fence.withLock {
-            status.withLock { status -> String? in
-                guard status.phase == .configured else { return nil }
-                status.admissions += 1
-                status.document = String(status.admissions)
-                return status.document
-            }
+        let admission = replaceDocument { status in
+            guard status.phase == .configured else { return nil }
+            status.admissions += 1
+            let generation = String(status.admissions)
+            status.document = generation
+            return .admitDocument(generation)
         }
-        if let generation { inbox.yield(.admitDocument(generation)) }
-        return generation
+        return admission?.documentGeneration
     }
 
     /// Ends the current document at once, without a successor. The runtime stays configured.
     public nonisolated func endDocument() {
-        let ended = fence.withLock {
-            status.withLock { status -> Bool in
-                defer { status.document = nil }
-                return status.document != nil
-            }
+        replaceDocument { status in
+            guard status.document != nil else { return nil }
+            status.document = nil
+            return .endDocument
         }
-        if ended { inbox.yield(.endDocument) }
     }
 
     /// Delivers text the guest bridge verified as sent by the document admitted
     /// as `documentGeneration`. The text is dropped, here or when its turn comes,
-    /// unless that is still the current document. I06: before configuration
-    /// nothing is evaluated.
-    public nonisolated func deliverVerifiedGuestText(documentGeneration: String, text: NSString) -> Delivery {
+    /// unless that is still the current document, and if it is beyond the limits of
+    /// SPEC §4.8.1. I06: before configuration nothing is evaluated.
+    ///
+    /// After `.queued`, `taken` runs once and on any thread: when the kernel has read
+    /// the text, or when the document has ended first.
+    public nonisolated func deliverVerifiedGuestText(
+        documentGeneration: String, text: NSString, taken: @escaping @Sendable () -> Void = {}
+    ) -> Delivery {
+        let length = text.length
+        let kept = length <= Self.longestGuestText ? GuestText(text) : nil
         let delivery = status.withLock { status -> Delivery in
             switch status.phase {
-            case .configured where status.document == documentGeneration:
-                return .queued
             case .configured:
-                status.counters.staleGuestTexts += 1
-                return .droppedStale
+                break
             case .retired:
                 status.counters.droppedAfterRetirement += 1
                 return .droppedRetired
@@ -324,21 +421,30 @@ public actor PortalHostRuntime {
                 status.counters.refusedBeforeConfiguration += 1
                 return .refusedNotConfigured
             }
+            guard let kept else {
+                status.counters.tooLongGuestTexts += 1
+                return .droppedTooLong
+            }
+            guard status.document == documentGeneration else {
+                status.counters.staleGuestTexts += 1
+                return .droppedStale
+            }
+            guard let room = held.take(length) else {
+                status.counters.guestTextsWithoutRoom += 1
+                return .droppedNoRoom
+            }
+            status.queue.append(.receive(documentGeneration: documentGeneration, text: kept, room: room, taken: taken))
+            return .queued
         }
-        guard delivery == .queued else { return delivery }
-        if case .terminated = inbox.yield(.receive(documentGeneration: documentGeneration, text: GuestText(text))) {
-            // Retired between the check and the append.
-            count { $0.droppedAfterRetirement += 1 }
-            return .droppedRetired
-        }
-        return .queued
+        if delivery == .queued { signal.yield() }
+        return delivery
     }
 
     /// SPEC §6.4: tells the document admitted as `documentGeneration` that its
     /// Portal is shown or hidden. Nothing is sent unless that is the current
     /// document and it has initialized.
     public nonisolated func notifyLifecycle(documentGeneration: String, state: LifecycleState) {
-        inbox.yield(.notifyLifecycle(documentGeneration: documentGeneration, state: state))
+        enqueue(.notifyLifecycle(documentGeneration: documentGeneration, state: state), for: documentGeneration)
     }
 
     /// SPEC §6.4: `changes` is JSON text with the environment fields that changed.
@@ -346,18 +452,25 @@ public actor PortalHostRuntime {
     /// told if it has initialized, and every later handshake answers the change.
     /// Until the runtime is configured, its configuration says all of it.
     public nonisolated func notifyEnvironment(changes: String) throws(ConfigureError) {
+        let phase = status.withLock { status in
+            if status.phase == .configured { status.queue.append(.notifyEnvironment(changes)) }
+            return status.phase
+        }
         guard phase == .configured || phase == .retired else { throw .notConfigured }
-        inbox.yield(.notifyEnvironment(changes))
+        signal.yield()
     }
 
-    /// Reads the adapter's public state JSON. `answer` always runs exactly
-    /// once: with nil after retirement, on the calling thread if the runtime
-    /// has already finished its work. Like a listener callback, it runs under
-    /// the fence, so no state is answered once `retire()` has returned.
+    /// Reads the adapter's public state JSON, after the work before it. `answer` always runs
+    /// exactly once: with nil after retirement, on the calling thread if the runtime had
+    /// retired already. Like a listener callback, it runs under the fence, so no state is
+    /// answered once `retire()` has returned.
     public nonisolated func readState(_ answer: @escaping @Sendable (String?) -> Void) {
-        if case .terminated = inbox.yield(.readState(answer)) {
-            answer(nil)
+        let isRetired = status.withLock { status in
+            guard status.phase != .retired else { return true }
+            status.queue.append(.readState(answer))
+            return false
         }
+        if isRetired { answer(nil) } else { signal.yield() }
     }
 
     /// I10: terminal. Takes effect immediately; the context is released on
@@ -367,18 +480,39 @@ public actor PortalHostRuntime {
     }
 
     nonisolated func retire(_ cause: RetireCause, failure: String? = nil) {
-        let first = fence.withLock {
-            status.withLock { status -> Bool in
-                guard status.phase != .retired else { return false }
-                status.phase = .retired
-                status.document = nil
-                status.failure = failure
-                return true
+        replaceDocument { status in
+            guard status.phase != .retired else { return nil }
+            status.phase = .retired
+            status.document = nil
+            status.failure = failure
+            return .close(cause)
+        }
+    }
+
+    /// `change` ends the current document, and returns the work that follows from that, or nil if it has changed nothing.
+    /// SPEC §4.8.1: everything that the host holds for the document is dropped at once, and counts no more. The calls that
+    /// run keep their places until their provider has ended.
+    @discardableResult
+    private nonisolated func replaceDocument(_ change: @Sendable (inout Status) -> Work?) -> Work? {
+        let (next, dropped, calls) = fence.withLock {
+            status.withLock { status -> (Work?, [Work], [WaitingCall]) in
+                guard let next = change(&status) else { return (nil, [], []) }
+                status.leaving = nil
+                held.clear()
+                let dropped = status.queue.filter { $0.documentGeneration != nil }
+                status.queue.removeAll { $0.documentGeneration != nil }
+                for work in dropped { status.countDropped(work) }
+                let calls = status.calls.endDocument()
+                status.counters.staleProviderAnswers += calls.count
+                status.queue.append(next)
+                return (next, dropped, calls)
             }
         }
-        guard first else { return }
-        inbox.yield(.close(cause))
-        inbox.finish()
+        signal.yield()
+        // Others hear of it, so this comes after the locks.
+        for work in dropped { work.drop() }
+        for waiting in calls { waiting.call.drop() }
+        return next
     }
 
     /// Waits until the runtime has finished all of its work after retiring.
@@ -400,12 +534,22 @@ public actor PortalHostRuntime {
     }
 
     private func run() async {
-        for await item in work {
-            autoreleasepool {
-                handle(item)
-            }
+        for await _ in signals {
+            while autoreleasepool(invoking: doNext) {}
         }
         running.leave()
+    }
+
+    /// Returns false if there is nothing to do for now.
+    private func doNext() -> Bool {
+        beginCalls()
+        let next = status.withLock { status -> Work? in
+            guard status.leaving == nil, !status.queue.isEmpty else { return nil }
+            return status.queue.removeFirst()
+        }
+        guard let next else { return false }
+        handle(next)
+        return true
     }
 
     private func handle(_ item: Work) {
@@ -415,19 +559,20 @@ public actor PortalHostRuntime {
         case let .configure(configuration):
             configureNow(configuration)
         case let .admitDocument(generation):
-            // A document that has already been replaced is never started.
-            guard isServing(generation) else { return }
             perform("admitDocument", [generation], expecting: "admitted", or: .admissionFailed)
         case .endDocument:
             // Retirement or a later admission closes the document's endpoint itself.
             guard isServing(nil) else { return }
             perform("endDocument", [], expecting: "ended", or: .admissionFailed)
-        case let .receive(generation, text):
-            receiveNow(generation, text)
-        case let .answer(call, text):
-            answerNow(call, text)
+        case let .receive(generation, text, room, taken):
+            count { $0.receiveEvaluations += 1 }
+            perform("receive", [generation, text.value], expecting: "delivered", or: .inboundFailed, answering: .guestText(room))
+            taken()
+        case let .answer(call, texts):
+            // It still waits if a reset of the app's session has answered it.
+            status.withLock { $0.calls.withdraw(call.id) }
+            perform("answerCall", [call.documentGeneration, call.id] + (texts ?? []), expecting: "answered", or: .inboundFailed, answering: .call(call))
         case let .notifyLifecycle(generation, state):
-            guard isServing(generation) else { return }
             perform("notifyLifecycle", [generation, state.rawValue], expecting: "notified", or: .notificationFailed)
         case let .notifyEnvironment(changes):
             guard isPhase(.configured) else { return }
@@ -514,71 +659,52 @@ public actor PortalHostRuntime {
         }
     }
 
-    private func receiveNow(_ generation: String, _ text: GuestText) {
-        let isCurrent = status.withLock { status -> Bool in
-            guard status.phase == .configured else {
-                status.counters.droppedAfterRetirement += 1
-                return false
-            }
-            guard status.document == generation else {
-                status.counters.staleGuestTexts += 1
-                return false
-            }
-            status.counters.receiveEvaluations += 1
-            return true
-        }
-        if isCurrent {
-            perform("receive", [generation, text.value], expecting: "delivered", or: .inboundFailed)
-        }
-    }
-
-    /// Hands the provider's answer to the kernel; no text is a failure. If the
-    /// document has ended nobody hears it, and what the provider did stays done.
-    private func answerNow(_ call: ProviderCall, _ text: String?) {
-        guard isServing(call.documentGeneration) else {
-            count { $0.staleProviderAnswers += 1 }
-            return
-        }
-        if text == nil { count { $0.failedProviderCalls += 1 } }
-        let arguments = [call.documentGeneration, call.id] + (text.map { [$0] } ?? [])
-        perform("answerCall", arguments, expecting: "answered", or: .inboundFailed)
-    }
-
     /// One call of the configured adapter, whose answer may be a Promise. Any
-    /// other answer than the expected one retires the runtime.
-    private func perform(_ method: String, _ arguments: [Any], expecting expected: String, or cause: RetireCause) {
+    /// other answer than the expected one retires the runtime. `answered` is what the
+    /// kernel answers with a host text, if anything.
+    private func perform(
+        _ method: String, _ arguments: [Any], expecting expected: String, or cause: RetireCause, answering answered: Answered? = nil
+    ) {
         let result = call(method, arguments)
         let answer = result.flatMap { $0.isString ? $0.toString() : settledText($0) }
         if answer != expected {
             retire(cause, failure: lastErrorName ?? "UnexpectedResult")
         }
-        handOver()
+        handOver(answered)
     }
 
-    /// Gives the listener each host text and each request to close and starts each provider
+    /// Gives the listener each host text and each request to close and takes each provider
     /// call of the last call, in order, after JavaScript has returned. No code of the host
     /// app runs inside JavaScript.
-    private func handOver() {
+    private func handOver(_ answered: Answered?) {
         let sent = outbox.withLock { outbox in
             defer { outbox.removeAll() }
             return outbox
         }
+        // A guest text leads to one answer or one provider call at most, which take its room over.
+        var answered = answered
         for item in sent {
             switch item {
             case .hostText(_, nil):
                 retire(.outboundFailed, failure: "NotWellFormedHostText")
             case let .hostText(generation, text?):
                 whileServing(generation, \.hostTexts, \.staleHostTexts) {
-                    listener?.portalHostRuntime(self, didEmit: text, to: generation)
+                    let gone = countUntilGone(text.utf16.count, answered.take())
+                    listener?.portalHostRuntime(self, didEmit: text, to: generation, gone: gone)
                 }
             case let .providerCall(call):
-                whileServing(call.documentGeneration, \.providerCalls, \.staleProviderCalls) { start(call) }
+                whileServing(call.documentGeneration, \.providerCalls, \.staleProviderCalls) {
+                    guard case let .guestText(room) = answered.take() else { return retire(.outboundFailed, failure: "UnexpectedCall") }
+                    take(call, room)
+                }
             case let .closeRequest(generation, reason):
                 whileServing(generation, \.closeRequests, \.staleCloseRequests) {
-                    listener?.portalHostRuntime(self, didRequestClose: reason, from: generation)
+                    listener?.portalHostRuntime(self, didRequestClose: reason, from: generation, taken: waitForDeparture())
                 }
             }
         }
+        // Nothing is on its way if the kernel has not answered, as for a guest text that asks for nothing.
+        countUntilGone(0, answered)()
     }
 
     /// Runs `body` under the fence if this document is still the current one, and counts either way.
@@ -600,20 +726,87 @@ public actor PortalHostRuntime {
         }
     }
 
-    /// The provider begins before this returns. Its answer takes its turn like any other work.
-    private func start(_ call: ProviderCall) {
-        let answer = { @Sendable [inbox, status] (text: String?) in
-            if case .terminated = inbox.yield(.answer(call, text: text)) {
-                status.withLock { $0.counters.staleProviderAnswers += 1 }
+    /// SPEC §4.8.1: an answer takes up the room of its guest text, or the place of its call, until it has left the host.
+    /// Returns what has to happen then.
+    private func countUntilGone(_ length: Int, _ answered: Answered?) -> @Sendable () -> Void {
+        switch answered {
+        case nil:
+            // The host itself has asked for a notification.
+            return {}
+        case let .guestText(room):
+            room.keep(length)
+            return { room.free() }
+        case let .call(call):
+            // A call that has its place has no room any more, and then this does nothing.
+            call.room.keep(length)
+            let left = length < Self.longText ? nil : waitForDeparture()
+            return { [weak self] in
+                call.room.free()
+                self?.change { $0.calls.responseGone(call.id) }
+                left?()
             }
         }
-        if let service, call.method.hasPrefix("http.") || call.method.hasPrefix("cookies.") {
-            let isCurrent = { @Sendable [weak self] in self?.isServing(call.documentGeneration) ?? false }
-            return service(call.method, call.arguments[0] as String, call.arguments.dropFirst().first as String?, isCurrent, answer)
+    }
+
+    /// With the fence: the kernel does nothing more for this document before the returned closure has run.
+    private func waitForDeparture() -> @Sendable () -> Void {
+        let departure = status.withLock { status in
+            status.departures += 1
+            status.leaving = status.departures
+            return status.departures
         }
-        guard let partition else { return answer(nil) }
-        let work = providers.start(partition, method: call.method, arguments: call.arguments)
-        Task.detached { answer(try? await work()) }
+        return { [weak self] in
+            self?.change { if $0.leaving == departure { $0.leaving = nil } }
+        }
+    }
+
+    /// For what may let the next work or the next provider call begin.
+    private nonisolated func change(_ change: @Sendable (inout Status) -> Void) {
+        status.withLock(change)
+        signal.yield()
+    }
+
+    /// With the fence: a provider call waits in the room of its guest text until it has a place.
+    private func take(_ sent: ProviderCall, _ room: HeldTexts.Room) {
+        let asked = AskedCall(documentGeneration: sent.documentGeneration, id: sent.id, room: room)
+        let answer: @Sendable ([String]?) -> Void = { [weak self] texts in self?.answer(asked, texts) }
+        let call: HostCall?
+        if let service, sent.method.hasPrefix("http.") || sent.method.hasPrefix("cookies.") {
+            let isCurrent = { @Sendable [weak self] in self?.isServing(asked.documentGeneration) ?? false }
+            call = service(sent.method, sent.arguments[0] as String, sent.arguments.dropFirst().first as String?, isCurrent, answer)
+        } else {
+            call = providers.take(partition!, method: sent.method, arguments: sent.arguments, answer: answer)
+        }
+        // What has its answer already needs no place.
+        guard let call else { return }
+        let waiting = WaitingCall(asked: asked, units: room.length, isRequest: sent.method == "http.request", call: call)
+        status.withLock { $0.calls.add(waiting) }
+    }
+
+    /// SPEC §5.2: the document that asked cannot end while the work for its call begins.
+    private func beginCalls() {
+        let beginNext = { [self] in
+            guard let next = status.withLock({ $0.calls.next() }) else { return false }
+            next.asked.room.free()
+            next.call.begin { [weak self, id = next.id] in self?.change { $0.calls.providerEnded(id) } }
+            return true
+        }
+        while fence.withLock(beginNext) {}
+    }
+
+    /// The outcome of a call, from any thread. If the document has ended nobody hears it, and what the provider did
+    /// stays done.
+    private nonisolated func answer(_ call: AskedCall, _ texts: [String]?) {
+        let isCurrent = status.withLock { status in
+            guard status.phase == .configured, status.document == call.documentGeneration else {
+                status.counters.staleProviderAnswers += 1
+                return false
+            }
+            if texts == nil { status.counters.failedProviderCalls += 1 }
+            status.queue.append(.answer(call, texts: texts))
+            return true
+        }
+        if isCurrent { signal.yield() }
     }
 
     private func close(_ cause: RetireCause) {
@@ -643,6 +836,7 @@ public actor PortalHostRuntime {
         self.listener = nil
         listener?.portalHostRuntime(self, didRetire: cause)
         onRetired(self)
+        signal.finish()
     }
 
     /// Moves the phase forward and runs `callback` only if retirement did not win.
@@ -718,4 +912,10 @@ public actor PortalHostRuntime {
     }
 
     private static let protocolVersion = "0.2"
+
+    /// SPEC §4.8.1, in UTF-16 code units.
+    public static let longestGuestText = 4_194_304
+
+    /// From so many units on, an answer has to leave the host before the kernel makes the next one.
+    private static let longText = 16_384
 }
