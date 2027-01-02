@@ -10,6 +10,8 @@
   font:
     100% system-ui,
     sans-serif;
+  /* iOS would enlarge the letters as soon as the phone is turned. */
+  -webkit-text-size-adjust: 100%;
 }
 
 /* What the host app says wins. Before it has said anything, the page follows the device. */
@@ -42,7 +44,8 @@
 
 body {
   margin: 0;
-  padding: 0.75rem 1rem 1rem;
+  /* The largest letters of iOS are three times as large. They need the room at the sides. */
+  padding: 0.75rem 16px 1rem;
   background: var(--paper);
   color: var(--ink);
   line-height: 1.4;
@@ -77,12 +80,12 @@ ul {
   display: none;
 }
 
-/* Whoever taps with a finger needs about 48 pixels. */
+/* Whoever taps with a finger needs about 48 pixels, however large the letters are. */
 label,
 button,
 input,
 a {
-  min-height: 3rem;
+  min-height: 48px;
 }
 
 #items label {
@@ -131,25 +134,28 @@ button:disabled {
 .quiet,
 .short {
   padding: 0;
+  text-align: start;
 }
 
+/* With large letters the button goes below the field, so that the user can see what they type. */
 form {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-top: 1rem;
 }
 
 form label {
-  grid-column: 1 / -1;
-  min-height: 1.75rem;
+  flex: 0 0 100%;
+  min-height: 0;
   color: var(--soft);
 }
 
 form input {
   box-sizing: border-box;
+  flex: 1 1 8rem;
   min-width: 0;
-  padding: 0 0.75rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--soft);
   border-radius: 0.5rem;
   background: none;
@@ -168,12 +174,13 @@ img {
 
 #offers li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   border-bottom: 1px solid var(--line);
 }
 
 #offers button {
+  margin-left: auto;
   padding-right: 0;
 }
 
