@@ -124,9 +124,11 @@ internal class KernelScenarios(harness: Harness, engine: MoonpoolHostEngine, hoo
             const client = await window.moonpool.connect();
             await client.initialize();
             const settled = [];
-            await Promise.all(Array.from({ length: 500 }, (_, index) =>
-              (index % 5 ? client.call('profile.get').catch((error) => error.code) : client.call('portal.ping'))
-                .then((answer) => settled.push([index, answer]))));
+            await Promise.all(Array.from({ length: 500 }, (_, index) => {
+              // Several answers can come at once, so an error must not take a step more than a result.
+              const settle = (answer) => settled.push([index, answer]);
+              return client.call(index % 5 ? 'profile.get' : 'portal.ping').then(settle, ({ code }) => settle(code));
+            }));
             // JSON allows any number of spaces before the last brace.
             const last = JSON.stringify({ jsonrpc: '2.0', id: 502, method: 'portal.ping', documentGeneration: '1' });
             __t40.raw.postMessage(last.slice(0, -1) + ' '.repeat((1 << 22) - last.length) + '}');
