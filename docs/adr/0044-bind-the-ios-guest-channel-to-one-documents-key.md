@@ -93,5 +93,6 @@ generation ends with `didCommit`, before the new document can say anything.
   *Since T43:* `portal.close` moved to T45 (ADR 0047), which does this (ADR 0050).
 - Neither the number and size of messages nor the texts that wait for a request are
   limited (T53). The end of a web process is T47 (ADR 0052).
+  *Since T55:* they are, by SPEC §4.8.1 ([ADR 0061](0061-limit-what-a-mini-app-can-send-and-leave-waiting.md)).
 
 Evidence: [T41 verification](../ios-guest-bridge-verification.md).

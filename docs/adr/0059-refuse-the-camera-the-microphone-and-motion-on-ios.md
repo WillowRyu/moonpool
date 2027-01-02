@@ -28,6 +28,8 @@ Android's WebView refuses all three unless the host's code says otherwise, and t
   never answered. The page gets nothing, whatever the user says. But a no also counts for the host app. Such a host should ask its user itself before it opens the first
   Portal, because iOS asks only once. No public setting of WebKit turns the question off. A simulator does not show it, so T60 tries it on an iPhone.
 - **The location is not part of this.** Before iOS 27 a library cannot refuse it, and WebKit asks if the host app has a usage description for it.
+- *Since T55:* **The screen is not part of it either.** On iOS 27.3 a page can ask for it in a host app with a usage description for the camera or the microphone, and nothing
+  public refuses that ([evidence](../ios-security-verification.md#open-for-the-maintainer)).
 - **Choosing a file and sharing stay as they are.** There the user picks what the page gets. A page can have such a choice open the camera at once (`capture`), and gets the
   picture that the user takes and confirms.
 - A host that sets another `uiDelegate` on a Portal's WebView undoes this. The README forbids it.

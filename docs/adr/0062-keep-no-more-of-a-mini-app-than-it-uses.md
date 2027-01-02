@@ -22,14 +22,15 @@ Earlier tasks left some things to T53 that a mini app makes its host keep, besid
   `-32007` and `{ "reason": "storageFull" }`.
 - **On iOS no more than 32 MiB of files and images are on their way to a page.** The next ones wait. Messages to a page's process arrive in order, so once an
   empty script of the library has been answered there, everything sent before has arrived as well. A page that blocks its own thread then waits for its own
-  files.
+  files. *Since T55:* a message that the page keeps open asks instead of a script, which WebKit would take for an action of the user.
+  A file for which a page stops its thread does not wait ([ADR 0065](0065-bound-what-a-page-leaves-in-its-ios-host.md)).
 - **A database closes with the last Portal of its app,** when its queue is empty.
 
 ## Consequences
 
 - A mini app with more than 180 cookies for a service loses the oldest, as in a browser.
 - The window for files is a design from the documentation and source of WebKit, and was not tried. T55 begins with a test that a page which does not read
-  holds no more than that. If the answer to a script does not show it, the design has to change.
+  holds no more than that. If the answer to a script does not show it, the design has to change. *Since T55:* it does, and the limit holds.
 - On Android the web view reads files from a stream, piece by piece. T54 checks that nothing piles up there.
 - To open a closed database SQLite makes another file beside it. On a device without any room a mini app that is opened again cannot even read its
   values until there is some. Nothing is lost, and every call says `storageFull`. Until now that was so once after each start of the host app.

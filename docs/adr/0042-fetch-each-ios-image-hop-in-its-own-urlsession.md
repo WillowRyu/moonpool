@@ -68,7 +68,7 @@ cache:
   and about two round trips over a network. One session for each Portal would save
   them, but it can follow `Alt-Svc`, repeats a request on a connection that the
   server has closed, and needs its connection limit raised to 16. T53 can weigh
-  this again with real pages.
+  this again with real pages. *Since T53:* it stays as it is.
 - Some repeats remain, all to the same checked server. Over TLS 1.2 one that ends
   its connection properly can get a second request, because the next connection
   resumes the first without a question. If it answered `Negotiate`, a managed
@@ -81,9 +81,12 @@ cache:
   an HTTP client of our own over `Network` could, with a parser for hostile input
   to maintain. Such a server can do the same to any request of the host, so the
   client stays with `URLSession`, and T53 weighs this with the other limits.
+  *Since T53:* T60 looks at it on a device.
 - **A page can fill the memory of the host.** WebKit does not tell when the page
   has read what it got, so the place of an image is free again before that.
-  Package files behave the same. T53 decides this too.
+  Package files behave the same. T53 decides this too. *Since T55:* at most 32 MiB
+  are on their way to a page ([ADR 0062](0062-keep-no-more-of-a-mini-app-than-it-uses.md),
+  [ADR 0065](0065-bound-what-a-page-leaves-in-its-ios-host.md)).
 - A server fails if it needs a client certificate, HTTP/1.1 for each request
   (`HTTP_1_1_REQUIRED`) or an issuer that the system would have to fetch.
 - Requests carry the platform's own `User-Agent`, with the name and version of the

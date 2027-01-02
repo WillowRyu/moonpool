@@ -71,7 +71,9 @@ differs in ways that matter here:
 - WebKit does not exclude a store's folder from device backups, so the record
   file is not excluded either. A restore was not measured.
 - T53 reviews the number 16 and decides whether `moonpool.json` needs a maximum
-  size, which SPEC §7 does not set.
+  size, which SPEC §7 does not set. *Since T53:* 16 stays, and there is no maximum
+  as long as packages come with the host app
+  ([ADR 0062](0062-keep-no-more-of-a-mini-app-than-it-uses.md)).
 - Part 1 is not a conforming admission. Part 2 adds the cookie gate (§8.2.2)
   and store eligibility (§8.4), part 3 the image routes (§8.5), T41 the bridge
   and T45 the navigation guard.

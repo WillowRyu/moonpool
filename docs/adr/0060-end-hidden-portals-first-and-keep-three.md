@@ -37,7 +37,8 @@ is about:
   one app can share a process, which stays as important as the most visible of them. A Portal that is lost this way ends as `RENDERER_GONE` (ADR 0051).
 - **Nothing is prepared ahead by default,** unlike in the sketch of ADR 0002, which this list replaces. A host can call `warmUp()`, which starts the engine's
   processes with an empty view. That view belongs to no mini app, has no bridge and is thrown away. It saves about 0.2 seconds on iOS and 0.05 on the
-  emulator, for the first Portal of a process only.
+  emulator, for the first Portal of a process only. *Since T55:* about 0.1 on iOS, because the library's view uses a store that
+  keeps nothing, and not the one of the host app.
 - **No view, runtime or channel is used twice,** not even for the same app.
 
 ## Consequences

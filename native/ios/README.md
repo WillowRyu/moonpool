@@ -41,10 +41,13 @@ retained reports against them and against the vectors shared with T36.
 | I12 | Every listener callback runs on its own runtime's serial queue, never the main thread. Closing the engine retires live runtimes before the engine gives up its process slot, then refuses new runtimes, and a new engine can connect afterwards. |
 | I13 | The runtime numbers its documents itself: `"1"`, then `"2"`. Admitting the second drops the first one's text that has not been evaluated yet, including text queued before the admission. The second starts uninitialized with request id 1 free and gives exactly its vector outputs. If a document is replaced while one of its texts is evaluated, the answer does not reach the listener. |
 | I14 | The environment can change only after configuration. A change that the kernel refuses retires the runtime, also when no document is there to hear of it. |
+| I15 | As A15: for its document a runtime holds 1,100 texts and 9,437,184 code units, and drops every text beyond (SPEC §4.8.1). An answer takes the room of its text until the page has fetched it. The next document starts with nothing held. A text of 4,194,304 units is answered, and one of a unit more is dropped. |
+| I16 | One request to close at a time leaves the host, because its reason can be as long as a text. The next one waits until the host has taken it or its document has ended, and the kernel reads nothing else of the document meanwhile. |
+| I17 | A call that waits for its place can have its answer before, from a reset of the app's session. If the document ends before the kernel has read that, it counts as one answer that nobody hears. |
 
 Limits: these are reference-app observations on one simulator configuration.
 They do not establish guest transport security (T41), providers in a real page (T43),
-navigation containment (T45), resource limits (T53) or physical-device
+navigation containment (T45), resource limits (T55) or physical-device
 behavior. JavaScriptCore has no public way to stop a running script, so a
 script that never returns is outside this task. The refusals for a tampered
 packaged script and for a runtime missing a required language feature are
@@ -431,11 +434,9 @@ Limits:
     header of a GIF, JPEG or PNG is held back, and nothing public shows that it is
     there. So the request ends only after the 10 seconds without progress. 200 MiB of
     a name took 140 MB of memory on iOS 26.4.1. On macOS 27.0.1, 16 MiB took 1 GB.
-- **A page can fill the memory of the host app.** What it asked for stays there
-  until it reads it, because WebKit does not tell the handler when that happens. A
-  page that asked for 100 images of 4 MiB and then blocked its own thread kept 430
-  MB there. Package files behave the same, and have no limit on how many may wait.
-  T53 decides resource limits.
+- What a page asked for stays in the memory of the host app until it reads it. At
+  most 32 MiB are there at a time, [since T55](#t55-limits), and about 3,700 plain
+  requests may wait.
 - A chunked body that is cut between two chunks reaches the page as a complete
   image. `URLSession` does not tell the difference.
 - A host can give a proxy to its whole process, with a password. Image requests
@@ -623,10 +624,10 @@ WebView are the real ones.
 | --- | --- |
 | IG01 | The three libraries and the app build without warnings in the Swift 6 language mode, which the packages and `build.py` set. No source changed during the build. The app packages the shared client and host bundles and both adapters and the relay byte for byte. The installed app is the recorded build on the owned simulator, and every stage completed. The first run takes the debug build and the repeat run the release build of the same files, which comes as an update over the data of the first. |
 | IG02 | Refused before anything is bound, with no record, store or scheme handler: a manifest for `0.1` or without a version (`protocolUnsupported`), one the kernel refuses (`manifestInvalid` since T43), and a closed engine (`hostRuntimeFailed`). |
-| IG03 | The WebView's initial empty document and a main document of another scheme have no API. The first cannot send anything, and what the second sends is dropped. No page finds the message handler. In a package document the API is there before the page's first script and is the one global that the bridge adds; the client bundle is not there. A page may later have classes of its own under the names of what the adapter uses. The runtime was configured before the first guest request. |
+| IG03 | The WebView's initial empty document and a main document of another scheme have no API. The first cannot send anything. Of what the second sends, the relay passes on only the start text, and the host drops whatever comes from it, also past the relay. No page finds the message handler. In a package document the API is there before the page's first script and is the one global that the bridge adds; the client bundle is not there. A page may later have classes of its own under the names of what the adapter uses. The runtime was configured before the first guest request. |
 | IG04 | The page's own script connects, initializes and pings, and pings again after a garbage collection. The snapshot is exactly the registered app, its version, the host, the granted scopes the manifest also declares, and the environment. The answer to a document's start text is exactly its generation, `"1"` in the first, and a key that no other document has had. Every later text is a kernel frame of that generation. |
 | IG05 | From the page to the host the channel keeps each of the 65,536 UTF-16 code units, and from the host to the page every Unicode scalar. In both directions it keeps the order of 1,000 messages and the text of one 4 MiB message. Through the real kernel the T34 text vectors and the T36 vectors give exactly the expected answers, and a request that names its `id` twice, once as an escape, gets none. One with two names that differ only in an unpaired surrogate gets one answer, because nothing on the way has made them equal. 500 requests are answered in order, and so is one of 4,194,304 code units, the longest that a mini app may send. |
-| IG06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type or the key is another one. This holds for a text, for a request for host text and for the start of a document. A value of a page that is no text does not get to the host app at all. A start text that comes without a new document is refused too, and it ends the admitted document: its open request is refused and its key opens nothing more. |
+| IG06 | A message that is otherwise accepted reaches nothing, starts no document and is counted under its own reason when one detail differs: the Portal has ended, or the WebView, the origin, the frame, the type or the key is another one. This holds for a text, for a request for host text and for the start of a document. A value of a page that is no text does not get to the host app at all. A start text that comes without a new document is refused too, and it ends the admitted document: its open request is refused and its key opens nothing more. A text of 4,194,304 units passes, and one of a unit more is refused under a reason of its own. The library's relay sends none that long. |
 | IG07 | No subframe has an API, the message handler or the relay: neither one of the same origin (a package document, `srcdoc`, a loaded `about:blank` and an initial empty document) nor a sandboxed one. A frame that a test gives the handler and the document's key is refused with its text, its request, its start text and a value that is no text, because of where WebKit says it is. |
 | IG08 | A reload, a link, `location.replace`, a form, history and a load by the host each give the new document the next generation, uninitialized, with id 1 free and the same grants. Malformed text is answered in that generation. The previous one has ended by then, although each time the host still had calls of its document. The new document gets none of their answers. `pushState`, a fragment and `document.open` keep the generation, the client and a pending call. |
 | IG09 | A main document that the loader has not served gets no generation. T45 ends a Portal before it shows one of another address, so a test double without that guard shows `blob:`, `about:blank` and one of another origin. That is also so while WebKit already loads the next package document, and while the replaced page goes on saying the start text from another process, which the report shows. The previous generation ends, and the kernel has no document. The next package document gets the next generation. WebKit does not report the document of a `javascript:` URL as a new one. It gets no generation either, and its start text ends that of the document it replaced. |
@@ -643,8 +644,7 @@ WebView are the real ones.
 The scenarios ran on one iOS 26.4.1 simulator. Limits of this bridge:
 
 - The end of a web process is handled since [T47](#t47-lost-processes-and-hidden-portals).
-- Nothing limits the size and number of messages, or of the texts that wait for
-  a request (T53).
+- The size and number of messages have limits [since T55](#t55-limits).
 - A page that comes back from the page cache is told `visibilitychange` before
   `pageshow`. In that listener it still has its old client, whose generation has
   ended: a call made there rejects with `-32008` as soon as `pageshow` comes. A page
@@ -702,7 +702,7 @@ escaped such halves, so it is a `String`.
 ### What only iOS has in the providers
 
 - JavaScriptCore passes texts of any size out of a runtime. So a request that is too
-  long for Android's engine is answered here (T53 limits both).
+  long for Android's engine is answered here, up to the limit of SPEC §4.8.1 for both.
 - Swift cannot catch a trap. A provider that traps ends the host app, and one that
   throws gives `-32603`.
 - A manifest that breaks a rule of SPEC §7 is thrown by `open` as `manifestInvalid`.
@@ -722,11 +722,12 @@ every call as they get it.
 | IP04 | One request after the other, the vectors of T42 lead to exactly their host texts and exactly their provider calls, in this order. Only the platform's name differs. Each storage call names the registered app, and each call comes on the Portal runtime's own queue. |
 | IP05 | The vectors contain every error the kernel produces: `-32700`, `-32600`, `-32601`, `-32602`, `-32000`, `-32001`, `-32004` and `-32005`. A scope is denied if the manifest does not declare it and if the host does not grant it. No provider hears of a refused request. |
 | IP06 | A provider whose task throws or is cancelled, and a stored text that is not JSON, names a member twice or is not finite, each give the fixed `-32603` for their method. Nothing of the failure reaches the page, and the next call is answered. |
-| IP07 | A document that is replaced, or a Portal or engine that closes, while a provider works: the answer reaches nobody, what the provider did stays done, and the next document starts from id 1 with only its own answers. A call that the kernel had already made for the replaced document starts no provider. A replacement on another thread waits until a provider that is just starting has returned. When busy documents leave, each of their calls is accounted for. |
+| IP07 | A document that is replaced, or a Portal or engine that closes, while a provider works: the answer reaches nobody, what the provider did stays done, and the next document starts from id 1 with only its own answers. A call that the kernel had already made for the replaced document starts no provider, and neither does one that waited for a place. A replacement on another thread waits until a provider that is just starting has returned. When busy documents leave, each of their calls is accounted for. |
 | IP08 | Keys and values with every UTF-16 code unit, long texts and an entry of exactly 1 MiB come back unchanged. So do `0`, `-0`, `false`, `""`, empty and nested values, and members named `__proto__` and `toJSON`. The provider gets exactly their JSON text. A larger entry is refused as `-32602`, and no provider hears of it. Keys that are equal for a Swift string stay apart. |
 | IP09 | Two Portals of one app share their stored data. Another app with the same key has its own and cannot delete theirs. The data outlives the Portals. |
-| IP10 | The provider hears 500 calls in their order. Answered from the last to the first, each call gets its own answer. Until then the same Portal and another one are answered as usual. |
+| IP10 | The provider hears 500 calls in their order, and of six at a time. Each gets its own answer, also if the last of six is answered first. Until then the same Portal and another one are answered as usual. |
 | IP11 | A call that its provider does not answer ends in the page with `-32003` after 30 seconds. The late answer changes nothing, and the next call is answered. |
+| IP12 | As P13: the limits of SPEC §4.8.1, for a page that goes around the client. The relay of the library refuses a longer text in the page itself, and the kernel drops a larger object without an answer. |
 
 Limits:
 
@@ -734,7 +735,6 @@ Limits:
 - A provider runs on its Portal's runtime queue until it returns its task. One that
   blocks there holds up its own Portal, and the main thread as soon as a document
   starts or ends.
-- Nothing limits the size and number of calls and stored values (T53).
 - `portal.close` answers `-32001` without a [close handler](#t45-navigation-and-closing).
 
 ## T43 services
@@ -824,7 +824,7 @@ Limits, besides those of Android:
   `URLSession` does not tell.
 - The header of a packed body without a type is held back until 512 bytes are unpacked.
   So a Brotli body has been unpacked before the client can refuse it, and a service can
-  fill the memory of the host app in this way (T53). `gzip` with a name that never ends
+  fill the memory of the host app in this way. `gzip` with a name that never ends
   is refused only after 40 seconds. T39 has what that takes.
 - The header of a `204` that promises chunks never comes. Such a request fails after 40
   seconds.
@@ -940,8 +940,8 @@ view, and its host is told once ([ADR 0052](../../docs/adr/0052-end-an-ios-porta
 - **`notifyLifecycle`** tells the page what the host knows, and nothing else. On Android it also hides the page.
 - **A page that hangs** is not noticed. Give the user a native way to close the Portal. Other Portals go on, and the app can
   be opened again at once.
-- **The host app's own memory** is not covered. The private runtimes run in the host app, so by the code a mini
-  app that uses up the memory of its runtime ends the host app, until T53 sets limits. This was not tried.
+- **The host app's own memory.** The private runtimes run in the host app, so a mini app that used up the memory of its
+  runtime would end the host app. [Since T55](#t55-limits) there are limits.
 
 ### T47 criteria
 
@@ -1002,8 +1002,8 @@ changes while `open` still runs, close the Portal that it returns.
 
 ### T50 criteria
 
-Each run installs the app without any data and goes over eight processes, which `simctl terminate` ends. ID01–ID15 follow
-[D01–D15](../android/README.md#t49-criteria), with the same mini apps, page script and service.
+Each run installs the app without any data and goes over eight processes, which `simctl terminate` ends. ID01–ID16 follow
+[D01–D16](../android/README.md#t49-criteria), with the same mini apps, page script and service.
 
 | Case | Required evidence |
 | --- | --- |
@@ -1016,9 +1016,10 @@ Each run installs the app without any data and goes over eight processes, which 
 | ID11 | As on Android. An opening that has just asked WebKit for its stores ends as `dataErased` too. After the erasing of an app no file of its store has the mark of its last account. |
 | ID12–ID14 | As on Android. |
 | ID15 | As on Android. The lost store is one that WebKit has removed. With records that cannot be read nothing is opened, erased or replaced. Once the host app has deleted them, the app is refused as unverified and an erasing repairs it. |
+| ID16 | As on Android. |
 
-`check_t50_storage.py` runs the storage class on the Mac: a full disk, damaged files, files that an interrupted erasing has left, the order of the calls, an erasing
-that meets them, that every change is flushed to the medium before its answer, and what happens if that fails. `check_t50_sessions.py` does the same for the cookie files as
+`check_t50_storage.py` runs the storage class on the Mac: a full disk, damaged files, files that an interrupted erasing has left, the order of the calls, when a file closes, an
+erasing that meets them, that every change is flushed to the medium before its answer, and what happens if that fails. `check_t50_sessions.py` does the same for the cookie files as
 `check_sessions.py` for Android, and looks at the flushes too. IL29 of the [loader app](#t39-part-2-criteria) covers the steps of a change of account and of an erasing, and what
 the library does if it cannot find out which records or stores there are.
 
@@ -1027,8 +1028,7 @@ Limits, besides those of Android:
 - The processes end with their app, and the Mac goes on. What a loss of power leaves is tried on real devices (T60).
 - ID10 and ID13 use a store directory that never reports the end of the removal, because no end of a process hits the right moment reliably.
 - Protection classes have no effect in a simulator (T60).
-- A database stays open from its first use until its data is erased or the process ends, with four open files for each app and account. How many a host app can afford is for T53.
-- The records are written on the main actor, two flushes for each. An erasing of an account writes one for each app (T53, T60).
+- The records are written on the main actor, two flushes for each. An erasing of an account writes one for each app (T60).
 - The evidence is one iOS 26.4.1 simulator.
 
 ## T52 a hostile mini app
@@ -1050,10 +1050,11 @@ What the library cannot do for a host app:
   ([ADR 0059](../../docs/adr/0059-refuse-the-camera-the-microphone-and-motion-on-ios.md)). But by WebKit's code iOS asks its own question
   before that, if the host app has a usage description for the camera, the microphone or speech recognition and the user has never answered. The page gets nothing, but a no
   also counts for the host app. So ask the user yourself before you open the first Portal. For the location a page can bring up the question of WebKit, and gets
-  the location if the user agrees. The library can refuse that only from iOS 27 on.
+  the location if the user agrees. The library can refuse that only from iOS 27 on. On iOS 27.3 a page can also ask for the screen, if the host app has a usage description for
+  the camera or the microphone. Nothing public refuses that ([open](../../docs/ios-security-verification.md#open-for-the-maintainer)).
 - **The delegates of a Portal's WebView.** Never replace them. They keep the page in its package and refuse the features above.
-- **One process.** The kernels of all Portals run inside the host app. A mini app that uses up the memory of its kernel ends the host app and not only
-  itself (T53).
+- **One process.** The kernels of all Portals run inside the host app, and what a mini app needs there counts for the host app. [T55](#what-a-mini-app-can-cost-its-host-on-ios)
+  says how much that can be.
 
 What a page can still do without its host differs a little from Android: see S05 and S06.
 
@@ -1075,12 +1076,105 @@ Limits, besides those of Android:
 
 - No test ends an app on purpose. The 7,000 levels are calculated from what up to 4,000 levels used in a trial.
 - What is known of the two script worlds was seen on iOS 26.4.1 and 27.3. The library also runs on iOS 17 (T60).
-- The path of an address is limited, but WebKit and the library still read a longer one once on the main thread. A million characters take about 10 ms on a Mac (T53).
+- The path of an address is limited, but WebKit and the library still read a longer one once on the main thread. A million characters take about 10 ms on a Mac.
 - A simulator has no camera, no motion sensors and no AR. It does not show the questions of iOS about the camera, the microphone and
   speech recognition that by WebKit's code come before the library is asked (T60).
 - JavaScriptCore has no secret in its hashes, so a page can choose names that are slow to tell apart. SPEC §4.8.1 allows 4,096 in an object. That many
   take about 30 ms, and a text can have many such objects. By calculation the longest text can keep the app's own kernel busy for nine seconds
   ([ADR 0061](../../docs/adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md)). Other apps do not wait for it.
+
+## T55 open Portals
+
+```swift
+OpenPortals.limit = 5   // for all mini apps of the process together; 3 if the host says nothing
+PortalWeb.warmUp()      // optional: the first Portal opens a little sooner
+```
+
+An open Portal costs about 20 MB with a small page, also while nobody sees it. So the library ends hidden ones as `evicted`, by the same rules
+[as on Android](../android/README.md#t54-open-portals) ([ADR 0060](../../docs/adr/0060-end-hidden-portals-first-and-keep-three.md)): opening one more than the
+number ends the one that has been hidden longest, and a visible Portal never ends for another. The mini app hears `paused` first. The end waits for that, but for a
+second at most.
+
+What differs on iOS:
+
+- **The warning is `didReceiveMemoryWarning`.** It ends every hidden Portal, but if none is visible, the one that was seen last stays.
+- **A Portal that the host just lets go of** needs no `close()`. It is gone and takes up no place.
+
+What the host has to do is the same too: say with `notifyLifecycle` what is hidden, choose a larger number for a screen with more than three Portals, and open the
+app again when the user goes back to it. Do not do that in `onRetire`, or the next hidden Portal ends for it at once.
+
+### T55 criteria
+
+| Case | Required evidence |
+| --- | --- |
+| IE01 | The build record, the packaged files and the device, as in IG01. The app runs without JavaScriptCore's compiler, as on a device. |
+| IE02 | As E02: three Portals of two apps stay, and one more ends the one that was hidden first. |
+| IE03 | As E03: five visible Portals stay. Each that is hidden then ends, until three are open. |
+| IE04 | As E04: a document hears once that it is hidden, and the host never hears of an end inside its own call. |
+| IE05 | As E05: one that is hidden and shown again before its end stays. One whose kernel is busy, or whose page is too busy to take its texts, ends after a second. |
+| IE06 | As E06: the number is at least one. Five hidden ones stay with five, and three of them end at once with two. |
+| IE07 | A memory warning ends every hidden Portal. If none is visible, the one that was seen last stays. |
+| IE08 | A Portal that its host has let go of without an end is gone and makes room. |
+| IE09 | The empty view of `warmUp` leaves no Portal, also when it is asked for three times, and the next Portal opens as usual. |
+
+Limits: the simulator sends the warning when it is asked to. When a device sends one was not tried (T60).
+
+## T55 limits
+
+The same limits as [on Android](../android/README.md#t54-limits), from [SPEC §4.8.1](../../SPEC.md#481-limits) and
+[ADR 0061](../../docs/adr/0061-limit-what-a-mini-app-can-send-and-leave-waiting.md). The client and the shared bundles are the same. What is different is what happens
+with a page that goes around its client, because the kernels run inside of the host app here:
+
+- **Texts and their pace.** The relay runs in the library's own script world ([ADR 0058](../../docs/adr/0058-keep-the-ios-message-handler-out-of-the-page.md)),
+  where no page code gets to, and no frame has one. It passes on nothing longer than 4,194,304 UTF-16 code units. At most 128 texts with 2,097,152 units, or one
+  longer text, are on their way, and the others wait in the page until the kernel has read one. That is for each window, however many elements its page brings and
+  however often it writes its document anew. A window that the host has not admitted yet sends nothing but the text that asks for it. The host still checks the
+  length of each text.
+- **Room and places** are counted as on Android: 1,100 texts with 9,437,184 units, and two groups of six calls with 4,194,304 units each. A call keeps its place until
+  its provider has ended and the page has fetched the answer.
+- **One long answer at a time.** The kernel does nothing more for a document while an answer of 16,384 units or more, or a request to close, is on its way. So a page
+  that fetches nothing gets no second one.
+- **Files and images on their way.** WebKit takes what it is given and keeps it in the host app until the page gets to it. So at most 32 MiB for each Portal are on
+  their way, in whole memory pages of 16 KiB, and the rest waits on the disk, or on the server ([ADR 0062](../../docs/adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md)). An image that nobody reads
+  stops after one MiB, and fails after ten seconds without progress as before (ADR 0042). The requests that have not ended hold up to 16 MiB with
+  their addresses and header fields, which is about 3,700 plain ones at a time. The next ones fail. An `XMLHttpRequest` that is not asynchronous waits for none of the
+  others, because its page stands still until it has the answer. WebKit keeps such a file in the host app as a whole.
+- **The header of a service's answer** has up to 262,144 octets, as with OkHttp. `URLSession` itself has no limit.
+
+### What a mini app can cost its host on iOS
+
+An app has no heap of a fixed size on iOS. The system ends it when it needs more than the device gives it. Developers have seen
+[about 2 GB on iPhones with 4 GB of memory](https://developer.apple.com/forums/thread/688973) and
+[1.5 GB or less with 3 GB](https://developer.apple.com/forums/thread/826949). Moonpool has not measured that yet (T60). Everything of a mini app but its page counts for
+the host app, the kernel too. What the simulator showed, with the same engine and without its compiler, as on a device:
+
+- **One long text:** up to 228 MB for about five seconds, while the kernel reads it. What it is made of decides: 1.4 million empty objects fit into one, and a text that is one long string takes 24 MB.
+  Each open Portal has a kernel of its own, so three hostile mini apps took 610 MB together. Hidden ones end when the system warns.
+- **Everything else that a mini app can do at the same time:** 69 MB, and 156 for three.
+- **Files and images on their way:** up to 32 MiB for each Portal.
+- **Cookies:** as on Android. Six requests with the longest `Cookie` field that is possible hold up to 52 MB, because `URLSession` keeps the field too.
+- **A service** that the host has approved can send a header without an end. `URLSession` reads it until the request is over, after two minutes at most, and the library sees it only
+  then. So approve only services that you trust with this.
+
+All of it but the cookies is free again about 20 seconds after the Portals have closed.
+
+**Not limited: what WebKit itself takes from a page.** A part of WebKit runs in the process of the host app and keeps there what a page gives it: the address and
+the header fields of each request until the library can refuse it, the addresses and states of its history, the text of a `prompt` or an `alert`, the name of a
+frame, and the text of a field that has the focus. 48 MiB of such text took up to 163 MB for a moment, and a field of 16 MiB whose text is selected kept the main
+thread busy for four seconds. Nothing in the interface of WebKit limits that. So a page that is made for it can make any app large that shows it in a `WKWebView`. The
+limits here are for mini apps that send too much by mistake, and for all that goes through the bridge and the loader. Once the Portal has closed, all but a few
+megabytes are free again.
+
+| Case | Required evidence |
+| --- | --- |
+| IE10 | As E10: the longest text in each direction arrives whole. Each takes less than 40 MB for a moment, with what the kernel makes of it. |
+| IE11 | As E11: one, two and three hostile mini apps do all that they can for three seconds, in the same ways. No call fails but those whose answer names codings that the library does not take, the host app has room, its main thread is free, and an ordinary mini app goes on. |
+| IE12 | As E12: a page sends 50,000 tiny texts, 20,000 of 16,400 letters or 200 of a million without pause. What nobody has read waits in the page, and the host drops none of it. 32 long texts that are sent while the main thread is busy take no more memory than a few. Neither do 128 shorter ones on each of 40 elements, for which the relay has started again each time, in one window or in 40 that a script makes. Twelve of the longest answers for a page that is too busy to take them take less than 45 MB. |
+| IE13 | A page asks for 100 files of 4 MiB, for 16 images of 10 MiB and for 8,192 files of 4 KiB, and is then busy for two seconds. Not more than 32 MiB are on their way, and a few more of each image, because it pauses only once 1 MiB of it is unread. When it reads them at last, all are whole. What was on its way to one document holds up no file of the next: after a reload, a link, a way back into the page cache, and when a script has written the document anew. A busy page asks for 100 more files with an address of 1 Mi characters, for 100 with a header field and for 100 with a body of that length, and for 20,000 in a plain way. The host app holds 16 MiB of such requests at most, and the others fail. Those that the page gives up make room again. A page that reads twelve files of 4 MiB with requests that stop it gets each of them, while 24 others are on their way. |
+| IE14 | As E14: five seconds after the Portals of IE11 have closed, less than 80 MB are left: the cookies of the mini apps, requests that go on without their page, and what the system sets up for connections. A second time adds less than 20 MB. A kernel that has read a text of 1.4 million objects and then has nothing to do gives that memory back. |
+| IE15 | As E15: with `warmUp` before, the first mini app of a process opens and answers sooner. Five starts each. |
+
+Limits: one simulator, whose process has the memory of the Mac. What an iPhone gives an app belongs to T60.
 
 ## Build, collect and verify the bridge app
 
@@ -1111,6 +1205,13 @@ python3 native/ios/verify_t50.py
 python3 native/ios/run_t52.py --run first      # the app of build_t41.py
 python3 native/ios/run_t52.py --run repeat
 python3 native/ios/verify_t52.py
+python3 native/ios/check_t55_limits.py         # what a Portal holds and how many calls run; no simulator
+python3 native/ios/run_t55.py --run first      # the app of build_t41.py
+python3 native/ios/run_t55.py --run repeat
+python3 native/ios/verify_t55.py
+python3 native/ios/run_t55_load.py --run first # the app of build_t41.py; removes it with its data first
+python3 native/ios/run_t55_load.py --run repeat
+python3 native/ios/verify_t55_load.py
 ```
 
 `build_t41.py` builds the four packages and the bridge app like the other build
@@ -1126,16 +1227,19 @@ owned simulator trust its certificate authority. The certificates are in the ign
 `local-results/t43-tls`. `run_t45.py` exports `results/navigation-*.json` and `run_t47.py`
 `results/processes-*.json`. The latter opens Settings and then the app again, because an app cannot leave the screen
 or come back by itself. `run_t50.py` exports `results/durability-*.json`. Both of its runs remove the app with its data first, and it uses the
-service of `t43_services.py`.
+service of `t43_services.py`. `run_t55.py` exports `results/pool-*.json` and `run_t55_load.py` `results/load-*.json`. Both start the app without
+JavaScriptCore's compiler, and the second one starts it anew for each kind of load.
 
 Results: [T41](../../docs/ios-guest-bridge-verification.md),
 [T43 providers](../../docs/ios-provider-verification.md),
 [T43 services](../../docs/ios-service-verification.md),
 [T45](../../docs/ios-navigation-verification.md),
 [T47](../../docs/ios-process-loss-verification.md),
-[T50](../../docs/ios-storage-verification.md).
+[T50](../../docs/ios-storage-verification.md),
+[T55](../../docs/ios-capacity-verification.md).
 Design: [ADR 0044](../../docs/adr/0044-bind-the-ios-guest-channel-to-one-documents-key.md),
 [ADR 0047](../../docs/adr/0047-give-ios-mini-apps-the-providers-and-sessions-of-android.md),
 [ADR 0050](../../docs/adr/0050-end-an-ios-portal-that-tries-to-leave.md),
 [ADR 0052](../../docs/adr/0052-end-an-ios-portal-whose-page-is-lost.md),
-[ADR 0056](../../docs/adr/0056-remove-an-ios-store-until-it-stays-away.md).
+[ADR 0056](../../docs/adr/0056-remove-an-ios-store-until-it-stays-away.md),
+[ADR 0065](../../docs/adr/0065-bound-what-a-page-leaves-in-its-ios-host.md).

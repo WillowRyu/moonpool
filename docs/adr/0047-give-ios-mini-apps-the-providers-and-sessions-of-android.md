@@ -65,11 +65,13 @@ things are different there.
   `network`. [The README](../../native/ios/README.md#what-only-ios-has-in-the-services)
   lists them, and `t43-services.json` has a reason for each.
 - Each request pays for a new TLS connection, about two round trips. T53 can weigh this.
+  *Since T53:* it stays.
 - HTTP/2 is used where a service offers it, because `URLSession` cannot be kept from it.
   A service can then make it repeat a request on the same connection.
 - `URLSession` holds some headers back, and the unpacking cannot be stopped meanwhile. So
   a service can still fill the memory of the host app (T53). An HTTP client of our own
-  would be the only remedy, as ADR 0042 says.
+  would be the only remedy, as ADR 0042 says. *Since T55:* a header of more than 262,144
+  octets is refused, but only once `URLSession` has all of it.
 - The cookie jar exists in Kotlin and in Swift. `check_t43_cookies.py` compares the Swift
   one with the reference of the cookie profile on 30,000 generated cases and on every rule
   of the Public Suffix List.

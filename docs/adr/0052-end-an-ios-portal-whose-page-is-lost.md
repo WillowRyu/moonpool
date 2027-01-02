@@ -45,6 +45,7 @@ The private host runtimes run inside the host app, so on iOS there is no process
   The refusal says what has happened, not who is to blame.
 - **One mini app may be able to end the Portals of all apps**, if it can make the GPU process end three times. Whether a page can
   do that was not tried. WebKit tells the library no reason, so all of them end as `rendererGone`. T53 looks into it.
+  *Since T53:* open until T60.
 - The last calls of a lost page may or may not have been carried out. The page is not there to hear. Requests to services
   that were under way go on (ADR 0046), and the app's next Portal can meet their cookies or wait for its turn behind them.
 - A Portal that stays in its window while something covers it goes on at full speed, unless the host takes it out.
@@ -55,6 +56,7 @@ The private host runtimes run inside the host app, so on iOS there is no process
   last half second or so can be lost, and its open IndexedDB connections are closed. On 26.4.1 it could not open a
   new one before it was loaded again. [ADR 0053](0053-keep-what-a-mini-app-was-told-is-stored.md) says what the capability of the host promises.
 - By the code, a mini app that uses up the memory of its private runtime ends the host app. That was so before, was not
-  tried, and stays open until T53.
+  tried, and stays open until T53. *Since T55:* SPEC §4.8.1 limits what a mini app can leave there
+  ([ADR 0065](0065-bound-what-a-page-leaves-in-its-ios-host.md)).
 - The simulator suspends the host app in the background, but never a page. How an answer reaches a hidden page on an iPhone
   belongs to T60.
