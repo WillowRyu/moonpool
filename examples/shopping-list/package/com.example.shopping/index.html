@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shopping list</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <h1>Shopping list</h1>
+    <p id="problem" role="status"></p>
+    <ul id="items"></ul>
+
+    <!-- Only in a low window, such as a card on a native screen. -->
+    <button id="all" class="short" type="button">More</button>
+
+    <div class="rest">
+      <form id="add">
+        <label for="item">What else?</label>
+        <input id="item" maxlength="60" autocomplete="off" enterkeyhint="done" disabled />
+        <button type="submit" disabled>Add</button>
+      </form>
+      <button id="clear" class="quiet" type="button">Remove what is bought</button>
+      <h2>Today at the shop</h2>
+      <img src="today.png" alt="Today's vegetables" loading="lazy" width="600" height="200" />
+      <ul id="offers"></ul>
+      <p id="no-offers" hidden>No offers right now.</p>
+      <p><a href="https://corner.example/recipes/tomato-soup">Recipe of the day: tomato soup</a></p>
+      <button id="done" type="button">Done</button>
+    </div>
+  </body>
+</html>
