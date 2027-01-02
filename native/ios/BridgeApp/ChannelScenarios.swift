@@ -1,5 +1,6 @@
 import Foundation
 import MoonpoolGuestBridge
+import MoonpoolHostRuntime
 import MoonpoolPortalWeb
 import WebKit
 
@@ -122,6 +123,7 @@ final class ChannelScenarios {
         result["foreign"] = try await portal.page.run(
             "\(look) while (relay && answers.length < 2) await new Promise((resolve) => setTimeout(resolve, 5)); return { ...seen, answers }"
         )["value"]
+        result["past the relay"] = try await sentPastTheRelay("a text", in: portal.page)
         portal.channel.send("to nobody", to: "1")
         result["generation"] = portal.channel.generation ?? "none"
         portal.page.webView.load(URLRequest(url: portal.portal.entryURL))
@@ -220,6 +222,10 @@ final class ChannelScenarios {
             "text of the twin": portal.offer(with("\(keys[2])probe")), "request of the twin": portal.offer(with(keys[2])),
             "no key": portal.offer(with("probe")), "part of the key": portal.offer(with(String(key.dropLast()))),
         ]
+        // SPEC §4.8.1. The library's script in the page lets no such text out.
+        result["lengths"] = [0, 1].map { more in
+            portal.offer(with(key + String(repeating: "x", count: PortalHostRuntime.longestGuestText + more))).filter { $0.key != "texts" }
+        }
         func offerEach() -> Section { ["text": portal.offer(text), "request": portal.offer(request), "start": portal.offer(start)] }
         // WebKit has reported no other document, so nobody knows which one says this.
         let open = Answers()
@@ -316,6 +322,13 @@ final class ChannelScenarios {
         return result
     }
 
+    /// The relay keeps what a document without an admission says after its start text, so here a script of the test sends it.
+    private func sentPastTheRelay(_ text: String, in page: Page) async throws -> Any {
+        try await page.webView.callAsyncJavaScript(
+            "return webkit.messageHandlers.moonpool.postMessage(text).then(() => 'taken', String)", arguments: ["text": text], contentWorld: .portal
+        ) ?? "none"
+    }
+
     /// IG09: main documents that the loader did not serve.
     func unpackaged() async throws -> Section {
         var result: Section = [:]
@@ -326,12 +339,15 @@ final class ChannelScenarios {
             try await page.leave(code)
             var seen = try await page.describe()
             // Whatever this document says reaches nobody, also while WebKit names the next one.
-            let say = "return [await __t41.attempt('\(Relay.started)'), await __t41.attempt('from \(url)')]"
-            seen["answers"] = try await page.run(say)["value"]
+            func say() async throws -> Any {
+                let answers = try await page.run("return [await __t41.attempt('\(Relay.started)'), await __t41.attempt('from \(url)')]")
+                return [answers["value"] ?? "none", try await sentPastTheRelay("from \(url)", in: page)]
+            }
+            seen["answers"] = try await say()
             portal.handler.holdsNext = true
             try await page.begin(toEntry)
             _ = try await wait(for: "the next document's request") { portal.handler.isHolding ? true : nil }
-            seen["whileLoading"] = ["url": page.webView.url?.absoluteString ?? "none", "answers": try await page.run(say)["value"] ?? "none"]
+            seen["whileLoading"] = ["url": page.webView.url?.absoluteString ?? "none", "answers": try await say()]
             seen["generation"] = portal.channel.generation ?? "none"
             seen["calls"] = portal.host.calls
             portal.handler.release()

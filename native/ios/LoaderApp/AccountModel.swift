@@ -278,9 +278,9 @@ final class AccountModel {
             func call(_ method: String, _ parameters: [String: Any]) async throws -> [String: Any] {
                 let parameters = String(decoding: try JSONSerialization.data(withJSONObject: parameters.merging(["url": site + "/"]) { $1 }), as: UTF8.self)
                 let answer = await withCheckedContinuation { continuation in
-                    services.start(method, parameters, body: nil, isCurrent: { true }) { continuation.resume(returning: $0) }
+                    services.take(method, parameters, body: nil, isCurrent: { true }) { continuation.resume(returning: $0) }?.begin {}
                 }
-                return try JSONSerialization.jsonObject(with: Data(answer!.utf8)) as! [String: Any]
+                return try JSONSerialization.jsonObject(with: Data(answer![0].utf8)) as! [String: Any]
             }
             let cookies = (try await call("cookies.get", [:])["result"] as? [String: Any])?["cookies"] as? [[String: Any]]
             func found(_ text: String?) -> Any { text.flatMap { $0.isEmpty ? nil : $0 } ?? NSNull() }

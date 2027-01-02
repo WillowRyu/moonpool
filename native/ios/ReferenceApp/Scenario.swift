@@ -62,6 +62,13 @@ final class Recorder: PortalHostListener {
         var queues: [String] = []
         var mainThreadCallbacks = 0
         var foreignQueueCallbacks = 0
+
+        /// What tells the runtime that a text has left the host.
+        var gone: [@Sendable () -> Void] = []
+
+        /// Each request to close with its document, and what tells the runtime that the host has it.
+        var reasons: [String] = []
+        var taken: [@Sendable () -> Void] = []
     }
 
     /// The load check text, or nil if the runtime retired first.
@@ -70,10 +77,14 @@ final class Recorder: PortalHostListener {
     let configured = Future<Bool>()
     let retired = Future<PortalHostRuntime.RetireCause>()
     private let onFirstText: (@Sendable (PortalHostRuntime) -> Void)?
+    private let keeps: Bool
     private let state = OSAllocatedUnfairLock(initialState: State())
     private let textArrived = DispatchSemaphore(value: 0)
+    private let reasonArrived = DispatchSemaphore(value: 0)
 
-    init(onFirstText: (@Sendable (PortalHostRuntime) -> Void)? = nil) {
+    /// One that `keeps` the texts has them leave the host only with `gone`. Requests to close need `taken` in any case.
+    init(keeps: Bool = false, onFirstText: (@Sendable (PortalHostRuntime) -> Void)? = nil) {
+        self.keeps = keeps
         self.onFirstText = onFirstText
     }
 
@@ -97,9 +108,13 @@ final class Recorder: PortalHostListener {
         configured.complete(true)
     }
 
-    func portalHostRuntime(_ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String) {
+    func portalHostRuntime(
+        _ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String, gone: @escaping @Sendable () -> Void
+    ) {
+        defer { if !keeps { gone() } }
         observe(runtime)
         let first = state.withLock { state -> Bool in
+            state.gone.append(gone)
             state.texts.append(text)
             state.generations.append(documentGeneration)
             return state.texts.count == 1
@@ -109,6 +124,18 @@ final class Recorder: PortalHostListener {
             Thread.sleep(forTimeInterval: holdSeconds)
             onFirstText(runtime)
         }
+    }
+
+    func portalHostRuntime(
+        _ runtime: PortalHostRuntime, didRequestClose reason: String?, from documentGeneration: String,
+        taken: @escaping @Sendable () -> Void
+    ) {
+        observe(runtime)
+        state.withLock { state in
+            state.reasons.append("\(documentGeneration): \(reason ?? "none")")
+            state.taken.append(taken)
+        }
+        reasonArrived.signal()
     }
 
     func portalHostRuntime(_ runtime: PortalHostRuntime, didRetire cause: PortalHostRuntime.RetireCause) {
@@ -123,16 +150,29 @@ final class Recorder: PortalHostListener {
 
     var generations: [String] { state.withLock { $0.generations } }
 
+    /// The text with this index has left the host.
+    func gone(_ index: Int) { state.withLock { $0.gone[index] }() }
+
+    /// The host has the request to close with this index.
+    func taken(_ index: Int) { state.withLock { $0.taken[index] }() }
+
     /// Waits for `count` texts, then a quiet period that would expose extras.
-    func awaitTexts(_ count: Int) throws -> [String] {
+    func awaitTexts(_ count: Int) throws -> [String] { try wait(for: count, "host texts", textArrived) { texts } }
+
+    /// The same for the requests to close.
+    func awaitReasons(_ count: Int) throws -> [String] {
+        try wait(for: count, "requests to close", reasonArrived) { state.withLock { $0.reasons } }
+    }
+
+    private func wait(for count: Int, _ what: String, _ arrived: DispatchSemaphore, _ seen: () -> [String]) throws -> [String] {
         let deadline = DispatchTime.now() + waitSeconds
-        while texts.count < count {
-            guard textArrived.wait(timeout: deadline) == .success else {
-                throw ScenarioFailure(detail: "expected \(count) host texts, got \(texts.count)")
+        while seen().count < count {
+            guard arrived.wait(timeout: deadline) == .success else {
+                throw ScenarioFailure(detail: "expected \(count) \(what), got \(seen().count)")
             }
         }
         Thread.sleep(forTimeInterval: quietSeconds)
-        return texts
+        return seen()
     }
 
     func threadReport() -> [String: Any] {
@@ -238,6 +278,12 @@ final class Scenario {
             report["cycles"] = cycles
             stage = "retire while busy"
             report["retireWhileBusy"] = try retireWhileBusy(engine, vectors)
+            stage = "limits"
+            report["limits"] = try limits(engine, vectors)
+            stage = "requests to close"
+            report["closeRequests"] = try closeRequests(engine, vectors)
+            stage = "answers before their calls"
+            report["answeredEarly"] = try answeredEarly(engine, vectors)
             stage = "engine close"
             report["engineClose"] = try closeEngine(engine, vectors)
         } catch {
@@ -289,9 +335,12 @@ final class Scenario {
     /// Configures the runtime and admits its first document, whose generation it returns.
     @discardableResult
     private func configure(
-        _ runtime: PortalHostRuntime, _ recorder: Recorder, _ config: (id: String, text: String)
+        _ runtime: PortalHostRuntime, _ recorder: Recorder, _ config: (id: String, text: String), service: HostService? = nil,
+        dismisses: Bool = false
     ) throws -> String? {
-        try runtime.configure(config: config.text, partition: StoragePartition(miniAppId: config.id, account: "none"))
+        try runtime.configure(
+            config: config.text, partition: StoragePartition(miniAppId: config.id, account: "none"), service: service, dismisses: dismisses
+        )
         guard try recorder.configured.wait("configuration") else {
             throw ScenarioFailure(detail: "configuration failed: \(runtime.failure ?? "unknown")")
         }
@@ -325,6 +374,8 @@ final class Scenario {
             "refusedBeforeConfiguration": counters.refusedBeforeConfiguration,
             "droppedAfterRetirement": counters.droppedAfterRetirement,
             "staleGuestTexts": counters.staleGuestTexts,
+            "tooLongGuestTexts": counters.tooLongGuestTexts,
+            "guestTextsWithoutRoom": counters.guestTextsWithoutRoom,
             "receiveEvaluations": counters.receiveEvaluations,
             "hostTexts": counters.hostTexts,
             "staleHostTexts": counters.staleHostTexts,
@@ -507,6 +558,109 @@ final class Scenario {
         entry["retireCause"] = try recorder.retired.wait("retirement").rawValue
         entry["terminated"] = runtime!.awaitTermination(timeout: .now() + waitSeconds)
         Thread.sleep(forTimeInterval: quietSeconds)
+        finish(runtime!, recorder, &entry)
+        entry["released"] = released(&runtime)
+        return entry
+    }
+
+    /// I15: what a runtime holds for its document, in texts and in code units (SPEC §4.8.1).
+    private func limits(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
+        let recorder = Recorder(keeps: true), texts = 1_100, units = 9_437_184, longest = PortalHostRuntime.longestGuestText
+        var runtime: PortalHostRuntime? = try start(engine, recorder)
+        // No document here initializes, so each request gets its error, and nothing else happens.
+        @Sendable func send(_ runtime: PortalHostRuntime, _ generation: String, _ id: Int, _ length: Int = 0) -> String {
+            let text = #"{"jsonrpc":"2.0","id":\#(id),"method":"portal.ping","documentGeneration":"\#(generation)"}"#
+            return runtime.deliver(text + String(repeating: " ", count: max(length - text.utf16.count, 0)), from: generation)
+        }
+        var entry: [String: Any] = ["first": try configure(runtime!, recorder, vectors.config("a")) ?? "none"]
+
+        entry["texts sent"] = (1...texts + 1).map { send(runtime!, "1", $0) }
+        _ = try recorder.awaitTexts(texts)
+        entry["none has gone"] = send(runtime!, "1", texts + 2)
+        for _ in 0..<2 { recorder.gone(7) }
+        entry["one has gone"] = [texts + 3, texts + 4].map { send(runtime!, "1", $0) }
+        _ = try recorder.awaitTexts(texts + 1)
+
+        entry["second"] = runtime!.admitDocument() ?? "none"
+        // What was held has ended with its document. This must not make room a second time.
+        for index in 0..<texts { recorder.gone(index) }
+        let sent = Future<[String]>(), replaced = Future<String>()
+        // The runtime reads nothing while this runs on its queue. Then it says its state once more, and the document
+        // is replaced with that, before the first of the long texts is read.
+        runtime!.readState { [unowned runtime = runtime!] _ in
+            runtime.readState { _ in replaced.complete(runtime.admitDocument() ?? "none") }
+            sent.complete([longest + 1, longest, longest, units - 2 * longest, 0].enumerated().map { send(runtime, "2", 1 + $0, $1) })
+        }
+        entry["units sent"] = try sent.wait("the long texts")
+        entry["third"] = try replaced.wait("the third document")
+        entry["longest"] = send(runtime!, "3", 1, longest)
+        _ = try recorder.awaitTexts(texts + 2)
+        try retire(runtime!, recorder, &entry)
+        finish(runtime!, recorder, &entry)
+        entry["texts"] = recorder.texts.count
+        entry["lastText"] = recorder.texts.last
+        entry["textGenerations"] = Set(recorder.generations).sorted()
+        entry["released"] = released(&runtime)
+        return entry
+    }
+
+    /// I16: the kernel reads nothing more until the host has a request to close. So a page cannot pile up long reasons.
+    private func closeRequests(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
+        let recorder = Recorder()
+        var runtime: PortalHostRuntime? = try start(engine, recorder)
+        func send(_ id: Int, _ reason: String, from generation: String) -> String {
+            runtime!.deliver(
+                #"{"jsonrpc":"2.0","id":\#(id),"method":"portal.close","params":{"reason":"\#(reason)"},"documentGeneration":"\#(generation)"}"#,
+                from: generation
+            )
+        }
+        var entry: [String: Any] = ["first": try configure(runtime!, recorder, vectors.config("a"), dismisses: true) ?? "none"]
+        var sent = deliver(runtime!, [vectors.inputs("a")[0]])
+        sent += ["one", "two", "three"].enumerated().map { send(11 + $0, $1, from: "1") }
+        var heard = [try recorder.awaitReasons(1)]
+        recorder.taken(0)
+        heard.append(try recorder.awaitReasons(2))
+        // The second request is still on its way, and its document ends with that.
+        entry["second"] = runtime!.admitDocument() ?? "none"
+        sent += deliver(runtime!, [vectors.inputs("secondDocument")[2]], from: "2")
+        sent += ["four", "five"].enumerated().map { send(11 + $0, $1, from: "2") }
+        heard.append(try recorder.awaitReasons(3))
+        recorder.taken(1)
+        heard.append(try recorder.awaitReasons(3))
+        recorder.taken(2)
+        heard.append(try recorder.awaitReasons(4))
+        entry["sent"] = sent
+        entry["heard"] = heard
+        try retire(runtime!, recorder, &entry)
+        finish(runtime!, recorder, &entry)
+        entry["released"] = released(&runtime)
+        return entry
+    }
+
+    /// I17: a reset of the app's session answers a request that still waits for its place. If the document ends before the
+    /// kernel has read that, it is one answer that nobody hears, and not two.
+    private func answeredEarly(_ engine: MoonpoolHostEngine, _ vectors: Vectors) throws -> [String: Any] {
+        let recorder = Recorder(), config = vectors.config("a")
+        let calls = OSAllocatedUnfairLock<(begun: Int, answers: [@Sendable ([String]?) -> Void])>(initialState: (0, []))
+        let service: HostService = { _, _, _, _, answer in
+            calls.withLock { $0.answers.append(answer) }
+            return HostCall { _ in calls.withLock { $0.begun += 1 } }
+        }
+        var runtime: PortalHostRuntime? = try start(engine, recorder)
+        let granted = (id: config.id, text: config.text.replacingOccurrences(of: #""profile""#, with: #""http""#))
+        var entry: [String: Any] = ["first": try configure(runtime!, recorder, granted, service: service, dismisses: true) ?? "none"]
+        let texts = (1...7).map { (10 + $0, "http.request", #"{"url":"https://example.com/"}"#) } + [(20, "portal.close", "{}")]
+        entry["sent"] = deliver(runtime!, [vectors.inputs("a")[0]] + texts.map { id, method, params in
+            #"{"jsonrpc":"2.0","id":\#(id),"method":"\#(method)","params":\#(params),"documentGeneration":"1"}"#
+        })
+        // The kernel reads nothing more before the host has this request to close.
+        _ = try recorder.awaitReasons(1)
+        let (begun, answers) = calls.withLock { $0 }
+        for answer in answers { answer(nil) }
+        entry["second"] = runtime!.admitDocument() ?? "none"
+        let counters = runtime!.counters
+        entry["calls"] = ["asked": counters.providerCalls, "begun": begun, "stale": counters.staleProviderAnswers]
+        try retire(runtime!, recorder, &entry)
         finish(runtime!, recorder, &entry)
         entry["released"] = released(&runtime)
         return entry

@@ -1,4 +1,4 @@
-"""Verify retained T50 reports against the README criteria ID01-ID15.
+"""Verify retained T50 reports against the README criteria ID01-ID16.
 
 Usage: python3 native/ios/verify_t50.py [results-directory]
 Reads durability-first.json and durability-repeat.json. What each guest may find comes from a model of the rules
@@ -150,6 +150,12 @@ def accounts(report, earlier, model):
     require(report['taken'] == {'while reserved': TAKEN, 'while open': TAKEN, 'while the last one is open': TAKEN,
                                 'goes on': {'value': 'anna'}, 'endings': []},
             label + ' ID09 an app that is open or held for one account is refused for another, and goes on')
+    closed = report['closed']
+    require({name: closed[name] for name in ['two', 'one', 'again']} == dict.fromkeys(['two', 'one', 'again'], True)
+            and closed['goes on'] == {'value': 'anna'}, label + ' ID16 the values are open as long as a Portal of the app is there')
+    require({name: closed[name] for name in ['none', 'page lost', 'next account', 'released']}
+            == dict.fromkeys(['none', 'page lost', 'next account', 'released'], False), label + ' ID16 and no longer, however the last one ends')
+    require('first' not in closed and closed['stored'] == 500 and closed['last'] == '499', label + ' ID16 what was asked for before is carried out first')
     require(set(report['change']) == {'stores', 'hangs'}, label + ' ID07 both ways to leave a page')
     for name, change in report['change'].items():
         require(change['before'] > 0, f'{label} ID07 {name}: the page has written before its end')

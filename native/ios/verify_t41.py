@@ -25,8 +25,8 @@ REFUSED = {'refused': 'Error: closed'}
 NO_HANDLER = 'InvalidAccessError: The object does not support the operation or argument.'
 MALFORMED = next(json.loads(vector['outputs'][0]) for vector in VECTORS['a'] if vector['input'] == '{bad')
 # What a runtime counts. No mini app of T41 calls a provider.
-COUNTERS = dict.fromkeys(['staleGuestTexts', 'staleHostTexts', 'receiveEvaluations', 'hostTexts', 'providerCalls',
-                          'staleProviderCalls', 'failedProviderCalls', 'staleProviderAnswers'], 0)
+COUNTERS = dict.fromkeys(['staleGuestTexts', 'guestTextsWithoutRoom', 'tooLongGuestTexts', 'staleHostTexts', 'receiveEvaluations',
+                          'hostTexts', 'providerCalls', 'staleProviderCalls', 'failedProviderCalls', 'staleProviderAnswers'], 0)
 checks = 0
 owners = {}
 
@@ -162,8 +162,9 @@ def surfaces(report, label):
             label + ' IG03 the initial empty document has no API and no way to the host')
     counted(section['countsAfterInitial'], label + ' IG03 nothing came from it', ADMITTED=1)
     require(section['foreign'] == {'url': 'https://other.example/', 'origin': 'https://other.example', 'relay': True,
-                                   'answers': [[number, None, REFUSED['refused']] for number in [1, 2]]} | nothing,
+                                   'answers': [[2, None, 'not admitted'], [1, None, REFUSED['refused']]]} | nothing,
             label + ' IG03 a foreign main document has no API, and what it sends is refused')
+    require(section['past the relay'] == REFUSED['refused'], label + ' IG03 the host refuses it as well')
     require(section['generation'] == 'none' and section['calls'] == ['admit 1', 'end', 'admit 2'],
             label + ' IG03 IG09 the foreign document ended the previous generation and got none')
     page(section['back'], [2], label + ' IG03 IG09 back in the package a new document is admitted')
@@ -245,6 +246,9 @@ def sender(report, label):
     require(section['strangers'] == dict.fromkeys(
         ['text', 'request', 'text of the twin', 'request of the twin', 'no key', 'part of the key'], dropped('UNKNOWN_SENDER')),
             label + " IG06 IG11 the keys of two other Portals, none and a part of the key open nothing")
+    require(section['lengths'] == [{'counted': [kind], 'answers': [answer], 'calls': []}
+                                   for kind, answer in [('DELIVERED', 'nothing'), ('TOO_LONG', 'closed')]],
+            label + ' IG06 a text of 4,194,304 units reaches the host, and one more unit does not')
     unknown, unexpected = dropped('UNKNOWN_SENDER'), dropped('UNEXPECTED_START')
     require(section['unexpected'] == {'start': unexpected | {'calls': ['end']}, 'open request': ['closed'],
                                       'then': {'text': unknown, 'request': unknown, 'start': unexpected}},
@@ -322,13 +326,13 @@ def documents(report, label):
 
 def unpackaged(report, label):
     section = report['unpackaged']
-    calls = ['admit 1']
+    calls, refused = ['admit 1'], [[REFUSED, {'refused': 'not admitted'}], REFUSED['refused']]
     for number, url in enumerate(['blob:', 'about:blank'], 2):
         seen, at = section[url], f'{label} IG09 {url}'
         calls.append('end')
-        require(seen.pop('answers') == [REFUSED] * 2 and seen.pop('generation') == 'none' and seen.pop('calls') == calls,
+        require(seen.pop('answers') == refused and seen.pop('generation') == 'none' and seen.pop('calls') == calls,
                 at + ': no generation, and the previous one has ended')
-        require(seen.pop('whileLoading') == {'url': INDEX, 'answers': [REFUSED] * 2},
+        require(seen.pop('whileLoading') == {'url': INDEX, 'answers': refused},
                 at + ': also not while WebKit already names the next package document')
         page(seen.pop('next'), [number], at + ' the next package document is admitted')
         calls.append(f'admit {number}')

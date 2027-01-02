@@ -1,4 +1,4 @@
-"""Verify retained T43 provider reports against the README criteria IP01-IP11.
+"""Verify retained T43 provider reports against the README criteria IP01-IP12.
 
 Usage: python3 native/ios/verify_t43.py [results-directory]
 Reads providers-first.json and providers-repeat.json. Texts, calls and digests
@@ -103,6 +103,11 @@ def failures(report, label):
            providers={'providerCalls': 10, 'failedProviderCalls': 6}, ADMITTED=1)
 
 
+def counters(**seen):
+    return dict.fromkeys(['receiveEvaluations', 'hostTexts', 'staleGuestTexts', 'providerCalls', 'staleProviderCalls',
+                          'staleProviderAnswers', 'staleHostTexts', 'lateTextsDropped', 'droppedAfterRetirement'], 0) | seen
+
+
 def documents(report, label):
     section, at = report['documents'], label + ' IP07'
     stored = 'by the first document'
@@ -116,11 +121,19 @@ def documents(report, label):
 
     section = report['replaced']
     require([(json.loads(answer)['id'], json.loads(answer)['documentGeneration'], 'result' in json.loads(answer))
-             for answer in section.pop('texts')] == [(1, generation, True) for generation in ['1', '3', '4']],
-            at + ' three of the four documents asked, and each was answered as a new one')
-    require(section == {'asked': ['first'], 'otherWaited': True, 'receiveEvaluations': 5, 'providerCalls': 1,
-                        'staleProviderCalls': 1, 'staleProviderAnswers': 1},
-            at + ' a document is replaced after its provider has begun or before that, and then it never begins')
+             for answer in section.pop('texts')] == [(1, generation, True) for generation in ['1', '3']],
+            at + ' two of the three documents asked, and each was answered as a new one')
+    require(section == {'asked': ['first'], 'otherWaited': True, 'counters': counters(
+                receiveEvaluations=3, hostTexts=2, staleGuestTexts=1, providerCalls=1, staleProviderAnswers=1)},
+            at + ' a document is replaced before a provider starts or after it has returned, and its later texts are not read')
+    section = report['underWay']
+    for name, seen in {
+        'host text': {'receiveEvaluations': 3, 'hostTexts': 2, 'staleHostTexts': 1},
+        'provider call': {'receiveEvaluations': 3, 'hostTexts': 2, 'staleProviderCalls': 1},
+        'after the end': {'receiveEvaluations': 2, 'hostTexts': 1, 'lateTextsDropped': 1, 'droppedAfterRetirement': 1},
+    }.items():
+        require(section[name] == {'asked': [], 'answers': seen['hostTexts'], 'counters': counters(**seen)},
+                f'{at} {name}: what the kernel sends for a document that has ended meanwhile reaches nobody')
 
     section = report['busy']
     heard = [call[2] for call in section['calls']]
@@ -129,8 +142,8 @@ def documents(report, label):
     visits = 5
     serves(section['observed'], at + ' after five documents', str(visits + 1))
     runtime, channel = section['observed']['runtime'], section['observed']['channel']
-    require(runtime['providerCalls'] == len(heard) and runtime['failedProviderCalls'] == 0
-            and channel['ADMITTED'] == visits + 1, at + ' five documents left')
+    require(0 <= runtime['providerCalls'] - len(heard) <= runtime['staleProviderAnswers'] and runtime['failedProviderCalls'] == 0
+            and channel['ADMITTED'] == visits + 1, at + ' five documents left, and a call that waited then was not started')
     require(channel['DELIVERED'] == runtime['receiveEvaluations'] + runtime['staleGuestTexts']
             and runtime['receiveEvaluations'] == visits + runtime['providerCalls'] + runtime['staleProviderCalls']
             and runtime['hostTexts'] + runtime['staleHostTexts']
@@ -202,11 +215,14 @@ def partitions(report, label):
 
 def order(report, label):
     section = report['order']
-    calls = range(500)
-    require(section['heard'] == [str(call) for call in calls], label + ' IP10 the provider hears the calls in their order')
+    calls = list(range(500))
+    require(section['running'] == 6 and section['heard'] == [str(call) for call in calls],
+            label + ' IP10 the provider hears the calls in their order, and of six at a time')
     require(section['meanwhile'] == {'same Portal': {'value': {'value': PONG}}, 'other Portal': value(None)},
-            label + ' IP10 nobody waits for them')
-    require(section['settled'] == {'value': [[call, call] for call in reversed(calls)]},
+            label + ' IP10 nobody else waits for them')
+    settled = section['settled']['value']
+    require(all(call == answer for call, answer in settled) and [call for call, _ in settled[:6]] == [5, 4, 3, 2, 1, 0]
+            and sorted(call for call, _ in settled[6:]) == calls[6:],
             label + ' IP10 each call gets its own answer, as soon as there is one')
     kernel(section['observed'], label + ' IP10 nothing else', 502, 502, providers={'providerCalls': 500}, ADMITTED=1)
 
@@ -223,6 +239,65 @@ def timeout(report, label):
     kernel(section['observed'], label + ' IP11 nothing else', 3, 3, providers={'providerCalls': 2}, ADMITTED=1)
 
 
+LIMITS = 'com.example.limits'
+LONGEST = 4_194_304
+
+
+def limits(report, label):
+    """SPEC section 4.8.1. The page sends past the client, which would refuse most of it."""
+    at = label + ' IP12'
+    section = report['lengths']
+    failed = lambda method: {'error': {'code': -32603, 'message': method + ' failed inside the host'}}
+    absent = {'result': {'value': None}}
+    short = {'11': {'result': PONG}, '13': {'result': {}}, '16': failed('storage.get'), '17': absent, '18': absent}
+    require(section['answers'].pop('15') == {'length': LONGEST}
+            and {number: {name: part for name, part in answer.items() if name != 'length'}
+                 for number, answer in section['answers'].items()} == short,
+            at + ' the longest texts and the largest objects pass in both directions, and nothing beyond')
+    require(section['sent'] == {'value': ['taken', 'too long', *['taken'] * 6]}, at + ' the library sends no longer text to the host')
+    require(section['heard'] == [['storage.set', LIMITS, 'members'], ['storage.get', LIMITS, 'longest'],
+                                 ['storage.get', LIMITS, 'longer'], ['storage.get', LIMITS, 'next']],
+            at + ' no provider hears of what is too large')
+    kernel(section['observed'], at + ' and nobody hears that it was dropped', 8, 7, failures=1, providers={'providerCalls': 4}, ADMITTED=1)
+
+    section = report['calls']
+    kernel(section['full'], at + ' 1,100 calls wait besides the six that run', 1107, 1,
+           providers={'providerCalls': 1106, 'guestTextsWithoutRoom': 94}, DELIVERED=1201, ADMITTED=1)
+    require(section['waits'] == {'outcome': 'pending', 'heard': 6} and section['next'] == value(None),
+            at + ' the calls that run keep their places when their document has ended')
+    require(section['calls'] == [['storage.get', LIMITS, key] for key in [*'123456', 'next']],
+            at + ' those that waited have never begun')
+    kernel(section['observed'], at + ' every text is accounted for', 1109, 3, '2',
+           providers={'providerCalls': 1107, 'guestTextsWithoutRoom': 94, 'staleProviderAnswers': 1106}, DELIVERED=1203, ADMITTED=2)
+
+    section = report['units']
+    require(section['running'] == 1, at + ' one of the longest texts takes all the places')
+    kernel(section['full'], at + ' the host holds 9,437,184 units besides', 5, 1,
+           providers={'providerCalls': 4, 'guestTextsWithoutRoom': 1}, DELIVERED=6, ADMITTED=1)
+    require(section['calls'] == [['storage.get', LIMITS, key] for key in '1234'], at + ' all that had room are carried out')
+    kernel(section['observed'], at + ' and answered', 5, 5, providers={'providerCalls': 4, 'guestTextsWithoutRoom': 1}, DELIVERED=6, ADMITTED=1)
+
+    section = report['requests']
+    refused = lambda reason: {'name': 'MoonpoolError', 'code': -32007, 'message': 'Host unavailable', 'data': {'reason': reason}}
+    require(section['meanwhile'] == value(None), at + ' no other call waits for a request')
+    require(section['reset'] == {'value': {'value': {}}}
+            and section['one'] == section['two'] == {'value': [refused('sessionReset')] * 10},
+            at + ' a reset ends the requests of the whole app, and also those that wait')
+    require(section['connections'] == {'running': 6, 'after the reset': 6} and section['next'] == {'value': refused('network')},
+            at + ' one that runs keeps its place until it has ended, and one that waited was never sent')
+    for seen, texts in zip(section['observed'], [14, 11]):
+        kernel(seen, at + ' nothing else', texts, texts, providers={'providerCalls': texts - 1}, ADMITTED=1)
+
+    section = report['answers']
+    six = [str(number) for number in range(2, 8)]
+    require(section['two short ones'] == {'asked': six, 'answered': [1, 2, 3], 'last': section['two short ones']['last']},
+            at + ' short answers do not wait for each other, and their calls keep their places until they have left')
+    require(section['a long one']['asked'] == [*six, '8', '9'] and section['a long one']['answered'] == [1, 2, 3, 4]
+            and section['a long one']['last'] > 100_000 and section['it has left']['answered'] == [1, 2, 3, 4, 5],
+            at + ' one long answer is on its way at a time, and what comes after it waits')
+    require(section['the next document']['answered'] == [1, 2, 3, 4, 5, 1], at + ' but not the next document')
+
+
 def queues(report, label):
     sections = [report[name] for name in ['page', 'documents', 'busy', 'values', 'timeout', 'engineClosed']]
     require(all(section['onRuntimeQueue'] is True for section in sections + report['vectors']['portals']),
@@ -231,7 +306,7 @@ def queues(report, label):
 
 def verify(report, label):
     bridge.build(report, label, 'IP01')
-    for check in [manifests, page, exchanges, failures, documents, values, partitions, order, timeout, queues]:
+    for check in [manifests, page, exchanges, failures, documents, values, partitions, order, timeout, limits, queues]:
         check(report, label)
 
 

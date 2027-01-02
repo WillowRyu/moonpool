@@ -74,12 +74,14 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
     }
     // The last stage of the others closes the engine.
     if task == "t43" {
-        let providers = ProviderScenarios(stage: stage, engine: engine)
+        let providers = ProviderScenarios(stage: stage, engine: engine), limits = LimitScenarios(stage: stage, engine: engine)
         return [
             ("unanswered", providers.beginTimeout), ("manifests", providers.manifests), ("page", providers.page),
             ("vectors", providers.vectors), ("failures", providers.failures), ("documents", providers.documents),
-            ("replaced", providers.replaced), ("busy", providers.busy), ("values", providers.values),
-            ("partitions", providers.partitions), ("order", providers.order), ("timeout", providers.timeout),
+            ("replaced", providers.replaced), ("underWay", providers.underWay), ("busy", providers.busy), ("values", providers.values),
+            ("partitions", providers.partitions), ("order", providers.order), ("answers", providers.answers),
+            ("lengths", limits.lengths), ("calls", limits.calls), ("units", limits.units), ("requests", limits.requests),
+            ("timeout", providers.timeout),
             ("engineClosed", providers.engineClosed),
         ]
     }
@@ -132,7 +134,7 @@ private func durability(_ kept: DurabilityScenarios) -> [(String, @MainActor () 
     case "store": [("values", kept.values), ("order", kept.order), ("room", kept.room), ("left", kept.leave)]
     case "count": [("counter", kept.count)]
     case "accounts": [
-        ("counter", kept.counter), ("kept", kept.kept), ("taken", kept.taken), ("change", kept.change), ("accounts", kept.accounts),
+        ("counter", kept.counter), ("kept", kept.kept), ("taken", kept.taken), ("closed", kept.closed), ("change", kept.change), ("accounts", kept.accounts),
         // Last: what this begins never ends.
         ("comesBack", kept.comesBack), ("held", kept.held), ("changeHalted", kept.changeHalted),
     ]

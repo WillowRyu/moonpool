@@ -74,7 +74,9 @@ final class ServiceScenarios: PortalScenarios, ServiceBench {
         let request = #"{"url": "\#(places["main"]!)/?case=C01-first&step=ended", "method": "POST", "headers": {}, "credentials": "include"}"#
         let end = ContinuousClock.now + .milliseconds(2)
         return ["outcome": await withCheckedContinuation { continuation in
-            services.start("http.request", request, body: nil, isCurrent: { ContinuousClock.now < end }) { continuation.resume(returning: $0 ?? "none") }
+            services.take("http.request", request, body: nil, isCurrent: { ContinuousClock.now < end }) {
+                continuation.resume(returning: $0?.first ?? "none")
+            }?.begin {}
         }]
     }
 

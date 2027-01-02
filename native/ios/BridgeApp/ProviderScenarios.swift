@@ -30,7 +30,7 @@ final class WatchedHost: ProfileProvider, StorageProvider {
         var queues: Set<String> = []
         var isHolding = false
         var takesTime = false
-        var waiting: [AsyncStream<Never>.Continuation] = []
+        var waiting: [(call: ProviderCall, opener: AsyncStream<Never>.Continuation)] = []
     }
 
     let memory = MemoryStorage()
@@ -81,7 +81,7 @@ final class WatchedHost: ProfileProvider, StorageProvider {
             state.queues.insert(queue)
             guard state.isHolding else { return nil }
             let (gate, opener) = AsyncStream.makeStream(of: Never.self)
-            state.waiting.append(opener)
+            state.waiting.append((call, opener))
             return gate
         }
         guard let gate else { return work() }
@@ -102,18 +102,20 @@ final class WatchedHost: ProfileProvider, StorageProvider {
     /// From now on every call keeps the runtime's queue for 5 ms, so that later ones have to wait.
     func takeTime() { state.withLock { $0.takesTime = true } }
 
-    /// Lets the last call that waits do its work. False if none waits.
-    @discardableResult
-    func releaseLast() -> Bool {
-        let last = state.withLock { $0.waiting.popLast() }
-        last?.finish()
-        return last != nil
+    /// Lets the call for `key` do its work.
+    func letGo(_ key: String) {
+        state.withLock { state in
+            state.waiting.firstIndex { $0.call.key?.text == key }.map { state.waiting.remove(at: $0).opener }
+        }?.finish()
     }
 
     /// Later calls no longer wait, and those that do work now.
     func release() {
-        state.withLock { $0.isHolding = false }
-        while releaseLast() {}
+        let waiting = state.withLock { state in
+            defer { (state.isHolding, state.waiting) = (false, []) }
+            return state.waiting
+        }
+        for (_, opener) in waiting { opener.finish() }
     }
 
     func forgetCalls() { state.withLock { $0.calls = [] } }
@@ -158,55 +160,86 @@ private struct FailingHost: ProfileProvider, StorageProvider {
     func eraseAccount(_ account: String) async throws { throw Failure() }
 }
 
-/// IP07: a Portal runtime without a page, and a storage whose first call waits while
-/// the document that made it is replaced. No real provider may wait.
-private final class ReplacingHost: PortalHostListener, StorageProvider {
+/// A Portal runtime without a page, and its storage. The test sends what a document would, and keeps the texts of the
+/// host: none has left the host before the test says so.
+private final class Bare: PortalHostListener, StorageProvider {
     struct State: Sendable {
         var runtime: PortalHostRuntime?
         var asked: [String] = []
         var texts: [String] = []
 
-        /// The generation that another thread admitted, and whether it had to wait for the provider.
-        var other: String?
-        var otherWaited: Bool?
+        /// What to call once the answer to a request has left the host, by the id of the request.
+        var gone: [Int: @Sendable () -> Void] = [:]
     }
 
     private let config: String
+    private let onGet: @Sendable (Bare, String) -> Task<String?, any Error>
     private let state = OSAllocatedUnfairLock(initialState: State())
 
-    init(config: String) { self.config = config }
+    init(onGet: @escaping @Sendable (Bare, String) -> Task<String?, any Error>) throws {
+        let manifest = try JSONSerialization.jsonObject(with: Data(try file("Packages/\(appA)/moonpool.json").utf8))
+        let vectors = try JSONSerialization.jsonObject(with: Data(try file("t42-vectors.json").utf8)) as! Section
+        config = try json((vectors["host"] as! Section).merging(["manifest": manifest, "grantedScopes": ["storage"]]) { $1 })
+        self.onGet = onGet
+    }
 
     var seen: State { state.withLock { $0 } }
 
+    /// Admits the first document and starts its session.
+    @MainActor
+    func begin(_ engine: MoonpoolHostEngine) async throws -> PortalHostRuntime {
+        _ = try engine.createPortalRuntime(listener: self)
+        let runtime = try await wait(for: "the configured runtime") { seen.runtime }
+        initialize(runtime.admitDocument()!)
+        try await awaitTexts(1)
+        return runtime
+    }
+
+    func send(_ generation: String, _ id: Int, _ method: String, _ params: Section = [:]) {
+        let request: Section = ["jsonrpc": "2.0", "id": id, "method": method, "params": params, "documentGeneration": generation]
+        _ = seen.runtime?.deliverVerifiedGuestText(documentGeneration: generation, text: try! json(request) as NSString)
+    }
+
+    func initialize(_ generation: String) { send(generation, 1, "portal.initialize", ["protocolVersion": "0.2"]) }
+
+    func get(_ generation: String, _ id: Int, _ key: String) { send(generation, id, "storage.get", ["key": key]) }
+
+    @MainActor
+    func awaitTexts(_ count: Int) async throws {
+        _ = try await wait(for: "\(count) host texts") { seen.texts.count >= count ? true : nil }
+    }
+
+    /// The ids of the requests that have their answers, in order.
+    var answered: [Int] { seen.texts.map(Self.id) }
+
+    private static func id(of text: String) -> Int {
+        (try! JSONSerialization.jsonObject(with: Data(text.utf8)) as! Section)["id"] as! Int
+    }
+
     func portalHostRuntime(_ runtime: PortalHostRuntime, didLoad loadCheck: String) {
-        try? runtime.configure(config: config, partition: StoragePartition(miniAppId: appA, account: HostAccount.noAccounts.key), providers: HostProviders(storage: self))
+        let partition = StoragePartition(miniAppId: appA, account: HostAccount.noAccounts.key)
+        try? runtime.configure(config: config, partition: partition, providers: HostProviders(storage: self))
     }
 
     func portalHostRuntimeDidConfigure(_ runtime: PortalHostRuntime) { state.withLock { $0.runtime = runtime } }
 
-    func portalHostRuntime(_ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String) {
-        state.withLock { $0.texts.append(text) }
+    func portalHostRuntime(
+        _ runtime: PortalHostRuntime, didEmit text: String, to documentGeneration: String, gone: @escaping @Sendable () -> Void
+    ) {
+        let id = Self.id(of: text)
+        state.withLock {
+            $0.texts.append(text)
+            $0.gone[id] = gone
+        }
     }
 
     func portalHostRuntime(_ runtime: PortalHostRuntime, didRetire cause: PortalHostRuntime.RetireCause) {
         state.withLock { $0.runtime = nil }
     }
 
-    /// The one call that must get here.
     func get(_ partition: StoragePartition, key: StorageKey) -> Task<String?, any Error> {
-        let runtime = state.withLock { state in
-            state.asked.append(key.text)
-            return state.runtime!
-        }
-        Thread.detachNewThread { [state] in
-            let generation = runtime.admitDocument()
-            state.withLock { $0.other = generation }
-        }
-        // Long enough for the other thread, if it did not have to wait.
-        Thread.sleep(forTimeInterval: 0.3)
-        state.withLock { $0.otherWaited = $0.other == nil }
-        _ = runtime.admitDocument()
-        return Task { "\"\(key.text)\"" }
+        state.withLock { $0.asked.append(key.text) }
+        return onGet(self, key.text)
     }
 
     func set(_ partition: StoragePartition, key: StorageKey, value: String) -> Task<Void, any Error> {
@@ -219,6 +252,22 @@ private final class ReplacingHost: PortalHostListener, StorageProvider {
     func eraseApp(_ miniAppId: String) async {}
 
     func eraseAccount(_ account: String) async {}
+}
+
+/// Values that come when the test says so, by their keys.
+private final class Later: Sendable {
+    private let values = OSAllocatedUnfairLock<[String: AsyncStream<String>.Continuation]>(initialState: [:])
+
+    func value(_ key: String) -> Task<String?, any Error> {
+        let (stream, continuation) = AsyncStream.makeStream(of: String.self)
+        values.withLock { $0[key] = continuation }
+        return Task {
+            for await value in stream { return value }
+            return nil
+        }
+    }
+
+    func complete(_ key: String, _ value: String) { values.withLock { $0[key] }!.yield(value) }
 }
 
 /// The vectors that both platforms share.
@@ -349,42 +398,117 @@ final class ProviderScenarios: PortalScenarios {
         return try await report(portal, host).merging(["early": early, "session": session, "log": log]) { $1 }
     }
 
-    /// IP07: a document is replaced while its provider starts, here and by another thread.
-    /// The next one is replaced while the kernel still reads its request.
+    /// IP07: while a provider starts, its document is replaced, here and by another thread, and another text of it waits.
+    /// The other thread has to wait until the provider has returned. No real provider may wait.
     func replaced() async throws -> Section {
-        let manifest = try JSONSerialization.jsonObject(with: Data(try file("Packages/\(appA)/moonpool.json").utf8))
-        let vectors = try JSONSerialization.jsonObject(with: Data(try file("t42-vectors.json").utf8)) as! Section
-        let config = (vectors["host"] as! Section).merging(["manifest": manifest, "grantedScopes": ["storage"]]) { $1 }
-        let host = ReplacingHost(config: try text(of: config))
-        _ = try engine.createPortalRuntime(listener: host)
-        let runtime = try await wait(for: "the configured runtime") { host.seen.runtime }
-
-        func send(_ generation: String?, _ id: Int, _ method: String, _ params: Section) throws {
-            guard let generation else { throw ScenarioFailure(detail: "no document was admitted") }
-            let request: Section = ["jsonrpc": "2.0", "id": id, "method": method, "params": params, "documentGeneration": generation]
-            _ = runtime.deliverVerifiedGuestText(documentGeneration: generation, text: try text(of: request) as NSString)
+        struct Other: Sendable {
+            var generation: String?
+            var waited: Bool?
         }
-        let handshake: Section = ["protocolVersion": "0.2"]
-        let first = runtime.admitDocument()
-        try send(first, 1, "portal.initialize", handshake)
-        try send(first, 2, "storage.get", ["key": "first"])
-        let next = try await wait(for: "the other replacement") { host.seen.other }
-        try send(next, 1, "portal.initialize", handshake)
-        // Reading these takes the kernel much longer than this thread needs to see that it has begun. They still fit in one entry.
-        let long = Array(repeating: [Int](), count: 300_000)
-        try send(next, 2, "storage.set", ["key": "second", "value": long])
-        _ = try await wait(for: "the long request", every: .microseconds(200)) { runtime.counters.receiveEvaluations == 4 ? true : nil }
-        let last = runtime.admitDocument()
-        _ = try await wait(for: "its call") { runtime.counters.staleProviderCalls > 0 ? true : nil }
-        try send(last, 1, "portal.initialize", handshake)
-        _ = try await wait(for: "the last session") { host.seen.texts.count == 3 ? true : nil }
-        let counters = runtime.counters
+        let other = OSAllocatedUnfairLock(initialState: Other())
+        let bare = try Bare { bare, key in
+            let runtime = bare.seen.runtime!
+            bare.get("1", 3, "second")
+            Thread.detachNewThread {
+                let generation = runtime.admitDocument()
+                other.withLock { $0.generation = generation }
+            }
+            // Long enough for the other thread, if it did not have to wait.
+            Thread.sleep(forTimeInterval: 0.3)
+            other.withLock { $0.waited = $0.generation == nil }
+            _ = runtime.admitDocument()
+            return Task { "\"\(key)\"" }
+        }
+        let runtime = try await bare.begin(engine)
+        bare.get("1", 2, "first")
+        bare.initialize(try await wait(for: "the other replacement") { other.withLock { $0.generation } })
+        try await bare.awaitTexts(2)
+        try await settle()
+        let counters = counters(of: runtime)
         runtime.retire()
         return [
-            "asked": host.seen.asked, "texts": host.seen.texts, "otherWaited": host.seen.otherWaited ?? NSNull(),
-            "receiveEvaluations": counters.receiveEvaluations, "providerCalls": counters.providerCalls,
-            "staleProviderCalls": counters.staleProviderCalls, "staleProviderAnswers": counters.staleProviderAnswers,
+            "asked": bare.seen.asked, "texts": bare.seen.texts, "otherWaited": other.withLock { $0.waited } ?? NSNull(),
+            "counters": counters,
         ]
+    }
+
+    /// IP07: the kernel is still reading a text when its document ends, or its Portal. What it sends then comes too late.
+    func underWay() async throws -> Section {
+        func ended(_ method: String, by end: (PortalHostRuntime) -> Void) async throws -> Section {
+            let bare = try Bare { _, _ in Task { nil } }
+            let runtime = try await bare.begin(engine)
+            // Reading these takes the kernel much longer than this thread needs to see that it has begun.
+            bare.send("1", 2, method, ["key": "k", "value": Array(repeating: [Int](), count: 300_000)])
+            _ = try await wait(for: "the long request", every: .microseconds(200)) {
+                runtime.counters.receiveEvaluations == 2 ? true : nil
+            }
+            end(runtime)
+            bare.initialize("2")
+            // The kernel goes on with the long text. Then it answers the next document, if there is one.
+            _ = try await wait(for: "what comes after it") { bare.seen.texts.count == 2 || runtime.counters.lateTextsDropped == 1 ? true : nil }
+            try await settle()
+            let counters = counters(of: runtime)
+            runtime.retire()
+            return ["asked": bare.seen.asked, "answers": bare.seen.texts.count, "counters": counters]
+        }
+        return [
+            "host text": try await ended("portal.ping") { _ = $0.admitDocument() },
+            "provider call": try await ended("storage.set") { _ = $0.admitDocument() },
+            "after the end": try await ended("portal.ping") { $0.retire() },
+        ]
+    }
+
+    private func counters(of runtime: PortalHostRuntime) -> [String: Int] {
+        let counters = runtime.counters
+        return [
+            "receiveEvaluations": counters.receiveEvaluations, "staleGuestTexts": counters.staleGuestTexts,
+            "hostTexts": counters.hostTexts, "staleHostTexts": counters.staleHostTexts,
+            "providerCalls": counters.providerCalls, "staleProviderCalls": counters.staleProviderCalls,
+            "staleProviderAnswers": counters.staleProviderAnswers, "lateTextsDropped": counters.lateTextsDropped,
+            "droppedAfterRetirement": counters.droppedAfterRetirement,
+        ]
+    }
+
+    /// IP12: a call has its place until its answer has left the host, and not only until its provider has ended. One
+    /// long answer at a time is on its way, and what comes after it waits. A short one holds up nobody, and a document
+    /// that has ended holds up nothing of the next.
+    func answers() async throws -> Section {
+        let later = Later()
+        let bare = try Bare { _, key in later.value(key) }
+        let runtime = try await bare.begin(engine)
+        var report: Section = [:]
+        func see(_ name: String, _ count: Int) async throws {
+            try await bare.awaitTexts(count)
+            try await settle()
+            report[name] = ["asked": bare.seen.asked, "answered": bare.answered, "last": bare.seen.texts.last!.utf16.count]
+        }
+        func leave(_ id: Int) { bare.seen.gone[id]!() }
+
+        for id in 2...9 { bare.get("1", id, "\(id)") }
+        _ = try await wait(for: "six calls") { bare.seen.asked.count == 6 ? true : nil }
+        // Two that are complete at the same moment would leave the host in any order.
+        for id in 2...3 {
+            later.complete("\(id)", "\(id)")
+            try await bare.awaitTexts(id)
+        }
+        try await see("two short ones", 3)
+        leave(2)
+        leave(3)
+        _ = try await wait(for: "eight calls") { bare.seen.asked.count == 8 ? true : nil }
+        for id in 4...5 {
+            later.complete("\(id)", "\"\(String(repeating: "\(id)", count: 100_000))\"")
+            try await bare.awaitTexts(4)
+        }
+        try await see("a long one", 4)
+        bare.send("1", 10, "portal.ping")
+        try await settle()
+        leave(4)
+        try await see("it has left", 5)
+        _ = runtime.admitDocument()
+        bare.initialize("2")
+        try await see("the next document", 6)
+        runtime.retire()
+        return report
     }
 
     /// IP07: five documents make fifty calls each as they go.
@@ -491,7 +615,8 @@ final class ProviderScenarios: PortalScenarios {
         return ["steps": steps, "closed": closed, "writes": host.calls.filter { $0.method == "storage.set" }.map(\.report)]
     }
 
-    /// IP10: 500 calls at once. They are answered from the last to the first, and meanwhile others are answered too.
+    /// IP10: 500 calls at once. Six of them get to their provider, which answers them from the last to the first. Nobody
+    /// else waits for them but the others of the 500.
     func order() async throws -> Section {
         let host = WatchedHost()
         for index in 0..<500 { host.memory[appA, "\(index)"] = "\(index)" }
@@ -508,22 +633,28 @@ final class ProviderScenarios: PortalScenarios {
             }));
             return settled;
             """)
-        try await host.awaitCalls(500)
+        try await host.awaitCalls(6)
+        try await settle()
+        let running = host.calls.count
         let meanwhile: Section = [
             "same Portal": try await slow.page.run("\(client) return attempt('portal.ping')"),
             "other Portal": try await other.page.run("\(client) await client.initialize(); return attempt('storage.get', { key: '0' })"),
         ]
-        // Two tasks that end one after the other may still be heard the other way round. So each waits for the one before.
+        // Two tasks that end one after the other may still be heard the other way round. So each of these waits for the
+        // one before. Another call gets its place, and has to wait as well.
         let runtime = runtime(of: slow.bridged)
-        var answers = runtime.counters.hostTexts
-        while host.releaseLast() {
-            answers += 1
-            _ = try await wait(for: "answer \(answers)", every: .microseconds(500)) { runtime.counters.hostTexts == answers ? true : nil }
+        for index in (0..<6).reversed() {
+            let before = runtime.counters.hostTexts
+            host.letGo("\(index)")
+            _ = try await wait(for: "answer \(index)", every: .microseconds(500)) { runtime.counters.hostTexts > before ? true : nil }
         }
+        host.release()
         let settled = try await wait(for: "the answers") { try await slow.page.outcome(name) }
         other.close()
         let heard = host.calls.map { $0.key?.text ?? "" }
-        let result: Section = ["heard": heard, "meanwhile": meanwhile, "settled": settled, "observed": try await observe(slow.bridged)]
+        let result: Section = [
+            "running": running, "heard": heard, "meanwhile": meanwhile, "settled": settled, "observed": try await observe(slow.bridged),
+        ]
         slow.close()
         return result
     }
@@ -566,7 +697,8 @@ final class ProviderScenarios: PortalScenarios {
         return try await report(portal, host).merging(["endings": endings, "stored": stored ?? NSNull()]) { $1 }
     }
 
-    private func text(of value: Section) throws -> String {
-        String(decoding: try JSONSerialization.data(withJSONObject: value, options: .sortedKeys), as: UTF8.self)
-    }
+}
+
+private func json(_ value: Section) throws -> String {
+    String(decoding: try JSONSerialization.data(withJSONObject: value, options: .sortedKeys), as: UTF8.self)
 }

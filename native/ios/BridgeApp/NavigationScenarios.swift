@@ -934,10 +934,10 @@ final class NavigationScenarios: PortalScenarios {
         try await replacement.page.leave("location.reload()")
         let listener = Mirror(reflecting: replacement.bridged).descendant("host") as! any PortalHostListener
         let runtime = runtime(of: replacement.bridged), before = slow.requests.count
-        listener.portalHostRuntime(runtime, didRequestClose: "of the first document", from: "1")
+        listener.portalHostRuntime(runtime, didRequestClose: "of the first document", from: "1") {}
         try await settle()
         let alive = try await replacement.alive()
-        listener.portalHostRuntime(runtime, didRequestClose: "just before the end", from: "2")
+        listener.portalHostRuntime(runtime, didRequestClose: "just before the end", from: "2") {}
         replacement.bridged.close()
         try await settle()
         result["late"] = requests(replacement, slow).merging(["before": before, "alive": alive]) { $1 }

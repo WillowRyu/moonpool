@@ -28,7 +28,7 @@ private func processID(_ name: String, of object: NSObject) -> Int32 { (object.v
 /// Ends a process of WebKit as the system does when it needs the memory. Returns false if there is none.
 private func end(_ process: Int32) -> Bool { process > 0 && kill(process, SIGKILL) == 0 }
 
-private extension WKWebView {
+extension WKWebView {
     /// The process that runs its page, or 0.
     var process: Int32 { processID("_webProcessIdentifier", of: self) }
 

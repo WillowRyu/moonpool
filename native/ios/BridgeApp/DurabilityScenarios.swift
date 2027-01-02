@@ -245,6 +245,67 @@ final class DurabilityScenarios: PortalScenarios {
         return result
     }
 
+    /// ID16: whether this process has the values of A open while Portals of A come and go beside one of B. The last one ends because
+    /// the host app closes it, because its page has lost its process, and because the next account comes. Then what was asked for before.
+    func closed() async throws -> Section {
+        func use() async throws -> Opened {
+            let a = try await opened(appA, anna)
+            _ = try await get("kept", a)
+            return a
+        }
+        let other = try await opened(appB, anna)
+        let first = try await use(), second = try await use()
+        var result: Section = ["two": isOpen(appA, anna)]
+        close(first)
+        try await settle()
+        result["one"] = isOpen(appA, anna)
+        result["goes on"] = try await get("kept", second)
+        close(second)
+        result["none"] = try await staysOpen(appA, anna)
+        let lost = try await use()
+        result["again"] = isOpen(appA, anna)
+        lost.page.webView.endProcess()
+        result["page lost"] = try await staysOpen(appA, anna)
+        close(lost)
+        // Nothing waits in between, so the next account is there before the host has heard of the end.
+        close(try await use())
+        let next = try await open(appA, ben, nil)
+        result["next account"] = try await staysOpen(appA, anna)
+        next.close()
+        close(other)
+
+        let app = "com.example.kept.busy", partition = StoragePartition(miniAppId: app, account: anna.key), last = StorageKey("last")
+        result["first"] = try await storage.get(partition, key: last).value
+        // The file is open, and most of these wait when it is to be closed.
+        let changes = (0..<500).map { storage.set(partition, key: last, value: "\($0)") }
+        storage.release(partition)
+        var stored = 0
+        for change in changes where (try? await change.value) != nil { stored += 1 }
+        result["stored"] = stored
+        result["released"] = try await staysOpen(app, anna)
+        result["last"] = try await storage.get(partition, key: last).value
+        try await storage.eraseApp(app)
+        return result
+    }
+
+    private func isOpen(_ app: String, _ account: HostAccount) -> Bool {
+        let file = "/\(digest(app))-\(digest(account.key)).db"
+        return (0..<getdtablesize()).contains { descriptor in
+            var path = [UInt8](repeating: 0, count: Int(MAXPATHLEN))
+            return fcntl(descriptor, F_GETPATH, &path) == 0 && String(decoding: path.prefix { $0 != 0 }, as: UTF8.self).contains(file)
+        }
+    }
+
+    /// The runtime, its queue and that of the file have to get there first.
+    private func staysOpen(_ app: String, _ account: HostAccount) async throws -> Bool {
+        let end = ContinuousClock.now + .seconds(5)
+        while isOpen(app, account) {
+            guard ContinuousClock.now < end else { return true }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        return false
+    }
+
     /// ID07: a page that stores without pause until its Portal closes, and the next account at once. Then the same with a
     /// page that also never returns from its script. The files of the store say more than the next page can find.
     func change() async throws -> Section {

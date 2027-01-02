@@ -249,7 +249,7 @@ final class Page {
 }
 
 /// Stands in for the host runtime behind a real channel. It records each call and
-/// never answers a text.
+/// never answers a text. It has read each text at once.
 @MainActor
 final class RecordingHost: GuestHost {
     private(set) var calls: [String] = []
@@ -268,9 +268,13 @@ final class RecordingHost: GuestHost {
 
     func endDocument() { calls.append("end") }
 
-    func deliver(_ text: NSString, from documentGeneration: String) {
+    func deliver(_ text: NSString, from documentGeneration: String, taken: @escaping @MainActor () -> Void) -> Bool {
         texts.append((documentGeneration, text.copy() as! NSString))
+        taken()
+        return true
     }
+
+    func tellHidden(_ documentGeneration: String, told: @escaping @MainActor () -> Void) { told() }
 
     func retire() { calls.append("retire") }
 }
@@ -321,6 +325,8 @@ final class Relay: NSObject, PortalBridge, WKScriptMessageHandlerWithReply {
         phases.append(Phase(event: "commit", generation: channel.generation))
     }
 
+    func tellHidden(_ told: @escaping @MainActor () -> Void) { channel.tellHidden(told) }
+
     func retire() { channel.retire() }
 
     func userContentController(
@@ -363,6 +369,8 @@ final class Observed: PortalBridge {
     }
 
     func documentDidCommit(_ document: MainDocument) { bridge.documentDidCommit(document) }
+
+    func tellHidden(_ told: @escaping @MainActor () -> Void) { bridge.tellHidden(told) }
 
     func retire() {
         onRetire()

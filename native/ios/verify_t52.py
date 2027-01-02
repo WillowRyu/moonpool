@@ -20,7 +20,7 @@ SETTINGS = {
     'windows without a tap': False, 'full screen': False, 'fraud warning': True, 'link preview': False, 'detectors': 0,
     # No message handler is in the world of the page (ADR 0058). Three scripts are those of the tests, and one more is
     # there if the host opens links.
-    'handlers': ['undefined', 'undefined'], 'scripts': [6, 7],
+    'handlers': ['undefined', 'undefined'], 'scripts': [7, 8],
 }
 """What `fetch` and XHR get for each address of S04. Every other way gets the file or an error."""
 FILES = {name: answer for name, answer in android.FILES.items() if name != 'content of the host app'} | {

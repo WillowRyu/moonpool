@@ -30,6 +30,11 @@ def outputs(key):
     return [text for vector in VECTORS[key] for text in vector['outputs']]
 
 
+def not_initialized(number, generation):
+    return (f'{{"jsonrpc":"2.0","id":{number},"error":{{"code":-32005,"message":"portal.initialize must be the first '
+            f'request on the connection"}},"documentGeneration":"{generation}"}}')
+
+
 def configured(document):
     """What the context itself says of a configured runtime that serves this document."""
     return {'phase': 'configured', 'document': document, 'sink': True, 'diagnostics': 1}
@@ -184,9 +189,46 @@ def verify(report, context):
             and counters['staleGuestTexts'] == len(VECTORS['a']) - 1 + 3, context + ' I13 dropped text was not evaluated')
     retired_cleanly(replaced, context + ' I13')
 
+    # I15: SPEC section 4.8.1.
+    limits = report['limits']
+    require(limits['texts sent'] == ['QUEUED'] * 1100 + ['DROPPED_NO_ROOM'] and limits['none has gone'] == 'DROPPED_NO_ROOM',
+            context + ' I15 1,100 texts have room, and an answer that has not left takes the room of its text')
+    require(limits['one has gone'] == ['QUEUED', 'DROPPED_NO_ROOM'], context + ' I15 an answer that has left makes room for one')
+    # 4,194,305 units; twice 4,194,304 and 1,048,576, which are 9,437,184; and one short text.
+    require(limits['units sent'] == ['DROPPED_TOO_LONG'] + ['QUEUED'] * 3 + ['DROPPED_NO_ROOM'],
+            context + ' I15 9,437,184 units have room, and nothing of the document before still counts')
+    require([limits[name] for name in ['first', 'second', 'third']] == ['1', '2', '3'] and limits['longest'] == 'QUEUED'
+            and limits['texts'] == 1102 and limits['textGenerations'] == ['1', '3'] and limits['lastText'] == not_initialized(1, 3),
+            context + ' I15 a text of 4,194,304 units is answered')
+    counted = limits['counters']
+    require([counted[name] for name in ['tooLongGuestTexts', 'guestTextsWithoutRoom', 'receiveEvaluations', 'hostTexts',
+                                        'staleGuestTexts', 'staleHostTexts']]
+            == [1, 4, 1102, 1102, 3, 0], context + ' I15 nothing else was dropped, and the texts of the second document went unread')
+    retired_cleanly(limits, context + ' I15')
+
+    # I16: one request to close after the other.
+    closes = report['closeRequests']
+    heard = ['1: one', '1: two', '2: four', '2: five']
+    require([closes[name] for name in ['first', 'second']] == ['1', '2'] and closes['sent'] == ['QUEUED'] * 7
+            and closes['heard'] == [heard[:count] for count in [1, 2, 3, 3, 4]],
+            context + ' I16 a request to close waits for the one before, unless the document of that one has ended')
+    counted = closes['counters']
+    require([counted[name] for name in ['receiveEvaluations', 'hostTexts', 'staleGuestTexts']] == [6, 6, 1]
+            and closes['textGenerations'] == ['1'] * 3 + ['2'] * 3, context + ' I16 the kernel has read nothing meanwhile')
+    retired_cleanly(closes, context + ' I16')
+
+    # I17: six calls have a place, and the seventh has its answer before it gets one.
+    early = report['answeredEarly']
+    require([early[name] for name in ['first', 'second']] == ['1', '2'] and early['sent'] == ['QUEUED'] * 9
+            and early['calls'] == {'asked': 7, 'begun': 6, 'stale': 7}, context + ' I17 an answer that nobody hears counts once')
+    retired_cleanly(early, context + ' I17')
+
     # I12: callback queues, engine close and reconnection.
     closing = report['engineClose']
     live = closing['live']
+    callbacks_on_own_queue(limits, context + ' I12 limits')
+    callbacks_on_own_queue(closes, context + ' I12 requests to close')
+    callbacks_on_own_queue(early, context + ' I12 answers before their calls')
     for label, entry in [('A', a), ('B', b), ('unusable', bad), ('change', change), ('replaced', replaced),
                          ('busy', busy), ('live', live)] + [(f'cycle {i + 1}', c) for i, c in enumerate(cycles)]:
         callbacks_on_own_queue(entry, f'{context} I12 {label}')

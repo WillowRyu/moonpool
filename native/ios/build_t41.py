@@ -46,7 +46,9 @@ FIXTURES = {
     't51-page.js': ANDROID / 't51-page.js', 't51-frames.json': ANDROID / 't51-frames.json',
 } | {f'Packages/{path.relative_to(PACKAGES)}': path for path in PACKAGES.rglob('*') if path.is_file()} | {
     f'Packages/{path.relative_to(ANDROID / "moonpool-apps")}': path for path in SHARED_PACKAGES} | {
-    'Packages/com.example.hostile.nested/moonpool.json': nested_manifest()}
+    'Packages/com.example.hostile.nested/moonpool.json': nested_manifest(),
+    'Packages/com.example.kept.a/large.json': b'"' + b'0123456789abcdef' * (1 << 18) + b'"',
+    'Packages/com.example.kept.a/small.json': b'"' + b'0' * 4094 + b'"'}
 EXECUTABLE = 'MoonpoolBridge'
 BUNDLE_ID = 'org.moonpool.ios.bridge'
 """The first run of every task takes the debug build, and the second one the release build that a host app would ship."""
@@ -57,7 +59,7 @@ BUILDS = {run: (ROOT / f'build/{configuration}/{EXECUTABLE}.app', ROOT / f'local
 def source_files():
     patterns = ['Package.swift', '*/Package.swift', 'Sources/MoonpoolHostRuntime/*.swift',
                 '*/Sources/Moonpool*/*.swift', 'BridgeApp/*.swift', 'BridgeApp/t43-services.json', 'Shared/*.swift',
-                '*t41*.py', '*t43*.*', '*t45*.py', '*t47*.py', '*t50.py', '*t52.py', 'build.py', 'simulator.py']
+                '*t41*.py', '*t43*.*', '*t45*.py', '*t47*.py', '*t50.py', '*t52.py', '*t55*.*', 'build.py', 'simulator.py']
     return [*sorted({path for pattern in patterns for path in ROOT.glob(pattern) if path.is_file()}), *SHARED_SOURCES]
 
 

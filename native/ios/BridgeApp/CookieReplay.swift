@@ -20,7 +20,9 @@ enum CookieReplay {
         let now = seconds(step["now"] as! String)
         if let received = step["fields"] as? [String] {
             // `URLSession` gives the fields of one response in one text.
-            jar.receive(received.joined(separator: ", "), from: url, publicSuffixes, now: now)
+            for cookies in CookieJar.read(received.joined(separator: ", "), from: url, publicSuffixes, now: now) {
+                jar.receive(cookies, now: now)
+            }
             return NSNull()
         }
         let fields = step["fields"] as? [String: Any] ?? [:]

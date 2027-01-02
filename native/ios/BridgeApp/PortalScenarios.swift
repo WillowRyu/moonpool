@@ -109,7 +109,8 @@ class PortalScenarios {
             "runtimeId": seen.runtimeId, "phase": seen.phase.rawValue,
             "context": try state.map { try JSONSerialization.jsonObject(with: Data($0.utf8)) } ?? NSNull(),
             "runtime": [
-                "staleGuestTexts": seen.runtime.staleGuestTexts, "staleHostTexts": seen.runtime.staleHostTexts,
+                "staleGuestTexts": seen.runtime.staleGuestTexts, "guestTextsWithoutRoom": seen.runtime.guestTextsWithoutRoom,
+                "tooLongGuestTexts": seen.runtime.tooLongGuestTexts, "staleHostTexts": seen.runtime.staleHostTexts,
                 "receiveEvaluations": seen.runtime.receiveEvaluations, "hostTexts": seen.runtime.hostTexts,
                 "providerCalls": seen.runtime.providerCalls, "staleProviderCalls": seen.runtime.staleProviderCalls,
                 "failedProviderCalls": seen.runtime.failedProviderCalls, "staleProviderAnswers": seen.runtime.staleProviderAnswers,
