@@ -3,7 +3,7 @@ import MoonpoolHostRuntime
 import UIKit
 
 /// The bridge app of T41, T43, T45, T47, T50 and T52. Their run scripts launch it with
-/// `--task t41|t43|t43-services|t45|t47|t50|t52` and `--run first|repeat`. It opens Portals with and
+/// `--task t41|t43|t43-services|t45|t47|t50|t52|t55` and `--run first|repeat`. It opens Portals with and
 /// without a real kernel behind them and writes `Documents/<task>-report.json`. Only the
 /// services reach a server, which is the fixture on the development machine.
 @main
@@ -23,7 +23,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let scene = scene as? UIWindowScene else { return }
         guard let run = argument("--run"), run == "first" || run == "repeat" else { preconditionFailure("unknown run") }
-        guard let task = argument("--task"), ["t41", "t43", "t43-services", "t45", "t47", "t50", "t52"].contains(task) else { preconditionFailure("unknown task") }
+        guard let task = argument("--task"), ["t41", "t43", "t43-services", "t45", "t47", "t50", "t52", "t55", "t55-load", "t55-cold", "t55-warm"].contains(task) else { preconditionFailure("unknown task") }
         let stage = StageController()
         window = stage.window(in: scene)
         Task { await execute(task, run, on: stage) }
@@ -95,6 +95,25 @@ private func stages(of task: String, on stage: StageController) -> [(String, @Ma
             ("stores", navigation.stores),
         ]
     }
+    if task == "t55" {
+        let pool = PoolScenarios(stage: stage, engine: engine)
+        return [
+            ("warmUp", pool.warmUp), ("order", pool.order), ("visible", pool.visible), ("told", pool.told), ("between", pool.between),
+            ("number", pool.number), ("warnings", pool.warnings), ("letGo", pool.letGo), ("compiler", compiler),
+        ]
+    }
+    if task == "t55-load" {
+        let load = LoadScenarios(stage: stage, engine: engine, service: argument("--service")!)
+        if let kind = argument("--kind") { return load.kinds.filter { $0.0 == kind } }
+        return [
+            ("longest", load.longest), ("flood", load.flood), ("away", load.away), ("answers", load.answers),
+            ("unread", load.unread), ("requests", load.requests), ("stopping", load.stopping), ("documents", load.documents),
+            ("compiler", compiler),
+        ]
+    }
+    // Each start needs a process of its own.
+    if task == "t55-cold" { return [("start", StartScenario(stage: stage, engine: engine).cold)] }
+    if task == "t55-warm" { return [("start", StartScenario(stage: stage, engine: engine).warm)] }
     if task == "t47" {
         let processes = ProcessScenarios(stage: stage, engine: engine)
         return [
