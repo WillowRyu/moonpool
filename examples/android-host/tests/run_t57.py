@@ -24,11 +24,12 @@ from packages import HERE, TOOLS, neighbour, run, with_files
 HOST = HERE.parent
 SCRATCH = HOST / 'local-results'
 sys.path.insert(0, str(HOST.parent))
-from checks import APP_PORT, EXAMPLES, FIELD, LINK, PUBLIC_PORT, RECIPE, ROOT, USERS, Service, digests, shared_files  # noqa: E402
+from checks import (  # noqa: E402
+    APP_PORT, EXAMPLES, FIELD, LINK, OPEN, PUBLIC_PORT, RECIPE, ROOT, STORES_UNTIL_ITS_END, USERS, WANTS_THE_LOGIN, Service, digests, shared_files,
+)
 
 APP = 'com.example.corner'
 DATA = f'/data/data/{APP}'
-OPEN = 'Open the shopping list'
 SCRIPT, MANIFEST, ENTRY = [f'assets/com.example.shopping/{name}' for name in ('app.js', 'moonpool.json', 'index.html')]
 CHROME, WEBVIEW = 'com.android.chrome', 'com.google.android.webview'
 # How `pgrep -f` finds the two processes that WebView has for an app. The brackets keep it from finding itself.
@@ -526,7 +527,6 @@ def h10_lost(example):
     device.tap('Open again')
     device.wait(there)
     example.note('a page that hangs, and opens again')
-    # In a high window this one stores something else all the time, until somebody takes the page away.
     example.with_script(lambda text: text + STORES_UNTIL_ITS_END, 'stores')
     example.start()
     device.wait(there)
@@ -539,15 +539,6 @@ def h10_lost(example):
     example.restart()
     device.wait('Hello Mina, 1 thing to buy')
     example.note('a page that stores until its end', {'in the card': shown, 'after a restart': device.read()})
-
-
-STORES_UNTIL_ITS_END = b"""
-if (innerHeight > 500) {
-  const client = await window.moonpool.connect();
-  let changes = 0;
-  setInterval(() => client.call('storage.set', { key: 'list', value: [{ name: `change ${++changes}`, done: false }] }), 20);
-}
-"""
 
 
 def h11_broken(example):
@@ -600,13 +591,8 @@ def h12_login(example):
     device, service, users = example.device, example.service, {name: example.service.private(name) for name in USERS}
     log = device.shell('logcat -d -v raw')
     example.note('received', service.received())
-    example.note('headers', {path: sorted({name for request in service.requests if request['path'] == path for name in request['headers']})
-                             for path in sorted({request['path'] for request in service.requests})})
-    private = [part for parts in users.values() for part in parts]
-    example.note('requests that say more', [
-        request['path'] for request in service.requests
-        if any(part in value for name, value in request['headers'].items() if name != 'authorization' for part in private)
-    ])
+    example.note('headers', service.headers())
+    example.note('requests that say more', service.telling())
     example.note('files', {name: example.files_with(text) for name, text in zip(['login', 'id', 'address'], users['mina'])})
     example.note('log', {'whole': LOG_BEGINS in log, 'says more': [
         kind for parts in users.values() for kind, part in zip(['login', 'id', 'address'], parts) if part in log
@@ -631,18 +617,6 @@ def h12_login(example):
 
 
 PASSWORDS = 'com.example.neighbour.Passwords'
-# A mini app that tries to get the login of the host app: from the service, where the app itself gets it, and by a form.
-WANTS_THE_LOGIN = b"""
-const client = await window.moonpool.connect();
-await client.initialize();
-const ask = (url, more) => client.call('http.request', { url, ...more }).then((answer) => answer.status, (error) => error.code);
-const login = await ask('https://localhost:47443/login', { method: 'POST', body: 'mina' });
-const points = await ask('https://localhost:47443/me');
-const offers = await ask('https://localhost:47444/offers');
-document.body.innerHTML = `<h1>login ${login}, points ${points}, offers ${offers}</h1><form>
-  <input autocomplete="username" placeholder="User"><input type="password" autocomplete="current-password" placeholder="Password">
-</form>`;
-"""
 
 
 def h13_writers(example):

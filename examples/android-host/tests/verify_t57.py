@@ -8,32 +8,15 @@ import re
 
 from packages import HERE
 from run_t57 import FIELD, LINK, OPEN, RECIPE, library, sources
-from checks import prices, require, same, short, whole
+from checks import GONE, SEVEN, SIGNED_OUT, SIX, THERE, THREE, TWO, belongs, home, prices, require, same, short, whole
 
-POINTS = {'Mina': '120 points', 'Ben': '35 points'}
-SIGNED_OUT = ['Corner', 'Sign in to see your points and your shopping list.', 'button: Sign in as Mina', 'button: Sign in as Ben']
-GONE = ['Your list is not there right now.', 'button: Open again']
-TWO = ['[ ] Oat milk', '[x] Bread']
-THREE = [*TWO, '[ ] Salt']
-# From H08 on.
-SEVEN = [*THREE, '[ ] Rice', '[ ] Peppers', '[ ] Soap', '[ ] Yeast']
-SIX = 'Hello Mina, 6 things to buy'
 SCREENS = {'activity com.example.corner.HomeActivity': True, 'activity com.example.corner.ListActivity': False,
            'provider androidx.startup.InitializationProvider': False}
-
-
-def home(name, *card, points=True):
-    """The first screen: what the app shows itself, and what is in the card."""
-    return ['Corner', f'button: {name}', *[POINTS[name]] * points, 'Shopping list', f'button: {OPEN}', *card]
 
 
 def alone(*content, title='Shopping list', close='Close'):
     """The screen that shows nothing but the mini app."""
     return [title, f'button: {close}', *content]
-
-
-# The first screen from H08 on.
-THERE = home('Mina', *short(SIX, *THREE, more='4 more, offers and recipes'))
 
 
 def h01(seen, build):
@@ -241,8 +224,7 @@ def main():
     for build in ['debug', 'release']:
         report = json.loads((HERE / f'results/{build}.json').read_text())
         same(report['build'], build, 'the build')
-        same(report['sources'], sources(), 'the results belong to other sources of the example')
-        same(report['library'], library(), 'the results belong to another state of the libraries')
+        belongs(report, sources(), library())
         for case in CASES:
             seen = report['seen'][case.__name__.upper()]
             case(seen, build) if case is h01 else case(seen)
