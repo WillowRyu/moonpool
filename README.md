@@ -115,7 +115,7 @@ uses validated JSON snapshots, while guest requests retain staged validation.
 [implementation plan](docs/implementation-plan.md) ·
 [Korean learning guide](study/index.html)
 
-## Android and iOS follow-up — design baseline recorded
+## Android and iOS follow-up
 
 The [native implementation plan](docs/native-implementation-plan.md) breaks the
 next phase into T22–T65, with both Android and iOS required. T27 selected a
@@ -124,39 +124,27 @@ The actual consumer app/framework remains a later integration decision.
 
 The plan separates reference-app PoCs, actual-host/device verification and an
 evidence-based deployment decision. These are planned milestones, not shipped
-native support. Twenty-one of the 44 follow-up tasks are complete, including the
-T28 host design baseline, T29 contract, T30 document-generation contract and
-shared T32–T34 implementation. The separate T35 host/client bundles pass in
-local VM realms. T36 runs the host bundle in Android JavaScriptSandbox through
-the [Android reference library](native/android/README.md)
-([evidence](docs/android-host-runtime-verification.md)), and T37 runs it in
-iOS JavaScriptCore through the [iOS reference package](native/ios/README.md)
-([evidence](docs/ios-host-runtime-verification.md)) with identical output. T38 and
-T39 load a mini app's package in a real WebView on [Android](native/android/README.md#t38-local-loader-part-1)
-and [iOS](native/ios/README.md#t39-local-loader-part-1). T40 and T41 connect its
-page with that runtime on [Android](native/android/README.md#t40-guest-bridge)
-([evidence](docs/android-guest-bridge-verification.md)) and
-[iOS](native/ios/README.md#t41-guest-bridge)
-([evidence](docs/ios-guest-bridge-verification.md)). With T42 and T43
-a mini app reads the profile and uses storage through the host app's own providers on
-[Android](native/android/README.md#t42-providers)
-([evidence](docs/android-provider-verification.md)) and
-[iOS](native/ios/README.md#t43-providers) ([evidence](docs/ios-provider-verification.md)).
-The library sends its requests from a native session of its own and keeps its cookies
-there, on [Android](native/android/README.md#t42-services)
-([evidence](docs/android-service-verification.md)) and
-[iOS](native/ios/README.md#t43-services) ([evidence](docs/ios-service-verification.md)). T44 and T45
-end the Portal of a mini app that tries to leave its package, and let one ask to be closed, on
-[Android](native/android/README.md#t44-navigation-and-closing)
-([evidence](docs/android-navigation-verification.md)) and
-[iOS](native/ios/README.md#t45-navigation-and-closing)
-([evidence](docs/ios-navigation-verification.md)). T46 keeps the host app alive when the process of
-a mini app's pages or of the private runtimes ends, on
-[Android](native/android/README.md#t46-lost-processes-and-hidden-portals)
-([evidence](docs/android-process-loss-verification.md)). T47 ends an iOS Portal whose page's process is lost, where
-WebKit would silently load the page again, on
-[iOS](native/ios/README.md#t47-lost-processes-and-hidden-portals)
-([evidence](docs/ios-process-loss-verification.md)). T22's [target/toolchain inventory](docs/native-target-matrix.md)
+native support. Thirty-two of the 44 follow-up tasks are complete. T28–T34 settled the
+contract and the shared code, and T35 builds the two bundles that both platforms package. The
+libraries for Android (Kotlin) and iOS (Swift) of T36–T55 pass their suites in reference apps, on
+an emulator and in a simulator:
+
+| What the libraries do | Android | iOS |
+| --- | --- | --- |
+| Run the shared kernel in a private runtime, with identical output | [guide](native/android/README.md) · [evidence](docs/android-host-runtime-verification.md) | [guide](native/ios/README.md) · [evidence](docs/ios-host-runtime-verification.md) |
+| Load a mini app's package in a store of its own | [guide](native/android/README.md#t38-local-loader-part-1) · [files](docs/android-loader-verification.md), [store](docs/android-store-gate-verification.md), [images](docs/android-image-routes-verification.md) | [guide](native/ios/README.md#t39-local-loader-part-1) · [files](docs/ios-loader-verification.md), [store](docs/ios-store-gate-verification.md), [images](docs/ios-image-routes-verification.md) |
+| Connect its page with that kernel | [guide](native/android/README.md#t40-guest-bridge) · [evidence](docs/android-guest-bridge-verification.md) | [guide](native/ios/README.md#t41-guest-bridge) · [evidence](docs/ios-guest-bridge-verification.md) |
+| Give it the host app's profile and storage | [guide](native/android/README.md#t42-providers) · [evidence](docs/android-provider-verification.md) | [guide](native/ios/README.md#t43-providers) · [evidence](docs/ios-provider-verification.md) |
+| Send its requests from a native session of its own, which keeps its cookies | [guide](native/android/README.md#t42-services) · [evidence](docs/android-service-verification.md) | [guide](native/ios/README.md#t43-services) · [evidence](docs/ios-service-verification.md) |
+| End a mini app that tries to leave its package, and let one ask to be closed | [guide](native/android/README.md#t44-navigation-and-closing) · [evidence](docs/android-navigation-verification.md) | [guide](native/ios/README.md#t45-navigation-and-closing) · [evidence](docs/ios-navigation-verification.md) |
+| Outlive the process of a page, and on Android that of the kernels | [guide](native/android/README.md#t46-lost-processes-and-hidden-portals) · [evidence](docs/android-process-loss-verification.md) | [guide](native/ios/README.md#t47-lost-processes-and-hidden-portals) · [evidence](docs/ios-process-loss-verification.md) |
+| Keep what was stored, keep accounts apart, and erase | [guide](native/android/README.md#t49-storage-and-accounts) · [evidence](docs/android-storage-verification.md) | [guide](native/ios/README.md#t50-storage-and-accounts) · [evidence](docs/ios-storage-verification.md) |
+| Hold against a hostile mini app | [guide](native/android/README.md#t51-a-hostile-mini-app) · [evidence](docs/android-security-verification.md) | [guide](native/ios/README.md#t52-a-hostile-mini-app) · [evidence](docs/ios-security-verification.md) |
+| Limit open Portals, texts and calls | [guide](native/android/README.md#t54-open-portals) · [evidence](docs/android-capacity-verification.md) | [guide](native/ios/README.md#t55-open-portals) · [evidence](docs/ios-capacity-verification.md) |
+
+No real host app uses them yet (T56–T58), and no real device has run them (T59, T60).
+
+The research before that: T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
 records an actual emulator run and a custom-origin isolation failure. T24's
 [iOS probe](docs/ios-origin-probe-verification.md) records distinct custom origins,
@@ -167,9 +155,7 @@ replacement/delegation gaps. T26's [iOS reply/world probe](docs/ios-message-prob
 compares captured native reply closures with global/old-frame execution across
 document replacement. A [pinned-source comparison](docs/native-document-lifetime-comparison.md)
 covers Portals/Capacitor, Tauri and React Native WebView separately from device
-evidence. T22–T27 are complete, and the T28 native host design baseline is
-recorded in SPEC. C01–C12, integrated native checks and physical-device support
-evidence remain scheduled.
+evidence.
 
 T27's [runtime/ownership decision](docs/adr/0025-own-native-kernels-in-private-runtimes.md)
 keeps the host kernel in private iOS JavaScriptCore / Android JavaScriptSandbox
