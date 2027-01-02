@@ -170,27 +170,52 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
     }
 
     /**
-     * S03: a megabyte of names to which V8 gives hashes with the same low bits. How long do they keep the app's own
-     * runtime, and the runtime of another app that asks at the same time?
+     * S03: many names in one object, past the client, which refuses to send more than 4,096. V8 gives `numbers` hashes with
+     * the same low bits. How long do thirty texts with 4,096 names keep the app's own runtime, and the runtime of another app
+     * that asks at the same time? And how long do texts with more names, which the kernel drops before it makes anything of
+     * them (SPEC §4.8.1)?
      */
     fun names(): JSONObject {
-        val victim = connected(VICTIM)
-        val portal = connected(HOSTILE)
-        val timed = "const timed = async (work) => { const start = performance.now(); return [await work(), Math.round(performance.now() - start)]; };"
-        for (each in listOf(victim, portal)) each.page.run("$CLIENT await client.initialize(); window.client = client")
-        val sent = portal.page.start(
-            """
-            $timed
-            const names = Object.fromEntries(Array.from({ length: 65000 }, (_, index) => [(index + 1) * 2 ** 16, 0]));
-            const asked = timed(() => client.call('portal.ping', names).then(() => 'answered', ({ code }) => code));
-            window.sent = true;
-            return asked;
-            """,
-        )
-        poll("the names on their way") { portal.page.read("window.sent === true").takeIf { it == true } }
-        val other = victim.page.run("$timed return timed(() => client.call('portal.ping').then(() => 'answered', ({ code }) => code))")
-        return JSONObject().put("other", other).put("own", poll("an answer to the names") { portal.page.outcome(sent) })
-            .also { listOf(portal, victim).forEach { it.close() } }
+        val report = JSONObject()
+        for ((kind, name) in listOf("numbers" to "number", "ordinary" to "`n\${number}`")) {
+            val victim = connected(VICTIM)
+            val portal = connected(HOSTILE)
+            val timed = "const timed = async (work) => { const start = performance.now(); return [await work(), Math.round(performance.now() - start)]; };"
+            for (each in listOf(victim, portal)) each.page.run("$CLIENT await client.initialize(); window.client = client")
+            val sent = portal.page.start(
+                """
+                $timed
+                const { raw, log } = __t40;
+                const names = Array.from({ length: 65000 }, (_, index) => { const number = (index + 1) * 2 ** 16; return [$name, 0]; });
+                // Each has to be higher than those before it. The client has not got that far.
+                let id = 1000;
+                const ping = (...members) => {
+                  id += 1;
+                  return `{${'$'}{['"jsonrpc":"2.0"', '"documentGeneration":"1"', `"id":${'$'}{id}`, '"method":"portal.ping"', ...members]}}`;
+                };
+                const params = (length) => `"params":${'$'}{JSON.stringify(Object.fromEntries(names.slice(0, length)))}`;
+                /** How long it takes until the host has done all of these, and then a ping without any names. */
+                const untilAnswered = async (texts) => {
+                  for (const text of [...texts, ping()]) raw.postMessage(text);
+                  const last = id;
+                  const isAnswered = () => log.some((text) => JSON.parse(text).id === last);
+                  const wait = async () => { while (!isAnswered()) await new Promise((resolve) => setTimeout(resolve, 1)); };
+                  return (await timed(wait))[1];
+                };
+                const [most, oneMore, all] = [4096, 4097, names.length].map(params);
+                window.sent = true;
+                const took = await untilAnswered(Array.from({ length: 30 }, () => ping(most)));
+                const dropped = await untilAnswered([ping(oneMore), ping(all)]);
+                const answers = log.map((text) => JSON.parse(text)).filter(({ id }) => id === null || id > 1000);
+                return { took, dropped, answers: answers.map(({ id, error }) => [id, error?.code ?? 'answered']) };
+                """,
+            )
+            poll("the names on their way") { portal.page.read("window.sent === true").takeIf { it == true } }
+            val other = victim.page.run("$timed return timed(() => client.call('portal.ping').then(() => 'answered', ({ code }) => code))")
+            report.put(kind, JSONObject().put("other", other).put("own", poll("an answer to the names") { portal.page.outcome(sent) }))
+            listOf(portal, victim).forEach { it.close() }
+        }
+        return report
     }
 
     /** S04: files outside of the package, at every address that could name them. */

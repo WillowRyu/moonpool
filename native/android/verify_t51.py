@@ -214,10 +214,18 @@ def files(report, label):
 
 
 def names(report, label):
-    (other, waited), (own, took) = report['names']['other']['value'], report['names']['own']['value']
-    require((own, other) == (-32602, 'answered'), label + ' S03 65,000 names get their answer, and another app its own')
-    # It took 7.6 seconds while V8 could not tell the names apart.
-    require(took < 2000 and waited < 1000, f'{label} S03 in {took} ms, and the other in {waited} ms')
+    # After thirty texts with 4,096 names, and after those with one more and with all of them, there is a ping without any.
+    answers = [[1001 + index, -32602] for index in range(30)] + [[1031, 'answered'], [1034, 'answered']]
+    require(set(report['names']) == {'numbers', 'ordinary'}, label + ' S03 both kinds of names')
+    for kind, portals in report['names'].items():
+        (other, waited), own = portals['other']['value'], portals['own']['value']
+        require((own['answers'], other) == (answers, 'answered'),
+                f'{label} S03 4,096 {kind} in an object get an answer, 4,097 and 65,000 none, and another app its own')
+        require(own['took'] < 2000 and own['dropped'] < 1000 and waited < 1000,
+                f'{label} S03 {kind} in {own["took"]} and {own["dropped"]} ms, and the other in {waited} ms')
+    # While V8 could not tell the numbers apart, they took twenty times as long.
+    numbers, ordinary = (report['names'][kind]['own']['value']['took'] for kind in ['numbers', 'ordinary'])
+    require(numbers < 5 * ordinary, f'{label} S03 numbers in {numbers} ms, and ordinary names in {ordinary}')
 
 
 def ways_out(report, label):
