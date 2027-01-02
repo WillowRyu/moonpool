@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T55 complete (32/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; T51 (a hostile mini app on Android, and a release build) verified, merged into master and pushed, ADR 0057 proposed; T52 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0058 proposed; T53 (the measurements and limits for pools and resources) decided, merged into master and pushed, ADR 0060 to 0062 accepted; T54 (those limits and the pool on Android) verified, merged into master and pushed, ADR 0063 and 0064 proposed; T55 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0065 proposed; next T56, a real host app, which the maintainer chooses. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T55 complete (32/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; T51 (a hostile mini app on Android, and a release build) verified, merged into master and pushed, ADR 0057 proposed; T52 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0058 proposed; T53 (the measurements and limits for pools and resources) decided, merged into master and pushed, ADR 0060 to 0062 accepted; T54 (those limits and the pool on Android) verified, merged into master and pushed, ADR 0063 and 0064 proposed; T55 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0065 proposed; T56 and T57 (a mini app in a host app, Android) done for an example app alone, on the branch `feat/example-host-app` and not in master, ADR 0067 proposed; a real host app has to be named by the maintainer; next T58, the same example on iOS. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,48 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2027-01-02 checkpoint — T56 and T57 with an example in the place of a real host app, on a branch
+
+**Not in master.** Everything of T56 to T58 stays on `feat/example-host-app` until the maintainer names a real host app or says that the example is enough. Nobody has answered that question yet, so
+real-app readiness stays pending, and both tasks count for the example alone. It touches §9: what a host app hands to a mini app, and who can write into its store. No SPEC rule changed, and no code of
+the libraries.
+
+- **T56:** [the contract](docs/host-integration-contract.md) says what crosses the border, who owns what and for how long, what is stored, what to look for in a real app, and what is missing for one.
+  It has the criteria H01 to H14 and IH01 to IH14. [ADR 0067](docs/adr/0067-try-the-libraries-in-an-example-host-app.md) is proposed.
+- **T57:** [`examples/android-host`](examples/android-host), a shop app with a login. The mini app [`examples/shopping-list`](examples/shopping-list) is a card on its home screen and a full screen, and both
+  ask [`examples/shop-service`](examples/shop-service/service.py). H01 to H14 hold for a debug and a release build ([verification](docs/android-example-host-verification.md)).
+
+What a stranger to the library meets, all in the contract now:
+
+- A preparation cannot be called off, and until it has answered the next account is refused. A host app that changes its user has to queue.
+- The screen below is seen half a second before the one above has gone. So that one is closed when its screen ends, and then the one below hears once more that it is seen.
+- **A registered origin is open to the page with every path and method.** The example had registered the origin where it signs in itself, so a page could have asked for a login. It has two origins now.
+- A plain `ACTION_VIEW` opens any app that has claimed the address, and the mini app has written that address.
+- A password manager takes the page for a part of the app. A WebView whose context has no autofill service asks nobody.
+- WebView 145 names the place of the text that the user types without the page's own scroll. In a screen that scrolls, the field goes out of sight until the WebView corrects that (`Page` in the example).
+- Nobody ends a page that hangs, and only `erase` for the whole mini app opens a store again that the library refuses.
+
+Questions for the day when a real app is named are in [what is missing](docs/host-integration-contract.md#what-is-missing). The first is the largest: the mini app's service does not learn which user it serves.
+
+How the checks work, for T58 and later:
+
+- They use the tree of a screen reader, from outside. `tests/device.py` keeps one reader running on the device, so a look takes 10 ms instead of two seconds.
+- WebView tells only a real screen reader whether a box is ticked. So they look at its color.
+- It goes on telling a screen reader the old name of a box when the text of its label changes, so the page makes a new row.
+- `adb` writes each command into the log of the device. Read the log before you search the files for a secret.
+- After HOME Android takes about a second to stop an app. Who comes back before has never been away, and no screen and no page hears anything (`leave` in `run_t57.py`).
+- A text that comes a tenth of a second after the touch on a field, with the keyboard still on its way, makes WebView lose the place of the field now and then. People are slower, and the checks wait
+  (`touch_field`).
+- While Android opens a screen it drops most second touches, so two quick ones prove nothing. Two clicks of a screen reader both arrive (`click_twice`).
+- Of 37 planted defects the checks notice 36 ([what they missed on the way](docs/android-example-host-verification.md#what-the-checks-notice)). A trial that begins with what the one before has left
+  behind can fail for a wrong reason, so look at each failure once.
+- `kill -STOP $(pidof webview_zygote)` holds every process that WebView wants to start. To stop the engine itself is worse: if it happens while androidx.javascriptengine asks it a first question, the
+  UI thread of the app waits with it.
+
+The maintainer has two questions open, both from T55: which real host app, and the two limits for SPEC §4.8.1 and §6.5 (values in a text, size of all cookies).
+
+Next: T58, the same mini app in an example for iOS.
 
 ## 2027-01-02 checkpoint — T55 the limits and the pool on iOS, verified
 

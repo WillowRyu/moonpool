@@ -142,7 +142,8 @@ an emulator and in a simulator:
 | Hold against a hostile mini app | [guide](native/android/README.md#t51-a-hostile-mini-app) · [evidence](docs/android-security-verification.md) | [guide](native/ios/README.md#t52-a-hostile-mini-app) · [evidence](docs/ios-security-verification.md) |
 | Limit open Portals, texts and calls | [guide](native/android/README.md#t54-open-portals) · [evidence](docs/android-capacity-verification.md) | [guide](native/ios/README.md#t55-open-portals) · [evidence](docs/ios-capacity-verification.md) |
 
-No real host app uses them yet (T56–T58), and no real device has run them (T59, T60).
+An [example host app for Android](examples/android-host/README.md) puts them together for one mini app. No real host app uses them yet (T56–T58), and
+no real device has run them (T59, T60).
 
 The research before that: T22's [target/toolchain inventory](docs/native-target-matrix.md)
 is complete. T23's [Android probe](docs/android-origin-probe-verification.md)
