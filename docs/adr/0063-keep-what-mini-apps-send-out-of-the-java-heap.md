@@ -28,8 +28,10 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 - **A waiting call is nothing but its text.** The library checks the service when the call arrives, and reads the rest when its turn has come.
 - **A long text of a call leaves the engine in pieces,** and a response is decoded while it arrives.
 - **One long answer at a time is on its way to the page.** The engine gets the next one when WebView has the one before.
-- **The cookies of one response at a time are read for each app,** and the library no longer makes objects for everything that a header can have very much
-  of. 34 MB is the most now. Nothing of the header is kept while the body arrives, and the text of `cookies.get` is written where it stays.
+- **Responses take turns when their cookies are read,** those of all mini apps together, a thousand lines each time. Several workers would make objects
+  faster than they are collected. Each app has one response among them, so its service hardly holds up those of others. The library also no longer makes objects
+  for everything that a header can have very much of. 34 MB is the most for one response now, instead of 90 MB. Nothing of the header is kept while the body
+  arrives, and the text of `cookies.get` is written where it stays.
 - **One request with more than 65,536 octets of cookies at a time is under way for each app.** The others wait inside of the places that they have, and
   requests with fewer cookies go on. Nothing of the cookies is kept after the request.
 - **The calls of a group that run at a time have 4,194,304 units together,** half of what SPEC allows.
@@ -68,8 +70,10 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
   with `JS_INJECTION_IN_FRAME_AND_WORLD`. The library has 1.14.0, and the WebView of the emulator, version 145, has no such feature. This is a task of its own.
 - **Ending the Portal at the first text from a frame.** One text is enough to fill the heap, and it arrives before any check.
 - **Answers of the kernel in pieces.** WebView takes a text as one string. Putting it together again needed more memory than it saved.
-- **Fewer calls at a time, or one queue for all mini apps.** An honest app would wait for others, and the large texts are what costs. The same goes for the
-  cookies of responses. One at a time for all apps would save 15 MB with three hostile ones.
+- **Fewer calls at a time, or one queue for all mini apps.** An honest app would wait for others, and the large texts are what costs.
+- **The cookies of one response at a time for each app,** without a turn for all of them. In five runs of a release build three hostile apps then had 107 to
+  192 MB in the heap at the worst moment, most of it not collected yet. With the turns it was 70 to 91 MB in four runs, and 175 MB in one. One whole response
+  at a time in the process needs as little as the turns, but an honest app would wait for 18 of others.
 - **Less room for what waits.** SPEC leaves it to the host to run fewer calls. But it promises the client that 1,000 of them can wait.
 - **Waiting bodies inside the kernel.** All kernels share one process, and an app that fills it ends the Portals of all (ADR 0051).
 - **Giving the memory back by hand.** A mistake there would let the library read memory that belongs to something else by then. The collector is enough.

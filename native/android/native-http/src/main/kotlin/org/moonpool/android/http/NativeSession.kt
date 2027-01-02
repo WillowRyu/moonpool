@@ -12,6 +12,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import org.json.JSONObject
 
 /**
@@ -79,7 +81,10 @@ class NativeSession internal constructor(
     private val lock = Any()
     private val jar = CookieJar(publicSuffixes)
 
-    /** For the worker that reads the cookies of a response. It takes the [lock] inside of it, and nobody the other way round. */
+    /**
+     * For the worker that reads the cookies of a response. It takes [TURN] inside of it and the [lock] inside of that, and nobody the
+     * other way round.
+     */
     private val reading = Any()
 
     /** For the worker whose request has very long cookies, until it is over. It takes the others inside of it. */
@@ -302,14 +307,20 @@ class NativeSession internal constructor(
      */
     private fun receive(exchange: ServiceExchange, begun: Generation): CompletableFuture<Void> {
         val now = clock()
-        // A header can have tens of thousands of them, and what is made of those on the way is many times as long. So only
-        // one response of a mini app has its turn at a time. The other calls have theirs after every thousand cookies,
-        // which is as many as a jar can hold.
+        // A header can have tens of thousands of them, and what is made of those on the way is many times as long. Several
+        // workers can make that faster than it is collected, and fill the heap. So they take turns, those of all mini
+        // apps together, and each time for some of the cookies only. Each app has one response among them, so those of one
+        // hardly hold up another.
         synchronized(reading) {
-            for (cookies in jar.read(exchange.receivedCookies, exchange.target, now).chunked(1_000)) synchronized(lock) {
-                if (generation !== begun) return ServiceCall.NOTHING_LEFT
-                jar.receive(cookies, now)
+            val rest = jar.read(exchange.receivedCookies, exchange.target, now).iterator()
+
+            // Returns false if that was all, or if nobody needs the rest after a reset.
+            fun takeSome(): Boolean {
+                if (!rest.hasNext()) return false
+                val cookies = rest.next()
+                return synchronized(lock) { (generation === begun).also { if (it) jar.receive(cookies, now) } }
             }
+            while (TURN.withLock(::takeSome)) Unit
         }
         return synchronized(lock) { if (generation === begun) keep() else ServiceCall.NOTHING_LEFT }
     }
@@ -317,6 +328,9 @@ class NativeSession internal constructor(
     private companion object {
         /** In octets. Most services refuse a header that is longer than 8 or 16 KiB. */
         const val USUAL_COOKIES = 65_536
+
+        /** For some of the cookies of a response. Whoever has waited longest is the next. */
+        val TURN = ReentrantLock(true)
 
         /** Up to [count] threads, which end when there is nothing to do. */
         fun threads(count: Int, name: String) =

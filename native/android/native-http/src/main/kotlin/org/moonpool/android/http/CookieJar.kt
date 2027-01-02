@@ -71,12 +71,12 @@ class CookieJar(
     internal fun restore(entries: List<Cookie>) = entries.forEach { put(it) }
 
     /**
-     * The cookies in the `Set-Cookie` fields of one response, in their order. A line that breaks a rule is left out. This
-     * does not look at the jar, so other calls can go on meanwhile.
+     * The cookies in the `Set-Cookie` fields of one response, in their order, each time those of up to a thousand lines. A
+     * line that breaks a rule is left out. This does not look at the jar, so other calls can go on meanwhile.
      */
-    fun read(fields: List<String>, target: CookieTarget, now: Long): Sequence<Cookie> =
+    fun read(fields: List<String>, target: CookieTarget, now: Long): Sequence<List<Cookie>> =
         // iOS gets the fields joined, so both platforms join them and split them again in the same way (ADR 0027).
-        fields.joinToString(", ").splitToSequence(BEFORE_COOKIE).mapNotNull { parse(it, target, now) }
+        fields.joinToString(", ").splitToSequence(BEFORE_COOKIE).chunked(1_000) { lines -> lines.mapNotNull { parse(it, target, now) } }
 
     /** Takes the cookies that [read] has found. */
     fun receive(cookies: List<Cookie>, now: Long) {

@@ -36,7 +36,7 @@ internal object CookieReplay {
         return when (val op = step.getString("op")) {
             "receive" -> {
                 val fields = step.getJSONArray("fields")
-                jar.receive(jar.read(List(fields.length(), fields::getString), target, now).toList(), now)
+                for (cookies in jar.read(List(fields.length(), fields::getString), target, now)) jar.receive(cookies, now)
                 JSONObject.NULL
             }
             "header" -> jar.header(target, now)

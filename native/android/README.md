@@ -987,7 +987,10 @@ Android gives each app a Java heap of a fixed size, and ends an app that needs m
   [every Portal](#t46-lost-processes-and-hidden-portals).
 - **Files and images that a page asks for and does not read:** about 2 MB of memory outside of the heap for each. WebView has no way to limit that.
 - **Cookies** lie in the heap too: up to 12 MB for an app with 1,000 of the longest, and 8 MB more while a request sends all of them. A response can bring
-  many more, or other things in its header. What the library makes of those is free again at once, and it reads one such header of an app at a time.
+  many more, or other things in its header. What the library makes of those is free again at once. So that it is also collected soon, the
+  responses of all mini apps take turns, each time with a thousand cookies.
+- **Free memory that is not collected yet** can fill the rest of the heap for a moment while mini apps do all that they can. Whoever needs memory then waits for
+  the collector, and nothing fails.
 - **A service** that the host has approved can send a chunked response with an endless line before a part of it. OkHttp keeps that line in the heap until the
   request is over, after two minutes at most. So approve only services that you trust with this.
 

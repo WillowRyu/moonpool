@@ -16,6 +16,7 @@ import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlin.system.measureNanoTime
 import okhttp3.ConnectionSpec
@@ -51,7 +52,8 @@ private fun CompletionStage<*>.fails() = runCatching { result() }.isFailure
 private fun NativeSession.onCookies(step: (CookieJar, Long) -> List<CharSequence>) = onCookies({ }, { _, jar, now -> step(jar, now) }) { it }
 
 /** As a response from [target] brings them. */
-private fun CookieJar.receive(fields: List<String>, target: CookieTarget, now: Long) = receive(read(fields, target, now).toList(), now)
+private fun CookieJar.receive(fields: List<String>, target: CookieTarget, now: Long) =
+    read(fields, target, now).forEach { receive(it, now) }
 
 /** Lets the call begin at once, as if it were the only one. */
 private fun ServiceCall.result(): List<CharSequence> {
@@ -141,6 +143,19 @@ private fun Host.asks(fields: List<String>, name: String = "Set-Cookie", path: S
     session.generation.run { field("client\$delegate").set(this, lazyOf(client)) }
     val url = "http://localhost:${server.localPort}$path".toHttpUrl()
     return session.request({ ServiceExchange(url, "GET", emptyMap(), null, credentials = true) }) { true }
+}
+
+/** Calls [asked] with the number of the time whenever a session needs the list: before it sends a request, and for a cookie with a domain. */
+private class Watched(private val asked: (Int) -> Unit) : Lazy<PublicSuffixList> by publicSuffixes {
+    private val times = AtomicInteger()
+    override val value get() = publicSuffixes.value.also { asked(times.incrementAndGet()) }
+}
+
+/** Returns once [count] workers of all sessions wait, but neither for a service nor for their next request. Gives up after five seconds. */
+private fun untilWaiting(count: Int) {
+    val end = System.nanoTime() + 5_000_000_000
+    val waits = setOf(Thread.State.WAITING, Thread.State.BLOCKED)
+    while (Thread.getAllStackTraces().keys.count { it.name == "MoonpoolHttp" && it.state in waits } < count && System.nanoTime() < end) Thread.sleep(1)
 }
 
 /** Whether [action] comes to its end soon, although something else does not. */
@@ -439,16 +454,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
     "nobody waits while the cookies of a response are read" to { directory ->
         val reading = CountDownLatch(1)
         val goOn = CountDownLatch(1)
-        // The list is needed once before the request and once for each cookie with a domain.
-        val list = object : Lazy<PublicSuffixList> by publicSuffixes {
-            private var asked = 0
-            override val value: PublicSuffixList
-                get() = publicSuffixes.value.also {
-                    asked += 1
-                    if (asked == 2) reading.countDown().also { goOn.await() }
-                }
-        }
-        val host = Host(directory, list = list)
+        val host = Host(directory, list = Watched { if (it == 2) reading.countDown().also { goOn.await() } })
         val answered = host.asks(listOf("a=1; Domain=localhost; Max-Age=600", "b=2; Max-Age=600"))
         val end = answered.begin()
         expect(true, reading.await(20, TimeUnit.SECONDS), "a cookie is read")
@@ -459,22 +465,60 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         expect(setOf("a", "b"), host.names(), "the cookies after")
         expect(setOf("a", "b"), Host(directory).names(), "and in the next process")
     },
-    "the cookies of one response are read after those of another" to { directory ->
-        val asked = CountDownLatch(2)
-        val both = CyclicBarrier(2)
-        var together = false
-        // Each response has a cookie with a domain, which needs the list. A request needs it too, before it is sent.
-        val list = object : Lazy<PublicSuffixList> by publicSuffixes {
-            override val value: PublicSuffixList
-                get() = publicSuffixes.value.also {
-                    if (asked.count == 0L && runCatching { both.await(1, TimeUnit.SECONDS) }.isSuccess) together = true
-                }
+    "the cookies of one response are read after those of another, whichever mini app gets it" to { directory ->
+        for ((kind, apps) in mapOf("one app" to listOf("a", "a"), "two apps" to listOf("b", "c"))) {
+            val arrived = CountDownLatch(2)
+            val both = CyclicBarrier(2)
+            var together = false
+            val list = Watched { if (arrived.count == 0L && runCatching { both.await(1, TimeUnit.SECONDS) }.isSuccess) together = true }
+            val hosts = apps.distinct().associateWith { Host(File(directory, it), list = list) }
+            val calls = apps.mapIndexed { number, app ->
+                hosts.getValue(app).asks(listOf("n$number=1; Domain=localhost")) { arrived.countDown().also { arrived.await() } }
+            }
+            calls.map { it.begin() }.forEach { it.result() }
+            expect(false, together, "$kind: both at the same time")
+            expect(setOf("n0", "n1"), hosts.values.flatMap { it.names() }.toSet(), "$kind: the cookies")
         }
-        val host = Host(directory, list = list)
-        val calls = listOf("a", "b").map { name -> host.asks(listOf("$name=1; Domain=localhost")) { asked.countDown().also { asked.await() } } }
-        calls.map { it.begin() }.forEach { it.result() }
-        expect(false, together, "both at the same time")
-        expect(setOf("a", "b"), host.names(), "the cookies")
+    },
+    "responses with very many cookies hold up one of another mini app only for a moment" to { directory ->
+        // The cookies of the second one are not stored.
+        for (domain in listOf("localhost", "elsewhere")) {
+            val reading = CountDownLatch(1)
+            val goOn = CountDownLatch(1)
+            val read = AtomicInteger()
+            val long = Host(File(directory, "long $domain"), list = Watched { if (read.incrementAndGet() == 2) reading.countDown().also { goOn.await() } })
+            val fields = listOf("a=;domain=$domain,".repeat(12_000))
+            val first = long.asks(fields).begin()
+            expect(true, reading.await(20, TimeUnit.SECONDS), "$domain: the first cookie is read")
+            val second = long.asks(fields).begin()
+            untilWaiting(2)
+            val before = CompletableFuture<Int>()
+            val other = Host(File(directory, "other $domain"), list = Watched { if (it == 2) before.complete(read.get()) })
+            val end = other.asks(listOf("b=1; Domain=localhost")).begin()
+            untilWaiting(3)
+            goOn.countDown()
+            // Twice for the requests themselves.
+            expect(1_002, before.result(), "$domain: how often the long ones needed the list before")
+            listOf(first, second, end).forEach { it.result() }
+            expect(24_002, read.get(), "$domain: and in all")
+            expect(setOf("b"), other.names(), "$domain: the cookies of the other")
+        }
+    },
+    "a reset leaves none of the cookies that are just read" to { directory ->
+        val reading = CountDownLatch(1)
+        val goOn = CountDownLatch(1)
+        val read = AtomicInteger()
+        val host = Host(directory, list = Watched { if (read.incrementAndGet() == 2) reading.countDown().also { goOn.await() } })
+        val call = host.asks(listOf("a=;domain=localhost;max-age=600,".repeat(5_000)))
+        val end = call.begin()
+        expect(true, reading.await(20, TimeUnit.SECONDS), "a cookie is read")
+        expect(Outcome.DONE, host.session.reset().result(), "the reset")
+        goOn.countDown()
+        end.result()
+        expect(Outcome.SESSION_RESET, call.outcome.result(), "the answer")
+        expect(emptySet<String>(), host.names(), "the cookies")
+        expect(emptyList<String>(), host.files(), "the files")
+        expect(1_001, read.get(), "how often the list was needed, as nobody needs the rest")
     },
     "requests with very long cookies go one after another, and hold up no others" to { directory ->
         val host = Host(directory)
