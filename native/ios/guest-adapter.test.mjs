@@ -28,10 +28,11 @@ class CustomEvent extends Event {
   }
 }
 class InputEvent extends Event {
-  constructor(type, { detail = 0, data = null } = {}) {
+  constructor(type, { detail = 0, data = null, inputType = '' } = {}) {
     super(type);
     this.detail = Math.trunc(Number(detail)) || 0;
     this.data = data === null ? null : String(data);
+    this.inputType = String(inputType);
   }
 }
 class MouseEvent extends Event {
@@ -150,8 +151,10 @@ async function isPending(promise) {
   await settle();
   return pending;
 }
+/** As long as the host's, which is a UUID. */
+const keyOf = (generation) => `key ${generation}:`.padEnd(36, '-');
 /** Admits the document that sent the last start text. */
-async function admit(page, generation, key = `key ${generation}:`) {
+async function admit(page, generation, key = keyOf(generation)) {
   assert.equal(page.message(-1).body, STARTED);
   page.message(-1).answer([generation, key]);
   const client = await page.window.moonpool.connect();
@@ -199,12 +202,13 @@ test('IG04: it makes no difference which world WebKit runs first', async () => {
 
     page.posted[1].answer([pong(1, '1')]);
     assert.equal((await call).pong, true);
-    assert.deepEqual(page.bodies().slice(0, 2), [STARTED, 'key 1:']);
+    assert.deepEqual(page.bodies().slice(0, 2), [STARTED, keyOf('1')]);
   }
 });
 
 test('S03: whatever a page brings to the relay, only its texts get to the host', async () => {
   const page = openDocument();
+  await admit(page, '1');
   const { window } = page;
   const line = window.document.createElement('i');
   window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
@@ -218,13 +222,13 @@ test('S03: whatever a page brings to the relay, only its texts get to the host',
   }
   post(new Event('moonpool:post'));
   post(new InputEvent('moonpool:post', { detail: 1 }));
-  assert.deepEqual(page.bodies(), [STARTED]);
+  assert.deepEqual(page.bodies(), [STARTED, keyOf('1')]);
 
   post(new InputEvent('moonpool:post', { detail: 1, data: 'taken' }));
   post(new InputEvent('moonpool:post', { detail: 2, data: 'refused' }));
-  assert.deepEqual(page.bodies(), [STARTED, 'taken', 'refused']);
-  page.posted[1].answer('value');
-  page.posted[2].refuse();
+  assert.deepEqual(page.bodies().slice(2), ['taken', 'refused']);
+  page.posted[2].answer('value');
+  page.posted[3].refuse();
   await settle();
   assert.deepEqual(answers, [
     [1, 'value'],
@@ -251,8 +255,9 @@ test('S03: the relay reads nothing that could run code of the page', () => {
   assert.deepEqual(read, []);
 });
 
-test('S03: the relay is strict, so no function can say that the relay called it', () => {
+test('S03: the relay is strict, so no function can say that the relay called it', async () => {
   const page = openDocument();
+  await admit(page, '1');
   const callers = [];
   const ask = 'return function ask() { callers.push(ask.caller); return Promise.resolve(); }';
   page.handler.postMessage = new Function('callers', ask)(callers);
@@ -287,6 +292,7 @@ test('S03: the scripts in the page are strict too', async () => {
 
 test('S03: nothing that a page brings makes the relay fail', async () => {
   const page = openDocument();
+  await admit(page, '1');
   const { window } = page;
   const failures = [];
   const failed = (error) => failures.push(error);
@@ -305,9 +311,9 @@ test('S03: nothing that a page brings makes the relay fail', async () => {
   }
   send(form, new InputEvent('moonpool:post', { detail: 1, data: 'taken' }));
   send(form, new InputEvent('moonpool:post', { detail: 2, data: 'refused' }));
-  assert.deepEqual(page.bodies(), [STARTED, 'taken', 'refused']);
-  page.posted[1].answer('value');
-  page.posted[2].refuse();
+  assert.deepEqual(page.bodies().slice(2), ['taken', 'refused']);
+  page.posted[2].answer('value');
+  page.posted[3].refuse();
   // Only an element can be a line.
   for (const line of [null, window, new EventTarget()]) {
     bring(line);
@@ -319,19 +325,20 @@ test('S03: nothing that a page brings makes the relay fail', async () => {
   assert.deepEqual(failures, []);
 });
 
-test('S03: a text leaves when the code of the page has ended, with the whole stack', () => {
+test('S03: a text leaves when the code of the page has ended, with the whole stack', async () => {
   const page = openDocument();
+  await admit(page, '1');
   const line = page.window.document.createElement('i');
   page.window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
   const waiting = [];
   page.atEnd = (work) => waiting.push(work);
 
   line.dispatchEvent(new InputEvent('moonpool:post', { detail: 1, data: 'text' }));
-  assert.deepEqual(page.bodies(), [STARTED]);
+  assert.equal(page.posted.length, 2);
   for (const work of waiting) {
     work();
   }
-  assert.deepEqual(page.bodies(), [STARTED, 'text']);
+  assert.equal(page.message(-1).body, 'text');
 });
 
 test('IG03: a page may have things of its own under the names of what the adapter uses', async () => {
@@ -340,7 +347,7 @@ test('IG03: a page may have things of its own under the names of what the adapte
   vm.runInContext('InputEvent = class {}; MouseEvent = null; Event = null;', page.window);
   const call = client.call('portal.ping');
 
-  assert.deepEqual(page.bodies(), [STARTED, 'key 1:', `key 1:${ping(1, '1')}`]);
+  assert.deepEqual(page.bodies(), [STARTED, keyOf('1'), keyOf('1') + ping(1, '1')]);
   page.posted[1].answer([pong(1, '1')]);
   assert.equal((await call).pong, true);
 });
@@ -352,7 +359,7 @@ test('IG04: an adapter brings its element once, whatever the page says', async (
   const client = await page.window.moonpool.connect();
   const call = client.call('portal.ping');
 
-  assert.deepEqual(page.bodies(), [STARTED, 'key 1:', `key 1:${ping(1, '1')}`]);
+  assert.deepEqual(page.bodies(), [STARTED, keyOf('1'), keyOf('1') + ping(1, '1')]);
   page.posted[1].answer([pong(1, '1')]);
   assert.equal((await call).pong, true);
 });
@@ -605,4 +612,138 @@ test('IG16: a document that left before its answer came does not use it', async 
 
   const client = await admit(page, '2');
   assert.notEqual(client, closed);
+});
+
+/** Brings a line of the page's own and returns how to post on it, and the answers that have come. */
+function bringLine(page) {
+  const line = page.window.document.createElement('i');
+  const answers = [];
+  line.addEventListener('moonpool:answer', ({ detail }) => answers.push(detail));
+  page.window.dispatchEvent(new MouseEvent('moonpool:line', { relatedTarget: line }));
+  const post = (detail, data, inputType) =>
+    line.dispatchEvent(new InputEvent('moonpool:post', { detail, data, inputType }));
+  return { post, answers };
+}
+
+test('SPEC §4.8.1: 128 texts of a page are on their way at most, whichever element brings them', async () => {
+  const page = openDocument();
+  await admit(page, '1');
+  // The request for the host's texts is open and holds up nothing.
+  assert.deepEqual(page.bodies(), [STARTED, keyOf('1')]);
+  const lines = [bringLine(page), bringLine(page)];
+  // WebKit runs the relay once more, and the elements from before keep the first one.
+  page.rewrite();
+  lines.push(bringLine(page));
+  for (let number = 1; number <= 300; number += 1) {
+    lines[number % 3].post(number, `text ${number}`);
+  }
+  assert.equal(page.posted.length, 2 + 128);
+
+  page.posted[2].answer(null);
+  page.posted[3].refuse();
+  await settle();
+  assert.equal(page.posted.length, 2 + 130);
+  for (let index = 4; index < page.posted.length; index += 1) {
+    page.posted[index].answer(null);
+    await settle();
+  }
+  const expected = Array.from({ length: 300 }, (_, index) => `text ${index + 1}`);
+  assert.deepEqual(page.bodies().slice(2), expected);
+  for (const { answers } of lines) {
+    assert.equal(answers.length, 100);
+  }
+});
+
+test('SPEC §4.8.1: a document that is not admitted sends nothing but its start text', async () => {
+  const page = openDocument();
+  const { post, answers } = bringLine(page);
+  const refused = (number) => [number, null, 'not admitted'];
+
+  post(1, 'text');
+  post(2, 'x'.repeat(36), 'ask');
+  post(3, STARTED);
+  assert.deepEqual(page.bodies(), [STARTED]);
+  assert.deepEqual(answers, [refused(1), refused(2)]);
+
+  page.posted[0].refuse();
+  await settle();
+  post(4, 'text');
+  assert.deepEqual(page.bodies(), [STARTED, STARTED]);
+  assert.deepEqual(answers.at(-1), refused(4));
+
+  page.posted[1].answer(['1', keyOf('1')]);
+  await settle();
+  post(5, 'text');
+  assert.equal(page.message(-1).body, 'text');
+});
+
+test('SPEC §4.8.1: 2,097,152 units are on their way at most, or one longer text', async () => {
+  const page = openDocument();
+  await admit(page, '1');
+  const { post } = bringLine(page);
+  const lengths = () => page.posted.slice(2).map(({ body }) => body.length);
+  const [half, long] = [1_048_576, 2_097_153];
+  for (const [index, length] of [half, half, 1, long, 1].entries()) {
+    post(index, 'x'.repeat(length));
+  }
+  assert.deepEqual(lengths(), [half, half]);
+
+  page.posted[2].answer(null);
+  await settle();
+  assert.deepEqual(lengths(), [half, half, 1]);
+  page.posted[3].answer(null);
+  await settle();
+  assert.deepEqual(lengths(), [half, half, 1]);
+  page.posted[4].answer(null);
+  await settle();
+  assert.deepEqual(lengths(), [half, half, 1, long]);
+  page.posted[5].answer(null);
+  await settle();
+  assert.deepEqual(lengths(), [half, half, 1, long, 1]);
+});
+
+test('SPEC §4.8.1: a text that is too long does not leave, and its page hears of it', async () => {
+  const page = openDocument();
+  await admit(page, '1');
+  const { post, answers } = bringLine(page);
+  const longest = 'x'.repeat(4_194_304 + 36);
+  post(1, `${longest}x`);
+  post(2, longest);
+  assert.deepEqual(answers, [[1, null, 'too long']]);
+  assert.equal(page.posted.length, 3);
+  assert.equal(page.posted[2].body.length, longest.length);
+});
+
+test('SPEC §4.8.1: one request for host texts passes the texts that wait, and no second one', async () => {
+  const page = openDocument();
+  await admit(page, '1');
+  const { post } = bringLine(page);
+  for (let number = 1; number <= 200; number += 1) {
+    post(number, `text ${number}`);
+  }
+  // The adapter's own request is open.
+  post(201, keyOf('another'), 'ask');
+  assert.equal(page.posted.length, 2 + 128);
+  page.posted[1].answer([pong(1, '1')]);
+  await settle();
+  assert.equal(page.posted.length, 2 + 128 + 1);
+  assert.equal(page.message(-1).body, keyOf('1'));
+  post(202, keyOf('one more'), 'ask');
+  assert.equal(page.posted.length, 2 + 128 + 1);
+});
+
+test('SPEC §4.8.1: only a key can be a request for host texts', async () => {
+  const page = openDocument();
+  // No request is open, because this page has refused the one of the adapter.
+  await admit(page, '1');
+  page.posted[1].refuse();
+  await settle();
+  const { post } = bringLine(page);
+  for (let number = 1; number <= 128; number += 1) {
+    post(number, 'text');
+  }
+  post(129, 'x'.repeat(37), 'ask');
+  assert.equal(page.posted.length, 2 + 128);
+  post(130, 'x'.repeat(36), 'ask');
+  assert.equal(page.posted.length, 2 + 129);
 });

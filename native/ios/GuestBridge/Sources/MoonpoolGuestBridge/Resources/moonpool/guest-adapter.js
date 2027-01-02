@@ -30,11 +30,11 @@
   let messages = 0;
 
   /** Sends one message to the host. Resolves to its answer. */
-  function post(text) {
+  function post(text, inputType = '') {
     messages += 1;
     return new Promise((resolve, reject) => {
       asked.set(messages, { resolve, reject });
-      dispatch(new InputEvent('moonpool:post', { detail: messages, data: text }));
+      dispatch(new InputEvent('moonpool:post', { detail: messages, data: text, inputType }));
     });
   }
 
@@ -61,7 +61,7 @@
     async function receive(key) {
       try {
         while (active) {
-          for (const text of await post(key)) {
+          for (const text of await post(key, 'ask')) {
             endpoint.receiveVerifiedText(text);
           }
         }

@@ -139,6 +139,11 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
     /// The longest text behind its key, a UUID.
     private static let longestBody = PortalHostRuntime.longestGuestText + 36
 
+    /// SPEC §4.8.1: guest-relay.js has only some texts on their way at a time, and sends the next ones once earlier ones
+    /// have their answer. So a text that found no room is answered this much later, or a page could fill the queue of the
+    /// main thread.
+    private static let delayForDropped = DispatchTimeInterval.seconds(1)
+
     /// Tells a page nothing about why.
     private static let refusal = "closed"
 
@@ -225,7 +230,9 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
             return .asked
         }
         let taken: @MainActor () -> Void = { answer(nil, nil) }
-        if !host.deliver(text, from: document.generation, taken: taken) { taken() }
+        if !host.deliver(text, from: document.generation, taken: taken) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.delayForDropped, execute: taken)
+        }
         return .delivered
     }
 
