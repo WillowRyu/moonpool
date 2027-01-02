@@ -56,7 +56,8 @@ public final class PortalWeb {
     ///     tried to leave its package, because its page's process ended, because an opening
     ///     of the same app, here or elsewhere, found its store unsafe, or because its own
     ///     host side failed. It may begin to open the app again right there. A mini app can end its
-    ///     Portal whenever it likes, so limit how often.
+    ///     Portal whenever it likes, so limit how often. It also hears of `dataErased`, and of `evicted`:
+    ///     opening that one right there would end the next hidden one.
     ///
     /// Each Portal keeps `links` and `onRetire`, so they must not hold a Portal or what
     /// owns one: a Portal that the host lets go of would live on.
@@ -70,6 +71,23 @@ public final class PortalWeb {
         self.cookies = cookies
         self.links = links
         self.onRetire = onRetire
+    }
+
+    private static var isWarm = false
+
+    /// Starts WebKit's processes, so that the first Portal opens a little sooner (ADR 0060). An empty view does that: it has no store
+    /// of a mini app and no bridge, and it goes once it has loaded. Nothing needs this. Only the first call
+    /// of a process does anything.
+    public static func warmUp() {
+        guard !isWarm else { return }
+        isWarm = true
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        let empty = WKWebView(frame: .zero, configuration: configuration)
+        empty.loadHTMLString("", baseURL: nil)
+        Task {
+            for _ in 0..<100 where empty.isLoading { try? await Task.sleep(for: .milliseconds(50)) }
+        }
     }
 
     /// The native sessions of the mini apps that are opened here.
@@ -156,9 +174,11 @@ public final class PortalWeb {
             if let refusal = await gate.refusal(cookies(WebKitCookies(store: store))) { throw refusal }
             guard !Task.isCancelled else { throw .cancelled }
             try reservation.check()
-            return Portal(
+            let portal = Portal(
                 app, account: reservation.account, created: created, webView: webView, handler: handler, bridge: bridge, links: links, onRetire: onRetire
             )
+            OpenPortals.opened(portal)
+            return portal
         }
     }
 

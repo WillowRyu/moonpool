@@ -183,10 +183,11 @@ public final class BridgedPortal {
         self.channel = channel
     }
 
-    /// SPEC §6.4: tells the current document that its Portal is shown or hidden, if it has initialized.
+    /// Call this whenever the Portal is shown or hidden. SPEC §6.4: its current document hears of it, if it has
+    /// initialized. A hidden Portal can end, as `Refusal.evicted`, to make room for others (`OpenPortals`).
     public func notifyLifecycle(_ state: LifecycleState) {
-        guard let generation = channel.generation else { return }
-        host.runtime.notifyLifecycle(documentGeneration: generation, state: state)
+        if let generation = channel.generation { host.runtime.notifyLifecycle(documentGeneration: generation, state: state) }
+        portal.setShown(state == .resumed)
     }
 
     /// SPEC §6.4: what changed since `BridgedPortals.open` was told. The current
@@ -260,6 +261,10 @@ private final class RuntimeHost: GuestHost, PortalHostListener {
 
     func deliver(_ text: NSString, from documentGeneration: String, taken: @escaping @MainActor () -> Void) -> Bool {
         runtime.deliverVerifiedGuestText(documentGeneration: documentGeneration, text: text) { onMain(taken) } == .queued
+    }
+
+    func tellHidden(_ documentGeneration: String, told: @escaping @MainActor () -> Void) {
+        runtime.tellHidden(documentGeneration: documentGeneration) { onMain(told) }
     }
 
     func retire() { runtime.retire() }

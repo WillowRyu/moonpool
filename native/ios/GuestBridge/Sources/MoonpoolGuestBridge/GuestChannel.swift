@@ -18,6 +18,9 @@ public protocol GuestHost: AnyObject {
     /// has ended.
     func deliver(_ text: NSString, from documentGeneration: String, taken: @escaping @MainActor () -> Void) -> Bool
 
+    /// Tells this document that its Portal is hidden, unless it has heard that last, and then runs `told` once.
+    func tellHidden(_ documentGeneration: String, told: @escaping @MainActor () -> Void)
+
     /// Ends this host side for good.
     func retire()
 }
@@ -267,6 +270,13 @@ public final class GuestChannel: NSObject, PortalBridge, WKScriptMessageHandlerW
         request(waiting.map(\.text), nil)
         for (_, gone) in waiting { gone() }
         goOn()
+    }
+
+    public func tellHidden(_ told: @escaping @MainActor () -> Void) {
+        guard let generation else { return told() }
+        host.tellHidden(generation) { [weak self] in
+            if let self { afterTexts(for: generation) { _ in told() } } else { told() }
+        }
     }
 
     /// SPEC §4.9: calls `action` once, when the document admitted as `documentGeneration` has

@@ -41,6 +41,10 @@ public protocol PortalBridge: AnyObject, Sendable {
     /// the loader served, now or before, may have a bridge (SPEC §9.2).
     func documentDidCommit(_ document: MainDocument)
 
+    /// SPEC §4.9: the Portal, which is hidden, is going to end to make room. Tells its document that it is hidden, unless
+    /// that knows or has not initialized, and then calls `told`. The Portal does not wait long for it.
+    func tellHidden(_ told: @escaping @MainActor () -> Void)
+
     /// Ends the bridge for good. The Portal is already inactive and still has its WebView.
     func retire()
 }
@@ -54,8 +58,8 @@ public protocol PortalBridge: AnyObject, Sendable {
 /// ends (docs/ios-ended-page-verification.md).
 /// The Portal lets go with `close()`, when its mini app tries to leave its package (SPEC
 /// §9.2), when the process of its page ends, when an opening of the same app finds the app's
-/// store unsafe, when the Portal's host side fails, or when the host releases the Portal. An
-/// ended Portal is empty.
+/// store unsafe, when the Portal's host side fails, when it is hidden and has to make room
+/// (`OpenPortals`), or when the host releases the Portal. An ended Portal is empty.
 /// Nothing else may keep the WebView, or the page may be able to live on.
 ///
 /// `Sendable` is explicit because other modules do not see the implied conformance.
@@ -133,6 +137,18 @@ public final class Portal: UIView, Sendable {
         }
     }
 
+    /// Whether anybody can see this Portal. It counts as shown until the host says otherwise. A hidden page goes on and keeps its
+    /// calls, and WebKit slows it down once its view is off the screen. A hidden Portal can end to make room
+    /// (`OpenPortals`), and that not before this call has returned. Does nothing to an ended Portal.
+    public func setShown(_ shown: Bool) {
+        if isActive { OpenPortals.shown(self, shown) }
+    }
+
+    /// Calls `told`, but perhaps never.
+    func tellHidden(_ told: @escaping @MainActor () -> Void) {
+        if let bridge = page?.bridge { bridge.tellHidden(told) } else { told() }
+    }
+
     /// Ends the page and keeps the app's store. Does nothing to an ended Portal.
     public func close() { Self.end([self]) }
 
@@ -147,7 +163,10 @@ public final class Portal: UIView, Sendable {
     /// do can keep a page running.
     static func end(_ portals: [Portal], _ refusal: Refusal? = nil) {
         let ending = portals.filter(\.isActive)
-        for portal in ending { portal.isActive = false }
+        for portal in ending {
+            portal.isActive = false
+            OpenPortals.ended(portal)
+        }
         for portal in ending { portal.page?.bridge?.retire() }
         for portal in ending {
             portal.page?.cleanUp()

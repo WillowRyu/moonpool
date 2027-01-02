@@ -39,6 +39,10 @@ public enum Refusal: Error {
     /// had not stored. The app can be opened again at once, and can do this whenever it likes.
     case rendererGone
 
+    /// Nobody saw this Portal, and it has ended to make room: more than `OpenPortals.limit` were open, or the system was
+    /// short of memory. Open the app again when the user goes back to it.
+    case evicted
+
     /// SPEC §8.2: a Portal of the app is open or being opened for another account. It goes on. Close it first:
     /// opening the app for the next account deletes what its pages have stored for this one.
     case otherAccountOpen

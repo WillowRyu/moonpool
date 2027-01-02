@@ -206,6 +206,7 @@ public actor PortalHostRuntime {
         case receive(documentGeneration: String, text: GuestText, room: HeldTexts.Room, taken: @Sendable () -> Void)
         case answer(AskedCall, texts: [String]?)
         case notifyLifecycle(documentGeneration: String, state: LifecycleState)
+        case tellHidden(documentGeneration: String, told: @Sendable () -> Void)
         case notifyEnvironment(String)
         case readState(@Sendable (String?) -> Void)
         case close(RetireCause)
@@ -213,7 +214,8 @@ public actor PortalHostRuntime {
         /// The document for which it is done, or nil if it is for the whole Portal.
         var documentGeneration: String? {
             switch self {
-            case let .admitDocument(generation), let .receive(generation, _, _, _), let .notifyLifecycle(generation, _): generation
+            case let .admitDocument(generation), let .receive(generation, _, _, _), let .notifyLifecycle(generation, _),
+                 let .tellHidden(generation, _): generation
             case let .answer(call, _): call.documentGeneration
             case .load, .configure, .endDocument, .notifyEnvironment, .readState, .close: nil
             }
@@ -223,6 +225,7 @@ public actor PortalHostRuntime {
         func drop() {
             switch self {
             case let .receive(_, _, _, taken): taken()
+            case let .tellHidden(_, told): told()
             default: break
             }
         }
@@ -447,6 +450,12 @@ public actor PortalHostRuntime {
         enqueue(.notifyLifecycle(documentGeneration: documentGeneration, state: state), for: documentGeneration)
     }
 
+    /// SPEC §4.9: as `notifyLifecycle` with `.paused`, but only if this is not what the document has heard last. `told`
+    /// runs once and on any thread: after the `didEmit` for that, if there was nothing to tell, or if the document has ended.
+    public nonisolated func tellHidden(documentGeneration: String, told: @escaping @Sendable () -> Void) {
+        enqueue(.tellHidden(documentGeneration: documentGeneration, told: told), for: documentGeneration)
+    }
+
     /// SPEC §6.4: `changes` is JSON text with the environment fields that changed.
     /// The environment is the Portal's, not a document's: the current document is
     /// told if it has initialized, and every later handshake answers the change.
@@ -574,6 +583,9 @@ public actor PortalHostRuntime {
             perform("answerCall", [call.documentGeneration, call.id] + (texts ?? []), expecting: "answered", or: .inboundFailed, answering: .call(call))
         case let .notifyLifecycle(generation, state):
             perform("notifyLifecycle", [generation, state.rawValue], expecting: "notified", or: .notificationFailed)
+        case let .tellHidden(generation, told):
+            perform("tellHidden", [generation], expecting: "told", or: .notificationFailed)
+            told()
         case let .notifyEnvironment(changes):
             guard isPhase(.configured) else { return }
             perform("notifyEnvironment", [changes], expecting: "notified", or: .notificationFailed)

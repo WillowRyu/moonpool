@@ -169,7 +169,13 @@
       return refusal(documentGeneration);
     }
     endDocument();
-    const admitted = { documentGeneration, endpoint: null, calls: new Map() };
+    const admitted = {
+      documentGeneration,
+      endpoint: null,
+      calls: new Map(),
+      texts: 0,
+      heard: null,
+    };
     const isActive = () => current === admitted;
     current = admitted;
     const callNative = (method, args) =>
@@ -188,6 +194,7 @@
           isActive,
           sendText(text) {
             if (isActive()) {
+              admitted.texts += 1;
               send(documentGeneration, text);
             }
           },
@@ -233,13 +240,30 @@
     return 'answered';
   }
 
-  /** SPEC §6.4: the kernel sends nothing until the document is initialized. */
+  /** SPEC §6.4: the kernel sends nothing until the document is initialized, and then it has not heard it. */
+  async function tell(document, state) {
+    const before = document.texts;
+    await document.endpoint.notifyLifecycle(state);
+    if (document.texts > before) {
+      document.heard = state;
+    }
+  }
+
   async function notifyLifecycle(documentGeneration, state) {
     const refused = refusal(documentGeneration);
     if (refused === null) {
-      await current.endpoint.notifyLifecycle(state);
+      await tell(current, state);
     }
     return refused ?? 'notified';
+  }
+
+  /** SPEC §4.9: a hidden Portal is going to end, so its document has to know that it is hidden. */
+  async function tellHidden(documentGeneration) {
+    const refused = refusal(documentGeneration);
+    if (refused === null && current.heard !== 'paused') {
+      await tell(current, 'paused');
+    }
+    return refused ?? 'told';
   }
 
   /**
@@ -298,6 +322,7 @@
       receive,
       answerCall,
       notifyLifecycle,
+      tellHidden,
       notifyEnvironment,
       retire,
       state,

@@ -433,6 +433,41 @@ test('notifications reach only the current document, once it is initialized', as
   assert.equal(await adapter.notifyEnvironment('{"colorScheme":"light"}'), 'retired');
 });
 
+test('SPEC §4.9: before a planned end a document hears that it is hidden, unless it knows', async () => {
+  const runtime = loadRuntime();
+  const { adapter, out } = runtime;
+  start(runtime, 'a');
+  const told = async (generation) => {
+    const before = out.calls.length;
+    assert.equal(await adapter.tellHidden(generation), 'told');
+    return out.calls.slice(before);
+  };
+  const paused = (generation) => [
+    `{"jsonrpc":"2.0","method":"portal.lifecycle","params":{"state":"paused"},"documentGeneration":"${generation}"}`,
+  ];
+
+  assert.deepEqual(await told('1'), [], 'it has not initialized');
+  adapter.receive('1', initialize('1'));
+  await out.until(1);
+  assert.deepEqual(await told('1'), paused('1'));
+  assert.deepEqual(await told('1'), []);
+  await adapter.notifyLifecycle('1', 'resumed');
+  assert.deepEqual(await told('1'), paused('1'));
+  await adapter.notifyLifecycle('1', 'resumed');
+  await adapter.notifyLifecycle('1', 'paused');
+  assert.deepEqual(await told('1'), []);
+
+  adapter.admitDocument('2');
+  // Nobody heard this, because the document has not initialized.
+  await adapter.notifyLifecycle('2', 'paused');
+  adapter.receive('2', initialize('2'));
+  await settle();
+  assert.deepEqual(await told('2'), paused('2'));
+  assert.equal(await adapter.tellHidden('1'), 'stale');
+  adapter.retire();
+  assert.equal(await adapter.tellHidden('2'), 'retired');
+});
+
 test('I14: every handshake answers the environment as it is by then', async () => {
   const runtime = loadRuntime();
   const { adapter, out } = runtime;
