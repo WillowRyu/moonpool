@@ -91,8 +91,13 @@ class MiniApps(private val app: Context) {
         }
 
     /** Deletes what the mini app has stored for [account]. [done] says whether everything is gone. */
-    fun erase(account: Account, done: (Boolean) -> Unit) = withPortals { portals, _ ->
-        if (portals == null) done(false) else portals.erase(Erasing.Account(account.key)) { refusal -> done(refusal == null) }
+    fun erase(account: Account, done: (Boolean) -> Unit) = erase(Erasing.Account(account.key), done)
+
+    /** The same for everybody who uses this device. It is the way out if the store of the mini app is refused. */
+    fun eraseAll(done: (Boolean) -> Unit) = erase(Erasing.App(SHOPPING_LIST.id), done)
+
+    private fun erase(what: Erasing, done: (Boolean) -> Unit) = withPortals { portals, _ ->
+        if (portals == null) done(false) else portals.erase(what) { refusal -> done(refusal == null) }
     }
 
     /**

@@ -2,13 +2,14 @@ package com.example.corner
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.res.Configuration
 import android.util.Log
 import android.view.MotionEvent
-import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewRenderProcess
 import android.webkit.WebViewRenderProcessClient
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
 import org.moonpool.android.guest.BridgedPortal
@@ -141,14 +142,24 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
             when (missing) {
                 null -> R.string.list_opens
                 in TOO_OLD -> R.string.webview_too_old
-                in DAMAGED -> R.string.list_damaged
+                in REFUSED_FOR_GOOD -> R.string.list_refused
                 else -> R.string.list_gone
             },
         )
-        findViewById<View>(R.id.again).apply {
+        val forGood = missing in REFUSED_FOR_GOOD
+        findViewById<Button>(R.id.again).apply {
             visibility = if (missing == null) GONE else VISIBLE
-            setOnClickListener { open() }
+            setText(if (forGood) R.string.start_anew else R.string.open_again)
+            setOnClickListener { if (forGood) askToStartAnew() else open() }
         }
+    }
+
+    private fun askToStartAnew() {
+        AlertDialog.Builder(screen)
+            .setMessage(R.string.start_anew_question)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ -> miniApps.eraseAll { open() } }
+            .show()
     }
 
     /** A page that is longer than its place scrolls itself. Otherwise the screen around it does. */
@@ -165,8 +176,11 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
         val TAKEN_AWAY = setOf(Refusal.EVICTED, Refusal.RENDERER_GONE, Refusal.HOST_RUNTIME_FAILED)
         val TOO_OLD = setOf(Refusal.UNSUPPORTED, Refusal.BRIDGE_UNSUPPORTED)
 
-        /** Opening it again never helps. Deleting the list does, and that is for the user to say. */
-        val DAMAGED = setOf(
+        /**
+         * The library cannot tell who has written into the store of the mini app, or has lost it. Opening it again never
+         * helps. Deleting everything does, and only the user can say that it may go.
+         */
+        val REFUSED_FOR_GOOD = setOf(
             Refusal.UNVERIFIED_STORE, Refusal.STORE_MISSING, Refusal.STORE_INELIGIBLE, Refusal.BINDING_CONFLICT,
             Refusal.COOKIES_PRESENT,
         )

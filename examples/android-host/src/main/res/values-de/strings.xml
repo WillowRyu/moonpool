@@ -15,7 +15,9 @@
     <string name="list_opens">Deine Liste wird geöffnet …</string>
     <string name="list_gone">Deine Liste ist gerade nicht da.</string>
     <string name="webview_too_old">Deine Liste braucht ein neueres Android System WebView. Du kannst es im App-Store aktualisieren.</string>
-    <string name="list_damaged">Deine Liste lässt sich auf diesem Gerät nicht mehr öffnen. Du kannst sie im Menü unter deinem Namen löschen und neu anfangen.</string>
+    <string name="list_refused">Deine Liste lässt sich auf diesem Gerät nicht mehr öffnen.</string>
+    <string name="start_anew">Löschen und neu anfangen</string>
+    <string name="start_anew_question">Alle Einkaufslisten auf diesem Gerät löschen, auch die von anderen, die hier angemeldet waren?</string>
     <string name="open_again">Noch einmal öffnen</string>
     <string name="delete_data">Meine Liste löschen</string>
     <string name="delete_question">Deine Einkaufsliste von diesem Gerät löschen und dich abmelden?</string>

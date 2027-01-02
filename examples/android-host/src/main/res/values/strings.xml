@@ -16,7 +16,9 @@
     <string name="list_opens">Your list is opening…</string>
     <string name="list_gone">Your list is not there right now.</string>
     <string name="webview_too_old">Your list needs a newer Android System WebView. You can update it in your app store.</string>
-    <string name="list_damaged">Your list cannot be opened on this device any more. You can delete it in the menu under your name and start again.</string>
+    <string name="list_refused">Your list cannot be opened on this device any more.</string>
+    <string name="start_anew">Delete it and start anew</string>
+    <string name="start_anew_question">Delete every shopping list on this device, also those of other people who have signed in here?</string>
     <string name="open_again">Open again</string>
     <string name="delete_data">Delete my list</string>
     <string name="delete_question">Delete your shopping list from this device and sign out?</string>
