@@ -741,8 +741,10 @@ host is told once, then the WebView is destroyed ([ADR 0051](../../docs/adr/0051
 - **`notifyLifecycle`** is for a Portal that is covered or left, and for one that is seen again. The page hears it,
   becomes hidden, and does less. Its calls go on. WebView notices by itself only when the whole app is in the
   background or the view is detached. Before `open` there is nothing to tell: a Portal starts as shown.
-- **A page that hangs** is not noticed. Give the user a native way to close the Portal. To open the app again,
-  close all of its Portals first and create the new WebView in a later UI task, as `prepare` followed by
+- **A page that hangs** is not noticed by the library. Give the user a native way to close the Portal. A host app can also set a
+  `WebViewRenderProcessClient` on the WebView of an open Portal: some seconds after a touch without an answer WebView calls it, and its
+  `terminate()` ends the page's process, so every Portal of the app ends as `RENDERER_GONE` (the
+  [example](../../examples/android-host) does this). To open the app again, close all of its Portals first and create the new WebView in a later UI task, as `prepare` followed by
   `open` does. A WebView made in the same task as the last `close` can join the process that hangs.
 - **The host's own memory** does not end a Portal. What mini apps can take of it is limited since T54
   ([what a mini app can cost its host](#what-a-mini-app-can-cost-its-host)).
@@ -796,8 +798,9 @@ its native session. The host says for whom it opens the app, and there is no def
   the app opens. The values stay, one file for each account. While a Portal of the app is open or prepared for the last name, the answer is
   `OTHER_ACCOUNT_OPEN`: close it first. Give a name that never changes and never belongs to somebody else, such as a user id.
   Only its digest is stored. When the user of the host app changes, close the Portals of the last one, and compare the user again in the callback
-  of `prepare` before you open: a preparation that has begun goes on for the account that it was given. A `ProfileProvider` belongs to one
-  `prepare` and answers for its account too.
+  of `prepare` before you open: a preparation that has begun goes on for the account that it was given. It cannot be called off, and until its callback
+  has come the next account is refused. So wait for the callback, close the Portal that it brings, and only then prepare the next one. A `ProfileProvider`
+  belongs to one `prepare` and answers for its account too.
 - **Erasing.** `erase` ends all Portals concerned at once as `DATA_ERASED`, also those that are being prepared, and deletes everything. If a
   part fails, the answer is `ERASING_UNFINISHED`, and that part stays closed. It is tried again with every `prepare` and in the next process.
   An app opens for another account as soon as its own data is gone. That takes a second or less, but over a minute if a mini app has made
