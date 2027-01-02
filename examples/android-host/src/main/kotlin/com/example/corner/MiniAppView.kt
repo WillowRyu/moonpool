@@ -6,12 +6,14 @@ import android.app.AlertDialog
 import android.content.res.Configuration
 import android.util.Log
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.webkit.WebView
 import android.webkit.WebViewRenderProcess
 import android.webkit.WebViewRenderProcessClient
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
+import kotlin.math.abs
 import org.moonpool.android.guest.BridgedPortal
 import org.moonpool.android.guest.CloseRequestHandler
 import org.moonpool.android.guest.Preparation
@@ -37,6 +39,9 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
 
     /** Why there is no mini app here. Null while it is there, or on its way. */
     private var missing: Refusal? = null
+
+    private val slop = ViewConfiguration.get(screen).scaledTouchSlop
+    private var touched = 0f
 
     /** Whether the user can see this place. The screen says so when it starts and when it stops. */
     var seen = false
@@ -162,11 +167,20 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
             .show()
     }
 
-    /** A page that is longer than its place scrolls itself. Otherwise the screen around it does. */
+    /** A page that is longer than its place scrolls itself. Once it is at its end, the screen around it goes on. */
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-        val page = portal?.portal?.webView
-        if (event.actionMasked == MotionEvent.ACTION_DOWN && page != null) {
-            parent.requestDisallowInterceptTouchEvent(page.canScrollVertically(1) || page.canScrollVertically(-1))
+        val page = portal?.portal?.webView ?: return false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                touched = event.y
+                parent.requestDisallowInterceptTouchEvent(page.canScrollVertically(1) || page.canScrollVertically(-1))
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val way = touched - event.y
+                if (abs(way) > slop && !page.canScrollVertically(if (way > 0) 1 else -1)) {
+                    parent.requestDisallowInterceptTouchEvent(false)
+                }
+            }
         }
         return false
     }
@@ -188,7 +202,7 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
 }
 
 /**
- * Ends a page that has not answered the user for five seconds. WebView notices that, and Moonpool does not. All pages of a
+ * Ends a page that has not answered a touch for some seconds. WebView notices that, and Moonpool does not. All pages of a
  * mini app share one process, so each place that shows it hears of [Refusal.RENDERER_GONE].
  */
 private object HangingPages : WebViewRenderProcessClient() {

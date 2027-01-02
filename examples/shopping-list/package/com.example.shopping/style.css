@@ -114,6 +114,7 @@ button {
   color: var(--on-accent);
   font: inherit;
   font-weight: 600;
+  overflow-wrap: normal;
 }
 
 button:disabled {
