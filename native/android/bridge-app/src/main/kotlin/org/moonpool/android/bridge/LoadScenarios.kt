@@ -1,5 +1,6 @@
 package org.moonpool.android.bridge
 
+import android.os.Debug
 import java.io.File
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -203,6 +204,12 @@ private const val MIB = 1024.0 * 1024.0
 
 private fun heap() = Runtime.getRuntime().run { totalMemory() - freeMemory() } / MIB
 
+/** How often the heap of this process was collected so far. */
+private fun collections() = Debug.getRuntimeStat("art.gc.gc-count").toLong()
+
+/** All that was ever made in the heap of this process. */
+private fun made() = Debug.getRuntimeStat("art.gc.bytes-allocated").toLong() / MIB
+
 /** Anonymous and shared memory of this process. What belongs to files does not grow with what a page sends. */
 private fun resident() = File("/proc/self/status").readLines()
     .filter { it.startsWith("RssAnon:") || it.startsWith("RssShmem:") }.sumOf { it.filter(Char::isDigit).toLong() } / 1024.0
@@ -213,15 +220,25 @@ private class Watch(private val harness: Harness) {
     private val before = JSONObject().put("heap", heap()).put("resident", resident())
     private val threads = Executors.newCachedThreadPool()
     @Volatile private var isDone = false
+    private val madeBefore = made()
     @Volatile private var live = 0.0
+    @Volatile private var looked = 0
     @Volatile private var highest = 0.0
     @Volatile private var resident = 0.0
     @Volatile private var delay = 0.0
     private val looks = listOf(
-        // An app has too little room when this is more than it may have, and not before.
+        // What is made while the heap is collected stays until the next time, in use or not. So only what was there before
+        // counts, and only after a single collection, because another one frees some of the rest too.
         look(30) {
+            val count = collections()
+            val made = made()
             Runtime.getRuntime().gc()
-            live = maxOf(live, heap())
+            val madeMeanwhile = made() - made
+            val left = heap() - madeMeanwhile
+            if (collections() == count + 1) {
+                live = maxOf(live, left)
+                looked += 1
+            }
         },
         look(1) { highest = maxOf(highest, heap()) },
         look(20) { resident = maxOf(resident, resident()) },
@@ -245,7 +262,11 @@ private class Watch(private val harness: Harness) {
         looks.forEach { it.get() }
     }
 
-    /** The most that the heap had live and in all, the most memory, and how long a task has waited for the UI thread. */
+    /**
+     * The most of the heap that was in use and how often that could be told, the most that it had with what was not
+     * collected yet, all that was made in it, the most memory, and how long a task has waited for the UI thread.
+     */
     fun report(): JSONObject = JSONObject().put("milliseconds", (System.nanoTime() - start) / 1e6).put("before", before)
-        .put("live", live).put("highest", highest).put("resident", resident).put("delay", delay)
+        .put("live", live).put("looked", looked).put("highest", highest).put("made", made() - madeBefore)
+        .put("resident", resident).put("delay", delay)
 }

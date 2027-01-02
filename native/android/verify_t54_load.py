@@ -14,11 +14,14 @@ from run_t54_load import ANSWERS, REQUESTS, STARTS
 import verify_t40 as bridge
 from verify_t40 import ROOT, require
 
-# The most megabytes of the Java heap that may be in use, with what other threads make while it is collected. The device gives
-# an app 192. `highest` in the reports also has what was free and not collected yet. It differs much from run to run, and can
-# be all of the heap for a moment. Nobody loses anything by that, but whoever needs memory then waits.
-EVERYTHING = {'large 1': 40, 'large 2': 55, 'large 3': 70, 'small 3': 70, 'parts 3': 70, 'cookies 3': 100,
-              'objects 1': 40, 'objects 2': 55, 'objects 3': 70}
+KINDS = ['large 1', 'large 2', 'large 3', 'small 3', 'parts 3', 'cookies 3', 'objects 1', 'objects 2', 'objects 3']
+# The most megabytes of the Java heap that so many hostile mini apps may have in use. The device gives an app 192. `live` is what
+# a collection finds and leaves, without what is made while it runs. `highest` also has what was not collected yet. It differs
+# much from run to run, and can be all of the heap for a moment. Nobody loses anything by that, but whoever needs memory waits.
+LIVE = {1: 30, 2: 40, 3: 50}
+# The most megabytes that one of the longest texts may make in the heap. So even if nothing of it were collected, there is room.
+# A request is there as a guest text, as a call and as a body.
+MADE = {'text': 30, 'request': 150, 'answer': 30}
 # SPEC section 6.5: what stays of each page that fills its cookies, because its Portal is not the only one that has them.
 COOKIES = 180 * 4_000 / (1 << 20)
 # The most megabytes of the process that all kernels share. It has no limit of its own, and the device has 4,096 in all.
@@ -31,7 +34,8 @@ def digest(text):
 
 
 def rise(seen):
-    return seen['live'] - seen['before']['heap']
+    """With what was not collected yet."""
+    return seen['highest'] - seen['before']['heap']
 
 
 def goes_on(seen, at):
@@ -58,11 +62,11 @@ def longest(report, label):
         if name != 'mixed':
             require(seen['answer of ' + name]['value'] == digest(body), f'{at} the longest answer of {name} arrives whole')
     for name, step in seen.items():
-        require(rise(step) < 30 and step['delay'] < 250, f'{at} the {name} takes little of the heap')
+        require(step['made'] < MADE[name.split()[0]] and step['delay'] < 250, f'{at} the {name} takes little of the heap')
 
 
 def everything(report, label):
-    require(list(report['everything']) == list(EVERYTHING), label + ' E11 every kind was there')
+    require(list(report['everything']) == KINDS, label + ' E11 every kind was there')
     for name, seen in report['everything'].items():
         hostile, at = seen['value']['hostile'], f'{label} E11 {name}:'
         kind, count = name.split()
@@ -76,7 +80,7 @@ def everything(report, label):
             require(all(page['cookies'] == 180 and page['units'] > 2_880_000 for page in hostile), at + ' their cookies are as long as they can be')
         # One request of each page is under way, and the others wait for it.
         require(seen['value']['connections'] == (0 if kind in ['cookies', 'objects'] else int(count)), at + ' no service hears more than it may')
-        require(seen['live'] < EVERYTHING[name], at + ' the heap has room')
+        require(seen['looked'] >= 10 and seen['live'] < LIVE[len(hostile)], at + ' the heap has room')
         goes_on(seen, at)
         cookies = COOKIES * len(hostile) if kind == 'cookies' else 0
         # The requests that still run keep what they send.
@@ -89,9 +93,9 @@ def flood(report, label):
     for name, sent in {'tiny': 50_000, 'middle': 20_032, 'large': 200}.items():
         seen, at = report['flood'][name], f'{label} E12 {name}:'
         require(seen['value']['sent'] == sent > seen['value']['delivered'] > 0, at + ' the page is faster than its host')
-        require(rise(seen) < 30, at + ' what nobody has read waits in the page')
+        require(rise(seen) < 40, at + ' what nobody has read waits in the page')
         goes_on(seen, at)
-    require(report['away']['value'] == 32 and rise(report['away']) < 30, label + ' E12 nothing piles up before a busy UI thread')
+    require(report['away']['value'] == 32 and rise(report['away']) < 40, label + ' E12 nothing piles up before a busy UI thread')
 
 
 def files(report, label):
