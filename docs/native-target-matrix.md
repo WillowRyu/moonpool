@@ -24,6 +24,9 @@ public-source evidence from similar runtimes. T27–T31 decisions remain open.
 after explicit resumption, now record actual simulator build/boot and the paired
 origin/storage/cookie/cancellation observations. The inventory below is historical.
 
+[T56](host-integration-contract.md#supported-versions) has the state of 2027-01-02: what the libraries need, what has run, and the example app that stands in until a real
+one is named.
+
 ## Confirmed requirements and open choices
 
 Android (AOS) and iOS are both required. A host app/page may own multiple Portals
