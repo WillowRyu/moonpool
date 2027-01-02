@@ -11,22 +11,26 @@ Nothing in the page is for one platform only, and nothing in it knows the host a
 | --- | --- |
 | the greeting | `profile.get`. It gets a name and nothing else |
 | the list | `storage.get` and `storage.set`, with the whole list under one key. So a change is stored as a whole or not at all |
-| today's offers | `http.request` to the shop's service. The page itself cannot reach any server |
+| today's offers | `http.request` to the shop's service. The host app sends it, because the page itself may not (`fetch` is blocked, SPEC §8.6) |
 | the picture | `<img src="today.png">`. The file is not in the package: the host app has registered the address behind it |
 | **Done** | `portal.close`. A host app that does not want that refuses, and the page goes back to its short form |
 | the recipe | an ordinary link. The host app opens it in a browser |
 
 It listens to two things. `portal.environmentChanged` brings another language or other colors. After `portal.lifecycle` with `resumed` it reads the list again, because the same
-mini app can be open in a second place.
+mini app can be open in a second place, and asks for the offers again if it has none.
 
 ## What is worth copying
 
 - **Every change is stored when it is made.** A page can end at any time, and nobody asks it first.
-- **It waits for the last change before it asks to be closed,** because the host app can take the page away at once.
-- **A change is shown at once and taken back if it could not be stored.** An answer that is older than the last change does not replace it.
+- **Reading and changing take turns.** Each change starts from what is stored at that moment, because the list can be open in a second place. So no old answer replaces something newer.
+- **The page shows a change once it is stored.** Otherwise it says that it could not be saved.
+- **Before it asks to be closed it waits for the last change,** because the host app can take the page away at once. If that change was not stored, the first tap on **Done** leads to the message, and the
+  second one closes.
 - **Names are only ever text** (`textContent`). They come from people and from a service.
-- **The layout follows the size of the window.** Nobody tells the page whether it is a card. A window lower than 360 pixels shows three things and a way to the rest.
-- **The list works without the service.**
+- **A row keeps its name as long as it is there.** If the text of a label changes, Android's WebView 145 goes on telling a screen reader the old name of its box, and nobody sees that.
+- **The layout follows the size of the window.** Nobody tells the page whether it is a card. A window lower than 360 pixels shows three things and a way to the rest. The keyboard makes a window low too, so
+  whoever types gets everything.
+- **The list works without the service.** The offers and the picture come when the service does.
 
 ## Test it
 

@@ -19,6 +19,10 @@ shared kernel asks for one. The `native-http` library sends the requests of a mi
 app and keeps its cookies. The `bridge-app` module also drives the T42 scenarios and those of T44 (navigation),
 T46 (lost processes), T49 (lasting data), T51 (a hostile mini app) and T54 (open Portals).
 
+[An example host app](../../examples/android-host) puts the libraries together for one screen and uses nothing but what they offer. What a host app
+has to do around them, such as making room for the keyboard and keeping password managers out of a page, is in the
+[contract](../../docs/host-integration-contract.md).
+
 ## T36 criteria
 
 The criteria below were written before the implementation. T40 changed the
