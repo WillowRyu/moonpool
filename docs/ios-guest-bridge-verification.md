@@ -159,14 +159,18 @@ Two tests of the tests followed:
   dropped before it is evaluated, but the one that is being evaluated is not. T43 has
   to compare the document again where a call enters Swift.
 - A web process that ends, and a Portal in the background. [T47](ios-process-loss-verification.md) did that later.
-- Limits on the size, the number and the rate of messages (T53).
+- Limits on the size, the number and the rate of messages. [T55](ios-capacity-verification.md) added them.
 - A package script that was altered or is missing. The refusal is implemented but
   needs a build of its own.
 - Other iOS versions and physical devices. The origin that a message brings is that of
   the document that is in the frame by then. WebKit's source shows that iOS 26.4
   refuses a sender of another origin and that earlier versions do not, so the minimum
   version (T60) matters here. And an iOS 27.0 simulator let the script of a closed
-  WebView run on ([cause and extent](ios-ended-page-verification.md)).
+  WebView run on ([cause and extent](ios-ended-page-verification.md)). On iOS 27.3, where
+  [T55](ios-capacity-verification.md#configuration) ran the suite once more, IG17 differs: WebKit keeps the
+  page that is gone back to, so the same document returns instead of a new one in a
+  process of its own. It gets a new generation, and the late texts of the page in between
+  reach nothing there either.
 
 ## Reproduce
 

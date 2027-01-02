@@ -78,8 +78,8 @@ The [reviews](ios-service-verification.md#reviews) read this part too.
 - Navigation containment and `portal.close`, which came with [T45](ios-navigation-verification.md).
 - A provider that blocks or traps. The interface forbids both, and nothing enforces that.
   Swift cannot catch a trap, so it ends the host app.
-- Limits on the size and number of messages and stored values (T53). Unlike Android's
-  engine, JavaScriptCore passes texts of any size.
+- Limits on the size and number of messages and stored values. [T55](ios-capacity-verification.md) added those
+  for messages. Unlike Android's engine, JavaScriptCore passes texts of any size.
 - A web process that ends. [T47](ios-process-loss-verification.md) did that later.
 - Other iOS versions and physical devices.
 

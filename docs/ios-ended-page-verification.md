@@ -141,7 +141,7 @@ These were proposals for T45. [ADR 0050](adr/0050-end-an-ios-portal-that-tries-t
   a second on 27.3. It was corrected when T39 and T41, whose reports pin that file, were
   collected again for T42.
 
-[T47](ios-process-loss-verification.md) does not notice a page that hangs. T53 (limits on resources) takes up the rest.
+[T47](ios-process-loss-verification.md) does not notice a page that hangs. The limits for what a mini app uses came with [T55](ios-capacity-verification.md).
 
 ## Not established
 

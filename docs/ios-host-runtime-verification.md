@@ -110,7 +110,8 @@ becomes a Swift string (SPEC §4.8).
   required language feature. Both are implemented, but neither can be
   produced without a separate build or another iOS version.
 - A script that never returns. JavaScriptCore has no public termination API,
-  so a runaway host script would hold its runtime's queue (T53).
+  so a runaway host script would hold its runtime's queue. Only the library's own
+  scripts run there.
 - When `retire()` comes from another thread during an evaluation, that
   evaluation finishes first and its host text is dropped. The scenarios do
   not produce this timing; the busy case retires from inside a callback.
@@ -118,8 +119,8 @@ becomes a Swift string (SPEC §4.8).
   0036).
 - Guest transport and sender checks (T41), loader and scheme handler (T39),
   providers (T43) and navigation containment ([T45](ios-navigation-verification.md)).
-- Physical devices, other iOS versions, memory pressure and resource limits
-  (T53).
+- Physical devices and other iOS versions (T60). Limits and memory pressure came
+  with [T55](ios-capacity-verification.md).
 
 ## Reproduce
 

@@ -166,8 +166,8 @@ SPEC has the text since 2027-01-01: [§4.8.1](../SPEC.md#481-limits) is new, and
   and at what happens when memory is short.
 - Pages that are heavy themselves. Their weight comes on top, and ADR 0002 leaves it to them.
 - Large texts of several mini apps at the same moment, a request of several megabytes that a provider accepts, and pages that send faster than the host reads
-  or do not read their answers. T54 and T55 have to measure them with the limits in place.
-- Whether calls of another app are held up while one sends as fast as it can.
+  or do not read their answers. Since then [T54](android-capacity-verification.md) and [T55](ios-capacity-verification.md) have measured them with the limits in
+  place, and also whether calls of another app are held up while one sends as fast as it can.
 - How long the memory of an ended Portal stays in the Java heap when the app needs it.
 - Files that stay open for each app and account, flushes on the main thread, and WebKit's GPU process, which had ended three times in earlier runs.
 - What fills the memory of the host through the head of a service's answer (ADR 0046, 0047).

@@ -105,9 +105,9 @@ was planted twice, because its first form did nothing.
 - An end by the system for lack of memory, and a page that really crashes. The signal ends the process in the same
   way for WebKit.
 - **The host app's own memory.** The private runtimes run in the host app. By the code, a mini app that sends enough can use
-  up that memory, and then the host app ends. Nothing prevents it before T53. Requests to services that wait for their
-  turn stay in memory too until then, also those of a lost page.
-- **Whether a page can make the GPU process end.** If it can, one mini app ends the Portals of all others (T53).
+  up that memory, and then the host app ends. At that time nothing prevented it, and requests to services that waited for their
+  turn stayed in memory too, also those of a lost page. [T55](ios-capacity-verification.md) has set limits since.
+- **Whether a page can make the GPU process end.** If it can, one mini app ends the Portals of all others (T60).
 - What an iPhone does with hidden pages. The simulator never suspends one. Whether an answer reaches a hidden page at once or when
   it is shown again belongs to T60.
 - Older versions of iOS. The packages build for iOS 17. The security review read in WebKit's bug tracker (277531) that WebKit may
@@ -116,7 +116,7 @@ was planted twice, because its first form did nothing.
   versions of iOS ([measurements](ios-ended-page-verification.md)).
 - When exactly a page's own storage is safe. [ADR 0053](adr/0053-keep-what-a-mini-app-was-told-is-stored.md) says what the host's storage promises.
 - Two pages in one process. WebKit then tells every view, and each Portal would end. It did not happen here.
-- How many Portals a device carries, and which hidden ones the system ends first (T53).
+- How many Portals a device carries (T60). Since [T55](ios-capacity-verification.md) the library ends hidden ones itself.
 - Other iOS versions and an iPhone (T60).
 
 ## Reproduce

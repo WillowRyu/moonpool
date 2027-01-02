@@ -28,7 +28,8 @@ The dedicated `Moonpool C10 Retirement` simulator (iPhone18,1) with iOS 26.4.1, 
 
 One more run of T52 with the debug build on iOS 27.3 is not among the retained reports. The same things were refused there. What differed: a module can be loaded
 from the app's own address with a user in it, which gives the app its own file; asking for a stored password answers `null` instead of an error; choosing a file shows
-no window of the app; and other chosen names are the slow ones.
+no window of the app; and other chosen names are the slow ones. [T55](ios-capacity-verification.md#configuration) ran it again, with the usage descriptions that the test
+app has by now. There a page can also ask for [the screen](#open-for-the-maintainer).
 
 ## What the platform does
 
@@ -99,21 +100,26 @@ the library that they found were put back, and each one failed its test: IG03, I
   ended the Portal (IN05).
 - **Tests that proved less than they said** (general review): the check of the frame had no real message of a frame any more, the names did not have to be
   slow, the handlers were looked for by name, and changes to the expected answers of T51 did not count as changes. All of them were mended.
-- Not changed: a request for a very long address is still read once on the main thread before it is refused. A million characters take about 10 ms on a Mac. A limit for that belongs to T53.
+- Not changed: a request for a very long address is still read once on the main thread before it is refused. A million characters take about 10 ms on a Mac. T53 left it so.
 
 ## Open for the maintainer
 
 - **Chosen names** could hold up an app's own kernel for as long as it liked. The fix of Android does not help here, because no name has a secret in its hash. A
   limit for the number of names is a rule for all mini apps, and SPEC §4.8.1 has one since T53.
-- **A mini app that uses up the memory of its kernel ends the host app,** because the kernels run inside of it. On Android it ends all Portals. T53.
+- **A mini app that uses up the memory of its kernel ends the host app,** because the kernels run inside of it. On Android it ends all Portals. [T55](ios-capacity-verification.md) limits what a mini app can leave there.
 - **A page can send what it knows to any server,** on iOS also with fonts and videos. Open since T38.
 - **The location.** If the host app has a usage description for it, WebKit asks the user for any mini app. A library can refuse that only from iOS 27 on.
+- **The screen, on iOS 27.** In a host app with a usage description for the camera or the microphone, a page on iOS 27.3 can ask for the screen with `getDisplayMedia`
+  after a tap. On 26.4.1 there is no such method. The simulator gives the page a test picture of WebKit and asks nobody, so only an iPhone can show what the user is
+  asked and what the page sees then (T60). **The library cannot refuse it.** WebKit does not ask the public delegate about the screen and knows no `Permissions-Policy`
+  header, and a page gets around a script that removes the method, because a new `srcdoc` frame still has it for a moment. Tried with a probe that is not in the
+  repository.
 
 ## Not established
 
 - An iPhone (T60): its stack, its sensors, AR links, a file input that opens the camera, and iOS's own questions about the camera, the microphone and speech recognition. By
-  WebKit's code they come before the library can refuse.
-- Many texts, and texts of many megabytes (T53).
+  WebKit's code they come before the library can refuse. And what iOS 27 asks before a page sees the screen.
+- Many texts, and texts of many megabytes. [T55](ios-capacity-verification.md) looked at them.
 - Ways to other machines that need an answer from there, and names that a page only looks up.
 
 ## Reproduce

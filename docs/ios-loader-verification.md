@@ -138,7 +138,8 @@ went unnoticed until a check was added.
   published kernel source has the flag since macOS 11, three years earlier. Only
   the kernel of the Mac (Darwin 25.6), which the simulator uses, was measured.
 - A maximum size for `moonpool.json`. SPEC §7 sets none, and neither loader
-  limits it. T53 decides, together with the number 16 of IL14.
+  limits it. T53 left that and the number 16 of IL14 as they are
+  ([ADR 0062](adr/0062-keep-no-more-of-a-mini-app-than-it-uses.md)).
 
 ## Reproduce
 

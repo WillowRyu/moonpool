@@ -11,7 +11,7 @@
 > Multi-Portal research published as 00c0c63 / 76bc212; remote confirmed in sync.
 > ADR 0022 accepted revision published as 0397b70; remote confirmed in sync.
 > Read docs/implementation-plan.md for T01–T21, dependencies, and spec decisions.
-> Current checkpoint: T22–T27, T29–T34 and T36–T54 complete (31/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; T51 (a hostile mini app on Android, and a release build) verified, merged into master and pushed, ADR 0057 proposed; T52 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0058 proposed; T53 (the measurements and limits for pools and resources) decided, merged into master and pushed, ADR 0060 to 0062 accepted; T54 (those limits and the pool on Android) verified, merged into master and pushed, ADR 0063 and 0064 proposed; next T55, the same on iOS. The maintainer wants each finished task merged into master without a question (2026-12-24).
+> Current checkpoint: T22–T27, T29–T34 and T36–T55 complete (32/44); T28 host baseline recorded; T35 bundles run on Android and iOS; T38 part 1 (Android loader) merged and pushed, ADR 0037 accepted; T38 part 2 (store gate) verified, merged into master and pushed, ADR 0038 accepted; T38 part 3 (image routes) verified, merged into master and pushed, ADR 0039 accepted; T39 part 1 (iOS loader) verified, merged into master and pushed, ADR 0040 accepted; T39 part 2 (iOS store gate) verified, merged into master and pushed, ADR 0041 accepted; T39 part 3 (iOS image routes) verified, merged into master and pushed, ADR 0042 accepted; T40 (Android guest bridge) verified, merged into master and pushed, ADR 0043 accepted; T41 (iOS guest bridge) verified, merged into master and pushed, ADR 0044 accepted; the simulator part of the iOS 27 check before T45 is done, its iPhone part is put off until T60 at the latest; T42 (Android providers and native cookie/HTTP services) verified, merged into master and pushed, ADR 0045, ADR 0046 and cookie profile c04-2 accepted; T43 (the same on iOS) verified, merged into master and pushed, ADR 0047; the accepted exception for a lost first store (SPEC §8.2) on Android verified, merged into master and pushed, ADR 0048; T44 (navigation containment and `portal.close` on Android) verified, merged into master and pushed, ADR 0049 proposed; T45 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0050 proposed, the check on an iPhone put off; T46 (lost processes and hidden Portals on Android) verified, merged into master and pushed, ADR 0051 proposed; T47 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0052 proposed; T48 (the contract of the storage, and accounts) decided, merged into master and pushed, ADR 0053 and ADR 0054 accepted; T49 (that storage on Android) verified, merged into master and pushed, ADR 0055 proposed; T50 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0056 proposed; T51 (a hostile mini app on Android, and a release build) verified, merged into master and pushed, ADR 0057 proposed; T52 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0058 proposed; T53 (the measurements and limits for pools and resources) decided, merged into master and pushed, ADR 0060 to 0062 accepted; T54 (those limits and the pool on Android) verified, merged into master and pushed, ADR 0063 and 0064 proposed; T55 (the same on iOS) verified on the simulator, merged into master and pushed, ADR 0065 proposed; next T56, a real host app, which the maintainer chooses. The maintainer wants each finished task merged into master without a question (2026-12-24).
 > T28 C04 completed in both isolated brokers on 2026-11-16. Each device passed
 > 109 C04 cases / 254 assertions and 71 broker scenarios after the IPv6
 > registration fix. C04 source commits are 5768793 and d310461.
@@ -255,6 +255,56 @@
 > Name length is approved: 1–40 Unicode code points. Do not ask again.
 > The browser mini app now displays Moonpool Explorer after profile.get.
 > Preserve prior lessons and explain each task in simple Korean with code.
+
+## 2027-01-02 checkpoint — T55 the limits and the pool on iOS, verified
+
+iOS has the same limits as Android now: three open Portals unless the host app chooses another number, at most six calls of each group at a time, and no more than a
+fixed size of texts that wait. **This touches §9.1, §9.2 and §9.6**: how fast a page's texts reach the kernel, and how the library asks a page what has arrived without
+making the page look tapped. No SPEC rule changed. Design: [ADR 0060 to 0062](docs/adr/0060-end-hidden-portals-first-and-keep-three.md) (accepted) and
+[ADR 0065](docs/adr/0065-bound-what-a-page-leaves-in-its-ios-host.md) (proposed). Results: [verification](docs/ios-capacity-verification.md).
+
+What the measurements found, all fixed:
+
+- Files that a page asked for and did not read stayed in the host app, 392 MB of 100 files and 1,252 MB of 20,000 small ones. Now at most 32 MiB are on their way to a page.
+- Once files waited, all requests behind them did too, with addresses and header fields of any length: 301 MB for 100 of them. They hold 16 MiB at most now.
+- ADR 0062 wanted to ask with an empty script whether they have arrived. WebKit takes each script of the host for an action of the user, and the guard of external links
+  (§9.2) relies on that. So a script of the library keeps a question open in each document instead.
+- The garbage of one long text stayed in an idle host app, up to 125 MB. Each kernel has a thread for JavaScriptCore's timers now.
+- Sixteen images of 10 MiB that nobody read took 257 MB, and the bodies of requests that had run stayed until the last one was done.
+- `URLSession` has no limit for the header of a response. The library refuses more than 262,144 octets, as OkHttp does.
+
+Two independent reviews read the code, one of them for security. Fixed since then:
+
+- A page that wrote its document anew got room for 128 more texts on their way each time, because WebKit starts the relay again. The same went with one document after the other that
+  a script made. Now the window counts, and one that the host has not admitted yet sends nothing but its start.
+- Small files count with the whole memory pages that WebKit takes for them, and no longer with their bytes. 8,192 of them took 119 MB.
+- A page that read a file with an `XMLHttpRequest` that is not asynchronous stood still for ever if 32 MiB of others were on their way. Such a file waits for none of them now.
+
+Open for the maintainer, each with a recommendation in [the verification](docs/ios-capacity-verification.md#for-the-maintainer-to-decide):
+
+- A limit for the number of values in one text, in SPEC §4.8.1. Without it one text can take 228 MB of the host app for five seconds.
+- The limit for the size of all cookies, in §6.5. It was asked with T54.
+- **New with iOS 27.3, and not from T55:** a page can ask for the screen, if the host app has a usage description for the camera or the microphone. Nothing public refuses that,
+  and the simulator shows only a test picture. T60 has to look at it on an iPhone ([more](docs/ios-security-verification.md#open-for-the-maintainer)).
+
+To be done with the next change of the shared code, because that means collecting the evidence of both platforms again:
+
+- These two limits, if the maintainer wants them.
+- The kernel inspects a value a second time that its own `JSON.parse` has just made (`isJsonValue` in `storage.set` and at the beginning of `encodeNativeText`). Without that the
+  longest text takes one second instead of five, in a trial on the Mac without the compiler. `RegExp.prototype.test` instead of `exec` in `hasDuplicateMemberNames` saves a quarter of its memory.
+- Android's `check_limits.kt` does not notice if an answer of the kernel is left out of the 1,100 texts. The Swift check has a case for it.
+
+Limits that stay:
+
+- **The kernels run inside of the host app on iOS,** so what they need counts for it: up to 228 MB for some seconds with one hostile mini app, and 610 with three.
+- **WebKit itself also takes things of a page into the host app:** the addresses and header fields of requests before the library sees them, states of the history, the text
+  of a `prompt`, and a field that has the focus, up to 163 MB for 48 MiB of text. Nothing in its interface limits that.
+
+Two collections of every iOS suite pass: 68 checks of the pool and 280 of the load are new. The [plan](docs/native-implementation-plan.md) has the numbers of the others.
+One more run on iOS 27.3 passes all checks of T55. 41 of the older ones differ there, none of them because of
+T55 ([why](docs/ios-capacity-verification.md#configuration)).
+
+Next: T56. It needs the maintainer's choice of a real host app and one screen of it.
 
 ## 2027-01-02 checkpoint — T54 the limits and the pool on Android, verified
 

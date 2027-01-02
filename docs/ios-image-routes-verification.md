@@ -165,15 +165,19 @@ Two tests of the tests followed the corrections:
   sends to such a server through `URLSession` can meet the same.
 - A partitioned cookie that a frame of another site set. The page of IL28 was not
   in a frame.
-- How much memory a page can make the host app use (T53). A page that asked for 100
+- How much memory a page can make the host app use. A page that asked for 100
   images of 4 MiB and then blocked its own thread kept 430 MB there until it read
   them. 20,000 requests for a package file of 64 KiB took 1.1 GB in two seconds.
-  `WKURLSchemeTask` does not say when WebKit has passed on what it got.
+  `WKURLSchemeTask` does not say when WebKit has passed on what it got. [T55](ios-capacity-verification.md)
+  found another way, and lets 32 MiB at most be on their way.
 - The guest bridge (T41), the providers (T43) and navigation containment (§9.2,
   [T45](ios-navigation-verification.md)).
 - Physical devices and other iOS versions. Two collections on an iOS 27.0
   simulator, which are not retained, passed every check of part 3. Those of part 2
-  differed in [two points](ios-store-gate-verification.md#not-established).
+  differed in [two points](ios-store-gate-verification.md#not-established). On iOS 27.3, where
+  [T55](ios-capacity-verification.md#configuration) ran all three parts once more, only the first of them is
+  left. And the host's own request to a server that leaves out a certificate of its
+  chain fails there, so this control shows nothing on 27.3.
 
 Android's `PortalWeb.open` accepted an image at the path of an entry that the
 package lacks. T38 did not look at that case. T40 fixed it and collected the T38

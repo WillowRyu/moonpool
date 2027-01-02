@@ -114,8 +114,7 @@ ended with `network`.
 | sends one byte of the body every five seconds, or `100` or `103` without an end | 120.9 s |
 
 The name of a `gzip` body stays in memory until the request ends: 1 MiB took 67 MB, 16 MiB
-109 MB and 200 MiB about 140 MB. This is a limit of `URLSession` that T53 has to know, like
-the unpacking above.
+109 MB and 200 MiB about 140 MB. That is how `URLSession` works, like the unpacking above.
 
 ## Defects found and fixed
 
@@ -182,8 +181,8 @@ Every defect was planted alone in a copy of the code.
 ## Not established
 
 - Cookies that outlive the process, and how a session recovers after a failed clear (T48).
-- Limits on the number of cookies, of waiting requests and of connections that a service
-  leaves open, and on memory as a whole (T53).
+- A limit for the connections that a service leaves open. Those for cookies, for waiting
+  requests and for memory came with [T55](ios-capacity-verification.md) and T54.
 - A proxy that the device's settings name, and services on the internet with public
   certificates. The test gives the proxy to the session itself.
 - A web process that ends. [T47](ios-process-loss-verification.md) did that later. Navigation containment came with [T45](ios-navigation-verification.md).

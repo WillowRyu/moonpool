@@ -52,6 +52,7 @@ Two collections, each over eight processes that were ended from outside, and eac
 | ID11 | All that belonged to the app or the account ended once as `dataErased`, also an opening that had just asked WebKit for its stores, and nothing of it was left. With one store that never got empty, the other app of the account opened for the next one. |
 | ID12, ID13 | An erasing that failed, and one whose process ended, were finished without a request from the host, and before the app opened. |
 | ID14, ID15 | A damaged file was left as it was, and each unusable store was refused. All were repaired by an erasing. With unreadable records nothing opened and nothing was replaced. |
+| ID16 | The file closed with the last Portal of its app and account, also when a page lost its process and when the next account came, and the next call opened it. All 500 changes asked for before the end were stored. This came with T55. |
 
 These collections used the final code, also for everything that shares it:
 
@@ -99,10 +100,10 @@ While the scenarios were built, the test itself held closed views, and accounts 
 - That WebKit has removed everything. The files of the store were searched for the marks of the pages, and its directory for new files.
 - An end of the process in the middle of a removal. A store directory that never reports the end stands for it.
 - That an app which was suspended while a store is being removed waits long enough afterwards.
-- What the host app can afford in open files. Each app and account keeps four open once it has used `storage.*` (T53). If they run out while a cookie changes, that app has no
+- What the host app can afford in open files. Each app and account keeps four open once it has used `storage.*`, and since [T55](ios-capacity-verification.md) only while it has a Portal. If they run out while a cookie changes, that app has no
   session until the process ends.
 - iOS 17 to 26.3. Everything here ran on iOS 26.4.1 and 27.3, although the library allows iOS 17 (T60).
-- The time on the main thread. An erasing of an account writes one record for each app there, with two flushes each (T53).
+- The time on the main thread. An erasing of an account writes one record for each app there, with two flushes each (T60).
 - An erasing on a full device. It needs room for its record and says `notRecorded` without it.
 - The limits of 1 MiB for an entry and 10 MiB for a file. T53 kept both (ADR 0061).
 
