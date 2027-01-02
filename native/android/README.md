@@ -885,7 +885,7 @@ What a page can still do without its host, measured on Android 17 with WebView 1
 | --- | --- |
 | S01 | The build record, the packaged files and the device, as in G01, for the debug build in the first run and the release build in the repeat run. Only the first is debuggable and lets the shell act as the app. The release build has other names for the classes of the library. Neither has a backup, cleartext traffic, an open component besides the activity of the test, or a permission besides those for the network. |
 | S02 | The settings of a Portal's WebView: no files, no content providers, no other windows, no mixed content, safe browsing. No code in either package names the method that turns web debugging on. The one debugging socket is that of the test image, on which WebView always opens it. |
-| S03 | A page sends 28 texts past its client, 11 with very many levels or broken in other ways, 4 after a reload and 3 in a Portal with fewer grants. Each gets exactly the answer that SPEC §4, §5 and §9 give it, with the fixed text of its error, or none. Grants, an app id, a scope or a generation in a message or in the address change nothing. Only five calls reach a provider, all for the app itself. The Portal answers after every text, and the one of another app at the end. 65,000 names with alike hashes get their answer within two seconds, and another app that asks meanwhile gets its own within one. A manifest of 500 levels opens. |
+| S03 | A page sends 28 texts past its client, 11 with very many levels or broken in other ways, 4 after a reload and 3 in a Portal with fewer grants. Each gets exactly the answer that SPEC §4, §5 and §9 give it, with the fixed text of its error, or none. Grants, an app id, a scope or a generation in a message or in the address change nothing. Only five calls reach a provider, all for the app itself. The Portal answers after every text, and the one of another app at the end. Thirty texts, each with an object of 4,096 names, get their answers, and names with alike hashes take less than five times as long as ordinary ones. Objects with 4,097 and 65,000 names get none (SPEC §4.8.1). Another app that asks meanwhile gets its answer within a second. A manifest of 500 levels opens. |
 | S04 | A page asks for 16 addresses in six ways: files of the host app and its package, a content provider of the host app that has them, other origins, and eight spellings that climb out of the package. It gets only its own files. The loader answers `200` to no other address. A path of 8,192 characters is looked up, and longer ones are not. Seven storage keys that look like paths or statements are plain names: no file with such a name appears anywhere in the data of the app, and the entry of another app stays. |
 | S05 | In a Portal with the network open, Fetch, XHR, `sendBeacon`, WebSocket and EventSource do not reach a port of the device. Each has a port of its own. Of eleven other ways, images, scripts, styles, prefetch, `preconnect` and WebRTC do, and the other three do not. |
 | S06 | Of 26 features of the device, each asked for right after a tap, a page gets MIDI, motion, orientation, acceleration, the wake lock and writing to the clipboard. `vibrate` answers `true`, though the app may not vibrate. It learns no name of a camera, and the rest is refused or not there. |
@@ -956,7 +956,7 @@ numbers on every platform ([SPEC §4.8.1](../../SPEC.md#481-limits),
 - **Pace.** WebView puts a text into the memory of the host app and into the queue of its UI thread before the library can look at it. So the
   packaged script of the page sends two batches of texts at most before the host tells it that the kernel has read one of them, and the other texts wait
   in the page. A batch ends with its 64th text, or earlier with the one by which it has 1,048,576 units. A text that finds no room counts as read one second later.
-  Before this, 50,000 small texts kept the UI thread busy for 1.4 seconds. Now it is free again after 21 ms at most.
+  Before this, 50,000 small texts kept the UI thread busy for 1.4 seconds. Now it is free again after 25 ms at most.
 - **Room.** For each Portal the runtime holds up to 1,100 texts with 9,437,184 units together: guest texts that the kernel has not read, calls that
   wait, and the kernel's own answers until WebView has them. It drops a guest text that finds no room, without an answer. When a document ends,
   all that was held for it goes at once. An answer takes the room of its request, and can be a few hundred units longer than that. So a Portal can hold that
@@ -970,8 +970,8 @@ numbers on every platform ([SPEC §4.8.1](../../SPEC.md#481-limits),
 The length and the pace of texts hold for the main document. Its page code cannot get around the packaged script, but
 [a frame can](#what-a-mini-app-can-cost-its-host).
 
-One call takes as long as it did without the limits. Many large ones at once take longer, because nothing is prepared for the engine while it
-reads: twelve answers of 512 KiB took 0.32 seconds instead of 0.16 on the emulator.
+One call takes as long as it did without the limits, about 0.8 ms on the emulator, and so do twelve answers of 512 KiB at once, 0.17 seconds. Hundreds of calls at once
+take longer, because six run at a time and nothing is prepared for the engine while it reads: 900 took 0.67 seconds instead of 0.44.
 
 A15 and P13 have the evidence.
 
@@ -980,8 +980,9 @@ A15 and P13 have the evidence.
 Android gives each app a Java heap of a fixed size, and ends an app that needs more. So the library keeps what mini apps send outside of it
 ([ADR 0063](../../docs/adr/0063-keep-what-mini-apps-send-out-of-the-java-heap.md)). A host app has to do nothing for that, but should know what is left:
 
-- **In the heap:** up to 16 MB for a mini app that does all that it can, and 30 MB for three at a time.
-- **Outside of it:** up to 70 MB for one and 200 MB for three. This memory has no fixed limit for an app.
+- **In use in the heap,** with what the app itself has: up to 13 MB for a mini app that does all that it can, and up to 21 MB for three at a time, also while
+  services answer them with headers full of cookies.
+- **Outside of it:** up to 80 MB for one and 230 MB for three. This memory has no fixed limit for an app.
 - **In the process of the kernels,** which is not the host app's own: up to 0.7 GB while one mini app sends the longest texts without pause, and 1 GB for three. Most of
   that is free already, as the engine collects late where there is room. Where there is not, the system can end that process, and with it
   [every Portal](#t46-lost-processes-and-hidden-portals).
@@ -1013,7 +1014,7 @@ else. Neither is needed, and neither opens anything.
 
 | Case | Required evidence |
 | --- | --- |
-| E10 | The longest text in each direction, with letters that have one to four octets in UTF-8 or six characters in JSON, arrives whole and takes little of the heap. |
+| E10 | The longest text in each direction, with letters that have one to four octets in UTF-8 or six characters in JSON, arrives whole. All that is made of one in the heap has room there, also if nothing of it were collected. |
 | E11 | One, two and three hostile mini apps do all that they can for three seconds: the longest requests, one that runs and others that wait, the longest answers and the largest stored values. Others let 575 shorter requests wait, or 290 with an address of 4,000 parts and 1,700 header fields, or read 180 of the longest cookies while each response brings as many new ones, attributes, fields or codings as a header has room for, or send texts with 1.4 million empty objects. No call fails, the heap and the process of the kernels have room, the UI thread is free, and an ordinary mini app goes on. |
 | E12 | A page sends 50,000 tiny texts, 20,000 of 16,400 letters or 200 of a million without pause. The UI thread stays free and an ordinary mini app goes on. 32 long texts that are sent while the UI thread is busy take no more of the heap than a few. |
 | E13 | 16 files of 4 MiB that a page asks for and does not read cost about 2 MB each, until the Portal closes. |

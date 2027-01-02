@@ -55,7 +55,7 @@ Two collections, the first with the debug build and the second with the release 
 | --- | --- |
 | S01 | As packaged. The program has 5.9 MB in the debug build and 4.4 MB in the release build. |
 | S02 | All settings as wanted. A page finds no message handler, also when the host opens links. |
-| S03 | Every text of T51 got the same answer as on Android. No value that is no text got to the host app, and the page found no way into the script worlds of the library. 16,000 chosen names took about a second, and another app got its answer within 1 ms meanwhile. |
+| S03 | Every text of T51 got the same answer as on Android. No value that is no text got to the host app, and the page found no way into the script worlds of the library. 16,000 chosen names took about a second, and another app got its answer within 1 ms meanwhile. Since T54 the host takes at most 4,096 in an object, and the check sends thirty texts with that many. |
 | S04 | 120 requests: the page got its own files and nothing else. A path of 8,192 characters was looked up, and longer ones were refused. |
 | S05 | The five APIs of SPEC §8.6 reached nobody. Nine of the 13 other ways did, three of them by WebRTC. |
 | S06 | Of 34 features, a page got the wake lock, writing to the clipboard and speaking. For two the user has to answer first. The test app has usage descriptions for the camera, the microphone and speech recognition. No question of WebKit came up for these or for motion, and the page got none of them. |
@@ -103,8 +103,8 @@ the library that they found were put back, and each one failed its test: IG03, I
 
 ## Open for the maintainer
 
-- **Chosen names** can hold up an app's own kernel for as long as it likes. The fix of Android does not help here, because no name has a secret in its hash. A
-  limit for the number of names is a rule for all mini apps, so it belongs to SPEC and to T53.
+- **Chosen names** could hold up an app's own kernel for as long as it liked. The fix of Android does not help here, because no name has a secret in its hash. A
+  limit for the number of names is a rule for all mini apps, and SPEC §4.8.1 has one since T53.
 - **A mini app that uses up the memory of its kernel ends the host app,** because the kernels run inside of it. On Android it ends all Portals. T53.
 - **A page can send what it knows to any server,** on iOS also with fonts and videos. Open since T38.
 - **The location.** If the host app has a usage description for it, WebKit asks the user for any mini app. A library can refuse that only from iOS 27 on.

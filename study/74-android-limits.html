@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonpool — 기다리는 동안 들고 있는 것</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+<aside class="sidebar">
+  <p class="brand">Moonpool</p><div class="small">74 · Android의 한도</div>
+  <nav aria-label="페이지 목차">
+    <a href="index.html">← 전체 스터디 지도</a>
+    <a href="#goal">약속을 코드로</a>
+    <a href="#script">글 한 통에 82 MB</a>
+    <a href="#box">상자 속의 상자</a>
+    <a href="#queue">줄 서는 손님의 짐</a>
+    <a href="#async">함수가 놓지 않는 것</a>
+    <a href="#empty">빈 상자 140만 개</a>
+    <a href="#door">쪽지 5만 장</a>
+    <a href="#cookies">쿠키 수만 개</a>
+    <a href="#pool">화면은 셋까지</a>
+    <a href="#nothing">아무것도 재지 않은 시험</a>
+    <a href="#left">막을 수 없는 것</a>
+    <a href="#next">결과</a>
+  </nav>
+  <p class="small desktop-only">2027.01.02 · T54<br>SPEC §4.8.1 · §6.5 · §9<br>ADR 0060 · 0061 · 0062 승인<br>ADR 0063 · 0064 제안</p>
+</aside>
+<main>
+  <header>
+    <div class="eyebrow">T54 · Limits on Android</div>
+    <h1>기다리는 동안<br>들고 있는 것.</h1>
+    <p class="lead">T53에서 정한 한도를 Android에 넣었습니다. 그리고 나쁜 미니 앱 셋을 만들어, 한도를 <strong>하나도 어기지 않고</strong> 얼마나 괴롭힐 수 있는지 재 봤습니다. 가장 많이 나온 범인은 크기가 아니라 <strong>다 쓰고도 놓지 않는 것</strong>이었습니다.</p>
+    <div class="meta"><span class="pill">T54 · Android</span><span class="pill">ADR 0063 · 0064</span><span class="pill warm">SPEC §9 (보안) 관련</span></div>
+  </header>
+
+  <section class="section" id="goal">
+    <h2>1 · 약속을 코드로</h2>
+    <p>T53의 약속은 이랬습니다. 글 하나는 4 MiB까지, 한 번에 처리하는 부탁은 여섯 개, 나머지는 줄을 선다. 약속을 지키는 코드를 쓰는 일은 어렵지 않았습니다. 어려운 것은 그다음 질문입니다.</p>
+    <div class="callout">약속을 <strong>다 지키는</strong> 나쁜 미니 앱은 호스트 앱의 메모리를 얼마나 쓸 수 있을까?</div>
+    <p>그래서 시험 앱에 나쁜 미니 앱을 넣었습니다. 가장 긴 부탁, 가장 긴 답, 가장 큰 저장 값을 한꺼번에, 쉬지 않고 시킵니다. 옆에서는 평범한 미니 앱이 20 ms마다 "거기 있나요?"라고 묻습니다. 호스트는 메모리와 화면이 멈춘 시간을 잽니다. 시험 기기에서 Android 앱 하나가 쓸 수 있는 자바 메모리는 192 MB입니다.</p>
+  </section>
+
+  <section class="section" id="script">
+    <h2>2 · 글 한 통에 82 MB</h2>
+    <p>미니 앱의 글은 커널이 사는 엔진으로 들어갑니다. 엔진은 <em>실행할 코드</em>만 받으므로, 글을 따옴표로 감싸 코드로 만듭니다. 제어 문자 하나는 그때 여섯 글자가 됩니다.</p>
+    <pre><code>// 전: 코드 전체를 문자열 하나로 만든다
+engine.run("receive(\"" + escape(text) + "\")")      // 4 MiB → 25 MiB, 베낄 때마다 또 25 MiB
+
+// 지금: 파이프에 조금씩 흘려보낸다
+pipe.write("receive(\""); for (part in text.chunked(16_384)) pipe.write(escape(part)); pipe.write("\")")</code></pre>
+    <p>이제 호스트는 코드 전체를 한 번도 들고 있지 않습니다. 82 MB가 9 MB가 됐습니다.</p>
+  </section>
+
+  <section class="section" id="box">
+    <h2>3 · 상자 속의 상자</h2>
+    <p>서버에 보낼 본문은 부탁 글 안에 JSON으로 들어 있습니다. 커널이 꺼내서 안드로이드에 넘길 때 <strong>다시 JSON으로 포장</strong>했습니다. 상자 속의 상자입니다. 포장할 때와 풀 때 모두 사본이 생깁니다.</p>
+    <pre><code>// 전: 본문도 JSON 글 안에            // 지금: 본문은 옆에 따로
+'{"url":"…","body":"…2 MiB…"}'        '{"url":"…"}',  '…2 MiB…'</code></pre>
+    <p>큰 것은 포장하지 말고 <strong>옆에 놓고</strong> 건네면 됩니다.</p>
+  </section>
+
+  <section class="section" id="queue">
+    <h2>4 · 줄 서는 손님의 짐</h2>
+    <p>자리는 여섯 개이고 나머지는 줄을 섭니다. 줄을 서는 동안 짐은 누가 들고 있을까요? 호스트입니다. 그래서 두 가지를 바꿨습니다.</p>
+    <ul>
+      <li><strong>긴 글은 자바 메모리 밖에.</strong> 자바 메모리는 192 MB뿐이지만 기기의 메모리는 몇 GB입니다. 긴 글은 공유 메모리에 적고 쪽지만 들고 있습니다.</li>
+      <li><strong>미리 풀지 않는다.</strong> 주소를 4,000조각으로 만들고 헤더 1,000개를 붙인 부탁은 글로는 몇 KB인데, 프로그램이 읽어서 풀면 조각마다 물건이 하나씩 생겨 <strong>322 KB</strong>가 됩니다. 이런 것이 수백 개 줄을 섭니다.</li>
+    </ul>
+    <pre><code>// 전: 줄에 서기 전에 다 풀어 둔다
+val request = parse(text); queue.add(request)          // 하나에 322 KB
+
+// 지금: 글만 들고 서고, 차례가 오면 푼다
+queue.add(text); … ; val request = parse(queue.next())  // 하나에 2 KB</code></pre>
+  </section>
+
+  <section class="section" id="async">
+    <h2>5 · 함수가 놓지 않는 것</h2>
+    <p>같은 문제가 TypeScript로 된 공통 커널에도 있었습니다. 안드로이드가 값을 이미 가져갔는데도 커널이 그 값을 계속 들고 있었습니다. 어디에서일까요?</p>
+    <pre><code>async function set(key: string, value: JsonValue) {
+  const text = encode(value);
+  check(await call('storage.set', [key, text]));   // 답이 올 때까지 여기서 기다린다
+}</code></pre>
+    <p><code>async</code> 함수는 <code>await</code>에서 <strong>사라지지 않고 멈춰</strong> 있습니다. 멈춘 함수는 자기 것을 다 들고 있습니다. 뒤에서 <code>value</code>를 다시 쓰지 않아도 그렇습니다. 화살표 함수도 비슷합니다. 같은 곳에서 만든 함수들은 <em>가방 하나를 같이</em> 메서, 그중 하나만 살아 있어도 가방 전체가 남습니다.</p>
+    <pre><code>function set(key: string, value: JsonValue) {
+  return call('storage.set', [key, encode(value)]).then(check);   // 함수는 바로 끝난다
+}</code></pre>
+    <p>한 글자도 새로 배울 것이 없는 코드지만, 기다리는 저장 부탁 여덟 개가 붙들던 메모리가 51 MB에서 1 MB 아래로 내려갔습니다.</p>
+  </section>
+
+  <section class="section" id="empty">
+    <h2>6 · 빈 상자 140만 개</h2>
+    <p>글은 4 MiB까지입니다. 그런데 <em>무엇으로</em> 채우느냐에 따라 값이 다릅니다.</p>
+    <pre><code>[{},{},{},{},{}, … ]      // 4 MiB 안에 빈 객체가 140만 개</code></pre>
+    <p>커널은 받은 값이 진짜 JSON인지 모두 확인합니다. 예전 코드는 객체 하나마다 "보러 갈 것" 쪽지와 "보고 온 것" 기록을 만들고, 다시 글로 쓸 때는 값 전체를 <strong>한 벌 더</strong> 베꼈습니다. 상자가 비어 있어도 쪽지 값은 똑같이 듭니다. 글 한 통에 <strong>400 MB</strong>였습니다.</p>
+    <p>지금은 만난 객체를 적는 명단이 하나뿐입니다. 그 명단이 곧 "보러 갈 것"의 목록이기도 합니다.</p>
+    <pre><code>const met = new Set&lt;object&gt;([value]);
+for (const container of met) {            // 도는 동안 뒤에 붙는 것도 이어서 돈다
+  for (const part of partsOf(container)) {
+    if (isContainer(part)) met.add(part);
+  }
+}</code></pre>
+    <p>이런 코드는 고치다가 규칙을 하나 빠뜨리기 쉽습니다. 그래서 예전 코드와 새 코드에 아무렇게나 만든 값 180만 개와 글 75만 개를 똑같이 넣고, 답이 하나라도 다른지 봤습니다. 다른 것은 없었습니다.</p>
+  </section>
+
+  <section class="section" id="door">
+    <h2>7 · 쪽지 5만 장</h2>
+    <p>작은 글은 메모리를 거의 안 씁니다. 대신 다른 것을 씁니다. 웹뷰는 글이 올 때마다 호스트의 <strong>화면 담당 직원</strong>(UI 스레드)에게 일을 하나 맡깁니다. 5만 장을 한꺼번에 쏟으면 화면이 <strong>1.4초</strong> 멈췄습니다.</p>
+    <p>문 앞에 쌓인 뒤에는 늦습니다. 문 밖에서 천천히 오게 해야 합니다. 그래서 페이지 안에 있는 라이브러리의 스크립트가 글을 <em>묶음 둘</em>까지만 먼저 보내고, 호스트가 "한 묶음 읽었어요"라고 하면 다음 것을 보냅니다. 페이지의 코드가 이 스크립트를 돌아가지 못하게, 통로는 먼저 치워 둡니다(T40).</p>
+    <p>그런데 보안 리뷰가 <strong>뒷문</strong>을 찾았습니다. 자바스크립트의 기본 함수를 바꿔치기해 두면, 우리 스크립트가 그 함수를 부를 때 <em>누가 불렀는지</em>를 볼 수 있습니다. 거기에 통로가 보였습니다. 한 줄로 막았습니다.</p>
+    <pre><code>(() =&gt; {
+  'use strict';      // 엄격한 함수는 부른 사람에게 자기를 보여 주지 않는다
+  …
+})();</code></pre>
+  </section>
+
+  <section class="section" id="cookies">
+    <h2>8 · 쿠키 수만 개</h2>
+    <p>서버의 답 하나에는 머리말(헤더)이 256 KB까지 들어갑니다. 평범해 보입니다. 그런데 그 안을 <code>a=,b=,c=,…</code>처럼 짧은 쿠키로 채우면 <strong>쿠키 8만 7천 개</strong>입니다. 날짜처럼 생긴 단어를 채우면 더합니다. 정규식은 단어마다 물건을 하나씩 만듭니다.</p>
+    <pre><code>// 전: 단어 목록을 만들고, 단어마다 정규식을 댄다      헤더 하나에 90 MB
+text.split(SPACES).forEach { word -&gt; TIME.matchEntire(word) … }
+
+// 지금: 글자 위치만 옮겨 가며 읽는다                 헤더 하나에 34 MB까지
+while (at &lt; text.length) { … }</code></pre>
+    <p>만든 것은 바로 버려집니다. 그래도 문제였습니다. 한꺼번에 열여덟 개가 오면 <strong>버리는 속도가 치우는 속도보다 빨라서</strong> 192 MB가 가득 찼습니다. 메모리 그래프에서 "지금 쓰는 양"만 보면 놓칩니다. "버렸지만 아직 안 치운 양"까지 봐야 합니다.</p>
+    <p>그래서 두 가지를 했습니다. 덜 버리기, 그리고 <em>차례대로</em> 읽기. 처음에는 앱마다 답을 하나씩 읽게 했습니다. 시험용 빌드에서는 그걸로 충분했는데, 두 배 빠른 <strong>배포용 빌드</strong>에서는 앱 셋이 다시 192 MB를 채웠습니다. 그래서 지금은 모든 앱의 답이 한 줄에 섭니다. 다만 차례마다 <strong>천 줄만</strong> 읽고 다시 맨 뒤로 갑니다. 평범한 앱의 짧은 답은 남의 긴 답이 끝나기를 기다리지 않아도 됩니다.</p>
+    <pre><code>val TURN = ReentrantLock(true)               // true = 공평하게. 가장 오래 기다린 쪽이 다음 차례
+while (TURN.withLock { readThousandLines() }) Unit   // 남은 것이 있으면 다시 줄을 선다</code></pre>
+    <div class="callout"><strong>시험이 틀릴 때도 있습니다.</strong> 고친 다음에 시험 하나가 또 실패했습니다. "화면을 닫으면 남는 것이 3 MB보다 적다"인데 3.5 MB가 남았습니다. 이럴 때 숫자만 4로 바꾸면 안 됩니다. 메모리를 통째로 떠서 무엇이 남았는지 봤습니다. 미니 앱 셋의 쿠키 2 MB였습니다. 쿠키는 화면을 닫아도 남는 것이 약속이니, 틀린 것은 코드가 아니라 <em>기준</em>이었습니다. 그래서 기준에서 쿠키의 크기를 뺐습니다.</div>
+    <p>마지막에 한 번 더 실패했습니다. 나쁜 앱 셋이 "지금 쓰는 양"은 70 MB보다 적어야 하는데 75 MB였습니다. 이번에는 <strong>재는 방법</strong>이 틀렸습니다. 청소기가 도는 동안에도 나쁜 앱들은 쉬지 않고 어지릅니다. 방금 어지른 것은 다음 청소 때까지 남아서, "쓰는 것"처럼 보입니다.</p>
+    <pre><code>// 전: 치우고 나서 남은 것이 쓰는 것이다?
+gc(); val live = heap()
+
+// 지금: 치우는 동안 새로 만든 것은 뺀다
+val before = made(); gc(); val live = heap() - (made() - before)</code></pre>
+    <p>이렇게 2천 번쯤 다시 재 보니, 정말 쓰는 것은 많아야 <strong>23 MB</strong>였습니다. 전에는 쿠키 장면이 자꾸 70 MB를 넘어서 그 장면만 100 MB까지 봐주고 있었습니다. 까닭을 알았으니 그 예외를 없애고, 기준도 모두 50 MB까지로 더 엄격하게 바꿨습니다.</p>
+    <p>반대 방향에도 같은 구멍이 있었습니다. 긴 쿠키 천 개를 가진 앱이 요청을 보내면, 요청 하나에 쿠키 글이 <strong>4 MB</strong> 붙습니다. 통신 라이브러리는 그것을 두 번 들고 있습니다. 여섯 개를 한꺼번에 보내면 45 MB입니다. 그래서 쿠키가 64 KB보다 긴 요청은 하나씩 보냅니다. 쿠키가 짧은 요청은 기다리지 않습니다.</p>
+    <pre><code>val isLong = jar.headerLength(target) &gt; 65_536       // 글을 만들기 전에 길이만 센다
+if (isLong) synchronized(sending) { send(…) }       // 긴 것끼리만 줄을 선다
+else send(…)</code></pre>
+  </section>
+
+  <section class="section" id="pool">
+    <h2>9 · 화면은 셋까지</h2>
+    <p>네 번째 미니 앱을 열면 가장 오래 숨어 있던 화면을 닫습니다. 보이는 화면은 닫지 않습니다. 닫기 전에 <code>paused</code>를 먼저 알려서 저장할 시간을 1초까지 줍니다. 호스트 앱은 한 줄로 개수를 바꿀 수 있습니다.</p>
+    <pre><code>OpenPortals.limit = 5            // 말하지 않으면 3
+portal.notifyLifecycle(LifecycleState.PAUSED)   // "이 화면은 이제 안 보여요". 이것을 알려 줘야 셀 수 있다</code></pre>
+  </section>
+
+  <section class="section" id="nothing">
+    <h2>10 · 통과했지만 아무것도 재지 않은 시험</h2>
+    <p>한도를 넣고 나서 iOS의 보안 시험 하나가 실패했습니다. 이름을 못되게 고르면 커널이 느려지지만 <em>다른 앱은 기다리지 않는다</em>는 것을 보는 시험입니다(<a href="72-ios-security.html#names">72번의 서랍장</a>). 찾아보니 라이브러리는 멀쩡했습니다. 이제는 페이지 안의 클라이언트가 이름 4,096개가 넘는 글을 <strong>보내기 전에 돌려보냅니다.</strong> 이름 1만 6천 개는 호스트까지 가지도 않았습니다.</p>
+    <p>그런데 Android에도 같은 시험이 있고, 거기서는 <strong>통과했습니다.</strong></p>
+    <pre><code># Android: 빨리 답하기만 하면 통과
+require(took &lt; 2000)                   # 호스트에 가지도 않았으니 25 ms. 통과!
+
+# iOS: 느려야 할 것이 정말 느린지도 본다
+require(chosen &gt; 10 * ordinary)        # 둘 다 빨랐다. 실패!</code></pre>
+    <p>"나쁜 일이 없었다"만 보는 시험은 <em>아무 일도 없었을 때</em>도 통과합니다. 그래서 둘 다 고쳤습니다. 페이지가 클라이언트를 거치지 않고 이름 4,096개짜리 글 서른 통을 호스트에 직접 보내고, 서른 통 모두 <strong>호스트가 답했는지</strong> 셉니다. 4,097개짜리에는 답이 <em>없어야</em> 합니다.</p>
+    <div class="callout"><strong>시험은 한 번 실패시켜 봐야 믿을 수 있습니다.</strong> 71번에서 고쳤던 결함을 복사본에 일부러 다시 넣었습니다. 0.1초가 2.5초가 됐고, 고친 시험은 실패했습니다. 고치기 전 시험이었다면 그대로 통과했을 겁니다.</div>
+  </section>
+
+  <section class="section" id="left">
+    <h2>11 · 막을 수 없는 것</h2>
+    <p>못 막은 것은 숨기지 않고 적어 둡니다.</p>
+    <ul>
+      <li><strong>달라고만 하고 읽지 않는 파일:</strong> 하나에 약 2 MB. 웹뷰가 파일마다 파이프를 채우는데, 그것을 줄이는 방법이 없습니다. 화면을 닫으면 돌아옵니다.</li>
+      <li><strong>페이지 안의 작은 창(iframe):</strong> 나쁜 페이지가 자기 안에 작은 창을 열고, 우리 스크립트보다 먼저 그 창의 기본 함수를 바꿔 두면 통로를 얻습니다. 호스트는 작은 창에서 온 글을 모두 버리지만, <em>이미 메모리에 들어온 다음</em>에 버립니다. 막으려면 페이지가 볼 수 없는 별도의 방(스크립트 월드)이 필요합니다. iOS에는 그것이 있고, Android는 더 새로운 라이브러리와 웹뷰가 필요합니다.</li>
+      <li><strong>웹뷰가 직접 받아 가는 글:</strong> 웹뷰의 절반은 호스트 앱 안에서 돕니다. 그래서 페이지가 <code>console.log</code>로 찍은 글, 잡히지 않은 오류, <code>prompt</code>의 글, 요청의 헤더는 우리 통로를 거치지 않고도 호스트 앱의 자바 메모리에 문자열로 들어옵니다. 재 보니 48 MB짜리 글 하나가 그대로 48 MB를 차지했습니다. 크기를 제한하는 설정은 웹뷰에 없습니다. 그러니 이번 한도가 막아 주는 것은 <em>실수로 많이 보내는 앱</em>과 <em>우리 통로로 들어오는 모든 것</em>입니다. 웹뷰를 쓰는 앱이라면 어느 앱이나 같은 처지입니다.</li>
+      <li><strong>끝나지 않는 한 줄:</strong> 호스트가 승인한 서버가 일부러 그렇게 답하면, 통신 라이브러리(OkHttp)가 그 줄을 끝까지 모읍니다. 미니 앱은 할 수 없고 <em>승인한 서버</em>만 할 수 있는 일입니다.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="next">
+    <h2>12 · 결과</h2>
+    <div class="table-wrap"><table><thead><tr><th>나쁜 미니 앱이 모든 것을 한꺼번에</th><th>처음</th><th>지금</th></tr></thead><tbody>
+      <tr><td>미니 앱 하나</td><td>68 MB (예전 방법으로 잰 값)</td><td>11 MB (같은 예전 방법으로는 16~25 MB)</td></tr>
+      <tr><td>미니 앱 셋</td><td>재지 않음 (앱이 꺼질 수 있어서)</td><td>21 MB</td></tr>
+      <tr><td>화면이 멈춘 시간</td><td>1.4초 (쪽지 5만 장)</td><td>0.03초</td></tr>
+    </tbody></table></div>
+    <div class="callout"><strong>생각해 보기:</strong> 여러분의 코드에서 <code>await</code> 위쪽에 있는 큰 변수는 무엇인가요? 답이 오기까지 30초가 걸린다면, 그 30초 동안 누가 그것을 들고 있나요?</div>
+    <p class="small">근거: <a href="../docs/android-capacity-verification.md">잰 결과</a> · <a href="../SPEC.md">SPEC §4.8.1</a> · <a href="../docs/adr/0063-keep-what-mini-apps-send-out-of-the-java-heap.md">ADR 0063</a> · <a href="../docs/adr/0064-look-at-large-values-without-copying-them.md">ADR 0064</a> · <a href="../native/android/README.md">Android 안내서</a></p>
+    <a class="card next-card" href="27-native-roadmap.html"><div class="eyebrow">Next · T55</div><h3>다음 작업 →</h3><p>같은 한도를 iOS에 넣습니다. iOS에서는 커널이 호스트 앱 <em>안에서</em> 돕니다.</p></a>
+  </section>
+  <footer class="footer"><a href="index.html">← 전체 스터디 지도</a> · <a href="73-capacity-and-limits.html">이전 한도를 정하는 법</a><br>근거: Android 17 에뮬레이터에서 두 번씩 모은 결과, 독립 리뷰 두 개.</footer>
+</main>
+</body>
+</html>

@@ -80,7 +80,7 @@ to go on after the end of its Portal, nor for the end of an old engine to harm a
 
 - **The host could not tell who had ended the engine.** One mini app can use up the memory of its runtime and so end the
   Portals of all apps. All ended as `HOST_RUNTIME_FAILED`, so a host would have opened them all again, that one
-  too. Now that one ends as `HOST_MEMORY_EXCEEDED`. ADR 0051 and the README say that nothing prevents it yet.
+  too. Now that one ends as `HOST_MEMORY_EXCEEDED`. At that time nothing prevented it. [T54](android-capacity-verification.md) has set limits since.
 - **One Portal could hold up the others.** After the loss of the engine each runtime first retired all of them in turn.
   One whose provider blocked kept the others alive on the screen. Now each hears of the end by itself.
 - **`engine.close { … }` could stay without an answer**, if the last runtime had closed just before the news of the end
@@ -109,7 +109,7 @@ and catching only unchecked exceptions.
   maintainer had reported repeated crash dialogs, so nothing was killed or made to fail.
 - That a mini app can really use up the memory of its runtime. By the code, texts that are large enough do it, and
   then every Portal of the host ends. The cases report this end to the runtime in place of the engine: once as
-  the engine's own callback, once as a failed evaluation. T54 has limited the texts since, and the calls that wait.
+  the engine's own callback, once as a failed evaluation. Within the limits of T54 three mini apps did not get that far.
 - The host app's own memory. Nothing catches an `OutOfMemoryError`. T54 has limited what a page can make the host app hold.
 - A device on which WebView runs its pages in the host's process. There, no answer to a lost page can help (T59).
 - What a page still does after a long time in hiding. Chromium slows its timers further after some minutes.

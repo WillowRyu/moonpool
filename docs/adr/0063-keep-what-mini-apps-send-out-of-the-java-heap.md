@@ -42,9 +42,10 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 
 ## Consequences
 
-- The same mini app now takes 16 MB of the heap at most, and three of them 30 MB, with an ordinary app beside them that goes on. One text takes up to 9 MB.
-  Texts that no one has read no longer keep the UI thread busy: 50,000 tiny ones take it for 30 ms at a time.
-- The memory outside of the heap has no fixed limit. One hostile app takes about 70 MB of it, and three 200 MB. It is free again once the Portals have
+- The same mini app now leaves 11 MB of the heap in use at most, with what the host app itself has, and three of them 21 MB, also while services send them
+  headers full of cookies. What is not collected yet comes on top, and can fill the rest of the heap for a moment. An ordinary app beside them goes on. Texts
+  that no one has read no longer keep the UI thread busy: 50,000 tiny ones take it for 25 ms at a time.
+- The memory outside of the heap has no fixed limit. One hostile app took up to 80 MB of it, and three up to 230 MB. It is free again once the Portals have
   closed. A device without enough ends apps in the background first.
 - **Files that a page asks for and does not read cost about 2 MB each.** WebView fills a pipe for every answer, and no interface of it limits that. A page
   of many megabytes of images costs the same. The memory is free when the page has read them or its Portal has closed.
@@ -59,7 +60,7 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
   9,437,184 units of SPEC §4.8.1.
 - **OkHttp reads the line before each part of a chunked response without a limit.** A service that the host has approved can fill the heap with such a line
   until its request times out. No page can do it, and only another HTTP client or a change of OkHttp would prevent it.
-- A call takes as long as before, 0.6 to 0.8 ms. Many large ones at once take longer.
+- A call takes as long as before, about 0.8 ms, and so do a dozen large ones at once. 900 calls at once take 0.67 seconds instead of 0.44.
 - Each text that lies outside needs a mapping. Three hostile apps had up to 5,170 of them, and Linux allows 65,530 for a process.
 - What a text costs the kernel itself is the subject of [ADR 0064](0064-look-at-large-values-without-copying-them.md).
 - On iOS the kernels run inside the host app, which has no heap of a fixed size. T55 measures it and takes over what helps there.
@@ -72,7 +73,7 @@ size, 192 MB on the emulator, and an app that needs more ends with all its mini 
 - **Answers of the kernel in pieces.** WebView takes a text as one string. Putting it together again needed more memory than it saved.
 - **Fewer calls at a time, or one queue for all mini apps.** An honest app would wait for others, and the large texts are what costs.
 - **The cookies of one response at a time for each app,** without a turn for all of them. In five runs of a release build three hostile apps then had 107 to
-  192 MB in the heap at the worst moment, most of it not collected yet. With the turns it was 70 to 91 MB in four runs, and 175 MB in one. One whole response
+  192 MB in the heap at the worst moment, most of it not collected yet. With the turns it was 63 to 123 MB in eleven runs, and 175 MB in one. One whole response
   at a time in the process needs as little as the turns, but an honest app would wait for 18 of others.
 - **Less room for what waits.** SPEC leaves it to the host to run fewer calls. But it promises the client that 1,000 of them can wait.
 - **Waiting bodies inside the kernel.** All kernels share one process, and an app that fills it ends the Portals of all (ADR 0051).

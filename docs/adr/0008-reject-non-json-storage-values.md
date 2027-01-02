@@ -50,6 +50,8 @@ invalid whole-envelope handling or a numeric size/depth limit.
 
 ## Implementation handover (2026-09-11)
 
+[ADR 0064](0064-look-at-large-values-without-copying-them.md) has replaced this way of looking at a value since 2027-01-02. What is accepted and refused has stayed.
+
 Use an explicit stack of visit/complete tasks and a per-call object-state
 map. Visiting an active ancestor rejects a cycle; visiting a completed
 object reuses its validation result. Schedule completion below the object's

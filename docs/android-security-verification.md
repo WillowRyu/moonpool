@@ -44,7 +44,7 @@ Two collections, the first with the debug build and the second with the release 
 | --- | --- |
 | S01 | As packaged. The release build has 0.9 MB and the debug build 8.8 MB. |
 | S02 | All settings as wanted. Neither package names the method for web debugging. |
-| S03 | All 46 texts got what SPEC says, and no other answer came. Five calls reached a provider. The other mini app kept its session and its entry. 65,000 names with alike hashes took 0.15 seconds. |
+| S03 | All 46 texts got what SPEC says, and no other answer came. Five calls reached a provider. The other mini app kept its session and its entry. 65,000 names with alike hashes took 0.15 seconds. Since T54 the host takes at most 4,096 in an object, and the check sends thirty texts with that many. |
 | S04 | 96 requests: the page got its own six files, with and without a query, and nothing else. A path of a million characters was refused after 17 ms. |
 | S05 | The five APIs of SPEC §8.6 reached nobody. Eight of the eleven others did. |
 | S06 | Of 26 features, a page got MIDI, motion, orientation, acceleration, the wake lock and writing to the clipboard. |
