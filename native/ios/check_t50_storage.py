@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 LIBRARY = ROOT / 'Sources/MoonpoolHostRuntime'
-SOURCES = [LIBRARY / 'DeviceStorage.swift', LIBRARY / 'HostProviders.swift', LIBRARY / 'ValueDatabase.swift',
+SOURCES = [LIBRARY / 'DeviceStorage.swift', LIBRARY / 'HostProviders.swift', LIBRARY / 'HostService.swift', LIBRARY / 'ValueDatabase.swift',
            ROOT / 'check_t50_system.swift', ROOT / 'check_t50_storage.swift']
 
 

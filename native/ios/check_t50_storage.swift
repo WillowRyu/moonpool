@@ -57,6 +57,18 @@ private final class Host: Sendable {
 
     var files: [String] { ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []).sorted() }
 
+    /// Whether this process has a file of this directory open.
+    var isOpen: Bool {
+        // The system names the real place of a file.
+        guard let place = realpath(directory.path, nil) else { return false }
+        defer { free(place) }
+        let own = String(cString: place) + "/"
+        return (0..<getdtablesize()).contains { descriptor in
+            var path = [UInt8](repeating: 0, count: Int(MAXPATHLEN))
+            return fcntl(descriptor, F_GETPATH, &path) == 0 && String(decoding: path.prefix { $0 != 0 }, as: UTF8.self).hasPrefix(own)
+        }
+    }
+
     /// The one database of this directory.
     var database: URL { directory.appending(path: files.first { $0.hasSuffix(".db") }!) }
 }
@@ -100,6 +112,28 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         expect("done", await host.delete("n"), "the deletion")
         expect("done", await host.delete("n"), "another one")
         expect("nothing", await Host(directory).get("n"), "the next process")
+    },
+    "a file that is let go of closes after what was asked for, and the next call opens it again": { directory in
+        let host = Host(directory)
+        expect(false, host.isOpen, "nothing is open at first")
+        expect("done", await host.set("n", "first"), "the first change")
+        expect(true, host.isOpen, "open once it is used")
+        let changes = (0..<200).map { host.storage.set(anna, key: StorageKey("n"), value: "\($0)") }
+        host.storage.release(anna)
+        let late = host.storage.get(anna, key: StorageKey("n"))
+        for change in changes { try await change.value }
+        expect("199", try await late.value, "a call that comes right after it")
+        host.storage.release(ben)
+        host.storage.release(other)
+        try await Task.sleep(for: .milliseconds(100))
+        expect(true, host.isOpen, "another account or app closes nothing")
+        host.storage.release(anna)
+        host.storage.release(anna)
+        try await Task.sleep(for: .milliseconds(100))
+        expect(false, host.isOpen, "closed, also if asked twice")
+        expect("199", await host.get("n"), "the value is there")
+        expect(true, host.isOpen, "and its file open")
+        expect([], host.told.withLock { $0 }, "failures")
     },
     "each change is flushed before its answer": { directory in
         try FileManager.default.createDirectory(at: directory.deletingLastPathComponent(), withIntermediateDirectories: true)

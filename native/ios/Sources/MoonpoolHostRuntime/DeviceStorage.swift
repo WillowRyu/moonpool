@@ -42,6 +42,10 @@ public final class DeviceStorage: StorageProvider {
         call(partition) { try $0.delete(key.octets) }
     }
 
+    public func release(_ partition: StoragePartition) {
+        files.withLock { $0[Self.name(of: partition)] }?.release()
+    }
+
     public func eraseApp(_ miniAppId: String) async throws {
         let app = Self.digest(miniAppId) + "-"
         try await erase { $0.hasPrefix(app) }
@@ -67,7 +71,7 @@ public final class DeviceStorage: StorageProvider {
     private func call<Answer: Sendable>(
         _ partition: StoragePartition, _ work: @escaping @Sendable (ValueDatabase) throws -> Answer
     ) -> Task<Answer, any Error> {
-        let file = file("\(Self.digest(partition.miniAppId))-\(Self.digest(partition.account))")
+        let file = file(Self.name(of: partition))
         return file.whenItsTurnComes { [onFailure] in
             do {
                 return try work(file.database())
@@ -86,6 +90,10 @@ public final class DeviceStorage: StorageProvider {
             files[name] = file
             return file
         }
+    }
+
+    private static func name(of partition: StoragePartition) -> String {
+        "\(digest(partition.miniAppId))-\(digest(partition.account))"
     }
 
     private static func digest(_ text: String) -> String {
@@ -184,6 +192,11 @@ private final class ValueFile: @unchecked Sendable {
             fst_flags: UInt32(F_ALLOCATEALL), fst_posmode: F_PEOFPOSMODE, fst_offset: 0, fst_length: Self.roomOctets, fst_bytesalloc: 0
         )
         return fcntl(descriptor, F_PREALLOCATE, &room) != -1 || ![ENOSPC, EDQUOT].contains(errno)
+    }
+
+    /// The next call opens the file again.
+    func release() {
+        queue.async { [self] in opened = nil }
     }
 
     func erase() -> Task<Void, any Error> {

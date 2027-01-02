@@ -19,7 +19,7 @@ struct NotFlushed: Error {
 
 /// One open database of keys and values. One thread at a time uses it.
 final class ValueDatabase {
-    /// ADR 0053: provisional, until T53 sets the limits.
+    /// ADR 0053.
     private static let maxOctets = 10 << 20
 
     private let connection: OpaquePointer

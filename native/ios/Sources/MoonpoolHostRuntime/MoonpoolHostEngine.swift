@@ -104,10 +104,12 @@ public final class MoonpoolHostEngine: Sendable {
 
     /// Called by each runtime as the last step of its retirement.
     private func forget(_ runtime: PortalHostRuntime) {
-        let last = state.withLock { state -> Bool in
+        let (unused, last) = state.withLock { state in
             state.runtimes[runtime.runtimeId] = nil
-            return state.closed && state.runtimes.isEmpty
+            let isInUse = state.runtimes.values.contains { $0.values?.partition == runtime.values?.partition }
+            return (isInUse ? nil : runtime.values, state.closed && state.runtimes.isEmpty)
         }
+        if let (storage, partition) = unused { storage.release(partition) }
         if last { finishClose() }
     }
 

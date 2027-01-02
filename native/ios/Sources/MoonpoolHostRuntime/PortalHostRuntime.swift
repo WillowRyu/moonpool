@@ -250,6 +250,9 @@ public actor PortalHostRuntime {
         var leaving: Int?
         var departures = 0
 
+        /// What the documents store and where, once the runtime is configured.
+        var values: (storage: any StorageProvider, partition: StoragePartition)?
+
         mutating func countDropped(_ work: Work) {
             switch work {
             case .receive where phase == .retired: counters.droppedAfterRetirement += 1
@@ -332,6 +335,10 @@ public actor PortalHostRuntime {
     /// Set once a runtime that created its context has closed.
     public nonisolated var release: Release? {
         status.withLock { $0.release }
+    }
+
+    nonisolated var values: (storage: any StorageProvider, partition: StoragePartition)? {
+        status.withLock { $0.values }
     }
 
     /// I05: one consumer does the work in order on this actor's queue.
@@ -632,6 +639,7 @@ public actor PortalHostRuntime {
         partition = configuration.partition
         providers = configuration.providers
         service = configuration.service
+        status.withLock { $0.values = configuration.providers.storage.map { ($0, configuration.partition) } }
         let outbox = self.outbox
         let send: @convention(block) (JSValue, JSValue) -> Void = { generation, text in
             let sent = Outbound.hostText(

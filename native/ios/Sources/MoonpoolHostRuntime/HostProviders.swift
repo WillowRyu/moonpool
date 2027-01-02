@@ -86,6 +86,14 @@ public protocol StorageProvider: Sendable {
 
     /// The same for everything that any mini app has stored for `account`, which is a `StoragePartition.account`.
     func eraseAccount(_ account: String) async throws
+
+    /// No Portal of the app is there for this account any more. So whatever is open for the partition, such as a file, can be
+    /// closed after the calls that have come before. Others can come later, and then this comes again.
+    func release(_ partition: StoragePartition)
+}
+
+extension StorageProvider {
+    public func release(_ partition: StoragePartition) {}
 }
 
 /// SPEC §6.3: no room for a change, in the limit of the app or on the device. The mini app hears of it.
@@ -97,7 +105,7 @@ public struct StorageFull: Error {
 /// (SPEC §4.4). Having one here grants nothing: only the granted scopes do (§9.7).
 public struct HostProviders: Sendable {
     private let profile: (any ProfileProvider)?
-    private let storage: (any StorageProvider)?
+    let storage: (any StorageProvider)?
 
     public init(profile: (any ProfileProvider)? = nil, storage: (any StorageProvider)? = nil) {
         self.profile = profile
