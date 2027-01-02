@@ -1,0 +1,130 @@
+package com.example.corner
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.net.Uri
+import android.util.Log
+import java.util.concurrent.CompletableFuture
+import kotlin.math.roundToInt
+import org.moonpool.android.guest.BridgedPortals
+import org.moonpool.android.guest.CloseRequestHandler
+import org.moonpool.android.guest.ColorScheme
+import org.moonpool.android.guest.HostConfiguration
+import org.moonpool.android.guest.Preparation
+import org.moonpool.android.host.DeviceStorage
+import org.moonpool.android.host.MoonpoolHostEngine
+import org.moonpool.android.host.MoonpoolHostEngine.Connection
+import org.moonpool.android.host.MoonpoolHostEngine.RefusalReason
+import org.moonpool.android.host.Profile
+import org.moonpool.android.http.NativeSessions
+import org.moonpool.android.portal.Erasing
+import org.moonpool.android.portal.HostAccount
+import org.moonpool.android.portal.MiniAppRegistration
+import org.moonpool.android.portal.PortalRegistry
+import org.moonpool.android.portal.PortalWeb
+import org.moonpool.android.portal.Refusal
+import org.moonpool.android.portal.RemoteImage
+import org.moonpool.android.portal.RemoteImageRegistration
+import org.moonpool.android.portal.SharedPreferencesRegistrationStore
+
+/**
+ * What the Moonpool libraries need once for each process, and what this app gives to its mini app. UI thread only.
+ */
+class MiniApps(private val app: Context) {
+    /** Every place that shows a mini app, or is about to. */
+    val places = LinkedHashSet<MiniAppView>()
+
+    private val registry = PortalRegistry(SharedPreferencesRegistrationStore(app), NativeSessions.shared(app))
+    private val web = PortalWeb(registry, links = { _, url -> openInBrowser(url) }) { portal, refusal ->
+        places.find { it.shows(portal) }?.ended(refusal)
+    }
+    private val storage = DeviceStorage(app) { partition, failure ->
+        Log.w(TAG, "${partition.miniAppId} could not store something: ${failure.javaClass.simpleName}")
+    }
+
+    private var engine: MoonpoolHostEngine? = null
+    private var portals: BridgedPortals? = null
+    private val waiting = ArrayList<(BridgedPortals?, Refusal) -> Unit>()
+
+    /**
+     * Gets a Portal of the shopping list ready for [account]. Without [onDone] the mini app cannot ask to be closed.
+     * [result] always comes later and never at once.
+     */
+    fun prepare(account: Account, screen: Configuration, onDone: CloseRequestHandler?, result: (Preparation) -> Unit) =
+        withPortals { portals, refusal ->
+            if (portals == null) return@withPortals result(Preparation.Refused(refusal))
+            val host = HostConfiguration(
+                "Corner", BuildConfig.VERSION_NAME, listOf("profile", "storage", "http"), screen.language, screen.colors,
+            )
+            // The name and nothing else. What a mini app knows, it can send to anybody.
+            val profile = Profile(account.name)
+            portals.prepare(
+                SHOPPING_LIST, account.key, host, { CompletableFuture.completedFuture(profile) }, onDone, result,
+            )
+        }
+
+    /** Deletes what the mini app has stored for [account]. [done] says whether everything is gone. */
+    fun erase(account: Account, done: (Boolean) -> Unit) = withPortals { portals, _ ->
+        if (portals == null) done(false) else portals.erase(Erasing.Account(account.key)) { refusal -> done(refusal == null) }
+    }
+
+    /**
+     * Android can end the process of the engine at any time, for example when memory is short, and every Portal ends with
+     * it. So nobody keeps the Portals, and the first who finds none that work connects a new engine for all.
+     */
+    private fun withPortals(use: (BridgedPortals?, Refusal) -> Unit) {
+        if (engine?.isClosed == false) return use(portals, Refusal.HOST_RUNTIME_FAILED)
+        waiting += use
+        if (waiting.size > 1) return
+        MoonpoolHostEngine.connect(app) { connection ->
+            engine = (connection as? Connection.Connected)?.engine
+            portals = engine?.let { BridgedPortals(app, it, web, storage) }
+            val reason = (connection as? Connection.Refused)?.reason
+            val old = reason == RefusalReason.UNSUPPORTED || reason == RefusalReason.MISSING_FEATURE
+            val all = waiting.toList()
+            waiting.clear()
+            all.forEach { it(portals, if (old) Refusal.UNSUPPORTED else Refusal.HOST_RUNTIME_FAILED) }
+        }
+    }
+
+    /**
+     * The mini app has chosen the address. With a selector Android looks for an app that opens any web page, so no other
+     * app gets it, also not one that has claimed this very address.
+     */
+    private fun openInBrowser(url: Uri): Boolean {
+        val browser = Intent(Intent.ACTION_VIEW, Uri.fromParts("http", "", null)).addCategory(Intent.CATEGORY_BROWSABLE)
+        val intent = Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        intent.selector = browser
+        try {
+            app.startActivity(intent)
+        } catch (none: ActivityNotFoundException) {
+            Log.w(TAG, "there is no browser")
+        }
+        // Without a browser nothing happens. That is no reason to end the mini app.
+        return true
+    }
+
+    companion object {
+        const val TAG = "Corner"
+
+        /** The id never changes and never belongs to somebody else. The library stores a digest of it only. */
+        private val Account.key get() = HostAccount.named(id)
+
+        private val SHOPPING_LIST = MiniAppRegistration(
+            id = "com.example.shopping",
+            packageRoot = "com.example.shopping",
+            images = RemoteImageRegistration(
+                listOf(RemoteImage("today.png", "${Shop.SERVICE}/images/today.png", "image/png")),
+            ),
+            services = listOf(Shop.SERVICE),
+        )
+    }
+}
+
+val Configuration.language: String get() = locales[0].toLanguageTag()
+val Configuration.colors get() = if (isNightModeActive) ColorScheme.DARK else ColorScheme.LIGHT
+
+/** In percent, as WebView has it. */
+val Configuration.textZoom get() = (100 * fontScale).roundToInt()

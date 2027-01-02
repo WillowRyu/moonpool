@@ -1,0 +1,14 @@
+<!-- A copy on another device must hold neither the browser stores of the mini apps nor Moonpool's records about them: one
+     without the other would be refused there. Nobody else may get the login of the shop. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_webview" />
+        <exclude domain="sharedpref" path="moonpool-portal-registrations.xml" />
+        <exclude domain="sharedpref" path="login.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_webview" />
+        <exclude domain="sharedpref" path="moonpool-portal-registrations.xml" />
+        <exclude domain="sharedpref" path="login.xml" />
+    </device-transfer>
+</data-extraction-rules>

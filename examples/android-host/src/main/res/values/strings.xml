@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name" translatable="false">Corner</string>
+    <string name="sign_in">Sign in to see your points and your shopping list.</string>
+    <string name="sign_in_mina">Sign in as Mina</string>
+    <string name="sign_in_ben">Sign in as Ben</string>
+    <string name="no_sign_in">The shop does not answer. Try again later.</string>
+    <string name="sign_out">Sign out</string>
+    <plurals name="points">
+        <item quantity="one">%d point</item>
+        <item quantity="other">%d points</item>
+    </plurals>
+    <string name="shopping_list">Shopping list</string>
+    <string name="open">Open</string>
+    <string name="open_list">Open the shopping list</string>
+    <string name="close">Close</string>
+    <string name="list_opens">Your list is opening…</string>
+    <string name="list_gone">Your list is not there right now.</string>
+    <string name="webview_too_old">Your list needs a newer Android System WebView. You can update it in your app store.</string>
+    <string name="list_damaged">Your list cannot be opened on this device any more. You can delete it in the menu under your name and start again.</string>
+    <string name="open_again">Open again</string>
+    <string name="delete_data">Delete my list</string>
+    <string name="delete_question">Delete your shopping list from this device and sign out?</string>
+    <string name="delete">Delete</string>
+    <string name="deleted">Your list is deleted.</string>
+    <string name="not_deleted">Not everything could be deleted. Try again later.</string>
+</resources>

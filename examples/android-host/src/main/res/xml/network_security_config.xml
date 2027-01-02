@@ -1,0 +1,9 @@
+<!-- The shop's service runs on the developer's machine with an authority of its own. It counts for that name only. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">localhost</domain>
+        <trust-anchors>
+            <certificates src="@raw/shop_ca" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>
