@@ -30,8 +30,10 @@
         "handler": "undefined",
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
-        "refused": ["request without a handler"],
-        "starts": [["1", "07A1F168-DA8F-4CFD-90B5-75A3EB9C4B32"]],
+        "refused": [
+          "request: InvalidAccessError: The object does not support the operation or argument."
+        ],
+        "starts": [["1", "CF956D93-147C-4266-BEF1-2CE5386D83EF"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "pending": {
@@ -75,7 +77,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": ["request"],
-        "starts": [["1", "4900310F-13F9-4408-9E57-B5DC38AEACC9"]],
+        "starts": [["1", "F9C19560-707A-4FF4-97E3-478066B8295B"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "pending": {
@@ -103,7 +105,7 @@
         "ASKED": 30,
         "DELIVERED": 323,
         "SENT": 29,
-        "STALE": 131
+        "STALE": 121
       },
       "context": {
         "diagnostics": 1,
@@ -114,10 +116,10 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 160,
+        "hostTexts": 150,
         "providerCalls": 0,
-        "receiveEvaluations": 165,
-        "staleGuestTexts": 158,
+        "receiveEvaluations": 155,
+        "staleGuestTexts": 168,
         "staleHostTexts": 5,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
@@ -130,7 +132,7 @@
         "ASKED": 28,
         "DELIVERED": 321,
         "SENT": 27,
-        "STALE": 131
+        "STALE": 121
       },
       "context": {
         "diagnostics": 1,
@@ -141,10 +143,10 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 158,
+        "hostTexts": 148,
         "providerCalls": 0,
-        "receiveEvaluations": 163,
-        "staleGuestTexts": 158,
+        "receiveEvaluations": 153,
+        "staleGuestTexts": 168,
         "staleHostTexts": 5,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
@@ -187,7 +189,7 @@
         "persisted": false,
         "refused": [],
         "stale": 0,
-        "starts": [["1", "34F58351-0E8C-413D-9C49-AF1FC91BDF05"]],
+        "starts": [["1", "9A5AA796-905B-436D-8A74-8FA1358FD0ED"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       {
@@ -225,7 +227,7 @@
         "persisted": false,
         "refused": [],
         "stale": 49,
-        "starts": [["2", "590B573A-19C8-438E-B087-29333AB7D5BA"]],
+        "starts": [["2", "AC011A2D-3AB7-420F-A2AB-D924C6114B1C"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       {
@@ -263,7 +265,7 @@
         "persisted": false,
         "refused": [],
         "stale": 98,
-        "starts": [["3", "E86C6230-8DAC-4697-B65E-6A7E5CC55038"]],
+        "starts": [["3", "22A39177-3780-485E-93F0-4F7570CBCE5C"]],
         "url": "moonpool://com.example.bridge.a/second.html"
       },
       {
@@ -301,7 +303,7 @@
         "persisted": false,
         "refused": [],
         "stale": 147,
-        "starts": [["4", "84C661A7-96A5-4FD7-91C0-2B17AAF82C02"]],
+        "starts": [["4", "1436BC3B-9B7A-4027-9978-0AF5ABB15FB4"]],
         "url": "moonpool://com.example.bridge.a/index.html?replaced"
       },
       {
@@ -339,7 +341,7 @@
         "persisted": false,
         "refused": [],
         "stale": 196,
-        "starts": [["5", "5ED30032-128E-499A-98F5-ECFBEB5B2EEB"]],
+        "starts": [["5", "F618BA1B-D905-4819-9088-77083346EC4D"]],
         "url": "moonpool://com.example.bridge.a/form.html?q=1"
       },
       {
@@ -378,8 +380,8 @@
         "refused": [],
         "stale": 245,
         "starts": [
-          ["4", "84C661A7-96A5-4FD7-91C0-2B17AAF82C02"],
-          ["6", "FD443C69-DD14-4197-B4AA-D104D9F4FF77"]
+          ["4", "1436BC3B-9B7A-4027-9978-0AF5ABB15FB4"],
+          ["6", "334AA823-45B3-49D2-9766-40401315E67F"]
         ],
         "url": "moonpool://com.example.bridge.a/index.html?replaced"
       },
@@ -418,7 +420,7 @@
         "persisted": false,
         "refused": [],
         "stale": 294,
-        "starts": [["7", "8841167D-FD87-4A05-90B1-5691F5245CBB"]],
+        "starts": [["7", "88B69898-5DD9-419F-8895-81D4F868B7C6"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       }
     ],
@@ -442,7 +444,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
-      "starts": [["7", "8841167D-FD87-4A05-90B1-5691F5245CBB"]],
+      "starts": [["7", "88B69898-5DD9-419F-8895-81D4F868B7C6"]],
       "url": "moonpool://com.example.bridge.a/pushed.html#part"
     }
   },
@@ -484,7 +486,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": ["request"],
-      "starts": [["1", "2AAB108D-A83A-4F3B-B995-9F520DA14DB9"]],
+      "starts": [["1", "E4ECD89E-138E-469A-8787-D24F1841108D"]],
       "url": "moonpool://com.example.bridge.a/index.html"
     },
     "session": {
@@ -725,7 +727,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
-      "starts": [["1", "FAEECAEA-96F8-4424-96EA-CC100B1D84F5"]],
+      "starts": [["1", "EC3D3A40-4684-4220-96EE-6261770DC73E"]],
       "url": "moonpool://com.example.bridge.a/index.html"
     },
     "spoken": {
@@ -768,7 +770,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": ["request"],
-      "starts": [["1", "2815FD8E-6357-493C-85FB-75F0183FA9F7"]],
+      "starts": [["1", "EDF29B30-3974-4EFE-8A31-1345532F0E68"]],
       "url": "moonpool://com.example.bridge.a/index.html"
     }
   },
@@ -1038,33 +1040,1006 @@
         492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502
       ],
       "settled": [
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-        25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
-        48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70,
-        71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93,
-        94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112,
-        113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130,
-        131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148,
-        149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166,
-        167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184,
-        185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202,
-        203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220,
-        221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238,
-        239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256,
-        257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274,
-        275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292,
-        293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310,
-        311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328,
-        329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346,
-        347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364,
-        365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382,
-        383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400,
-        401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418,
-        419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436,
-        437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454,
-        455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472,
-        473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490,
-        491, 492, 493, 494, 495, 496, 497, 498, 499
+        [
+          0,
+          {
+            "pong": true
+          }
+        ],
+        [1, -32001],
+        [2, -32001],
+        [3, -32001],
+        [4, -32001],
+        [
+          5,
+          {
+            "pong": true
+          }
+        ],
+        [6, -32001],
+        [7, -32001],
+        [8, -32001],
+        [9, -32001],
+        [
+          10,
+          {
+            "pong": true
+          }
+        ],
+        [11, -32001],
+        [12, -32001],
+        [13, -32001],
+        [14, -32001],
+        [
+          15,
+          {
+            "pong": true
+          }
+        ],
+        [16, -32001],
+        [17, -32001],
+        [18, -32001],
+        [19, -32001],
+        [
+          20,
+          {
+            "pong": true
+          }
+        ],
+        [21, -32001],
+        [22, -32001],
+        [23, -32001],
+        [24, -32001],
+        [
+          25,
+          {
+            "pong": true
+          }
+        ],
+        [26, -32001],
+        [27, -32001],
+        [28, -32001],
+        [29, -32001],
+        [
+          30,
+          {
+            "pong": true
+          }
+        ],
+        [31, -32001],
+        [32, -32001],
+        [33, -32001],
+        [34, -32001],
+        [
+          35,
+          {
+            "pong": true
+          }
+        ],
+        [36, -32001],
+        [37, -32001],
+        [38, -32001],
+        [39, -32001],
+        [
+          40,
+          {
+            "pong": true
+          }
+        ],
+        [41, -32001],
+        [42, -32001],
+        [43, -32001],
+        [44, -32001],
+        [
+          45,
+          {
+            "pong": true
+          }
+        ],
+        [46, -32001],
+        [47, -32001],
+        [48, -32001],
+        [49, -32001],
+        [
+          50,
+          {
+            "pong": true
+          }
+        ],
+        [51, -32001],
+        [52, -32001],
+        [53, -32001],
+        [54, -32001],
+        [
+          55,
+          {
+            "pong": true
+          }
+        ],
+        [56, -32001],
+        [57, -32001],
+        [58, -32001],
+        [59, -32001],
+        [
+          60,
+          {
+            "pong": true
+          }
+        ],
+        [61, -32001],
+        [62, -32001],
+        [63, -32001],
+        [64, -32001],
+        [
+          65,
+          {
+            "pong": true
+          }
+        ],
+        [66, -32001],
+        [67, -32001],
+        [68, -32001],
+        [69, -32001],
+        [
+          70,
+          {
+            "pong": true
+          }
+        ],
+        [71, -32001],
+        [72, -32001],
+        [73, -32001],
+        [74, -32001],
+        [
+          75,
+          {
+            "pong": true
+          }
+        ],
+        [76, -32001],
+        [77, -32001],
+        [78, -32001],
+        [79, -32001],
+        [
+          80,
+          {
+            "pong": true
+          }
+        ],
+        [81, -32001],
+        [82, -32001],
+        [83, -32001],
+        [84, -32001],
+        [
+          85,
+          {
+            "pong": true
+          }
+        ],
+        [86, -32001],
+        [87, -32001],
+        [88, -32001],
+        [89, -32001],
+        [
+          90,
+          {
+            "pong": true
+          }
+        ],
+        [91, -32001],
+        [92, -32001],
+        [93, -32001],
+        [94, -32001],
+        [
+          95,
+          {
+            "pong": true
+          }
+        ],
+        [96, -32001],
+        [97, -32001],
+        [98, -32001],
+        [99, -32001],
+        [
+          100,
+          {
+            "pong": true
+          }
+        ],
+        [101, -32001],
+        [102, -32001],
+        [103, -32001],
+        [104, -32001],
+        [
+          105,
+          {
+            "pong": true
+          }
+        ],
+        [106, -32001],
+        [107, -32001],
+        [108, -32001],
+        [109, -32001],
+        [
+          110,
+          {
+            "pong": true
+          }
+        ],
+        [111, -32001],
+        [112, -32001],
+        [113, -32001],
+        [114, -32001],
+        [
+          115,
+          {
+            "pong": true
+          }
+        ],
+        [116, -32001],
+        [117, -32001],
+        [118, -32001],
+        [119, -32001],
+        [
+          120,
+          {
+            "pong": true
+          }
+        ],
+        [121, -32001],
+        [122, -32001],
+        [123, -32001],
+        [124, -32001],
+        [
+          125,
+          {
+            "pong": true
+          }
+        ],
+        [126, -32001],
+        [127, -32001],
+        [128, -32001],
+        [129, -32001],
+        [
+          130,
+          {
+            "pong": true
+          }
+        ],
+        [131, -32001],
+        [132, -32001],
+        [133, -32001],
+        [134, -32001],
+        [
+          135,
+          {
+            "pong": true
+          }
+        ],
+        [136, -32001],
+        [137, -32001],
+        [138, -32001],
+        [139, -32001],
+        [
+          140,
+          {
+            "pong": true
+          }
+        ],
+        [141, -32001],
+        [142, -32001],
+        [143, -32001],
+        [144, -32001],
+        [
+          145,
+          {
+            "pong": true
+          }
+        ],
+        [146, -32001],
+        [147, -32001],
+        [148, -32001],
+        [149, -32001],
+        [
+          150,
+          {
+            "pong": true
+          }
+        ],
+        [151, -32001],
+        [152, -32001],
+        [153, -32001],
+        [154, -32001],
+        [
+          155,
+          {
+            "pong": true
+          }
+        ],
+        [156, -32001],
+        [157, -32001],
+        [158, -32001],
+        [159, -32001],
+        [
+          160,
+          {
+            "pong": true
+          }
+        ],
+        [161, -32001],
+        [162, -32001],
+        [163, -32001],
+        [164, -32001],
+        [
+          165,
+          {
+            "pong": true
+          }
+        ],
+        [166, -32001],
+        [167, -32001],
+        [168, -32001],
+        [169, -32001],
+        [
+          170,
+          {
+            "pong": true
+          }
+        ],
+        [171, -32001],
+        [172, -32001],
+        [173, -32001],
+        [174, -32001],
+        [
+          175,
+          {
+            "pong": true
+          }
+        ],
+        [176, -32001],
+        [177, -32001],
+        [178, -32001],
+        [179, -32001],
+        [
+          180,
+          {
+            "pong": true
+          }
+        ],
+        [181, -32001],
+        [182, -32001],
+        [183, -32001],
+        [184, -32001],
+        [
+          185,
+          {
+            "pong": true
+          }
+        ],
+        [186, -32001],
+        [187, -32001],
+        [188, -32001],
+        [189, -32001],
+        [
+          190,
+          {
+            "pong": true
+          }
+        ],
+        [191, -32001],
+        [192, -32001],
+        [193, -32001],
+        [194, -32001],
+        [
+          195,
+          {
+            "pong": true
+          }
+        ],
+        [196, -32001],
+        [197, -32001],
+        [198, -32001],
+        [199, -32001],
+        [
+          200,
+          {
+            "pong": true
+          }
+        ],
+        [201, -32001],
+        [202, -32001],
+        [203, -32001],
+        [204, -32001],
+        [
+          205,
+          {
+            "pong": true
+          }
+        ],
+        [206, -32001],
+        [207, -32001],
+        [208, -32001],
+        [209, -32001],
+        [
+          210,
+          {
+            "pong": true
+          }
+        ],
+        [211, -32001],
+        [212, -32001],
+        [213, -32001],
+        [214, -32001],
+        [
+          215,
+          {
+            "pong": true
+          }
+        ],
+        [216, -32001],
+        [217, -32001],
+        [218, -32001],
+        [219, -32001],
+        [
+          220,
+          {
+            "pong": true
+          }
+        ],
+        [221, -32001],
+        [222, -32001],
+        [223, -32001],
+        [224, -32001],
+        [
+          225,
+          {
+            "pong": true
+          }
+        ],
+        [226, -32001],
+        [227, -32001],
+        [228, -32001],
+        [229, -32001],
+        [
+          230,
+          {
+            "pong": true
+          }
+        ],
+        [231, -32001],
+        [232, -32001],
+        [233, -32001],
+        [234, -32001],
+        [
+          235,
+          {
+            "pong": true
+          }
+        ],
+        [236, -32001],
+        [237, -32001],
+        [238, -32001],
+        [239, -32001],
+        [
+          240,
+          {
+            "pong": true
+          }
+        ],
+        [241, -32001],
+        [242, -32001],
+        [243, -32001],
+        [244, -32001],
+        [
+          245,
+          {
+            "pong": true
+          }
+        ],
+        [246, -32001],
+        [247, -32001],
+        [248, -32001],
+        [249, -32001],
+        [
+          250,
+          {
+            "pong": true
+          }
+        ],
+        [251, -32001],
+        [252, -32001],
+        [253, -32001],
+        [254, -32001],
+        [
+          255,
+          {
+            "pong": true
+          }
+        ],
+        [256, -32001],
+        [257, -32001],
+        [258, -32001],
+        [259, -32001],
+        [
+          260,
+          {
+            "pong": true
+          }
+        ],
+        [261, -32001],
+        [262, -32001],
+        [263, -32001],
+        [264, -32001],
+        [
+          265,
+          {
+            "pong": true
+          }
+        ],
+        [266, -32001],
+        [267, -32001],
+        [268, -32001],
+        [269, -32001],
+        [
+          270,
+          {
+            "pong": true
+          }
+        ],
+        [271, -32001],
+        [272, -32001],
+        [273, -32001],
+        [274, -32001],
+        [
+          275,
+          {
+            "pong": true
+          }
+        ],
+        [276, -32001],
+        [277, -32001],
+        [278, -32001],
+        [279, -32001],
+        [
+          280,
+          {
+            "pong": true
+          }
+        ],
+        [281, -32001],
+        [282, -32001],
+        [283, -32001],
+        [284, -32001],
+        [
+          285,
+          {
+            "pong": true
+          }
+        ],
+        [286, -32001],
+        [287, -32001],
+        [288, -32001],
+        [289, -32001],
+        [
+          290,
+          {
+            "pong": true
+          }
+        ],
+        [291, -32001],
+        [292, -32001],
+        [293, -32001],
+        [294, -32001],
+        [
+          295,
+          {
+            "pong": true
+          }
+        ],
+        [296, -32001],
+        [297, -32001],
+        [298, -32001],
+        [299, -32001],
+        [
+          300,
+          {
+            "pong": true
+          }
+        ],
+        [301, -32001],
+        [302, -32001],
+        [303, -32001],
+        [304, -32001],
+        [
+          305,
+          {
+            "pong": true
+          }
+        ],
+        [306, -32001],
+        [307, -32001],
+        [308, -32001],
+        [309, -32001],
+        [
+          310,
+          {
+            "pong": true
+          }
+        ],
+        [311, -32001],
+        [312, -32001],
+        [313, -32001],
+        [314, -32001],
+        [
+          315,
+          {
+            "pong": true
+          }
+        ],
+        [316, -32001],
+        [317, -32001],
+        [318, -32001],
+        [319, -32001],
+        [
+          320,
+          {
+            "pong": true
+          }
+        ],
+        [321, -32001],
+        [322, -32001],
+        [323, -32001],
+        [324, -32001],
+        [
+          325,
+          {
+            "pong": true
+          }
+        ],
+        [326, -32001],
+        [327, -32001],
+        [328, -32001],
+        [329, -32001],
+        [
+          330,
+          {
+            "pong": true
+          }
+        ],
+        [331, -32001],
+        [332, -32001],
+        [333, -32001],
+        [334, -32001],
+        [
+          335,
+          {
+            "pong": true
+          }
+        ],
+        [336, -32001],
+        [337, -32001],
+        [338, -32001],
+        [339, -32001],
+        [
+          340,
+          {
+            "pong": true
+          }
+        ],
+        [341, -32001],
+        [342, -32001],
+        [343, -32001],
+        [344, -32001],
+        [
+          345,
+          {
+            "pong": true
+          }
+        ],
+        [346, -32001],
+        [347, -32001],
+        [348, -32001],
+        [349, -32001],
+        [
+          350,
+          {
+            "pong": true
+          }
+        ],
+        [351, -32001],
+        [352, -32001],
+        [353, -32001],
+        [354, -32001],
+        [
+          355,
+          {
+            "pong": true
+          }
+        ],
+        [356, -32001],
+        [357, -32001],
+        [358, -32001],
+        [359, -32001],
+        [
+          360,
+          {
+            "pong": true
+          }
+        ],
+        [361, -32001],
+        [362, -32001],
+        [363, -32001],
+        [364, -32001],
+        [
+          365,
+          {
+            "pong": true
+          }
+        ],
+        [366, -32001],
+        [367, -32001],
+        [368, -32001],
+        [369, -32001],
+        [
+          370,
+          {
+            "pong": true
+          }
+        ],
+        [371, -32001],
+        [372, -32001],
+        [373, -32001],
+        [374, -32001],
+        [
+          375,
+          {
+            "pong": true
+          }
+        ],
+        [376, -32001],
+        [377, -32001],
+        [378, -32001],
+        [379, -32001],
+        [
+          380,
+          {
+            "pong": true
+          }
+        ],
+        [381, -32001],
+        [382, -32001],
+        [383, -32001],
+        [384, -32001],
+        [
+          385,
+          {
+            "pong": true
+          }
+        ],
+        [386, -32001],
+        [387, -32001],
+        [388, -32001],
+        [389, -32001],
+        [
+          390,
+          {
+            "pong": true
+          }
+        ],
+        [391, -32001],
+        [392, -32001],
+        [393, -32001],
+        [394, -32001],
+        [
+          395,
+          {
+            "pong": true
+          }
+        ],
+        [396, -32001],
+        [397, -32001],
+        [398, -32001],
+        [399, -32001],
+        [
+          400,
+          {
+            "pong": true
+          }
+        ],
+        [401, -32001],
+        [402, -32001],
+        [403, -32001],
+        [404, -32001],
+        [
+          405,
+          {
+            "pong": true
+          }
+        ],
+        [406, -32001],
+        [407, -32001],
+        [408, -32001],
+        [409, -32001],
+        [
+          410,
+          {
+            "pong": true
+          }
+        ],
+        [411, -32001],
+        [412, -32001],
+        [413, -32001],
+        [414, -32001],
+        [
+          415,
+          {
+            "pong": true
+          }
+        ],
+        [416, -32001],
+        [417, -32001],
+        [418, -32001],
+        [419, -32001],
+        [
+          420,
+          {
+            "pong": true
+          }
+        ],
+        [421, -32001],
+        [422, -32001],
+        [423, -32001],
+        [424, -32001],
+        [
+          425,
+          {
+            "pong": true
+          }
+        ],
+        [426, -32001],
+        [427, -32001],
+        [428, -32001],
+        [429, -32001],
+        [
+          430,
+          {
+            "pong": true
+          }
+        ],
+        [431, -32001],
+        [432, -32001],
+        [433, -32001],
+        [434, -32001],
+        [
+          435,
+          {
+            "pong": true
+          }
+        ],
+        [436, -32001],
+        [437, -32001],
+        [438, -32001],
+        [439, -32001],
+        [
+          440,
+          {
+            "pong": true
+          }
+        ],
+        [441, -32001],
+        [442, -32001],
+        [443, -32001],
+        [444, -32001],
+        [
+          445,
+          {
+            "pong": true
+          }
+        ],
+        [446, -32001],
+        [447, -32001],
+        [448, -32001],
+        [449, -32001],
+        [
+          450,
+          {
+            "pong": true
+          }
+        ],
+        [451, -32001],
+        [452, -32001],
+        [453, -32001],
+        [454, -32001],
+        [
+          455,
+          {
+            "pong": true
+          }
+        ],
+        [456, -32001],
+        [457, -32001],
+        [458, -32001],
+        [459, -32001],
+        [
+          460,
+          {
+            "pong": true
+          }
+        ],
+        [461, -32001],
+        [462, -32001],
+        [463, -32001],
+        [464, -32001],
+        [
+          465,
+          {
+            "pong": true
+          }
+        ],
+        [466, -32001],
+        [467, -32001],
+        [468, -32001],
+        [469, -32001],
+        [
+          470,
+          {
+            "pong": true
+          }
+        ],
+        [471, -32001],
+        [472, -32001],
+        [473, -32001],
+        [474, -32001],
+        [
+          475,
+          {
+            "pong": true
+          }
+        ],
+        [476, -32001],
+        [477, -32001],
+        [478, -32001],
+        [479, -32001],
+        [
+          480,
+          {
+            "pong": true
+          }
+        ],
+        [481, -32001],
+        [482, -32001],
+        [483, -32001],
+        [484, -32001],
+        [
+          485,
+          {
+            "pong": true
+          }
+        ],
+        [486, -32001],
+        [487, -32001],
+        [488, -32001],
+        [489, -32001],
+        [
+          490,
+          {
+            "pong": true
+          }
+        ],
+        [491, -32001],
+        [492, -32001],
+        [493, -32001],
+        [494, -32001],
+        [
+          495,
+          {
+            "pong": true
+          }
+        ],
+        [496, -32001],
+        [497, -32001],
+        [498, -32001],
+        [499, -32001]
       ]
     }
   },
@@ -1094,7 +2069,7 @@
         "ASKED": 4,
         "DELIVERED": 52,
         "SENT": 3,
-        "STALE": 13,
+        "STALE": 11,
         "UNEXPECTED_START": 1
       },
       "context": {
@@ -1106,10 +2081,10 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 16,
+        "hostTexts": 14,
         "providerCalls": 0,
-        "receiveEvaluations": 16,
-        "staleGuestTexts": 36,
+        "receiveEvaluations": 14,
+        "staleGuestTexts": 38,
         "staleHostTexts": 0,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
@@ -1141,7 +2116,7 @@
         "ASKED": 4,
         "DELIVERED": 52,
         "SENT": 3,
-        "STALE": 13,
+        "STALE": 11,
         "UNEXPECTED_START": 2
       },
       "context": {
@@ -1153,10 +2128,10 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 16,
+        "hostTexts": 14,
         "providerCalls": 0,
-        "receiveEvaluations": 16,
-        "staleGuestTexts": 36,
+        "receiveEvaluations": 14,
+        "staleGuestTexts": 38,
         "staleHostTexts": 0,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
@@ -1169,7 +2144,7 @@
         "ASKED": 2,
         "DELIVERED": 51,
         "SENT": 2,
-        "STALE": 13,
+        "STALE": 11,
         "UNEXPECTED_START": 1
       },
       "context": {
@@ -1181,10 +2156,10 @@
       "phase": "CONFIGURED",
       "runtime": {
         "failedProviderCalls": 0,
-        "hostTexts": 15,
+        "hostTexts": 13,
         "providerCalls": 0,
-        "receiveEvaluations": 15,
-        "staleGuestTexts": 36,
+        "receiveEvaluations": 13,
+        "staleGuestTexts": 38,
         "staleHostTexts": 0,
         "staleProviderAnswers": 0,
         "staleProviderCalls": 0
@@ -1344,7 +2319,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
-      "starts": [["2", "F671AE75-2E8E-4838-A06B-9494C0DE1AD7"]],
+      "starts": [["2", "E0EC450C-5D0A-4934-9AF9-0B81642CCD19"]],
       "url": "moonpool://com.example.bridge.a/second.html"
     },
     "calls": ["admit 1", "end", "admit 2", "end", "admit 3"],
@@ -1363,8 +2338,8 @@
       "persisted": true,
       "refused": ["request"],
       "starts": [
-        ["1", "F825003B-6E85-4874-A130-F2DBB8FEE6E1"],
-        ["3", "9DC2C88D-AF29-43FD-BDA1-C0139FEB0F91"]
+        ["1", "C3EC94BA-C8BF-4C67-A8AB-01E4AE495761"],
+        ["3", "992FC24B-C58D-43D5-BEC0-33344BB8E5A6"]
       ],
       "url": "moonpool://com.example.bridge.a/index.html"
     },
@@ -1467,7 +2442,7 @@
       "texts": ["probe from 2"]
     },
     "again": {
-      "answers": [["3", "8B3A66A7-9C19-4A94-A4C7-BFD560C4EC74"]],
+      "answers": [["3", "9C01A0BC-7840-492D-9219-4184C4C2B6EE"]],
       "calls": ["admit 3"],
       "counted": ["ADMITTED"],
       "texts": []
@@ -1748,7 +2723,7 @@
         "texts": []
       },
       "unchanged": {
-        "answers": [["2", "99310B0B-7071-4202-8D9D-6FB791160E47"]],
+        "answers": [["2", "B3E1DEFC-4E0A-4413-BDD9-A53C2B6AE83B"]],
         "calls": ["admit 2"],
         "counted": ["ADMITTED"],
         "texts": []
@@ -1969,7 +2944,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "79800C34-1A89-4BB8-96D6-3E45EBF1789E"]],
+        "starts": [["1", "3B18FE37-1E43-4106-82E3-10EFE49F8C59"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "session": {
@@ -2036,7 +3011,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "F76781E9-A505-46FB-83DA-BC10F86D27D5"]],
+        "starts": [["1", "BB354416-A096-4604-B7E6-FBD0AF0D8011"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "session": {
@@ -2103,7 +3078,7 @@
         "origin": "moonpool://com.example.bridge.b",
         "persisted": false,
         "refused": [],
-        "starts": [["1", "E2203B3E-F5C1-48A7-8B64-6854B6E63958"]],
+        "starts": [["1", "DFC8BE71-A7CC-4853-9BA2-D248B794AEFC"]],
         "url": "moonpool://com.example.bridge.b/index.html"
       },
       "session": {
@@ -2135,7 +3110,7 @@
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
-      "starts": [["2", "6239F9D8-5B46-471B-86CC-C548C83923EB"]],
+      "starts": [["2", "653A4D82-134F-4FC9-8F06-5E181B08557E"]],
       "url": "moonpool://com.example.bridge.a/index.html"
     },
     "calls": ["admit 1", "end", "admit 2"],
@@ -2184,7 +3159,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["3", "1EC2A481-4D4D-41C3-8BA2-E7E7B206B63B"]],
+            "starts": [["3", "E535AD91-60AC-49E6-883C-D2DC28EB01B7"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "leaving": {
@@ -2193,7 +3168,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["2", "45541F17-77CE-479A-97DA-376B321BF130"]],
+            "starts": [["2", "66C16E30-F564-462E-B114-EB7FC322A7DA"]],
             "url": "moonpool://com.example.bridge.a/second.html"
           },
           "log": ["for generation 3"],
@@ -2254,7 +3229,7 @@
             "persisted": true,
             "refused": [],
             "starts": [],
-            "url": "blob:moonpool://com.example.bridge.a/a5c9a524-8c42-4e56-ba0a-950868cd9e56"
+            "url": "blob:moonpool://com.example.bridge.a/1615cb67-ec58-4b1f-9bb9-7ce550edf7ec"
           },
           "leaving": {
             "api": "object",
@@ -2262,7 +3237,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["2", "06E8239D-D75B-4700-BF19-6BB302EAFA96"]],
+            "starts": [["2", "3572EF98-F792-4D75-8BB1-285E88BD7733"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "log": [],
@@ -2314,7 +3289,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["3", "58B886E8-4D90-4F61-ADE5-7140987D3C9C"]],
+            "starts": [["3", "8552EB1B-306C-4017-BD0C-4C4E2B151E38"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "leaving": {
@@ -2323,7 +3298,7 @@
             "origin": "moonpool://com.example.bridge.a",
             "persisted": false,
             "refused": [],
-            "starts": [["2", "7525632A-7590-49E5-8429-08C7198495CA"]],
+            "starts": [["2", "B72ABFA9-C938-49F2-B78E-FDCC1A6B8E5D"]],
             "url": "moonpool://com.example.bridge.a/index.html"
           },
           "log": ["for generation 3"],
@@ -2388,7 +3363,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["3", "DFAFFD7B-0F45-4F48-B8BB-6B8EB4625A67"]],
+        "starts": [["3", "9590070F-476D-48B2-B94F-7DDEA9FA2B82"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "origin": "null",
@@ -2427,14 +3402,14 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["2", "C5AEFD44-9EE2-46A9-B6A1-17FDDEB851BA"]],
+        "starts": [["2", "E4AA6AA2-FAAB-4C6C-B9D4-7D3C8864A192"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "origin": "moonpool://com.example.bridge.a",
       "persisted": false,
       "refused": [],
       "starts": [],
-      "url": "blob:moonpool://com.example.bridge.a/0cdafe14-c9e9-4884-8d6d-7005b70a856e",
+      "url": "blob:moonpool://com.example.bridge.a/665c2921-2bc1-4e1e-90f2-119b9254980c",
       "whileLoading": {
         "answers": [
           {
@@ -2467,7 +3442,7 @@
         "origin": "moonpool://com.example.bridge.a",
         "persisted": false,
         "refused": [],
-        "starts": [["4", "553B197C-DEB3-4CDD-80F7-9C820EEDE38A"]],
+        "starts": [["4", "525A2E23-4737-4DFD-BEA3-0F6A9F1949C3"]],
         "url": "moonpool://com.example.bridge.a/index.html"
       },
       "origin": "moonpool://com.example.bridge.a",
@@ -2498,7 +3473,7 @@
     "observed": {
       "channel": {
         "ADMITTED": 1,
-        "ASKED": 5,
+        "ASKED": 6,
         "DELIVERED": 23,
         "SENT": 13
       },
@@ -2525,13 +3500,13 @@
   "simulator": "Moonpool C10 Retirement",
   "buildMetadata": {
     "configuration": "debug",
-    "executableSha256": "f99eb840ebfac1983f21dfe6242e480eccf6d15944f17b19d1d4f43997ae2188",
+    "executableSha256": "3a54440a7e2e0b789db10d1c41bb52a6245bfc5c9581851be2c8b0a01c30e924",
     "packaged": {
-      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "51d71dad86cb47b776ef8ca6d425a64d86db5896ad2ff150367a080c3b40ffca",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "c89695217a66dab305b58db417ba2ed1335edc2d6b56d0e05e1ab8695d06c278",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-relay.js": "402a113745087fa9be4d8e3664a0eeff6d99cd4886752877a34e694c745cc2ee",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c547db9eed75dcd174d5c2f665835c7455aa57f28edc98425219977c3e4d88d7",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "90cde0f1abb816d9974773f1a51fe935fabddd2de64cde61ff6b05e71ec7e1e6",
       "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
       "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
@@ -2618,20 +3593,20 @@
     "sources": {
       "BridgeApp/BridgeApp.swift": "520e53dce1cb72c791458f82aed3852d47473a88762b6546c1c7f968a70548dd",
       "BridgeApp/ChannelScenarios.swift": "89e2df052687f179bbaae371b0214a65b5c0d88f76afbb7e0c2d4541ac6b8a99",
-      "BridgeApp/CookieReplay.swift": "c43da488567d8013694748dcc5efc78e2d3bc54f1a8635bb23b9638a787b7d6f",
+      "BridgeApp/CookieReplay.swift": "cd28e309755a88a39d1000d7a590a75a24af1c3ae1b5f14657b39e7271b0ecbd",
       "BridgeApp/DurabilityScenarios.swift": "7d1920abe663ef29ae5b57289c45789907930d4d5f0d580565f37813b2afd815",
       "BridgeApp/Finger.swift": "e38ddc0532100377419740920b5bab8f152eb9102d2134e81ec39c530bb7fd55",
       "BridgeApp/Harness.swift": "7ae316e33d7b159692be1958545ef62dba332bbd9fd35fdf6eab3cb1defcc1ed",
       "BridgeApp/HostClients.swift": "1f4c706c98537c23f82d259021ecfb5a2a2467bca6f5e39ac3836dacb45b7b4b",
-      "BridgeApp/KernelScenarios.swift": "58063f41bee2b5c09497716d0822c44facc2f4ecb829309906749c4d77a04bb7",
+      "BridgeApp/KernelScenarios.swift": "bf31babc7a98c51240515cdb3119224f611df750477f2497e4829716f996c12b",
       "BridgeApp/NavigationScenarios.swift": "295480063d0ee0d298adb5939fdf79cff456f420ffcd1254db26a107cdeac726",
       "BridgeApp/PortalScenarios.swift": "8aa2bde52d9b9275d8fe73eecc3cded39b3d7487db3374a7ab6cc677e03dfb28",
       "BridgeApp/ProcessScenarios.swift": "c7bca08e9e0951a1351f8eb305b1e6a5cb607e1519f06bef0160688d678f4e7c",
       "BridgeApp/ProviderScenarios.swift": "e6eaa7bee6a39a1e636d4c003a2f2d6d5d625be656d00043e4f2791cf40bb84d",
       "BridgeApp/SampleProviders.swift": "fd95be987e64e77d9d25634fbf9f0d156ab9ce2866c2697cb3f4033fd1a484c8",
-      "BridgeApp/SecurityScenarios.swift": "24df9a328c5f5821f519d31712e30badedddf0f14fe353cdf65fff1090fa9648",
+      "BridgeApp/SecurityScenarios.swift": "6b28f03dafa12e89f58ca2d8d39e99a2cc27a834f84b655eca2cc73386175da5",
       "BridgeApp/ServiceCases.swift": "6bc52d3b3f2999320d31e5ee7b0dfe7983ed08e05a29b3316d570f22e9ebe93e",
-      "BridgeApp/ServiceScenarios.swift": "a22f69f69e14d2d395cd8d41db40cff4984572942c7ecd9d3d037771e26c3d74",
+      "BridgeApp/ServiceScenarios.swift": "b9d9274bfc7d9665facf9f47eb0c21af6aab7c6eb60546d3ccaa2e374a3fa910",
       "BridgeApp/t43-services.json": "414334d9801c1b697ebcda30ea8ff3e6fa9e79bd4be0bf6479072def692e8ba2",
       "GuestBridge/Package.swift": "96a121bdc20b23acc03141b27a43a8094c8990ff299e0dddf49369e39a2634be",
       "GuestBridge/Sources/MoonpoolGuestBridge/BridgedPortals.swift": "40ee3082e1e4a7ae8825aa137f3cd69d49534e8c25c84f4c192ff977145126e6",
@@ -2639,15 +3614,15 @@
       "GuestBridge/Sources/MoonpoolGuestBridge/GuestScripts.swift": "2a22a213833eef0cf80d94c97ed0a0b7b796d7169bc3aeaa664d4fbc5ffdebb2",
       "NativeHTTP/Package.swift": "4aba6ba429ab345802816fb487a2342db85fcaa363f3b06a1d2861cb62f7094f",
       "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieDate.swift": "d3dccb69f37397bd8bfecebda37ec326819eac27614d7895919b855ec199ec89",
-      "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieJar.swift": "8f57b8b0739d1f12beedf730c9d49765548ccb9fd3e8bcae9e528bb5fedea159",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/CookieJar.swift": "0d9beaa7a2198f6c8b6b1cf30c29d438e43e394124cb657bc02c34ab4300c84e",
       "NativeHTTP/Sources/MoonpoolNativeHTTP/CredentialFreeClient.swift": "70c24c85ecf32033bd63ce70d0fa39152cf50ce52e650015bcb1ad5885d4beff",
       "NativeHTTP/Sources/MoonpoolNativeHTTP/DurableFile.swift": "62e7d596f2ce5c8ff0ea31dd4b0e21fa6fd260d54dd05857a2c1765072c2ba82",
-      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeServices.swift": "bb13d217f3881628421593223949c7058061ac41d3d235cebc4eefafc272fe5a",
-      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeSession.swift": "242b560b3753fc3c6d01160fa35b4d08b3358d0e65d669870a7ede42a13490f6",
-      "NativeHTTP/Sources/MoonpoolNativeHTTP/PublicSuffixList.swift": "4115bf977206ade6f19d10ee18f4be4fc66de3f1f55672d601b2a4c0b1653324",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeServices.swift": "4dc99ccf76954a1be7b0ad82d1e4250a4810afb823e2d1faf6d719c59ea6975e",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/NativeSession.swift": "89e11ef58317b6ddde371fbf08eeca49f3d9c37c5b67a58b921e4353f999169f",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/PublicSuffixList.swift": "e5f80ce69566b93249c75b10105cc71c142a43253085baeda041ce428b53e240",
       "NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceExchange.swift": "10ce526dd0b6e43658b650e8461fd58a4ced01b3e8a0b83a4f13b803bdf93c42",
       "NativeHTTP/Sources/MoonpoolNativeHTTP/ServiceURL.swift": "260845bcb8291b227159f5d8c95a0c03be3318c8f869379ac65ba8b15255ac8a",
-      "NativeHTTP/Sources/MoonpoolNativeHTTP/SessionFile.swift": "0c444350f63daf66d58ba7ca0e6668545ec15df943331286898d7f73e52bc4f3",
+      "NativeHTTP/Sources/MoonpoolNativeHTTP/SessionFile.swift": "b743f9a79cec6e6770c92dc437a95f0b807702c21d7891c6aba9c1807621c943",
       "Package.swift": "d4535a8f12ce50ead15b9bb6a80be02f51d4a08830883a5fe737d387d4dfcc1c",
       "PortalWeb/Package.swift": "f9834264ef921c08f3c1689ef0fe5a7eb4158999c39d5eee6dc482c4597f0242",
       "PortalWeb/Sources/MoonpoolPortalWeb/FileRegistrationStore.swift": "bd6af87fcadd622628fc38a7fb783bce619602a52f71c970583df573329e533e",
@@ -2670,13 +3645,13 @@
       "Sources/MoonpoolHostRuntime/DeviceStorage.swift": "64fecf24028261f9f302f6072382a32c8d9b5f8697a792d3e1dbb9e3b210daa8",
       "Sources/MoonpoolHostRuntime/HostProviders.swift": "76de3cc8cf96fa46c26e33e6470b4196f155c408ee3b57ccaefe3af131c65209",
       "Sources/MoonpoolHostRuntime/HostScripts.swift": "90bf910f5ea57ffd2dfa961e7a4d76abf1736a75ab23d3726b947f93eaf4f0a5",
-      "Sources/MoonpoolHostRuntime/HostService.swift": "2199140b97fe202145ac0da57f8b946582778d4a9113debc29ac8b5255c4d8de",
+      "Sources/MoonpoolHostRuntime/HostService.swift": "be3fffe08545092e65664cb132c94b56e63c965ce63e778f2d4c2994a6a869c2",
       "Sources/MoonpoolHostRuntime/MoonpoolHostEngine.swift": "096a57e80f695485a900be2e0cfdd32bd400e0b190c4d4ab304255f8a6fd7f7d",
-      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "241b4c8d6aaffeac90bb983b70472dbc80b38d51b18fd5bb91c453eb3ec83db8",
+      "Sources/MoonpoolHostRuntime/PortalHostRuntime.swift": "ab8a88a50f1c66fb5c6d1e7ea5723e4d188e0909ec7e57bf336a1dc9905a07c7",
       "Sources/MoonpoolHostRuntime/ValueDatabase.swift": "06fd49e2d75630917b3f2c48aa43d4bd98717fbc4886ce39e6708ba79918eb19",
       "build.py": "d719b7375b825ca337a60bc030c3da5c8664dc5d928748bd3770d48568886558",
       "build_t41.py": "ab75656c532c6d960f7abd458a25ad4e690cf12d4b2d47d05e2d72bf56396f02",
-      "check_t43_cookies.py": "239c4dac30be906d70942d86657d89b6c1f0a932f369ff7ba0d8a34288a19b61",
+      "check_t43_cookies.py": "412153270ace7ec58eec3887c9d2f4f246944b448134e2f001e15cbcb2517708",
       "check_t43_cookies.swift": "4b533da75283a42f1fa6878e8941c03e2335f6c87eebdde3196fb3e7fa8d2ce8",
       "run_t41.py": "654b078945e48927c856937b356b1a10a48f82cacb0da70b7e8b87610234484f",
       "run_t43.py": "d1b808dea38421ff1d870806cb0f281a0d9c01176faaa23139ac400968402ac8",
@@ -2688,22 +3663,22 @@
       "simulator.py": "9cc422c6c9f58f73fd4b85d7e01ebe69a096a5276cbb04419dd1b6b83bb056b6",
       "t43_http2.mjs": "0c2852efb7ef82f09232d87da68de9f7168feb4d6d46a585d06205273a53cd14",
       "t43_services.py": "6b17d70c523609589cc1636a08713bf61c4c7ba62fad8cf9374515d038ef5627",
-      "verify_t41.py": "f0a241a8ebba6c826adbd8bbb9c86b5e747a0ddb22d043baf213f2401f31e521",
+      "verify_t41.py": "4e86ee44cf2f1e970f00e11a7433b31dfe249ca22d27e29d9e263236424d9ca5",
       "verify_t43.py": "ecadf3acca2706f13c5702666b40a67f1601bb291f4f5cc5333949d878dd7c5c",
       "verify_t43_services.py": "cb8b0aa4d44ce273b56f519aed4d284771cbbf160eec6441b3a207e53154f7dc",
       "verify_t45.py": "a562d7332bc6a84b85b1576a66baccbb6dee46f35a7f8c37e5128f17118d60e9",
       "verify_t47.py": "eaf8c65ef712aac7a532767ba202c5bcd08198279881af649a378fb85529860e",
       "verify_t50.py": "f6eafe0ecb4ef28fa7f68681ec112e17db9d7ff75ddb2d474e4f45c8a60ac8c5",
-      "verify_t52.py": "9fbf4c9b6f2d65ffaf5c40922f40e74c7ff3241e506491af312e4cd09c63ca8b",
-      "../android/bridge-app/src/main/assets/t42-services.json": "8603268b3f488b54de570814a7a750a143957d7909dd1df0be7597e870fb2a89",
+      "verify_t52.py": "c0cec198cb5bf7a66797086b1466a9710dc65e8c8e1790e153e37015bbb56a3a",
+      "../android/bridge-app/src/main/assets/t42-services.json": "1316a57adc70618ba66645ec7f27c8b54470e06a51899bcff3d5d7443e6012ba",
       "../android/t38_fixture.py": "20b3b86cf3e7de83d1b4b2d4262293ce9a62fe92b654b6af2dd45d21f38f467e",
-      "../android/t42_fixture.py": "53de2ec11a67f75fe490e2eddfb1e7b7e1934bf430ef4b3e590229fa666f3d3b",
-      "../android/check_cookies.py": "dcecdf9a80dcd127d01c973c66c1538e6137ecf73345f30ba7145bec1d7c8097",
-      "../android/verify_t42_services.py": "231d21a9cda1c72975e7139b4b14f9e4435ff6f7c24c08839d6445511733580d",
-      "../android/build_t40.py": "395dc255d99f4de701b336187ef9e9baec4b42a84248bd4e462df9a3240fe046",
-      "../android/run_t40.py": "9a84aaa93fc1cb6b2c50503b936e3b9d28600a428d3862b5ce6bac3508549d1f",
-      "../android/verify_t40.py": "99582c1b10f8bb54024354727ed9e01660b4be4b66db1cdd8b8df7255ab0f384",
-      "../android/verify_t51.py": "e7cc4c06a7eb55965045be24fd7ae69df00832ff9b9168964f78ed4b0de1d4d6"
+      "../android/t42_fixture.py": "d620c3f24bea0085d56253042244020a05fe92956e27b6f622a438d67454d5fc",
+      "../android/check_cookies.py": "4edba942e46d23350a4a66496a2d21e608fb89264ecd8c16fa9a7bb65bd04108",
+      "../android/verify_t42_services.py": "2c636cf0d51876773d8fc9713a884f2a67f2e7a7aee9acbc7eb502cb247813e5",
+      "../android/build_t40.py": "f499f27c78e30f144a81f463d7fdda0d35eb73b38db1f9c72ded6f7335621806",
+      "../android/run_t40.py": "85a03504c9ba915adec6b78361bf4397e460874dfaac1899ce1ec78194c2add1",
+      "../android/verify_t40.py": "6bc5dc4505a4838f7aa97c6ade416652d54e5cc0761cf6c500da3e69289665d9",
+      "../android/verify_t51.py": "9a2abe5425916600fb8cf51de119c6b46fd0f426d7835bfe8698a2ba5f5f270a"
     },
     "warnings": {
       "library": [],
@@ -2717,13 +3692,13 @@
     }
   },
   "installed": {
-    "executable": "f99eb840ebfac1983f21dfe6242e480eccf6d15944f17b19d1d4f43997ae2188",
+    "executable": "3a54440a7e2e0b789db10d1c41bb52a6245bfc5c9581851be2c8b0a01c30e924",
     "packaged": {
-      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "a82b656857806952284139e9d67949f01b162017006cd291bd471d97c7ade4c2",
+      "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/client.js": "51d71dad86cb47b776ef8ca6d425a64d86db5896ad2ff150367a080c3b40ffca",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-adapter.js": "c89695217a66dab305b58db417ba2ed1335edc2d6b56d0e05e1ab8695d06c278",
       "MoonpoolGuestBridge_MoonpoolGuestBridge.bundle/moonpool/guest-relay.js": "402a113745087fa9be4d8e3664a0eeff6d99cd4886752877a34e694c745cc2ee",
       "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host-adapter.js": "fa57193960199b19fcf40b1aa097754f1df05845792cc6e325e7c5a8364e4f88",
-      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "c547db9eed75dcd174d5c2f665835c7455aa57f28edc98425219977c3e4d88d7",
+      "MoonpoolHostRuntime_MoonpoolHostRuntime.bundle/moonpool/host.js": "90cde0f1abb816d9974773f1a51fe935fabddd2de64cde61ff6b05e71ec7e1e6",
       "MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool/public_suffix_list.dat": "22dd3a3a2bca93a9542e65998b301c751339af72681d5f47378eb355face16bc",
       "Packages/com.example.a/index.html": "9e908fe37c4a793833132a3e0a02638fc512f14489cc482b4e56228a3b6b23cd",
       "Packages/com.example.a/moonpool.json": "c29d61eb49a9a2c215ce3ca0b4fc70ee314cea525014967238531f02436fcc26",
