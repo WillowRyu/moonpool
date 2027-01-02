@@ -1,0 +1,5 @@
+# What Xcode and the checks make
+local-results/
+__pycache__/
+xcuserdata/
+project.xcworkspace/
