@@ -11,12 +11,19 @@ import android.widget.Button
 import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** The first screen of the app, with the shopping list as one of its parts. */
 class HomeActivity : Activity() {
     private lateinit var list: MiniAppView
+
+    /** Whom this screen shows. */
+    private var account: Account? = null
     private var points: Int? = null
+
+    /** Android needs a moment to open the other screen. Until then a second tap would open another one. */
+    private var opening = false
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -28,6 +35,13 @@ class HomeActivity : Activity() {
         super.onStart()
         list.seen = true
         askForPoints()
+    }
+
+    /** Somebody can have signed in or out meanwhile, or the login has ended. */
+    override fun onResume() {
+        super.onResume()
+        opening = false
+        if (account !== corner.shop.account) showAccount()
     }
 
     override fun onStop() {
@@ -47,16 +61,17 @@ class HomeActivity : Activity() {
     }
 
     private fun showAccount() {
+        account = corner.shop.account
         points = null
         draw()
-        list.show(corner.shop.account)
+        list.show(account)
     }
 
     /** The app's own part. It is there whatever becomes of the mini app. */
     private fun draw() {
-        val account = corner.shop.account
+        val name = account?.name
         (list.parent as? ViewGroup)?.removeView(list)
-        if (account == null) {
+        if (name == null) {
             drawScreen(R.layout.signed_out)
             findViewById<View>(R.id.sign_in_mina).setOnClickListener { signIn("mina") }
             findViewById<View>(R.id.sign_in_ben).setOnClickListener { signIn("ben") }
@@ -64,14 +79,27 @@ class HomeActivity : Activity() {
         }
         drawScreen(R.layout.home)
         findViewById<Button>(R.id.account).apply {
-            text = account.name
+            text = name
             setOnClickListener(::showMenu)
         }
-        findViewById<View>(R.id.open).setOnClickListener { startActivity(Intent(this, ListActivity::class.java)) }
-        // The card has room for three things, so it grows with the letters.
-        val height = resources.getDimension(R.dimen.card_height) * resources.configuration.fontScale
-        findViewById<ViewGroup>(R.id.list).addView(list, ViewGroup.LayoutParams.MATCH_PARENT, height.roundToInt())
+        findViewById<View>(R.id.open).setOnClickListener { openList() }
+        findViewById<ViewGroup>(R.id.list).addView(list, ViewGroup.LayoutParams.MATCH_PARENT, cardHeight())
         showPoints()
+    }
+
+    /**
+     * The card has room for three things, so it grows with the letters. But some of this screen is always next to it: a page
+     * can keep every touch for itself, and the user must be able to scroll past it.
+     */
+    private fun cardHeight(): Int {
+        val window = resources.configuration.screenHeightDp * resources.displayMetrics.density
+        return min(resources.getDimension(R.dimen.card_height) * resources.configuration.fontScale, 0.6f * window).roundToInt()
+    }
+
+    private fun openList() {
+        if (opening) return
+        opening = true
+        startActivity(Intent(this, ListActivity::class.java))
     }
 
     private fun askForPoints() = corner.shop.points {
@@ -85,6 +113,7 @@ class HomeActivity : Activity() {
     }
 
     private fun signIn(user: String) = corner.shop.signIn(user) { worked ->
+        if (isDestroyed) return@signIn
         if (!worked) return@signIn say(R.string.no_sign_in)
         showAccount()
         askForPoints()
@@ -93,15 +122,10 @@ class HomeActivity : Activity() {
     private fun showMenu(button: View) = PopupMenu(this, button).run {
         inflate(R.menu.account)
         setOnMenuItemClickListener { item ->
-            if (item.itemId == R.id.sign_out) signOut() else askToDelete()
+            if (item.itemId == R.id.sign_out) corner.signOut() else askToDelete()
             true
         }
         show()
-    }
-
-    private fun signOut() {
-        corner.signOut()
-        showAccount()
     }
 
     private fun askToDelete() {
@@ -112,11 +136,11 @@ class HomeActivity : Activity() {
             .show()
     }
 
-    /** The user hears that it is done only when it is. */
+    /** The user hears that it is done only when it is. Somebody else can have signed in by then, and stays. */
     private fun delete() {
-        val account = corner.shop.account ?: return
+        val account = account ?: return
         corner.miniApps.erase(account) { done ->
-            if (done) signOut()
+            if (done && account === corner.shop.account) corner.signOut()
             say(if (done) R.string.deleted else R.string.not_deleted)
         }
     }

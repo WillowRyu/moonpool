@@ -9,12 +9,14 @@ import android.view.ViewGroup
 /** The same mini app on a screen of its own. */
 class ListActivity : Activity() {
     private lateinit var list: MiniAppView
+    private var account: Account? = null
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        account = corner.shop.account
         list = MiniAppView(this, onDone = ::finish)
         draw()
-        list.show(corner.shop.account)
+        list.show(account)
     }
 
     override fun onStart() {
@@ -22,10 +24,14 @@ class ListActivity : Activity() {
         list.seen = true
     }
 
+    /** The login can have ended while nobody saw this screen. */
+    override fun onResume() {
+        super.onResume()
+        if (account == null || account !== corner.shop.account) finish()
+    }
+
     override fun onStop() {
         list.seen = false
-        // Nobody comes back to this screen, and `onDestroy` can take its time.
-        if (isFinishing) list.show(null)
         super.onStop()
     }
 

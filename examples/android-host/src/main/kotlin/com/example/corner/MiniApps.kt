@@ -77,24 +77,36 @@ class MiniApps(private val app: Context) {
         preparations.firstOrNull()?.invoke()
     }
 
-    private fun begin(account: Account, screen: Configuration, onDone: CloseRequestHandler?, result: (Preparation) -> Unit) =
-        withPortals { portals, refusal ->
-            if (portals == null) return@withPortals result(Preparation.Refused(refusal))
-            val host = HostConfiguration(
-                "Corner", BuildConfig.VERSION_NAME, listOf("profile", "storage", "http"), screen.language, screen.colors,
-            )
-            // The name and nothing else. What a mini app knows, it can send to anybody.
-            val profile = Profile(account.name)
-            portals.prepare(
-                SHOPPING_LIST, account.key, host, { CompletableFuture.completedFuture(profile) }, onDone, result,
-            )
+    private fun begin(
+        account: Account, screen: Configuration, onDone: CloseRequestHandler?, again: Boolean = true,
+        result: (Preparation) -> Unit,
+    ): Unit = withPortals { portals, refusal ->
+        if (portals == null) return@withPortals result(Preparation.Refused(refusal))
+        val host = HostConfiguration(
+            "Corner", BuildConfig.VERSION_NAME, listOf("profile", "storage", "http"), screen.language, screen.colors,
+        )
+        // The name and nothing else. What a mini app knows, it can send to anybody.
+        val profile = Profile(account.name)
+        portals.prepare(
+            SHOPPING_LIST, account.key, host, { CompletableFuture.completedFuture(profile) }, onDone,
+        ) { preparation ->
+            // Nobody hears that an engine without a Portal has gone. The next preparation finds out, and needs a new one.
+            if (again && preparation is Preparation.Refused && engine?.isClosed == true) {
+                begin(account, screen, onDone, again = false, result)
+            } else {
+                result(preparation)
+            }
         }
+    }
 
     /** Deletes what the mini app has stored for [account]. [done] says whether everything is gone. */
     fun erase(account: Account, done: (Boolean) -> Unit) = erase(Erasing.Account(account.key), done)
 
-    /** The same for everybody who uses this device. It is the way out if the store of the mini app is refused. */
-    fun eraseAll(done: (Boolean) -> Unit) = erase(Erasing.App(SHOPPING_LIST.id), done)
+    /**
+     * The same for everybody who uses this device, and then every place tries again. It is the way out if the store of the
+     * mini app is refused. To delete what one account has does not always help: the library may not know whose the store is.
+     */
+    fun startAnew() = erase(Erasing.App(SHOPPING_LIST.id)) { places.toList().forEach { it.startAnew() } }
 
     private fun erase(what: Erasing, done: (Boolean) -> Unit) = withPortals { portals, _ ->
         if (portals == null) done(false) else portals.erase(what) { refusal -> done(refusal == null) }
@@ -121,19 +133,19 @@ class MiniApps(private val app: Context) {
 
     /**
      * The mini app has chosen the address. With a selector Android looks for an app that opens any web page, so no other
-     * app gets it, also not one that has claimed this very address.
+     * app gets it, also not one that has claimed this very address. Returns whether a browser has it. Without one Moonpool
+     * ends the Portal, because a page may only stay if its link has gone somewhere else (SPEC §9.2).
      */
     private fun openInBrowser(url: Uri): Boolean {
         val browser = Intent(Intent.ACTION_VIEW, Uri.fromParts("http", "", null)).addCategory(Intent.CATEGORY_BROWSABLE)
         val intent = Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.selector = browser
-        try {
+        return try {
             app.startActivity(intent)
+            true
         } catch (none: ActivityNotFoundException) {
-            Log.w(TAG, "there is no browser")
+            false
         }
-        // Without a browser nothing happens. That is no reason to end the mini app.
-        return true
     }
 
     companion object {
@@ -145,7 +157,7 @@ class MiniApps(private val app: Context) {
          */
         private const val SERVICE = "https://localhost:47444"
 
-        /** The id never changes and never belongs to somebody else. The library stores a digest of it only. */
+        /** The library stores a digest of it only. */
         private val Account.key get() = HostAccount.named(id)
 
         private val SHOPPING_LIST = MiniAppRegistration(

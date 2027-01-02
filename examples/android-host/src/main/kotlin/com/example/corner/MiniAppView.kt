@@ -1,12 +1,16 @@
 package com.example.corner
 
 import android.annotation.SuppressLint
+import android.annotation.TargetApi
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.graphics.Rect
 import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import android.view.autofill.AutofillManager
 import android.webkit.WebView
 import android.webkit.WebViewRenderProcess
 import android.webkit.WebViewRenderProcessClient
@@ -68,6 +72,13 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
             // This one may have stored something after another place has read the list. The page reads it at each return.
             miniApps.places.filter { it.seen }.forEach { it.tellWhetherSeen() }
         }
+        if (seen && next != null) open() else drawNotice()
+    }
+
+    /** Everything that was stored has been deleted. So whatever has kept the list from opening can work now. */
+    fun startAnew() {
+        if (missing == null) return
+        missing = null
         if (seen) open() else drawNotice()
     }
 
@@ -110,14 +121,15 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
     }
 
     private fun load(prepared: BridgedPortal) {
-        val page = WebView(screen)
+        val page = Page(screen)
         when (val opening = prepared.open(page)) {
             is PortalOpening.Opened -> {
                 portal = prepared
                 page.webViewRenderProcessClient = HangingPages
-                page.look(resources.configuration)
                 removeAllViews()
                 addView(page)
+                // The device may have changed since the preparation began.
+                follow(resources.configuration)
             }
             is PortalOpening.Refused -> {
                 // It may belong to the store of the mini app already, so nobody else can use it.
@@ -142,6 +154,7 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
 
     private fun drawNotice() {
         removeAllViews()
+        if (account == null) return
         screen.layoutInflater.inflate(R.layout.notice, this)
         findViewById<TextView>(R.id.notice).setText(
             when (missing) {
@@ -163,7 +176,7 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
         AlertDialog.Builder(screen)
             .setMessage(R.string.start_anew_question)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.delete) { _, _ -> miniApps.eraseAll { open() } }
+            .setPositiveButton(R.string.delete) { _, _ -> miniApps.startAnew() }
             .show()
     }
 
@@ -199,6 +212,40 @@ class MiniAppView(private val screen: Activity, private val onDone: (() -> Unit)
             Refusal.COOKIES_PRESENT,
         )
     }
+}
+
+/**
+ * While the user types, WebView asks the views around it to show the place of the text. It names that place as it is seen,
+ * and they expect it in the whole page. So as soon as the page has scrolled, a screen that scrolls too would show another
+ * part of it, and the keyboard could hide what is typed.
+ */
+@SuppressLint("ViewConstructor") // No layout file names it.
+private class Page(screen: Activity) : WebView(WithoutAutofill(screen)) {
+    private var corrected = false
+
+    override fun requestRectangleOnScreen(place: Rect, immediate: Boolean) =
+        correct(place) { super.requestRectangleOnScreen(place, immediate) }
+
+    @TargetApi(37)
+    override fun requestRectangleOnScreen(place: Rect, immediate: Boolean, source: Int) =
+        correct(place) { super.requestRectangleOnScreen(place, immediate, source) }
+
+    /** In a newer Android one of the two calls the other, and the place may be corrected only once. */
+    private inline fun correct(place: Rect, ask: () -> Boolean): Boolean {
+        if (corrected) return ask()
+        corrected = true
+        place.offset(scrollX, scrollY)
+        return ask().also { corrected = false }
+    }
+}
+
+/**
+ * For a password manager the page is a part of this app, and it may offer the login of this app for a form in it. So the page
+ * finds nobody who fills in forms. To call the view not important for that is not enough, because WebView asks by itself.
+ */
+private class WithoutAutofill(screen: Activity) : ContextWrapper(screen) {
+    override fun getSystemService(name: String): Any? =
+        if (name == getSystemServiceName(AutofillManager::class.java)) null else super.getSystemService(name)
 }
 
 /**
