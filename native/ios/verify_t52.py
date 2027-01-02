@@ -88,13 +88,17 @@ def names(report, label):
             == {'numbers': 65000, 'ordinary': 16000, 'chosen for iOS 26': 16000, 'chosen for iOS 27': 16000}, label + ' S03 all kinds of names')
     times = {}
     for kind, portals in seen.items():
-        (other, waited), (own, took) = portals['other']['value'], portals['own']['value']
-        require((own, other) == (-32602, 'answered'), f'{label} S03 {kind} get their answer, and another app its own')
-        # Chosen names take a second, and longer if there are more of them. T53 sets a limit.
-        require(took < 5000 and waited < 1000, f'{label} S03 {kind} in {took} ms, and the other in {waited} ms')
-        times[kind] = took
+        (other, waited), own = portals['other']['value'], portals['own']['value']
+        # After thirty texts with 4,096 names, and after those with one more and with all of them, there is a ping without any.
+        answers = [[1001 + index, -32602] for index in range(30)] + [[1031, 'answered'], [1034, 'answered']]
+        require((own['answers'], other) == (answers, 'answered'),
+                f'{label} S03 4,096 {kind} in an object get an answer, 4,097 and all of them none, and another app its own')
+        require(own['took'] < 9000 and waited < 1000, f'{label} S03 {kind} in {own["took"]} ms, and the other in {waited} ms')
+        # Alike hashes change nothing here, because nothing is made of these names.
+        require(own['dropped'] < 200, f'{label} S03 a text with more {kind} in {own["dropped"]} ms')
+        times[kind] = own['took']
     slowest = max((kind for kind in times if 'chosen' in kind), key=times.get)
-    require(times[slowest] > 10 * times['ordinary'] and seen[slowest]['other first'] is True,
+    require(times[slowest] > 5 * times['ordinary'] and seen[slowest]['other first'] is True,
             label + ' S03 one set does have alike hashes on this iOS, and the other app does not wait for it')
 
 

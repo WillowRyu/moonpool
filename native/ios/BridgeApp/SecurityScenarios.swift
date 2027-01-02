@@ -254,8 +254,10 @@ final class SecurityScenarios: PortalScenarios {
         return ["own": own, "other": try await other.page.run("\(client) await client.initialize(); return attempt('portal.ping')")]
     }
 
-    /// S03: many names in one text. JavaScriptCore gives all of the `chosen` ones the same hash. How long do they keep
-    /// the app's own runtime, and the runtime of another app that asks at the same time?
+    /// S03: many names in one object, past the client, which refuses to send more than 4,096. JavaScriptCore gives all of the
+    /// `chosen` ones the same hash, so it is slow to make an object of them. How long do thirty texts with 4,096 names keep
+    /// the app's own runtime, and the runtime of another app that asks at the same time? And how long do texts with more
+    /// names, which the kernel drops before it makes anything of them (SPEC §4.8.1)?
     func names() async throws -> Section {
         var report: Section = [:]
         for kind in ["numbers", "ordinary", "chosen for iOS 26", "chosen for iOS 27"] {
@@ -264,10 +266,29 @@ final class SecurityScenarios: PortalScenarios {
             for each in [other, portal] { _ = try await each.page.run("\(client) await client.initialize(); window.client = client") }
             let sent = try await portal.page.start("""
                 \(Self.timed)
-                const names = __t52.names('\(kind)');
-                const asked = timed(() => client.call('portal.ping', names).then(() => 'answered', ({ code }) => code));
-                window.sent = Object.keys(names).length;
-                return asked;
+                const names = Object.entries(__t52.names('\(kind)'));
+                const { generation, log } = __t41.sessions.at(-1);
+                // Each has to be higher than those before it. The client has not got that far.
+                let id = 1000;
+                const ping = (...members) => {
+                  id += 1;
+                  return `{${['"jsonrpc":"2.0"', `"documentGeneration":"${generation}"`, `"id":${id}`, '"method":"portal.ping"', ...members]}}`;
+                };
+                const params = (length) => `"params":${JSON.stringify(Object.fromEntries(names.slice(0, length)))}`;
+                /** How long it takes until the host has done all of these, and then a ping without any names. */
+                const untilAnswered = async (texts) => {
+                  for (const text of [...texts, ping()]) __t41.send(text);
+                  const last = id;
+                  const isAnswered = () => log.some((text) => JSON.parse(text).id === last);
+                  const wait = async () => { while (!isAnswered()) await new Promise((resolve) => setTimeout(resolve, 1)); };
+                  return (await timed(wait))[1];
+                };
+                const [most, oneMore, all] = [4096, 4097, names.length].map(params);
+                window.sent = names.length;
+                const took = await untilAnswered(Array.from({ length: 30 }, () => ping(most)));
+                const dropped = await untilAnswered([ping(oneMore), ping(all)]);
+                const answers = log.map((text) => JSON.parse(text)).filter(({ id }) => id === null || id > 1000);
+                return { took, dropped, answers: answers.map(({ id, error }) => [id, error?.code ?? 'answered']) };
                 """)
             let count = try await wait(for: "the names on their way") { try await portal.page.read("window.sent ?? null") as? Int }
             let waited = try await other.page.run(
