@@ -9,11 +9,24 @@ import os
 /// whether to trust the server, so only the first question gets the platform's check.
 final class ImageRequest: NSObject, URLSessionDataDelegate {
     private static let maxBytes = 10 << 20
+
+    /// With more than this unread the request pauses, so a page that takes nothing does not fill the memory of the host
+    /// app. What `URLSession` has read ahead by then still comes, about as much again.
+    private static let maxUnread = 1 << 20
+
+    /// Also of a request that pauses.
     private static let secondsWithoutProgress = 10.0
+
+    private struct State {
+        var hasConnected = false
+        var received = 0
+        var unread = 0
+        var isPaused = false
+    }
 
     private let head: AsyncThrowingStream<HTTPURLResponse, any Error>.Continuation
     private let body: AsyncThrowingStream<Data, any Error>.Continuation
-    private let state = OSAllocatedUnfairLock(initialState: (hasConnected: false, received: 0))
+    private let state = OSAllocatedUnfairLock(initialState: State())
 
     private init(
         _ head: AsyncThrowingStream<HTTPURLResponse, any Error>.Continuation,
@@ -58,7 +71,12 @@ final class ImageRequest: NSObject, URLSessionDataDelegate {
             var responses = heads.makeAsyncIterator()
             guard let response = try await responses.next() else { throw RemoteImageFailure.network }
             guard response.expectedContentLength <= maxBytes else { throw RemoteImageFailure.tooLarge }
-            return (response, chunks)
+            return (response, AsyncThrowingStream {
+                var unread = chunks.makeAsyncIterator()
+                let chunk = try await unread.next()
+                delegate.hasRead(chunk?.count ?? 0, of: task)
+                return chunk
+            })
         } catch {
             throw error as? RemoteImageFailure ?? .network
         }
@@ -67,6 +85,15 @@ final class ImageRequest: NSObject, URLSessionDataDelegate {
     private func end(_ failure: RemoteImageFailure?) {
         head.finish(throwing: failure)
         body.finish(throwing: failure)
+    }
+
+    private func hasRead(_ count: Int, of task: URLSessionDataTask) {
+        state.withLock { state in
+            state.unread -= count
+            guard state.isPaused, state.unread == 0 else { return }
+            state.isPaused = false
+            task.resume()
+        }
     }
 
     // MARK: URLSession's questions and answers
@@ -109,6 +136,11 @@ final class ImageRequest: NSObject, URLSessionDataDelegate {
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         let received = state.withLock { state in
             state.received += data.count
+            state.unread += data.count
+            if state.unread > Self.maxUnread, !state.isPaused {
+                state.isPaused = true
+                dataTask.suspend()
+            }
             return state.received
         }
         if received > Self.maxBytes { body.finish(throwing: RemoteImageFailure.tooLarge) } else { body.yield(data) }

@@ -87,7 +87,7 @@ public final class Portal: UIView, Sendable {
         /// that, and the blank document would start another process.
         @MainActor
         func cleanUp() {
-            handler.end()
+            handler.end(in: webView)
             navigationGuard.end(in: webView)
             if !navigationGuard.hasLostPage { webView.loadHTMLString("", baseURL: nil) }
             webView.removeFromSuperview()
@@ -114,7 +114,7 @@ public final class Portal: UIView, Sendable {
         page = Page(webView: webView, handler: handler, bridge: bridge, navigationGuard: navigationGuard)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(webView)
-        handler.serve { [weak self] in self?.fail(.navigationForbidden) }
+        handler.serve(webView) { [weak self] in self?.fail(.navigationForbidden) }
         // Its script runs before the bridge's.
         navigationGuard.install(in: webView)
         bridge?.install(self, in: webView)
