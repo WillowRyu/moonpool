@@ -98,7 +98,7 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
             .put("renamed", GuestChannel::class.java.name != listOf("org", "moonpool", "android", "guest", "GuestChannel").joinToString("."))
     }
 
-    /** S02: what the library has set for the WebView of a Portal. While it is open, the collector looks for a debugging socket. */
+    /** S02: what the library has set for the WebView of a Portal. While that is open, the collector looks for a debugging socket. */
     @Suppress("DEPRECATION") // The two settings about files from files cannot be changed for an app of this level, but they can be read.
     fun settings(): JSONObject {
         val portal = connected(HOSTILE)
@@ -110,8 +110,7 @@ internal class SecurityScenarios(harness: Harness, engine: MoonpoolHostEngine, h
                     .put("mixed content", mixedContentMode).put("safe browsing", safeBrowsingEnabled)
             }
         }
-        // The collector looks once in half a second.
-        SystemClock.sleep(2000)
+        harness.ask("sockets")
         return seen.also { portal.close() }
     }
 
