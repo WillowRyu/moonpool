@@ -26,10 +26,10 @@ def run(*command, **options):
     return done.stdout
 
 
-def compiled(source, target):
+def compiled(sources, target):
     """Java for a computer and then for Android. [target] is a folder or a .jar file."""
     with tempfile.TemporaryDirectory() as folder:
-        run('javac', '--release', '17', '-cp', JAR, '-d', folder, source)
+        run('javac', '--release', '17', '-cp', JAR, '-d', folder, *sources.glob('*.java'))
         run(TOOLS / 'd8', '--min-api', '31', '--lib', JAR, '--output', target, *Path(folder).rglob('*.class'))
     return target
 
@@ -55,12 +55,13 @@ def with_files(apk, changes, target):
 
 
 def neighbour(name, target):
-    """A small app that shows the address it was given. It is the [browser], or has claimed the pages of the shop."""
+    """A small app that shows what it was given. It is the browser, or has claimed the pages of the shop. Each can also be the
+    password manager of the device."""
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         manifest = (HERE / 'neighbour/AndroidManifest.xml').read_text()
         (folder / 'AndroidManifest.xml').write_text(manifest.replace('NAME', name).replace('WEB_PAGES', WEB_PAGES[name]))
-        compiled(HERE / 'neighbour/Neighbour.java', folder)
+        compiled(HERE / 'neighbour', folder)
         run(TOOLS / 'aapt2', 'link', '-o', folder / 'loose.apk', '-I', JAR, '--manifest', folder / 'AndroidManifest.xml',
             '--min-sdk-version', '31', '--target-sdk-version', '36')
         with zipfile.ZipFile(folder / 'loose.apk', 'a') as apk:

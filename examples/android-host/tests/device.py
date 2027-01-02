@@ -56,28 +56,29 @@ class Device:
             raise SystemExit(f'{serial} is not an emulator, and these checks delete things and change settings')
         tool = '/data/local/tmp/corner-reader.jar'
         with tempfile.TemporaryDirectory() as folder:
-            self.adb('push', compiled(HERE / 'reader/Reader.java', Path(folder) / 'reader.jar'), tool)
+            self.adb('push', compiled(HERE / 'reader', Path(folder) / 'reader.jar'), tool)
         # Android runs no code from a file that can be written to.
         self.shell(f'chmod 444 {tool}')
         self.reader = subprocess.Popen(
             [*self.command, 'shell', '-T', f'CLASSPATH=/system/framework/uiautomator.jar:{tool} app_process / Reader'],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        # The short messages that Android has shown above the apps, and that nobody has asked for yet.
+        self.messages = []
 
-    def adb(self, *arguments, check=True):
-        return subprocess.run([*self.command, *map(str, arguments)], check=check, capture_output=True, timeout=120).stdout
+    def adb(self, *arguments, check=True, given=''):
+        return subprocess.run(
+            [*self.command, *map(str, arguments)], check=check, input=given.encode(), capture_output=True, timeout=120).stdout
 
     def shell(self, command, check=False):
         return self.adb('shell', command, check=check).decode(errors='replace').strip()
 
-    def root(self, command):
-        """The apps of a release cannot be looked into otherwise. Every emulator without Google's store has this."""
-        return self.adb('shell', 'su', '0', 'sh', '-c', f"'{command}'", check=False).decode(errors='replace').strip()
+    def root(self, command, given=''):
+        """The apps of a release cannot be looked into otherwise. Every emulator without Google's store has this. Android writes
+        each command into the log of the device, so what must not be there is [given] for the command to read."""
+        return self.adb('shell', 'su', '0', 'sh', '-c', f"'{command}'", check=False, given=given).decode(errors='replace').strip()
 
-    # --- what is on the screen
-
-    def look(self):
-        """Everything that the app in front shows at this moment."""
-        self.reader.stdin.write(b'\n')
+    def ask_reader(self, what):
+        self.reader.stdin.write(f'{what}\n'.encode())
         self.reader.stdin.flush()
         text = b''
         while not text.endswith(b'<!-- end -->\n'):
@@ -85,6 +86,14 @@ class Device:
             if not line:
                 raise Missing('the screen cannot be read any more')
             text += line
+        return text
+
+    # --- what is on the screen
+
+    def look(self):
+        """Everything that the app in front shows at this moment."""
+        text = self.ask_reader('')
+        self.messages += re.findall('<!-- said (.*) -->', text.decode(errors='replace'))
         found = re.search(rb'<hierarchy.*</hierarchy>', text, re.DOTALL)
         return [Node(element.attrib) for element in ET.fromstring(found[0]).iter('node')] if found else []
 
@@ -138,9 +147,36 @@ class Device:
                 raise Missing(f'{line!r} is not among {self.read(nodes)}')
             time.sleep(0.1)
 
+    def watch(self, line, seconds=15):
+        """What can be read until [line] is there, each time that it has changed. Without a look at the boxes, which takes long."""
+        end, states = time.monotonic() + seconds, []
+        while True:
+            nodes = self.look()
+            state = [node.label for node in nodes if node.seen and node.label]
+            if state and state not in states[-1:]:
+                states.append(state)
+            if self.find(line, nodes):
+                return states
+            if time.monotonic() > end:
+                raise Missing(f'{line!r} is not among {states[-1:]}')
+
+    def message(self, seconds=15):
+        """The next short message that Android shows above an app."""
+        end = time.monotonic() + seconds
+        while not self.messages:
+            if time.monotonic() > end:
+                raise Missing('no message')
+            self.look()
+            time.sleep(0.1)
+        return self.messages.pop(0)
+
+    def unit(self):
+        """How many pixels a unit (dp) has now."""
+        return int(re.findall(r'\d+', self.shell('wm density'))[-1]) / 160
+
     def reach(self, line):
         """Scrolls until [line] is there and enough of it for a finger, first down and then up. A box is 22 units high."""
-        enough = 20 * int(re.findall(r'\d+', self.shell('wm density'))[-1]) / 160
+        enough = 20 * self.unit()
         for share in [0.6] * 9 + [-0.6] * 18:
             nodes = self.nodes()
             found = self.find(line, [node for node in nodes if node.bottom - node.top >= enough])
@@ -162,15 +198,29 @@ class Device:
 
     # --- a finger and a keyboard
 
-    def tap(self, target, seconds=15):
-        node = target if isinstance(target, Node) else self.wait(target, seconds)
+    def tap(self, target):
+        node = target if isinstance(target, Node) else self.wait(target)
         self.shell('input tap {} {}'.format(*node.center))
+
+    def click_twice(self, label):
+        """At once, as a screen reader clicks. Of two quick touches Android drops the second one most of the time."""
+        self.wait(label)
+        self.ask_reader(label)
 
     def type(self, text):
         self.shell('input text ' + text.replace(' ', '%s'))
 
-    def key(self, name):
-        self.shell(f'input keyevent KEYCODE_{name}')
+    def key(self, *names):
+        self.shell('input keyevent ' + ' '.join(f'KEYCODE_{name}' for name in names))
+
+    def keyboard(self):
+        """Where the keyboard begins, from the top of the screen. It is a window of its own and covers the app."""
+        end = time.monotonic() + 15
+        while time.monotonic() < end:
+            frame = re.search(r'type=ime frame=\[\d+,(\d+)\]\S* (?:visibleFrame=\S+ )?visible=true', self.shell('dumpsys window'))
+            if frame:
+                return int(frame[1])
+        raise Missing('no keyboard')
 
     def put_keyboard_away(self):
         if 'mInputShown=true' in self.shell('dumpsys input_method'):

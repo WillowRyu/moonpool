@@ -10,8 +10,6 @@ and files read with its root account. The checks install the app anew, delete it
 settings back at the end.
 """
 from contextlib import contextmanager
-from pathlib import Path
-from threading import Thread
 import argparse
 import hashlib
 import json
@@ -24,53 +22,21 @@ from device import Device
 from packages import HERE, TOOLS, neighbour, run, with_files
 
 HOST = HERE.parent
-EXAMPLES = HOST.parent
-ROOT = EXAMPLES.parent
 SCRATCH = HOST / 'local-results'
-sys.path.insert(0, str(EXAMPLES / 'shop-service'))
-from service import PORT, USERS, Shop  # noqa: E402
+sys.path.insert(0, str(HOST.parent))
+from checks import APP_PORT, EXAMPLES, FIELD, LINK, PUBLIC_PORT, RECIPE, ROOT, USERS, Service, digests, shared_files  # noqa: E402
 
 APP = 'com.example.corner'
 DATA = f'/data/data/{APP}'
 OPEN = 'Open the shopping list'
-FIELD = 'What else?'
-RECIPE = 'Recipe of the day: tomato soup'
-LINK = 'https://corner.example/recipes/tomato-soup'
-PACKAGE = 'assets/com.example.shopping/'
+SCRIPT, MANIFEST, ENTRY = [f'assets/com.example.shopping/{name}' for name in ('app.js', 'moonpool.json', 'index.html')]
+CHROME, WEBVIEW = 'com.android.chrome', 'com.google.android.webview'
 # How `pgrep -f` finds the two processes that WebView has for an app. The brackets keep it from finding itself.
 ENGINE, PAGE = 'js_[s]andboxed', 'webview:[s]andboxed'
-
-
-class Service:
-    """The shop's service, in this process. It can be away for a while."""
-
-    def __init__(self):
-        self.requests = []
-        self.begin()
-
-    def begin(self):
-        self.shop = Shop()
-        self.shop.requests = self.requests
-        Thread(target=self.shop.serve_forever, daemon=True).start()
-
-    def end(self):
-        self.shop.shutdown()
-        self.shop.server_close()
-
-    def received(self, since=0):
-        """Each request as a line: what was asked for, and whose login or which cookie came with it."""
-        logins = {f'Bearer {self.shop.login(name)}': name for name in USERS}
-        cookies = list(dict.fromkeys(request['headers'].get('cookie') for request in self.requests if 'cookie' in request['headers']))
-        lines = []
-        for request in self.requests[since:]:
-            login, cookie = (request['headers'].get(name) for name in ('authorization', 'cookie'))
-            lines.append(request['path'] + (f', login of {logins.get(login)}' if login else '')
-                         + (f', visitor {cookies.index(cookie) + 1}' if cookie else ''))
-        return lines
-
-    def private(self, user):
-        """What no mini app may learn of a user."""
-        return [self.shop.login(user), USERS[user]['id'], USERS[user]['email']]
+# What the settings of Android write when somebody chooses other colors.
+PALETTE = 'theme_customization_overlay_packages'
+VIOLET = {f'android.theme.customization.{name}': value for name, value in [
+    ('system_palette', 'B52755'), ('accent_color', 'B52755'), ('theme_style', 'VIBRANT')]}
 
 
 class Example:
@@ -78,6 +44,7 @@ class Example:
         self.device = device
         self.apk = HOST / f'build/outputs/apk/{build}/Corner-{build}.apk'
         self.service = Service()
+        self.service.begin()
         self.seen = {}
 
     def note(self, name, value=None):
@@ -94,6 +61,12 @@ class Example:
     def restart(self):
         self.device.shell(f'am force-stop {APP}')
         self.start()
+
+    def leave(self):
+        """Goes to the home screen. Android needs a second or so to stop the app, and who comes back before has never been away."""
+        self.device.key('HOME')
+        while 'TOP' in self.device.shell(f'cmd activity get-uid-state $(cmd package list packages -U {APP} | sed "s/.*://")'):
+            time.sleep(0.1)
 
     def end(self, process):
         self.device.root(f'kill -9 $(pgrep -f "{process}")')
@@ -112,30 +85,54 @@ class Example:
         finally:
             self.device.root('kill -CONT $(pidof webview_zygote)')
 
+    def touch_field(self):
+        """Touches the field of the mini app, and waits until the keyboard has come to rest. Everybody does that who types, and
+        WebView 145 can lose the field for a text that comes earlier. Returns where the keyboard begins."""
+        self.device.tap(self.device.reach(f'field {FIELD}: '))
+        keyboard = self.device.keyboard()
+        time.sleep(0.5)
+        return keyboard
+
     def write(self, text):
         """Puts [text] into the field of the mini app. The keyboard goes away again."""
-        self.device.tap(self.device.reach(f'field {FIELD}: '))
-        time.sleep(0.5)
+        self.touch_field()
         self.device.type(text)
         self.device.put_keyboard_away()
 
     def add(self, *things):
-        self.device.tap(self.device.reach(f'field {FIELD}: '))
-        time.sleep(0.5)
+        self.touch_field()
         for thing in things:
             self.device.type(thing)
             self.device.key('ENTER')
         self.device.put_keyboard_away()
         self.device.wait(f'[ ] {things[-1]}')
 
+    def add_over_keyboard(self, thing):
+        """Types [thing] and touches the button next to it, while the keyboard covers a part of the screen. Returns how many
+        units of the field and of the button can be seen then, and how the list names the thing afterwards."""
+        keyboard = self.touch_field()
+        self.device.type(thing)
+        field, button = self.device.wait(f'field {FIELD}: {thing}'), self.device.wait('button: Add')
+        unit = self.device.unit()
+        seen = [round((min(node.bottom, keyboard) - node.top) / unit) for node in (field, button)]
+        self.device.tap(button)
+        self.device.wait(f'field {FIELD}: ')
+        self.device.put_keyboard_away()
+        return {'units in sight': seen, 'then': str(self.device.reach(f'[ ] {thing}'))}
+
     def files_with(self, text):
         """The files of the app that contain [text], without the folder that all of them are in."""
-        found = self.device.root(f'grep -rlF -- "{text}" {DATA} /data/user_de/0/{APP}')
+        found = self.device.root(f'read -r text; grep -rlF -- "$text" {DATA} /data/user_de/0/{APP}', given=text + '\n')
         return sorted(line.removeprefix(DATA + '/') for line in found.splitlines())
+
+    def with_script(self, change, name):
+        """Installs the same app with another script in its mini app. It is signed like the first, so its data stays."""
+        self.install(with_files(self.apk, {SCRIPT: change}, SCRATCH / f'{name}.apk'))
 
 
 def h01_build(example):
-    """What the library brings along. The size that it adds is in the verification document, because that takes a second build."""
+    """What the library brings along. The size that it adds is in the verification document, because that takes a second build.
+    What has changed in the libraries says something only as long as the example is on a branch of its own."""
     manifest = run(TOOLS / 'aapt2', 'dump', 'badging', example.apk)
     example.note('sdk', dict(re.findall(r"\b(\w+SdkVersion)[:=]'(\d+)'", manifest)))
     example.note('permissions', re.findall(r"uses-permission: name='([^']+)'", manifest))
@@ -182,7 +179,8 @@ def h02_first_start(example):
 
 def h03_two_places(example):
     device = example.device
-    device.tap(OPEN)
+    # Here and in H04 always twice. One way back has to lead home all the same.
+    device.click_twice(OPEN)
     example.add('Oat milk', 'Bread')
     example.note('added in the full screen')
     device.tap('Close')
@@ -190,13 +188,13 @@ def h03_two_places(example):
     example.note('the card afterwards')
     device.tap('[ ] Bread')
     device.wait('Hello Mina, 1 thing to buy')
-    device.tap(OPEN)
+    device.click_twice(OPEN)
     device.wait('[x] Bread')
     example.note('ticked off in the card')
     example.restart()
     device.wait('Hello Mina, 1 thing to buy')
     example.note('the card of a new process')
-    device.tap(OPEN)
+    device.click_twice(OPEN)
     device.wait('[x] Bread')
     example.note('the full screen of a new process')
     device.tap('Close')
@@ -209,7 +207,7 @@ def h04_ways_back(example):
     example.write('unsent')
     example.note('before')
     for way in ['Done', 'Close', 'Back']:
-        device.tap(OPEN)
+        device.click_twice(OPEN)
         device.wait(RECIPE)
         device.key('BACK') if way == 'Back' else device.tap(device.reach(way))
         device.wait('Mina')
@@ -235,6 +233,13 @@ def h05_service(example):
     example.restart()
     device.wait('Hello Mina, 1 thing to buy')
     example.note('received', service.received())
+    # Like the sign-in page of a hotel's network: it says yes to everything, and none of it is from the shop.
+    service.replaced = True
+    example.restart()
+    device.wait('Hello Mina, 1 thing to buy')
+    time.sleep(1)
+    example.note('the card if something else answers')
+    service.replaced = False
     service.end()
     example.restart()
     device.wait('Hello Mina, 1 thing to buy')
@@ -243,8 +248,15 @@ def h05_service(example):
     example.add('Salt')
     device.reach('No offers right now.')
     example.note('the full screen without the service')
-    device.tap('Close')
     service.begin()
+    example.leave()
+    example.start()
+    # The field still has the focus, so the keyboard is back too.
+    time.sleep(1)
+    device.put_keyboard_away()
+    device.wait('Tomatoes €1.49')
+    example.note('the service is there again when the user comes back')
+    device.tap('Close')
 
 
 def h06_link(example):
@@ -266,6 +278,15 @@ def h06_link(example):
     device.key('BACK')
     device.reach(f'field {FIELD}: unsent')
     example.note('back again')
+    # Nobody takes the address now. A page that leads away and goes nowhere must not stay (SPEC §9.2).
+    device.shell(f'pm disable-user --user 0 {CHROME}; pm disable-user --user 0 com.example.browser')
+    device.tap(device.reach(f'link: {RECIPE}'))
+    device.wait('Open again')
+    example.note('without a browser')
+    device.shell(f'pm enable {CHROME}; pm enable com.example.browser')
+    device.tap('Open again')
+    device.wait('Hello Mina, 2 things to buy')
+    example.note('without a browser, and opens again')
     device.tap('Close')
 
 
@@ -283,18 +304,50 @@ def h07_users(example):
     device.wait('Sign in as Ben')
     example.note('signed out')
     example.note('processes after', example.processes())
+    service.replaced = True
     device.tap('Sign in as Ben')
-    device.wait('Hello Ben, nothing to buy')
+    example.note('something else answers', [device.message(), *device.read()])
+    service.replaced = False
+    device.tap('Sign in as Ben')
+    example.note('on the way to the next user', device.watch('Hello Ben, nothing to buy'))
     example.note('the next user')
     device.tap(OPEN)
     example.add('Green tea')
     device.tap('Close')
     device.wait('Hello Ben, 1 thing to buy')
     sign_out('Ben')
+    # Both are touched before the shop has answered. The first one counts.
+    service.ready.clear()
     device.tap('Sign in as Mina')
+    device.tap('Sign in as Ben')
+    service.ready.set()
     device.wait('Hello Mina, 2 things to buy')
+    time.sleep(1)
     example.note('the first user again')
     example.note('received', service.received(since))
+    secret = service.secret
+    for leave in [False, True]:
+        # The app asks for the points each time it is seen. The shop does not know the login any more, and says so when
+        # the full screen is there already, or after that, when nobody looks.
+        example.leave()
+        service.ready.clear()
+        service.secret = b'another'
+        example.start()
+        device.tap(OPEN)
+        time.sleep(0.7)
+        shown = 'Close' in {node.label for node in device.look()}
+        if leave:
+            example.leave()
+        service.ready.set()
+        if leave:
+            time.sleep(1)
+            example.start()
+        device.wait('Sign in as Mina')
+        example.note(f'the login ends {"while nobody looks" if leave else "over the first screen"}',
+                     {'the full screen was there': shown, 'then': device.read()})
+        service.secret = secret
+        device.tap('Sign in as Mina')
+        device.wait('Hello Mina, 2 things to buy')
     device.shell(f'am force-stop {APP}')
     with example.engine_held():
         example.start()
@@ -305,17 +358,18 @@ def h07_users(example):
         example.note('another user while it opens')
     device.wait('Hello Ben, 1 thing to buy')
     example.note('and then')
-    example.note('files before', [example.files_with('Green tea'), example.files_with('Oat milk')])
+    # What is stored for each of them, and the cookie by which the service knows Ben.
+    texts = {'of Ben': 'Green tea', 'cookie of Ben': service.cookies[-1].partition('=')[2], 'of Mina': 'Oat milk'}
+    example.note('files before', {name: example.files_with(text) for name, text in texts.items()})
     # Nothing can be written down here now, so the erasing cannot begin.
     device.root(f'chmod 500 {DATA}/shared_prefs')
+    device.messages.clear()
     delete(device)
-    device.wait('Hello Ben, 1 thing to buy')
-    example.note('it cannot be deleted')
+    example.note('it cannot be deleted', [device.message(), *device.read()])
     device.root(f'chmod 771 {DATA}/shared_prefs')
     delete(device)
-    device.wait('Sign in as Ben')
-    example.note('deleted')
-    example.note('files after', [example.files_with('Green tea'), example.files_with('Oat milk')])
+    example.note('deleted', [device.message(), *device.read()])
+    example.note('files after', {name: example.files_with(text) for name, text in texts.items()})
     device.tap('Sign in as Ben')
     device.wait('Hello Ben, nothing to buy')
     sign_out('Ben')
@@ -328,25 +382,34 @@ def delete(device):
     device.tap('Ben')
     device.tap('Delete my list')
     device.tap('button: Delete')
-    time.sleep(2)
 
 
 def h08_changes(example):
     """Each change meets a page with a text that it has not stored. Only the same document still has it."""
     device = example.device
-    device.tap(OPEN)
-    example.write('unsent')
 
     def look(name):
         time.sleep(1)
         nodes = device.nodes()
         page = next(node for node in nodes if node.kind == 'WebView')
-        heading = next(node for node in nodes if node.label.startswith('Hello Mina'))
+        thing = next(node for node in nodes if node.kind == 'TextView' and node.label == 'Oat milk')
         example.note(name, {
             'screen': device.read(nodes), 'paper': device.colors([(page.left + 8, page.top + 8)])[0],
-            'letters': heading.bottom - heading.top, 'turned': page.right > page.bottom,
+            'letters': thing.right - thing.left, 'turned': page.right > page.bottom,
         })
 
+    device.shell(f'am force-stop {APP}')
+    with example.engine_held():
+        example.start()
+        device.wait('Your list is opening…')
+        device.shell('cmd uimode night yes')
+        time.sleep(1)
+    device.wait('Hello Mina, 2 things to buy')
+    look('dark before the card was open')
+    device.shell('cmd uimode night no')
+    look('the card in the light')
+    device.tap(OPEN)
+    example.write('Rice')
     look('before')
     device.shell('settings put system accelerometer_rotation 0; settings put system user_rotation 1')
     look('turned')
@@ -354,26 +417,48 @@ def h08_changes(example):
     look('dark')
     device.shell(f'cmd uimode night no; cmd locale set-app-locales {APP} --locales de-DE')
     look('German')
-    device.shell(f'cmd locale set-app-locales {APP} --locales en-US; settings put system font_scale 2.0')
+    # Another wallpaper brings other colors for the buttons and menus of every app. Android counts such changes.
+    count = 'dumpsys window | grep -m 1 mGlobalConfiguration | grep -o " as[.][0-9]*"'
+    before = device.shell(count)
+    device.shell(f"cmd locale set-app-locales {APP} --locales en-US; settings put secure {PALETTE} '{json.dumps(VIOLET)}'")
+    look('another palette')
+    example.seen['H08']['another palette']['changed'] = device.shell(count) != before
+    device.shell('settings put system font_scale 2.0')
     look('the largest letters')
     device.picture(SCRATCH / 'letters.png')
     # 320 by 569 units: about the smallest phone that there is.
     device.shell('wm size 720x1280; wm density 360')
     time.sleep(1)
     reached = []
-    for line in [f'field {FIELD}: unsent', 'Add', 'Remove what is bought', "picture: Today's vegetables", 'Add Peppers to the list',
+    for line in [f'field {FIELD}: Rice', 'Add', 'Remove what is bought', "picture: Today's vegetables", 'Add Peppers to the list',
                  f'link: {RECIPE}', 'Done', '[ ] Oat milk', 'Close']:
         reached.append(str(device.reach(line)))
     example.note('reached in the smallest window', reached)
+    device.tap(device.reach('Add'))
     device.tap(device.reach('Add Peppers to the list'))
+    example.note('added over the keyboard', example.add_over_keyboard('Soap'))
     device.tap(device.reach('Done'))
     device.picture(SCRATCH / 'small.png')
+    # The page is short here, so a finger on it has to move the screen around it.
+    cards = []
+    for share in [0, 0.6, -0.6]:
+        for _ in range(3 if share else 0):
+            device.swipe(cards[-1], share)
+        cards.append(next(node for node in device.nodes() if node.kind == 'WebView'))
+    before, moved, back = cards
+    example.note('a finger on the card', {'moves the screen': moved.top < before.top, 'and back': back.top == before.top,
+                                          'percent of the window': round((moved.bottom - moved.top) / 12.8)})
+    # With a lower window the keyboard leaves less than the card is high, and the card has scrolled by itself.
+    device.shell('wm size 720x1000')
+    device.tap(device.reach('3 more, offers and recipes'))
+    example.note('added over the keyboard in the card', example.add_over_keyboard('Yeast'))
     reached = []
-    for line in ['[ ] Peppers', 'Done', OPEN, 'Mina']:
+    for line in ['[ ] Peppers', f'link: {RECIPE}', 'Done', OPEN, 'Mina']:
         reached.append(str(device.reach(line)))
-    example.note('and in the card', reached)
-    device.shell('wm size reset; wm density reset; settings put system font_scale 1.0')
-    device.wait('Hello Mina, 3 things to buy')
+    example.note('reached in the card', reached)
+    device.tap(device.reach('Done'))
+    device.shell(f'wm size reset; wm density reset; settings put system font_scale 1.0; settings delete secure {PALETTE}')
+    device.wait('Hello Mina, 6 things to buy')
     example.note('afterwards')
 
 
@@ -381,13 +466,14 @@ def h09_background(example):
     device = example.device
     device.tap(OPEN)
     example.write('unsent')
-    device.key('HOME')
-    time.sleep(1)
+    example.leave()
     example.start()
     device.wait(f'field {FIELD}: unsent')
+    # The keyboard may have come back too, and then the page has moved.
+    device.put_keyboard_away()
+    device.reach('Hello Mina, 6 things to buy')
     example.note('back again')
-    device.key('HOME')
-    time.sleep(1)
+    example.leave()
     device.shell(f'am kill {APP}')
     time.sleep(1)
     example.note('the process is gone', device.shell(f'pidof {APP}') == '')
@@ -395,54 +481,82 @@ def h09_background(example):
     device.wait(f'field {FIELD}: ')
     example.note('after its process was killed')
     device.key('BACK')
-    device.wait('Hello Mina, 3 things to buy')
+    device.wait('Hello Mina, 6 things to buy')
     example.note('and the screen below')
 
 
 def h10_lost(example):
     device = example.device
+    there = 'Hello Mina, 6 things to buy'
     for name, process in [('the page', PAGE), ('the engine', ENGINE)]:
         example.end(process)
         device.wait('Open again')
         example.note(f'{name} ends')
         device.tap('Open again')
-        device.wait('Hello Mina, 3 things to buy')
+        device.wait(there)
         example.note(f'{name} ends, and opens again')
     device.tap(OPEN)
-    device.wait(RECIPE)
+    device.wait(f'field {FIELD}: ')
     example.end(PAGE)
     device.wait('Open again')
     example.note('in both places')
     device.tap('Close')
-    device.wait('Hello Mina, 3 things to buy')
+    device.wait(there)
     example.note('the card comes back by itself')
-    device.key('HOME')
-    time.sleep(1)
-    example.end(ENGINE)
-    example.start()
-    device.wait('Hello Mina, 3 things to buy')
-    example.note('after an end in the background')
+    # After ten seconds or so in the background Android lets an app do nothing at all until it is seen again.
+    for name, seconds, processes in [
+        ('the engine', 1, [ENGINE]), ('the page and then the engine', 1, [PAGE, ENGINE]), ('the page, after a while', 20, [PAGE]),
+    ]:
+        example.leave()
+        time.sleep(seconds)
+        for process in processes:
+            example.end(process)
+            time.sleep(1)
+        example.start()
+        example.note(f'{name} in the background', {'on the way': device.watch(there), 'then': device.read()})
     hang = b"\ndocument.querySelector('h1').addEventListener('click', () => { for (;;) {} });\n"
-    example.install(with_files(example.apk, {PACKAGE + 'app.js': lambda text: text + hang}, SCRATCH / 'hangs.apk'))
+    example.with_script(lambda text: text + hang, 'hangs')
     example.start()
-    device.wait('Hello Mina, 3 things to buy')
-    button = device.wait('1 more, offers and recipes')
-    device.tap('Hello Mina, 3 things to buy')
+    device.wait(there)
+    button = device.wait('4 more, offers and recipes')
+    device.tap(there)
     device.tap(button)
     device.wait('Open again', seconds=30)
     example.note('a page that hangs')
     device.tap('Open again')
-    device.wait('Hello Mina, 3 things to buy')
+    device.wait(there)
     example.note('a page that hangs, and opens again')
+    # In a high window this one stores something else all the time, until somebody takes the page away.
+    example.with_script(lambda text: text + STORES_UNTIL_ITS_END, 'stores')
+    example.start()
+    device.wait(there)
+    device.tap(OPEN)
+    time.sleep(2)
+    device.tap('Close')
+    device.wait('Hello Mina, 1 thing to buy')
+    time.sleep(1)
+    shown = device.read()
+    example.restart()
+    device.wait('Hello Mina, 1 thing to buy')
+    example.note('a page that stores until its end', {'in the card': shown, 'after a restart': device.read()})
+
+
+STORES_UNTIL_ITS_END = b"""
+if (innerHeight > 500) {
+  const client = await window.moonpool.connect();
+  let changes = 0;
+  setInterval(() => client.call('storage.set', { key: 'list', value: [{ name: `change ${++changes}`, done: false }] }), 20);
+}
+"""
 
 
 def h11_broken(example):
     device = example.device
     for name, file, change, line in [
-        ('without a manifest', 'moonpool.json', lambda text: b'{', 'Open again'),
-        ('without its page', 'index.html', lambda text: None, 'net::ERR_HTTP_RESPONSE_CODE_FAILURE'),
+        ('without a manifest', MANIFEST, lambda text: b'{', 'Open again'),
+        ('without its page', ENTRY, lambda text: None, 'net::ERR_HTTP_RESPONSE_CODE_FAILURE'),
     ]:
-        example.install(with_files(example.apk, {PACKAGE + file: change}, SCRATCH / 'broken.apk'))
+        example.install(with_files(example.apk, {file: change}, SCRATCH / 'broken.apk'))
         example.start()
         device.wait(line)
         example.note(name)
@@ -456,30 +570,35 @@ def h11_broken(example):
     example.start()
     device.wait('Delete it and start anew')
     example.note('a store without a record')
+    device.tap(OPEN)
     device.tap('Delete it and start anew')
     device.wait('button: Delete')
     example.note('the question')
     device.tap('button: Delete')
     device.wait('Hello Mina, nothing to buy')
-    example.note('started anew')
+    example.note('started anew in the full screen')
+    example.add('Milk')
+    device.tap('Close')
+    # It must not offer to delete this one too.
+    device.wait('Hello Mina, 1 thing to buy')
+    example.note('and the card')
     device.shell(f'am force-stop {APP}')
     # Android turns it on again by itself, once after each start of the device.
-    while 'enabled=3' not in device.shell('dumpsys package com.google.android.webview'):
-        device.shell('pm disable-user --user 0 com.google.android.webview')
+    while 'enabled=3' not in device.shell(f'dumpsys package {WEBVIEW}'):
+        device.shell(f'pm disable-user --user 0 {WEBVIEW}')
         time.sleep(2)
     example.start()
     device.wait('Open again')
     example.note('without a WebView')
-    device.shell(f'am force-stop {APP}; pm enable com.google.android.webview')
+    device.shell(f'am force-stop {APP}; pm enable {WEBVIEW}')
     time.sleep(2)
     example.start()
-    device.wait('Hello Mina, nothing to buy')
+    device.wait('Hello Mina, 1 thing to buy')
 
 
 def h12_login(example):
-    service, users = example.service, {name: example.service.private(name) for name in USERS}
-    # First of all, because adb writes the commands below into it, with what they look for.
-    log = example.device.shell('logcat -d -v raw')
+    device, service, users = example.device, example.service, {name: example.service.private(name) for name in USERS}
+    log = device.shell('logcat -d -v raw')
     example.note('received', service.received())
     example.note('headers', {path: sorted({name for request in service.requests if request['path'] == path for name in request['headers']})
                              for path in sorted({request['path'] for request in service.requests})})
@@ -490,8 +609,40 @@ def h12_login(example):
     ])
     example.note('files', {name: example.files_with(text) for name, text in zip(['login', 'id', 'address'], users['mina'])})
     example.note('log', {'whole': LOG_BEGINS in log, 'says more': [
-        kind for parts in users.values() for kind, part in zip(['login', 'id', 'address'], parts) if kind != 'id' and part in log
+        kind for parts in users.values() for kind, part in zip(['login', 'id', 'address'], parts) if part in log
     ]})
+    # Another app stands in for a password manager. It writes down for which apps Android asks it to fill in something.
+    device.shell(f'settings put secure autofill_service com.example.claimer/{PASSWORDS}')
+    example.with_script(lambda text: WANTS_THE_LOGIN, 'wants')
+    since = len(service.requests)
+    example.start()
+    device.tap(OPEN)
+    device.wait('field Password: ')
+    example.note('what it gets')
+    example.note('what the service has heard', service.received(since))
+    device.tap('field User: ')
+    time.sleep(2)
+    device.shell('am start -n com.example.browser/com.example.neighbour.Neighbour')
+    device.wait('browser')
+    device.tap('User')
+    time.sleep(2)
+    example.note('who asks for passwords', device.shell('logcat -d -v raw -s Passwords | grep -v "^---"').split())
+    example.install()
+
+
+PASSWORDS = 'com.example.neighbour.Passwords'
+# A mini app that tries to get the login of the host app: from the service, where the app itself gets it, and by a form.
+WANTS_THE_LOGIN = b"""
+const client = await window.moonpool.connect();
+await client.initialize();
+const ask = (url, more) => client.call('http.request', { url, ...more }).then((answer) => answer.status, (error) => error.code);
+const login = await ask('https://localhost:47443/login', { method: 'POST', body: 'mina' });
+const points = await ask('https://localhost:47443/me');
+const offers = await ask('https://localhost:47444/offers');
+document.body.innerHTML = `<h1>login ${login}, points ${points}, offers ${offers}</h1><form>
+  <input autocomplete="username" placeholder="User"><input type="password" autocomplete="current-password" placeholder="Password">
+</form>`;
+"""
 
 
 def h13_writers(example):
@@ -513,9 +664,8 @@ def h14_backup(example):
     try:
         for name, transfer in [('to the cloud', 'false'), ('to a new phone', 'true')]:
             example.start()
-            device.wait('Hello Mina, nothing to buy')
-            device.key('HOME')
-            time.sleep(1)
+            device.wait('Hello Mina, 1 thing to buy')
+            example.leave()
             device.shell(f'settings put secure backup_local_transport_parameters is_device_transfer={transfer}')
             device.shell(f'bmgr init {transport}')
             result = device.shell(f'bmgr backupnow {APP}')
@@ -528,21 +678,17 @@ def h14_backup(example):
     example.note('components', components(example.apk))
 
 
+# H12 comes before the stores are deleted in H11, because it looks into them.
 CASES = [h01_build, h02_first_start, h03_two_places, h04_ways_back, h05_service, h06_link, h07_users, h08_changes, h09_background,
-         h10_lost, h11_broken, h12_login, h13_writers, h14_backup]
-
-
-def digests(files):
-    return {str(file.relative_to(ROOT)): hashlib.sha256(file.read_bytes()).hexdigest() for file in sorted(files)}
+         h10_lost, h12_login, h11_broken, h13_writers, h14_backup]
 
 
 def sources():
     """The digest of each file that the results come from. What judges them is not among these."""
-    folders = [HOST / 'src', HERE, EXAMPLES / 'shopping-list/package', EXAMPLES / 'shop-service']
     files = [HOST / name for name in ['build.gradle.kts', 'settings.gradle.kts', 'gradle.properties']]
-    files += [file for folder in folders for file in folder.rglob('*') if file.is_file()]
-    made = {'results', 'local', '__pycache__'}
-    return digests(file for file in files if not made & set(file.relative_to(EXAMPLES).parts) and file.name != 'verify_t57.py')
+    files += [file for folder in [HOST / 'src', HERE] for file in folder.rglob('*') if file.is_file()]
+    made = {'results', '__pycache__'}
+    return digests([file for file in files if not made & set(file.parts) and file.name != 'verify_t57.py'] + shared_files())
 
 
 def library():
@@ -556,13 +702,13 @@ def library():
 
 
 LOG_BEGINS = 'the checks of T57 begin'
-SETTINGS = ['font_scale', 'accelerometer_rotation', 'user_rotation']
+SETTINGS = ['system font_scale', 'system accelerometer_rotation', 'system user_rotation', 'secure autofill_service', f'secure {PALETTE}']
 
 
 def restore(device, settings):
     for name, value in settings.items():
-        device.shell(f'settings put system {name} {value}')
-    device.shell('wm size reset; wm density reset; cmd uimode night no; pm enable com.google.android.webview')
+        device.shell(f'settings delete {name}' if value == 'null' else f"settings put {name} '{value}'")
+    device.shell(f'wm size reset; wm density reset; cmd uimode night no; pm enable {WEBVIEW}; pm enable {CHROME}')
     for name in ['browser', 'claimer']:
         device.adb('uninstall', f'com.example.{name}', check=False)
 
@@ -583,9 +729,10 @@ def main():
     example = Example(device, arguments.build)
     pins = sources(), library()
     build()
-    device.adb('reverse', f'tcp:{PORT}', f'tcp:{PORT}')
+    for port in [APP_PORT, PUBLIC_PORT]:
+        device.adb('reverse', f'tcp:{port}', f'tcp:{port}')
     device.shell(f'logcat -G 16M; logcat -c; log "{LOG_BEGINS}"')
-    settings = {name: device.shell(f'settings get system {name}') for name in SETTINGS}
+    settings = {name: device.shell(f'settings get {name}') for name in SETTINGS}
     begun = time.monotonic()
     try:
         for case in CASES:

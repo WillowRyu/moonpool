@@ -4,23 +4,22 @@ Judges what run_t57.py has written down, by H01 to H14 of docs/host-integration-
     python3 examples/android-host/tests/verify_t57.py
 """
 import json
+import re
 
 from packages import HERE
-from run_t57 import LINK, OPEN, library, sources
+from run_t57 import FIELD, LINK, OPEN, RECIPE, library, sources
+from checks import prices, require, same, short, whole
 
 POINTS = {'Mina': '120 points', 'Ben': '35 points'}
 SIGNED_OUT = ['Corner', 'Sign in to see your points and your shopping list.', 'button: Sign in as Mina', 'button: Sign in as Ben']
 GONE = ['Your list is not there right now.', 'button: Open again']
 TWO = ['[ ] Oat milk', '[x] Bread']
 THREE = [*TWO, '[ ] Salt']
-MORE = '1 more, offers and recipes'
+# From H08 on.
+SEVEN = [*THREE, '[ ] Rice', '[ ] Peppers', '[ ] Soap', '[ ] Yeast']
+SIX = 'Hello Mina, 6 things to buy'
 SCREENS = {'activity com.example.corner.HomeActivity': True, 'activity com.example.corner.ListActivity': False,
            'provider androidx.startup.InitializationProvider': False}
-
-
-def prices(*texts):
-    names = ['Tomatoes', 'Courgettes', 'Peppers']
-    return [line for name, price in zip(names, texts) for line in (f'{name} {price}', f'button: Add {name} to the list')]
 
 
 def home(name, *card, points=True):
@@ -33,24 +32,8 @@ def alone(*content, title='Shopping list', close='Close'):
     return [title, f'button: {close}', *content]
 
 
-def short(greeting, *items, more='Add, offers and recipes'):
-    """The mini app in a low window."""
-    return [greeting, *items, f'button: {more}']
-
-
-def whole(greeting, *items, typed='', offers=prices('€1.49', '€0.99', '€2.29')):
-    """The mini app in a high one."""
-    return [greeting, *items, 'What else?', f'field What else?: {typed}', 'button: Add', 'button: Remove what is bought',
-            'Today at the shop', "picture: Today's vegetables", *offers, 'link: Recipe of the day: tomato soup', 'button: Done']
-
-
-def require(fact, what, *seen):
-    if not fact:
-        raise SystemExit(f'not as expected: {what}' + ''.join(f'\n  {one}' for one in seen))
-
-
-def same(seen, expected, what):
-    require(seen == expected, what, f'seen:     {seen}', f'expected: {expected}')
+# The first screen from H08 on.
+THERE = home('Mina', *short(SIX, *THREE, more='4 more, offers and recipes'))
 
 
 def h01(seen, build):
@@ -93,74 +76,105 @@ def h05(seen):
     offers = [line for line in seen['received'] if line.startswith('/offers')]
     require(offers[0] == '/offers' and set(offers[1:]) == {'/offers, visitor 1'} and len(offers) > 5, 'H05 cookie', offers)
     require('/images/today.png' in seen['received'], 'H05 the picture comes from the service')
-    same(seen['the card without the service'], home('Mina', *short('Hello Mina, 1 thing to buy', *TWO), points=False), 'H05 card')
+    for name in ['the card if something else answers', 'the card without the service']:
+        same(seen[name], home('Mina', *short('Hello Mina, 1 thing to buy', *TWO), points=False), f'H05 {name}')
     same(seen['the full screen without the service'],
          alone(*whole('Hello Mina, 2 things to buy', *THREE, offers=['No offers right now.'])), 'H05 the list works without it')
+    same(seen['the service is there again when the user comes back'],
+         alone(*whole('Hello Mina, 2 things to buy', *THREE)), 'H05 the offers come later')
 
 
 def h06(seen):
-    same(seen['who gets it otherwise'][0], f'com.example.claimer got {LINK}', 'H06 another app has claimed the address')
-    same(seen['who gets it'][0], f'com.example.browser got {LINK}', 'H06 the browser gets it, and nothing but the address')
-    same(seen['back again'], alone(*whole('Hello Mina, 2 things to buy', *THREE, typed='unsent')), 'H06 the same document')
+    for name, app in {'who gets it otherwise': 'claimer', 'who gets it': 'browser'}.items():
+        same(seen[name][0], f'com.example.{app} got {LINK} and nothing else', f'H06 {name}')
+    page = whole('Hello Mina, 2 things to buy', *THREE, typed='unsent')
+    same(seen['back again'], alone(*page), 'H06 the same document')
+    same(seen['without a browser'], alone(*GONE), 'H06 a page that leads nowhere ends')
+    same(seen['without a browser, and opens again'], alone(*[line.replace('unsent', '') for line in page]), 'H06 a new document')
 
 
 def h07(seen):
     mina, ben = home('Mina', *short('Hello Mina, 2 things to buy', *THREE)), home('Ben', *short('Hello Ben, 1 thing to buy', '[ ] Green tea'))
     same([seen['processes before'], seen['processes after']], [{'engine': 1, 'page': 1}, {'engine': 1, 'page': 0}], 'H07 the page ends')
     for name, screen in {
-        'signed out': SIGNED_OUT, 'the next user': home('Ben', *short('Hello Ben, nothing to buy')), 'the first user again': mina,
-        'another user while it opens': home('Ben', 'Your list is opening…'), 'and then': ben, 'it cannot be deleted': ben,
-        'deleted': SIGNED_OUT, 'the other user still has a list': mina,
+        'signed out': SIGNED_OUT, 'something else answers': ['The shop does not answer. Try again later.', *SIGNED_OUT],
+        'the next user': home('Ben', *short('Hello Ben, nothing to buy')), 'the first user again': mina,
+        'the login ends over the first screen': {'the full screen was there': True, 'then': SIGNED_OUT},
+        'the login ends while nobody looks': {'the full screen was there': True, 'then': SIGNED_OUT},
+        'another user while it opens': home('Ben', 'Your list is opening…'), 'and then': ben,
+        'it cannot be deleted': ['Not everything could be deleted. Try again later.', *ben],
+        'deleted': ['Your list is deleted.', *SIGNED_OUT], 'the other user still has a list': mina,
     }.items():
         same(seen[name], screen, f'H07 {name}')
+    hers = {'Mina', 'Hello Mina, 2 things to buy', '120 points', *(line[4:] for line in THREE)}
+    same([state for state in seen['on the way to the next user'] if hers & set(state)], [], 'H07 nothing of the last user is seen')
     same([line for line in seen['received'] if line.startswith('/offers')], ['/offers', '/offers, visitor 2', '/offers'],
          'H07 whoever comes next is somebody new for the service')
-    (ben_before, mina_before), (ben_after, mina_after) = seen['files before'], seen['files after']
-    require(len(ben_before) == 1 and ben_before[0].startswith('no_backup/moonpool/values/'), 'H07 one file had the word', ben_before)
-    same(ben_after, [], 'H07 nothing has it after the deletion')
-    require(mina_after == mina_before and len(mina_after) == 1 and mina_after != ben_before, 'H07 the other one is there', mina_after)
+    before, after = seen['files before'], seen['files after']
+    for name, folder in {'of Ben': 'values', 'cookie of Ben': 'cookies', 'of Mina': 'values'}.items():
+        require(len(before[name]) == 1 and before[name][0].startswith(f'no_backup/moonpool/{folder}/'), f'H07 a file {name}', before[name])
+    same(after, {'of Ben': [], 'cookie of Ben': [], 'of Mina': before['of Mina']}, 'H07 his files are gone, and hers is there')
 
 
 def h08(seen):
-    page = whole('Hello Mina, 2 things to buy', *THREE, typed='unsent')
-    german = whole('Hello Mina, 2 things to buy', *THREE, typed='unsent', offers=prices('1,49\u00a0€', '0,99\u00a0€', '2,29\u00a0€'))
+    card = home('Mina', *short('Hello Mina, 2 things to buy', *THREE))
+    page = whole('Hello Mina, 2 things to buy', *THREE, typed='Rice')
+    german = whole('Hello Mina, 2 things to buy', *THREE, typed='Rice', offers=prices('1,49\u00a0€', '0,99\u00a0€', '2,29\u00a0€'))
+    light, dark = '#fffdf8', '#18201c'
     for name, screen, paper, turned in [
-        ('before', alone(*page), '#fffdf8', False),
-        # The window is low then, and the page follows.
-        ('turned', alone(*short('Hello Mina, 2 things to buy', *THREE)), '#fffdf8', True),
-        ('dark', alone(*page), '#18201c', False),
-        ('German', alone(*german, title='Einkaufsliste', close='Schließen'), '#fffdf8', False),
+        ('dark before the card was open', card, dark, False),
+        ('the card in the light', card, light, False),
+        ('before', alone(*page), light, False),
+        # The window is low then, so only the first part of the page is in it.
+        ('turned', alone(*page)[:10], light, True),
+        ('dark', alone(*page), dark, False),
+        ('German', alone(*german, title='Einkaufsliste', close='Schließen'), light, False),
+        ('another palette', alone(*page), light, False),
     ]:
         same(seen[name]['screen'], screen, f'H08 {name}')
         same([seen[name]['paper'], seen[name]['turned']], [paper, turned], f'H08 {name}')
-    large = seen['the largest letters']
-    require(large['letters'] >= 2 * seen['before']['letters'], 'H08 the letters are larger', large['letters'])
+    same(seen['another palette']['changed'], True, 'H08 Android has changed the palette')
+    large, normal = seen['the largest letters'], seen['before']
+    require(1.9 < large['letters'] / normal['letters'] < 2.1, 'H08 the letters are larger', normal['letters'], large['letters'])
     same(large['screen'][:9], alone(*page)[:9], 'H08 and the document is the same')
     same(seen['reached in the smallest window'], [
-        'field What else?: unsent', 'button: Add', 'button: Remove what is bought', "picture: Today's vegetables",
-        'button: Add Peppers to the list', 'link: Recipe of the day: tomato soup', 'button: Done', '[ ] Oat milk', 'button: Close',
+        'field What else?: Rice', 'button: Add', 'button: Remove what is bought', "picture: Today's vegetables",
+        'button: Add Peppers to the list', f'link: {RECIPE}', 'button: Done', '[ ] Oat milk', 'button: Close',
     ], 'H08 everything can be reached')
-    same(seen['and in the card'], ['[ ] Peppers', 'button: Done', f'button: {OPEN}', 'button: Mina'], 'H08 also in the card')
-    same(seen['afterwards'], home('Mina', *short('Hello Mina, 3 things to buy', *THREE, more=MORE)), 'H08 afterwards')
+    for name, thing in [('added over the keyboard', 'Soap'), ('added over the keyboard in the card', 'Yeast')]:
+        # Both are 48 units high.
+        require(min(seen[name]['units in sight']) >= 40, f'H08 {name}: what is typed can be seen', seen[name])
+        same(seen[name]['then'], f'[ ] {thing}', f'H08 {name}: one tap adds it')
+    same(seen['a finger on the card'], {'moves the screen': True, 'and back': True, 'percent of the window': 60}, 'H08 a finger')
+    same(seen['reached in the card'], ['[ ] Peppers', f'link: {RECIPE}', 'button: Done', f'button: {OPEN}', 'button: Mina'],
+         'H08 everything can be reached in the card')
+    same(seen['afterwards'], THERE, 'H08 afterwards')
 
 
 def h09(seen):
-    page = whole('Hello Mina, 3 things to buy', *THREE, '[ ] Peppers', typed='unsent')
-    # The keyboard can be back, and cover the end.
-    same(seen['back again'][:8], alone(*page)[:8], 'H09 the same document')
+    page = alone(*whole(SIX, *SEVEN, typed='unsent'))
+    # The page is longer than the window now.
+    same(seen['back again'][:12], page[:12], 'H09 the same document')
     same(seen['the process is gone'], True, 'H09 its process was ended')
-    same(seen['after its process was killed'][:8], [line.replace('unsent', '') for line in alone(*page)[:8]], 'H09 the same screen')
-    same(seen['and the screen below'], home('Mina', *short('Hello Mina, 3 things to buy', *THREE, more=MORE)), 'H09 below')
+    same(seen['after its process was killed'][:12], [line.replace('unsent', '') for line in page[:12]], 'H09 the same screen')
+    same(seen['and the screen below'], THERE, 'H09 below')
 
 
 def h10(seen):
-    there = home('Mina', *short('Hello Mina, 3 things to buy', *THREE, more=MORE))
     for name in ['the page ends', 'the engine ends', 'a page that hangs']:
         same(seen[name], home('Mina', *GONE), f'H10 {name}')
-        same(seen[f'{name}, and opens again'], there, f'H10 {name}, and opens again')
+        same(seen[f'{name}, and opens again'], THERE, f'H10 {name}, and opens again')
     same(seen['in both places'], alone(*GONE), 'H10 in both places')
-    for name in ['the card comes back by itself', 'after an end in the background']:
-        same(seen[name], there, f'H10 {name}')
+    same(seen['the card comes back by itself'], THERE, 'H10 the card comes back by itself')
+    for name in ['the engine', 'the page and then the engine', 'the page, after a while']:
+        back = seen[f'{name} in the background']
+        same(back['then'], THERE, f'H10 {name}')
+        same([state for state in back['on the way'] if GONE[0] in state], [], f'H10 {name}: the user hears nothing of it')
+    last = seen['a page that stores until its end']
+    same(last['in the card'], last['after a restart'], 'H10 the card shows what was stored last')
+    number = int(re.fullmatch(r'\[ ] change (\d+)', last['in the card'][6])[1])
+    same(last['in the card'], home('Mina', *short('Hello Mina, 1 thing to buy', f'[ ] change {number}')), 'H10 and nothing else')
+    require(number > 20, 'H10 it has stored many', number)
 
 
 def h11(seen):
@@ -175,7 +189,8 @@ def h11(seen):
         'Mina', 'Your list cannot be opened on this device any more.', 'button: Delete it and start anew'), 'H11 refused store')
     same(seen['the question'], ['Delete every shopping list on this device, also those of other people who have signed in here?',
                                 'button: Cancel', 'button: Delete'], 'H11 the question')
-    same(seen['started anew'], home('Mina', *short('Hello Mina, nothing to buy')), 'H11 started anew')
+    same(seen['started anew in the full screen'], alone(*whole('Hello Mina, nothing to buy')), 'H11 started anew')
+    same(seen['and the card'], home('Mina', *short('Hello Mina, 1 thing to buy', '[ ] Milk')), 'H11 the card does not ask again')
     same(seen['without a WebView'], home('Mina', *GONE), 'H11 without a WebView')
 
 
@@ -188,6 +203,10 @@ def h12(seen):
     same(seen['requests that say more'], [], 'H12 nothing else says who it is')
     same(seen['files'], {name: ['shared_prefs/login.xml'] for name in ['login', 'id', 'address']}, "H12 only the app's own file has it")
     same(seen['log'], {'whole': True, 'says more': []}, "H12 the device's log")
+    same(seen['what it gets'], alone('login -32000, points -32000, offers 200', 'field User: ', 'field Password: '), 'H12 a refusal')
+    heard = {line.partition(', visitor')[0] for line in seen['what the service has heard']}
+    same(heard, {'/me, login of mina', '/offers'}, 'H12 and the service hears nothing of it')
+    same(seen['who asks for passwords'], ['com.example.browser'], 'H12 another app is offered a password, and the page is not')
 
 
 def h13(seen):
@@ -198,6 +217,7 @@ def h13(seen):
         # The engine of the library is a service of this package.
         'androidx.javascriptengine.JavaScriptSandbox': ['WebView.getCurrentWebViewPackage'],
         'com.example.corner.MiniAppView': ['WebSettings.setTextZoom', 'WebView.<init>', 'WebView.destroy', 'WebView.setWebViewRenderProcessClient'],
+        'com.example.corner.Page': ['WebView.<init>'],
     }, 'H13 who calls WebView and its stores')
     same(seen['what the source names'], [f'android.webkit.{name}' for name in [
         'WebView', 'WebViewRenderProcess', 'WebViewRenderProcessClient']], 'H13 what the source names')
