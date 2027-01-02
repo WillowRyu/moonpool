@@ -6,6 +6,7 @@ or deleted. No request is sent.
 """
 from pathlib import Path
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,10 @@ from check_t43_cookies import LIBRARY, ROOT, android
 def main():
     with tempfile.TemporaryDirectory(prefix='moonpool-sessions-') as folder:
         program, spy = f'{folder}/program', f'{folder}/spy.dylib'
+        # Where the library looks for the list in an app.
+        bundle = Path(folder) / 'MoonpoolNativeHTTP_MoonpoolNativeHTTP.bundle/moonpool'
+        bundle.mkdir(parents=True)
+        shutil.copy(android.LIST, bundle / 'public_suffix_list.dat')
         subprocess.run(['clang', '-dynamiclib', '-O', '-o', spy, str(ROOT / 'check_t50_system.c')], check=True)
         subprocess.run(['nice', '-n', '15', 'swiftc', '-swift-version', '6', '-warnings-as-errors', '-O', '-parse-as-library',
                         '-target', 'arm64-apple-macos15.4', '-module-name', 'CheckSessions', '-o', program,

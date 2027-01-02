@@ -31,6 +31,61 @@ private func wait(until what: String, _ isSo: () async -> Bool) async throws {
     }
 }
 
+extension CookieJar {
+    /// As a response from `url` brings them.
+    fileprivate mutating func receive(_ fields: String, from url: ServiceURL, _ publicSuffixes: PublicSuffixList, now: Int) {
+        for cookies in CookieJar.read(fields, from: url, publicSuffixes, now: now) { receive(cookies, now: now) }
+    }
+}
+
+extension NativeSession {
+    /// A call that needs nothing but the cookies and the time.
+    fileprivate func onCookies(answer: @escaping Answer, _ step: @escaping @Sendable (inout CookieJar, Int) -> String) -> ServiceCall {
+        onCookies({ () }, answer: answer, outcome: { [$0] }) { _, jar, now in step(&jar, now) }
+    }
+}
+
+/// A call, and what has become of it.
+private final class Call: Sendable {
+    private final class Token: Sendable {}
+
+    private let state = OSAllocatedUnfairLock<(answers: [[String]?], ends: Int)>(initialState: ([], 0))
+    private let call: ServiceCall?
+    private weak let token: Token?
+
+    init(_ make: (@escaping NativeSession.Answer) -> ServiceCall?) {
+        let token = Token()
+        self.token = token
+        call = make { [state] answer in withExtendedLifetime(token) { state.withLock { $0.answers.append(answer) } } }
+    }
+
+    var answers: [[String]?] { state.withLock { $0.answers } }
+    var ends: Int { state.withLock { $0.ends } }
+
+    /// Without work it has had its answer at once.
+    var hasWork: Bool { call != nil }
+
+    /// Whether anybody can still answer it.
+    var isExpected: Bool { token != nil }
+
+    func begin(atEnd: @escaping @Sendable () -> Void = {}) {
+        call?.begin { [state] in
+            state.withLock { $0.ends += 1 }
+            atEnd()
+        }
+    }
+
+    func drop() { call?.drop() }
+
+    /// Lets the call begin, as if it were the only one.
+    @MainActor
+    func result() async throws -> [String]? {
+        begin()
+        try await wait(until: "a call has its answer and its end") { answers.count == 1 && (ends == 1 || !hasWork) }
+        return answers[0]
+    }
+}
+
 @MainActor
 private struct Host {
     let directory: URL
@@ -48,33 +103,60 @@ private struct Host {
         return host
     }
 
-    func onCookies(_ step: @escaping @Sendable (inout CookieJar, Int) -> String) async -> String {
-        await withCheckedContinuation { continuation in
-            session.onCookies(answer: { continuation.resume(returning: $0!) }, step)
-        }
+    /// Lets the call begin at once, as if it were the only one.
+    private func outcome(_ make: (@escaping NativeSession.Answer) -> ServiceCall?) async -> [String] {
+        await withCheckedContinuation { continuation in make { continuation.resume(returning: $0!) }?.begin {} }
+    }
+
+    func onCookies(_ step: @escaping @Sendable (inout CookieJar, Int) -> String) async -> [String] {
+        await outcome { session.onCookies(answer: $0, step) }
     }
 
     @discardableResult
-    func receive(_ fields: String..., from url: ServiceURL = site) async -> String {
+    func receive(_ fields: String..., from url: ServiceURL = site) async -> [String] {
         await onCookies { jar, now in
             for field in fields { jar.receive(field, from: url, list, now: now) }
             return "ok"
         }
     }
 
+    /// What the mini app has of this session.
+    func services(_ origin: String = "https://shop.example") -> NativeServices {
+        NativeServices(session: session, origins: ServiceOrigins([origin])!)
+    }
+
     /// As the kernel passes it on for a mini app.
-    func set(_ name: String, _ value: String = "1", path: String = "/", maxAge: Int? = nil) async -> String {
-        let services = NativeServices(session: session, origins: ServiceOrigins(["https://shop.example"])!)
+    func set(_ name: String, _ value: String = "1", path: String = "/", maxAge: Int? = nil) async -> [String] {
         var params: [String: Any] = ["url": "https://shop.example/a/b", "name": name, "path": path, "value": value]
         params["maxAge"] = maxAge
         let text = String(decoding: try! JSONSerialization.data(withJSONObject: params), as: UTF8.self)
-        return await withCheckedContinuation { continuation in
-            services.start("cookies.set", text, body: nil, isCurrent: { true }, answer: { continuation.resume(returning: $0!) })
-        }
+        return await outcome { services().take("cookies.set", text, body: nil, isCurrent: { true }, answer: $0) }
     }
 
     /// What a request would carry, or the outcome without a session.
-    func header() async -> String { await onCookies { jar, now in "[\(jar.header(for: site, now: now))]" } }
+    func header() async -> String { await onCookies { jar, now in "[\(jar.header(for: site, now: now))]" }[0] }
+
+    /// The outcome that `header` is without a session.
+    let lost = Outcome.sessionReset[0]
+
+    /// A request that is never sent: when its turn comes its document has ended. `asked` hears of that moment.
+    func request(_ asked: @escaping @Sendable () -> Void = {}) -> Call {
+        Call { answer in
+            session.request(isCurrent: { asked(); return false }, answer: answer) {
+                ServiceRequest(url: site, method: "GET", headers: [:], body: nil, usesCookies: true)
+            }
+        }
+    }
+
+    /// Takes the cookie in `field`.
+    func change(_ field: String) -> Call {
+        Call { answer in
+            session.onCookies(answer: answer) { [list] jar, now in
+                jar.receive(field, from: site, list, now: now)
+                return "ok"
+            }
+        }
+    }
 
     func entries() async -> [Cookie] {
         let all = OSAllocatedUnfairLock<[Cookie]>(initialState: [])
@@ -93,9 +175,7 @@ private struct Host {
         return names.subtracting(await other.entries().map(\.identity.name))
     }
 
-    func reset() async -> String {
-        await withCheckedContinuation { continuation in session.reset { continuation.resume(returning: $0!) } }
-    }
+    func reset() async -> [String] { await outcome(session.reset) }
 
     func eraseFails() async -> Bool {
         do {
@@ -112,7 +192,7 @@ private struct Host {
         session.onCookies(answer: { _ in }) { _, _ in
             isMissing.withLock { $0 = false }
             return "ok"
-        }
+        }.begin {}
         return isMissing.withLock { $0 }
     }
 
@@ -165,10 +245,10 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
                 host.session.onCookies(answer: { _ in }) { [list = host.list] jar, now in
                     jar.receive("n=\(number); Max-Age=600", from: site, list, now: now)
                     return "ok"
-                }
+                }.begin {}
                 host.session.onCookies(answer: { seen in
-                    continuation.resume(returning: "\(seen!) \((try? String(contentsOf: file, encoding: .utf8)) ?? "no file")")
-                }) { jar, now in jar.header(for: site, now: now) }
+                    continuation.resume(returning: "\(seen![0]) \((try? String(contentsOf: file, encoding: .utf8)) ?? "no file")")
+                }) { jar, now in jar.header(for: site, now: now) }.begin {}
             }
             expect(true, text.hasPrefix("n=\(number) ") && text.contains("\"value\":\"\(number)\""), "answer \(number)")
         }
@@ -221,7 +301,7 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
                     host.session.onCookies(answer: { _ in if number == 1_999 { continuation.resume() } }) { jar, now in
                         jar.receive("n=b\(number); Max-Age=600", from: site, host.list, now: now)
                         return "ok"
-                    }
+                    }.begin {}
                 }
             }
         }
@@ -265,7 +345,7 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
     "nothing is answered before the file has been read": { directory in
         await Host.loaded(directory).receive("sid=secret; Max-Age=600")
         let next = Host(directory)
-        expect(Outcome.sessionReset, await next.header(), "before")
+        expect(next.lost, await next.header(), "before")
         await next.session.load()
         expect("[sid=secret]", await next.header(), "after")
     },
@@ -278,7 +358,7 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
             // Before `reading` is awaited at the end of this scope, also if the case fails.
             defer { System.holdReadings(false) }
             try await wait(until: "the reading has begun") { System.hasHeldReading }
-            let end = Task { number.isMultiple(of: 2) ? await host.reset() : await host.eraseFails() ? "fails" : Outcome.done }
+            let end = Task { number.isMultiple(of: 2) ? await host.reset() : await host.eraseFails() ? ["fails"] : Outcome.done }
             // The session starts anew at once, and answers when the old file is gone.
             try await wait(until: "a new session is there") { await !host.isWithoutSession() }
             System.holdReadings(false)
@@ -293,9 +373,9 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         let host = Host(directory)
         chmod(host.file.path, 0)
         await host.session.load()
-        expect(Outcome.sessionReset, await host.header(), "a call")
+        expect(host.lost, await host.header(), "a call")
         chmod(host.file.path, 0o600)
-        expect(Outcome.sessionReset, await host.header(), "a call later")
+        expect(host.lost, await host.header(), "a call later")
         await host.session.load()
         expect("[sid=secret]", await host.header(), "after the next opening")
         await host.receive("sid=next; Max-Age=600")
@@ -326,7 +406,7 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
             expect(true, text != good, "\(what) differs")
             try Data(text.utf8).write(to: writer.file)
             let host = await Host.loaded(directory)
-            expect(Outcome.sessionReset, await host.header(), "\(what): a call")
+            expect(host.lost, await host.header(), "\(what): a call")
             expect(Outcome.sessionReset, await host.receive("a=1; Max-Age=600"), "\(what): another")
             expect(text, host.text, "\(what): the file")
             if what == "cut" {
@@ -416,7 +496,7 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
     "without a place to write the cookies last as long as the process": { directory in
         protect(directory, true)
         let host = await Host.loaded(directory.appending(path: "none"))
-        expect("ok", await host.receive("sid=1; Max-Age=600"), "the answer")
+        expect(["ok"], await host.receive("sid=1; Max-Age=600"), "the answer")
         expect("[sid=1]", await host.header(), "this process")
         protect(directory, false)
         await host.receive("more=1; Max-Age=600")
@@ -428,10 +508,10 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         let before = host.names
         expect(Outcome.sessionReset, await host.receive("a=1; Max-Age=600"), "the call that would change it")
         expect([before[0], before[0] + ".ended"], host.names, "the mark")
-        expect(Outcome.sessionReset, await host.header(), "the next call")
+        expect(host.lost, await host.header(), "the next call")
         try host.unblock()
         expect(Outcome.sessionReset, await host.reset(), "a reset, although it could succeed now")
-        expect(Outcome.sessionReset, await host.header(), "and a call after it")
+        expect(host.lost, await host.header(), "and a call after it")
     },
     "a reset that cannot delete the file leaves a mark": { directory in
         let host = await Host.loaded(directory)
@@ -439,7 +519,7 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         let old = host.text
         try host.block()
         expect(Outcome.sessionReset, await host.reset(), "the reset")
-        expect(Outcome.sessionReset, await host.header(), "a call")
+        expect(host.lost, await host.header(), "a call")
         // The same file is back, as if only its deletion had failed.
         try host.unblock()
         try Data(old.utf8).write(to: host.file)
@@ -452,18 +532,145 @@ private let cases: KeyValuePairs<String, @MainActor (URL) async throws -> Void> 
         try host.block()
         _ = await host.reset()
         let next = await Host.loaded(directory)
-        expect(Outcome.sessionReset, await next.header(), "the next process")
+        expect(next.lost, await next.header(), "the next process")
         try next.unblock()
         expect(Outcome.done, await next.reset(), "a reset there")
         expect("[]", await next.header(), "and its session")
         expect([], next.names, "files")
+    },
+    "a call does nothing before it begins": { directory in
+        let host = await Host.loaded(directory)
+        let waiting = host.change("a=1; Max-Age=600"), reset = Call(host.session.reset)
+        await host.receive("sid=1; Max-Age=600")
+        expect("[sid=1]", await host.header(), "before both")
+        expect([], waiting.answers + reset.answers, "answers")
+        expect(["ok"], try await waiting.result(), "the change")
+        expect(["a", "sid"], await host.cookieNames(), "after it")
+        expect(Outcome.done, try await reset.result(), "the reset")
+        expect("[]", await host.header(), "after both")
+    },
+    "a change has ended once it is on the device": { directory in
+        let host = await Host.loaded(directory)
+        let file = host.file
+        for number in 1...50 {
+            let call = host.change("n=\(number); Max-Age=600")
+            let (answers, text) = await withCheckedContinuation { continuation in
+                call.begin { continuation.resume(returning: (call.answers, (try? String(contentsOf: file, encoding: .utf8)) ?? "")) }
+            }
+            expect([["ok"]], answers, "answers to change \(number)")
+            expect(true, text.contains("\"value\":\"\(number)\""), "change \(number)")
+        }
+        let isThere = await withCheckedContinuation { continuation in
+            Call(host.session.reset).begin { continuation.resume(returning: FileManager.default.fileExists(atPath: file.path)) }
+        }
+        expect(false, isThere, "the file after the end of a reset")
+    },
+    "a reset answers the requests that wait, and they are never sent": { directory in
+        let host = await Host.loaded(directory)
+        let asked = OSAllocatedUnfairLock(initialState: 0)
+        let waiting = (0..<3).map { _ in host.request { asked.withLock { $0 += 1 } } }
+        expect(Outcome.done, await host.reset(), "the reset")
+        expect([Outcome.sessionReset], waiting[0].answers, "the answer")
+        // Their turn can come at the same moment as the reset.
+        for request in waiting { expect(Outcome.sessionReset, try await request.result(), "the only answer") }
+        expect(0, asked.withLock(\.self), "requests that were about to be sent")
+        expect(Outcome.network, try await host.request { asked.withLock { $0 += 1 } }.result(), "a request of the new session")
+        expect(1, asked.withLock(\.self), "and it alone was about to be sent")
+    },
+    "a request ends with its work and not with a reset": { directory in
+        let host = await Host.loaded(directory)
+        let hasBegun = OSAllocatedUnfairLock(initialState: 0), goOn = DispatchSemaphore(value: 0)
+        // As many as may be under way, and two that wait for them.
+        let requests = (0..<8).map { _ in
+            host.request {
+                hasBegun.withLock { $0 += 1 }
+                goOn.wait()
+            }
+        }
+        for request in requests { request.begin() }
+        try await wait(until: "six have begun") { hasBegun.withLock { $0 == 6 } }
+        expect(0, requests.map(\.ends).reduce(0, +), "ends before")
+        expect([], requests.flatMap(\.answers), "answers before")
+        expect(Outcome.done, await host.reset(), "the reset")
+        expect(Array(repeating: Outcome.sessionReset, count: 8), requests.flatMap(\.answers), "the answers")
+        expect(2, requests.map(\.ends).reduce(0, +), "ends before the work of the others is done")
+        for _ in 0..<6 { goOn.signal() }
+        try await wait(until: "all have ended") { requests.allSatisfy { $0.ends == 1 } }
+        expect(6, hasBegun.withLock(\.self), "requests that were about to be sent")
+        // Their places are free again.
+        for _ in 0..<7 { goOn.signal() }
+        for number in 0..<7 {
+            let next = host.request { hasBegun.withLock { $0 += 1 }; goOn.wait() }
+            expect(Outcome.network, try await next.result(), "a later request \(number)")
+        }
+    },
+    "requests are sent in the order of their beginning, six at a time": { directory in
+        let host = await Host.loaded(directory)
+        let order = OSAllocatedUnfairLock<[Int]>(initialState: []), goOn = DispatchSemaphore(value: 0)
+        let requests = (0..<20).map { number in
+            host.request {
+                order.withLock { $0.append(number) }
+                goOn.wait()
+            }
+        }
+        for request in requests { request.begin() }
+        for count in 6...20 {
+            try await wait(until: "\(count) were sent") { order.withLock { $0.count == count } }
+            goOn.signal()
+        }
+        for _ in 0..<5 { goOn.signal() }
+        try await wait(until: "all have ended") { requests.allSatisfy { $0.ends == 1 } }
+        expect(Array(0..<6), order.withLock { $0.prefix(6).sorted() }, "the first six")
+        expect(Array(6..<20), order.withLock { Array($0.dropFirst(6)) }, "the others")
+    },
+    "the end of a document waits for no work on the cookies": { directory in
+        let host = await Host.loaded(directory)
+        let hasBegun = OSAllocatedUnfairLock(initialState: false), goOn = DispatchSemaphore(value: 0)
+        let waiting = (0..<1_000).map { _ in host.request() }
+        let busy = Call { answer in
+            host.session.onCookies(answer: answer) { _, _ in
+                hasBegun.withLock { $0 = true }
+                goOn.wait()
+                return "ok"
+            }
+        }
+        let work = Task.detached { busy.begin() }
+        try await wait(until: "work on the cookies") { hasBegun.withLock(\.self) }
+        let hasEnded = OSAllocatedUnfairLock(initialState: false)
+        let end = Task.detached {
+            for request in waiting { request.drop() }
+            hasEnded.withLock { $0 = true }
+        }
+        do { try await wait(until: "the end, while the work goes on") { hasEnded.withLock(\.self) } } catch { failures.append("\(error)") }
+        goOn.signal()
+        _ = await (work.value, end.value)
+        try await wait(until: "the work has its answer") { busy.ends == 1 }
+        expect(0, waiting.count(where: \.isExpected), "requests left")
+        expect([], waiting.flatMap(\.answers), "answers")
+    },
+    "nothing is left of a request whose document has ended before its turn": { directory in
+        let host = await Host.loaded(directory)
+        let request = host.request()
+        expect(true, request.isExpected, "a request that waits")
+        request.drop()
+        expect(false, request.isExpected, "after the end")
+        expect(Outcome.done, await host.reset(), "a reset")
+        expect([], request.answers, "no answer")
+        let answered = host.request()
+        _ = try await answered.result()
+        expect(false, answered.isExpected, "one that was answered")
+    },
+    "without a session a request has its answer at once": { directory in
+        let request = Host(directory).request()
+        expect(false, request.hasWork, "work")
+        expect([Outcome.sessionReset], request.answers, "the answer")
     },
     "only an erasing that succeeds ends the loss of a session": { directory in
         let host = await Host.loaded(directory)
         try host.block()
         _ = await host.reset()
         expect(true, await host.eraseFails(), "an erasing that cannot delete")
-        expect(Outcome.sessionReset, await host.header(), "a call after it")
+        expect(host.lost, await host.header(), "a call after it")
         try host.unblock()
         expect(false, await host.eraseFails(), "one that can")
         expect("[]", await host.header(), "the new session")

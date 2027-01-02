@@ -75,7 +75,6 @@ public struct CookieJar: Sendable {
     private static let maxOctets = 4096
     private static let maxAttributeOctets = 1024
 
-    private static let whiteSpace = Set(" \t\n\u{B}\u{C}\r".unicodeScalars)
     private static let sameSites: [String: SameSite] = ["strict": .strict, "lax": .lax, "none": .none]
 
     /// With the number of its creation. A cookie that replaces another one takes over its number (rule D8).
@@ -103,18 +102,41 @@ public struct CookieJar: Sendable {
     /// All of them as they were created, also those that have expired and that no call has removed yet.
     public var entries: [Cookie] { cookies.values.sorted { $0.number < $1.number }.map(\.cookie) }
 
-    /// Takes the `Set-Cookie` fields of one response, as `URLSession` has joined them. A line
-    /// that breaks a rule is left out.
-    public mutating func receive(_ fields: String, from url: ServiceURL, _ publicSuffixes: PublicSuffixList, now: Int) {
-        removeExpired(now)
-        for line in Self.lines(fields) {
-            if let cookie = Self.parse(line, from: url, publicSuffixes, now) { _ = store(cookie, now) }
+    /// The cookies in the `Set-Cookie` fields of one response, as `URLSession` has joined them, in their order, each time
+    /// those of up to a thousand lines. A line that breaks a rule is left out. This looks at no jar, so the calls
+    /// on one can go on meanwhile.
+    public static func read(
+        _ fields: String, from url: ServiceURL, _ publicSuffixes: PublicSuffixList, now: Int
+    ) -> some Sequence<[Cookie]> {
+        // It can be long, so all cookies of a response share this one text.
+        let defaultPath = url.defaultPath
+        return sequence(state: CookieLines(fields)) { lines in
+            var cookies: [Cookie] = []
+            var count = 0
+            while count < 1_000, let line = lines.next() {
+                count += 1
+                if let cookie = parse(line, from: url, defaultPath, publicSuffixes, now) { cookies.append(cookie) }
+            }
+            return count > 0 ? cookies : nil
         }
+    }
+
+    /// Takes the cookies that `read` has found.
+    public mutating func receive(_ cookies: [Cookie], now: Int) {
+        removeExpired(now)
+        for cookie in cookies { _ = store(cookie, now) }
     }
 
     /// The `Cookie` field of a request to `url`, or an empty text without one.
     public mutating func header(for url: ServiceURL, now: Int) -> String {
-        select(for: url, now) { _ in true }.map { "\($0.identity.name)=\($0.value)" }.joined(separator: "; ")
+        var field = ""
+        for cookie in select(for: url, now, where: { _ in true }) {
+            if !field.isEmpty { field += "; " }
+            field += cookie.identity.name
+            field += "="
+            field += cookie.value
+        }
+        return field
     }
 
     /// What the mini app may read.
@@ -195,31 +217,15 @@ public struct CookieJar: Sendable {
         for (identity, stored) in cookies where stored.cookie.isExpired(now) { remove(identity) }
     }
 
-    /// ADR 0027: a comma ends a cookie if `name=` follows, with white space of ASCII before it.
-    /// Android joins the fields and cuts them in the same way.
-    private static func lines(_ fields: String) -> [String] {
-        let scalars = fields.unicodeScalars
-        var lines: [String] = []
-        var start = scalars.startIndex
-        var searched = start
-        while let comma = scalars[searched...].firstIndex(of: ",") {
-            let name = scalars[comma...].dropFirst().drop(while: whiteSpace.contains).prefix { !whiteSpace.contains($0) && !";,=".unicodeScalars.contains($0) }
-            if !name.isEmpty, scalars[name.endIndex...].first == "=" {
-                lines.append(String(scalars[start..<comma]))
-                start = name.startIndex
-            }
-            searched = name.endIndex
-        }
-        return lines + [String(scalars[start...])]
-    }
-
     /// One line of a response (RFC 6265 section 5.2 under rules D1, D2 and D5 to D7), or nil if it stores nothing.
-    private static func parse(_ line: String, from url: ServiceURL, _ publicSuffixes: PublicSuffixList, _ now: Int) -> Cookie? {
+    private static func parse(
+        _ line: String, from url: ServiceURL, _ defaultPath: String, _ publicSuffixes: PublicSuffixList, _ now: Int
+    ) -> Cookie? {
         guard line.utf8.allSatisfy({ (0x20...0x7E).contains($0) || $0 == 0x09 }) else { return nil }
         // From here on every `Character` is one octet.
-        let parts = line.split(separator: ";", omittingEmptySubsequences: false).map(halves)
-        let name = parts[0].name
-        guard let value = parts[0].value, !name.isEmpty, name.count + value.count <= maxOctets else { return nil }
+        var parts = CookieParts(line)
+        guard let (name, found) = parts.next(), let value = found, !name.isEmpty, name.count + value.count <= maxOctets
+        else { return nil }
 
         var domain = ""
         var namesDomain = false
@@ -230,9 +236,9 @@ public struct CookieJar: Sendable {
         var isHTTPOnly = false
         var sameSite = SameSite.byDefault
         // Of several equal attributes the last one counts, and for the expiry the last one that is valid.
-        for attribute in parts.dropFirst() {
-            let content = attribute.value ?? ""
-            let key = attribute.name.lowercased()
+        while let (attribute, given) = parts.next() {
+            let content = given ?? ""
+            let key = attribute.lowercased()
             // Also a domain that is too long to be read counts as one that was named (rule D6).
             if key == "domain" { namesDomain = true }
             guard content.count <= maxAttributeOctets else { continue }
@@ -258,19 +264,12 @@ public struct CookieJar: Sendable {
         if !shared.isEmpty, shared != url.host, hostOnly || !url.isBelow(shared) { return nil }
 
         let identity = CookieIdentity(
-            name: name, domain: hostOnly ? url.host : shared, path: path ?? url.defaultPath, hostOnly: hostOnly
+            name: name, domain: hostOnly ? url.host : shared, path: path ?? defaultPath, hostOnly: hostOnly
         )
         return Cookie(
             identity: identity, value: value, isHTTPOnly: isHTTPOnly, isSecure: isSecure, sameSite: sameSite,
             expiry: maxAge.map { now + $0 } ?? expires.map { min($0, now + longestSeconds) }
         )
-    }
-
-    /// What is before and after the first `=`, without the spaces and tabs around it. Nil for the second without a `=`.
-    private static func halves(_ text: Substring) -> (name: String, value: String?) {
-        let halves = text.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-        return (halves[0], halves.count > 1 ? halves[1] : nil)
     }
 
     /// Rule D5: ASCII digits with an optional `-`, from 0 to the longest lifetime.
@@ -280,6 +279,50 @@ public struct CookieJar: Sendable {
         if digits.count < text.count { return 0 }
         // More digits than an `Int` holds are more than the longest lifetime too.
         return min(Int(digits) ?? longestSeconds, longestSeconds)
+    }
+}
+
+/// The lines of joined `Set-Cookie` fields, one at a time, because there can be tens of thousands.
+///
+/// ADR 0027: a comma ends a cookie if `name=` follows, with white space of ASCII before it. Android joins the fields and
+/// cuts them in the same way.
+private struct CookieLines: IteratorProtocol {
+    private static let whiteSpace = Set(" \t\n\u{B}\u{C}\r".unicodeScalars)
+    private static let ends = whiteSpace.union(";,=".unicodeScalars)
+    private var rest: Substring.UnicodeScalarView?
+
+    init(_ fields: String) { rest = fields.unicodeScalars[...] }
+
+    mutating func next() -> String? {
+        guard let scalars = rest else { return nil }
+        var searched = scalars.startIndex
+        while let comma = scalars[searched...].firstIndex(of: ",") {
+            let name = scalars[comma...].dropFirst().drop(while: Self.whiteSpace.contains).prefix { !Self.ends.contains($0) }
+            if !name.isEmpty, scalars[name.endIndex...].first == "=" {
+                rest = scalars[name.startIndex...]
+                return String(scalars[..<comma])
+            }
+            searched = name.endIndex
+        }
+        rest = nil
+        return String(scalars)
+    }
+}
+
+/// What is between the semicolons of a line, one at a time, because there can be a hundred thousand: what each has before
+/// and after its first `=`, without the spaces and tabs around it. Nil for the second without a `=`.
+private struct CookieParts: IteratorProtocol {
+    private var rest: Substring?
+
+    init(_ line: String) { rest = line[...] }
+
+    mutating func next() -> (name: String, value: String?)? {
+        guard let text = rest else { return nil }
+        let end = text.firstIndex(of: ";")
+        rest = end.map { text[text.index(after: $0)...] }
+        let halves = text[..<(end ?? text.endIndex)].split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        return (halves[0], halves.count > 1 ? halves[1] : nil)
     }
 }
 

@@ -327,14 +327,21 @@ public final class NativeSession: Sendable {
             request.usesCookies ? state.jar.header(for: request.url, now: now) : ""
         }) else { return Outcome.sessionReset }
         let response = await ServiceExchange.send(request, cookies: cookies) { [self] fields in
-            // SPEC section 6.5: the header of a response brings its cookies, also if the body fails afterwards.
-            inSession(of: call) { state -> Void in
-                if request.usesCookies { state.jar.receive(fields, from: request.url, publicSuffixes, now: clock()) }
-                save(&state)
-            } != nil
+            receive(request.usesCookies ? fields : "", from: request.url, publicSuffixes, in: call)
         }
         await saved()
         return response.map(Outcome.response) ?? Outcome.network
+    }
+
+    /// SPEC section 6.5: the header of a response brings its cookies, also if the body fails afterwards. Says whether
+    /// anybody still waits for the rest.
+    private func receive(_ fields: String, from url: ServiceURL, _ publicSuffixes: PublicSuffixList, in call: Call) -> Bool {
+        let now = clock()
+        // A header can have tens of thousands of them. Reading those takes a while, so it is done without the lock.
+        for cookies in CookieJar.read(fields, from: url, publicSuffixes, now: now) {
+            guard inSession(of: call, { $0.jar.receive(cookies, now: now) }) != nil else { return false }
+        }
+        return inSession(of: call) { save(&$0) } != nil
     }
 
     /// Nil if the session in which the call began has ended.

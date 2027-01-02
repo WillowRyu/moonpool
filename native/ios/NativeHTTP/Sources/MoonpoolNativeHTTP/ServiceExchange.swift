@@ -14,18 +14,23 @@ struct ServiceRequest: Sendable {
     let usesCookies: Bool
 }
 
-/// What the mini app gets to see of a response.
+/// What the mini app gets to see of a response. The body goes beside the JSON text of the others.
 struct ServiceResponse: Encodable, Sendable {
     let status: Int
     let headers: [String: String]
     let bodyText: String
+
+    private enum CodingKeys: CodingKey { case status, headers }
 }
 
 /// Sends one request in a `URLSession` of its own, as the loader does for an image (ADR 0042).
 final class ServiceExchange: NSObject, URLSessionDataDelegate {
-    /// These are the numbers of the Android client. They are provisional: T53 decides on the
-    /// resources that a mini app may use.
+    /// The numbers of the Android client. This is most of what the body of a response may have. Letters that JSON writes
+    /// with more units can make it less.
     private static let maxBodyBytes = 2 << 20
+
+    /// Of all fields together. `URLSession` has no limit, and a mini app's cookies are read from them.
+    private static let maxHeaderBytes = 256 << 10
     private static let secondsWithoutProgress = 40.0
     private static let secondsInAll = 120.0
 
@@ -114,7 +119,11 @@ final class ServiceExchange: NSObject, URLSessionDataDelegate {
         guard let response = response as? HTTPURLResponse else { return false }
         // Without a valid status line, `URLSession` takes the whole answer, also a `Set-Cookie`, for the
         // body of a 200, whose only fields are these two of its own.
-        if Set(response.allHeaderFields.keys) == ["Date", "Max-Age"] { return false }
+        let fields = response.allHeaderFields
+        if Set(fields.keys) == ["Date", "Max-Age"] { return false }
+        // `URLSession` makes a character of each byte.
+        let length = fields.reduce(0) { $0 + "\($1.key): \($1.value)\r\n".utf16.count }
+        guard length <= Self.maxHeaderBytes else { return false }
         let isFirst = state.withLock { state in
             defer { state.hasHeader = true }
             return !state.hasHeader
