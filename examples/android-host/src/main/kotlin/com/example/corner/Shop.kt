@@ -11,8 +11,8 @@ import org.json.JSONObject
 class Account(val id: String, val name: String, val email: String, val token: String)
 
 /**
- * The app's own client of the shop's service. It shares nothing with what the Moonpool libraries use for a mini app, which
- * may ask the same service and gets no login from here.
+ * The app's own client of the shop's service. It shares nothing with what the Moonpool libraries use for a mini app, and it
+ * asks an origin that the mini app cannot ask.
  */
 class Shop(private val app: Context) {
     private val saved = app.getSharedPreferences("login", Context.MODE_PRIVATE)
@@ -65,8 +65,8 @@ class Shop(private val app: Context) {
         Account(getString("id"), getString("name"), getString("email"), getString("token"))
     }
 
-    companion object {
+    private companion object {
         const val SERVICE = "https://localhost:47443"
-        private const val TIMEOUT_MS = 5_000
+        const val TIMEOUT_MS = 5_000
     }
 }

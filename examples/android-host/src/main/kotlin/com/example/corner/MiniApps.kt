@@ -139,6 +139,12 @@ class MiniApps(private val app: Context) {
     companion object {
         const val TAG = "Corner"
 
+        /**
+         * What the shop tells everybody. A registered origin is open to the page with every path, so it is another one than
+         * that of [Shop], where this app signs in.
+         */
+        private const val SERVICE = "https://localhost:47444"
+
         /** The id never changes and never belongs to somebody else. The library stores a digest of it only. */
         private val Account.key get() = HostAccount.named(id)
 
@@ -146,9 +152,9 @@ class MiniApps(private val app: Context) {
             id = "com.example.shopping",
             packageRoot = "com.example.shopping",
             images = RemoteImageRegistration(
-                listOf(RemoteImage("today.png", "${Shop.SERVICE}/images/today.png", "image/png")),
+                listOf(RemoteImage("today.png", "$SERVICE/images/today.png", "image/png")),
             ),
-            services = listOf(Shop.SERVICE),
+            services = listOf(SERVICE),
         )
     }
 }
