@@ -126,7 +126,10 @@ private fun Host.sendsInVain(body: String): Pair<ServiceExchange, WeakReference<
 }
 
 /** Answers one request with these [fields], all of one [name], once [asked] has returned. Returns its call, which has not begun. */
-private fun Host.asks(fields: List<String>, name: String = "Set-Cookie", path: String = "/a/b", asked: () -> Unit = {}): ServiceCall {
+private fun Host.asks(
+    fields: List<String>, name: String = "Set-Cookie", path: String = "/a/b", status: Int = 200, made: (ServiceExchange) -> Unit = {},
+    asked: () -> Unit = {},
+): ServiceCall {
     val server = ServerSocket(0)
     // A request that is never sent leaves it waiting.
     thread(isDaemon = true) {
@@ -134,7 +137,7 @@ private fun Host.asks(fields: List<String>, name: String = "Set-Cookie", path: S
             val request = connection.getInputStream().bufferedReader()
             while (request.readLine().isNotEmpty()) Unit
             asked()
-            val lines = listOf("HTTP/1.1 200 OK", "Content-Length: 0") + fields.map { "$name: $it" }
+            val lines = listOf("HTTP/1.1 $status", "Content-Length: 0") + fields.map { "$name: $it" }
             connection.getOutputStream().write((lines.joinToString("\r\n") + "\r\n\r\n").toByteArray())
         }
     }
@@ -142,7 +145,7 @@ private fun Host.asks(fields: List<String>, name: String = "Set-Cookie", path: S
     val client = ServiceExchange.CLIENT.newBuilder().connectionSpecs(listOf(ConnectionSpec.CLEARTEXT)).build()
     session.generation.run { field("client\$delegate").set(this, lazyOf(client)) }
     val url = "http://localhost:${server.localPort}$path".toHttpUrl()
-    return session.request({ ServiceExchange(url, "GET", emptyMap(), null, credentials = true) }) { true }
+    return session.request({ ServiceExchange(url, "GET", emptyMap(), null, credentials = true).also(made) }) { true }
 }
 
 /** Calls [asked] with the number of the time whenever a session needs the list: before it sends a request, and for a cookie with a domain. */
@@ -691,7 +694,7 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
             expect(0, waiting.count { it.outcome.isDone }, "$method: those that wait")
         }
     },
-    "nothing keeps the body or the cookies of a request that has ended" to { directory ->
+    "nothing keeps what was sent or received by a request that has ended" to { directory ->
         val host = Host(directory)
         host.receive("a=1", from = CookieTarget("127.0.0.1", "/"))
         // OkHttp's timer holds on to the exchange until the time is over that the request would have had.
@@ -703,6 +706,12 @@ private val cases = linkedMapOf<String, (File) -> Unit>(
         }
         expect(null, body.get()?.length, "units of the body that are left")
         expect("", exchange.field("cookies").get(exchange), "the cookies that are left")
+        for (status in listOf(200, 600)) {
+            var answered: ServiceExchange? = null
+            val outcome = host.asks(listOf("b=1"), status = status, made = { answered = it }).result()
+            expect(status == 600, outcome == Outcome.NETWORK, "$status: a status that no mini app gets")
+            expect(listOf<String>(), answered!!.receivedCookies, "$status: what is left of the header")
+        }
     },
     "a response in wrong UTF-8 fails, wherever it is wrong" to { _ ->
         val wrong = listOf("80", "c3", "c080", "eab0", "eab041", "eda080", "f09f98", "f0808080", "f4908080", "ff", "fe", "c328")

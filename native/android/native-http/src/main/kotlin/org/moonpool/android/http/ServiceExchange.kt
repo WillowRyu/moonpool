@@ -66,6 +66,7 @@ internal class ServiceExchange(
         body = null
         content?.forget()
         cookies = ""
+        received = Headers.headersOf()
     }
 
     private fun projectedHeaders(): JSONObject {
