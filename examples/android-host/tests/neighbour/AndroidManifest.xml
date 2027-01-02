@@ -1,0 +1,13 @@
+<!-- NAME and WEB_PAGES are filled in by device.py: once for a browser, and once for an app that has claimed the shop's pages. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.NAME">
+    <application android:label="NAME">
+        <activity android:name="com.example.neighbour.Neighbour" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                WEB_PAGES
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
