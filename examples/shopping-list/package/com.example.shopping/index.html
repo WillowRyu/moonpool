@@ -8,7 +8,7 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <h1>Shopping list</h1>
+    <h1 tabindex="-1">Shopping list</h1>
     <p id="problem" role="status"></p>
     <ul id="items"></ul>
 
@@ -16,14 +16,14 @@
     <button id="all" class="short" type="button">More</button>
 
     <div class="rest">
-      <form id="add">
+      <form id="add" tabindex="-1">
         <label for="item">What else?</label>
         <input id="item" maxlength="60" autocomplete="off" enterkeyhint="done" disabled />
         <button type="submit" disabled>Add</button>
       </form>
       <button id="clear" class="quiet" type="button">Remove what is bought</button>
       <h2>Today at the shop</h2>
-      <img src="today.png" alt="Today's vegetables" loading="lazy" width="600" height="200" />
+      <img src="today.png" alt="Today's vegetables" loading="lazy" width="600" height="200" hidden />
       <ul id="offers"></ul>
       <p id="no-offers" hidden>No offers right now.</p>
       <p><a href="https://corner.example/recipes/tomato-soup">Recipe of the day: tomato soup</a></p>

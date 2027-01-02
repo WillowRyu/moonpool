@@ -15,6 +15,7 @@ const OFFERS = { offers: [{ name: 'Tomatoes', cents: 149 }] };
 
 afterEach(() => {
   document.body.replaceChildren();
+  document.body.removeAttribute('class');
   document.documentElement.removeAttribute('data-scheme');
 });
 
@@ -146,6 +147,24 @@ describe('T56 — the shopping list', () => {
     expect(mina.calls('http.request')).toHaveLength(1);
   });
 
+  it('asks for the offers again when it is seen again without any', async () => {
+    let online = false;
+    const mina = await open([], {
+      'http.request': () =>
+        online
+          ? { status: 200, headers: {}, bodyText: JSON.stringify(OFFERS) }
+          : Promise.reject(new Error('network')),
+    });
+    expect(control('#no-offers').hidden).toBe(false);
+    // Its service is the same one, so there would be nothing but a broken picture.
+    expect(control('img').hidden).toBe(true);
+    online = true;
+    await mina.notify('portal.lifecycle', { state: 'resumed' });
+    expect(control('#no-offers').hidden).toBe(true);
+    expect(control('img').hidden).toBe(false);
+    expect(text('#offers li span')).toBe('Tomatoes €1.49');
+  });
+
   it('does not let a slow answer replace a change that came later', async () => {
     let answer: (value: unknown) => void = () => {};
     const mina = await open([BREAD]);
@@ -181,7 +200,7 @@ describe('T56 — the shopping list', () => {
     const mina = await open([]);
     expect(control('#no-offers').hidden).toBe(true);
     expect(mina.calls('http.request')).toEqual([
-      ['http.request', { url: 'https://localhost:47443/offers' }],
+      ['http.request', { url: 'https://localhost:47444/offers' }],
     ]);
     control('#offers button').click();
     await settled();
@@ -197,6 +216,68 @@ describe('T56 — the shopping list', () => {
     expect(control('#no-offers').hidden).toBe(false);
     await mina.add('Milk');
     expect(names()).toEqual(['Bread', 'Milk']);
+  });
+
+  it('makes a change to what is stored now, not to what was on the screen', async () => {
+    let answer: () => void = () => {};
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    let asked = 0;
+    const mina = await open([BREAD], {
+      'storage.get': async () => {
+        if (asked++ === 0) {
+          return { value: [BREAD] };
+        }
+        await slow;
+        return { value: mina.storage.list };
+      },
+    });
+    // Another place has changed the list, and the user is faster than the answer.
+    mina.storage.list = [MILK, BREAD];
+    await mina.notify('portal.lifecycle', { state: 'resumed' });
+    await mina.tick(0);
+    expect(mina.calls('storage.set')).toEqual([]);
+    answer();
+    await settled();
+    expect(mina.storage.list).toEqual([MILK, { name: 'Bread', done: true }]);
+    expect(names()).toEqual(['Milk', 'Bread']);
+  });
+
+  it('never empties a box that the user has just ticked', async () => {
+    const emptied = vi.fn();
+    const mina = await open([BREAD, { name: 'Salt', done: false }]);
+    const second = control('#items li:nth-child(2) input');
+    Object.defineProperty(second, 'checked', {
+      get: () => true,
+      set: (ticked) => ticked || emptied(),
+    });
+    control('#items li:nth-child(1) input').click();
+    second.dispatchEvent(new Event('change'));
+    await settled();
+    expect(mina.storage.list).toEqual([
+      { name: 'Bread', done: true },
+      { name: 'Salt', done: true },
+    ]);
+    expect(emptied).not.toHaveBeenCalled();
+  });
+
+  it('never gives a row another name, because Android goes on telling a screen reader the old one', async () => {
+    const mina = await open([MILK, BREAD, MILK, { name: 'Salt', done: false }]);
+    const rows = () => [...document.querySelectorAll('#items li')];
+    const [, bread, , salt] = rows();
+    control('#clear').click();
+    await settled();
+    expect(names()).toEqual(['Bread', 'Salt']);
+    expect(rows()[0]).toBe(bread);
+    expect(rows()[1]).toBe(salt);
+    // The other place has made a list that has nothing to do with this one.
+    mina.storage.list = [{ name: 'Salt', done: true }, MILK, MILK, BREAD];
+    await mina.notify('portal.lifecycle', { state: 'resumed' });
+    expect(names()).toEqual(['Salt', 'Milk', 'Milk', 'Bread']);
+    expect(rows()[0]).toBe(salt);
+    expect(salt?.textContent).toBe('Salt');
+    expect(bread?.textContent).toBe('Bread');
   });
 
   it('shows names as text and never as markup', async () => {
@@ -218,6 +299,23 @@ describe('T56 — the shopping list', () => {
     await open([BREAD, MILK, BREAD, BREAD, BREAD]);
     expect(text('#all')).toBe('2 more, offers and recipes');
     control('#all').click();
+    expect(document.body.classList.contains('all')).toBe(true);
+  });
+
+  it('puts the focus on what has come, because the button has gone', async () => {
+    await open([BREAD, MILK, BREAD, BREAD]);
+    control('#all').click();
+    expect(document.activeElement).toBe(control('#items li:nth-child(4) input'));
+    await open([BREAD]);
+    control('#all').click();
+    expect(document.activeElement).toBe(control('#add'));
+  });
+
+  it('shows the rest to whoever types, because the keyboard makes the window low', async () => {
+    await open([BREAD]);
+    control('#item').focus();
+    expect(document.body.classList.contains('all')).toBe(true);
+    control('#add button').focus();
     expect(document.body.classList.contains('all')).toBe(true);
   });
 
@@ -253,11 +351,28 @@ describe('T56 — the shopping list', () => {
     expect(mina.calls('portal.close')).toHaveLength(1);
   });
 
+  it('says first that the last change is not stored', async () => {
+    const mina = await open([BREAD], {
+      'storage.set': () => Promise.reject(new Error('no room')),
+    });
+    await mina.tick(0);
+    control('#done').click();
+    await settled();
+    expect(mina.calls('portal.close')).toEqual([]);
+    expect(text('#problem')).toBe('This could not be saved.');
+    control('#done').click();
+    await settled();
+    expect(mina.calls('portal.close')).toHaveLength(1);
+  });
+
   it('goes back to the short form if its host cannot close it', async () => {
     await open([], { 'portal.close': () => Promise.reject(new Error('unavailable')) });
     control('#all').click();
     control('#done').click();
     await settled();
     expect(document.body.classList.contains('all')).toBe(false);
+    // In a high window there is no short form, so the button has nothing to do there.
+    expect(document.body.classList.contains('stays')).toBe(true);
+    expect(document.activeElement).toBe(control('h1'));
   });
 });

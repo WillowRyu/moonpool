@@ -160,10 +160,10 @@ form input {
 }
 
 img {
-  display: block;
   width: 100%;
   height: auto;
   border-radius: 0.5rem;
+  vertical-align: top;
 }
 
 #offers li {
@@ -188,22 +188,18 @@ a {
   margin-top: 0.5rem;
 }
 
+/* In a high window everything is there, and Done has nothing left to do once the host app has said that the page stays. */
 @media (min-height: 360px) {
-  .short {
+  .short,
+  .stays #done {
     display: none;
   }
 }
 
-/*
- * Nobody tells the page whether it is a card or a whole screen, so a low window gets the short form, and a way to the
- * rest. Not while the user types: the keyboard makes a window low too.
- */
+/* Nobody tells the page whether it is a card or a whole screen, so a low window gets the short form, and a way to the rest. */
 @media (max-height: 359px) {
-  body:not(.all):not(:has(#item:focus)) :is(.rest, #items li:nth-child(n + 4)) {
-    display: none;
-  }
-
-  body:is(.all, :has(#item:focus)) .short {
+  body:not(.all) :is(.rest, #items li:nth-child(n + 4)),
+  .all .short {
     display: none;
   }
 }

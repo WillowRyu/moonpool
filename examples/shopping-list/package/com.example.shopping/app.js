@@ -3,8 +3,8 @@
  * and no library. The bridge to the host app is in the page before this script runs.
  */
 
-/** The shop's own service. The page cannot reach it. The host app has registered it and sends the requests (SPEC §8.6). */
-const SHOP = 'https://localhost:47443';
+/** What the shop tells everybody. The page cannot ask itself. The host app has registered this origin and does it (SPEC §8.6). */
+const SHOP = 'https://localhost:47444';
 /** All items are one value, so a change is stored as a whole or not at all (SPEC §6.3). */
 const KEY = 'list';
 const MOST_ITEMS = 200;
@@ -21,30 +21,31 @@ export async function start(moonpool) {
   const client = await moonpool.connect();
   const { environment } = await client.initialize();
   let name = '';
-  /** Null until the stored list has been read. A change before that would replace it. */
+  /** What is stored, as far as this page knows. Null until it has been read. */
   let items = null;
-  let changes = 0;
-  /** Ends once the last change is stored, or could not be. */
-  let stored = Promise.resolve();
+  /** Reading and changing take turns, so nothing old replaces what is newer. This is the last turn. */
+  let last = Promise.resolve();
+  /** Whether the last change could not be stored, and the user has not been led to that yet. */
+  let unsaved = false;
   let offers = [];
   let locale;
 
   function show() {
     $('h1').textContent = `Hello${name && ` ${name}`}${items ? `, ${left(items)}` : ''}`;
     const list = $('#items');
-    // Rows stay, so the one that the user has just ticked off keeps the focus.
-    while (list.children.length < (items?.length ?? 0)) {
-      list.append(row());
-    }
-    for (const [index, shown] of [...list.children].entries()) {
-      const item = items[index];
-      if (item === undefined) {
-        shown.remove();
-      } else {
-        shown.querySelector('input').checked = item.done;
-        // Names come from people and from a service, so they are only ever text.
-        shown.querySelector('span').textContent = item.name;
+    // A row stays as long as its thing is on the list, so the one that the user has just ticked off keeps the focus. It never
+    // gets another name, because Android's WebView goes on telling a screen reader the old one.
+    for (const [index, item] of (items ?? []).entries()) {
+      while (list.children[index] && list.children[index].textContent !== item.name) {
+        list.children[index].remove();
       }
+      if (!list.children[index]) {
+        list.append(row(item.name));
+      }
+      list.children[index].querySelector('input').checked = item.done;
+    }
+    while (list.children.length > (items?.length ?? 0)) {
+      list.lastElementChild.remove();
     }
     const more = (items?.length ?? 0) - 3;
     $('#all').textContent =
@@ -54,15 +55,24 @@ export async function start(moonpool) {
     }
   }
 
-  function row() {
+  function row(name) {
     const item = document.createElement('li');
     const label = document.createElement('label');
     const box = Object.assign(document.createElement('input'), { type: 'checkbox' });
-    label.append(box, document.createElement('span'));
+    const shown = document.createElement('span');
+    // Names come from people and from a service, so they are only ever text.
+    shown.textContent = name;
+    label.append(box, shown);
     item.append(label);
     box.addEventListener('change', () => {
       const index = [...$('#items').children].indexOf(item);
-      change(items.map((one, at) => (at === index ? { ...one, done: box.checked } : one)));
+      const ticked = { ...items[index], done: box.checked };
+      change((now) => {
+        // The stored list can be another one than this page shows.
+        const same = (one) => one?.name === ticked.name;
+        const at = same(now[index]) ? index : now.findIndex(same);
+        return now.map((one, place) => (place === at ? ticked : one));
+      });
     });
     return item;
   }
@@ -82,6 +92,8 @@ export async function start(moonpool) {
         return item;
       }),
     );
+    // The picture comes from the same service, and is only asked for once it is shown.
+    $('img').hidden = offers.length === 0;
     $('#no-offers').hidden = offers.length > 0;
   }
 
@@ -89,49 +101,55 @@ export async function start(moonpool) {
     $('#problem').textContent = problem;
   };
 
-  async function read() {
-    const before = changes;
-    try {
-      const { value } = await client.call('storage.get', { key: KEY });
-      // What the user has changed meanwhile is newer than this answer.
-      if (before === changes) {
-        items = value ?? [];
+  function inTurn(work) {
+    const turn = last.then(async () => {
+      const result = await work();
+      // Whoever still waits shows it. Otherwise a box that the user has just ticked would be empty for a moment.
+      if (turn === last) {
+        show();
       }
-      say('');
-    } catch {
-      say('The list cannot be read now.');
-    }
-    show();
+      return result;
+    });
+    last = turn;
+    return turn;
   }
 
-  /** Shows the change at once, and takes it back if it could not be stored. Returns whether it was. */
-  async function change(next) {
-    changes += 1;
-    items = next;
-    show();
-    const storing = client.call('storage.set', { key: KEY, value: next });
-    stored = storing.catch(() => {});
-    try {
-      await storing;
-      say('');
-      return true;
-    } catch {
-      await read();
-      say('This could not be saved.');
-      return false;
-    }
-  }
+  const stored = async () => (await client.call('storage.get', { key: KEY })).value ?? [];
 
-  async function add(added) {
-    if (items === null) {
-      return false;
-    }
-    if (items.length >= MOST_ITEMS) {
-      say('The list is full.');
-      return false;
-    }
-    return change([...items, { name: added, done: false }]);
-  }
+  const read = () =>
+    inTurn(async () => {
+      try {
+        items = await stored();
+        say('');
+      } catch {
+        say('The list cannot be read now.');
+      }
+    });
+
+  /**
+   * Reads what is stored, makes the change to that, and stores it. This mini app can be open in two places, and the other
+   * one may have changed the list. The page shows a change once it is stored. Returns whether it is.
+   */
+  const change = (edit) =>
+    inTurn(async () => {
+      unsaved = true;
+      try {
+        const next = edit(await stored());
+        if (next.length > MOST_ITEMS) {
+          say('The list is full.');
+          return false;
+        }
+        await client.call('storage.set', { key: KEY, value: next });
+        items = next;
+        unsaved = false;
+        say('');
+      } catch {
+        say('This could not be saved.');
+      }
+      return !unsaved;
+    });
+
+  const add = (added) => change((now) => [...now, { name: added, done: false }]);
 
   async function readOffers() {
     try {
@@ -161,20 +179,35 @@ export async function start(moonpool) {
     if (added !== '') {
       field.value = '';
       if (!(await add(added))) {
-        field.value = added;
+        // Unless the user has typed something else meanwhile.
+        field.value ||= added;
       }
     }
   });
-  $('#clear').addEventListener('click', () => items && change(items.filter((item) => !item.done)));
-  $('#all').addEventListener('click', () => document.body.classList.add('all'));
+  $('#clear').addEventListener('click', () => change((now) => now.filter((item) => !item.done)));
+  $('#all').addEventListener('click', () => {
+    document.body.classList.add('all');
+    // The button has gone, so the focus moves on to what has come.
+    ($('#items li:nth-child(4) input') ?? $('#add')).focus();
+  });
+  // The keyboard makes the window low. What the user types into must stay, and the button next to it too.
+  $('#item').addEventListener('focus', () => document.body.classList.add('all'));
   $('#done').addEventListener('click', async () => {
-    // The host can take the page away at once.
-    await stored;
+    // The host can take the page away at once, so the last change has to be stored before.
+    await last;
+    if (unsaved) {
+      // The user has to see that first. The next tap closes.
+      unsaved = false;
+      $('#problem').scrollIntoView();
+      return;
+    }
     try {
       await client.call('portal.close', { reason: 'done' });
     } catch {
       // A card on a native screen cannot be closed. Then this leads back to the short form.
       document.body.classList.remove('all');
+      document.body.classList.add('stays');
+      $('h1').focus();
     }
   });
 
@@ -183,8 +216,10 @@ export async function start(moonpool) {
       follow(params);
       showOffers();
     } else if (method === 'portal.lifecycle' && params.state === 'resumed') {
-      // This mini app can be open in two places. The other one may have changed the list.
       read();
+      if (offers.length === 0) {
+        readOffers();
+      }
     }
   });
   follow(environment);
