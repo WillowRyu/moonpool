@@ -16,7 +16,7 @@ Decision: [ADR 0067](adr/0067-try-the-libraries-in-an-example-host-app.md) (prop
 | Mini app | "Shopping list", `com.example.shopping`, in `examples/shopping-list` | the one that belongs on that screen |
 | Public data | the display name, the language, light or dark, the name and version of the host app | the same or less |
 | Providers | a `ProfileProvider` of the app, and `DeviceStorage` of the library | the same. A store of its own only if `DeviceStorage` does not do |
-| Services | one HTTPS origin, the shop's | the origins that the mini app needs, and no more |
+| Services and images | one HTTPS origin, the shop's | the origins that the mini app needs, and no more. Only servers that the host app trusts with its own memory: on iOS an answer of 405 bytes took 1 GB ([limits](../native/ios/README.md#t39-part-3-criteria)) |
 | Storage needs | a list of up to 200 short names for each account, less than 100 KB | to be measured |
 | Lifecycle owner | one `Activity`, or one view controller, for each Portal | the same, or what the framework has for it |
 | Updates of the mini app | with the host app. Nothing is loaded later, which is out of scope for v0 | the same |
@@ -28,11 +28,14 @@ for tests. It is checked from outside, as a user sees it. So it answers what no 
 ## The screen
 
 ```text
- Corner                     Mina ▾     native: the title and the account
+ Corner                       Mina     native: the title and the account
  120 points                            native: data of the host app, fetched with its own login
  ┌ Shopping list ─────────── Open ┐    native: the frame and the button
- │ Hello Mina, 4 things to buy    │
- │ ○ Bread   ○ Milk   ○ Apples    │    the mini app, as a component of a fixed height
+ │ Hello Mina, 3 things to buy    │
+ │ [ ] Oat milk                   │
+ │ [x] Bread                      │    the mini app, as a component of a fixed height
+ │ [ ] Salt                       │
+ │   1 more, offers and recipes   │
  └────────────────────────────────┘
 ```
 
@@ -43,7 +46,8 @@ for tests. It is checked from outside, as a user sees it. So it answers what no 
 4. **Done** in the mini app, the native button and Android's Back all lead home. The card shows what has changed.
 5. Somebody else signs in. The card shows their list. The first user finds their own again later.
 
-The page is the same in both places. Nobody tells it where it is shown ([what is missing](#what-is-missing)), so its layout follows its size.
+The page is the same in both places. Nobody tells it where it is shown ([what is missing](#what-is-missing)), so its layout follows its size: in a low window it shows the first lines and a button for
+the rest. **Done** in the card leads back to these lines, because the host app does not let a card be closed.
 
 ## What crosses the border
 
@@ -60,11 +64,13 @@ The page is the same in both places. Nobody tells it where it is shown ([what is
 
 **Rules for what is given** (SPEC §9.4):
 
-- No token, cookie, key, account id or e-mail address, in none of the fields. A mini app can send whatever it knows to any server
+- No token, cookie, key, account id or e-mail address in any of these fields. A mini app can send whatever it knows to any server
   ([what a page can do](../native/android/README.md#t51-a-hostile-mini-app)).
 - The address of an avatar is such a field. One that carries a signature or a token is a credential.
 - The account goes to `HostAccount` by an id that never changes and never belongs to somebody else. Only its digest is stored, and the mini app never learns it.
-- What comes back is foreign text: the `reason` of `portal.close` and the address of a link. Shorten it before it is shown, and open links in a browser only.
+- What comes back is foreign text: the `reason` of `portal.close` and the address of a link. Shorten the one before it is shown. Open the other in a browser and nowhere else. A plain `ACTION_VIEW` or
+  `UIApplication.open` also starts any app that has claimed the address, with a link that the mini app has written. So name the browser: a Custom Tab with its package, an intent
+  whose selector only fits browsers (the example), or `SFSafariViewController`.
 
 ## Who owns what, and for how long
 
@@ -78,18 +84,22 @@ The page is the same in both places. Nobody tells it where it is shown ([what is
 
 | What happens | What the host app does | What the mini app notices |
 | --- | --- | --- |
-| The screen appears for the first time | Android: `prepare`, and in its answer a new `WebView` and `open`. iOS: `open`, and then it adds the view. | a first document |
-| The screen is covered, or the app goes to the background | tells each Portal `PAUSED`: in `onStop`, or in `viewDidDisappear` and when the scene goes to the background | `paused`. It stores what it has not stored yet |
-| It is seen again | tells it `RESUMED`. A Portal that has ended meanwhile is opened again | `resumed`. It reads its values again, because another Portal may have changed them |
+| The screen appears for the first time | Android: `prepare`, and in its answer a new `WebView` and `open`. If `open` refuses, it destroys the WebView at once. iOS: `open`, and then it adds the view. | a first document |
+| The screen is covered, or the app goes to the background | tells each Portal `PAUSED`: in `onStop`, or in `viewDidDisappear` and when the scene goes to the background | `paused`. It has stored every change when it was made, and not only now |
+| It is seen again | tells it `RESUMED` | `resumed`. It reads its values again, because another Portal may have changed them |
 | The device is turned, the window gets another size, the language, the colors or the size of letters change | keeps the Portal. On Android the `Activity` has to handle these changes itself. Otherwise it is made anew, and the mini app starts again with what it has stored. `notifyEnvironment` for the language and the colors | the same document, and `portal.environmentChanged` |
-| Back, or the native close button | closes the Portal and its screen | its end |
+| Back, or the native close button | closes the Portal and its screen. **The screen below is seen before the one above has gone**, so it closes the Portal above as soon as that can no longer be seen, and then tells the one below `RESUMED` once more. Otherwise a last change can come after the other page has read, and that page's next change undoes it | its end, without `paused` |
 | `portal.close` | the same, once | its answer, and then its end |
-| Another user signs in | closes every Portal, and then opens the mini app for the new account. An answer to `prepare` or `open` that comes too late is thrown away and its Portal closed | a first document, an empty browser store, no cookies, and the values of this account |
-| The account is deleted | `erase`, and says that it is done only after the answer | its end |
-| A Portal ends by itself | a native text with a button **Open again**. It opens nothing by itself, because an app that fails can fail each time. Only an `EVICTED` one opens again when it is seen | a first document |
+| Another user signs in | closes every Portal, and then opens the mini app for the new account. **A preparation cannot be called off.** Until it has answered, Android refuses the next account (`OTHER_ACCOUNT_OPEN`). So the app waits for that answer, closes the Portal that comes with it, and prepares the next one after that. A `ProfileProvider` belongs to one opening and answers for its account, whoever has signed in meanwhile | a first document, an empty browser store, no cookies, and the values of this account |
+| The account is deleted | `erase`, and says that it is done only after **an answer without a refusal**. After `NOT_RECORDED` nothing has begun and nobody tries again, so the app has to ask again. After `ERASING_UNFINISHED` the library goes on by itself | its end |
+| A Portal ends by itself | a native text with a button **Open again**. Nothing opens by itself while the user looks at it, because an app that fails can fail each time. What the system took away while nobody looked (`EVICTED`, `RENDERER_GONE`, `HOST_RUNTIME_FAILED`) opens once when the user comes back. Never after `HOST_MEMORY_EXCEEDED`: that ends the Portals of all apps each time | a first document |
 | Android loses the engine | connects a new one, once for all Portals | the same |
-| Nothing can be opened: an old WebView, a broken package | a native text. The rest of the screen works | |
-| The process ends | nothing. The mini app has stored every change when it was made. The screen that was open opens again where the system restores it (Android) | a first document |
+| The page hangs | Android: a `WebViewRenderProcessClient` on the WebView hears of it some seconds after a touch. It ends the process, and with it every Portal of this mini app (`RENDERER_GONE`). iOS: nobody hears of it, so there has to be a native way to close the Portal | its end |
+| Nothing can be opened: an old WebView, a manifest that cannot be read | a native text. The rest of the screen works | |
+| The library cannot tell who has written into the store, or has lost it (`UNVERIFIED_STORE`, `STORE_MISSING` and the like) | a native text. Opening again never helps. Only `erase` for the mini app does, which deletes its data for **every** account on the device, so the user is asked first | a first document, and nothing stored |
+| The process ends | nothing. The screen that was open opens again where the system restores it (Android) | a first document |
+
+The host app's own WebViews have to answer `onRenderProcessGone`, or `webViewWebContentProcessDidTerminate` on iOS. WebView ends an app that does not. The example has none.
 
 ## What is stored
 
@@ -100,6 +110,8 @@ The page is the same in both places. Nobody tells it where it is shown ([what is
 | cookies with an expiry | a file of the library for each app | 1 MiB | no |
 
 What must last belongs in `storage.*` or to the mini app's own service. The browser store and the cookies are gone when another account opens the app.
+
+A file of values that is damaged is neither replaced nor deleted: every `storage.*` call fails until the host erases the data of this account. The listener of `DeviceStorage` hears of it each time.
 
 The example keeps the whole list under one key, so a change is stored as a whole. The card and the full screen can both write, and the last one counts. Only one of them is
 seen at a time, and it reads the list again when it is.
@@ -113,11 +125,13 @@ seen at a time, and it reads the list again when it is.
 | Store and WebView | only `BridgedPortals` opens one. The app has no WebView of its own | Android: `ProfileStore`, `setProfile`, `setDataDirectorySuffix`, `disableWebView`. iOS: `WKWebsiteDataStore(forIdentifier:)`, `allDataStoreIdentifiers`, `remove(forIdentifier:)`. The default store is the host app's own and may be used |
 | Cookies and the policy | nobody but the library's gate | `CookieManager` of a `Profile`, `WKHTTPCookieStore` of an identified store |
 | Deleting | `erase` only | code that empties `app_webview`, `Library/WebKit` or the app's data as a "clear cache" |
-| The view of a Portal | it is added to the screen, and nothing else | `addJavascriptInterface`, `addWebMessageListener`, `evaluateJavascript`, another `WebViewClient`, `setWebContentsDebuggingEnabled`, `isInspectable`, a search through subviews for a `WKWebView` |
-| The host app's own login | a client of its own. It shares no object with the library | the process-wide `CookieHandler`, `Authenticator` and proxies are not used by the library ([T42](android-service-verification.md), [T43](ios-service-verification.md)) |
+| The view of a Portal | it is added to the screen and gets a color, the size of letters, and a client that ends a hanging page | Android: `addJavascriptInterface`, `addWebMessageListener`, `evaluateJavascript`, another `WebViewClient`, `setWebContentsDebuggingEnabled`. iOS: a search through subviews for a `WKWebView`, and with it `addScriptMessageHandler`, `evaluateJavaScript`, `isInspectable`, or another `navigationDelegate` or `uiDelegate` |
+| The host app's own login | a client of its own. It shares no object with the library | Android: the library does not use the process-wide `CookieHandler` and `Authenticator`, but it asks the process's `ProxySelector` and leaves out only SOCKS proxies ([T42](android-service-verification.md)). iOS: a proxy that the host gives to its whole process gets the requests of mini apps too, with its password ([T43](ios-service-verification.md)) |
 
 The search has to cover the packages that the app includes, not only its own source: an SDK for advertising, chat or payment can have a WebView and delete data. For those it takes
-the names in the built app.
+the built app, **before it was shrunk**. R8 renames, merges and removes what these names stand for, so a search of the release build finds little and proves nothing. Each hit belongs to a class, and
+somebody has to say whose that is. On Android [`audit.py`](../examples/android-host/tests/audit.py) lists them for any APK. In an iOS app the selectors
+that its code sends stay readable (`dataStoreForIdentifier:`, `fetchAllDataStoreIdentifiers:`, `removeDataStoreForIdentifier:completionHandler:`). Who sends them is for T58 to show.
 
 ## Taking the libraries in
 
@@ -139,6 +153,11 @@ Nothing is published. Until T62 and T63 a host app builds the libraries from a c
 
 - The package in `native/ios/GuestBridge`, which brings three others: static libraries with three resource bundles, for iOS 17 and Swift 6.2 tools. The build scripts put the shared bundles
   and their digests into them before. No usage description, no entitlement.
+- **The usage descriptions of the host app count for every page in it.** If it has one for the camera, the microphone or speech recognition and the user has never been asked, a page can bring up the question
+  of iOS. The page gets nothing, but a "no" holds for the host app too, so ask before the first Portal opens. A page can also ask for the location, and gets it if the user agrees
+  ([what the library cannot do](../native/ios/README.md#t52-a-hostile-mini-app)).
+- **A host app without `NSCameraUsageDescription` can be ended from a page,** by WebKit's source and [a report that is still open](https://bugs.webkit.org/show_bug.cgi?id=236981): a field for a picture offers
+  "Take Photo" on a device with a camera, without a look at that description, and iOS ends an app that uses the camera without it. It takes two taps of the user. No simulator has a camera, so T60 has to try it.
 - **Host apps with `WKAppBoundDomains` in their `Info.plist` are not supported.** In such an app WebKit gives its scripts and messages only to pages of the listed addresses, in views that ask
   for the limit ([source](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/WebPageProxy.cpp)). The library does not ask for it. T58 tries what happens.
 - No app extension and no second process with the same container.
@@ -151,12 +170,12 @@ Nothing here is a promise of the product. T59, T60 and the maintainer decide tha
 | --- | --- | --- | --- |
 | Android | 12 (API 31) | 17, on an emulator | 12 to 16, and every real device (T59) |
 | WebView | the library asks for features and not for a version. By Chromium's source the last of them, the message ports of the JavaScript sandbox, came with **143** | 145 | 143, 144 and later ones |
-| iOS | 17 | 26.4.1 and 27.3, in the simulator | 17 to 26.3, and every real device (T60) |
+| iOS | 17 | 26.4.1 and 27.3, in the simulator | 17 to 26.3, 26.5 to 27.2, and every real device (T60). **From about 26.5.2 to 27.2 a bug of WebKit lets a page that never returns live on after `close()`**: it overwrites what the next page of its app stores, and keeps the store from being erased or given to the next account until the host app ends ([evidence](ios-ended-page-verification.md)) |
 | Host framework | views, UIKit | | Compose, SwiftUI, React Native, Flutter |
 
 By the same source `DELETE_BROWSING_DATA` came with WebView 133, named profiles with 119, and reading scripts from a file with 119. An older WebView is refused before anything opens: the engine
 answers `MISSING_FEATURE` or `UNSUPPORTED`, or the opening `UNSUPPORTED` or `BRIDGE_UNSUPPORTED`. The user can update WebView in the store of the device, so the native
-text of the host app can say so.
+text of the host app can say so. iOS has no such refusal: the version of the system decides, and the app cannot be installed on an older one.
 
 ## What is missing
 
@@ -167,38 +186,42 @@ Found while a real screen was planned against the interface. The example can do 
    between the two services, or narrow methods of the host such as `orders.list`. Both need a change of SPEC. A screen that shows anything about the user will need one of them.
 2. **No start value.** A host app cannot tell a mini app what to show, such as an order or a search, and not even whether it is a card or a full screen.
 3. **The mini app can ask its host for one thing only: to be closed.** It cannot ask for a native screen or for the full-screen view of a card. So the button **Open** is native.
-4. **No sign that a page is there, or that it failed.** On Android a host app can give its own `PortalWebViewClient` and hear of the first picture. On iOS it cannot. A package
-   without its entry file shows an empty page.
+4. **No sign that a page is there, or that it failed.** On Android a host app can give its own `PortalWebViewClient` and hear of the first picture. On iOS it cannot. The library does not look whether
+   the entry file is in the package. Without it Android shows WebView's error page with the inner address of the mini app, and iOS an empty page.
 5. **Back inside a mini app.** On Android the host app has the WebView and its history. On iOS the Portal keeps its WebView to itself, so a mini app of several pages needs a way back of its own.
 6. **Before the first picture** a WebView is white. On Android the host app can choose the color. Whether it shows on iOS has to be seen in T58.
 7. **Files and dialogs.** An Android page gets no file chooser, and its `alert` does nothing. On iOS a page can let the user choose a file.
+8. **A link to a telephone number or an e-mail address ends the Portal.** `links` is asked for `http` and `https` only, so a tapped `tel:` or `mailto:` counts as an attempt to leave.
+9. **A preparation cannot be called off** (Android). A host app that changes its user has to queue, as [above](#who-owns-what-and-for-how-long). The example got this wrong at first: the next user
+   saw "Your list is not there right now."
+10. **A WebView that is turned off looks like any other failure** of the engine (`CONNECTION_FAILED`), so the native text cannot say what to do.
 
 None of these is to be built for the example. Most would change SPEC or the public interface, and that is the maintainer's to decide.
 
 ## Criteria for T57 and T58
 
-Written before the example. H01 to H14 are for Android, and IH01 to IH14 say the same for iOS. Each runs once with a debug and once with a release build. The screen is read and touched
+Written before the example, and made stricter after a review. H01 to H14 are for Android, and IH01 to IH14 say the same for iOS. Each runs once with a debug and once with a release build. The screen is read and touched
 from outside, by the tree that a screen reader uses, so what the tests find is also there for people who cannot see it.
 
 | Case | Required evidence |
 | --- | --- |
-| H01 | The example is a build of its own. It names only public parts of the libraries, nothing under `native/` was changed for it, and it has no code for tests. R8 shrinks the release build on Android. The report names the versions, the permissions, the providers and the size that the library adds. |
+| H01 | The example is a build of its own. It names only public parts of the libraries, no code under `native/` or `packages/` was changed for it, and it has no code for tests. R8 shrinks the release build on Android. The report names the versions, the permissions, the providers and the size that the library adds. |
 | H02 | First start with an empty device: the native part of the home screen is there before the mini app. Then the card greets the user by name and says that the list is empty. |
 | H03 | What is added in the full screen is in the card afterwards. What is ticked off in the card is ticked off in the full screen. Both are there after the process has been killed. |
-| H04 | **Done**, the native button and Back each close the full screen and nothing else. The card has the document that it had before. |
+| H04 | **Done**, the native button and Back each close the full screen and nothing else. The card still has a text that was typed there and never stored, so it is the same document. |
 | H05 | The offers come from the service, with the picture from its registered address. The service sees the cookie that it has set itself with the second request of the mini app, also after a restart. Without the service the list works, and the mini app says that there are no offers now. |
-| H06 | The link to the recipe opens in a browser, with exactly its address. The mini app is still there when the user comes back. |
-| H07 | Signing out closes the Portals. The next user sees an empty list and then their own, and the service gives them a new cookie. The first user finds their list again. After an account has been deleted, nothing of it is on the device. |
-| H08 | Turning the device, dark mode and another language keep the document, its unsent text and its Portal, and the page follows each. With the largest letters and in the smallest window everything can still be reached. |
-| H09 | The app goes to the background and comes back with the same document. If its process was killed meanwhile, Android shows the same screen again, with the list. |
-| H10 | The process of the page ends, and on Android the engine too. The card says so and opens again with the button. The list is whole, and the rest of the screen was never gone. |
-| H11 | A broken package and a WebView without a needed feature each give the native text. The rest of the screen works. |
+| H06 | The link to the recipe opens in a browser, with exactly its address, also if another app has claimed that address. The mini app is still there when the user comes back, with what was typed. |
+| H07 | Signing out closes the Portals. The next user sees an empty list and then their own, and the service gives them a new cookie. The first user finds their list again. If the user changes while the mini app is still opening, only the new one's list appears. After an account has been deleted, nothing of it is on the device and everything of the others is. If the erasing is refused, the app does not say that it is done. |
+| H08 | Turning the device, dark mode, another language and larger letters keep the document with its unsent text, and the page follows each. With the largest letters and in the smallest window everything can still be reached. |
+| H09 | The app goes to the background and comes back with the same document and its unsent text. If its process was killed meanwhile, Android shows the same screen again, with the list. |
+| H10 | The process of the page ends, and on Android the engine too. The card says so and opens again with the button. What ended while nobody looked comes back by itself. On Android a page that hangs is ended. The list is whole, and the rest of the screen was never gone. |
+| H11 | A manifest that cannot be read and a device without a WebView each give the native text. A store without its record gives another one, and starts anew once the user has said so. The rest of the screen works. What is seen without the entry file is written down. |
 | H12 | The host app's own request carries its login, and no request of the mini app does, although both ask the same service. In the files of the app the login is only in the host app's own. |
-| H13 | The audit above, done with the source and with the built app: no writer besides the library. |
-| H14 | A backup contains neither the store nor its records (Android). Nothing of the example is open to other apps besides its first screen. |
+| H13 | The audit above, done with the source and with the app before it was shrunk: every call belongs to the library, to androidx.webkit or to a place in the example that is known. |
+| H14 | A backup to the cloud and a transfer to a new phone contain neither the store nor its records nor the login, and both contain another file (Android). Nothing of the example is open to other apps besides its first screen. |
 
-How far this fills the evidence that T28 asks for: the order of writes and admissions, an unverified store, a lost policy and the end of Portals during an admission are shown by the suites of T38, T39, T49 and T50, with
-the same calls that the example makes. For a real host app H13 has to be done anew, and the cases have to run in that app.
+How far this fills the evidence that T28 asks for: the order of writes and admissions, an unverified store, a lost policy and the end of Portals during an admission are shown by the suites of T38, T39, T49 and T50. Those of T38
+and T39 call `PortalWeb.open` themselves, which `BridgedPortals` uses inside. T28 wants the calls of the actual host app. So for a real one H13 has to be done anew, and the cases have to run in that app.
 
 ## When a real host app is named
 
