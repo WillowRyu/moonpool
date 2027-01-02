@@ -1,0 +1,1570 @@
+{
+  "build": "debug",
+  "environment": {
+    "android": "17",
+    "image": "google/sdk_gphone16k_arm64/emu64a16k:17/CE2A.260420.050/16231978:userdebug/dev-keys",
+    "webview": "145.0.7632.218"
+  },
+  "seconds": 464,
+  "sources": {
+    "examples/android-host/build.gradle.kts": "0eccedc0a7d7586462c9baec9828e5f74acc6338b6eedc7827d7cee474c36a6b",
+    "examples/android-host/gradle.properties": "67eefa02d084d8fd6e2698683ca4d007a344395ca89eed9012a79bac373ba359",
+    "examples/android-host/settings.gradle.kts": "00a79652e455a14e506cbebe19fa8acc248714757fe51296a17ce54c99580874",
+    "examples/android-host/src/main/AndroidManifest.xml": "4c540029ece07bccc95b8c99c588ea657d25beae6aeaee7080a7adaa8abc8db4",
+    "examples/android-host/src/main/kotlin/com/example/corner/CornerApp.kt": "aca4ac12d01d5461ffc0b9dc0dda7146fb06e48166605e69869835608abe401a",
+    "examples/android-host/src/main/kotlin/com/example/corner/HomeActivity.kt": "4dd16db4e3ac47011479529700032ea51439fdf4721eee5ae282a6709081138b",
+    "examples/android-host/src/main/kotlin/com/example/corner/ListActivity.kt": "8faebbdaffca269be19cd28cf137d993375abfd5c17d411bd64fd55357bf2db7",
+    "examples/android-host/src/main/kotlin/com/example/corner/MiniAppView.kt": "d80eff588342112c924e4f5400e03d8ada485285cd60c58858e66e264db74ae6",
+    "examples/android-host/src/main/kotlin/com/example/corner/MiniApps.kt": "cd1742d9ca345718c295976dcfb2143cd7c1e4a07e406a22c05451bcc83bd79f",
+    "examples/android-host/src/main/kotlin/com/example/corner/Screen.kt": "7d4535912b2f760c44cad2ab6ec5db9e53068fbc1d0cb982dfc2c3307472d240",
+    "examples/android-host/src/main/kotlin/com/example/corner/Shop.kt": "b9e37d371bb2c720ad6b45c33cae06b10ddbf5aef63477b5675770ecc9cf237e",
+    "examples/android-host/src/main/res/drawable/card.xml": "d94e8863253630cfbe0778cd2a7b06f8ad55d37e74dfa4df6d28b4e6d7850a01",
+    "examples/android-host/src/main/res/layout/home.xml": "2ea2947af25ebadff660726c33c04d953d976d9030073a46bd9dd97048fd7c67",
+    "examples/android-host/src/main/res/layout/list.xml": "1e66449183984e68d46d3f981e569209d84ea40e987b1b3a00dad862507c7856",
+    "examples/android-host/src/main/res/layout/notice.xml": "f76a260b3f1d80ede6a87237920c8879540e724e2121b8392fc6577e152976ef",
+    "examples/android-host/src/main/res/layout/signed_out.xml": "01709db4be1044b7e94162a70c16af6447fcad341c7084d9f6b0917f5f8e51aa",
+    "examples/android-host/src/main/res/menu/account.xml": "b3fbf49b3095b1ad2fc5451340308d26950f3b67575d162d9609aa613e6e83e9",
+    "examples/android-host/src/main/res/values/colors.xml": "fc474e4781df25482b580e7ca8b3ac215d092b6ef040f4d8138a7778ced0c87f",
+    "examples/android-host/src/main/res/values/dimens.xml": "3e4531091b34394678b9e32085b656604f9585aac47008bb4ce3d0cac85a4f94",
+    "examples/android-host/src/main/res/values/strings.xml": "1180e8312248d00df281a7a27963424df1ec6faa5f6f05a0e4179ed9553cb363",
+    "examples/android-host/src/main/res/values/styles.xml": "eda9066d6ec1d882ec5f4b3ba633481f7e0f556352b33f2165fab6d27f0284df",
+    "examples/android-host/src/main/res/values-de/strings.xml": "13f43e54254f912be4efed4a944ffb72c5b1c563f170a32a65200be21d51c1ce",
+    "examples/android-host/src/main/res/values-night/colors.xml": "8ec8865f08715a5640cf1deafb5d1ea216f1a98780b167083723ddb8b668e46f",
+    "examples/android-host/src/main/res/xml/data_extraction_rules.xml": "befec5cfd4ed7aa498dd8320593e62e61e84e3288fd122ff2c78a8f39f5ca6ec",
+    "examples/android-host/src/main/res/xml/network_security_config.xml": "27cd20c1975a4ce206b5128a2eeb298e7397cd6f539e277082c1f52a18016644",
+    "examples/android-host/tests/audit.py": "8572640a4d995b5d86dde2ba5950a166978644e869cc2e59e3f9806316793951",
+    "examples/android-host/tests/device.py": "1d3aae7905412b763e24840d87e14c64cada220c01d4026dd46bc8dbb3d09dd4",
+    "examples/android-host/tests/neighbour/AndroidManifest.xml": "2fb93e444c531936bc77d819f858247949a335fd9cecf69d06834130a4de605a",
+    "examples/android-host/tests/neighbour/Neighbour.java": "ce4d7a4fc0b872a375fe23292598c139e5502955748f0a4a482a863e409a186d",
+    "examples/android-host/tests/neighbour/Passwords.java": "856b804084bee34b6913f0840c914c0c691bd2ca7aafb0eaaf09e836737a2c2a",
+    "examples/android-host/tests/packages.py": "ad5bad4c791f8d6ccd5a41ffe71cc8d1f45ef401e8acf72dffd09952ef009550",
+    "examples/android-host/tests/reader/Reader.java": "05e48e684027436bf6f4ce4d9198e0bd352fbca9715d7919d4b7b1cc0b8a47f7",
+    "examples/android-host/tests/run_t57.py": "6f686f8c143b79fc7be6a916e80c2a342aae9abf781306e377be7bfa8f861181",
+    "examples/checks.py": "338138663f5d68ab5c20aa6fe41f1b28dd091315e2fee5984dc2b3428fa35111",
+    "examples/shop-service/.gitignore": "94e8e70ea7f42be858f927964c68ef42501f2bc6509708d53baa01486a5f58fa",
+    "examples/shop-service/service.py": "a05778cf27833eb4a403c5adf447d814b35deda2834211507637d88fa5d8a4a8",
+    "examples/shop-service/today.png": "235a9ee5504fe1d522ac8cc8c91caef2c4c0387520c98354b1f1e7597ebda969",
+    "examples/shop-service/today.svg": "5d3b8ce70e322973359a4599e11993305198f6a3582db867d06960f65e0f737c",
+    "examples/shopping-list/package/com.example.shopping/app.js": "66554817ec2d09d3da1a3964814434460c44e7f70869c4ec847423480c5cecc6",
+    "examples/shopping-list/package/com.example.shopping/index.html": "01159dbe8b33ed582f7240df1c1cbc22e56e2fe99d5fa31e64e0c4eff49d47e1",
+    "examples/shopping-list/package/com.example.shopping/moonpool.json": "d46d33eecc5cb8cde5acddc461d4e96135ee2ccac2c1eea66f0051f92b663c04",
+    "examples/shopping-list/package/com.example.shopping/style.css": "f616760e17b96c145bac8c967efb8abf09eb03acfa541d7cf7eafcdcf608c8ad"
+  },
+  "library": "07f541c008254cc46d59b24bcbc564b6d0383d41d09a3ce0b4794849b6e245ac",
+  "seen": {
+    "H01": {
+      "sdk": { "compileSdkVersion": "37", "minSdkVersion": "31", "targetSdkVersion": "36" },
+      "permissions": ["android.permission.INTERNET"],
+      "components": {
+        "activity com.example.corner.HomeActivity": true,
+        "activity com.example.corner.ListActivity": false,
+        "provider androidx.startup.InitializationProvider": false
+      },
+      "bytes": 8635510,
+      "files of the library": [
+        "assets/moonpool/client.js",
+        "assets/moonpool/guest-adapter.js",
+        "assets/moonpool/host-adapter.js",
+        "assets/moonpool/host.js",
+        "assets/moonpool/public_suffix_list.dat"
+      ],
+      "names of the library": true,
+      "changed outside": []
+    },
+    "H02": {
+      "signed out": [
+        "Corner",
+        "Sign in to see your points and your shopping list.",
+        "button: Sign in as Mina",
+        "button: Sign in as Ben"
+      ],
+      "processes": { "engine": 0, "page": 0 },
+      "while the engine starts": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Your list is opening…"
+      ],
+      "the first list": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, nothing to buy",
+        "button: Add, offers and recipes"
+      ]
+    },
+    "H03": {
+      "added in the full screen": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 2 things to buy",
+        "[ ] Oat milk",
+        "[ ] Bread",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list",
+        "Peppers €2.29",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ],
+      "the card afterwards": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 2 things to buy",
+        "[ ] Oat milk",
+        "[ ] Bread",
+        "button: Add, offers and recipes"
+      ],
+      "ticked off in the card": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list",
+        "Peppers €2.29",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ],
+      "the card of a new process": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "button: Add, offers and recipes"
+      ],
+      "the full screen of a new process": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list",
+        "Peppers €2.29",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ]
+    },
+    "H04": {
+      "before": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "What else?",
+        "field What else?: unsent",
+        "button: Add",
+        "button: Remove what is bought"
+      ],
+      "Done": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "What else?",
+        "field What else?: unsent",
+        "button: Add",
+        "button: Remove what is bought"
+      ],
+      "Close": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "What else?",
+        "field What else?: unsent",
+        "button: Add",
+        "button: Remove what is bought"
+      ],
+      "Back": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "What else?",
+        "field What else?: unsent",
+        "button: Add",
+        "button: Remove what is bought"
+      ],
+      "Done in the card": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "button: Add, offers and recipes"
+      ]
+    },
+    "H05": {
+      "offers": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list",
+        "Peppers €2.29",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ],
+      "colors of the picture": ["#f3e6c8", "#c8a76c", "#d2402e", "#4d8b43", "#e9a21b"],
+      "received": [
+        "/login",
+        "/me, login of mina",
+        "/offers",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/images/today.png",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1"
+      ],
+      "the card if something else answers": [
+        "Corner",
+        "button: Mina",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "button: Add, offers and recipes"
+      ],
+      "the card without the service": [
+        "Corner",
+        "button: Mina",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "button: Add, offers and recipes"
+      ],
+      "the full screen without the service": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 2 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "No offers right now.",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ],
+      "the service is there again when the user comes back": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 2 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list",
+        "Peppers €2.29",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ]
+    },
+    "H06": {
+      "who gets it otherwise": [
+        "com.example.claimer got https://corner.example/recipes/tomato-soup and nothing else",
+        "field User: User",
+        "claimer"
+      ],
+      "who gets it": [
+        "com.example.browser got https://corner.example/recipes/tomato-soup and nothing else",
+        "field User: User",
+        "browser"
+      ],
+      "back again": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 2 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "What else?",
+        "field What else?: unsent",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list",
+        "Peppers €2.29",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ],
+      "without a browser": [
+        "Shopping list",
+        "button: Close",
+        "Your list is not there right now.",
+        "button: Open again"
+      ],
+      "without a browser, and opens again": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 2 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list",
+        "Peppers €2.29",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ]
+    },
+    "H07": {
+      "processes before": { "engine": 1, "page": 1 },
+      "signed out": [
+        "Corner",
+        "Sign in to see your points and your shopping list.",
+        "button: Sign in as Mina",
+        "button: Sign in as Ben"
+      ],
+      "processes after": { "engine": 1, "page": 0 },
+      "something else answers": [
+        "The shop does not answer. Try again later.",
+        "Corner",
+        "Sign in to see your points and your shopping list.",
+        "button: Sign in as Mina",
+        "button: Sign in as Ben"
+      ],
+      "on the way to the next user": [
+        [
+          "Corner",
+          "Sign in to see your points and your shopping list.",
+          "Sign in as Mina",
+          "Sign in as Ben"
+        ],
+        ["Corner", "Ben", "Shopping list", "Open the shopping list", "Your list is opening…"],
+        [
+          "Corner",
+          "Ben",
+          "35 points",
+          "Shopping list",
+          "Open the shopping list",
+          "Your list is opening…"
+        ],
+        ["Corner", "Ben", "35 points", "Shopping list", "Open the shopping list"],
+        [
+          "Corner",
+          "Ben",
+          "35 points",
+          "Shopping list",
+          "Open the shopping list",
+          "Shopping list",
+          "Shopping list",
+          "More"
+        ],
+        [
+          "Corner",
+          "Ben",
+          "35 points",
+          "Shopping list",
+          "Open the shopping list",
+          "Shopping list",
+          "Hello Ben, nothing to buy",
+          "Add, offers and recipes"
+        ]
+      ],
+      "the next user": [
+        "Corner",
+        "button: Ben",
+        "35 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Ben, nothing to buy",
+        "button: Add, offers and recipes"
+      ],
+      "the first user again": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 2 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "button: Add, offers and recipes"
+      ],
+      "received": [
+        "/me, login of mina",
+        "/login",
+        "/login",
+        "/me, login of ben",
+        "/offers",
+        "/offers, visitor 2",
+        "/images/today.png",
+        "/me, login of ben",
+        "/login",
+        "/login",
+        "/me, login of mina",
+        "/offers"
+      ],
+      "the login ends over the first screen": {
+        "the full screen was there": true,
+        "then": [
+          "Corner",
+          "Sign in to see your points and your shopping list.",
+          "button: Sign in as Mina",
+          "button: Sign in as Ben"
+        ]
+      },
+      "the login ends while nobody looks": {
+        "the full screen was there": true,
+        "then": [
+          "Corner",
+          "Sign in to see your points and your shopping list.",
+          "button: Sign in as Mina",
+          "button: Sign in as Ben"
+        ]
+      },
+      "another user while it opens": [
+        "Corner",
+        "button: Ben",
+        "35 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Your list is opening…"
+      ],
+      "and then": [
+        "Corner",
+        "button: Ben",
+        "35 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Ben, 1 thing to buy",
+        "[ ] Green tea",
+        "button: Add, offers and recipes"
+      ],
+      "files before": {
+        "of Ben": [
+          "no_backup/moonpool/values/37ad4f4d5215629896fa1e4f74b9ee9c9ccbc560eb9c5257a78b65e4610b4443-61f9c56fd73d6e8ec6e7978d236d80f75d16fb59bdb4aade0ef266e33fbc3f17.db"
+        ],
+        "cookie of Ben": [
+          "no_backup/moonpool/cookies/37ad4f4d5215629896fa1e4f74b9ee9c9ccbc560eb9c5257a78b65e4610b4443"
+        ],
+        "of Mina": [
+          "no_backup/moonpool/values/37ad4f4d5215629896fa1e4f74b9ee9c9ccbc560eb9c5257a78b65e4610b4443-a35e70d3068b1d1d8e5131949ae4e8bb7a2fc07457a887a0ecca52eea850834c.db"
+        ]
+      },
+      "it cannot be deleted": [
+        "Not everything could be deleted. Try again later.",
+        "Corner",
+        "button: Ben",
+        "35 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Ben, 1 thing to buy",
+        "[ ] Green tea",
+        "button: Add, offers and recipes"
+      ],
+      "deleted": [
+        "Your list is deleted.",
+        "Corner",
+        "Sign in to see your points and your shopping list.",
+        "button: Sign in as Mina",
+        "button: Sign in as Ben"
+      ],
+      "files after": {
+        "of Ben": [],
+        "cookie of Ben": [],
+        "of Mina": [
+          "no_backup/moonpool/values/37ad4f4d5215629896fa1e4f74b9ee9c9ccbc560eb9c5257a78b65e4610b4443-a35e70d3068b1d1d8e5131949ae4e8bb7a2fc07457a887a0ecca52eea850834c.db"
+        ]
+      },
+      "the other user still has a list": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 2 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "button: Add, offers and recipes"
+      ]
+    },
+    "H08": {
+      "dark before the card was open": {
+        "screen": [
+          "Corner",
+          "button: Mina",
+          "120 points",
+          "Shopping list",
+          "button: Open the shopping list",
+          "Hello Mina, 2 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "button: Add, offers and recipes"
+        ],
+        "paper": "#18201c",
+        "letters": 206,
+        "turned": false
+      },
+      "the card in the light": {
+        "screen": [
+          "Corner",
+          "button: Mina",
+          "120 points",
+          "Shopping list",
+          "button: Open the shopping list",
+          "Hello Mina, 2 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "button: Add, offers and recipes"
+        ],
+        "paper": "#fffdf8",
+        "letters": 206,
+        "turned": false
+      },
+      "before": {
+        "screen": [
+          "Shopping list",
+          "button: Close",
+          "Hello Mina, 2 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "What else?",
+          "field What else?: Rice",
+          "button: Add",
+          "button: Remove what is bought",
+          "Today at the shop",
+          "picture: Today's vegetables",
+          "Tomatoes €1.49",
+          "button: Add Tomatoes to the list",
+          "Courgettes €0.99",
+          "button: Add Courgettes to the list",
+          "Peppers €2.29",
+          "button: Add Peppers to the list",
+          "link: Recipe of the day: tomato soup",
+          "button: Done"
+        ],
+        "paper": "#fffdf8",
+        "letters": 206,
+        "turned": false
+      },
+      "turned": {
+        "screen": [
+          "Shopping list",
+          "button: Close",
+          "Hello Mina, 2 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "What else?",
+          "field What else?: Rice",
+          "button: Add",
+          "button: Remove what is bought"
+        ],
+        "paper": "#fffdf8",
+        "letters": 206,
+        "turned": true
+      },
+      "dark": {
+        "screen": [
+          "Shopping list",
+          "button: Close",
+          "Hello Mina, 2 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "What else?",
+          "field What else?: Rice",
+          "button: Add",
+          "button: Remove what is bought",
+          "Today at the shop",
+          "picture: Today's vegetables",
+          "Tomatoes €1.49",
+          "button: Add Tomatoes to the list",
+          "Courgettes €0.99",
+          "button: Add Courgettes to the list",
+          "Peppers €2.29",
+          "button: Add Peppers to the list",
+          "link: Recipe of the day: tomato soup",
+          "button: Done"
+        ],
+        "paper": "#18201c",
+        "letters": 206,
+        "turned": false
+      },
+      "German": {
+        "screen": [
+          "Einkaufsliste",
+          "button: Schließen",
+          "Hello Mina, 2 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "What else?",
+          "field What else?: Rice",
+          "button: Add",
+          "button: Remove what is bought",
+          "Today at the shop",
+          "picture: Today's vegetables",
+          "Tomatoes 1,49 €",
+          "button: Add Tomatoes to the list",
+          "Courgettes 0,99 €",
+          "button: Add Courgettes to the list",
+          "Peppers 2,29 €",
+          "button: Add Peppers to the list",
+          "link: Recipe of the day: tomato soup",
+          "button: Done"
+        ],
+        "paper": "#fffdf8",
+        "letters": 206,
+        "turned": false
+      },
+      "another palette": {
+        "screen": [
+          "Shopping list",
+          "button: Close",
+          "Hello Mina, 2 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "What else?",
+          "field What else?: Rice",
+          "button: Add",
+          "button: Remove what is bought",
+          "Today at the shop",
+          "picture: Today's vegetables",
+          "Tomatoes €1.49",
+          "button: Add Tomatoes to the list",
+          "Courgettes €0.99",
+          "button: Add Courgettes to the list",
+          "Peppers €2.29",
+          "button: Add Peppers to the list",
+          "link: Recipe of the day: tomato soup",
+          "button: Done"
+        ],
+        "paper": "#fffdf8",
+        "letters": 206,
+        "turned": false,
+        "changed": true
+      },
+      "the largest letters": {
+        "screen": [
+          "Shopping list",
+          "button: Close",
+          "Hello Mina, 2 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "What else?",
+          "field What else?: Rice",
+          "button: Add",
+          "button: Remove what is bought",
+          "Today at the shop",
+          "picture: Today's vegetables",
+          "Tomatoes €1.49",
+          "button: Add Tomatoes to the list",
+          "Courgettes €0.99",
+          "button: Add Courgettes to the list",
+          "Peppers €2.29",
+          "button: Add Peppers to the list"
+        ],
+        "paper": "#fffdf8",
+        "letters": 413,
+        "turned": false
+      },
+      "reached in the smallest window": [
+        "field What else?: Rice",
+        "button: Add",
+        "button: Remove what is bought",
+        "picture: Today's vegetables",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done",
+        "[ ] Oat milk",
+        "button: Close"
+      ],
+      "added over the keyboard": { "units in sight": [50, 50], "then": "[ ] Soap" },
+      "a finger on the card": {
+        "moves the screen": true,
+        "and back": true,
+        "percent of the window": 60
+      },
+      "added over the keyboard in the card": { "units in sight": [45, 45], "then": "[ ] Yeast" },
+      "reached in the card": [
+        "[ ] Peppers",
+        "link: Recipe of the day: tomato soup",
+        "button: Done",
+        "button: Open the shopping list",
+        "button: Mina"
+      ],
+      "afterwards": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 6 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "button: 4 more, offers and recipes"
+      ]
+    },
+    "H09": {
+      "back again": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 6 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "[ ] Rice",
+        "[ ] Peppers",
+        "[ ] Soap",
+        "[ ] Yeast",
+        "What else?",
+        "field What else?: unsent",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list"
+      ],
+      "the process is gone": true,
+      "after its process was killed": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, 6 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "[ ] Rice",
+        "[ ] Peppers",
+        "[ ] Soap",
+        "[ ] Yeast",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list"
+      ],
+      "and the screen below": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 6 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "button: 4 more, offers and recipes"
+      ]
+    },
+    "H10": {
+      "the page ends": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Your list is not there right now.",
+        "button: Open again"
+      ],
+      "the page ends, and opens again": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 6 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "button: 4 more, offers and recipes"
+      ],
+      "the engine ends": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Your list is not there right now.",
+        "button: Open again"
+      ],
+      "the engine ends, and opens again": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 6 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "button: 4 more, offers and recipes"
+      ],
+      "in both places": [
+        "Shopping list",
+        "button: Close",
+        "Your list is not there right now.",
+        "button: Open again"
+      ],
+      "the card comes back by itself": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 6 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "button: 4 more, offers and recipes"
+      ],
+      "the engine in the background": {
+        "on the way": [
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Your list is opening…"
+          ],
+          ["Corner", "Mina", "120 points", "Shopping list", "Open the shopping list"],
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Shopping list",
+            "Shopping list",
+            "4 more, offers and recipes"
+          ],
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Shopping list",
+            "Hello Mina, 6 things to buy",
+            "Oat milk",
+            "Oat milk",
+            "Bread",
+            "Bread",
+            "Salt",
+            "Salt",
+            "4 more, offers and recipes"
+          ]
+        ],
+        "then": [
+          "Corner",
+          "button: Mina",
+          "120 points",
+          "Shopping list",
+          "button: Open the shopping list",
+          "Hello Mina, 6 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "button: 4 more, offers and recipes"
+        ]
+      },
+      "the page and then the engine in the background": {
+        "on the way": [
+          [
+            "At a glance",
+            "Sat, Jan 2",
+            "Home",
+            "Phone",
+            "Messages",
+            "Moonpool loader",
+            "Chrome",
+            "Search",
+            "Google search",
+            "Google app",
+            "Voice search",
+            "Camera search"
+          ],
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Your list is opening…"
+          ],
+          ["Corner", "Mina", "120 points", "Shopping list", "Open the shopping list"],
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Shopping list",
+            "Shopping list",
+            "More"
+          ],
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Shopping list",
+            "Shopping list",
+            "Oat milk",
+            "Oat milk",
+            "Bread",
+            "Bread",
+            "Salt",
+            "Salt",
+            "4 more, offers and recipes"
+          ],
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Shopping list",
+            "Hello Mina, 6 things to buy",
+            "Oat milk",
+            "Oat milk",
+            "Bread",
+            "Bread",
+            "Salt",
+            "Salt",
+            "4 more, offers and recipes"
+          ]
+        ],
+        "then": [
+          "Corner",
+          "button: Mina",
+          "120 points",
+          "Shopping list",
+          "button: Open the shopping list",
+          "Hello Mina, 6 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "button: 4 more, offers and recipes"
+        ]
+      },
+      "the page, after a while in the background": {
+        "on the way": [
+          [
+            "At a glance",
+            "Sat, Jan 2",
+            "Home",
+            "Phone",
+            "Messages",
+            "Moonpool loader",
+            "Chrome",
+            "Search",
+            "Google search",
+            "Google app",
+            "Voice search"
+          ],
+          ["Corner", "Mina", "120 points", "Shopping list", "Open the shopping list"],
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Shopping list",
+            "Shopping list",
+            "More"
+          ],
+          [
+            "Corner",
+            "Mina",
+            "120 points",
+            "Shopping list",
+            "Open the shopping list",
+            "Shopping list",
+            "Hello Mina, 6 things to buy",
+            "More"
+          ]
+        ],
+        "then": [
+          "Corner",
+          "button: Mina",
+          "120 points",
+          "Shopping list",
+          "button: Open the shopping list",
+          "Hello Mina, 6 things to buy",
+          "[ ] Oat milk",
+          "[x] Bread",
+          "[ ] Salt",
+          "button: 4 more, offers and recipes"
+        ]
+      },
+      "a page that hangs": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Your list is not there right now.",
+        "button: Open again"
+      ],
+      "a page that hangs, and opens again": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 6 things to buy",
+        "[ ] Oat milk",
+        "[x] Bread",
+        "[ ] Salt",
+        "button: 4 more, offers and recipes"
+      ],
+      "a page that stores until its end": {
+        "in the card": [
+          "Corner",
+          "button: Mina",
+          "120 points",
+          "Shopping list",
+          "button: Open the shopping list",
+          "Hello Mina, 1 thing to buy",
+          "[ ] change 144",
+          "button: Add, offers and recipes"
+        ],
+        "after a restart": [
+          "Corner",
+          "button: Mina",
+          "120 points",
+          "Shopping list",
+          "button: Open the shopping list",
+          "Hello Mina, 1 thing to buy",
+          "[ ] change 144",
+          "button: Add, offers and recipes"
+        ]
+      }
+    },
+    "H12": {
+      "received": [
+        "/login",
+        "/me, login of mina",
+        "/offers",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/images/today.png",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/me, login of mina",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/offers, visitor 1",
+        "/images/today.png",
+        "/me, login of mina",
+        "/login",
+        "/login",
+        "/me, login of ben",
+        "/offers",
+        "/offers, visitor 2",
+        "/images/today.png",
+        "/me, login of ben",
+        "/login",
+        "/login",
+        "/me, login of mina",
+        "/offers",
+        "/me, login of mina",
+        "/offers, visitor 3",
+        "/login",
+        "/me, login of mina",
+        "/offers, visitor 3",
+        "/me, login of mina",
+        "/offers, visitor 3",
+        "/login",
+        "/me, login of mina",
+        "/offers, visitor 3",
+        "/me, login of mina",
+        "/login",
+        "/me, login of ben",
+        "/offers",
+        "/login",
+        "/me, login of ben",
+        "/offers",
+        "/login",
+        "/me, login of mina",
+        "/offers",
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/offers, visitor 6",
+        "/images/today.png",
+        "/me, login of mina",
+        "/images/today.png",
+        "/offers, visitor 6",
+        "/images/today.png",
+        "/offers, visitor 6",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/offers, visitor 6",
+        "/offers, visitor 6",
+        "/offers, visitor 6",
+        "/images/today.png",
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/offers, visitor 6",
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/offers, visitor 6",
+        "/images/today.png",
+        "/me, login of mina",
+        "/me, login of mina",
+        "/offers, visitor 6"
+      ],
+      "headers": {
+        "/images/today.png": ["accept", "accept-encoding", "connection", "host", "user-agent"],
+        "/login": [
+          "accept-encoding",
+          "connection",
+          "content-length",
+          "content-type",
+          "host",
+          "user-agent"
+        ],
+        "/me": ["accept-encoding", "authorization", "connection", "host", "user-agent"],
+        "/offers": ["accept-encoding", "connection", "cookie", "host", "user-agent"]
+      },
+      "requests that say more": [],
+      "files": {
+        "login": ["shared_prefs/login.xml"],
+        "id": ["shared_prefs/login.xml"],
+        "address": ["shared_prefs/login.xml"]
+      },
+      "log": { "whole": true, "says more": [] },
+      "what it gets": [
+        "Shopping list",
+        "button: Close",
+        "login -32000, points -32000, offers 200",
+        "field User: ",
+        "field Password: "
+      ],
+      "what the service has heard": [
+        "/me, login of mina",
+        "/offers, visitor 6",
+        "/offers, visitor 6"
+      ],
+      "who asks for passwords": ["com.example.browser"]
+    },
+    "H11": {
+      "without a manifest": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Your list is not there right now.",
+        "button: Open again"
+      ],
+      "without a manifest, in the full screen": [
+        "Shopping list",
+        "button: Close",
+        "Your list is not there right now.",
+        "button: Open again"
+      ],
+      "without its page": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "picture: x+AAAAAElFTkSuQmCC",
+        "Webpage not available",
+        "The webpage at ",
+        "https://mp-g6wu6tkscvrjrfx2dzhxjopotsomxrla5oofev5hrns6iyilirbq.invalid/index.html",
+        " could not be loaded because:",
+        "net::ERR_HTTP_RESPONSE_CODE_FAILURE"
+      ],
+      "without its page, in the full screen": [
+        "Shopping list",
+        "button: Close",
+        "picture: x+AAAAAElFTkSuQmCC",
+        "Webpage not available",
+        "The webpage at ",
+        "https://mp-g6wu6tkscvrjrfx2dzhxjopotsomxrla5oofev5hrns6iyilirbq.invalid/index.html",
+        " could not be loaded because:",
+        "net::ERR_HTTP_RESPONSE_CODE_FAILURE"
+      ],
+      "a store without a record": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Your list cannot be opened on this device any more.",
+        "button: Delete it and start anew"
+      ],
+      "the question": [
+        "Delete every shopping list on this device, also those of other people who have signed in here?",
+        "button: Cancel",
+        "button: Delete"
+      ],
+      "started anew in the full screen": [
+        "Shopping list",
+        "button: Close",
+        "Hello Mina, nothing to buy",
+        "What else?",
+        "field What else?: ",
+        "button: Add",
+        "button: Remove what is bought",
+        "Today at the shop",
+        "picture: Today's vegetables",
+        "Tomatoes €1.49",
+        "button: Add Tomatoes to the list",
+        "Courgettes €0.99",
+        "button: Add Courgettes to the list",
+        "Peppers €2.29",
+        "button: Add Peppers to the list",
+        "link: Recipe of the day: tomato soup",
+        "button: Done"
+      ],
+      "and the card": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Hello Mina, 1 thing to buy",
+        "[ ] Milk",
+        "button: Add, offers and recipes"
+      ],
+      "without a WebView": [
+        "Corner",
+        "button: Mina",
+        "120 points",
+        "Shopping list",
+        "button: Open the shopping list",
+        "Your list is not there right now.",
+        "button: Open again"
+      ]
+    },
+    "H13": {
+      "calls": {
+        "androidx.core.text.util.LinkifyCompat": ["WebView.findAddress"],
+        "androidx.javascriptengine.JavaScriptSandbox": ["WebView.getCurrentWebViewPackage"],
+        "androidx.webkit.WebViewAssetLoader": ["the name app_webview"],
+        "androidx.webkit.WebViewCompat": [
+          "WebSettings.getDefaultUserAgent",
+          "WebViewCompat.checkThread",
+          "WebViewCompat.createProvider",
+          "WebViewCompat.getCurrentLoadedWebViewPackage",
+          "WebViewCompat.getFactory",
+          "WebViewCompat.getNotYetLoadedWebViewPackageInfo",
+          "WebViewCompat.getProvider",
+          "WebViewCompat.lambda$startUpWebView$0",
+          "WebViewCompat.lambda$startUpWebView$1",
+          "WebViewCompat.lambda$startUpWebView$2",
+          "WebViewCompat.lambda$startUpWebView$3",
+          "WebViewCompat.setSafeBrowsingAllowlist"
+        ],
+        "androidx.webkit.internal.ApiHelperForM": [
+          "WebSettings.getOffscreenPreRaster",
+          "WebSettings.setOffscreenPreRaster",
+          "WebView.createWebMessageChannel",
+          "WebView.postVisualStateCallback",
+          "WebView.postWebMessage"
+        ],
+        "androidx.webkit.internal.ApiHelperForN": [
+          "ServiceWorkerController.getInstance",
+          "ServiceWorkerController.getServiceWorkerWebSettings",
+          "ServiceWorkerController.setServiceWorkerClient",
+          "WebSettings.getDisabledActionModeMenuItems",
+          "WebSettings.setDisabledActionModeMenuItems"
+        ],
+        "androidx.webkit.internal.ApiHelperForO": [
+          "WebSettings.getSafeBrowsingEnabled",
+          "WebSettings.setSafeBrowsingEnabled",
+          "WebView.getCurrentWebViewPackage",
+          "WebView.getWebChromeClient",
+          "WebView.getWebViewClient"
+        ],
+        "androidx.webkit.internal.ApiHelperForOMR1": [
+          "WebView.getSafeBrowsingPrivacyPolicyUrl",
+          "WebView.setSafeBrowsingWhitelist",
+          "WebView.startSafeBrowsing"
+        ],
+        "androidx.webkit.internal.ApiHelperForP": [
+          "WebView.getWebViewClassLoader",
+          "WebView.getWebViewLooper",
+          "WebView.setDataDirectorySuffix"
+        ],
+        "androidx.webkit.internal.ApiHelperForQ": [
+          "WebSettings.getForceDark",
+          "WebSettings.setForceDark",
+          "WebView.getWebViewRenderProcess",
+          "WebView.getWebViewRenderProcessClient",
+          "WebView.setWebViewRenderProcessClient"
+        ],
+        "androidx.webkit.internal.FrameworkServiceWorkerClient": [
+          "ServiceWorkerClientCompat.shouldInterceptRequest"
+        ],
+        "androidx.webkit.internal.ServiceWorkerClientAdapter": [
+          "ServiceWorkerClientCompat.shouldInterceptRequest"
+        ],
+        "androidx.webkit.internal.StartupApiFeature": ["WebViewCompat.getCurrentWebViewPackage"],
+        "androidx.webkit.internal.WebViewFeatureInternal": ["WebViewCompat.isMultiProcessEnabled"],
+        "com.example.corner.MiniAppView": [
+          "WebSettings.setTextZoom",
+          "WebView.<init>",
+          "WebView.destroy",
+          "WebView.setWebViewRenderProcessClient"
+        ],
+        "com.example.corner.Page": ["WebView.<init>"],
+        "org.moonpool.android.guest.GuestChannel": [
+          "WebViewCompat.addDocumentStartJavaScript",
+          "WebViewCompat.addWebMessageListener",
+          "WebViewCompat.removeWebMessageListener"
+        ],
+        "org.moonpool.android.portal.Portal": [
+          "WebView.destroy",
+          "WebView.onPause",
+          "WebView.onResume",
+          "WebView.stopLoading"
+        ],
+        "org.moonpool.android.portal.PortalWeb": [
+          "Profile.getName",
+          "WebSettings.setAllowContentAccess",
+          "WebSettings.setAllowFileAccess",
+          "WebSettings.setDomStorageEnabled",
+          "WebSettings.setJavaScriptCanOpenWindowsAutomatically",
+          "WebSettings.setJavaScriptEnabled",
+          "WebSettings.setSupportMultipleWindows",
+          "WebView.<init>",
+          "WebView.destroy",
+          "WebView.loadDataWithBaseURL",
+          "WebView.loadUrl",
+          "WebView.setRendererPriorityPolicy",
+          "WebView.setWebViewClient",
+          "WebViewCompat.getProfile",
+          "WebViewCompat.setProfile"
+        ],
+        "org.moonpool.android.portal.ProfileCookies": [
+          "CookieManager.acceptCookie",
+          "CookieManager.acceptThirdPartyCookies",
+          "CookieManager.hasCookies",
+          "CookieManager.setAcceptCookie",
+          "CookieManager.setAcceptThirdPartyCookies",
+          "Profile.getCookieManager"
+        ],
+        "org.moonpool.android.portal.StoreGate": ["WebView.getWebViewRenderProcess"],
+        "org.moonpool.android.portal.WebViewProfiles": [
+          "Profile.getWebStorage",
+          "ProfileStore.getAllProfileNames",
+          "ProfileStore.getInstance",
+          "ProfileStore.getOrCreateProfile",
+          "ProfileStore.getProfile"
+        ]
+      },
+      "what the source names": [
+        "android.webkit.WebView",
+        "android.webkit.WebViewRenderProcess",
+        "android.webkit.WebViewRenderProcessClient"
+      ]
+    },
+    "H14": {
+      "to the cloud": {
+        "result": ["Success"],
+        "files": [
+          "_manifest",
+          "f/control.txt",
+          "r/app_textures",
+          "sp/AwOriginVisitLoggerPrefs.xml",
+          "sp/WebViewChromiumPrefs.xml"
+        ]
+      },
+      "to a new phone": {
+        "result": ["Success"],
+        "files": [
+          "_manifest",
+          "f/control.txt",
+          "r/app_textures",
+          "sp/AwOriginVisitLoggerPrefs.xml",
+          "sp/WebViewChromiumPrefs.xml"
+        ]
+      },
+      "on the device meanwhile": [
+        "app_webview/Default",
+        "app_webview/Profile 1",
+        "app_webview/last-exit-info",
+        "app_webview/pref_store",
+        "app_webview/variations_seed",
+        "app_webview/variations_stamp",
+        "app_webview/webview_data.lock",
+        "shared_prefs/AwOriginVisitLoggerPrefs.xml",
+        "shared_prefs/WebViewChromiumPrefs.xml",
+        "shared_prefs/login.xml",
+        "shared_prefs/moonpool-portal-registrations.xml"
+      ],
+      "components": {
+        "activity com.example.corner.HomeActivity": true,
+        "activity com.example.corner.ListActivity": false,
+        "provider androidx.startup.InitializationProvider": false
+      }
+    }
+  }
+}
