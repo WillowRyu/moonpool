@@ -1017,7 +1017,7 @@ else. Neither is needed, and neither opens anything.
 | E11 | One, two and three hostile mini apps do all that they can for three seconds: the longest requests, one that runs and others that wait, the longest answers and the largest stored values. Others let 575 shorter requests wait, or 290 with an address of 4,000 parts and 1,700 header fields, or read 180 of the longest cookies while each response brings as many new ones, attributes, fields or codings as a header has room for, or send texts with 1.4 million empty objects. No call fails, the heap and the process of the kernels have room, the UI thread is free, and an ordinary mini app goes on. |
 | E12 | A page sends 50,000 tiny texts, 20,000 of 16,400 letters or 200 of a million without pause. The UI thread stays free and an ordinary mini app goes on. 32 long texts that are sent while the UI thread is busy take no more of the heap than a few. |
 | E13 | 16 files of 4 MiB that a page asks for and does not read cost about 2 MB each, until the Portal closes. |
-| E14 | After the Portals of E11 have closed only the requests that still run keep what they send. Once those have ended, nothing is left in memory. |
+| E14 | After the Portals of E11 have closed only the requests that still run keep what they send. Once those have ended, nothing but the cookies of the mini apps is left in memory. |
 | E15 | With both calls before, the first mini app of a process opens and answers sooner. Five starts each. |
 
 Limits: one device with 192 MB of heap. The numbers of other devices differ, and T59 has to look at the smallest that is supported.

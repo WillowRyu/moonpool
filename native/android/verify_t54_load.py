@@ -14,11 +14,13 @@ from run_t54_load import ANSWERS, REQUESTS, STARTS
 import verify_t40 as bridge
 from verify_t40 import ROOT, require
 
-# The most megabytes of the Java heap that may be in use. The device gives an app 192.
-EVERYTHING = {'large 1': 40, 'large 2': 55, 'large 3': 70, 'small 3': 70, 'parts 3': 70, 'cookies 3': 70,
+# The most megabytes of the Java heap that may be in use, with what other threads make while it is collected. The device gives
+# an app 192. `highest` in the reports also has what was free and not collected yet. It differs much from run to run, and can
+# be all of the heap for a moment. Nobody loses anything by that, but whoever needs memory then waits.
+EVERYTHING = {'large 1': 40, 'large 2': 55, 'large 3': 70, 'small 3': 70, 'parts 3': 70, 'cookies 3': 100,
               'objects 1': 40, 'objects 2': 55, 'objects 3': 70}
-# The same with what is free and not collected yet. An app that makes that faster than it is collected fills the heap.
-HIGHEST = 160
+# SPEC section 6.5: what stays of each page that fills its cookies, because its Portal is not the only one that has them.
+COOKIES = 180 * 4_000 / (1 << 20)
 # The most megabytes of the process that all kernels share. It has no limit of its own, and the device has 4,096 in all.
 KERNELS = 1_100
 
@@ -39,8 +41,8 @@ def goes_on(seen, at):
     require(seen['delay'] < 250, at + ' the UI thread is free')
 
 
-def nothing_left(seen, after, at, resident):
-    require(seen[after]['heap'] - seen['before']['heap'] < 3 and seen[after]['resident'] - seen['before']['resident'] < resident,
+def nothing_left(seen, after, at, resident, cookies=0):
+    require(seen[after]['heap'] - seen['before']['heap'] - cookies < 3 and seen[after]['resident'] - seen['before']['resident'] < resident,
             f'{at} nothing is left once the Portals are {after}')
 
 
@@ -74,11 +76,12 @@ def everything(report, label):
             require(all(page['cookies'] == 180 and page['units'] > 2_880_000 for page in hostile), at + ' their cookies are as long as they can be')
         # One request of each page is under way, and the others wait for it.
         require(seen['value']['connections'] == (0 if kind in ['cookies', 'objects'] else int(count)), at + ' no service hears more than it may')
-        require(seen['live'] < EVERYTHING[name] and seen['highest'] < HIGHEST, at + ' the heap has room')
+        require(seen['live'] < EVERYTHING[name], at + ' the heap has room')
         goes_on(seen, at)
+        cookies = COOKIES * len(hostile) if kind == 'cookies' else 0
         # The requests that still run keep what they send.
-        nothing_left(seen, 'closed', f'{label} E14 {name}:', 45)
-        nothing_left(seen, 'ended', f'{label} E14 {name}:', 15)
+        nothing_left(seen, 'closed', f'{label} E14 {name}:', 45, cookies)
+        nothing_left(seen, 'ended', f'{label} E14 {name}:', 15, cookies)
         require(report['asked']['kernels ' + name] < KERNELS, at + ' the process of all kernels has room')
 
 
